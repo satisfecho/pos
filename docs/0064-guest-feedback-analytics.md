@@ -36,5 +36,9 @@ Printing bridge may embed a QR later; the URL format is already stable:
 ## Out of scope (follow-ups)
 
 - NPS / multi-question survey templates
-- Post-reservation email/SMS with the feedback link
 - Automated Google review posting (not allowed by Google; keep deep-link only)
+- SMS / win-back series / segmentation UI
+
+## Related: post-visit thank-you email
+
+Tracked as [#462](https://github.com/satisfecho/pos/issues/462): optional tenant setting (default **off**) to email guests a thank-you with the feedback link and optional `public_google_review_url` after a visit. No guest signup. Manual newsletter ([0079](0079-newsletter.md)) stays separate.

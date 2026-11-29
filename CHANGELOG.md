@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Offline card / fiscal policy (#458):** Human decision keeps deferred card only (pay after reconnect). True offline card capture and offline fiscal numbering stay rejected. Docs updated in `ROADMAP.md`, `docs/0032`, and `docs/0063`.
 - **Roadmap refresh (2026-11-29):** Moved kitchen SLAs and closed umbrellas out of active “in progress”; added Rejected section for true offline card/fiscal; pointed next offline work at SW/IndexedDB menu cache (`docs/0063` phase 1).
+- **Post-visit thank-you email (#462):** Queued owner revenue slice - Settings default off, auto thank-you + feedback/Google review link after a visit, no guest signup. FEAT ready for agents.
 
 ### Fixed
 

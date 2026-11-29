@@ -63,7 +63,7 @@ Core POS plus Jul-Nov 2026 product slices (through **2026-11-29**). Evidence: `C
 | **Public logo on marketing pages** | Open | [#460](https://github.com/satisfecho/pos/issues/460) |
 | **Angular 22 upgrade** | WIP | [#459](https://github.com/satisfecho/pos/issues/459) - pin deps; `npm ci` only |
 | **#52 leftover themes** | Parent **CLOSED**; gaps remain | Transfers/WMS, migration tables/customers/orders, Uber Eats - file child issues when starting. See `docs/0032` |
-| **#54 leftover** | Parent **CLOSED**; automation still open | Trigger-based post-visit SMS/email (manual newsletter #435 is not this) - [#54](https://github.com/satisfecho/pos/issues/54); `docs/0079` |
+| **Post-visit thank-you + review email** | Next revenue / owner-ease slice | [#462](https://github.com/satisfecho/pos/issues/462) - Settings default **off**; no guest signup; reuse feedback + Google review URL + SMTP. Former [#54](https://github.com/satisfecho/pos/issues/54) leftover (SMS later) |
 | **TSE live / VeriFactu live (prod)** | Code wired; **ops** | Needs live unlock + vendor certs in env - not a feature-coder slice. Gap list: `docs/0065` |
 | **Wallet passes (prod certs)** | Issuance wired (#343); **ops** | Needs live Apple/Google certs in env - `docs/0066` |
 

@@ -54,7 +54,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 **Intent:** Automated **SMS/email** campaigns from triggers; **feedback link** after visit; optional **contact capture**; tie-in to **Google Maps** reviews; loyalty / win-back / special occasions.
 
-**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)) - not the same as trigger-based post-visit automation. Remaining gaps need **new child issues**: automated post-visit / win-back SMS/email, richer segmentation.
+**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)) - not the same as trigger-based post-visit automation. Child issue for auto thank-you + Google review email: [#462](https://github.com/satisfecho/pos/issues/462) (Settings default off; no guest signup). Still open later: SMS, win-back series, richer segmentation.
 
 **Overlap with codebase:**
 
@@ -62,7 +62,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 - Newsletter MVP reused tenant SMTP, consent, queue, and open/click tracking; **trigger-based** campaigns and SMS still need new work.
 - **Marketing automation** beyond manual send implies: event triggers, SMS gateway, richer unsubscribe/segmentation UI.
 
-**Suggested slices:** (1) feedback URL + optional contact on existing flow - largely shipped, (2) tenant-configurable **Google review** deep link + optional **Google Maps place/directions** link on public book / reservation / feedback pages - largely shipped, (3) outbound email for one trigger (e.g. post-order thank-you) - still open (manual newsletter is not this), (4) SMS provider + compliance, (5) segmentation / campaigns UI.
+**Suggested slices:** (1) feedback URL + optional contact on existing flow - largely shipped, (2) tenant-configurable **Google review** deep link + optional **Google Maps place/directions** link on public book / reservation / feedback pages - largely shipped, (3) outbound email for one trigger (post-visit thank-you + review) - tracked as [#462](https://github.com/satisfecho/pos/issues/462), (4) SMS provider + compliance, (5) segmentation / campaigns UI.
 
 **Note:** Google does **not** allow third parties to **post** reviews via API; only to **link** guests to the official “Write a review” / Maps listing flow.
 
