@@ -57,7 +57,7 @@ Core POS plus Jul-Nov 2026 product slices (through **2026-11-29**). Evidence: `C
 
 ## In progress / next
 
-Owner focus: **revenue + ease of use**. Agents use each issue’s **Suggested defaults** unless a human answers the Questions on that issue.
+Owner focus: **revenue + ease of use**. **Decisions posted 2026-11-29** on [#463](https://github.com/satisfecho/pos/issues/463)-[#468](https://github.com/satisfecho/pos/issues/468). Rule: if something can vary by restaurant, make it a **tenant Setting** (safe default).
 
 | Item | Status | Tracking |
 |------|--------|----------|
