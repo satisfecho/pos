@@ -57,15 +57,21 @@ Core POS plus Jul-Nov 2026 product slices (through **2026-11-29**). Evidence: `C
 
 ## In progress / next
 
+Owner focus: **revenue + ease of use**. Agents use each issue’s **Suggested defaults** unless a human answers the Questions on that issue.
+
 | Item | Status | Tracking |
 |------|--------|----------|
-| **Offline: service worker + IndexedDB menu cache** | Next coding slice after cash + deferred card | [#461](https://github.com/satisfecho/pos/issues/461) - `docs/0063` phase 1. No PAN/CVV. No offline fiscal. |
-| **Public logo on marketing pages** | Open | [#460](https://github.com/satisfecho/pos/issues/460) |
+| **Post-visit thank-you + review email** | Queued | [#462](https://github.com/satisfecho/pos/issues/462) - Settings default **off**; no guest signup |
+| **Owner onboarding checklist** | Queued | [#463](https://github.com/satisfecho/pos/issues/463) - SMTP / menu / payments / review link |
+| **Daily owner digest email** | Queued | [#464](https://github.com/satisfecho/pos/issues/464) - sales + unpaid + low stock; default **off** |
+| **Strict must-pay-to-close** | Queued | [#465](https://github.com/satisfecho/pos/issues/465) - default **off** |
+| **Reservation agent Settings toggle** | Queued | [#466](https://github.com/satisfecho/pos/issues/466) - productize LiveKit pilot; platform holds LiveKit |
+| **Migration: tables + customers CSV** | Queued | [#467](https://github.com/satisfecho/pos/issues/467) - extend `docs/0062` |
+| **Offline: SW + IndexedDB menu cache** | Queued | [#461](https://github.com/satisfecho/pos/issues/461) - `docs/0063` phase 1 |
+| **Public logo on marketing pages** | Queued | [#460](https://github.com/satisfecho/pos/issues/460) |
 | **Angular 22 upgrade** | WIP | [#459](https://github.com/satisfecho/pos/issues/459) - pin deps; `npm ci` only |
-| **#52 leftover themes** | Parent **CLOSED**; gaps remain | Transfers/WMS, migration tables/customers/orders, Uber Eats - file child issues when starting. See `docs/0032` |
-| **Post-visit thank-you + review email** | Next revenue / owner-ease slice | [#462](https://github.com/satisfecho/pos/issues/462) - Settings default **off**; no guest signup; reuse feedback + Google review URL + SMTP. Former [#54](https://github.com/satisfecho/pos/issues/54) leftover (SMS later) |
-| **TSE live / VeriFactu live (prod)** | Code wired; **ops** | Needs live unlock + vendor certs in env - not a feature-coder slice. Gap list: `docs/0065` |
-| **Wallet passes (prod certs)** | Issuance wired (#343); **ops** | Needs live Apple/Google certs in env - `docs/0066` |
+| **VeriFactu / TSE live + Wallet certs** | Ops; waiting on human priority | [#468](https://github.com/satisfecho/pos/issues/468) - code wired; needs creds + tenant order |
+| **#52 leftover themes** | Parent **CLOSED** | Transfers/WMS, Uber Eats still open - see `docs/0032` |
 
 Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/pos/issues).
 
@@ -77,7 +83,6 @@ Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/po
 |------|--------------|--------|
 | **Customer MFA / self-serve invoices** | After #340 account slice | MFA, tax invoices, auto-link public menu/delivery orders to logged-in customer - `docs/0002` |
 | **Order management Phase 4** | Advanced ops | Batch status, audit history, post-payment mods - `docs/0007` |
-| **Strict immediate payment** | Product choice | Modal can still be dismissed today |
 | **Aggregator delivery (Uber Eats, etc.)** | Distinct from Satisfecho Delivery | Former #52 theme; file a child issue when starting |
 | **Warehouse transfers / full WMS** | Beyond multi-warehouse MVP | Former #52 theme; file a child issue when starting |
 | **Broader offline staff writes** | After SW/IndexedDB cache | Add item to open table + conflict UI - `docs/0063` phase 2 |
