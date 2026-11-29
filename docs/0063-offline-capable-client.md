@@ -1,7 +1,7 @@
 # Offline-capable POS client (#319, #333)
 
 **Status:** Phase 0 ADR + MVP cash sync + deferred card intent (#333)  
-**Related:** umbrella [#52](https://github.com/satisfecho/pos/issues/52) Issue 4 in [0050](0050-github-issue-52-split-plan.md); fiscal caveats [#203](https://github.com/satisfecho/pos/issues/203) / [0018](0018-verifactu-fiscal-invoicing.md); card/fiscal slice [#333](https://github.com/satisfecho/pos/issues/333)
+**Related:** umbrella [#52](https://github.com/satisfecho/pos/issues/52) Issue 4 in [0050](0050-github-issue-52-split-plan.md); fiscal caveats [#203](https://github.com/satisfecho/pos/issues/203) / [0018](0018-verifactu-fiscal-invoicing.md); card/fiscal slice [#333](https://github.com/satisfecho/pos/issues/333); policy confirm [#458](https://github.com/satisfecho/pos/issues/458)
 
 ## Decision summary
 
@@ -10,8 +10,8 @@
 | **MVP surface** | Staff-only: take-away sale queued offline, synced with an **idempotency key**. |
 | **Cash** | On sync: paid cash order (`POST /orders/offline-cash`, `payment_intent=cash`). |
 | **Card** | **Deferred online card** only: queue `payment_intent=card` (metadata). On sync: **unpaid** open order; staff collects card/terminal/Stripe/Revolut **after reconnect**. No PAN/CVV on device. |
-| **True offline card** | **Blocked / out of scope.** Stripe/Revolut PaymentIntents and certified terminals need connectivity; storing card data locally is unsafe and not PCI-friendly. |
-| **Fiscal / VeriFactu** | **Online-only, after payment.** Offline queue and sync **must not** allocate fiscal series or call issue. Staff issues invoices when online on a **paid** order ([0018](0018-verifactu-fiscal-invoicing.md)). Deferred numbering is **not** approved. |
+| **True offline card** | **Blocked / out of scope** (confirmed [#458](https://github.com/satisfecho/pos/issues/458)). Stripe/Revolut PaymentIntents and certified terminals need connectivity; storing card data locally is unsafe and not PCI-friendly. Keep deferred card only. |
+| **Fiscal / VeriFactu** | **Online-only, after payment** (confirmed [#458](https://github.com/satisfecho/pos/issues/458)). Offline queue and sync **must not** allocate fiscal series or call issue. Staff issues invoices when online on a **paid** order ([0018](0018-verifactu-fiscal-invoicing.md)). Deferred numbering is **not** approved. |
 | **German TSE** | Auto-sign on **paid** offline-cash sync only; deferred-card orders sign on later mark-paid. |
 | **Target offline duration** | **Minutes to ~2 hours** of intermittent Wi‑Fi / backend blips during service - not “full day airplane mode”. |
 | **Read path** | Local product + take-away table cache refreshed while online (no service worker yet). |
@@ -39,15 +39,15 @@ Offline sale UI ──enqueue──►    localStorage queue
 - Fiscal numbering stays **online-only**: do not call fiscal issue from the offline queue.
 - Stripe/Revolut intents require connectivity; offline UI offers **cash** (paid on sync) or **card intent** (pay after sync).
 
-## Card / fiscal policy (#333)
+## Card / fiscal policy (#333, confirmed #458)
 
 | Option | Decision |
 |--------|----------|
 | Capture card PAN/CVV offline | **No** - never store cardholder data in `localStorage` or the queue. |
-| Stripe Terminal / Revolut offline mode | **Not implemented** - would need provider-specific hardware SDKs and compliance review. |
+| Stripe Terminal / Revolut offline mode | **Not implemented** - needs a named provider SDK plus compliance review; [#458](https://github.com/satisfecho/pos/issues/458) did not approve that path. |
 | Deferred card after reconnect | **Yes** - queue intent; sync creates unpaid take-away order with `[offline-card-intent]` note; staff uses existing pay flows. |
 | Issue VeriFactu / live fiscal number while offline | **No** - regulators expect sequential online issuance; unpaid orders cannot issue. |
-| Deferred fiscal numbering while disconnected | **Rejected** unless a future explicit policy + legal review says otherwise (documented here as blocked). |
+| Deferred fiscal numbering while disconnected | **Rejected** (confirmed [#458](https://github.com/satisfecho/pos/issues/458)). Needs a future explicit policy + legal review before any reopen. |
 
 ## Threat model (MVP)
 
@@ -76,7 +76,7 @@ Offline sale UI ──enqueue──►    localStorage queue
 1. Service worker + IndexedDB for menu assets.
 2. Broader staff writes (add item to open table) with richer conflict UI.
 3. Optional cash-only tips on offline cash path.
-4. Provider-certified offline card (Terminal SDK) only if product + compliance require it - still separate from VeriFactu offline (which remains rejected).
+4. Provider-certified offline card (Terminal SDK) only if product + compliance later name a vendor and approve it (#458 left this closed). Still separate from VeriFactu offline (rejected).
 
 ## Acceptance
 

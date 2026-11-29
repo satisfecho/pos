@@ -75,7 +75,7 @@ Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/po
 | **Strict immediate payment** | Product choice | Modal can still be dismissed today |
 | **Aggregator delivery (Uber Eats, etc.)** | Distinct from Satisfecho Delivery | Under #52 |
 | **Warehouse transfers / full WMS** | Beyond multi-warehouse MVP | Under #52 |
-| **True offline card capture / offline fiscal** | Hardware & compliance | Intent-only deferred card (#333) shipped; PAN/CVV and offline fiscal numbering remain blocked - `docs/0063` |
+| **True offline card capture / offline fiscal** | Policy / PCI / fiscal | Wontfix for now (#458): keep deferred card only (#333); no PAN/CVV on device; offline fiscal numbering stays rejected - `docs/0063`, `docs/0018` |
 
 ---
 
