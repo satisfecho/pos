@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **Parked offline card capture:** Track true offline card capture and offline fiscal numbering as blocked FEAT-458 until a human chooses deferred-card-only, a named certified terminal offline SDK with compliance OK, or confirms fiscal stays online-only (#458).
+
 ### Fixed
 
 ## [2.1.208] - 2026-11-27
