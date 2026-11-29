@@ -1,21 +1,25 @@
 # GitHub issues roadmap - [#52](https://github.com/satisfecho/pos/issues/52), [#53](https://github.com/satisfecho/pos/issues/53), [#54](https://github.com/satisfecho/pos/issues/54)
 
-This file **summarizes** large, multi-track items that are tracked on GitHub. It is not a commitment order; use it for planning and to split work into smaller issues.
+This file **summarizes** large, multi-track items that were tracked on GitHub. It is not a commitment order; use it for planning and to split work into smaller issues.
+
+**Parents #52, #53, and #54 are CLOSED.** Keep this table for theme status. File **new child issues** for remaining gaps. Do not reopen the umbrellas for routine work.
 
 **Keep in sync with** root [`ROADMAP.md`](../ROADMAP.md): after a batch of product **`CLOSED-*`** tasks (or on the weekly **008** enhancement pass), update this table so “Status in product” matches what actually shipped. Do not leave shipped MVPs listed as “Not started”.
 
+**Last refresh:** 2026-11-29.
+
 ---
 
-## [#52 - Various topics to enhance](https://github.com/satisfecho/pos/issues/52)
+## [#52 - Various topics to enhance](https://github.com/satisfecho/pos/issues/52) (CLOSED)
 
-Umbrella list. **This table is the source of truth** for “is it done?” until each theme has its own GitHub issue.
+Umbrella list (historical). **This table is the source of truth** for theme status. Remaining gaps need **new** GitHub issues.
 
 | Theme | Status in product | Docs / notes |
 |--------|-------------------|--------------|
 | **Multiple warehouses (“almacenes”)** | MVP shipped (#320) | Named warehouses per tenant; receive/adjust + stock filter by location. Transfers / WMS picking still open - [0061](0061-multi-warehouse-inventory.md). |
 | **Split invoice** | Shipped (#318, by-line #331, #443) | Partial payments by amount, line, and guest session; Stripe multi-intent legs; optional per-payer Factura prep; Features marketing - [0071](0071-split-bill.md). |
 | **Join tables** | Floor-plan MVP shipped + Features marketing (#443) | Join/unjoin on `/tables/canvas` - [0051](0051-table-groups-mvp.md); `/features/join-tables`. |
-| **Offline operation** | MVP started (#319, deferred-card #333) | ADR + staff cash sale queue/idempotent sync; deferred-card intent (no PAN/CVV); TSE auto-sign on sync (#331). True offline card capture and offline fiscal numbering rejected (#458). SW / fuller write queue may still open - [0063](0063-offline-capable-client.md). |
+| **Offline operation** | MVP started (#319, deferred-card #333) | ADR + staff cash sale queue/idempotent sync; deferred-card intent (no PAN/CVV); TSE auto-sign on sync (#331). True offline card capture and offline fiscal numbering rejected (#458). Next: SW + IndexedDB menu cache (#461). Broader write queue later - [0063](0063-offline-capable-client.md). |
 | **Migrate from existing system** | MVP shipped (#321) | Products + categories CSV CLI + cutover runbook ([0062](0062-pos-migration-import.md)); tables/customers/orders still open. |
 | **Opinion surveys / Google** | **Partial** | Guest feedback `/feedback/:id`, Google review URL, staff trends + CSV (#325 / [0064](0064-guest-feedback-analytics.md)). NPS / post-visit email-SMS still open → [#54](https://github.com/satisfecho/pos/issues/54). |
 | **Birthdays (“cumpleaños”)** | **Partial** | Reservation month/day (#324 / [0067](0067-guest-birthday.md)); billing-customer `birth_date`; loyalty birthday bonus once/year (#331 / [0066](0066-club-loyalty.md)). Automated outbound campaigns → [#54](https://github.com/satisfecho/pos/issues/54). |
@@ -26,15 +30,15 @@ Umbrella list. **This table is the source of truth** for “is it done?” until
 
 **Dedicated issues & phased plan:** Specs (copy-paste titles/bodies), dependency graph, and filing instructions are in **[0050-github-issue-52-split-plan.md](0050-github-issue-52-split-plan.md)**. After creating the GitHub issues, add their numbers in a comment on [#52](https://github.com/satisfecho/pos/issues/52) and optionally add an **Issue** column to the table above.
 
-**Recommendation:** **Close #52** when maintainers agree the umbrella is fully tracked (children filed or linked) and this table stays updated.
+**Recommendation:** Parent **#52 is CLOSED**. File child issues for leftover themes (transfers/WMS, migration entities, Uber Eats, offline SW cache). Keep this table updated.
 
 ---
 
-## [#53 - Kitchen tickets (time gradients & stations)](https://github.com/satisfecho/pos/issues/53)
+## [#53 - Kitchen tickets (time gradients & stations)](https://github.com/satisfecho/pos/issues/53) (CLOSED)
 
 **Intent:** Tickets **change appearance by age** (fresh → orange → red), with **category-aware** expected times (starters vs mains), **priority/claim** by staff, **clear order time** on every ticket, and eventually **station-specific** views (kitchen / bar / grill / cold / desserts).
 
-**Status in product:** Slices (1) placed clock + SLA badge, (2) age color / timer bar, (3) category/product expected prep (absolute vs % mode, max/sum/primary aggregation), (4) staff urgent flag + API (kitchen toggle), and (5) kitchen/bar station filter are shipped (#450 / `docs/0015-kitchen-display.md`). Tenant timer + expected-prep config via `/tenant/kitchen-display-settings`.
+**Status in product:** **Shipped.** Slices (1)-(5) are done (#450 / `docs/0015-kitchen-display.md`). Tenant timer + expected-prep config via `/tenant/kitchen-display-settings`. Parent **#53 is CLOSED**.
 
 **Dependencies / design:**
 
@@ -46,11 +50,11 @@ Umbrella list. **This table is the source of truth** for “is it done?” until
 
 ---
 
-## [#54 - Client satisfaction & post-purchase comms](https://github.com/satisfecho/pos/issues/54)
+## [#54 - Client satisfaction & post-purchase comms](https://github.com/satisfecho/pos/issues/54) (CLOSED)
 
 **Intent:** Automated **SMS/email** campaigns from triggers; **feedback link** after visit; optional **contact capture**; tie-in to **Google Maps** reviews; loyalty / win-back / special occasions.
 
-**Status in product (partial):** Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)) - not the same as trigger-based post-visit automation. Remaining: automated post-visit / win-back SMS/email, richer segmentation.
+**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)) - not the same as trigger-based post-visit automation. Remaining gaps need **new child issues**: automated post-visit / win-back SMS/email, richer segmentation.
 
 **Overlap with codebase:**
 

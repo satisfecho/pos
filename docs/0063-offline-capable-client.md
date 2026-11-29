@@ -73,7 +73,7 @@ Offline sale UI ──enqueue──►    localStorage queue
 
 ## Phases (beyond current ship)
 
-1. Service worker + IndexedDB for menu assets.
+1. Service worker + IndexedDB for menu assets - **next coding slice** ([#461](https://github.com/satisfecho/pos/issues/461); keep cash + deferred-card paths; no PAN/CVV; no offline fiscal).
 2. Broader staff writes (add item to open table) with richer conflict UI.
 3. Optional cash-only tips on offline cash path.
 4. Provider-certified offline card (Terminal SDK) only if product + compliance later name a vendor and approve it (#458 left this closed). Still separate from VeriFactu offline (rejected).
