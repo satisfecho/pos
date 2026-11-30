@@ -85,6 +85,9 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
                 <div class="pricing-card__price" data-testid="pricing-price">
                   <span class="pricing-card__amount">{{ formatPrice(plan.price_cents, plan.currency) }}</span>
                   <span class="pricing-card__period">{{ 'PRICING_PAGE.PER_MONTH' | translate }}</span>
+                  <span class="pricing-card__tax" data-testid="pricing-plus-tax">{{
+                    'PRICING_PAGE.PLUS_TAX' | translate
+                  }}</span>
                 </div>
 
                 <p class="pricing-card__trial" data-testid="pricing-trial">
@@ -436,6 +439,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
 
       .pricing-card__price {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
         gap: var(--space-2);
         margin-top: var(--space-2);
@@ -450,6 +454,15 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
       .pricing-card__period {
         color: var(--pp-muted);
         font-size: 0.9375rem;
+      }
+
+      .pricing-card__tax {
+        display: block;
+        width: 100%;
+        margin-top: 0.15rem;
+        font-size: 0.875rem;
+        color: var(--pp-muted);
+        font-weight: 500;
       }
 
       .pricing-card__trial,

@@ -28,6 +28,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
           <div class="price-block" data-testid="paywall-price">
             <span class="price">{{ formatPrice(s.price_cents, s.currency) }}</span>
             <span class="period">{{ 'PAYWALL.PER_MONTH' | translate }}</span>
+            <span class="tax" data-testid="paywall-plus-tax">{{ 'PAYWALL.PLUS_TAX' | translate }}</span>
           </div>
           <ul class="features">
             <li>{{ 'PAYWALL.FEATURE_TRIAL' | translate: { days: s.trial_days } }}</li>
@@ -124,6 +125,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
       }
       .price-block {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
         gap: var(--space-2);
         margin-bottom: var(--space-5);
@@ -135,6 +137,14 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
       }
       .period {
         color: var(--color-text-muted);
+      }
+      .tax {
+        display: block;
+        width: 100%;
+        margin-top: 0.1rem;
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+        font-weight: 500;
       }
       .features {
         margin: 0 0 var(--space-6);

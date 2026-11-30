@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **Public pricing + tax:** Hosted plan on `/pricing` and the SaaS paywall show prices as net with a clear **+ tax** / **+ IVA** label (same idea as support hourly pricing).
 - **Dev host note:** Documented amvara3 as the shared POS development / agent-loop machine (`docs/pos-dev-amvara3.md`); production remains amvara9.
 - **Agent git-sync block age:** Sync blocker stamp keeps stable `first_ts` so the watchdog can escalate after 30 minutes of real conflict time (rewrites no longer reset the clock).
 - **Offline card / fiscal policy (#458):** Human decision keeps deferred card only (pay after reconnect). True offline card capture and offline fiscal numbering stay rejected. Docs updated in `ROADMAP.md`, `docs/0032`, and `docs/0063`.
