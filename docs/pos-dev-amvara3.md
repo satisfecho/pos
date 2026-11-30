@@ -57,6 +57,17 @@ Symptom: `git-sync-development.sh` wrote `tmp/agent-git-sync-blocked.txt` (`unme
 
 Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 decision), `git add CHANGELOG.md`, `git pull --rebase --autostash origin development` to `21c44aeec`, removed the block stamp. Local Angular 22 WIP remains uncommitted on the host (expected until #459 finishes).
 
+### Health check 2026-11-30 (~08:35 CET)
+
+| Check | Result |
+|-------|--------|
+| Loop process | **Alive** (`bash agents2/pos-cursor-loop.sh`, pid ~57 days, legacy not systemd) |
+| Git sync | **OK** after conflict fix (`git_sync_block=no`) |
+| Dev app | Containers up; `http://127.0.0.1:14202` → 200 |
+| Why issues looked idle | Sync was blocked for hours (CHANGELOG `UU`). Open issues already had `agent:planned` + `FEAT-*`, so **001** correctly reported zero *untracked* issues. Feature coding and tester steps were skipping on sync failure. |
+| After fix | **010** running again; `#460` moved to `WIP-`; `#459` is `UNTESTED-`; FEAT queue still holds `#461`-`#468`. |
+| Risk | ~100+ uncommitted Angular 22 files on the host can cause stash/CHANGELOG conflicts again until #459 is committed. |
+
 ### Incident 2026-11-21 - why GitHub issues were not picked up
 
 Symptom: open issue [#447](https://github.com/satisfecho/pos/issues/447) (`FEAT: trabaja con nosotros`) stayed without `agent:planned` and without `agents2/tasks/FEAT-447-*.md`.
