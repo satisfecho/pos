@@ -2756,6 +2756,7 @@
       "BARTENDER": "Barman",
       "WAITER": "Serveur",
       "RECEPTIONIST": "Réception",
+      "ACCOUNTANT": "Comptable",
       "COURIER": "Livreur",
       "PLATFORM_OPERATOR": "Opérateur plateforme"
     }

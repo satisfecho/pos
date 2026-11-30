@@ -122,16 +122,18 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
             </svg>
             <span>{{ 'NAV.TALK' | translate }}</span>
           </a>
-          <a routerLink="/staff/orders" routerLinkActive="active" class="nav-link" (click)="closeSidebar()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-              <polyline points="14,2 14,8 20,8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-              <polyline points="10,9 9,9 8,9"/>
-            </svg>
-            <span>{{ 'NAV.ORDERS' | translate }}</span>
-          </a>
+          @if (canViewOrders()) {
+            <a routerLink="/staff/orders" routerLinkActive="active" class="nav-link" (click)="closeSidebar()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                <polyline points="14,2 14,8 20,8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10,9 9,9 8,9"/>
+              </svg>
+              <span>{{ 'NAV.ORDERS' | translate }}</span>
+            </a>
+          }
 
           @if (showOperationsGroup()) {
             <div class="nav-section">
@@ -160,7 +162,7 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
                       <span>{{ 'NAV.TABLES' | translate }}</span>
                     </a>
                   }
-                  @if (moduleEnabled('kitchen_bar')) {
+                  @if (canViewKitchenBar() && moduleEnabled('kitchen_bar')) {
                     <a routerLink="/kitchen" routerLinkActive="active" class="nav-sublink" (click)="closeSidebar()">
                       <span>{{ 'NAV.KITCHEN_DISPLAY' | translate }}</span>
                     </a>
@@ -427,20 +429,28 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
   canViewCustomers = computed(() => this.permissions.canAccessRoute(this.user(), '/customers'));
   canViewSettings = computed(() => this.permissions.isAdmin(this.user()));
   canViewInventory = computed(() => this.permissions.isAdmin(this.user()));
-  canViewReports = computed(() => this.permissions.isAdmin(this.user()));
+  canViewReports = computed(() => this.permissions.hasPermission(this.user(), 'report:read'));
   canViewWorkingPlan = computed(() => this.permissions.hasPermission(this.user(), 'schedule:read'));
   canViewUsers = computed(() => this.permissions.isAdmin(this.user()));
   canViewContracts = computed(() => this.permissions.hasPermission(this.user(), 'staff_contract:read'));
+  canViewOrders = computed(() => this.permissions.canAccessRoute(this.user(), '/staff/orders'));
+  canViewKitchenBar = computed(() => this.permissions.canAccessRoute(this.user(), '/kitchen'));
+  canViewProducts = computed(() => this.permissions.canAccessRoute(this.user(), '/products'));
   canViewMyShift = computed(() => {
     const u = this.user();
-    return !!u && u.tenant_id != null && String(u.role).toLowerCase() !== 'provider';
+    return (
+      !!u &&
+      u.tenant_id != null &&
+      String(u.role).toLowerCase() !== 'provider' &&
+      this.permissions.canAccessRoute(u, '/my-shift')
+    );
   });
   isOwner = computed(() => String(this.user()?.role || '').toLowerCase() === 'owner');
 
   showOperationsGroup = computed(
     () =>
       (this.canViewTables() && this.moduleEnabled('tables')) ||
-      this.moduleEnabled('kitchen_bar') ||
+      (this.canViewKitchenBar() && this.moduleEnabled('kitchen_bar')) ||
       this.canViewCustomers()
   );
   showPlanningGroup = computed(
@@ -449,8 +459,8 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
       (this.canViewReservations() && this.moduleEnabled('reservations')) ||
       this.isOwner()
   );
-  /** Products link is always shown; group stays visible for all staff. */
-  showCatalogGroup = computed(() => true);
+  /** Products / catalog: hide for roles without product access (e.g. accountant). */
+  showCatalogGroup = computed(() => this.canViewProducts() || this.canViewInventory());
   showAdminGroup = computed(
     () =>
       this.canViewReports() ||

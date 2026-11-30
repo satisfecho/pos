@@ -132,6 +132,9 @@ const ROLE_PERMISSIONS: Record<UserRole, Set<Permission | '*'>> = {
     'staff_contract:read',
   ]),
 
+  // Reports-only back-office (#474)
+  accountant: new Set(['report:read']),
+
   courier: new Set([]), // Courier portal uses dedicated endpoints, not staff RBAC
 
   provider: new Set([]), // Provider portal uses provider_id scoping, not tenant permissions
@@ -143,7 +146,8 @@ const ROLE_PERMISSIONS: Record<UserRole, Set<Permission | '*'>> = {
  * Routes and their required roles
  */
 const ROUTE_ROLES: Record<string, UserRole[]> = {
-  '/': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist'],
+  '/': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'accountant'],
+  '/dashboard': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'accountant'],
   '/products': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist'],
   '/catalog': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist'],
   '/tables': ['owner', 'admin', 'waiter', 'receptionist'],
@@ -154,7 +158,7 @@ const ROUTE_ROLES: Record<string, UserRole[]> = {
   '/kitchen': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist'],
   '/bar': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist'],
   '/inventory': ['owner', 'admin'],
-  '/reports': ['owner', 'admin'],
+  '/reports': ['owner', 'admin', 'accountant'],
   '/settings': ['owner', 'admin'],
   '/users': ['owner', 'admin'],
   '/working-plan': ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist'],
@@ -278,6 +282,6 @@ export class PermissionService {
     }
 
     // Default: all roles
-    return ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist'];
+    return ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'accountant'];
   }
 }

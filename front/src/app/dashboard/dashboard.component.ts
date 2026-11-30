@@ -61,6 +61,7 @@ import {
               }
             </a>
           }
+          @if (canViewOrders()) {
           <a routerLink="/staff/orders" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -71,6 +72,7 @@ import {
             <span class="action-label">{{ 'DASHBOARD.ORDERS_TITLE' | translate }}</span>
             <span class="action-desc">{{ 'DASHBOARD.ORDERS_DESC' | translate }}</span>
           </a>
+          }
           @if (canViewReservations() && moduleEnabled('reservations')) {
           <a routerLink="/reservations" class="action-card">
             <div class="action-icon">
@@ -97,7 +99,7 @@ import {
             <span class="action-desc">{{ 'DASHBOARD.TABLES_DESC' | translate }}</span>
           </a>
           }
-          @if (moduleEnabled('kitchen_bar')) {
+          @if (canViewKitchenBar() && moduleEnabled('kitchen_bar')) {
           <a routerLink="/kitchen" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -119,6 +121,7 @@ import {
             <span class="action-desc">{{ 'DASHBOARD.BEVERAGES_DESC' | translate }}</span>
           </a>
           }
+          @if (canViewProducts()) {
           <a routerLink="/products" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -128,7 +131,8 @@ import {
             <span class="action-label">{{ 'DASHBOARD.PRODUCTS_TITLE' | translate }}</span>
             <span class="action-desc">{{ 'DASHBOARD.PRODUCTS_DESC' | translate }}</span>
           </a>
-          @if (moduleEnabled('providers')) {
+          }
+          @if (canViewProducts() && moduleEnabled('providers')) {
           <a routerLink="/catalog" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -178,15 +182,6 @@ import {
               <span class="action-desc">{{ 'DASHBOARD.INVENTORY_DESC' | translate }}</span>
             </a>
             }
-            <a routerLink="/reports" class="action-card">
-              <div class="action-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
-                </svg>
-              </div>
-              <span class="action-label">{{ 'DASHBOARD.REPORTS_TITLE' | translate }}</span>
-              <span class="action-desc">{{ 'DASHBOARD.REPORTS_DESC' | translate }}</span>
-            </a>
             @if (moduleEnabled('users')) {
             <a routerLink="/users" class="action-card">
               <div class="action-icon">
@@ -209,6 +204,17 @@ import {
               </div>
               <span class="action-label">{{ 'DASHBOARD.SETTINGS_TITLE' | translate }}</span>
               <span class="action-desc">{{ 'DASHBOARD.SETTINGS_DESC' | translate }}</span>
+            </a>
+          }
+          @if (canViewReports()) {
+            <a routerLink="/reports" class="action-card" data-testid="dashboard-reports">
+              <div class="action-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+              </div>
+              <span class="action-label">{{ 'DASHBOARD.REPORTS_TITLE' | translate }}</span>
+              <span class="action-desc">{{ 'DASHBOARD.REPORTS_DESC' | translate }}</span>
             </a>
           }
         </div>
@@ -404,6 +410,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   canViewMyShift = computed(() => this.permissions.canAccessRoute(this.user(), '/my-shift'));
   canViewReservations = computed(() => this.permissions.hasPermission(this.user(), 'reservation:read'));
   canViewTables = computed(() => this.permissions.canAccessRoute(this.user(), '/tables'));
+  canViewOrders = computed(() => this.permissions.canAccessRoute(this.user(), '/staff/orders'));
+  canViewKitchenBar = computed(() => this.permissions.canAccessRoute(this.user(), '/kitchen'));
+  canViewProducts = computed(() => this.permissions.canAccessRoute(this.user(), '/products'));
+  canViewReports = computed(() => this.permissions.hasPermission(this.user(), 'report:read'));
 
   /** Open work session when clocked in; null when not; only loaded when `canViewMyShift`. */
   shiftOpen = signal<WorkSession | null>(null);

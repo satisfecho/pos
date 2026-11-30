@@ -80,6 +80,7 @@ class UserRole(str, Enum):
     bartender = "bartender"  # Prepares drinks and beverages
     waiter = "waiter"
     receptionist = "receptionist"
+    accountant = "accountant"  # Reports viewer: report:read only (no order/settings writes)
     courier = "courier"  # Delivery driver – tenant-scoped, dedicated courier portal
     provider = "provider"  # Product provider (supplier) – no tenant, has provider_id
     platform_operator = "platform_operator"  # SaaS platform admin – no tenant, no provider

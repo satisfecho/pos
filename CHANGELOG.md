@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Reports-only accountant role (#474):** New staff role `accountant` with `report:read` only; Users can assign it; login lands on `/reports`; nav/API hide write modules.
 - **Pre-cuenta print disclaimer (#475):** Non-fiscal guest bills and ESC/POS receipt jobs can show «Documento no válido como factura» (i18n). Settings → Printing mode `auto` (default on for ES) / `on` / `off`. Fiscal VeriFactu prints stay separate.
 - **Post-visit thank-you email (#462):** Optional tenant setting `post_visit_thank_you_email_enabled` (default **off**). When on, finishing a reservation queues one thank-you email with the feedback link and optional Google review CTA (`public_google_review_url`). Idempotent via `thank_you_email_sent_at`; SMTP missing / mail failure does not block finish.
 

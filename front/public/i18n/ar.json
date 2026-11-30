@@ -1525,6 +1525,7 @@
       "BARTENDER": "بارمان",
       "WAITER": "نادل",
       "RECEPTIONIST": "موظف استقبال",
+      "ACCOUNTANT": "محاسب",
       "COURIER": "عامل توصيل",
       "PLATFORM_OPERATOR": "مشغّل المنصة"
     }

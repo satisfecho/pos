@@ -2984,6 +2984,7 @@
       "BARTENDER": "Bartender",
       "WAITER": "Waiter",
       "RECEPTIONIST": "Receptionist",
+      "ACCOUNTANT": "Accountant",
       "COURIER": "Courier",
       "PLATFORM_OPERATOR": "Platform operator"
     }

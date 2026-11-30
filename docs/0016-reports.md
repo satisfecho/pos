@@ -7,8 +7,9 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 ## Access
 
 - **Route:** `/reports`
-- **Permission:** `report:read` (owner and admin only)
-- **Sidebar:** "Reports" link with chart icon (visible to owner/admin)
+- **Permission:** `report:read` (owner, admin, and **accountant**)
+- **Sidebar:** "Reports" link with chart icon (visible to anyone with `report:read`)
+- **Accountant role (#474):** Reports-only staff - can open Reports and export CSV/Excel; no order edits, mark-paid, settings, products, or user management. Assign under Users. Login lands on `/reports`.
 
 ## Data source
 

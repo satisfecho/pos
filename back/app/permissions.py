@@ -223,6 +223,11 @@ ROLE_PERMISSIONS: dict[UserRole, set[Permission]] = {
         Permission.STAFF_CONTRACT_READ,
     },
 
+    # Back-office reports viewer: sales reports + export only (#474).
+    UserRole.accountant: {
+        Permission.REPORT_READ,
+    },
+
     # Courier portal uses dedicated endpoints; no staff RBAC permissions in Phase 1.
     UserRole.courier: set(),
 

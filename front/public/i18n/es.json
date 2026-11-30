@@ -2809,6 +2809,7 @@
       "BARTENDER": "Camarero de barra",
       "WAITER": "Camarero",
       "RECEPTIONIST": "Recepcionista",
+      "ACCOUNTANT": "Contable",
       "COURIER": "Repartidor",
       "PLATFORM_OPERATOR": "Operador de plataforma"
     }

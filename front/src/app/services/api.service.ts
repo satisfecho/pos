@@ -16,7 +16,7 @@ import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
 
 // Interfaces
-export type UserRole = 'owner' | 'admin' | 'kitchen' | 'bartender' | 'waiter' | 'receptionist' | 'courier' | 'provider' | 'platform_operator';
+export type UserRole = 'owner' | 'admin' | 'kitchen' | 'bartender' | 'waiter' | 'receptionist' | 'accountant' | 'courier' | 'provider' | 'platform_operator';
 
 /** Staff sidebar/dashboard/route modules (tenant owner toggles in Settings). */
 export type TenantUiModuleKey =

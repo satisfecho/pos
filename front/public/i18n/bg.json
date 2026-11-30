@@ -2809,6 +2809,7 @@
       "BARTENDER": "Барман",
       "WAITER": "Севритъор",
       "RECEPTIONIST": "Рецепционист",
+      "ACCOUNTANT": "Счетоводител",
       "COURIER": "Куриер",
       "PLATFORM_OPERATOR": "Оператор на платформата"
     }
