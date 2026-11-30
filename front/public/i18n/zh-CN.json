@@ -2603,7 +2603,18 @@
     "ACCESS_UNMARK_PAID_HINT": "默认：所有者和管理员。启用服务员后，服务员也可取消已付款。所有者始终允许。",
     "ACCESS_DELETE_PAID_TITLE": "谁可删除已付款订单",
     "ACCESS_ROLE_ALWAYS": "始终",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "现金管控角色规则在"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "现金管控角色规则在",
+    "DAILY_OWNER_DIGEST_TITLE": "每日店主摘要邮件",
+    "DAILY_OWNER_DIGEST_DESC": "可选的晨间邮件：昨日销售额、未付票据和低库存提醒。默认关闭。使用门店 SMTP（或全局）。",
+    "DAILY_OWNER_DIGEST_ENABLED": "发送每日店主摘要邮件",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "在餐厅时区的发送时间之后，每天向已验证的 owner/admin 发送一次（未设置时为 Europe/Madrid）。",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "发送时间",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "按设置 → 时区的本地时间（默认 07:00）。",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "包含未付 / 延迟刷卡的未结票据",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "包含低库存提醒",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "额外摘要邮箱",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "可选：除已验证 owner/admin 外，用逗号分隔的地址。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

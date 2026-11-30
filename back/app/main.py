@@ -381,7 +381,29 @@ async def _app_lifespan(app: FastAPI):
     app.state.feature_digest_task = feature_digest_task
     logger.info("Platform feature digest worker started (~30/min)")
 
+    from .owner_digest_worker import owner_digest_worker_loop
+
+    stop_owner_digest = asyncio.Event()
+    owner_digest_task = asyncio.create_task(
+        owner_digest_worker_loop(stop=stop_owner_digest)
+    )
+    app.state.owner_digest_stop = stop_owner_digest
+    app.state.owner_digest_task = owner_digest_task
+    logger.info("Owner digest worker started (runs every 5 minutes)")
+
     yield
+
+    stop_od = getattr(app.state, "owner_digest_stop", None)
+    task_od = getattr(app.state, "owner_digest_task", None)
+    if stop_od:
+        stop_od.set()
+    if task_od and not task_od.done():
+        task_od.cancel()
+        try:
+            await task_od
+        except asyncio.CancelledError:
+            pass
+    logger.info("Owner digest worker stopped")
 
     stop_fd = getattr(app.state, "feature_digest_stop", None)
     task_fd = getattr(app.state, "feature_digest_task", None)
@@ -5059,6 +5081,29 @@ def update_tenant_settings(
         tenant.post_visit_thank_you_email_enabled = bool(
             tenant_update.post_visit_thank_you_email_enabled
         )
+    if tenant_update.daily_owner_digest_enabled is not None:
+        tenant.daily_owner_digest_enabled = bool(tenant_update.daily_owner_digest_enabled)
+    if tenant_update.daily_owner_digest_send_time is not None:
+        from .owner_digest import normalize_send_time
+
+        tenant.daily_owner_digest_send_time = normalize_send_time(
+            tenant_update.daily_owner_digest_send_time
+        )
+    if tenant_update.daily_owner_digest_include_unpaid is not None:
+        tenant.daily_owner_digest_include_unpaid = bool(
+            tenant_update.daily_owner_digest_include_unpaid
+        )
+    if tenant_update.daily_owner_digest_include_low_stock is not None:
+        tenant.daily_owner_digest_include_low_stock = bool(
+            tenant_update.daily_owner_digest_include_low_stock
+        )
+    if tenant_update.daily_owner_digest_extra_emails is not None:
+        raw_extra = tenant_update.daily_owner_digest_extra_emails
+        if isinstance(raw_extra, str):
+            stripped = raw_extra.replace("\x00", "").strip()
+            tenant.daily_owner_digest_extra_emails = stripped[:2000] if stripped else None
+        else:
+            tenant.daily_owner_digest_extra_emails = None
     if tenant_update.guest_birthday_capture_enabled is not None:
         tenant.guest_birthday_capture_enabled = bool(
             tenant_update.guest_birthday_capture_enabled

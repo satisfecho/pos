@@ -2413,7 +2413,18 @@
     "ACCESS_UNMARK_PAID_HINT": "Standard: Inhaber und Admin. Kellner aktivieren, damit Kellner den Bezahlt-Status aufheben dürfen. Inhaber immer erlaubt.",
     "ACCESS_DELETE_PAID_TITLE": "Wer darf bezahlte Bestellungen löschen",
     "ACCESS_ROLE_ALWAYS": "immer",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "Kassenkontroll-Rollenregeln finden Sie unter"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Kassenkontroll-Rollenregeln finden Sie unter",
+    "DAILY_OWNER_DIGEST_TITLE": "Täglicher Inhaber-Digest",
+    "DAILY_OWNER_DIGEST_DESC": "Optionale Morgen-E-Mail mit gestrigem Umsatz, offenen unbezahlten Tickets und Niedrigbestand. Standard aus. Nutzt Tenant-SMTP (oder global).",
+    "DAILY_OWNER_DIGEST_ENABLED": "Täglichen Digest per E-Mail senden",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "Sendet an verifizierte Owner/Admin einmal täglich nach der Sendezeit in der Restaurant-Zeitzone (Europe/Madrid falls nicht gesetzt).",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "Sendezeit",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "Ortszeit laut Einstellungen → Zeitzone (Standard 07:00).",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "Offene unbezahlte / Deferred-Card-Tickets einschließen",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Niedrigbestand-Warnungen einschließen",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Zusätzliche Digest-E-Mails",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optional: kommagetrennte Adressen zusätzlich zu verifizierten Owner/Admin."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

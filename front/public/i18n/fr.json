@@ -2409,7 +2409,18 @@
     "ACCESS_UNMARK_PAID_HINT": "Par défaut: propriétaire et admin. Activez Serveur pour autoriser les serveurs. Le propriétaire est toujours autorisé.",
     "ACCESS_DELETE_PAID_TITLE": "Qui peut supprimer les commandes payées",
     "ACCESS_ROLE_ALWAYS": "toujours",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "Les règles de contrôle de caisse sont sous"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Les règles de contrôle de caisse sont sous",
+    "DAILY_OWNER_DIGEST_TITLE": "Digest quotidien propriétaire",
+    "DAILY_OWNER_DIGEST_DESC": "E-mail matinal optionnel avec les ventes d'hier, tickets non payés et alertes de stock bas. Désactivé par défaut. Utilise le SMTP du restaurant (ou global).",
+    "DAILY_OWNER_DIGEST_ENABLED": "Envoyer le digest quotidien par e-mail",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "Envoie aux owner/admin vérifiés une fois par jour après l'heure dans le fuseau du restaurant (Europe/Madrid si non défini).",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "Heure d'envoi",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "Heure locale selon Paramètres → fuseau (défaut 07:00).",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "Inclure les tickets ouverts non payés / carte différée",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Inclure les alertes de stock bas",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "E-mails supplémentaires du digest",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optionnel : adresses séparées par des virgules en plus des owner/admin vérifiés."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

@@ -2462,7 +2462,18 @@
     "ACCESS_UNMARK_PAID_HINT": "ڈیفالٹ: مالک اور ایڈمن۔ ویٹر آن کریں تو ویٹر بھی ہٹا سکتے ہیں۔ مالک ہمیشہ۔",
     "ACCESS_DELETE_PAID_TITLE": "کون ادا شدہ آرڈرز حذف کر سکتا ہے",
     "ACCESS_ROLE_ALWAYS": "ہمیشہ",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "کیش کنٹرول کردار قواعد یہاں ہیں:"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "کیش کنٹرول کردار قواعد یہاں ہیں:",
+    "DAILY_OWNER_DIGEST_TITLE": "روزانہ مالک ڈائجسٹ",
+    "DAILY_OWNER_DIGEST_DESC": "اختیاری صبح کی ای میل: کل کی فروخت، غیر ادا شدہ ٹکٹ اور کم اسٹاک الرٹس۔ طے شدہ بند۔ ٹیننٹ SMTP (یا گلوبل) استعمال کرتا ہے۔",
+    "DAILY_OWNER_DIGEST_ENABLED": "روزانہ مالک ڈائجسٹ ای میل بھیجیں",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "تصدیق شدہ owner/admin کو ریستوران ٹائم زون میں بھیجنے کے وقت کے بعد روزانہ ایک بار بھیجتا ہے (اگر سیٹ نہ ہو تو Europe/Madrid)۔",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "بھیجنے کا وقت",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "ترتیبات → ٹائم زون کے مطابق مقامی وقت (طے شدہ 07:00)۔",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "کھلے غیر ادا شدہ / deferred-card ٹکٹ شامل کریں",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "کم اسٹاک الرٹس شامل کریں",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "اضافی ڈائجسٹ ای میلز",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "اختیاری: تصدیق شدہ owner/admin کے علاوہ کوما سے الگ پتے۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

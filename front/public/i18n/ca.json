@@ -2603,7 +2603,18 @@
     "ACCESS_UNMARK_PAID_HINT": "Per defecte: propietari i admin. Activeu Cambrer perquè puguin desmarcar. El propietari sempre pot.",
     "ACCESS_DELETE_PAID_TITLE": "Qui pot esborrar comandes pagades",
     "ACCESS_ROLE_ALWAYS": "sempre",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "Les regles de control de caixa són a"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Les regles de control de caixa són a",
+    "DAILY_OWNER_DIGEST_TITLE": "Resum diari del propietari",
+    "DAILY_OWNER_DIGEST_DESC": "Correu matinal opcional amb vendes d'ahir, tiquets sense pagar i alertes d'estoc baix. Desactivat per defecte. Usa SMTP del local (o global).",
+    "DAILY_OWNER_DIGEST_ENABLED": "Enviar resum diari per correu",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "Envia a usuaris owner/admin verificats un cop al dia després de l'hora a la zona horària del restaurant (Europe/Madrid si no n'hi ha).",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "Hora d'enviament",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "Hora local segons Configuració → zona horària (per defecte 07:00).",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "Incloure tiquets oberts sense pagar / targeta diferida",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Incloure alertes d'estoc baix",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Correus addicionals del resum",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Opcional: adreces separades per comes a més d'owner/admin verificats."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

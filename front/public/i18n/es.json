@@ -2462,7 +2462,18 @@
     "ACCESS_UNMARK_PAID_HINT": "Por defecto: propietario y admin. Active Camarero para que puedan desmarcar. El propietario siempre puede.",
     "ACCESS_DELETE_PAID_TITLE": "Quién puede borrar pedidos pagados",
     "ACCESS_ROLE_ALWAYS": "siempre",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "Las reglas de control de caja están en"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Las reglas de control de caja están en",
+    "DAILY_OWNER_DIGEST_TITLE": "Resumen diario del propietario",
+    "DAILY_OWNER_DIGEST_DESC": "Email matutino opcional con ventas de ayer, tickets sin pagar y alertas de stock bajo. Desactivado por defecto. Usa SMTP del local (o global).",
+    "DAILY_OWNER_DIGEST_ENABLED": "Enviar resumen diario por email",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "Envía a usuarios owner/admin verificados una vez al día tras la hora configurada en la zona horaria del restaurante (Europe/Madrid si no hay zona).",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "Hora de envío",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "Hora local según Ajustes → zona horaria (por defecto 07:00).",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "Incluir tickets abiertos sin pagar / tarjeta diferida",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Incluir alertas de stock bajo",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Emails adicionales del resumen",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Opcional: direcciones separadas por comas además de owner/admin verificados."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

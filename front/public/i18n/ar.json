@@ -2770,7 +2770,18 @@
     "ACCESS_UNMARK_PAID_HINT": "الافتراضي: المالك والمسؤول. فعّل النادل للسماح للنوادل أيضاً. المالك مسموح دائماً.",
     "ACCESS_DELETE_PAID_TITLE": "من يمكنه حذف الطلبات المدفوعة",
     "ACCESS_ROLE_ALWAYS": "دائماً",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "قواعد أدوار ضبط النقد موجودة تحت"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "قواعد أدوار ضبط النقد موجودة تحت",
+    "DAILY_OWNER_DIGEST_TITLE": "ملخص يومي للمالك",
+    "DAILY_OWNER_DIGEST_DESC": "بريد صباحي اختياري بمبيعات الأمس والتذاكر غير المدفوعة وتنبيهات المخزون المنخفض. معطّل افتراضياً. يستخدم SMTP المحل (أو العام).",
+    "DAILY_OWNER_DIGEST_ENABLED": "إرسال الملخص اليومي بالبريد",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "يرسل لمستخدمي المالك/المشرف الموثّقين مرة يومياً بعد وقت الإرسال في منطقة المطعم الزمنية (Europe/Madrid إن لم تُضبط).",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "وقت الإرسال",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "الوقت المحلي حسب الإعدادات → المنطقة الزمنية (الافتراضي 07:00).",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "تضمين التذاكر المفتوحة غير المدفوعة / بطاقة مؤجلة",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "تضمين تنبيهات المخزون المنخفض",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "عناوين إضافية للملخص",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "اختياري: عناوين مفصولة بفواصل إضافة إلى المالك/المشرف الموثّقين."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

@@ -197,6 +197,16 @@ class Tenant(SQLModel, table=True):
     # Post-visit thank-you + feedback/Google review email (#462); default off
     post_visit_thank_you_email_enabled: bool = Field(default=False)
 
+    # Daily owner digest email (#464); default off
+    daily_owner_digest_enabled: bool = Field(default=False)
+    daily_owner_digest_send_time: str = Field(default="07:00", max_length=5)
+    daily_owner_digest_include_unpaid: bool = Field(default=True)
+    daily_owner_digest_include_low_stock: bool = Field(default=True)
+    daily_owner_digest_extra_emails: str | None = Field(default=None)
+    daily_owner_digest_last_sent_on: date | None = Field(
+        default=None, sa_column=Column(Date, nullable=True)
+    )
+
     # Guest birthday capture (reservations): default capture-only, no marketing outbound
     guest_birthday_capture_enabled: bool = Field(default=True)
     guest_birthday_marketing_enabled: bool = Field(default=False)
@@ -2108,6 +2118,13 @@ class TenantUpdate(SQLModel):
     reservation_reminder_24h_enabled: bool | None = None
     reservation_reminder_2h_enabled: bool | None = None
     post_visit_thank_you_email_enabled: bool | None = None
+
+    daily_owner_digest_enabled: bool | None = None
+    daily_owner_digest_send_time: str | None = None
+    daily_owner_digest_include_unpaid: bool | None = None
+    daily_owner_digest_include_low_stock: bool | None = None
+    daily_owner_digest_extra_emails: str | None = None
+    # last_sent_on is worker-managed; not exposed on TenantUpdate
 
     guest_birthday_capture_enabled: bool | None = None
     guest_birthday_marketing_enabled: bool | None = None

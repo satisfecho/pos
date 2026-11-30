@@ -2637,7 +2637,18 @@
     "ACCESS_UNMARK_PAID_HINT": "Default: owner and admin. Enable Waiter to let waiters clear a paid mark. Owner is always allowed.",
     "ACCESS_DELETE_PAID_TITLE": "Who may delete paid orders",
     "ACCESS_ROLE_ALWAYS": "always",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "Cash-control role rules live under"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Cash-control role rules live under",
+    "DAILY_OWNER_DIGEST_TITLE": "Daily owner digest",
+    "DAILY_OWNER_DIGEST_DESC": "Optional morning email with yesterday's sales, unpaid tickets, and low-stock alerts. Default off. Uses tenant SMTP (or global SMTP).",
+    "DAILY_OWNER_DIGEST_ENABLED": "Send daily owner digest email",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "Emails verified owner/admin users once per day after the send time in the restaurant timezone (Europe/Madrid if unset).",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "Send time",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "Local time in Settings → timezone (default 07:00).",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "Include open unpaid / deferred-card tickets",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Include low-stock product alerts",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Extra digest emails",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optional comma-separated addresses in addition to verified owner/admin users."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

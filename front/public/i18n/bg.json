@@ -2462,7 +2462,18 @@
     "ACCESS_UNMARK_PAID_HINT": "По подразбиране: собственик и админ. Включете Сервитьор, за да позволявате и сервитьори. Собственикът винаги може.",
     "ACCESS_DELETE_PAID_TITLE": "Кой може да трие платени поръчки",
     "ACCESS_ROLE_ALWAYS": "винаги",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "Правилата за касов контрол са в"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Правилата за касов контрол са в",
+    "DAILY_OWNER_DIGEST_TITLE": "Дневен обобщен имейл за собственика",
+    "DAILY_OWNER_DIGEST_DESC": "Опционален сутрешен имейл с вчерашните продажби, неплатени билети и нисък склад. Изключено по подразбиране. Използва SMTP на обекта (или глобален).",
+    "DAILY_OWNER_DIGEST_ENABLED": "Изпращай дневен обобщен имейл",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "Изпраща на проверени owner/admin веднъж дневно след часа в часовата зона на ресторанта (Europe/Madrid ако липсва).",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "Час на изпращане",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "Местно време според Настройки → часова зона (по подразбиране 07:00).",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "Включи отворени неплатени / deferred-card билети",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Включи предупреждения за нисък склад",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Допълнителни имейли за резюмето",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "По желание: адреси, разделени със запетая, освен проверените owner/admin."
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

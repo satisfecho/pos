@@ -2027,6 +2027,16 @@ export interface TenantSettings {
   reservation_reminder_2h_enabled?: boolean | null;
   /** Post-visit thank-you email with feedback/Google review link (#462); default off. */
   post_visit_thank_you_email_enabled?: boolean | null;
+  /** Daily owner digest email (#464); default off. */
+  daily_owner_digest_enabled?: boolean | null;
+  /** Local send time HH:MM (default 07:00). */
+  daily_owner_digest_send_time?: string | null;
+  daily_owner_digest_include_unpaid?: boolean | null;
+  daily_owner_digest_include_low_stock?: boolean | null;
+  /** Comma-separated extra recipient addresses. */
+  daily_owner_digest_extra_emails?: string | null;
+  /** Worker-managed last send calendar day (ISO date); read-only. */
+  daily_owner_digest_last_sent_on?: string | null;
   /** Guest birthday on reservations: show field on public book (default true). */
   guest_birthday_capture_enabled?: boolean | null;
   /** Allow marketing use of birthday data (default false = capture-only). */

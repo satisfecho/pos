@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Daily owner digest email (#464):** Optional tenant Settings → Email toggle (default **off**). When on, a morning email summarizes yesterday's paid sales, channel mix, optional unpaid/deferred-card tickets, and optional low-stock alerts. Configurable send time (default 07:00 local / Europe/Madrid), extra recipients, and one send per calendar day. Skips when SMTP is missing. See `docs/0095-daily-owner-digest.md`.
 - **Soft-delete paid orders owner-only (#472):** Default `delete_paid_orders_owner_only` so only the owner may soft-delete paid/completed orders (keeps them in Reports); Settings can allow owner+admin; confirm warns that the order leaves Reports; `deleted_by_user_id` recorded.
 - **Restrict unmark-paid (#471):** Default `unmark_paid_roles` owner+admin; Settings → **Access rights** configures which roles may unmark paid (and paid-order soft-delete); Orders UI hides Unmark paid when denied.
 - **Reports payment method totals (#470):** Sales reports and Excel/CSV export show cash vs card (and other methods) from payment legs, with daily series and optional category/table breakdown; split bills use legs, not order-level `split`.

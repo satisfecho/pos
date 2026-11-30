@@ -2287,6 +2287,61 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <textarea id="reservation_confirmation_email_body" [(ngModel)]="formData.reservation_confirmation_email_body" name="reservation_confirmation_email_body" rows="14"></textarea>
                     <p class="hint">{{ 'SETTINGS.RESERVATION_CONFIRMATION_BODY_HINT' | translate }}</p>
                   </div>
+                  <div class="section-header" style="margin-top: 1.5rem;">
+                    <h3>{{ 'SETTINGS.DAILY_OWNER_DIGEST_TITLE' | translate }}</h3>
+                    <p>{{ 'SETTINGS.DAILY_OWNER_DIGEST_DESC' | translate }}</p>
+                  </div>
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.daily_owner_digest_enabled" name="daily_owner_digest_enabled">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.DAILY_OWNER_DIGEST_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.DAILY_OWNER_DIGEST_ENABLED_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.daily_owner_digest_enabled) {
+                    <div class="form-group">
+                      <label for="daily_owner_digest_send_time">{{ 'SETTINGS.DAILY_OWNER_DIGEST_SEND_TIME' | translate }}</label>
+                      <input
+                        type="time"
+                        id="daily_owner_digest_send_time"
+                        [(ngModel)]="formData.daily_owner_digest_send_time"
+                        name="daily_owner_digest_send_time"
+                      />
+                      <p class="hint">{{ 'SETTINGS.DAILY_OWNER_DIGEST_SEND_TIME_HINT' | translate }}</p>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.daily_owner_digest_include_unpaid" name="daily_owner_digest_include_unpaid">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.DAILY_OWNER_DIGEST_INCLUDE_UNPAID' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.daily_owner_digest_include_low_stock" name="daily_owner_digest_include_low_stock">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="daily_owner_digest_extra_emails">{{ 'SETTINGS.DAILY_OWNER_DIGEST_EXTRA_EMAILS' | translate }}</label>
+                      <input
+                        type="text"
+                        id="daily_owner_digest_extra_emails"
+                        [(ngModel)]="formData.daily_owner_digest_extra_emails"
+                        name="daily_owner_digest_extra_emails"
+                        [placeholder]="'SETTINGS.DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER' | translate"
+                      />
+                      <p class="hint">{{ 'SETTINGS.DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT' | translate }}</p>
+                    </div>
+                  }
                 </div>
               }
 
@@ -3940,6 +3995,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     reservation_reminder_24h_enabled: false,
     reservation_reminder_2h_enabled: false,
     post_visit_thank_you_email_enabled: false,
+    daily_owner_digest_enabled: false,
+    daily_owner_digest_send_time: '07:00',
+    daily_owner_digest_include_unpaid: true,
+    daily_owner_digest_include_low_stock: true,
+    daily_owner_digest_extra_emails: null as string | null,
     guest_birthday_capture_enabled: true,
     guest_birthday_marketing_enabled: false,
     guest_birthday_consent_text: null,
@@ -4204,6 +4264,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           reservation_reminder_24h_enabled: settings.reservation_reminder_24h_enabled ?? false,
           reservation_reminder_2h_enabled: settings.reservation_reminder_2h_enabled ?? false,
           post_visit_thank_you_email_enabled: settings.post_visit_thank_you_email_enabled ?? false,
+          daily_owner_digest_enabled: settings.daily_owner_digest_enabled ?? false,
+          daily_owner_digest_send_time: settings.daily_owner_digest_send_time || '07:00',
+          daily_owner_digest_include_unpaid: settings.daily_owner_digest_include_unpaid ?? true,
+          daily_owner_digest_include_low_stock: settings.daily_owner_digest_include_low_stock ?? true,
+          daily_owner_digest_extra_emails: settings.daily_owner_digest_extra_emails ?? null,
           guest_birthday_capture_enabled: settings.guest_birthday_capture_enabled ?? true,
           guest_birthday_marketing_enabled: settings.guest_birthday_marketing_enabled ?? false,
           guest_birthday_consent_text: settings.guest_birthday_consent_text ?? null,
@@ -5353,6 +5418,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
     updateData.reservation_reminder_2h_enabled = this.formData.reservation_reminder_2h_enabled ?? false;
     updateData.post_visit_thank_you_email_enabled =
       this.formData.post_visit_thank_you_email_enabled ?? false;
+    updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;
+    updateData.daily_owner_digest_send_time =
+      (this.formData.daily_owner_digest_send_time || '07:00').trim() || '07:00';
+    updateData.daily_owner_digest_include_unpaid =
+      this.formData.daily_owner_digest_include_unpaid ?? true;
+    updateData.daily_owner_digest_include_low_stock =
+      this.formData.daily_owner_digest_include_low_stock ?? true;
+    updateData.daily_owner_digest_extra_emails =
+      (this.formData.daily_owner_digest_extra_emails || '').trim() || null;
+    delete (updateData as Record<string, unknown>)['daily_owner_digest_last_sent_on'];
     updateData.guest_birthday_capture_enabled = this.formData.guest_birthday_capture_enabled ?? true;
     updateData.guest_birthday_marketing_enabled = this.formData.guest_birthday_marketing_enabled ?? false;
     updateData.guest_birthday_consent_text = (this.formData.guest_birthday_consent_text || '').trim() || null;

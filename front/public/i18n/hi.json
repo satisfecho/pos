@@ -2603,7 +2603,18 @@
     "ACCESS_UNMARK_PAID_HINT": "डिफ़ॉल्ट: स्वामी और एडमिन। वेटर चालू करें तो वेटर भी अनमार्क कर सकते हैं। स्वामी हमेशा।",
     "ACCESS_DELETE_PAID_TITLE": "कौन पेड ऑर्डर हटा सकता है",
     "ACCESS_ROLE_ALWAYS": "हमेशा",
-    "ACCESS_RIGHTS_PAYMENTS_HINT": "कैश-कंट्रोल रोल नियम यहाँ हैं:"
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "कैश-कंट्रोल रोल नियम यहाँ हैं:",
+    "DAILY_OWNER_DIGEST_TITLE": "दैनिक स्वामी डाइजेस्ट",
+    "DAILY_OWNER_DIGEST_DESC": "वैकल्पिक सुबह का ईमेल: कल की बिक्री, अवैतनिक टिकट और कम स्टॉक अलर्ट। डिफ़ॉल्ट बंद। किरायेदार SMTP (या वैश्विक) उपयोग करता है।",
+    "DAILY_OWNER_DIGEST_ENABLED": "दैनिक स्वामी डाइजेस्ट ईमेल भेजें",
+    "DAILY_OWNER_DIGEST_ENABLED_HINT": "सत्यापित owner/admin को रेस्तरां टाइमज़ोन में भेजने के समय के बाद दिन में एक बार भेजता है (यदि सेट नहीं तो Europe/Madrid)।",
+    "DAILY_OWNER_DIGEST_SEND_TIME": "भेजने का समय",
+    "DAILY_OWNER_DIGEST_SEND_TIME_HINT": "सेटिंग्स → टाइमज़ोन के अनुसार स्थानीय समय (डिफ़ॉल्ट 07:00)।",
+    "DAILY_OWNER_DIGEST_INCLUDE_UNPAID": "खुले अवैतनिक / deferred-card टिकट शामिल करें",
+    "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "कम स्टॉक अलर्ट शामिल करें",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "अतिरिक्त डाइजेस्ट ईमेल",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "वैकल्पिक: सत्यापित owner/admin के अलावा अल्पविराम से अलग पते।"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",
