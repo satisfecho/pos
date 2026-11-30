@@ -97,6 +97,10 @@ Progress (2026-11-30): Fiskaly HUB **sandbox / TEST** org for Amvara Consulting 
 
 Auth note: SIGN ES `/auth` returns `access_token.bearer` (object). The POS adapter extracts the JWT bearer string.
 
+Signer note: for auto-allocated VeriFactu certificates, `PUT /signers/{id}` body must be literal `{}` (not `{"content": {}}`). See Fiskaly support “certificate allocated when creating the Signer”.
+
+Localhost smoke (2026-11-30): managed Unit key + taxpayer + signer + client → tenant 1 `VF-4` → `submission_status=provider_accepted`.
+
 ### Multi-restaurant model (POS provider)
 
 Fiskaly expects **one main Group** (Amvara / Satisfecho as POS provider) and **one managed Organization UNIT per merchant/taxpayer** (usually per restaurant NIF).
