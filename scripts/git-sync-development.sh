@@ -7,12 +7,20 @@
 # restored before pull so --autostash cannot leave unresolved conflicts
 # (amvara3 2026-11 incident). Unmerged paths write tmp/agent-git-sync-blocked.txt
 # (exit 2) for the watchdog to escalate.
+#
+# CHANGELOG.md: long-lived agent WIP often edits [Unreleased] while upstream
+# also appends there. pull --autostash then leaves UU forever. Default:
+# park local-only Unreleased bullets before pull, reapply after; if only
+# CHANGELOG.md is unmerged, auto-union both sides (AGENT_GIT_SYNC_CHANGELOG_AUTO=0
+# disables).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 BLOCK_FILE="${AGENT_GIT_SYNC_BLOCK_FILE:-$ROOT/tmp/agent-git-sync-blocked.txt}"
+CHANGELOG_PARK="${AGENT_GIT_SYNC_CHANGELOG_PARK:-$ROOT/tmp/agent-changelog-unreleased.park}"
+CHANGELOG_HELPER="$ROOT/scripts/git-sync-merge-changelog.py"
 
 if [[ "${AGENT_GIT_SYNC:-1}" == "0" ]]; then
   exit 0
@@ -64,6 +72,50 @@ has_unmerged_paths() {
   [[ -n "${u}" ]]
 }
 
+unmerged_paths_list() {
+  git diff --name-only --diff-filter=U 2>/dev/null || true
+}
+
+changelog_auto_enabled() {
+  [[ "${AGENT_GIT_SYNC_CHANGELOG_AUTO:-1}" != "0" ]] && [[ -f "$CHANGELOG_HELPER" ]]
+}
+
+# If the only unmerged path is CHANGELOG.md, union Unreleased bullets and stage.
+try_auto_resolve_changelog_only() {
+  changelog_auto_enabled || return 1
+  local u
+  u="$(unmerged_paths_list | tr '\n' ' ' | xargs)"
+  [[ "$u" == "CHANGELOG.md" ]] || return 1
+  echo "git-sync-development: auto-resolving CHANGELOG.md-only conflict (Unreleased union)"
+  python3 "$CHANGELOG_HELPER" resolve-unmerged --changelog CHANGELOG.md || return 1
+  git add CHANGELOG.md
+  return 0
+}
+
+# Avoid putting CHANGELOG.md into autostash: park local-only Unreleased lines, restore file.
+park_and_restore_changelog_if_dirty() {
+  changelog_auto_enabled || return 0
+  if ! git diff --name-only HEAD -- CHANGELOG.md 2>/dev/null | grep -qx 'CHANGELOG.md' \
+    && ! git diff --name-only --cached -- CHANGELOG.md 2>/dev/null | grep -qx 'CHANGELOG.md'; then
+    return 0
+  fi
+  if has_unmerged_paths; then
+    return 0
+  fi
+  echo "git-sync-development: parking local CHANGELOG Unreleased bullets before pull"
+  python3 "$CHANGELOG_HELPER" park-local --changelog CHANGELOG.md --park-file "$CHANGELOG_PARK" || true
+  git restore --worktree --staged -- CHANGELOG.md 2>/dev/null \
+    || git checkout -- CHANGELOG.md 2>/dev/null \
+    || true
+}
+
+reapply_parked_changelog() {
+  changelog_auto_enabled || return 0
+  [[ -f "$CHANGELOG_PARK" ]] || return 0
+  echo "git-sync-development: reapplying parked CHANGELOG Unreleased bullets"
+  python3 "$CHANGELOG_HELPER" reapply-parked --changelog CHANGELOG.md --park-file "$CHANGELOG_PARK" || true
+}
+
 # Same allowlist as agents2/pos-cursor-loop.sh committer stamp-only path.
 is_stamp_allowlist_path() {
   case "$1" in
@@ -113,10 +165,14 @@ discard_stamp_only_dirt() {
 }
 
 if has_unmerged_paths; then
-  write_block_stamp "unmerged-before-pull"
-  echo "git-sync-development: unmerged paths present — resolve conflicts, then re-run sync" >&2
-  git diff --name-only --diff-filter=U >&2 || true
-  exit 2
+  if try_auto_resolve_changelog_only; then
+    echo "git-sync-development: CHANGELOG-only conflict cleared before pull"
+  else
+    write_block_stamp "unmerged-before-pull"
+    echo "git-sync-development: unmerged paths present — resolve conflicts, then re-run sync" >&2
+    git diff --name-only --diff-filter=U >&2 || true
+    exit 2
+  fi
 fi
 
 git fetch origin
@@ -136,20 +192,38 @@ if [[ "$current" != "development" ]]; then
 fi
 
 discard_stamp_only_dirt || true
+park_and_restore_changelog_if_dirty
 
 if ! git pull --rebase --autostash origin development; then
   if has_unmerged_paths; then
-    write_block_stamp "unmerged-after-pull-autostash"
-    echo "git-sync-development: pull left unmerged paths (often autostash conflict)" >&2
-    exit 2
+    if try_auto_resolve_changelog_only; then
+      echo "git-sync-development: CHANGELOG-only conflict cleared after pull; retrying sync status"
+    else
+      write_block_stamp "unmerged-after-pull-autostash"
+      echo "git-sync-development: pull left unmerged paths (often autostash conflict)" >&2
+      exit 2
+    fi
+  else
+    echo "git-sync-development: git pull --rebase --autostash failed" >&2
+    exit 1
   fi
-  echo "git-sync-development: git pull --rebase --autostash failed" >&2
-  exit 1
 fi
 
 if has_unmerged_paths; then
-  write_block_stamp "unmerged-after-pull-success-path"
-  echo "git-sync-development: unmerged paths after pull" >&2
+  if try_auto_resolve_changelog_only; then
+    echo "git-sync-development: CHANGELOG-only conflict cleared after pull success path"
+  else
+    write_block_stamp "unmerged-after-pull-success-path"
+    echo "git-sync-development: unmerged paths after pull" >&2
+    exit 2
+  fi
+fi
+
+reapply_parked_changelog
+
+if has_unmerged_paths; then
+  write_block_stamp "unmerged-after-changelog-reapply"
+  echo "git-sync-development: unmerged paths after CHANGELOG reapply" >&2
   exit 2
 fi
 

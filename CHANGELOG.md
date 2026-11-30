@@ -21,6 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Agent git-sync CHANGELOG loop (#476):** Sync parks local `[Unreleased]` bullets before pull and auto-unions `CHANGELOG.md`-only conflicts so long-lived agent-host WIP no longer blocks the loop on every cycle.
+
 ## [2.1.208] - 2026-11-27
 
 ### Added

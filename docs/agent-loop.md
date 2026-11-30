@@ -149,8 +149,9 @@ That installs **`pos-cursor-loop.service`** (`Restart=always`, enabled on boot),
 **Git sync stuck (process alive, no FEAT intake):** stamp-only dirty reviewer files used to conflict under **`git pull --rebase --autostash`**, leave unmerged paths, and skip every agent step while the pid stayed healthy. Prevention:
 
 1. **`scripts/git-sync-development.sh`** discards allowlisted stamp dirt before pull; on unmerged paths it exits **2** and writes **`tmp/agent-git-sync-blocked.txt`**.
-2. **`scripts/watchdog-pos-cursor-loop.sh`** (same cron) alerts when that stamp is older than **`AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES`** (default **30**) and opens at most one GitHub issue with body key **`agent-loop-blocker: git-sync`**.
-3. Operator: resolve conflicts on the agent host, re-run **`./scripts/git-sync-development.sh`** (clears the stamp on success). See **`docs/pos-dev-amvara3.md`**.
+2. **CHANGELOG.md (recurring amvara3 case):** long-lived uncommitted WIP edits `[Unreleased]` while other agents also append there. Sync now **parks** local-only Unreleased bullets before pull, restores `CHANGELOG.md`, then **reapplies** after a clean pull. If the only unmerged path is still `CHANGELOG.md`, sync **auto-unions** both sides (`scripts/git-sync-merge-changelog.py`). Disable with **`AGENT_GIT_SYNC_CHANGELOG_AUTO=0`**. Other conflicted files still block (exit 2).
+3. **`scripts/watchdog-pos-cursor-loop.sh`** (same cron) alerts when that stamp is older than **`AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES`** (default **30**) and opens at most one GitHub issue with body key **`agent-loop-blocker: git-sync`**.
+4. Operator: for non-CHANGELOG conflicts, SSH to the agent host, resolve, drop conflicted stashes, re-run **`./scripts/git-sync-development.sh`**. See **`docs/pos-dev-amvara3.md`**. Root cure for the CHANGELOG loop: **commit or shelve** multi-day WIP on the agent host (e.g. Angular 22) so the worktree is not dirty for weeks.
 
 **Legacy background loop (no systemd):** **`./scripts/start-pos-cursor-loop-background.sh`** (or **`--restart`**) runs the full cycle under **`nohup`**; pid **`tmp/pos-cursor-loop.pid`**, log **`tmp/pos-cursor-loop.log`**. The watchdog falls back to this path when the systemd unit is not enabled.
 

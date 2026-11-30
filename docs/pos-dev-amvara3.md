@@ -74,7 +74,7 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 | After fix | **010** running again; `#460` moved to `WIP-`; `#459` is `UNTESTED-`; FEAT queue still holds `#461`-`#468`. |
 | Risk | ~100+ uncommitted Angular 22 files on the host can cause stash/CHANGELOG conflicts again until #459 is committed. |
 
-**Conflict handling (already in loop):** `git-sync-development.sh` refuses pull when unmerged and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog escalates to a GitHub issue after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30). Do **not** auto-resolve conflicts in the loop.
+**Conflict handling (in the loop):** `git-sync-development.sh` refuses pull when unmerged (non-CHANGELOG) and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog escalates to a GitHub issue after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30). **Exception:** `CHANGELOG.md`-only Unreleased conflicts are auto-parked / auto-unioned (`scripts/git-sync-merge-changelog.py`) so Angular WIP on the host does not block every cycle. Disable with `AGENT_GIT_SYNC_CHANGELOG_AUTO=0`. Do **not** auto-resolve arbitrary code conflicts.
 
 **2026-11-30 fix:** The stamp used to rewrite `ts=` / mtime every failed sync, so the watchdog age never reached 30 minutes. Stamps now keep stable `first_ts=`; the watchdog ages from that.
 
