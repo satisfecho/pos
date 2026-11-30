@@ -30,8 +30,13 @@ venv/
 
 # Local config (copy from config.env.example)
 config.env
+config.env.bak
+config.env.bak-*
+config.env.*.bak
 # Demo/local credentials (do not commit)
 .env
+.env.bak
+.env.bak-*
 
 # Uploads directory (user-uploaded files)
 back/uploads/

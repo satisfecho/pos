@@ -216,15 +216,29 @@ maybe_autoshelve_large_dirt() {
 
   git checkout -b "$branch"
   git add -A
-  # Never commit secrets if somehow tracked
-  git reset HEAD -- config.env .secrets 2>/dev/null || true
+  # Never commit secrets / env backups (untracked config.env.bak* was the leak vector)
+  while IFS= read -r staged; do
+    [[ -z "$staged" ]] && continue
+    base="${staged##*/}"
+    case "$base" in
+      config.env.example|.env.example) continue ;;
+      config.env|config.env.bak|config.env.bak-*|config.env.*.bak|.env|.env.bak|.env.bak-*|.secrets)
+        git reset HEAD -- "$staged" 2>/dev/null || true
+        ;;
+    esac
+    case "$staged" in
+      .secrets|/*/.secrets|.secrets/*|*/.secrets/*)
+        git reset HEAD -- "$staged" 2>/dev/null || true
+        ;;
+    esac
+  done < <(git diff --cached --name-only)
   if git diff --cached --quiet; then
     echo "git-sync-development: autoshelve: nothing staged; abort branch" >&2
     git checkout development
     git branch -D "$branch" 2>/dev/null || true
     return 0
   fi
-  if git diff --cached --name-only | grep -E '(^|/)(config\.env|\.secrets)$' >/dev/null; then
+  if git diff --cached --name-only | grep -E '(^|/)(config\.env(\.bak.*)?|\.env(\.bak.*)?|\.secrets)(/|$)' | grep -vE '\.example$' >/dev/null; then
     echo "git-sync-development: autoshelve refused: secrets in index" >&2
     git reset HEAD
     git checkout development
