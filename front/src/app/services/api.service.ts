@@ -2155,6 +2155,14 @@ export interface TenantSettings {
   tse_client_id?: string | null;
   tse_api_secret?: string | null;
   tse_serial_number?: string | null;
+  /** Platform readiness for fiscal_mode=live (#468); no secrets. */
+  fiscal_live_unlock?: boolean | null;
+  fiscal_middleware_credentials_ready?: boolean | null;
+  fiscal_live_platform_ready?: boolean | null;
+  /** Platform readiness for tse_mode=live (#468); no secrets. */
+  tse_live_unlock?: boolean | null;
+  tse_provider_credentials_ready?: boolean | null;
+  tse_live_platform_ready?: boolean | null;
 }
 
 export interface OrderItemCreate {

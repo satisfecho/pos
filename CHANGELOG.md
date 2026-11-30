@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Fiscal / Wallet / TSE Settings readiness (#468):** `GET/PUT /tenant/settings` exposes non-secret live unlock and credentials-ready flags; Settings → Payments/Loyalty show locked / not-configured / ready hints. Ops unlock runbook (priority VeriFactu → Wallet → TSE; tenant 1 first; platform holds vendor accounts) in `docs/0074`, cross-linked from `0065` / `0066` / `0072`. Secrets stay ops-only.
 - **Migration tables + billing customers CSV (#467):** CLI (`import_tables_csv`, `import_billing_customers_csv`) with dry-run/apply; staff Tables/Customers **Import CSV** (preview → confirm); tenant setting `billing_customer_import_match` (default email then tax id). Sample fixtures + pytest; `docs/0062` updated. No order history import.
 - **Owner help chat options:** Documented why not to wire IDE `cursor-agent` to tenant chat, and preferred docs/RAG or Cursor SDK paths (`docs/0100-owner-help-chat-options.md`).
 - **Strict must-pay-to-close (#465):** Optional tenant Settings → Payments master toggle (default **off**). When on, unpaid billable orders block table close, soft-delete, and status → completed for dine-in/take-away (delivery opt-in). Owner/admin password override with audit when allowed. See `docs/0097-strict-must-pay-to-close.md`.

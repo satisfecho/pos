@@ -1870,9 +1870,16 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <div class="divider"></div>
                     <h3>{{ 'SETTINGS.FISCAL_INVOICING_TITLE' | translate }}</h3>
                     <p class="hint">{{ 'SETTINGS.FISCAL_INVOICING_DESC' | translate }}</p>
+                    @if (formData.fiscal_live_platform_ready) {
+                      <p class="hint" data-testid="fiscal-live-ready-hint">{{ 'SETTINGS.FISCAL_LIVE_READY_HINT' | translate }}</p>
+                    } @else if (!formData.fiscal_live_unlock) {
+                      <p class="hint" data-testid="fiscal-live-locked-hint">{{ 'SETTINGS.FISCAL_LIVE_LOCKED_HINT' | translate }}</p>
+                    } @else {
+                      <p class="hint" data-testid="fiscal-live-creds-hint">{{ 'SETTINGS.FISCAL_LIVE_CREDS_MISSING_HINT' | translate }}</p>
+                    }
                     <div class="form-group">
                       <label for="fiscal_mode">{{ 'SETTINGS.FISCAL_MODE' | translate }}</label>
-                      <select id="fiscal_mode" class="form-select" [(ngModel)]="formData.fiscal_mode" name="fiscal_mode">
+                      <select id="fiscal_mode" class="form-select" [(ngModel)]="formData.fiscal_mode" name="fiscal_mode" data-testid="fiscal-mode-select">
                         <option value="off">{{ 'SETTINGS.FISCAL_MODE_OFF' | translate }}</option>
                         <option value="test">{{ 'SETTINGS.FISCAL_MODE_TEST' | translate }}</option>
                         <option value="live">{{ 'SETTINGS.FISCAL_MODE_LIVE' | translate }}</option>
@@ -1908,6 +1915,13 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <div class="divider"></div>
                     <h3>{{ 'SETTINGS.TSE_TITLE' | translate }}</h3>
                     <p class="hint">{{ 'SETTINGS.TSE_DESC' | translate }}</p>
+                    @if (formData.tse_live_platform_ready) {
+                      <p class="hint" data-testid="tse-live-ready-hint">{{ 'SETTINGS.TSE_LIVE_READY_HINT' | translate }}</p>
+                    } @else if (!formData.tse_live_unlock) {
+                      <p class="hint" data-testid="tse-live-locked-hint">{{ 'SETTINGS.TSE_LIVE_LOCKED_HINT' | translate }}</p>
+                    } @else {
+                      <p class="hint" data-testid="tse-live-creds-hint">{{ 'SETTINGS.TSE_LIVE_CREDS_MISSING_HINT' | translate }}</p>
+                    }
                     <div class="form-group">
                       <label for="fiscal_country">{{ 'SETTINGS.FISCAL_COUNTRY' | translate }}</label>
                       <input
@@ -4160,6 +4174,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     reservation_agent_voice_enabled: true,
     reservation_agent_platform_configured: false,
     reservation_agent_platform_allowlisted: true,
+    fiscal_live_unlock: false,
+    fiscal_middleware_credentials_ready: false,
+    fiscal_live_platform_ready: false,
+    tse_live_unlock: false,
+    tse_provider_credentials_ready: false,
+    tse_live_platform_ready: false,
     post_visit_thank_you_email_enabled: false,
     daily_owner_digest_enabled: false,
     daily_owner_digest_send_time: '07:00',
@@ -4483,10 +4503,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
           fiscal_invoice_series: settings.fiscal_invoice_series?.trim() || 'VF',
           fiscal_aeat_api_secret: null,
           fiscal_country: settings.fiscal_country?.trim()?.toUpperCase() || null,
+          fiscal_live_unlock: settings.fiscal_live_unlock ?? false,
+          fiscal_middleware_credentials_ready: settings.fiscal_middleware_credentials_ready ?? false,
+          fiscal_live_platform_ready: settings.fiscal_live_platform_ready ?? false,
           tse_mode:
             settings.tse_mode === 'test' || settings.tse_mode === 'live' ? settings.tse_mode : 'off',
           tse_client_id: settings.tse_client_id?.trim() || null,
           tse_api_secret: null,
+          tse_live_unlock: settings.tse_live_unlock ?? false,
+          tse_provider_credentials_ready: settings.tse_provider_credentials_ready ?? false,
+          tse_live_platform_ready: settings.tse_live_platform_ready ?? false,
         };
         this.publicBackgroundColorPickerFallback =
           this.normalizeHex6(settings.public_background_color) ?? '#f5f5f5';
@@ -5655,6 +5681,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     updateData.reservation_agent_voice_enabled = this.formData.reservation_agent_voice_enabled ?? true;
     delete (updateData as Record<string, unknown>)['reservation_agent_platform_configured'];
     delete (updateData as Record<string, unknown>)['reservation_agent_platform_allowlisted'];
+    delete (updateData as Record<string, unknown>)['fiscal_live_unlock'];
+    delete (updateData as Record<string, unknown>)['fiscal_middleware_credentials_ready'];
+    delete (updateData as Record<string, unknown>)['fiscal_live_platform_ready'];
+    delete (updateData as Record<string, unknown>)['tse_live_unlock'];
+    delete (updateData as Record<string, unknown>)['tse_provider_credentials_ready'];
+    delete (updateData as Record<string, unknown>)['tse_live_platform_ready'];
     updateData.post_visit_thank_you_email_enabled =
       this.formData.post_visit_thank_you_email_enabled ?? false;
     updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;
@@ -5737,6 +5769,19 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.longitude = updatedSettings.longitude ?? null;
         this.formData.location_radius_meters = updatedSettings.location_radius_meters ?? 100;
         this.formData.location_check_enabled = updatedSettings.location_check_enabled ?? false;
+        this.formData.fiscal_live_unlock = updatedSettings.fiscal_live_unlock ?? false;
+        this.formData.fiscal_middleware_credentials_ready =
+          updatedSettings.fiscal_middleware_credentials_ready ?? false;
+        this.formData.fiscal_live_platform_ready =
+          updatedSettings.fiscal_live_platform_ready ?? false;
+        this.formData.tse_live_unlock = updatedSettings.tse_live_unlock ?? false;
+        this.formData.tse_provider_credentials_ready =
+          updatedSettings.tse_provider_credentials_ready ?? false;
+        this.formData.tse_live_platform_ready = updatedSettings.tse_live_platform_ready ?? false;
+        this.formData.reservation_agent_platform_configured =
+          updatedSettings.reservation_agent_platform_configured ?? false;
+        this.formData.reservation_agent_platform_allowlisted =
+          updatedSettings.reservation_agent_platform_allowlisted ?? true;
         this.api.applyTenantUiModulesFromSettings(updatedSettings);
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();

@@ -264,6 +264,42 @@ class TestFiscalInvoiceApi(PgClientTestCase):
         )
         self.assertEqual(r.status_code, 400, r.text)
 
+    def test_settings_exposes_fiscal_live_platform_readiness(self) -> None:
+        """GET /tenant/settings includes non-secret live readiness flags (#468)."""
+        h = _bearer_headers(self.owner)
+        with mock.patch("app.main.settings") as s, mock.patch(
+            "app.fiscal_providers.live_credentials_ready", return_value=False
+        ), mock.patch(
+            "app.tse_providers.live_credentials_ready", return_value=False
+        ), mock.patch(
+            "app.fiscal_invoice_service.live_mode_allowed", return_value=False
+        ), mock.patch(
+            "app.tse_service.live_mode_allowed", return_value=False
+        ):
+            s.fiscal_live_unlock = False
+            s.tse_live_unlock = False
+            r = self.client.get("/tenant/settings", headers=h)
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertIn("fiscal_live_unlock", body)
+        self.assertIn("fiscal_middleware_credentials_ready", body)
+        self.assertIn("fiscal_live_platform_ready", body)
+        self.assertIn("tse_live_unlock", body)
+        self.assertIn("tse_provider_credentials_ready", body)
+        self.assertIn("tse_live_platform_ready", body)
+        self.assertFalse(body["fiscal_live_platform_ready"])
+        self.assertFalse(body["tse_live_platform_ready"])
+        # Readiness flags are booleans only (no credential material)
+        for key in (
+            "fiscal_live_unlock",
+            "fiscal_middleware_credentials_ready",
+            "fiscal_live_platform_ready",
+            "tse_live_unlock",
+            "tse_provider_credentials_ready",
+            "tse_live_platform_ready",
+        ):
+            self.assertIsInstance(body[key], bool)
+
     def test_live_issue_with_mock_middleware(self) -> None:
         """Vertical slice: live + mock provider accepts issue (non-prod)."""
         h = _bearer_headers(self.owner)

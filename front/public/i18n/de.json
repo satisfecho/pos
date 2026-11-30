@@ -2513,7 +2513,21 @@
     "BILLING_CUSTOMER_IMPORT_MATCH": "Kunden-CSV Abgleichsschlüssel",
     "BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX": "Zuerst E-Mail, dann Steuer-ID (Standard)",
     "BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL": "Zuerst Steuer-ID, dann E-Mail",
-    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Für den CSV-Import von Rechnungskunden (Kunden → CSV oder CLI)."
+    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Für den CSV-Import von Rechnungskunden (Kunden → CSV oder CLI).",
+    "FISCAL_LIVE_LOCKED_HINT": "Live-VeriFactu ist auf diesem Server gesperrt. Satisfecho-Ops muss Fiskaly-SIGN-ES-Zugangsdaten installieren und FISCAL_LIVE_UNLOCK setzen, bevor Live wählbar ist. Testmodus funktioniert ohne das. Die Plattform hält das Anbieterkonto; Live nur pro Restaurant aktivieren, wenn bereit.",
+    "FISCAL_LIVE_CREDS_MISSING_HINT": "Live-Freischaltung ist an, aber zertifizierte Middleware-Zugangsdaten fehlen noch. Bitten Sie Satisfecho-Ops, die Fiskaly-SIGN-ES-Installation abzuschließen (docs/0074). Keine Zugangsdaten hier erfinden.",
+    "FISCAL_LIVE_READY_HINT": "Live-VeriFactu ist auf diesem Server verfügbar. Live nur für dieses Restaurant aktivieren, wenn Sie bereit sind — andere bleiben auf Aus/Test, bis Sie sie ändern.",
+    "TSE_LIVE_LOCKED_HINT": "Live-TSE ist auf diesem Server gesperrt. Satisfecho-Ops muss Fiskaly-SIGN-DE-Zugangsdaten installieren und TSE_LIVE_UNLOCK setzen, bevor Live wählbar ist. Testmodus funktioniert ohne das.",
+    "TSE_LIVE_CREDS_MISSING_HINT": "TSE-Live-Freischaltung ist an, aber Cloud-TSE-Anbieter-Zugangsdaten fehlen noch. Bitten Sie Satisfecho-Ops, die SIGN-DE-Installation abzuschließen (docs/0074).",
+    "TSE_LIVE_READY_HINT": "Live-TSE ist auf diesem Server verfügbar. Live nur für dieses Restaurant aktivieren, wenn Sie bereit sind — andere bleiben auf Aus/Test, bis Sie sie ändern.",
+    "LOYALTY_WALLET_NOT_CONFIGURED": "Apple-/Google-Wallet-Pässe sind auf diesem Server noch nicht konfiguriert. Mitglieder können beitreten und den Guthabenkarten-Link nutzen. Plattformzertifikate installiert Satisfecho-Ops (docs/0066).",
+    "LOYALTY_WALLET_READY": "Apple-Wallet- und Google-Wallet-Pässe sind für dieses Restaurant verfügbar.",
+    "LOYALTY_WALLET_TENANT_DISABLED": "Wallet-Pass-Ausstellung ist für dieses Restaurant aus. Mitglieder können den Guthabenkarten-Link weiter nutzen. Schalter einschalten, um Pässe auszustellen, wenn Plattformzertifikate bereit sind.",
+    "LOYALTY_WALLET_APPLE_ONLY": "Apple-Wallet-Pässe sind verfügbar. Google Wallet braucht einen Plattform-Issuer und Service Account (Ops; docs/0066).",
+    "LOYALTY_WALLET_GOOGLE_ONLY": "Google-Wallet-Pässe sind verfügbar. Apple Wallet braucht PassKit-Signaturzertifikate auf dem Server (Ops; docs/0066).",
+    "LOYALTY_WALLET_APPLE_FILES_MISSING": "Apple-Wallet-Env ist gesetzt, aber Zertifikatsdateien fehlen auf dem Server. Google Wallet ist verfügbar.",
+    "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "Google-Wallet-Env ist gesetzt, aber die Service-Account-JSON fehlt auf dem Server. Apple Wallet ist verfügbar.",
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "Wallet-Env ist teilweise gesetzt, aber Zertifikats- oder Issuer-Dateien fehlen auf dem Server. Beitritt und Guthabenkarte funktionieren weiter. Satisfecho-Ops um Abschluss der Installation bitten (docs/0066)."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

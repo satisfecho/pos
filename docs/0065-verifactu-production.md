@@ -79,7 +79,7 @@ Honest product status as of the #431 audit (not a certification claim):
 | **`declaración responsable` / legal SIF registration** | Legal / ops | Out of code; not claimed by Satisfecho alone. Full VeriFactu ops checklist: **Redmine #8539**. Client driver (Anahita): **Redmine #8536**. Platform unlock after credentials: GitHub **#468**. |
 | **Marketing honesty** | Done for now | `/features` + Settings describe preparation/test; do not claim “AEAT certified live” until LIVE verified |
 
-Recommended next steps: (1) Fiskaly Quick Start - [workspace.fiskaly.com/getting-started/quickstart](https://workspace.fiskaly.com/getting-started/quickstart): register at hub.fiskaly.com, create API key/secret, choose **Spain (SIGN ES)** (not the SIGN DE walkthrough). Track progress on Redmine **#8539**. (2) GitHub **#468** amvara9 unlock after credentials. (3) Redmine **#8536** Anahita onboarding (TPV fiscal for day one; hosted VeriFactu later via #8539).
+Recommended next steps: (1) Fiskaly Quick Start - [workspace.fiskaly.com/getting-started/quickstart](https://workspace.fiskaly.com/getting-started/quickstart): register at hub.fiskaly.com, create API key/secret, choose **Spain (SIGN ES)** (not the SIGN DE walkthrough). Track progress on Redmine **#8539**. (2) GitHub **#468** amvara9 unlock after credentials - **first** in the ops priority (VeriFactu → Wallet → TSE); start Live on **tenant 1** only. Platform holds Fiskaly accounts. Full steps: **`docs/0074-fiscal-certified-middleware.md`** (*Platform unlock runbook*). (3) Redmine **#8536** Anahita onboarding (TPV fiscal for day one; hosted VeriFactu later via #8539).
 
 ## Configuration
 

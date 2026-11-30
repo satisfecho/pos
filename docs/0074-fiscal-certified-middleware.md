@@ -92,6 +92,30 @@ Related: GitHub **#342**.
 
 Full checklist: Redmine **#8539**. Client driver (Anahita): Redmine **#8536**. Platform unlock: GitHub **#468**.
 
+## Platform unlock runbook (#468)
+
+Human decisions (2026-11-29 on GitHub **#468**):
+
+| Topic | Decision |
+|-------|----------|
+| **Priority order** | (1) VeriFactu ES / SIGN ES live, (2) Wallet Apple/Google pass certs (`docs/0066`), (3) TSE DE live |
+| **First tenants** | Start with **tenant id 1** (demo); enable others via Settings / ops allowlist. **Do not** auto-enable all tenants. |
+| **Vendor accounts** | **Satisfecho / platform** holds Fiskaly (and Wallet issuer) accounts and platform secrets. Per-tenant credentials only where the product already supports them (e.g. SIGN ES client UUID in `fiscal_aeat_api_secret`). Never commit secrets. |
+
+### amvara9 credential install (ops only; no secrets in git)
+
+Do this **after** Redmine **#8539** vendor/legal registration is ready. Order matches the priority table.
+
+1. **VeriFactu ES:** Put Fiskaly SIGN ES API key/secret (and optional `FISCAL_FISKALY_CLIENT_ID`) in deploy secrets / `config.env` on the host. Set `FISCAL_MIDDLEWARE_PROVIDER=fiskaly_sign_es`. Keep `FISCAL_LIVE_UNLOCK=false` until sandbox sign-off, then set `true` and restart `back`.
+2. **Wallet:** Install Apple PassKit PEMs + Google issuer JSON paths per `docs/0066`. Restart `back`. Confirm Settings → Loyalty shows Wallet ready (or staff program `wallet.detail` / availability flags).
+3. **TSE DE:** Put SIGN DE credentials + `TSE_FISKALY_TSS_ID`, set `TSE_PROVIDER=fiskaly_sign_de`, unlock with `TSE_LIVE_UNLOCK=true` only after TEST sign-off.
+
+### Per-tenant enablement (app)
+
+- Owners/admins choose `fiscal_mode` / `tse_mode` (off / test / live) and Loyalty `wallet_passes_enabled` in **Settings**. Live options return **400** until platform unlock + credentials are ready.
+- `GET/PUT /tenant/settings` exposes non-secret readiness flags for Settings UX: `fiscal_live_unlock`, `fiscal_middleware_credentials_ready`, `fiscal_live_platform_ready`, and the TSE equivalents (`tse_live_unlock`, `tse_provider_credentials_ready`, `tse_live_platform_ready`).
+- Recommended first Live restaurant: **tenant 1**. Leave other tenants on Off/Test until intentionally enabled.
+
 ## Marketing / product copy
 
 `/features` and Settings already describe preparation and locked live. Review after this ship: still **do not** claim AEAT/BSI certification by Satisfecho alone. When production Fiskaly LIVE is verified, update copy and ROADMAP row together.

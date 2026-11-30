@@ -2705,7 +2705,21 @@
     "BILLING_CUSTOMER_IMPORT_MATCH": "Customer CSV match key",
     "BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX": "Email first, then tax id (default)",
     "BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL": "Tax id first, then email",
-    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Used when importing Factura customers via CSV (Customers → Import CSV or CLI)."
+    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Used when importing Factura customers via CSV (Customers → Import CSV or CLI).",
+    "FISCAL_LIVE_LOCKED_HINT": "VeriFactu en viu està bloquejat en aquest servidor. Satisfecho ops ha d'instal·lar les credencials Fiskaly SIGN ES i activar FISCAL_LIVE_UNLOCK abans de poder triar En viu. El mode prova funciona sense això. La plataforma manté el compte del proveïdor; activeu En viu només per restaurant quan estigueu a punt.",
+    "FISCAL_LIVE_CREDS_MISSING_HINT": "El desblocatge en viu està actiu, però encara no hi ha credencials del middleware certificat. Demaneu a Satisfecho ops que acabi la instal·lació Fiskaly SIGN ES (docs/0074). No inventeu credencials aquí.",
+    "FISCAL_LIVE_READY_HINT": "VeriFactu en viu està disponible en aquest servidor. Activeu En viu només per a aquest restaurant quan estigueu a punt — la resta roman a Apagat/Prova fins que ho canvieu.",
+    "TSE_LIVE_LOCKED_HINT": "TSE en viu està bloquejat en aquest servidor. Satisfecho ops ha d'instal·lar les credencials Fiskaly SIGN DE i activar TSE_LIVE_UNLOCK abans de poder triar En viu. El mode prova funciona sense això.",
+    "TSE_LIVE_CREDS_MISSING_HINT": "El desblocatge TSE en viu està actiu, però encara no hi ha credencials del proveïdor cloud. Demaneu a Satisfecho ops que acabi la instal·lació SIGN DE (docs/0074).",
+    "TSE_LIVE_READY_HINT": "TSE en viu està disponible en aquest servidor. Activeu En viu només per a aquest restaurant quan estigueu a punt — la resta roman a Apagat/Prova fins que ho canvieu.",
+    "LOYALTY_WALLET_NOT_CONFIGURED": "Els passis d'Apple/Google Wallet encara no estan configurats en aquest servidor. Els socis poden unir-se i usar l'enllaç de la targeta de saldo. Els certificats de plataforma els instal·la Satisfecho ops (docs/0066).",
+    "LOYALTY_WALLET_READY": "Els passis d'Apple Wallet i Google Wallet estan disponibles per a aquest restaurant.",
+    "LOYALTY_WALLET_TENANT_DISABLED": "L'emissió de passis Wallet està desactivada per a aquest restaurant. Els socis poden seguir usant l'enllaç de la targeta de saldo. Activeu l'interruptor per emetre passis quan els certificats de plataforma estiguin a punt.",
+    "LOYALTY_WALLET_APPLE_ONLY": "Els passis d'Apple Wallet estan disponibles. Google Wallet necessita un emissor i compte de servei de plataforma (ops; docs/0066).",
+    "LOYALTY_WALLET_GOOGLE_ONLY": "Els passis de Google Wallet estan disponibles. Apple Wallet necessita certificats PassKit al servidor (ops; docs/0066).",
+    "LOYALTY_WALLET_APPLE_FILES_MISSING": "L'entorn Apple Wallet està definit però falten els fitxers de certificat al servidor. Google Wallet està disponible.",
+    "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "L'entorn Google Wallet està definit però falta el JSON del compte de servei al servidor. Apple Wallet està disponible.",
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "L'entorn Wallet està parcialment definit però falten certificats o fitxers de l'emissor al servidor. Unir-se i la targeta de saldo continuen funcionant. Demaneu a Satisfecho ops que acabi la instal·lació (docs/0066)."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

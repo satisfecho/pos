@@ -2739,7 +2739,21 @@
     "BILLING_CUSTOMER_IMPORT_MATCH": "Customer CSV match key",
     "BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX": "Email first, then tax id (default)",
     "BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL": "Tax id first, then email",
-    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Used when importing Factura customers via CSV (Customers → Import CSV or CLI)."
+    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Used when importing Factura customers via CSV (Customers → Import CSV or CLI).",
+    "FISCAL_LIVE_LOCKED_HINT": "Live VeriFactu is locked on this server. Satisfecho ops must install Fiskaly SIGN ES credentials and set FISCAL_LIVE_UNLOCK before you can select Live. Test mode works without that. Platform holds the vendor account; enable Live per restaurant only when ready.",
+    "FISCAL_LIVE_CREDS_MISSING_HINT": "Live unlock is on, but certified middleware credentials are not configured yet. Ask Satisfecho ops to finish the Fiskaly SIGN ES install (see docs/0074). Do not invent credentials here.",
+    "FISCAL_LIVE_READY_HINT": "Live VeriFactu is available on this server. Enable Live only for this restaurant when you are ready — other tenants stay on Off/Test until you change them.",
+    "TSE_LIVE_LOCKED_HINT": "Live TSE is locked on this server. Satisfecho ops must install Fiskaly SIGN DE credentials and set TSE_LIVE_UNLOCK before you can select Live. Test mode works without that.",
+    "TSE_LIVE_CREDS_MISSING_HINT": "TSE live unlock is on, but cloud TSE provider credentials are not configured yet. Ask Satisfecho ops to finish the SIGN DE install (see docs/0074).",
+    "TSE_LIVE_READY_HINT": "Live TSE is available on this server. Enable Live only for this restaurant when you are ready — other tenants stay on Off/Test until you change them.",
+    "LOYALTY_WALLET_NOT_CONFIGURED": "Apple/Google Wallet passes are not configured on this server yet. Members can still join and use the balance card link. Platform certificates are installed by Satisfecho ops (see docs/0066).",
+    "LOYALTY_WALLET_READY": "Apple Wallet and Google Wallet passes are available for this restaurant.",
+    "LOYALTY_WALLET_TENANT_DISABLED": "Wallet pass issuance is turned off for this restaurant. Members can still use the balance card link. Turn the toggle on to issue passes when platform certs are ready.",
+    "LOYALTY_WALLET_APPLE_ONLY": "Apple Wallet passes are available. Google Wallet needs a platform issuer + service account (ops; see docs/0066).",
+    "LOYALTY_WALLET_GOOGLE_ONLY": "Google Wallet passes are available. Apple Wallet needs PassKit signing certificates on the server (ops; see docs/0066).",
+    "LOYALTY_WALLET_APPLE_FILES_MISSING": "Apple Wallet env is set but certificate files are missing on the server. Google Wallet is available.",
+    "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "Google Wallet env is set but the service-account JSON is missing on the server. Apple Wallet is available.",
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "Wallet env is partially set but certificate or issuer files are missing on the server. Join and balance card still work. Ask Satisfecho ops to finish install (docs/0066)."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

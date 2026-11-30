@@ -89,6 +89,8 @@ When a TSE sale exists, receipt payloads (print-bridge + browser Factura/receipt
 
 Per-tenant `tse_client_id` = Fiskaly client UUID. See **`docs/0074-fiscal-certified-middleware.md`** for renewal cadence.
 
+**Ops unlock (#468):** TSE live is **third** priority after VeriFactu ES and Wallet certs. Platform holds Fiskaly SIGN DE; enable `tse_mode: live` per restaurant (start with **tenant 1**). Settings shows locked / credentials-missing / ready hints from `/tenant/settings` flags. Full steps: **`docs/0074`** (*Platform unlock runbook*).
+
 ## Testing
 
 See task **#316** / **#342** Testing instructions and pytest `back/tests/test_tse_api.py`.

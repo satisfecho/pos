@@ -4687,6 +4687,36 @@ def update_translations_for_entity(
 # ============ TENANT SETTINGS ============
 
 
+def _attach_platform_readiness_to_tenant_dict(
+    tenant_dict: dict, tenant: models.Tenant
+) -> None:
+    """Add non-secret platform readiness flags for Settings UX (#466, #468)."""
+    from . import fiscal_invoice_service as fiscal_svc
+    from . import livekit_reservation as lk_res
+    from . import tse_service as tse_svc
+    from .fiscal_providers import live_credentials_ready as fiscal_creds_ready
+    from .tse_providers import live_credentials_ready as tse_creds_ready
+
+    tenant_dict["reservation_agent_platform_configured"] = (
+        lk_res.livekit_reservation_agent_configured()
+    )
+    tenant_dict["reservation_agent_platform_allowlisted"] = (
+        lk_res.livekit_reservation_agent_allowlist_allows(tenant.id)
+    )
+
+    fiscal_unlock = bool(getattr(settings, "fiscal_live_unlock", False))
+    fiscal_creds = bool(fiscal_creds_ready())
+    tenant_dict["fiscal_live_unlock"] = fiscal_unlock
+    tenant_dict["fiscal_middleware_credentials_ready"] = fiscal_creds
+    tenant_dict["fiscal_live_platform_ready"] = bool(fiscal_svc.live_mode_allowed())
+
+    tse_unlock = bool(getattr(settings, "tse_live_unlock", False))
+    tse_creds = bool(tse_creds_ready())
+    tenant_dict["tse_live_unlock"] = tse_unlock
+    tenant_dict["tse_provider_credentials_ready"] = tse_creds
+    tenant_dict["tse_live_platform_ready"] = bool(tse_svc.live_mode_allowed())
+
+
 @app.get("/tenant/settings")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
@@ -4757,15 +4787,7 @@ def get_tenant_settings(
         tenant.clock_qr_token_hash and (tenant.clock_qr_token_encrypted or "").strip()
     )
 
-    # LiveKit reservation agent (#466): platform readiness for Settings UX (no secrets)
-    from . import livekit_reservation as lk_res
-
-    tenant_dict["reservation_agent_platform_configured"] = (
-        lk_res.livekit_reservation_agent_configured()
-    )
-    tenant_dict["reservation_agent_platform_allowlisted"] = (
-        lk_res.livekit_reservation_agent_allowlist_allows(tenant.id)
-    )
+    _attach_platform_readiness_to_tenant_dict(tenant_dict, tenant)
 
     return tenant_dict
 
@@ -5526,14 +5548,7 @@ def update_tenant_settings(
         tenant.clock_qr_token_hash and (tenant.clock_qr_token_encrypted or "").strip()
     )
 
-    from . import livekit_reservation as lk_res
-
-    tenant_dict["reservation_agent_platform_configured"] = (
-        lk_res.livekit_reservation_agent_configured()
-    )
-    tenant_dict["reservation_agent_platform_allowlisted"] = (
-        lk_res.livekit_reservation_agent_allowlist_allows(tenant.id)
-    )
+    _attach_platform_readiness_to_tenant_dict(tenant_dict, tenant)
 
     return tenant_dict
 

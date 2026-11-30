@@ -99,9 +99,11 @@ Satisfecho uses **one shared** Apple Pass Type ID and **one** Google Wallet issu
 
 ### Setup steps
 
+Ops priority for platform unlock (**#468**): Wallet is **second** after VeriFactu ES live; before TSE DE. Satisfecho holds the Apple Pass Type ID and Google issuer. Enable issuance per restaurant with `wallet_passes_enabled` (default on when program exists). First Live restaurant: **tenant 1**. See **`docs/0074-fiscal-certified-middleware.md`** (*Platform unlock runbook*).
+
 1. **Apple:** Apple Developer → Identifiers → Pass Type ID; create Pass signing certificate; download Apple WWDR intermediate; export cert + key as PEM on the server (never commit). Optionally create an APNs Auth Key (`.p8`) for push-update.
 2. **Google:** Google Pay & Wallet Console → create issuer; create a service account with Wallet Object Issuer role; download JSON to the server path in env.
-3. Set env vars (below), restart `back`, confirm `GET /public/loyalty/members/{token}/wallet` shows `apple_wallet_available` / `google_wallet_available` when files exist.
+3. Set env vars (below), restart `back`, confirm `GET /public/loyalty/members/{token}/wallet` shows `apple_wallet_available` / `google_wallet_available` when files exist. Staff **Settings → Loyalty** shows an i18n status hint when certs/issuer are missing.
 4. Join a test member → download `.pkpass` / open Google save URL. Adjust balance → Google PATCH + Apple tag/APNs (devices registered via PassKit web service).
 
 ### Operational dependencies (env)
