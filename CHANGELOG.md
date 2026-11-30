@@ -33,6 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Angular 22 upgrade (#459):** Front on Angular / CLI / build **22.3.0**, TypeScript **6.0.3**, `angularx-qrcode` **22.0.1**; exact pins kept (`npm ci --ignore-scripts`). Official `ng update` migrations applied (Eager CD opt-in, `$safeNavigationMigration`, SSR `withNoIncrementalHydration` / `trustProxyHeaders`). Docs now say Angular 22+.
 - **Public marketing logo (#460):** Replaced the generic gradient nav mark on landing, pricing, features, about, and user manual with the real Satisfecho four-square logo (`/favicon.svg` via shared `app-satisfecho-brand-mark`).
 - **Agent git-sync CHANGELOG loop (#476):** Sync parks local `[Unreleased]` bullets before pull, auto-unions `CHANGELOG.md`-only conflicts, and auto-shelves runaway dirty trees to `wip/agent-host-autoshelve-*` so the agent host cannot stay blocked for days.
+- **SMTP primary + fallback:** Global mail uses km0digital SMTP as primary; optional `SMTP_FALLBACK_*` in `config.env` retries on Gmail when primary fails. Prefer one env file: symlink `.env` → `config.env`. See `docs/0098-smtp-fallback-and-env.md`.
 
 ### Fixed
 

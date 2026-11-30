@@ -113,7 +113,7 @@ class Settings(BaseSettings):
         ),
     )
     
-    # Email configuration (primary SMTP; typically Gmail App Password)
+    # Email configuration (primary SMTP; ops default is domain mailbox / km0digital).
     smtp_host: str = Field(default="smtp.gmail.com", validation_alias="SMTP_HOST")
     smtp_port: int = Field(default=587, validation_alias="SMTP_PORT")
     smtp_user: str = Field(default="", validation_alias="SMTP_USER")
@@ -126,7 +126,7 @@ class Settings(BaseSettings):
     )
     email_from_name: str = Field(default="POS2 System", validation_alias="EMAIL_FROM_NAME")
     # Optional second SMTP host used only when primary global send/connect fails.
-    # Example: mail.km0digital.com with STARTTLS on port 587 (not tenant Settings SMTP).
+    # Ops example: Gmail App Password as fallback when km0digital primary fails.
     smtp_fallback_host: str = Field(default="", validation_alias="SMTP_FALLBACK_HOST")
     smtp_fallback_port: int = Field(default=587, validation_alias="SMTP_FALLBACK_PORT")
     smtp_fallback_user: str = Field(default="", validation_alias="SMTP_FALLBACK_USER")

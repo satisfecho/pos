@@ -4,7 +4,7 @@ Date: 2026-11-30
 
 ## Goal
 
-Keep Google SMTP as the primary global sender. Add an optional second host in `config.env` for failover. Stop maintaining a separate conflicting `.env`.
+Use the domain mailbox (km0digital) as the primary global sender. Keep Google SMTP as an optional second host in `config.env` for failover. Stop maintaining a separate conflicting `.env`.
 
 ## Config keys
 
@@ -35,14 +35,26 @@ Prefer **587**. Outbound **465** may be blocked on some networks.
 
 Status on 2026-11-30:
 
-- Local laptop: primary Gmail send OK. Fallback host reachable on 587 but authentication returns **535** until the km0 mailbox password is corrected in the panel.
-- **amvara3**: same layout applied (`config.env` + `.env` symlink); primary Gmail send OK.
+- Primary: `mail.km0digital.com:587` (`hello@satisfecho.de`, app password).
+- Fallback: `smtp.gmail.com:587` (Gmail App Password).
+- Local laptop and **amvara3**: both hosts auth + send OK after the swap.
 
 ## Single env file
 
 1. Put all values in `config.env` (gitignored).
 2. Replace a duplicate `.env` with: `ln -sf config.env .env`
 3. Docker Compose mounts `config.env` into the back container. Scripts that load `.env` then see the same file.
+
+## Compose note (port / empty overrides)
+
+`docker-compose.yml` also passes `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` into the back container from Compose interpolation. Shell env vars win over `--env-file`. If the shell still has an old `SMTP_PORT=465`, recreate with a clean env:
+
+```bash
+unset SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_USE_TLS
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file config.env up -d --force-recreate back
+```
+
+Prefer **587** for km0digital SMTP (STARTTLS). Port **465** often hangs on blocked networks.
 
 ## Test
 
@@ -56,5 +68,5 @@ Unit tests: `back/tests/test_smtp_fallback.py`.
 ## Hosts
 
 - Local / laptop: validate primary (Gmail) first.
-- Shared dev (**amvara3**): copy the same `SMTP_*` / `SMTP_FALLBACK_*` keys into that host's `config.env`, symlink `.env` if needed, restart `pos-back`.
-- Production (**amvara9**): apply later when ready; not required for this change.
+- Shared dev (**amvara3**): same `SMTP_*` (km0 primary) / `SMTP_FALLBACK_*` (Gmail) keys in `config.env`, symlink `.env` if needed, restart `pos-back`.
+- Production (**amvara9**): apply when ready; not required for this change.
