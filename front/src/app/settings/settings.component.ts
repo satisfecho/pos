@@ -836,6 +836,23 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               <h2>{{ 'SETTINGS.SECURITY' | translate }}</h2>
               <p>{{ 'SETTINGS.SECURITY_SUBTITLE' | translate }}</p>
             </div>
+            @if (isTenantOwnerOrAdmin()) {
+            <div class="form-card" style="margin-bottom: 1rem;" data-testid="settings-require-staff-otp">
+              <h3>{{ 'SETTINGS.OTP_ENFORCE_TITLE' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.OTP_ENFORCE_HINT' | translate }}</p>
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  [ngModel]="!!settings()?.require_staff_otp"
+                  (ngModelChange)="onRequireStaffOtpChange($event)"
+                  [disabled]="requireStaffOtpSaving()"
+                  name="requireStaffOtp"
+                  data-testid="require-staff-otp-toggle"
+                />
+                <span class="slider"></span>
+              </label>
+            </div>
+            }
             @if (otpStatusLoading()) {
               <div class="loading-state"><div class="spinner"></div><p>{{ 'SETTINGS.LOADING_SETTINGS' | translate }}</p></div>
             } @else if (otpRecoveryCodes()?.length) {
@@ -948,27 +965,52 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     }}
                   </button>
                 </div>
-                <div class="form-group" style="margin-top: 1.25rem;">
-                  <label for="otp-disable-password">{{ 'SETTINGS.OTP_DISABLE_ENTER_PASSWORD' | translate }}</label>
-                  <input
-                    id="otp-disable-password"
-                    type="password"
-                    autocomplete="current-password"
-                    [(ngModel)]="otpDisablePassword"
-                    name="otpDisablePassword"
-                    data-testid="otp-disable-password"
-                    [placeholder]="'AUTH.PASSWORD' | translate"
-                  />
-                  <button
-                    type="button"
-                    class="btn btn-secondary"
-                    data-testid="otp-disable-submit"
-                    (click)="disableOtp()"
-                    [disabled]="!otpDisablePassword.trim() || otpDisabling()"
-                  >
-                    {{ otpDisabling() ? ('SETTINGS.OTP_DISABLING' | translate) : ('SETTINGS.OTP_DISABLE' | translate) }}
-                  </button>
-                </div>
+                @if (otpStatus()?.can_disable_otp !== false && !otpStatus()?.require_staff_otp) {
+                  <div class="form-group" style="margin-top: 1.25rem;">
+                    <label for="otp-disable-password">{{ 'SETTINGS.OTP_DISABLE_ENTER_PASSWORD' | translate }}</label>
+                    <input
+                      id="otp-disable-password"
+                      type="password"
+                      autocomplete="current-password"
+                      [(ngModel)]="otpDisablePassword"
+                      name="otpDisablePassword"
+                      data-testid="otp-disable-password"
+                      [placeholder]="'AUTH.PASSWORD' | translate"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="otp-disable-submit"
+                      (click)="disableOtp()"
+                      [disabled]="!otpDisablePassword.trim() || otpDisabling()"
+                    >
+                      {{ otpDisabling() ? ('SETTINGS.OTP_DISABLING' | translate) : ('SETTINGS.OTP_DISABLE' | translate) }}
+                    </button>
+                  </div>
+                } @else {
+                  <p class="hint" style="margin-top: 1rem;">{{ 'SETTINGS.OTP_ENFORCE_ON_HINT' | translate }}</p>
+                  <div class="form-group" style="margin-top: 0.75rem;">
+                    <label for="otp-reset-password">{{ 'SETTINGS.OTP_RESET_ENTER_PASSWORD' | translate }}</label>
+                    <input
+                      id="otp-reset-password"
+                      type="password"
+                      autocomplete="current-password"
+                      [(ngModel)]="otpDisablePassword"
+                      name="otpResetPassword"
+                      data-testid="otp-reset-password"
+                      [placeholder]="'AUTH.PASSWORD' | translate"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="otp-reset-submit"
+                      (click)="resetOtp()"
+                      [disabled]="!otpDisablePassword.trim() || otpDisabling()"
+                    >
+                      {{ otpDisabling() ? ('SETTINGS.OTP_RESETTING' | translate) : ('SETTINGS.OTP_RESET' | translate) }}
+                    </button>
+                  </div>
+                }
                 @if (otpError()) {
                   <p class="field-error">{{ otpError() }}</p>
                 }
@@ -3938,8 +3980,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
   newProductOnSale = true;
   providerProductError = signal('');
 
-  otpStatus = signal<{ otp_enabled: boolean; recovery_codes_remaining: number } | null>(null);
+  otpStatus = signal<{
+    otp_enabled: boolean;
+    recovery_codes_remaining: number;
+    require_staff_otp?: boolean;
+    otp_enrollment_required?: boolean;
+    can_disable_otp?: boolean;
+  } | null>(null);
   otpStatusLoading = signal(false);
+  requireStaffOtpSaving = signal(false);
   otpSetupResult = signal<{ secret: string; provisioning_uri: string } | null>(null);
   otpConfirmCode = '';
   otpError = signal<string | null>(null);
@@ -5017,6 +5066,60 @@ export class SettingsComponent implements OnInit, OnDestroy {
             : detail?.message || this.translate.instant('SETTINGS.OTP_DISABLE_FAILED'),
         );
         this.otpDisabling.set(false);
+      },
+    });
+  }
+
+  resetOtp() {
+    const password = (this.otpDisablePassword || '').trim();
+    if (!password) return;
+    this.otpError.set(null);
+    this.otpDisabling.set(true);
+    this.api.resetOtp(password).subscribe({
+      next: (result) => {
+        this.otpSetupResult.set({
+          secret: result.secret,
+          provisioning_uri: result.provisioning_uri,
+        });
+        this.otpDisablePassword = '';
+        this.otpDisabling.set(false);
+        this.otpStatus.set({
+          otp_enabled: false,
+          recovery_codes_remaining: 0,
+          require_staff_otp: true,
+          can_disable_otp: false,
+        });
+      },
+      error: (err) => {
+        const detail = err?.error?.detail;
+        this.otpError.set(
+          typeof detail === 'string'
+            ? detail
+            : detail?.message || this.translate.instant('SETTINGS.OTP_RESET_FAILED'),
+        );
+        this.otpDisabling.set(false);
+      },
+    });
+  }
+
+  onRequireStaffOtpChange(checked: boolean) {
+    this.requireStaffOtpSaving.set(true);
+    this.otpError.set(null);
+    this.api.updateTenantSettings({ require_staff_otp: !!checked }).subscribe({
+      next: (s) => {
+        this.settings.set(s);
+        this.requireStaffOtpSaving.set(false);
+        this.loadOtpStatus();
+      },
+      error: (err) => {
+        this.requireStaffOtpSaving.set(false);
+        const detail = err?.error?.detail;
+        this.otpError.set(
+          typeof detail === 'string'
+            ? detail
+            : detail?.message || this.translate.instant('SETTINGS.OTP_ENFORCE_SAVE_FAILED'),
+        );
+        this.loadSettings();
       },
     });
   }

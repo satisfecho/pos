@@ -275,6 +275,9 @@ class Tenant(SQLModel, table=True):
     # Report integrity (#472): when True (default), only owner may soft-delete paid/completed orders
     delete_paid_orders_owner_only: bool = Field(default=True)
 
+    # Security (#481 / #401 follow-up): when True, tenant staff must enable TOTP
+    require_staff_otp: bool = Field(default=False)
+
     # Default tax (IVA) applied system-wide when product has no tax override
     default_tax_id: int | None = Field(default=None, foreign_key="tax.id", index=True)
     # How guest/staff surfaces show unit prices (#455): inclusive (default) | exclusive.
@@ -2215,6 +2218,8 @@ class TenantUpdate(SQLModel):
     unmark_paid_roles: list | None = None  # e.g. ["owner","admin","waiter"]
     # Report integrity (#472): True = only owner may soft-delete paid/completed orders
     delete_paid_orders_owner_only: bool | None = None
+    # Security (#481): True = all tenant staff must use 2FA
+    require_staff_otp: bool | None = None
 
     # VeriFactu / fiscal invoicing (Spain-oriented)
     fiscal_mode: str | None = Field(default=None, max_length=16)

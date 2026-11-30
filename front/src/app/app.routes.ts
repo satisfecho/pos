@@ -159,6 +159,14 @@ export const routes: Routes = [
   { path: 'kitchen', canActivate: [authGuard, uiModuleGuard('kitchen_bar'), orderAccessGuard], loadComponent: () => import('./kitchen-display/kitchen-display.component').then(m => m.KitchenDisplayComponent), data: { view: 'kitchen' } },
   { path: 'bar', canActivate: [authGuard, uiModuleGuard('kitchen_bar'), orderAccessGuard], loadComponent: () => import('./kitchen-display/kitchen-display.component').then(m => m.KitchenDisplayComponent), data: { view: 'bar' } },
 
+  // Staff 2FA enrollment / reset (all authenticated staff; #481)
+  {
+    path: 'account/security',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./account/account-security.component').then((m) => m.AccountSecurityComponent),
+  },
+
   // Admin-only routes
   { path: 'translations', redirectTo: 'settings', pathMatch: 'full' },
   { path: 'settings', canActivate: [authGuard, adminGuard], loadComponent: () => import('./settings/settings.component').then(m => m.SettingsComponent) },

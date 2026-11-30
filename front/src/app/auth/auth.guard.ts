@@ -30,17 +30,39 @@ export const authGuard: CanActivateFn = (route, state) => {
     if (url === '/paywall' || url.startsWith('/paywall/')) {
       return of(true);
     }
+    // 2FA enrollment page must stay reachable when enforce is on (#481)
+    if (url === '/account/security' || url.startsWith('/account/security/')) {
+      return of(true);
+    }
     if (user.tenant_id == null || user.role === 'platform_operator') {
       return of(true);
     }
-    return apiService.getSaasSubscription().pipe(
-      map((sub: SaasSubscription) => {
-        if (!sub.enabled || sub.has_access) {
-          return true;
+    return apiService.getOtpStatus().pipe(
+      switchMap((otp) => {
+        if (otp.otp_enrollment_required) {
+          return of(router.createUrlTree(['/account/security']));
         }
-        return router.createUrlTree(['/paywall']);
+        return apiService.getSaasSubscription().pipe(
+          map((sub: SaasSubscription) => {
+            if (!sub.enabled || sub.has_access) {
+              return true;
+            }
+            return router.createUrlTree(['/paywall']);
+          }),
+          catchError(() => of(true)),
+        );
       }),
-      catchError(() => of(true)),
+      catchError(() =>
+        apiService.getSaasSubscription().pipe(
+          map((sub: SaasSubscription) => {
+            if (!sub.enabled || sub.has_access) {
+              return true;
+            }
+            return router.createUrlTree(['/paywall']);
+          }),
+          catchError(() => of(true)),
+        ),
+      ),
     );
   };
 

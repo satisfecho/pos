@@ -42,6 +42,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Password reset confirm 500:** `/password-reset/confirm` now passes SlowAPI `response: Response` so production rate limiting does not raise and the UI no longer shows a generic reset failure after a valid email link.
 - **Agent git-sync CHANGELOG loop (#476):** Sync parks local `[Unreleased]` bullets before pull and auto-unions `CHANGELOG.md`-only conflicts so long-lived agent-host WIP no longer blocks the loop on every cycle.
 
+## [2.1.210] - 2026-11-30
+
+### Added
+
+- **Enforce staff 2FA (#481):** Settings → Security toggle `require_staff_otp` (default off). Owner/admin must enable their own authenticator first. Staff without OTP are sent to `/account/security` and blocked from other APIs until they enroll. Disable is blocked while enforced; password reset replaces the secret. See `docs/0101-enforce-staff-2fa.md`.
+
 ## [2.1.209] - 2026-11-30
 
 ### Added

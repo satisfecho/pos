@@ -39,7 +39,8 @@
     "ENTER_FULLSCREEN": "Pantalla completa",
     "EXIT_FULLSCREEN": "Sortir de la pantalla completa",
     "IMAGE_FILE_TOO_LARGE": "El fitxer ha de ser més petit que {{maxMb}} MB.",
-    "EMAIL": "Email"
+    "EMAIL": "Email",
+    "CONTINUE": "Continue"
   },
   "API_ERRORS": {
     "TENANT_NOT_FOUND": "Restaurant no trobat.",
@@ -2677,7 +2678,20 @@
     "STRICT_MUST_PAY_DELIVERY": "Aplicar a delivery",
     "STRICT_MUST_PAY_DELIVERY_HINT": "Desactivat per defecte. Activa'l per bloquejar també comandes de delivery sense pagar.",
     "STRICT_MUST_PAY_OVERRIDE": "Permetre anul·lació amb contrasenya de propietari/admin",
-    "STRICT_MUST_PAY_OVERRIDE_HINT": "Si està actiu, el propietari o admin pot introduir la contrasenya un cop per tancar o finalitzar un tiquet sense pagar en una emergència."
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "Si està actiu, el propietari o admin pot introduir la contrasenya un cop per tancar o finalitzar un tiquet sense pagar en una emergència.",
+    "OTP_ENROLLMENT_REQUIRED": "Your restaurant requires two-factor authentication. Enable it to continue.",
+    "OTP_ENFORCE_TITLE": "Require 2FA for all staff",
+    "OTP_ENFORCE_HINT": "When on, every staff account must use an authenticator app. You must enable 2FA on your own account first.",
+    "OTP_ENFORCE_ON_HINT": "2FA is required for this restaurant. You can reset (replace) your authenticator, but you cannot turn 2FA off.",
+    "OTP_RESET": "Reset authenticator",
+    "OTP_RESET_ENTER_PASSWORD": "Enter your password to reset 2FA",
+    "OTP_RESETTING": "Resetting…",
+    "OTP_RESET_FAILED": "Could not reset 2FA. Check your password.",
+    "OTP_LOAD_FAILED": "Could not load 2FA status.",
+    "OTP_SETUP_FAILED": "Could not start 2FA setup.",
+    "OTP_CONFIRM_FAILED": "Invalid code. Try again.",
+    "OTP_ENFORCE_SAVE_FAILED": "Could not update the require-2FA setting. Enable your own 2FA first.",
+    "OTP_TITLE": "Two-factor authentication"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

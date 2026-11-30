@@ -39,7 +39,8 @@
     "ENTER_FULLSCREEN": "Pantalla completa",
     "EXIT_FULLSCREEN": "Salir de pantalla completa",
     "IMAGE_FILE_TOO_LARGE": "El archivo debe ser menor de {{maxMb}} MB.",
-    "EMAIL": "Email"
+    "EMAIL": "Email",
+    "CONTINUE": "Continuar"
   },
   "API_ERRORS": {
     "TENANT_NOT_FOUND": "Restaurante no encontrado.",
@@ -2534,7 +2535,20 @@
     "STRICT_MUST_PAY_DELIVERY": "Aplicar a delivery",
     "STRICT_MUST_PAY_DELIVERY_HINT": "Desactivado por defecto. Actívalo para bloquear también pedidos de delivery sin pagar.",
     "STRICT_MUST_PAY_OVERRIDE": "Permitir anulación con contraseña de propietario/admin",
-    "STRICT_MUST_PAY_OVERRIDE_HINT": "Si está activo, el propietario o admin puede introducir su contraseña una vez para cerrar o finalizar un ticket sin pagar en una emergencia."
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "Si está activo, el propietario o admin puede introducir su contraseña una vez para cerrar o finalizar un ticket sin pagar en una emergencia.",
+    "OTP_ENROLLMENT_REQUIRED": "Su restaurante requiere autenticacion de dos factores. Activela para continuar.",
+    "OTP_ENFORCE_TITLE": "Exigir 2FA a todo el personal",
+    "OTP_ENFORCE_HINT": "Si esta activo, cada cuenta de personal debe usar una app autenticadora. Primero active 2FA en su propia cuenta.",
+    "OTP_ENFORCE_ON_HINT": "2FA es obligatorio en este restaurante. Puede restablecer el autenticador, pero no desactivar 2FA.",
+    "OTP_RESET": "Restablecer autenticador",
+    "OTP_RESET_ENTER_PASSWORD": "Introduzca su contrasena para restablecer 2FA",
+    "OTP_RESETTING": "Restableciendo…",
+    "OTP_RESET_FAILED": "No se pudo restablecer 2FA. Revise la contrasena.",
+    "OTP_LOAD_FAILED": "No se pudo cargar el estado de 2FA.",
+    "OTP_SETUP_FAILED": "No se pudo iniciar la configuracion de 2FA.",
+    "OTP_CONFIRM_FAILED": "Codigo no valido. Intentelo de nuevo.",
+    "OTP_ENFORCE_SAVE_FAILED": "No se pudo actualizar la exigencia de 2FA. Active primero su propio 2FA.",
+    "OTP_TITLE": "Two-factor authentication"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

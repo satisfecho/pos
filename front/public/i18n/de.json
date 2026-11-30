@@ -39,7 +39,8 @@
     "ENTER_FULLSCREEN": "Vollbild",
     "EXIT_FULLSCREEN": "Vollbild beenden",
     "IMAGE_FILE_TOO_LARGE": "Die Datei muss kleiner als {{maxMb}} MB sein.",
-    "EMAIL": "E-Mail"
+    "EMAIL": "E-Mail",
+    "CONTINUE": "Weiter"
   },
   "API_ERRORS": {
     "TENANT_NOT_FOUND": "Mandant nicht gefunden.",
@@ -2485,7 +2486,20 @@
     "STRICT_MUST_PAY_DELIVERY": "Für Lieferung",
     "STRICT_MUST_PAY_DELIVERY_HINT": "Standard aus. Aktivieren, um auch unbezahlte Lieferbestellungen zu sperren.",
     "STRICT_MUST_PAY_OVERRIDE": "Owner/Admin-Passwort-Override erlauben",
-    "STRICT_MUST_PAY_OVERRIDE_HINT": "Wenn aktiv, können Owner oder Admin einmal ihr Passwort eingeben, um ein unbezahlt Ticket im Notfall zu schließen."
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "Wenn aktiv, können Owner oder Admin einmal ihr Passwort eingeben, um ein unbezahlt Ticket im Notfall zu schließen.",
+    "OTP_ENROLLMENT_REQUIRED": "Ihr Restaurant verlangt Zwei-Faktor-Authentifizierung. Aktivieren Sie sie, um fortzufahren.",
+    "OTP_ENFORCE_TITLE": "2FA fur alle Mitarbeiter verlangen",
+    "OTP_ENFORCE_HINT": "Wenn aktiv, braucht jedes Mitarbeiterkonto eine Authenticator-App. Aktivieren Sie zuerst 2FA fur Ihr eigenes Konto.",
+    "OTP_ENFORCE_ON_HINT": "2FA ist fur dieses Restaurant Pflicht. Sie konnen den Authenticator zurucksetzen, aber 2FA nicht abschalten.",
+    "OTP_RESET": "Authenticator zurucksetzen",
+    "OTP_RESET_ENTER_PASSWORD": "Passwort eingeben, um 2FA zuruckzusetzen",
+    "OTP_RESETTING": "Wird zuruckgesetzt…",
+    "OTP_RESET_FAILED": "2FA konnte nicht zuruckgesetzt werden. Passwort prufen.",
+    "OTP_LOAD_FAILED": "2FA-Status konnte nicht geladen werden.",
+    "OTP_SETUP_FAILED": "2FA-Einrichtung konnte nicht gestartet werden.",
+    "OTP_CONFIRM_FAILED": "Ungultiger Code. Erneut versuchen.",
+    "OTP_ENFORCE_SAVE_FAILED": "2FA-Pflicht konnte nicht gespeichert werden. Aktivieren Sie zuerst Ihre eigene 2FA.",
+    "OTP_TITLE": "Two-factor authentication"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

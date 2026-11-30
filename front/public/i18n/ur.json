@@ -39,7 +39,8 @@
     "ENTER_FULLSCREEN": "پوری اسکرین",
     "EXIT_FULLSCREEN": "پوری اسکرین سے باہر",
     "IMAGE_FILE_TOO_LARGE": "فائل {{maxMb}} MB سے چھوٹی ہونی چاہیے۔",
-    "EMAIL": "Email"
+    "EMAIL": "Email",
+    "CONTINUE": "Continue"
   },
   "API_ERRORS": {
     "TENANT_NOT_FOUND": "ریستوران نہیں ملا۔",
@@ -2534,7 +2535,20 @@
     "STRICT_MUST_PAY_DELIVERY": "Apply to delivery",
     "STRICT_MUST_PAY_DELIVERY_HINT": "Off by default. Turn on to also block unpaid delivery orders.",
     "STRICT_MUST_PAY_OVERRIDE": "Allow owner/admin password override",
-    "STRICT_MUST_PAY_OVERRIDE_HINT": "When on, owner or admin can enter their password once to close or finish an unpaid ticket in an emergency."
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "When on, owner or admin can enter their password once to close or finish an unpaid ticket in an emergency.",
+    "OTP_ENROLLMENT_REQUIRED": "Your restaurant requires two-factor authentication. Enable it to continue.",
+    "OTP_ENFORCE_TITLE": "Require 2FA for all staff",
+    "OTP_ENFORCE_HINT": "When on, every staff account must use an authenticator app. You must enable 2FA on your own account first.",
+    "OTP_ENFORCE_ON_HINT": "2FA is required for this restaurant. You can reset (replace) your authenticator, but you cannot turn 2FA off.",
+    "OTP_RESET": "Reset authenticator",
+    "OTP_RESET_ENTER_PASSWORD": "Enter your password to reset 2FA",
+    "OTP_RESETTING": "Resetting…",
+    "OTP_RESET_FAILED": "Could not reset 2FA. Check your password.",
+    "OTP_LOAD_FAILED": "Could not load 2FA status.",
+    "OTP_SETUP_FAILED": "Could not start 2FA setup.",
+    "OTP_CONFIRM_FAILED": "Invalid code. Try again.",
+    "OTP_ENFORCE_SAVE_FAILED": "Could not update the require-2FA setting. Enable your own 2FA first.",
+    "OTP_TITLE": "Two-factor authentication"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

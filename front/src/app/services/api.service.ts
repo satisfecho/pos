@@ -1976,6 +1976,8 @@ export interface TenantSettings {
   header_background_filename?: string | null;
   opening_hours?: string | null;
   immediate_payment_required?: boolean;
+  /** When true, all tenant staff must enable TOTP (#481). Default false. */
+  require_staff_otp?: boolean;
   /** Block unpaid close / soft-delete / complete when on (#465). Default false. */
   strict_must_pay_to_close?: boolean;
   strict_must_pay_dine_in?: boolean;
@@ -2515,10 +2517,20 @@ export class ApiService {
     );
   }
 
-  getOtpStatus(): Observable<{ otp_enabled: boolean; recovery_codes_remaining: number }> {
-    return this.http.get<{ otp_enabled: boolean; recovery_codes_remaining: number }>(
-      `${this.apiUrl}/users/me/otp/status`,
-    );
+  getOtpStatus(): Observable<{
+    otp_enabled: boolean;
+    recovery_codes_remaining: number;
+    require_staff_otp?: boolean;
+    otp_enrollment_required?: boolean;
+    can_disable_otp?: boolean;
+  }> {
+    return this.http.get<{
+      otp_enabled: boolean;
+      recovery_codes_remaining: number;
+      require_staff_otp?: boolean;
+      otp_enrollment_required?: boolean;
+      can_disable_otp?: boolean;
+    }>(`${this.apiUrl}/users/me/otp/status`);
   }
 
   setupOtp(): Observable<{ secret: string; provisioning_uri: string }> {
@@ -2554,6 +2566,21 @@ export class ApiService {
     return this.http.post<{ status: string; otp_enabled: boolean }>(`${this.apiUrl}/users/me/otp/disable`, {
       password,
     });
+  }
+
+  /** Reset/replace OTP secret after password (#481). Confirm again to re-enable. */
+  resetOtp(password: string): Observable<{
+    status: string;
+    secret: string;
+    provisioning_uri: string;
+    otp_enabled: boolean;
+  }> {
+    return this.http.post<{
+      status: string;
+      secret: string;
+      provisioning_uri: string;
+      otp_enabled: boolean;
+    }>(`${this.apiUrl}/users/me/otp/reset`, { password });
   }
 
   registerProvider(data: ProviderRegisterData): Observable<RegisterResponse> {

@@ -139,6 +139,7 @@ from . import loyalty_wallet
 from . import promo_service as promo_svc
 from . import order_payment_service as order_pay_svc
 from . import order_audit as order_audit_svc
+from . import staff_otp_policy as staff_otp_policy_svc
 from . import strict_must_pay as strict_must_pay_svc
 from .order_discounts import order_level_discount_cents
 from .tenant_ui_modules import (
@@ -481,6 +482,16 @@ app.add_middleware(
 )
 
 
+def _bearer_or_cookie_access_token(request: Request) -> str | None:
+    token = request.cookies.get("access_token")
+    if token:
+        return token
+    auth = request.headers.get("authorization") or ""
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return None
+
+
 @app.middleware("http")
 async def saas_paywall_middleware(request: Request, call_next):
     """Block staff APIs for tenants without trial/subscription when SAAS_PAYWALL_ENABLED."""
@@ -495,16 +506,12 @@ async def saas_paywall_middleware(request: Request, call_next):
     if path_is_saas_exempt(request.url.path):
         return await call_next(request)
 
-    token = request.cookies.get("access_token")
-    if not token:
-        auth = request.headers.get("authorization") or ""
-        if auth.lower().startswith("bearer "):
-            token = auth[7:].strip()
+    token = _bearer_or_cookie_access_token(request)
     if not token:
         return await call_next(request)
 
     try:
-        from jose import JWTError, jwt
+        from jose import jwt
 
         payload = jwt.decode(
             token, settings.secret_key, algorithms=[settings.algorithm]
@@ -524,6 +531,60 @@ async def saas_paywall_middleware(request: Request, call_next):
     except HTTPException as exc:
         detail = exc.detail
         return JSONResponse(status_code=exc.status_code, content={"detail": detail})
+
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def staff_otp_enrollment_middleware(request: Request, call_next):
+    """When tenant.require_staff_otp, block APIs until the user enables TOTP (#481)."""
+    if request.method == "OPTIONS":
+        return await call_next(request)
+    if staff_otp_policy_svc.path_allowed_during_otp_enrollment(request.url.path):
+        return await call_next(request)
+
+    token = _bearer_or_cookie_access_token(request)
+    if not token:
+        return await call_next(request)
+
+    try:
+        from jose import jwt
+
+        payload = jwt.decode(
+            token, settings.secret_key, algorithms=[settings.algorithm]
+        )
+    except Exception:
+        return await call_next(request)
+
+    if payload.get("is_platform_operator") or payload.get("provider_id") is not None:
+        return await call_next(request)
+    tenant_id = payload.get("tenant_id")
+    sub = payload.get("sub")
+    if tenant_id is None or not sub:
+        return await call_next(request)
+
+    try:
+        with Session(engine) as session:
+            user = session.exec(
+                select(models.User).where(models.User.email == sub)
+            ).first()
+            if not user or user.tenant_id != int(tenant_id):
+                return await call_next(request)
+            tenant = session.get(models.Tenant, int(tenant_id))
+            if staff_otp_policy_svc.request_needs_otp_enrollment_block(
+                request, user, tenant
+            ):
+                lang = request.headers.get("accept-language", "en")[:5] or "en"
+                return JSONResponse(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    content={
+                        "detail": api_error_payload("otp_enrollment_required", lang),
+                        "otp_enrollment_required": True,
+                    },
+                )
+    except Exception:
+        logging.getLogger(__name__).exception("staff_otp_enrollment_middleware failed")
+        return await call_next(request)
 
     return await call_next(request)
 
@@ -3730,14 +3791,24 @@ def get_otp_status(
     current_user: Annotated[models.User, Depends(security.get_current_user)],
     session: Session = Depends(get_session),
 ) -> dict:
-    """Return whether OTP is enabled and how many unused recovery codes remain (#400)."""
+    """Return OTP status, tenant enforce flag, and enrollment need (#400 / #481)."""
     enabled = getattr(current_user, "otp_enabled", False)
     remaining = 0
     if enabled and current_user.id is not None:
         remaining = otp_recovery.unused_recovery_code_count(session, current_user.id)
+    tenant = (
+        session.get(models.Tenant, current_user.tenant_id)
+        if current_user.tenant_id is not None
+        else None
+    )
+    require_staff = staff_otp_policy_svc.tenant_requires_staff_otp(tenant)
+    enrollment = staff_otp_policy_svc.user_needs_otp_enrollment(current_user, tenant)
     return {
         "otp_enabled": enabled,
         "recovery_codes_remaining": remaining,
+        "require_staff_otp": require_staff,
+        "otp_enrollment_required": enrollment,
+        "can_disable_otp": bool(enabled) and not require_staff,
     }
 
 
@@ -3845,11 +3916,19 @@ def otp_disable(
     """Disable OTP for the current user after password re-entry (logged-in session; #401).
 
     Does not require a working authenticator code so lost-device lockout does not block disable.
-    Unauthenticated callers still cannot reach this endpoint (get_current_user).
+    When tenant.require_staff_otp is on, disable is blocked - use reset instead (#481).
     """
     user = session.get(models.User, current_user.id)
     if not user or not getattr(user, "otp_secret", None):
         return {"status": "ok", "otp_enabled": False}
+    tenant = (
+        session.get(models.Tenant, user.tenant_id) if user.tenant_id is not None else None
+    )
+    if staff_otp_policy_svc.tenant_requires_staff_otp(tenant):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=api_error_payload("otp_disable_blocked_enforced", lang),
+        )
     if not security.verify_password(body.password.strip(), user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -3861,6 +3940,42 @@ def otp_disable(
     session.add(user)
     session.commit()
     return {"status": "ok", "otp_enabled": False}
+
+
+@app.post("/users/me/otp/reset")
+def otp_reset(
+    body: OTPDisableBody,
+    current_user: Annotated[models.User, Depends(security.get_current_user)],
+    session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
+) -> dict:
+    """Replace OTP secret after password re-entry (enforce-2FA friendly reset; #481)."""
+    import pyotp
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if not security.verify_password(body.password.strip(), user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error_payload("incorrect_actor_password", lang),
+        )
+    secret = pyotp.random_base32()
+    totp = pyotp.TOTP(secret)
+    issuer = "POS"
+    label = user.email or "user"
+    provisioning_uri = totp.provisioning_uri(name=label, issuer_name=issuer)
+    otp_recovery.delete_recovery_codes_for_user(session, user.id)
+    user.otp_secret = secret
+    user.otp_enabled = False
+    session.add(user)
+    session.commit()
+    return {
+        "status": "ok",
+        "secret": secret,
+        "provisioning_uri": provisioning_uri,
+        "otp_enabled": False,
+    }
 
 
 # ============ STAFF WORK SESSION (clock in / out) ============
@@ -4774,6 +4889,20 @@ def update_tenant_settings(
         tenant.delete_paid_orders_owner_only = bool(
             tenant_update.delete_paid_orders_owner_only
         )
+    if tenant_update.require_staff_otp is not None:
+        want = bool(tenant_update.require_staff_otp)
+        if want and not (
+            getattr(current_user, "otp_enabled", False)
+            and getattr(current_user, "otp_secret", None)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error_payload(
+                    "otp_enforce_requires_own_otp",
+                    request.headers.get("accept-language", "en")[:5] or "en",
+                ),
+            )
+        tenant.require_staff_otp = want
     # Use model_fields_set so explicit null clears the default (None alone is the unset default).
     if "default_tax_id" in tenant_update.model_fields_set:
         if tenant_update.default_tax_id:
