@@ -41,6 +41,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **SMTP primary + fallback:** Global mail uses km0digital SMTP as primary; optional `SMTP_FALLBACK_*` in `config.env` retries on Gmail when primary fails. Prefer one env file: symlink `.env` → `config.env`. See `docs/0098-smtp-fallback-and-env.md`.
 - **Prod log-review gap note:** Documented why 001 can see ASGI 500 heuristics on amvara9 yet skip opening issues when the local log reviewer path is on (`docs/0099-prod-log-review-gap-password-reset.md`, #477).
 - **VeriFactu ops (#8539):** Fiskaly HUB sandbox/TEST org for Amvara is open; docs next step is API key/secret + SIGN ES TEST remisión (`docs/0065`, `docs/0074`).
+- **Pre-commit secret scan:** `scripts/git-hooks/pre-commit` blocks staging `config.env` / `.env` / `.secrets` / `config.env.bak*` and non-placeholder password/API-key assignments. `./scripts/install-git-hooks.sh` also installs a global dispatcher when `core.hooksPath` is set. See `docs/0102-pre-commit-secret-scan.md` and `docs/0103-secret-leak-autoshelve-config-env-bak.md`.
 
 ### Fixed
 

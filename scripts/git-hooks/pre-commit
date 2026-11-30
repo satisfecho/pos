@@ -104,6 +104,11 @@ def is_blocked_path(path: str) -> bool:
     name = Path(path).name
     if name in BLOCKED_BASENAMES:
         return True
+    # Backups of env files (autoshelve leak vector: config.env.bak-smtp-…)
+    if name.startswith("config.env.bak") or name.startswith(".env.bak"):
+        return True
+    if name.startswith(".secrets"):
+        return True
     norm = "/" + path.replace("\\", "/").lstrip("./")
     return any(norm.endswith(suf.replace("\\", "/")) or path == suf.lstrip("/\\") for suf in BLOCKED_PATH_SUFFIXES)
 
