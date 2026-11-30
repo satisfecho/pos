@@ -1302,6 +1302,7 @@
     "pending": "待处理",
     "preparing": "准备中",
     "ready": "已就绪",
+    "out_for_delivery": "配送中",
     "partially_delivered": "部分送达",
     "delivered": "已送达",
     "paid": "已支付",

@@ -1336,6 +1336,7 @@
     "pending": "Pending",
     "preparing": "Preparing",
     "ready": "Ready",
+    "out_for_delivery": "Out for delivery",
     "partially_delivered": "Partially Delivered",
     "delivered": "Delivered",
     "paid": "Paid",

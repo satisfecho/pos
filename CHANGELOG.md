@@ -52,6 +52,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Orders out-for-delivery label (#479):** Staff Orders status badge/dropdown now shows a translated `ORDER_STATUS.out_for_delivery` string in all shipped locales instead of the raw i18n key.
 - **Password reset confirm 500:** `/password-reset/confirm` now passes SlowAPI `response: Response` so production rate limiting does not raise and the UI no longer shows a generic reset failure after a valid email link.
 - **Agent git-sync CHANGELOG loop (#476):** Sync parks local `[Unreleased]` bullets before pull and auto-unions `CHANGELOG.md`-only conflicts so long-lived agent-host WIP no longer blocks the loop on every cycle.
 
