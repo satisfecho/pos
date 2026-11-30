@@ -1280,7 +1280,8 @@
     "GUEST_SESSION_LABEL": "Guest {{shortId}}",
     "GUEST_SESSION_UNKNOWN": "Unassigned items",
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
-    "PAYER_FACTURA_ISSUED": "Payer Factura issued."
+    "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
+    "PRECUENTA_DISCLAIMER": "This document is not a valid invoice"
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",
@@ -2599,7 +2600,12 @@
     "CAREERS_WHY_PLACEHOLDER": "Tell candidates why they should join your team…",
     "CAREERS_RETENTION": "Retention (days)",
     "CAREERS_RETENTION_HINT": "Applications auto-delete after this many days (30–730). Default 180.",
-    "CAREERS_PUBLIC_URL": "Public URL path"
+    "CAREERS_PUBLIC_URL": "Public URL path",
+    "PRECUENTA_DISCLAIMER_MODE": "Pre-cuenta / guest bill disclaimer",
+    "PRECUENTA_DISCLAIMER_AUTO": "Auto (on for Spain / ES)",
+    "PRECUENTA_DISCLAIMER_ON": "Always on",
+    "PRECUENTA_DISCLAIMER_OFF": "Off",
+    "PRECUENTA_DISCLAIMER_HINT": "Shown on non-fiscal guest bills and receipt prints only. Fiscal Factura / VeriFactu prints stay separate."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

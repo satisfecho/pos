@@ -533,7 +533,8 @@
     "GUEST_SESSION_UNKNOWN": "Unassigned items",
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
-    "DELIVERY_FEE": "رسوم التوصيل"
+    "DELIVERY_FEE": "رسوم التوصيل",
+    "PRECUENTA_DISCLAIMER": "هذا المستند ليس فاتورة صالحة"
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",
@@ -2731,7 +2732,12 @@
     "PRICE_DISPLAY_MODE": "عرض الأسعار",
     "PRICE_DISPLAY_INCLUSIVE": "شامل الضريبة (افتراضي)",
     "PRICE_DISPLAY_EXCLUSIVE": "بدون الضريبة (صافي + تسمية)",
-    "PRICE_DISPLAY_HINT": "يتحكم في كيفية ظهور أسعار الوحدات في قائمة الضيوف. الدفع والإيصالات دائماً بالسعر الشامل للضريبة."
+    "PRICE_DISPLAY_HINT": "يتحكم في كيفية ظهور أسعار الوحدات في قائمة الضيوف. الدفع والإيصالات دائماً بالسعر الشامل للضريبة.",
+    "PRECUENTA_DISCLAIMER_MODE": "تنويه فاتورة الضيف / ما قبل الفاتورة",
+    "PRECUENTA_DISCLAIMER_AUTO": "تلقائي (مفعّل لإسبانيا / ES)",
+    "PRECUENTA_DISCLAIMER_ON": "دائماً مفعّل",
+    "PRECUENTA_DISCLAIMER_OFF": "إيقاف",
+    "PRECUENTA_DISCLAIMER_HINT": "يظهر فقط على فواتير الضيوف غير الضريبية وإيصالات الطباعة. تبقى Factura / VeriFactu الضريبية منفصلة."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

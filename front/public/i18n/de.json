@@ -1105,7 +1105,8 @@
     "GUEST_SESSION_UNKNOWN": "Nicht zugewiesene Positionen",
     "ISSUE_PAYER_FACTURA": "Factura für Zahler ausstellen",
     "PAYER_FACTURA_ISSUED": "Zahler-Factura ausgestellt.",
-    "DELIVERY_FEE": "Liefergebühr"
+    "DELIVERY_FEE": "Liefergebühr",
+    "PRECUENTA_DISCLAIMER": "Dieses Dokument ist keine gültige Rechnung"
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",
@@ -2375,7 +2376,12 @@
     "PRICE_DISPLAY_MODE": "Preisanzeige",
     "PRICE_DISPLAY_INCLUSIVE": "Brutto / inkl. Steuer (Standard)",
     "PRICE_DISPLAY_EXCLUSIVE": "Netto / zzgl. Steuer",
-    "PRICE_DISPLAY_HINT": "Steuert, wie Einzelpreise im Gastmenü erscheinen. Kasse und Belege belasten immer den brutto fakturierten Betrag."
+    "PRICE_DISPLAY_HINT": "Steuert, wie Einzelpreise im Gastmenü erscheinen. Kasse und Belege belasten immer den brutto fakturierten Betrag.",
+    "PRECUENTA_DISCLAIMER_MODE": "Vorrechnung / Gastrechnung-Hinweis",
+    "PRECUENTA_DISCLAIMER_AUTO": "Auto (an für Spanien / ES)",
+    "PRECUENTA_DISCLAIMER_ON": "Immer an",
+    "PRECUENTA_DISCLAIMER_OFF": "Aus",
+    "PRECUENTA_DISCLAIMER_HINT": "Nur auf nicht-fiskalischen Gastrechnungen und Bondrucken. Fiskalische Factura / VeriFactu bleibt getrennt."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

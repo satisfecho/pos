@@ -1246,7 +1246,8 @@
     "GUEST_SESSION_UNKNOWN": "Unassigned items",
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
-    "DELIVERY_FEE": "डिलीवरी शुल्क"
+    "DELIVERY_FEE": "डिलीवरी शुल्क",
+    "PRECUENTA_DISCLAIMER": "यह दस्तावेज़ वैध चालान नहीं है"
   },
   "CUSTOMERS": {
     "TITLE": "ग्राहक (इनवॉइस)",
@@ -2565,7 +2566,12 @@
     "PRICE_DISPLAY_MODE": "मूल्य प्रदर्शन",
     "PRICE_DISPLAY_INCLUSIVE": "कर सहित (डिफ़ॉल्ट)",
     "PRICE_DISPLAY_EXCLUSIVE": "कर रहित (शुद्ध + लेबल)",
-    "PRICE_DISPLAY_HINT": "अतिथि मेनू पर इकाई कीमतें कैसे दिखें। चेकआउट और रसीदें हमेशा कर-सहित बिल्ड कुल लेती हैं।"
+    "PRICE_DISPLAY_HINT": "अतिथि मेनू पर इकाई कीमतें कैसे दिखें। चेकआउट और रसीदें हमेशा कर-सहित बिल्ड कुल लेती हैं।",
+    "PRECUENTA_DISCLAIMER_MODE": "प्री-क्युएंटा / अतिथि बिल अस्वीकरण",
+    "PRECUENTA_DISCLAIMER_AUTO": "ऑटो (स्पेन / ES के लिए चालू)",
+    "PRECUENTA_DISCLAIMER_ON": "हमेशा चालू",
+    "PRECUENTA_DISCLAIMER_OFF": "बंद",
+    "PRECUENTA_DISCLAIMER_HINT": "केवल गैर-राजकोषीय अतिथि बिल और रसीद प्रिंट पर। राजकोषीय Factura / VeriFactu अलग रहता है।"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

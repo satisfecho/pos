@@ -214,6 +214,81 @@ class TestPrintJobs(PgClientTestCase):
         self.assertEqual(len(h), 64)
         self.assertEqual(h, print_svc.hash_agent_token(raw))
 
+    def test_precuenta_disclaimer_helpers(self) -> None:
+        t = models.Tenant(name="Disc", country_code="ES")
+        self.assertTrue(print_svc.precuenta_disclaimer_enabled(t))
+        self.assertIn("válido", print_svc.precuenta_disclaimer_text(t))
+        t.precuenta_print_disclaimer_mode = "off"
+        self.assertFalse(print_svc.precuenta_disclaimer_enabled(t))
+        t.precuenta_print_disclaimer_mode = "on"
+        t.country_code = "DE"
+        self.assertTrue(print_svc.precuenta_disclaimer_enabled(t))
+        t.precuenta_print_disclaimer_mode = "auto"
+        self.assertFalse(print_svc.precuenta_disclaimer_enabled(t))
+
+    def test_receipt_payload_includes_precuenta_disclaimer_for_es(self) -> None:
+        self.t_a.country_code = "ES"
+        self.t_a.precuenta_print_disclaimer_mode = "auto"
+        self.t_a.default_language = "es"
+        self.session.add(self.t_a)
+        self.session.commit()
+
+        h = _bearer_headers(self.owner_a)
+        job_res = self.client.post(
+            "/print-jobs",
+            headers=h,
+            json={"job_type": "receipt", "order_id": self.order_id},
+        )
+        self.assertEqual(job_res.status_code, 200, job_res.text)
+        plain = job_res.json()["job"]["payload"].get("plain_text", "")
+        self.assertIn("Documento no válido como factura", plain)
+        self.assertIn(
+            "Documento no válido como factura",
+            job_res.json()["job"]["payload"].get("precuenta_disclaimer", ""),
+        )
+
+        kitchen = self.client.post(
+            "/print-jobs",
+            headers=h,
+            json={"job_type": "kitchen", "order_id": self.order_id},
+        )
+        self.assertEqual(kitchen.status_code, 200, kitchen.text)
+        kplain = kitchen.json()["job"]["payload"].get("plain_text", "")
+        self.assertNotIn("válido como factura", kplain)
+
+    def test_receipt_payload_omits_disclaimer_when_off(self) -> None:
+        self.t_a.country_code = "ES"
+        self.t_a.precuenta_print_disclaimer_mode = "off"
+        self.session.add(self.t_a)
+        self.session.commit()
+
+        h = _bearer_headers(self.owner_a)
+        job_res = self.client.post(
+            "/print-jobs",
+            headers=h,
+            json={"job_type": "receipt", "order_id": self.order_id},
+        )
+        self.assertEqual(job_res.status_code, 200, job_res.text)
+        payload = job_res.json()["job"]["payload"]
+        self.assertNotIn("válido como factura", payload.get("plain_text", ""))
+        self.assertNotIn("precuenta_disclaimer", payload)
+
+    def test_settings_precuenta_disclaimer_mode_roundtrip(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        r = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"precuenta_print_disclaimer_mode": "on"},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json().get("precuenta_print_disclaimer_mode"), "on")
+        bad = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"precuenta_print_disclaimer_mode": "maybe"},
+        )
+        self.assertEqual(bad.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

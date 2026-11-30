@@ -277,6 +277,10 @@ class Tenant(SQLModel, table=True):
     fiscal_invoice_next_number: int = Field(default=1)
     fiscal_aeat_api_secret: str | None = Field(default=None, max_length=512)
 
+    # Pre-cuenta / guest bill (non-fiscal) print disclaimer (#475): auto | on | off
+    # auto = show when country_code or fiscal_country is ES
+    precuenta_print_disclaimer_mode: str = Field(default="auto", max_length=8)
+
     # Germany TSE / KassenSichV (separate from VeriFactu — see docs/0072-tse-fiscal-compliance.md)
     fiscal_country: str | None = Field(default=None, max_length=2)  # e.g. DE, ES (UI hint)
     tse_mode: str = Field(default="off", max_length=16)  # off | test | live
@@ -2135,6 +2139,9 @@ class TenantUpdate(SQLModel):
     fiscal_mode: str | None = Field(default=None, max_length=16)
     fiscal_invoice_series: str | None = Field(default=None, max_length=32)
     fiscal_aeat_api_secret: str | None = Field(default=None, max_length=512)
+
+    # Pre-cuenta / guest bill disclaimer (#475): auto | on | off
+    precuenta_print_disclaimer_mode: str | None = Field(default=None, max_length=8)
 
     # Germany TSE (separate from VeriFactu)
     fiscal_country: str | None = Field(default=None, max_length=2)

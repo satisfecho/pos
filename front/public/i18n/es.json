@@ -1105,7 +1105,8 @@
     "GUEST_SESSION_UNKNOWN": "Ítems sin asignar",
     "ISSUE_PAYER_FACTURA": "Emitir Factura del pagador",
     "PAYER_FACTURA_ISSUED": "Factura del pagador emitida.",
-    "DELIVERY_FEE": "Gastos de envío"
+    "DELIVERY_FEE": "Gastos de envío",
+    "PRECUENTA_DISCLAIMER": "Documento no válido como factura"
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",
@@ -2424,7 +2425,12 @@
     "PRICE_DISPLAY_MODE": "Visualización de precios",
     "PRICE_DISPLAY_INCLUSIVE": "Con impuestos (predeterminado)",
     "PRICE_DISPLAY_EXCLUSIVE": "Sin impuestos (neto + etiqueta IVA)",
-    "PRICE_DISPLAY_HINT": "Controla cómo se muestran los precios unitarios en el menú. El cobro y los recibos siempre usan el total con impuestos facturado."
+    "PRICE_DISPLAY_HINT": "Controla cómo se muestran los precios unitarios en el menú. El cobro y los recibos siempre usan el total con impuestos facturado.",
+    "PRECUENTA_DISCLAIMER_MODE": "Aviso de pre-cuenta / cuenta de cliente",
+    "PRECUENTA_DISCLAIMER_AUTO": "Auto (activado para España / ES)",
+    "PRECUENTA_DISCLAIMER_ON": "Siempre activado",
+    "PRECUENTA_DISCLAIMER_OFF": "Desactivado",
+    "PRECUENTA_DISCLAIMER_HINT": "Solo en cuentas de cliente no fiscales e impresiones de recibo. La Factura / VeriFactu fiscal permanece separada."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

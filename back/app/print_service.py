@@ -17,6 +17,55 @@ AGENT_ONLINE_SECONDS = 60
 JOB_TYPES = frozenset({"kitchen", "receipt"})
 JOB_STATUSES = frozenset({"pending", "claimed", "done", "failed", "cancelled"})
 
+# Non-fiscal pre-cuenta / guest-bill disclaimer (#475). Spanish uses the legal phrasing.
+_PRECUENTA_DISCLAIMER_BY_LANG: dict[str, str] = {
+    "es": "Documento no válido como factura",
+    "ca": "Document no vàlid com a factura",
+    "en": "This document is not a valid invoice",
+    "de": "Dieses Dokument ist keine gültige Rechnung",
+    "fr": "Ce document n'est pas une facture valide",
+    "bg": "Този документ не е валидна фактура",
+    "ar": "هذا المستند ليس فاتورة صالحة",
+    "hi": "यह दस्तावेज़ वैध चालान नहीं है",
+    "ur": "یہ دستاویز درست انوائس نہیں ہے",
+    "zh-cn": "本文件不是有效发票",
+    "zh": "本文件不是有效发票",
+}
+
+
+def normalize_precuenta_disclaimer_mode(raw: str | None) -> str:
+    mode = (raw or "auto").strip().lower()
+    return mode if mode in ("auto", "on", "off") else "auto"
+
+
+def precuenta_disclaimer_enabled(tenant: models.Tenant | None) -> bool:
+    """Whether non-fiscal guest-bill / receipt prints should show the disclaimer."""
+    if tenant is None:
+        return False
+    mode = normalize_precuenta_disclaimer_mode(
+        getattr(tenant, "precuenta_print_disclaimer_mode", None)
+    )
+    if mode == "on":
+        return True
+    if mode == "off":
+        return False
+    cc = (getattr(tenant, "country_code", None) or "").strip().upper()
+    if not cc:
+        cc = (getattr(tenant, "fiscal_country", None) or "").strip().upper()
+    return cc == "ES"
+
+
+def precuenta_disclaimer_text(tenant: models.Tenant | None) -> str:
+    """Plain-text disclaimer for ESC/POS receipts; ES venues default to the Spanish legal phrase."""
+    lang = (getattr(tenant, "default_language", None) or "").strip().lower().replace("_", "-")
+    if not lang:
+        cc = (getattr(tenant, "country_code", None) or getattr(tenant, "fiscal_country", None) or "")
+        lang = "es" if str(cc).strip().upper() == "ES" else "en"
+    if lang in _PRECUENTA_DISCLAIMER_BY_LANG:
+        return _PRECUENTA_DISCLAIMER_BY_LANG[lang]
+    primary = lang.split("-", 1)[0]
+    return _PRECUENTA_DISCLAIMER_BY_LANG.get(primary, _PRECUENTA_DISCLAIMER_BY_LANG["en"])
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -240,6 +289,7 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
         plain_lines.append(f"{line['quantity']}x {line['name']}")
         if line.get("notes"):
             plain_lines.append(f"  {line['notes']}")
+    tenant = session.get(models.Tenant, order.tenant_id) if order.tenant_id else None
     if job_type == "receipt":
         plain_lines.append("-" * 32)
         plain_lines.append(f"TOTAL: {total_cents / 100:.2f}")
@@ -259,6 +309,10 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
                     plain_lines.append(f"Sig: {sig}…")
         except Exception:
             tse_fields = None
+        # Non-fiscal guest bill / pre-cuenta disclaimer (#475); never on kitchen tickets.
+        if precuenta_disclaimer_enabled(tenant):
+            plain_lines.append("-" * 32)
+            plain_lines.append(precuenta_disclaimer_text(tenant))
     else:
         tse_fields = None
     plain_lines.append("")
@@ -273,6 +327,8 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
     }
     if job_type == "receipt" and tse_fields:
         out["tse"] = tse_fields
+    if job_type == "receipt" and precuenta_disclaimer_enabled(tenant):
+        out["precuenta_disclaimer"] = precuenta_disclaimer_text(tenant)
     return out
 
 

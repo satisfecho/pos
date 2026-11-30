@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Pre-cuenta print disclaimer (#475):** Non-fiscal guest bills and ESC/POS receipt jobs can show «Documento no válido como factura» (i18n). Settings → Printing mode `auto` (default on for ES) / `on` / `off`. Fiscal VeriFactu prints stay separate.
 
 ### Changed
 

@@ -4163,6 +4163,17 @@ export class OrdersComponent implements OnInit, OnDestroy {
   </div>`
         : '';
 
+    // Non-fiscal pre-cuenta / guest bill only (#475) — never with VeriFactu fiscal block.
+    const precuentaDisclaimerBlock =
+      fiscalMeta == null && this.shouldShowPrecuentaDisclaimer(settings)
+        ? `
+  <div class="precuenta-disclaimer" data-testid="precuenta-print-disclaimer" style="margin-top: 16px; padding: 12px; border: 1px dashed #64748b; border-radius: 6px; text-align: center;">
+    <p style="margin: 0; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: #334155;">
+      ${this.escapeHtml(this.translate.instant('ORDERS.PRECUENTA_DISCLAIMER'))}
+    </p>
+  </div>`
+        : '';
+
     const tseBlock =
       tseMeta != null
         ? `
@@ -4245,6 +4256,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
     </tr>
   </table>
   ${fiscalBlock}
+  ${precuentaDisclaimerBlock}
   ${tseBlock}
   <div class="footer">${this.translate.instant('ORDERS.INVOICE_FOOTER')}</div>
   <div class="invoice-oss">${this.getInvoiceOssLine()}</div>
@@ -4257,6 +4269,15 @@ export class OrdersComponent implements OnInit, OnDestroy {
       w.document.write(html);
       w.document.close();
     }
+  }
+
+  /** Non-fiscal guest bill disclaimer (#475): auto follows ES country, on/off overrides. */
+  private shouldShowPrecuentaDisclaimer(settings: TenantSettings | null | undefined): boolean {
+    const mode = (settings?.precuenta_print_disclaimer_mode || 'auto').toString().trim().toLowerCase();
+    if (mode === 'on') return true;
+    if (mode === 'off') return false;
+    const cc = (settings?.country_code || settings?.fiscal_country || '').toString().trim().toUpperCase();
+    return cc === 'ES';
   }
 
   private getInvoiceOssLine(): string {

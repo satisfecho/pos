@@ -1105,7 +1105,8 @@
     "GUEST_SESSION_UNKNOWN": "Articles non assignés",
     "ISSUE_PAYER_FACTURA": "Émettre la Factura du payeur",
     "PAYER_FACTURA_ISSUED": "Factura du payeur émise.",
-    "DELIVERY_FEE": "Frais de livraison"
+    "DELIVERY_FEE": "Frais de livraison",
+    "PRECUENTA_DISCLAIMER": "Ce document n'est pas une facture valide"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",
@@ -2371,7 +2372,12 @@
     "PRICE_DISPLAY_MODE": "Affichage des prix",
     "PRICE_DISPLAY_INCLUSIVE": "TTC (par défaut)",
     "PRICE_DISPLAY_EXCLUSIVE": "HT (net + libellé TVA)",
-    "PRICE_DISPLAY_HINT": "Contrôle l'affichage des prix unitaires. Le paiement et les reçus utilisent toujours le total TTC facturé."
+    "PRICE_DISPLAY_HINT": "Contrôle l'affichage des prix unitaires. Le paiement et les reçus utilisent toujours le total TTC facturé.",
+    "PRECUENTA_DISCLAIMER_MODE": "Mention pré-addition / note client",
+    "PRECUENTA_DISCLAIMER_AUTO": "Auto (activé pour l’Espagne / ES)",
+    "PRECUENTA_DISCLAIMER_ON": "Toujours activé",
+    "PRECUENTA_DISCLAIMER_OFF": "Désactivé",
+    "PRECUENTA_DISCLAIMER_HINT": "Uniquement sur les notes client non fiscales et reçus. La Factura / VeriFactu fiscale reste distincte."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

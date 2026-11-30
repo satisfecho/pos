@@ -1246,7 +1246,8 @@
     "GUEST_SESSION_UNKNOWN": "Ítems sense assignar",
     "ISSUE_PAYER_FACTURA": "Emetre Factura del pagador",
     "PAYER_FACTURA_ISSUED": "Factura del pagador emesa.",
-    "DELIVERY_FEE": "Despeses d'enviament"
+    "DELIVERY_FEE": "Despeses d'enviament",
+    "PRECUENTA_DISCLAIMER": "Document no vàlid com a factura"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",
@@ -2565,7 +2566,12 @@
     "PRICE_DISPLAY_MODE": "Visualització de preus",
     "PRICE_DISPLAY_INCLUSIVE": "Amb impostos (per defecte)",
     "PRICE_DISPLAY_EXCLUSIVE": "Sense impostos (net + etiqueta IVA)",
-    "PRICE_DISPLAY_HINT": "Controla com es mostren els preus unitaris al menú. El cobrament i els rebuts sempre usen el total amb impostos facturat."
+    "PRICE_DISPLAY_HINT": "Controla com es mostren els preus unitaris al menú. El cobrament i els rebuts sempre usen el total amb impostos facturat.",
+    "PRECUENTA_DISCLAIMER_MODE": "Avís de pre-compte / compte de client",
+    "PRECUENTA_DISCLAIMER_AUTO": "Auto (actiu per a Espanya / ES)",
+    "PRECUENTA_DISCLAIMER_ON": "Sempre actiu",
+    "PRECUENTA_DISCLAIMER_OFF": "Desactivat",
+    "PRECUENTA_DISCLAIMER_HINT": "Només en comptes de client no fiscals i impressions de rebut. La Factura / VeriFactu fiscal roman separada."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

@@ -1246,7 +1246,8 @@
     "GUEST_SESSION_UNKNOWN": "Unassigned items",
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
-    "DELIVERY_FEE": "配送费"
+    "DELIVERY_FEE": "配送费",
+    "PRECUENTA_DISCLAIMER": "本文件不是有效发票"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",
@@ -2565,7 +2566,12 @@
     "PRICE_DISPLAY_MODE": "价格显示",
     "PRICE_DISPLAY_INCLUSIVE": "含税（默认）",
     "PRICE_DISPLAY_EXCLUSIVE": "不含税（净价 + 标签）",
-    "PRICE_DISPLAY_HINT": "控制客人菜单上单价的显示方式。结账与小票始终按含税计费总额收费。"
+    "PRICE_DISPLAY_HINT": "控制客人菜单上单价的显示方式。结账与小票始终按含税计费总额收费。",
+    "PRECUENTA_DISCLAIMER_MODE": "预结单 / 宾客账单声明",
+    "PRECUENTA_DISCLAIMER_AUTO": "自动（西班牙 / ES 开启）",
+    "PRECUENTA_DISCLAIMER_ON": "始终开启",
+    "PRECUENTA_DISCLAIMER_OFF": "关闭",
+    "PRECUENTA_DISCLAIMER_HINT": "仅显示在非税务宾客账单和收据打印上。税务 Factura / VeriFactu 保持独立。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

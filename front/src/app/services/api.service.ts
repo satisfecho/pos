@@ -2051,6 +2051,11 @@ export interface TenantSettings {
   fiscal_mode?: 'off' | 'test' | 'live' | string | null;
   fiscal_invoice_series?: string | null;
   fiscal_aeat_api_secret?: string | null;
+  /**
+   * Pre-cuenta / guest bill (non-fiscal) print disclaimer (#475).
+   * auto = on when country_code or fiscal_country is ES; on = always; off = never.
+   */
+  precuenta_print_disclaimer_mode?: 'auto' | 'on' | 'off' | string | null;
   /** Fiscal regime hint (e.g. DE, ES); independent of VeriFactu/TSE mode switches */
   fiscal_country?: string | null;
   /** Germany TSE / KassenSichV: off | test | live */

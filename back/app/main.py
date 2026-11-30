@@ -4805,6 +4805,21 @@ def update_tenant_settings(
             tenant.fiscal_aeat_api_secret = tenant_update.fiscal_aeat_api_secret.strip()[:512]
         # Empty = keep existing
 
+    if tenant_update.precuenta_print_disclaimer_mode is not None:
+        pdm = (
+            tenant_update.precuenta_print_disclaimer_mode.strip().lower()
+            if isinstance(tenant_update.precuenta_print_disclaimer_mode, str)
+            else ""
+        )
+        if pdm in ("auto", "on", "off"):
+            tenant.precuenta_print_disclaimer_mode = pdm
+        elif pdm == "":
+            tenant.precuenta_print_disclaimer_mode = "auto"
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="precuenta_print_disclaimer_mode must be auto, on, or off",
+            )
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()
