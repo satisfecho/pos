@@ -88,10 +88,14 @@ Progress (2026-11-30): Fiskaly HUB **sandbox / TEST** org for Amvara Consulting 
 
 1. Open Fiskaly Quick Start: [workspace.fiskaly.com/getting-started/quickstart](https://workspace.fiskaly.com/getting-started/quickstart).
 2. ~~Register at [hub.fiskaly.com](https://hub.fiskaly.com) under **Amvara Consulting S.L.**~~ Done (sandbox).
-3. Create an API Key + Secret in the HUB (secret shown once; deploy secrets only). **Next.**
+3. Create an API Key + Secret in the HUB (secret shown once; deploy secrets only).
 4. Stay on **sandbox / TEST** (default for new orgs). Done for now.
 5. On Quick Start, choose **Spain (SIGN ES)** (Taxpayer, Signer, Invoice / Verifactu). The hands-on walkthrough on that page is **SIGN DE** - do not use it for VeriFactu.
-6. Create a TEST taxpayer/client; wire TEST credentials into deploy/local secrets; run one TEST remisión via the POS adapter. Keep `FISCAL_LIVE_UNLOCK=false` until sign-off.
+6. **Managed org required:** SIGN ES API keys must belong to a HUB **Organization UNIT** (managed merchant org), not the top-level Group. Keys from the main org auth OK but taxpayer/invoice calls return `not a managed organization`.
+7. Under that managed org: create taxpayer (`SPAIN_OTHER` for VeriFactu) → signer → client. Put the **client UUID** in `FISCAL_FISKALY_TEST_CLIENT_ID` (not the organization UUID).
+8. Wire TEST key/secret into local/deploy secrets; run one TEST remisión via the POS adapter. Keep `FISCAL_LIVE_UNLOCK=false` until sign-off.
+
+Auth note: SIGN ES `/auth` returns `access_token.bearer` (object). The POS adapter extracts the JWT bearer string.
 
 Full checklist: Redmine **#8539**. Client driver (Anahita): Redmine **#8536**. Platform unlock: GitHub **#468**.
 

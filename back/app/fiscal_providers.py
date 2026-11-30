@@ -304,6 +304,25 @@ def _submit_fiskaly_sign_es(
         }
 
 
+def _extract_bearer_token(value: Any) -> str | None:
+    """SIGN ES returns access_token as {bearer, expires_*} (or a plain JWT string)."""
+    if isinstance(value, str):
+        tok = value.strip()
+        if tok.lower().startswith("bearer "):
+            tok = tok[7:].strip()
+        return tok or None
+    if isinstance(value, dict):
+        for key in ("bearer", "access_token", "token"):
+            inner = value.get(key)
+            if isinstance(inner, str) and inner.strip():
+                return _extract_bearer_token(inner)
+            if isinstance(inner, dict):
+                nested = _extract_bearer_token(inner)
+                if nested:
+                    return nested
+    return None
+
+
 def _fiskaly_auth(base: str, api_key: str, api_secret: str) -> str | None:
     url = f"{base.rstrip('/')}/auth"
     try:
@@ -320,12 +339,14 @@ def _fiskaly_auth(base: str, api_key: str, api_secret: str) -> str | None:
         if isinstance(body, dict):
             content = body.get("content") if isinstance(body.get("content"), dict) else body
             if isinstance(content, dict):
-                token = content.get("access_token") or content.get("token")
+                token = _extract_bearer_token(
+                    content.get("access_token") or content.get("token")
+                )
                 if token:
-                    return str(token)
-            token = body.get("access_token") or body.get("token")
+                    return token
+            token = _extract_bearer_token(body.get("access_token") or body.get("token"))
             if token:
-                return str(token)
+                return token
         return None
     except requests.RequestException as exc:
         logger.warning("fiskaly SIGN ES auth failed: %s", exc)

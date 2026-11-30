@@ -371,6 +371,17 @@ class TestFiscalInvoiceApi(PgClientTestCase):
         self.assertEqual(rates, [10, 21])
         self.assertEqual(sum(int(x["full_amount_cents"]) for x in lines), 1500)
 
+    def test_fiskaly_extract_bearer_token_nested(self) -> None:
+        from app.fiscal_providers import _extract_bearer_token
+
+        self.assertEqual(
+            _extract_bearer_token({"bearer": "eyJabc", "expires_in": 3600}),
+            "eyJabc",
+        )
+        self.assertEqual(_extract_bearer_token("Bearer eyJxyz"), "eyJxyz")
+        self.assertEqual(_extract_bearer_token("eyJplain"), "eyJplain")
+        self.assertIsNone(_extract_bearer_token({"expires_in": 1}))
+
     def test_fiskaly_test_vs_live_credential_selection(self) -> None:
         from app import fiscal_providers as fp
         from app.settings import settings as ps
