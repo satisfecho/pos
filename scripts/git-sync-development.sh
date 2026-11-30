@@ -29,9 +29,24 @@ clear_block_stamp() {
 
 write_block_stamp() {
   local reason="${1:-unknown}"
+  local now first_ts
+  now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   mkdir -p "$(dirname "$BLOCK_FILE")"
+  # Keep first_ts across rewrites so the watchdog age does not reset every
+  # failed sync (loop rewrites this file each cycle while conflicts remain).
+  first_ts=""
+  if [[ -f "$BLOCK_FILE" ]]; then
+    first_ts="$(grep -E '^first_ts=' "$BLOCK_FILE" 2>/dev/null | head -1 | cut -d= -f2- || true)"
+    if [[ -z "${first_ts}" ]]; then
+      first_ts="$(grep -E '^ts=' "$BLOCK_FILE" 2>/dev/null | head -1 | cut -d= -f2- || true)"
+    fi
+  fi
+  if [[ -z "${first_ts}" ]]; then
+    first_ts="${now}"
+  fi
   {
-    echo "ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "first_ts=${first_ts}"
+    echo "ts=${now}"
     echo "reason=${reason}"
     echo "cwd=${ROOT}"
     echo "branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
@@ -40,7 +55,7 @@ write_block_stamp() {
     echo "--- unmerged ---"
     git diff --name-only --diff-filter=U 2>/dev/null || true
   } >"$BLOCK_FILE"
-  echo "git-sync-development: wrote blocker stamp ${BLOCK_FILE} (${reason})" >&2
+  echo "git-sync-development: wrote blocker stamp ${BLOCK_FILE} (${reason}; first_ts=${first_ts})" >&2
 }
 
 has_unmerged_paths() {

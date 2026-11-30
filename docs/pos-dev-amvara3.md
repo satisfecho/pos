@@ -68,6 +68,10 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 | After fix | **010** running again; `#460` moved to `WIP-`; `#459` is `UNTESTED-`; FEAT queue still holds `#461`-`#468`. |
 | Risk | ~100+ uncommitted Angular 22 files on the host can cause stash/CHANGELOG conflicts again until #459 is committed. |
 
+**Conflict handling (already in loop):** `git-sync-development.sh` refuses pull when unmerged and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog escalates to a GitHub issue after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30). Do **not** auto-resolve conflicts in the loop.
+
+**2026-11-30 fix:** The stamp used to rewrite `ts=` / mtime every failed sync, so the watchdog age never reached 30 minutes. Stamps now keep stable `first_ts=`; the watchdog ages from that.
+
 ### Incident 2026-11-21 - why GitHub issues were not picked up
 
 Symptom: open issue [#447](https://github.com/satisfecho/pos/issues/447) (`FEAT: trabaja con nosotros`) stayed without `agent:planned` and without `agents2/tasks/FEAT-447-*.md`.

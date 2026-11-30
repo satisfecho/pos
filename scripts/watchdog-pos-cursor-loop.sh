@@ -68,10 +68,27 @@ log_msg() {
   echo "$line" >>"$WATCH_LOG" 2>/dev/null || true
 }
 
+# Prefer first_ts= inside the stamp (stable across rewrites). Fall back to
+# file mtime for older stamps that only had ts= rewritten each sync.
 block_age_seconds() {
   [ -f "$BLOCK_FILE" ] || return 1
-  local now mtime
+  local now first_ts epoch mtime
   now="$(date +%s)"
+  first_ts="$(grep -E '^first_ts=' "$BLOCK_FILE" 2>/dev/null | head -1 | cut -d= -f2- || true)"
+  if [[ -z "${first_ts}" ]]; then
+    first_ts="$(grep -E '^ts=' "$BLOCK_FILE" 2>/dev/null | head -1 | cut -d= -f2- || true)"
+  fi
+  if [[ -n "${first_ts}" ]]; then
+    if epoch="$(date -u -d "${first_ts}" +%s 2>/dev/null)"; then
+      echo $((now - epoch))
+      return 0
+    fi
+    # macOS date(1)
+    if epoch="$(date -u -j -f "%Y-%m-%dT%H:%M:%SZ" "${first_ts}" +%s 2>/dev/null)"; then
+      echo $((now - epoch))
+      return 0
+    fi
+  fi
   if mtime="$(stat -c %Y "$BLOCK_FILE" 2>/dev/null)"; then
     :
   elif mtime="$(stat -f %m "$BLOCK_FILE" 2>/dev/null)"; then
