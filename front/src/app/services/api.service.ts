@@ -1731,6 +1731,18 @@ export interface OrderPaymentLeg {
   order_item_ids?: number[];
 }
 
+/** Append-only order change audit row (#473). */
+export interface OrderChangeEvent {
+  id: number;
+  order_id: number;
+  actor_user_id: number | null;
+  actor_name?: string | null;
+  action: string;
+  summary: string;
+  payload?: Record<string, unknown> | null;
+  created_at: string | null;
+}
+
 export interface Order {
   id: number;
   table_name: string;
@@ -3471,6 +3483,39 @@ export class ApiService {
 
   deleteOrder(orderId: number): Observable<{ status: string; order_id: number }> {
     return this.http.delete<{ status: string; order_id: number }>(`${this.apiUrl}/orders/${orderId}`);
+  }
+
+  /** Owner/admin: audit trail for one order (#473). */
+  getOrderChangeEvents(orderId: number): Observable<{
+    order_id: number;
+    deleted_at: string | null;
+    events: OrderChangeEvent[];
+    count: number;
+  }> {
+    return this.http.get<{
+      order_id: number;
+      deleted_at: string | null;
+      events: OrderChangeEvent[];
+      count: number;
+    }>(`${this.apiUrl}/orders/${orderId}/change-events`);
+  }
+
+  /** Owner/admin: tenant audit list with optional date / order filter (#473). */
+  listOrderChangeEvents(opts?: {
+    fromDate?: string;
+    toDate?: string;
+    orderId?: number;
+    limit?: number;
+  }): Observable<{ events: OrderChangeEvent[]; count: number }> {
+    let params = new HttpParams();
+    if (opts?.fromDate) params = params.set('from_date', opts.fromDate);
+    if (opts?.toDate) params = params.set('to_date', opts.toDate);
+    if (opts?.orderId != null) params = params.set('order_id', String(opts.orderId));
+    if (opts?.limit != null) params = params.set('limit', String(opts.limit));
+    return this.http.get<{ events: OrderChangeEvent[]; count: number }>(
+      `${this.apiUrl}/orders/change-events`,
+      { params },
+    );
   }
 
   setOrderBillingCustomer(orderId: number, billingCustomerId: number | null): Observable<{ order_id: number; billing_customer_id: number | null }> {

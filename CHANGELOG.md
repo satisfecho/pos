@@ -36,6 +36,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent git-sync CHANGELOG loop (#476):** Sync parks local `[Unreleased]` bullets before pull and auto-unions `CHANGELOG.md`-only conflicts so long-lived agent-host WIP no longer blocks the loop on every cycle.
 
+## [2.1.209] - 2026-11-30
+
+### Added
+
+- **Order change audit log (#473):** Append-only tenant audit for mark paid, unmark paid, payment legs, soft-delete, and staff item cancel/remove/edit. Owner/admin APIs and UI on Orders (per order) and Reports (date filter). See `docs/0096-order-change-audit.md`.
+
 ## [2.1.208] - 2026-11-27
 
 ### Added

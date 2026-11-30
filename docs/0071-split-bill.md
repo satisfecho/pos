@@ -46,6 +46,12 @@ Permission: existing **`order:mark_paid`** for mark/unmark and the policy endpoi
 - `GET /tenant/order-payment-policy` also returns `delete_paid_orders_owner_only`, `can_delete_paid_orders`, `can_delete_unpaid_orders`.
 - Who deleted is stored on `order.deleted_by_user_id` (and logged).
 
+### Order change audit (#473)
+
+- Append-only `order_change_event` rows for mark paid, unmark paid, payment legs, soft-delete, and staff item cancel/remove/edit (after kitchen).
+- Owner/admin APIs: `GET /orders/{id}/change-events`, `GET /orders/change-events?from_date=&to_date=`.
+- UI: Orders audit modal; Reports date-filtered audit table. See `docs/0096-order-change-audit.md`.
+
 ## Stripe
 
 - **MVP:** staff-recorded **cash / terminal / other** (and existing single-intent guest Stripe confirm still settles the whole order as one leg).

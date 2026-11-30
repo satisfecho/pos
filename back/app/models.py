@@ -1465,6 +1465,23 @@ class OrderPaymentItem(TenantMixin, table=True):
     amount_cents: int = Field(ge=1)
 
 
+class OrderChangeEvent(TenantMixin, table=True):
+    """Append-only audit row for material order changes (#473)."""
+
+    __tablename__ = "order_change_event"
+
+    id: int | None = Field(default=None, primary_key=True)
+    order_id: int = Field(foreign_key="order.id", index=True)
+    actor_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
+    action: str = Field(max_length=64, index=True)
+    summary: str = Field(default="", max_length=500)
+    payload: dict | list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False, index=True),
+    )
+
+
 class OfflineOrderIdempotency(TenantMixin, table=True):
     """Ledger so staff offline cash sales sync without double-creating orders (#319)."""
 

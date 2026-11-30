@@ -21,6 +21,7 @@ import { FormsModule } from '@angular/forms';
 import { SidebarComponent } from '../shared/sidebar.component';
 import {
   ApiService,
+  OrderChangeEvent,
   SalesReport,
   User,
   WorkSession,
@@ -62,6 +63,11 @@ export class ReportsComponent implements OnInit {
   workSessions = signal<WorkSession[]>([]);
   workSessionsLoading = signal(false);
   workSessionsError = signal<string | null>(null);
+  /** Owner/admin order change audit (#473). */
+  orderChangeEvents = signal<OrderChangeEvent[]>([]);
+  orderChangeEventsLoading = signal(false);
+  orderChangeEventsError = signal<string | null>(null);
+  orderChangeFilterOrderId = signal('');
   workSessionsLive = signal<WorkSession[]>([]);
   workSessionsLiveLoading = signal(false);
   workSessionsLiveError = signal<string | null>(null);
@@ -256,17 +262,71 @@ export class ReportsComponent implements OnInit {
         this.report.set(data);
         this.loading.set(false);
         this.loadWorkSessions();
+        this.loadOrderChangeEvents();
       },
       error: (err) => {
         this.error.set(err?.message || 'Failed to load report');
         this.loading.set(false);
         this.loadWorkSessions();
+        this.loadOrderChangeEvents();
       },
     });
   }
 
   canViewAttendance(): boolean {
     return this.permissions.hasPermission(this.api.getCurrentUser(), 'report:read');
+  }
+
+  /** Order change audit is owner/admin only (#473). */
+  canViewOrderAudit(): boolean {
+    return this.permissions.isAdmin(this.api.getCurrentUser());
+  }
+
+  loadOrderChangeEvents(): void {
+    if (!this.canViewOrderAudit()) {
+      this.orderChangeEvents.set([]);
+      this.orderChangeEventsError.set(null);
+      return;
+    }
+    const from = this.fromDate();
+    const to = this.toDate();
+    if (!from || !to) return;
+    this.orderChangeEventsLoading.set(true);
+    this.orderChangeEventsError.set(null);
+    const rawId = (this.orderChangeFilterOrderId() || '').trim();
+    const orderId = rawId ? Number(rawId) : undefined;
+    this.api
+      .listOrderChangeEvents({
+        fromDate: from,
+        toDate: to,
+        orderId: orderId != null && Number.isFinite(orderId) ? orderId : undefined,
+        limit: 200,
+      })
+      .subscribe({
+        next: (body) => {
+          this.orderChangeEvents.set(body.events || []);
+          this.orderChangeEventsLoading.set(false);
+        },
+        error: () => {
+          this.orderChangeEvents.set([]);
+          this.orderChangeEventsLoading.set(false);
+          this.orderChangeEventsError.set(
+            this.translate.instant('REPORTS.ORDER_AUDIT_LOAD_ERROR'),
+          );
+        },
+      });
+  }
+
+  formatOrderAuditAction(action: string): string {
+    const key = `REPORTS.ORDER_AUDIT_ACTION_${(action || '').toUpperCase()}`;
+    const translated = this.translate.instant(key);
+    return translated !== key ? translated : action;
+  }
+
+  formatOrderAuditTime(iso: string | null): string {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? iso : d.toLocaleString();
   }
 
   @HostListener('document:click', ['$event'])

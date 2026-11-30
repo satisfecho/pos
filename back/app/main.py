@@ -138,6 +138,7 @@ from . import loyalty_service as loyalty_svc
 from . import loyalty_wallet
 from . import promo_service as promo_svc
 from . import order_payment_service as order_pay_svc
+from . import order_audit as order_audit_svc
 from .order_discounts import order_level_discount_cents
 from .tenant_ui_modules import (
     merge_tenant_ui_modules_patch,
@@ -15517,6 +15518,21 @@ def mark_order_paid(
             note="Full settlement (mark-paid)",
             settle_if_covered=True,
         )
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_MARK_PAID,
+            summary=f"Marked paid ({method}, {remaining} cents)",
+            payload={
+                "payment_method": method,
+                "amount_cents": remaining,
+                "tip_percent_applied": tip_pct,
+                "tip_amount_cents": tip_amt,
+            },
+        )
+        session.commit()
     else:
         now = datetime.now(timezone.utc)
         order.paid_at = now
@@ -15526,6 +15542,20 @@ def mark_order_paid(
         ) or method
         order.status = order_pay_svc.status_after_full_payment(session, order)
         session.add(order)
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_MARK_PAID,
+            summary=f"Marked paid ({method}, already covered)",
+            payload={
+                "payment_method": method,
+                "amount_cents": 0,
+                "tip_percent_applied": tip_pct,
+                "tip_amount_cents": tip_amt,
+            },
+        )
         session.commit()
         session.refresh(order)
         recon = order_pay_svc.reconciliation_dict(session, order)
@@ -15588,6 +15618,102 @@ def get_order_payments(
     return {"order_id": order.id, "paid_at": order.paid_at.isoformat() if order.paid_at else None, **recon}
 
 
+def _order_change_actor_names(
+    session: Session, events: list[models.OrderChangeEvent]
+) -> dict[int, str]:
+    ids = {e.actor_user_id for e in events if e.actor_user_id}
+    if not ids:
+        return {}
+    users = session.exec(select(models.User).where(models.User.id.in_(ids))).all()
+    out: dict[int, str] = {}
+    for u in users:
+        if u.id is None:
+            continue
+        name = (u.full_name or "").strip() or (u.email or "").strip() or f"user:{u.id}"
+        out[u.id] = name
+    return out
+
+
+@app.get("/orders/change-events")
+def list_order_change_events(
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+    from_date: date | None = Query(None, description="Inclusive start date (tenant-local calendar day UTC)"),
+    to_date: date | None = Query(None, description="Inclusive end date"),
+    order_id: int | None = Query(None, description="Optional order filter"),
+    limit: int = Query(200, ge=1, le=500),
+) -> dict:
+    """Owner/admin: tenant order change audit, optional date / order filter (#473)."""
+    stmt = select(models.OrderChangeEvent).where(
+        models.OrderChangeEvent.tenant_id == current_user.tenant_id
+    )
+    if order_id is not None:
+        stmt = stmt.where(models.OrderChangeEvent.order_id == order_id)
+    if from_date is not None:
+        start = datetime.combine(from_date, time.min, tzinfo=timezone.utc)
+        stmt = stmt.where(models.OrderChangeEvent.created_at >= start)
+    if to_date is not None:
+        end = datetime.combine(to_date, time.max, tzinfo=timezone.utc)
+        stmt = stmt.where(models.OrderChangeEvent.created_at <= end)
+    stmt = stmt.order_by(models.OrderChangeEvent.created_at.desc()).limit(limit)
+    events = list(session.exec(stmt).all())
+    names = _order_change_actor_names(session, events)
+    return {
+        "events": [
+            order_audit_svc.event_to_dict(
+                e, actor_name=names.get(e.actor_user_id) if e.actor_user_id else None
+            )
+            for e in events
+        ],
+        "count": len(events),
+    }
+
+
+@app.get("/orders/{order_id}/change-events")
+def get_order_change_events(
+    order_id: int,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+    limit: int = Query(100, ge=1, le=500),
+) -> dict:
+    """Owner/admin: audit trail for one order (#473). Includes soft-deleted orders."""
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    events = list(
+        session.exec(
+            select(models.OrderChangeEvent)
+            .where(
+                models.OrderChangeEvent.tenant_id == current_user.tenant_id,
+                models.OrderChangeEvent.order_id == order_id,
+            )
+            .order_by(models.OrderChangeEvent.created_at.desc())
+            .limit(limit)
+        ).all()
+    )
+    names = _order_change_actor_names(session, events)
+    return {
+        "order_id": order.id,
+        "deleted_at": order.deleted_at.isoformat() if order.deleted_at else None,
+        "events": [
+            order_audit_svc.event_to_dict(
+                e, actor_name=names.get(e.actor_user_id) if e.actor_user_id else None
+            )
+            for e in events
+        ],
+        "count": len(events),
+    }
+
+
 @app.post("/orders/{order_id}/payments")
 def post_order_payment(
     order_id: int,
@@ -15618,6 +15744,35 @@ def post_order_payment(
         guest_session_id=body.guest_session_id,
         settle_if_covered=True,
     )
+    settled = bool(order.paid_at)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_PAYMENT_ADD,
+        summary=(
+            f"Payment {payment.amount_cents} cents via {payment.payment_method}"
+            + (" (settled)" if settled else "")
+        ),
+        payload={
+            "payment_id": payment.id,
+            "amount_cents": payment.amount_cents,
+            "payment_method": payment.payment_method,
+            "settled": settled,
+        },
+    )
+    if settled:
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_MARK_PAID,
+            summary=f"Settled via payment leg ({payment.payment_method})",
+            payload={"payment_id": payment.id, "payment_method": payment.payment_method},
+        )
+    session.commit()
 
     if order.paid_at:
         try:
@@ -15679,6 +15834,20 @@ def delete_order_payment(
     if not order or order.deleted_at is not None:
         raise HTTPException(status_code=404, detail="Order not found")
     row = order_pay_svc.void_payment(session, order=order, payment_id=payment_id)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_PAYMENT_VOID,
+        summary=f"Voided payment {row.amount_cents} cents ({row.payment_method})",
+        payload={
+            "payment_id": row.id,
+            "amount_cents": row.amount_cents,
+            "payment_method": row.payment_method,
+        },
+    )
+    session.commit()
     recon = order_pay_svc.reconciliation_dict(session, order)
     return {
         "status": "voided",
@@ -15889,6 +16058,8 @@ def unmark_order_paid(
     maybe_sign_storno_after_unmark(session, order)
     session.refresh(order)
 
+    previous_method = order.payment_method
+    previous_status = order.status.value if order.status else None
     # Clear the paid mark only
     order.paid_at = None
     order.paid_by_user_id = None
@@ -15902,6 +16073,19 @@ def unmark_order_paid(
     order_pay_svc.void_all_payments(session, order_id)
 
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_UNMARK_PAID,
+        summary=f"Unmarked paid → {order.status.value}",
+        payload={
+            "previous_status": previous_status,
+            "previous_payment_method": previous_method,
+            "new_status": order.status.value,
+        },
+    )
     session.commit()
 
     table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
@@ -15950,6 +16134,9 @@ def delete_order(
             ),
         )
 
+    previous_status = order.status.value if order.status else None
+    previous_table_id = order.table_id
+    affects_reports = order_affects_sales_reports(order)
     order.deleted_at = datetime.now(timezone.utc)
     order.deleted_by_user_id = current_user.id
     order.table_id = None
@@ -15964,13 +16151,26 @@ def delete_order(
         table.active_order_id = None
         session.add(table)
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_SOFT_DELETE,
+        summary="Soft-deleted order",
+        payload={
+            "previous_status": previous_status,
+            "previous_table_id": previous_table_id,
+            "affects_reports": affects_reports,
+        },
+    )
     session.commit()
     logging.getLogger(__name__).info(
         "order soft-deleted order_id=%s tenant_id=%s by_user_id=%s affects_reports=%s",
         order.id,
         current_user.tenant_id,
         current_user.id,
-        order_affects_sales_reports(order),
+        affects_reports,
     )
     return {"status": "deleted", "order_id": order.id}
 
@@ -16730,6 +16930,7 @@ def cancel_order_item_staff(
             detail="Reason is required when cancelling ready items (required for tax reporting)"
         )
     
+    previous_item_status = item.status.value if item.status else None
     # Cancel item (soft delete)
     item.removed_by_customer = False  # Removed by staff, not customer
     item.removed_by_user_id = current_user.id
@@ -16745,6 +16946,20 @@ def cancel_order_item_staff(
     recompute_order_status_preserving_payment(order, list(all_items))
     
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_ITEM_CANCEL,
+        summary=f"Cancelled item #{item.id}",
+        payload={
+            "item_id": item.id,
+            "product_id": item.product_id,
+            "previous_status": previous_item_status,
+            "reason": (cancel_data.reason or "")[:200] or None,
+        },
+    )
     session.commit()
     
     # Calculate new total
@@ -16803,6 +17018,14 @@ def update_order_item_staff(
     # Validation: Cannot modify delivered items
     if item.status == models.OrderItemStatus.delivered:
         raise HTTPException(status_code=400, detail="Cannot modify delivered items")
+
+    previous_qty = item.quantity
+    previous_status = item.status.value if item.status else None
+    post_kitchen = item.status in (
+        models.OrderItemStatus.preparing,
+        models.OrderItemStatus.ready,
+    )
+    removed_via_qty = False
     
     # Update item
     if item_update.quantity is not None:
@@ -16812,6 +17035,7 @@ def update_order_item_staff(
             item.removed_by_user_id = current_user.id
             item.removed_at = datetime.now(timezone.utc)
             item.status = models.OrderItemStatus.cancelled
+            removed_via_qty = True
         else:
             item.quantity = item_update.quantity
             item.modified_by_user_id = current_user.id
@@ -16836,6 +17060,41 @@ def update_order_item_staff(
     recompute_order_status_preserving_payment(order, list(all_items))
     
     session.add(order)
+    if removed_via_qty:
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_ITEM_REMOVE,
+            summary=f"Removed item #{item.id} (qty 0)",
+            payload={
+                "item_id": item.id,
+                "product_id": item.product_id,
+                "previous_quantity": previous_qty,
+                "previous_status": previous_status,
+            },
+        )
+    elif post_kitchen and (
+        item_update.quantity is not None
+        or item_update.notes is not None
+        or item_update.line_modifiers is not None
+    ):
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_ITEM_EDIT,
+            summary=f"Edited item #{item.id} after kitchen start",
+            payload={
+                "item_id": item.id,
+                "product_id": item.product_id,
+                "previous_quantity": previous_qty,
+                "new_quantity": item.quantity,
+                "previous_status": previous_status,
+            },
+        )
     session.commit()
     
     # Calculate new total
@@ -16900,6 +17159,7 @@ def remove_order_item_staff(
                 detail="Reason is required when removing ready or delivered items (for audit and tax reporting)"
             )
     
+    previous_item_status = item.status.value if item.status else None
     # Soft delete
     item.removed_by_customer = False
     item.removed_by_user_id = current_user.id
@@ -16915,6 +17175,20 @@ def remove_order_item_staff(
     recompute_order_status_preserving_payment(order, list(all_items))
     
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_ITEM_REMOVE,
+        summary=f"Removed item #{item.id}",
+        payload={
+            "item_id": item.id,
+            "product_id": item.product_id,
+            "previous_status": previous_item_status,
+            "reason": (reason or "").strip()[:200] or None,
+        },
+    )
     session.commit()
     
     # Calculate new total

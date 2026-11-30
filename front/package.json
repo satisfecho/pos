@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.1.208",
+  "version": "2.1.209",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js",

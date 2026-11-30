@@ -17,6 +17,7 @@ import {
   Product,
   User,
   OrderDeliveryUpdate,
+  OrderChangeEvent,
 } from '../services/api.service';
 import { AudioService } from '../services/audio.service';
 import { WaiterAlertService, WaiterAlertItem } from '../services/waiter-alert.service';
@@ -438,6 +439,11 @@ ModuleRegistry.registerModules([
                             {{ 'ORDERS.DELETE_ORDER' | translate }}
                           </button>
                         }
+                        @if (canViewOrderAudit()) {
+                          <button type="button" class="btn btn-secondary" (click)="openOrderAudit(order)" [title]="'ORDERS.AUDIT_LOG' | translate">
+                            {{ 'ORDERS.AUDIT_LOG' | translate }}
+                          </button>
+                        }
                         @if (order.table_id != null && order.table_token) {
                           <button type="button" class="btn btn-menu-link" (click)="openMenuForOrder(order)" [title]="'ORDERS.OPEN_MENU_LINK' | translate">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -766,6 +772,11 @@ ModuleRegistry.registerModules([
                                 <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
                               </svg>
                               {{ 'ORDERS.DELETE_ORDER' | translate }}
+                            </button>
+                          }
+                          @if (canViewOrderAudit()) {
+                            <button type="button" class="btn btn-secondary" (click)="openOrderAudit(order)" [title]="'ORDERS.AUDIT_LOG' | translate">
+                              {{ 'ORDERS.AUDIT_LOG' | translate }}
                             </button>
                           }
                           @if (order.table_id != null && order.table_token) {
@@ -1494,6 +1505,45 @@ ModuleRegistry.registerModules([
                     {{ 'ORDERS.MARK_AS_PAID' | translate }}
                   }
                 </button>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Order change audit (#473) -->
+        @if (orderAuditOpen()) {
+          <div class="modal-overlay" (click)="closeOrderAudit()">
+            <div class="modal" (click)="$event.stopPropagation()" appFocusFirstInput>
+              <div class="modal-header">
+                <h3>{{ 'ORDERS.AUDIT_LOG_TITLE' | translate:{ id: orderAuditOrderId() } }}</h3>
+                <button class="icon-btn" (click)="closeOrderAudit()">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="modal-body">
+                @if (orderAuditLoading()) {
+                  <p>{{ 'COMMON.LOADING' | translate }}</p>
+                } @else if (orderAuditError()) {
+                  <p class="error-text">{{ orderAuditError() }}</p>
+                } @else if (orderAuditEvents().length === 0) {
+                  <p>{{ 'ORDERS.AUDIT_LOG_EMPTY' | translate }}</p>
+                } @else {
+                  <ul class="order-audit-list">
+                    @for (ev of orderAuditEvents(); track ev.id) {
+                      <li>
+                        <strong>{{ formatOrderAuditTime(ev.created_at) }}</strong>
+                        - {{ formatOrderAuditAction(ev.action) }}
+                        ({{ ev.actor_name || ('ORDERS.AUDIT_ACTOR_UNKNOWN' | translate) }})
+                        <div class="muted">{{ ev.summary }}</div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+              <div class="modal-actions">
+                <button class="btn btn-secondary" (click)="closeOrderAudit()">{{ 'COMMON.CLOSE' | translate }}</button>
               </div>
             </div>
           </div>
@@ -2657,6 +2707,14 @@ export class OrdersComponent implements OnInit, OnDestroy {
     if (this.permissions.isOwner(this.api.getCurrentUser())) return true;
     return this.canDeletePaidOrdersPolicy() === true;
   }
+
+  /** Owner/admin order change audit (#473). */
+  canViewOrderAudit = computed(() => this.permissions.isAdmin(this.api.getCurrentUser()));
+  orderAuditOpen = signal(false);
+  orderAuditOrderId = signal<number | null>(null);
+  orderAuditEvents = signal<OrderChangeEvent[]>([]);
+  orderAuditLoading = signal(false);
+  orderAuditError = signal<string | null>(null);
 
   // Get browser's timezone automatically
   private getBrowserTimezone(): string {
@@ -4570,6 +4628,44 @@ export class OrdersComponent implements OnInit, OnDestroy {
         );
       }
     });
+  }
+
+  openOrderAudit(order: Order): void {
+    if (!this.canViewOrderAudit()) return;
+    this.orderAuditOrderId.set(order.id);
+    this.orderAuditEvents.set([]);
+    this.orderAuditError.set(null);
+    this.orderAuditOpen.set(true);
+    this.orderAuditLoading.set(true);
+    this.api.getOrderChangeEvents(order.id).subscribe({
+      next: (body) => {
+        this.orderAuditEvents.set(body.events || []);
+        this.orderAuditLoading.set(false);
+      },
+      error: () => {
+        this.orderAuditLoading.set(false);
+        this.orderAuditError.set(this.translate.instant('ORDERS.AUDIT_LOG_LOAD_ERROR'));
+      },
+    });
+  }
+
+  closeOrderAudit(): void {
+    this.orderAuditOpen.set(false);
+    this.orderAuditOrderId.set(null);
+    this.orderAuditEvents.set([]);
+    this.orderAuditError.set(null);
+  }
+
+  formatOrderAuditTime(iso: string | null): string {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? iso : d.toLocaleString();
+  }
+
+  formatOrderAuditAction(action: string): string {
+    const key = `ORDERS.AUDIT_ACTION_${(action || '').toUpperCase()}`;
+    const translated = this.translate.instant(key);
+    return translated !== key ? translated : action;
   }
 
   unmarkPaid(order: Order) {
