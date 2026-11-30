@@ -51,6 +51,12 @@ The loop is running on amvara3 with `AGENT_PROMOTE=0`. This host does not merge 
 
 **Not on the Mac laptop.** The local `tmp/pos-cursor-loop.log` on a developer notebook can be months stale. Treat amvara3 as the live agent host.
 
+### Incident 2026-11-30 (afternoon) - CHANGELOG UU again (#476)
+
+Symptom: Watchdog opened [#476](https://github.com/satisfecho/pos/issues/476) (`agent-loop-blocker: git-sync`). Stamp age ~6h; only `CHANGELOG.md` was `UU` again (upstream git-sync stamp Unreleased note vs local Angular 22 #459 line after autostash).
+
+Fix: kept both Unreleased bullets, `git add CHANGELOG.md`, `./scripts/git-sync-development.sh` exit 0, cleared stale autostashes, stamp removed. Watchdog `git_sync_block=no`. Local Angular 22 / #459–#461 WIP still uncommitted on the host.
+
 ### Incident 2026-11-30 - CHANGELOG stash conflict blocked sync
 
 Symptom: `git-sync-development.sh` wrote `tmp/agent-git-sync-blocked.txt` (`unmerged-before-pull`); only `CHANGELOG.md` was `UU` after a stash apply during pull (Angular 22 WIP on #459 vs upstream #458 note).
