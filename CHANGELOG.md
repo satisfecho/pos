@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Pre-commit secret scan:** `scripts/git-hooks/pre-commit` blocks staging `config.env` / `.env` / `.secrets` and non-placeholder password/API-key assignments. `./scripts/install-git-hooks.sh` also installs a global dispatcher when `core.hooksPath` is set. See `docs/0102-pre-commit-secret-scan.md`.
 - **Fiscal / Wallet / TSE Settings readiness (#468):** `GET/PUT /tenant/settings` exposes non-secret live unlock and credentials-ready flags; Settings → Payments/Loyalty show locked / not-configured / ready hints. Ops unlock runbook (priority VeriFactu → Wallet → TSE; tenant 1 first; platform holds vendor accounts) in `docs/0074`, cross-linked from `0065` / `0066` / `0072`. Secrets stay ops-only.
 - **Migration tables + billing customers CSV (#467):** CLI (`import_tables_csv`, `import_billing_customers_csv`) with dry-run/apply; staff Tables/Customers **Import CSV** (preview → confirm); tenant setting `billing_customer_import_match` (default email then tax id). Sample fixtures + pytest; `docs/0062` updated. No order history import.
 - **Owner help chat options:** Documented why not to wire IDE `cursor-agent` to tenant chat, and preferred docs/RAG or Cursor SDK paths (`docs/0100-owner-help-chat-options.md`).

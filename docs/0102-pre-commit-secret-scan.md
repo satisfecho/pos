@@ -1,0 +1,36 @@
+# Pre-commit secret scan
+
+Date: 2026-11-30
+
+## Goal
+
+Block commits that stage passwords, API keys, private keys, or secret env files (`config.env`, `.env`, `.secrets`).
+
+## Install
+
+From the repo root (once per machine / after clone):
+
+```bash
+./scripts/install-git-hooks.sh
+```
+
+This copies hooks into `.git/hooks/` and, when `core.hooksPath` is `~/.config/git/hooks` (common with Cursor), installs a **global dispatcher** that runs `scripts/git-hooks/pre-commit` for this repo.
+
+## What is blocked
+
+- Staging files named `config.env`, `.env`, `.secrets`, or common private key filenames
+- Assignment lines for `*_PASSWORD`, `*_SECRET`, `SECRET_KEY`, `SMTP_PASSWORD`, `REVOLUT_MERCHANT_SECRET`, Stripe/Twilio/GitHub tokens, and similar, when the value is not a clear placeholder
+- Raw patterns: PEM private keys, `sk_live_` / `sk_test_` (long), `AKIA…`, `ghp_…`
+
+Placeholders such as `CHANGE_THIS…`, `your-…`, `<…>`, empty values, and short demo values like `pos` are allowed.
+
+## Test
+
+```bash
+./scripts/test-pre-commit-secrets.sh
+```
+
+## Notes
+
+- Hooks do not rewrite history. Rotate any secret that was already pushed.
+- Do not use `--no-verify` to skip this scan for routine work.
