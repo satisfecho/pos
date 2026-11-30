@@ -101,6 +101,14 @@ Signer note: for auto-allocated VeriFactu certificates, `PUT /signers/{id}` body
 
 Localhost smoke (2026-11-30): managed Unit key + taxpayer + signer + client → tenant 1 `VF-4` → `submission_status=provider_accepted`.
 
+**Pause point (2026-11-30):** TEST path on localhost is proven. Do **not** set `FISCAL_LIVE_UNLOCK` or claim production AEAT filing yet. Remaining work is ops/legal (LIVE enablement, declaración responsable, amvara9 unlock, per-merchant Units, contract/DPA subprocessors) on Redmine **#8539**.
+
+### Fiskaly hosting (public facts)
+
+- Fiskaly runs **EU cloud** services (Trust Center: [fiskaly.com/information-security](https://www.fiskaly.com/information-security)); ISO 27001 includes fiskaly Iberia.
+- POS calls `test.es.sign.fiskaly.com` / `live.es.sign.fiskaly.com`; signing/remisión is not on amvara3/amvara9.
+- Customer **contract/DPA** should list Fiskaly as subprocessor when Live is offered. Public product copy: short “EU-hosted certified middleware” only — exact DC cities need counsel/vendor confirmation.
+
 ### Multi-restaurant model (POS provider)
 
 Fiskaly expects **one main Group** (Amvara / Satisfecho as POS provider) and **one managed Organization UNIT per merchant/taxpayer** (usually per restaurant NIF).
