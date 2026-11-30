@@ -20,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Pre-cuenta print disclaimer (#475):** Non-fiscal guest bills and ESC/POS receipt jobs can show «Documento no válido como factura» (i18n). Settings → Printing mode `auto` (default on for ES) / `on` / `off`. Fiscal VeriFactu prints stay separate.
 - **Post-visit thank-you email (#462):** Optional tenant setting `post_visit_thank_you_email_enabled` (default **off**). When on, finishing a reservation queues one thank-you email with the feedback link and optional Google review CTA (`public_google_review_url`). Idempotent via `thank_you_email_sent_at`; SMTP missing / mail failure does not block finish.
 
+### Fixed
+
+- **Password reset confirm 500:** `/password-reset/confirm` now passes SlowAPI `response: Response` so production rate limiting does not raise and the UI no longer shows a generic reset failure after a valid email link.
+
 ### Changed
 
 - **SMTP primary + fallback:** Global mail keeps Google SMTP as primary; optional `SMTP_FALLBACK_*` in `config.env` retries on a second host (e.g. km0digital STARTTLS 587) when primary fails. Prefer one env file: symlink `.env` → `config.env`. See `docs/0056-gmail-setup.md`.

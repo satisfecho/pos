@@ -3566,6 +3566,7 @@ class PasswordResetConfirmBody(_BaseModel):
 @limiter.limit(f"{getattr(settings, 'rate_limit_password_reset_per_hour', 5)}/hour")
 async def password_reset_request(
     request: Request,
+    response: Response,
     body: PasswordResetRequestBody,
     lang: str = Depends(_get_requested_language),
     session: Session = Depends(get_session),
@@ -3627,6 +3628,7 @@ async def password_reset_request(
 @limiter.limit(f"{getattr(settings, 'rate_limit_password_reset_per_hour', 5)}/hour")
 def password_reset_confirm(
     request: Request,
+    response: Response,
     body: PasswordResetConfirmBody,
     lang: str = Depends(_get_requested_language),
     session: Session = Depends(get_session),
