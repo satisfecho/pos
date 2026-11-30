@@ -4706,6 +4706,17 @@ export class OrdersComponent implements OnInit, OnDestroy {
           },
           error: (err: { error?: { detail?: unknown }; status?: number }) => {
             const detail = err?.error?.detail;
+            const code =
+              detail && typeof detail === 'object' && !Array.isArray(detail)
+                ? (detail as { code?: string }).code
+                : undefined;
+            if (err?.status === 409 && code === 'strict_must_pay_required') {
+              this.showToast(
+                this.translate.instant('ORDERS.STRICT_MUST_PAY_BLOCKED'),
+                'error',
+              );
+              return;
+            }
             // Surface fiscal immutability (409) / cash-control 403 so staff know why.
             const msg =
               typeof detail === 'string' && detail.trim()

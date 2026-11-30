@@ -64,7 +64,7 @@ Owner focus: **revenue + ease of use**. **Decisions posted 2026-11-29** on [#463
 | **Post-visit thank-you + review email** | Shipped | [#462](https://github.com/satisfecho/pos/issues/462) - Settings default **off**; reservation-finished trigger; no guest signup |
 | **Owner onboarding checklist** | Queued | [#463](https://github.com/satisfecho/pos/issues/463) - SMTP / menu / payments / review link |
 | **Daily owner digest email** | Queued | [#464](https://github.com/satisfecho/pos/issues/464) - sales + unpaid + low stock; default **off** |
-| **Strict must-pay-to-close** | Queued | [#465](https://github.com/satisfecho/pos/issues/465) - default **off** |
+| **Strict must-pay-to-close** | Shipped (default off) | [#465](https://github.com/satisfecho/pos/issues/465) - Settings → Payments; see `docs/0097-strict-must-pay-to-close.md` |
 | **Reservation agent Settings toggle** | Queued | [#466](https://github.com/satisfecho/pos/issues/466) - productize LiveKit pilot; platform holds LiveKit |
 | **Migration: tables + customers CSV** | Queued | [#467](https://github.com/satisfecho/pos/issues/467) - extend `docs/0062` |
 | **Offline: SW + IndexedDB menu cache** | Implemented (awaiting test) | [#461](https://github.com/satisfecho/pos/issues/461) - `docs/0063` phase 1 |

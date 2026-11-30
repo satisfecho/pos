@@ -139,6 +139,7 @@ from . import loyalty_wallet
 from . import promo_service as promo_svc
 from . import order_payment_service as order_pay_svc
 from . import order_audit as order_audit_svc
+from . import strict_must_pay as strict_must_pay_svc
 from .order_discounts import order_level_discount_cents
 from .tenant_ui_modules import (
     merge_tenant_ui_modules_patch,
@@ -4743,6 +4744,18 @@ def update_tenant_settings(
         )
     if tenant_update.immediate_payment_required is not None:
         tenant.immediate_payment_required = tenant_update.immediate_payment_required
+    if tenant_update.strict_must_pay_to_close is not None:
+        tenant.strict_must_pay_to_close = bool(tenant_update.strict_must_pay_to_close)
+    if tenant_update.strict_must_pay_dine_in is not None:
+        tenant.strict_must_pay_dine_in = bool(tenant_update.strict_must_pay_dine_in)
+    if tenant_update.strict_must_pay_takeaway is not None:
+        tenant.strict_must_pay_takeaway = bool(tenant_update.strict_must_pay_takeaway)
+    if tenant_update.strict_must_pay_delivery is not None:
+        tenant.strict_must_pay_delivery = bool(tenant_update.strict_must_pay_delivery)
+    if tenant_update.strict_must_pay_allow_override is not None:
+        tenant.strict_must_pay_allow_override = bool(
+            tenant_update.strict_must_pay_allow_override
+        )
     if tenant_update.unmark_paid_roles is not None:
         roles = normalize_unmark_paid_roles(tenant_update.unmark_paid_roles, managers_only=True)
         # Reject unknown roles outside the candidate set (already filtered); require owner.
@@ -12662,11 +12675,13 @@ def close_table(
     current_user: Annotated[models.User, Depends(require_permission(Permission.TABLE_ACTIVATE))],
     background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
+    body: models.StrictMustPayOverrideBody | None = Body(default=None),
 ) -> dict:
     """
     Close a table session.
     Clears the PIN and deactivates the table. Deletes the active order if it has no items.
     Finishes any seated reservation on this table so floor status matches staff closing the session.
+    When strict must-pay-to-close is on, unpaid billable active orders block close (#465).
     """
     table = session.exec(
         select(models.Table).where(
@@ -12677,6 +12692,8 @@ def close_table(
 
     if not table:
         raise HTTPException(status_code=404, detail="Table not found")
+
+    override_pw = body.override_password if body else None
 
     # If there is an active order with no (active) items, delete it so we don't keep empty orders
     if table.active_order_id:
@@ -12693,6 +12710,16 @@ def close_table(
                 for it in all_items:
                     session.delete(it)
                 session.delete(order)
+            else:
+                tenant = session.get(models.Tenant, current_user.tenant_id)
+                strict_must_pay_svc.enforce_or_override(
+                    session=session,
+                    tenant=tenant,
+                    current_user=current_user,
+                    order=order,
+                    override_password=override_pw,
+                    action="table_close",
+                )
 
     # Clear session data
     table.order_pin = None
@@ -15417,6 +15444,17 @@ def update_order_status(
     if status_update.status == models.OrderStatus.cancelled:
         assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
 
+    if status_update.status == models.OrderStatus.completed:
+        tenant = session.get(models.Tenant, current_user.tenant_id)
+        strict_must_pay_svc.enforce_or_override(
+            session=session,
+            tenant=tenant,
+            current_user=current_user,
+            order=order,
+            override_password=status_update.override_password,
+            action="status_completed",
+        )
+
     # Update order status
     order.status = status_update.status
 
@@ -16003,7 +16041,7 @@ def get_order_payment_policy(
         can_delete_paid = current_user.role == models.UserRole.owner
     else:
         can_delete_paid = current_user.role in (models.UserRole.owner, models.UserRole.admin)
-    return {
+    out = {
         "unmark_paid_managers_only": managers_only,
         "unmark_paid_roles": sorted(unmark_roles),
         "unmark_paid_candidate_roles": list(UNMARK_PAID_CANDIDATE_ROLES),
@@ -16014,6 +16052,11 @@ def get_order_payment_policy(
         "can_delete_unpaid_orders": has_delete,
         "can_delete_paid_orders": can_delete_paid,
     }
+    out.update(strict_must_pay_svc.settings_dict(tenant))
+    out["can_strict_must_pay_override"] = bool(
+        getattr(tenant, "strict_must_pay_allow_override", True)
+    ) and current_user.role in (models.UserRole.owner, models.UserRole.admin)
+    return out
 
 
 @app.put("/orders/{order_id}/unmark-paid")
@@ -16103,7 +16146,8 @@ def unmark_order_paid(
 def delete_order(
     order_id: int,
     current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_DELETE))],
-    session: Session = Depends(get_session)
+    session: Session = Depends(get_session),
+    body: models.StrictMustPayOverrideBody | None = Body(default=None),
 ) -> dict:
     """Soft-delete an order: remove from orders list and from book-keeping (reports). For test/cleanup."""
     order = session.exec(
@@ -16133,6 +16177,15 @@ def delete_order(
                 else "Only owner or admin may delete paid or completed orders."
             ),
         )
+
+    strict_must_pay_svc.enforce_or_override(
+        session=session,
+        tenant=tenant,
+        current_user=current_user,
+        order=order,
+        override_password=body.override_password if body else None,
+        action="soft_delete",
+    )
 
     previous_status = order.status.value if order.status else None
     previous_table_id = order.table_id

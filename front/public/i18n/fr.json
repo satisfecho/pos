@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "Lien de vérification d'e-mail invalide ou inconnu.",
     "CUSTOMER_VERIFICATION_EXPIRED": "Ce lien de vérification a expiré. Demandez-en un nouveau.",
     "CAPTCHA_REQUIRED": "Complétez la vérification de sécurité avant de vous connecter.",
-    "CAPTCHA_INVALID": "Échec de la vérification de sécurité. Essayez un nouveau code."
+    "CAPTCHA_INVALID": "Échec de la vérification de sécurité. Essayez un nouveau code.",
+    "STRICT_MUST_PAY_REQUIRED": "Cette commande doit être payée avant de continuer. Encaissez ou demandez un propriétaire/admin d'annuler le blocage."
   },
   "NAV": {
     "HOME": "Accueil",
@@ -1121,7 +1122,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Payment voided",
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
-    "AUDIT_ACTION_ITEM_EDIT": "Item edited"
+    "AUDIT_ACTION_ITEM_EDIT": "Item edited",
+    "STRICT_MUST_PAY_BLOCKED": "Suppression impossible : commande non payée (paiement obligatoire). Encaissez ou désactivez l'option dans Paramètres → Paiements."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",
@@ -1481,7 +1483,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "Une autre table du groupe est active",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "Groupe lié : {{names}} a déjà une session active ou une commande ouverte. Utilisez ce ticket sauf si vous avez besoin d'un autre.",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "Continuer quand même",
-    "GROUP_SIBLING_FLOOR_DOT": "Une autre table du groupe a une session active ou une commande ouverte"
+    "GROUP_SIBLING_FLOOR_DOT": "Une autre table du groupe a une session active ou une commande ouverte",
+    "STRICT_MUST_PAY_TITLE": "Paiement requis",
+    "STRICT_MUST_PAY_MESSAGE": "Cette table a encore une commande non payée. Encaissez d'abord, ou saisissez votre mot de passe propriétaire/admin pour déroger.",
+    "STRICT_MUST_PAY_PASSWORD": "Votre mot de passe",
+    "STRICT_MUST_PAY_OVERRIDE": "Déroger et fermer",
+    "STRICT_MUST_PAY_BLOCKED": "Fermeture impossible : commande non payée (paiement obligatoire)."
   },
   "TABLE_STATUS": {
     "available": "Disponible",
@@ -2466,7 +2473,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Inclure les alertes de stock bas",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "E-mails supplémentaires du digest",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optionnel : adresses séparées par des virgules en plus des owner/admin vérifiés."
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optionnel : adresses séparées par des virgules en plus des owner/admin vérifiés.",
+    "STRICT_MUST_PAY": "Paiement obligatoire pour fermer",
+    "STRICT_MUST_PAY_HINT": "Si activé, le personnel ne peut pas fermer une table, terminer ou supprimer une commande non payée pour les canaux concernés. Désactivé par défaut.",
+    "STRICT_MUST_PAY_DINE_IN": "Appliquer au service en salle",
+    "STRICT_MUST_PAY_TAKEAWAY": "Appliquer au à emporter",
+    "STRICT_MUST_PAY_DELIVERY": "Appliquer à la livraison",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Désactivé par défaut. Activez pour bloquer aussi les commandes livraison non payées.",
+    "STRICT_MUST_PAY_OVERRIDE": "Autoriser dérogation par mot de passe propriétaire/admin",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "Si activé, le propriétaire ou admin peut saisir son mot de passe une fois pour fermer un ticket non payé en urgence."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

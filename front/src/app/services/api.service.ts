@@ -1976,6 +1976,12 @@ export interface TenantSettings {
   header_background_filename?: string | null;
   opening_hours?: string | null;
   immediate_payment_required?: boolean;
+  /** Block unpaid close / soft-delete / complete when on (#465). Default false. */
+  strict_must_pay_to_close?: boolean;
+  strict_must_pay_dine_in?: boolean;
+  strict_must_pay_takeaway?: boolean;
+  strict_must_pay_delivery?: boolean;
+  strict_must_pay_allow_override?: boolean;
   currency?: string | null;
   currency_code?: string | null;
   default_language?: string | null;
@@ -3170,8 +3176,15 @@ export class ApiService {
     return this.http.post<TableActivateResponse>(`${this.apiUrl}/tables/${tableId}/activate`, {});
   }
 
-  closeTable(tableId: number): Observable<TableCloseResponse> {
-    return this.http.post<TableCloseResponse>(`${this.apiUrl}/tables/${tableId}/close`, {});
+  closeTable(
+    tableId: number,
+    opts?: { override_password?: string },
+  ): Observable<TableCloseResponse> {
+    const body =
+      opts?.override_password != null && opts.override_password !== ''
+        ? { override_password: opts.override_password }
+        : {};
+    return this.http.post<TableCloseResponse>(`${this.apiUrl}/tables/${tableId}/close`, body);
   }
 
   regenerateTablePin(tableId: number): Observable<TableActivateResponse> {
@@ -3460,7 +3473,7 @@ export class ApiService {
     );
   }
 
-  /** Staff-readable cash-control flags for Orders UI (#471 / #472). */
+  /** Staff-readable cash-control flags for Orders UI (#471 / #472 / #465). */
   getOrderPaymentPolicy(): Observable<{
     unmark_paid_managers_only: boolean;
     unmark_paid_roles: string[];
@@ -3469,6 +3482,12 @@ export class ApiService {
     delete_paid_orders_owner_only: boolean;
     can_delete_unpaid_orders: boolean;
     can_delete_paid_orders: boolean;
+    strict_must_pay_to_close?: boolean;
+    strict_must_pay_dine_in?: boolean;
+    strict_must_pay_takeaway?: boolean;
+    strict_must_pay_delivery?: boolean;
+    strict_must_pay_allow_override?: boolean;
+    can_strict_must_pay_override?: boolean;
   }> {
     return this.http.get<{
       unmark_paid_managers_only: boolean;
@@ -3478,11 +3497,27 @@ export class ApiService {
       delete_paid_orders_owner_only: boolean;
       can_delete_unpaid_orders: boolean;
       can_delete_paid_orders: boolean;
+      strict_must_pay_to_close?: boolean;
+      strict_must_pay_dine_in?: boolean;
+      strict_must_pay_takeaway?: boolean;
+      strict_must_pay_delivery?: boolean;
+      strict_must_pay_allow_override?: boolean;
+      can_strict_must_pay_override?: boolean;
     }>(`${this.apiUrl}/tenant/order-payment-policy`);
   }
 
-  deleteOrder(orderId: number): Observable<{ status: string; order_id: number }> {
-    return this.http.delete<{ status: string; order_id: number }>(`${this.apiUrl}/orders/${orderId}`);
+  deleteOrder(
+    orderId: number,
+    opts?: { override_password?: string },
+  ): Observable<{ status: string; order_id: number }> {
+    const body =
+      opts?.override_password != null && opts.override_password !== ''
+        ? { override_password: opts.override_password }
+        : undefined;
+    return this.http.delete<{ status: string; order_id: number }>(
+      `${this.apiUrl}/orders/${orderId}`,
+      body ? { body } : {},
+    );
   }
 
   /** Owner/admin: audit trail for one order (#473). */

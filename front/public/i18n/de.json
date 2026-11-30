@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "Ungültiger oder unbekannter E-Mail-Bestätigungslink.",
     "CUSTOMER_VERIFICATION_EXPIRED": "Dieser Bestätigungslink ist abgelaufen. Fordern Sie einen neuen an.",
     "CAPTCHA_REQUIRED": "Schließen Sie die Sicherheitsprüfung vor dem Anmelden ab.",
-    "CAPTCHA_INVALID": "Sicherheitsprüfung fehlgeschlagen. Bitte neuen Code versuchen."
+    "CAPTCHA_INVALID": "Sicherheitsprüfung fehlgeschlagen. Bitte neuen Code versuchen.",
+    "STRICT_MUST_PAY_REQUIRED": "Diese Bestellung muss bezahlt werden, bevor Sie fortfahren. Zahlung einziehen oder Owner/Admin um Override bitten."
   },
   "NAV": {
     "HOME": "Startseite",
@@ -1121,7 +1122,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Zahlung storniert",
     "AUDIT_ACTION_ITEM_CANCEL": "Position storniert",
     "AUDIT_ACTION_ITEM_REMOVE": "Position entfernt",
-    "AUDIT_ACTION_ITEM_EDIT": "Position bearbeitet"
+    "AUDIT_ACTION_ITEM_EDIT": "Position bearbeitet",
+    "STRICT_MUST_PAY_BLOCKED": "Löschen nicht möglich: unbezahlte Bestellung (strikt bezahlen). Zahlung einziehen oder Einstellung unter Einstellungen → Zahlungen deaktivieren."
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",
@@ -1260,7 +1262,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "Ein anderer Tisch in dieser Gruppe ist aktiv",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "Verbundene Gruppe: {{names}} hat bereits eine aktive Sitzung oder offene Bestellung. Nutzen Sie diese, sofern möglich, es sei denn, Sie brauchen ein separates Ticket.",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "Trotzdem fortfahren",
-    "GROUP_SIBLING_FLOOR_DOT": "Ein anderer Tisch in dieser Gruppe hat eine aktive Sitzung oder offene Bestellung"
+    "GROUP_SIBLING_FLOOR_DOT": "Ein anderer Tisch in dieser Gruppe hat eine aktive Sitzung oder offene Bestellung",
+    "STRICT_MUST_PAY_TITLE": "Zahlung erforderlich",
+    "STRICT_MUST_PAY_MESSAGE": "Dieser Tisch hat noch eine unbezahlte Bestellung. Zuerst kassieren, oder Owner/Admin-Passwort zum Override eingeben.",
+    "STRICT_MUST_PAY_PASSWORD": "Ihr Passwort",
+    "STRICT_MUST_PAY_OVERRIDE": "Override und schließen",
+    "STRICT_MUST_PAY_BLOCKED": "Schließen nicht möglich: unbezahlte Bestellung (strikt bezahlen)."
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",
@@ -2470,7 +2477,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Niedrigbestand-Warnungen einschließen",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Zusätzliche Digest-E-Mails",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optional: kommagetrennte Adressen zusätzlich zu verifizierten Owner/Admin."
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optional: kommagetrennte Adressen zusätzlich zu verifizierten Owner/Admin.",
+    "STRICT_MUST_PAY": "Strikt bezahlen vor Schließen",
+    "STRICT_MUST_PAY_HINT": "Wenn aktiv, können Mitarbeiter unbezahlte Bestellungen in den gewählten Kanälen nicht schließen, abschließen oder löschen. Standard aus.",
+    "STRICT_MUST_PAY_DINE_IN": "Für Tischservice",
+    "STRICT_MUST_PAY_TAKEAWAY": "Für Take-away",
+    "STRICT_MUST_PAY_DELIVERY": "Für Lieferung",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Standard aus. Aktivieren, um auch unbezahlte Lieferbestellungen zu sperren.",
+    "STRICT_MUST_PAY_OVERRIDE": "Owner/Admin-Passwort-Override erlauben",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "Wenn aktiv, können Owner oder Admin einmal ihr Passwort eingeben, um ein unbezahlt Ticket im Notfall zu schließen."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

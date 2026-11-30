@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "Enllaç de verificació de correu no vàlid o desconegut.",
     "CUSTOMER_VERIFICATION_EXPIRED": "Aquest enllaç de verificació ha caducat. Sol·liciteu-ne un de nou.",
     "CAPTCHA_REQUIRED": "Completeu la comprovació de seguretat abans d'iniciar la sessió.",
-    "CAPTCHA_INVALID": "La comprovació de seguretat ha fallat. Proveu un codi nou."
+    "CAPTCHA_INVALID": "La comprovació de seguretat ha fallat. Proveu un codi nou.",
+    "STRICT_MUST_PAY_REQUIRED": "Aquesta comanda s'ha de pagar abans de continuar. Cobra el pagament o demana a un propietari/admin que ho anul·li."
   },
   "NAV": {
     "HOME": "Inici",
@@ -1264,7 +1265,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Payment voided",
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
-    "AUDIT_ACTION_ITEM_EDIT": "Item edited"
+    "AUDIT_ACTION_ITEM_EDIT": "Item edited",
+    "STRICT_MUST_PAY_BLOCKED": "No es pot eliminar: comanda sense pagar (pagament obligatori). Cobra el pagament o desactiva l'opció a Configuració → Pagaments."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",
@@ -1624,7 +1626,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "Una altra taula d'aquest grup està activa",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "Grup unit: {{names}} ja té una sessió activa o una comanda oberta. Preferible usar aquella tret que en necessiteu una de separada.",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "Continuar igualment",
-    "GROUP_SIBLING_FLOOR_DOT": "Una altra taula d'aquest grup té sessió activa o comanda oberta"
+    "GROUP_SIBLING_FLOOR_DOT": "Una altra taula d'aquest grup té sessió activa o comanda oberta",
+    "STRICT_MUST_PAY_TITLE": "Pagament requerit",
+    "STRICT_MUST_PAY_MESSAGE": "Aquesta taula encara té una comanda sense pagar. Cobra primer, o introdueix la contrasenya de propietari/admin per anul·lar.",
+    "STRICT_MUST_PAY_PASSWORD": "La teva contrasenya",
+    "STRICT_MUST_PAY_OVERRIDE": "Anul·lar i tancar",
+    "STRICT_MUST_PAY_BLOCKED": "No es pot tancar: comanda sense pagar (pagament obligatori)."
   },
   "TABLE_STATUS": {
     "available": "Disponible",
@@ -2662,7 +2669,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Incloure alertes d'estoc baix",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Correus addicionals del resum",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Opcional: adreces separades per comes a més d'owner/admin verificats."
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Opcional: adreces separades per comes a més d'owner/admin verificats.",
+    "STRICT_MUST_PAY": "Pagament obligatori per tancar",
+    "STRICT_MUST_PAY_HINT": "Si està actiu, el personal no pot tancar taula, finalitzar ni eliminar una comanda sense pagar als canals seleccionats. Desactivat per defecte.",
+    "STRICT_MUST_PAY_DINE_IN": "Aplicar a sala",
+    "STRICT_MUST_PAY_TAKEAWAY": "Aplicar a per emportar",
+    "STRICT_MUST_PAY_DELIVERY": "Aplicar a delivery",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Desactivat per defecte. Activa'l per bloquejar també comandes de delivery sense pagar.",
+    "STRICT_MUST_PAY_OVERRIDE": "Permetre anul·lació amb contrasenya de propietari/admin",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "Si està actiu, el propietari o admin pot introduir la contrasenya un cop per tancar o finalitzar un tiquet sense pagar en una emergència."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

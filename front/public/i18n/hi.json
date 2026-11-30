@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "अमान्य या अज्ञात ईमेल सत्यापन लिंक।",
     "CUSTOMER_VERIFICATION_EXPIRED": "यह ईमेल सत्यापन लिंक समाप्त हो गया है। नया अनुरोध करें।",
     "CAPTCHA_REQUIRED": "साइन इन करने से पहले सुरक्षा जांच पूरी करें।",
-    "CAPTCHA_INVALID": "सुरक्षा जांच विफल। नया कोड आज़माएँ।"
+    "CAPTCHA_INVALID": "सुरक्षा जांच विफल। नया कोड आज़माएँ।",
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
   },
   "NAV": {
     "HOME": "होम",
@@ -1264,7 +1265,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Payment voided",
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
-    "AUDIT_ACTION_ITEM_EDIT": "Item edited"
+    "AUDIT_ACTION_ITEM_EDIT": "Item edited",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments."
   },
   "CUSTOMERS": {
     "TITLE": "ग्राहक (इनवॉइस)",
@@ -1624,7 +1626,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "इस समूह में एक और टेबल सक्रिय है",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "जोड़ा समूह: {{names}} में पहले से सक्रिय सत्र या खुला ऑर्डर है। अलग टिकट की जरूरत न हो तो उसी का उपयोग करें।",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "फिर भी जारी रखें",
-    "GROUP_SIBLING_FLOOR_DOT": "इस समूह में किसी अन्य टेबल पर सक्रिय सत्र या खुला ऑर्डर है"
+    "GROUP_SIBLING_FLOOR_DOT": "इस समूह में किसी अन्य टेबल पर सक्रिय सत्र या खुला ऑर्डर है",
+    "STRICT_MUST_PAY_TITLE": "Payment required",
+    "STRICT_MUST_PAY_MESSAGE": "This table still has an unpaid order. Collect payment first, or enter your owner/admin password to override.",
+    "STRICT_MUST_PAY_PASSWORD": "Your password",
+    "STRICT_MUST_PAY_OVERRIDE": "Override and close",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot close: unpaid order (strict must-pay)."
   },
   "TABLE_STATUS": {
     "available": "उपलब्ध",
@@ -2662,7 +2669,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "कम स्टॉक अलर्ट शामिल करें",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "अतिरिक्त डाइजेस्ट ईमेल",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "वैकल्पिक: सत्यापित owner/admin के अलावा अल्पविराम से अलग पते।"
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "वैकल्पिक: सत्यापित owner/admin के अलावा अल्पविराम से अलग पते।",
+    "STRICT_MUST_PAY": "Strict must-pay to close",
+    "STRICT_MUST_PAY_HINT": "When on, staff cannot close a table, finish, or delete an unpaid order for channels in scope. Default off.",
+    "STRICT_MUST_PAY_DINE_IN": "Apply to dine-in",
+    "STRICT_MUST_PAY_TAKEAWAY": "Apply to take-away",
+    "STRICT_MUST_PAY_DELIVERY": "Apply to delivery",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Off by default. Turn on to also block unpaid delivery orders.",
+    "STRICT_MUST_PAY_OVERRIDE": "Allow owner/admin password override",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "When on, owner or admin can enter their password once to close or finish an unpaid ticket in an emergency."
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

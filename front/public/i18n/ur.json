@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "غلط یا نامعلوم ای میل تصدیقی لنک۔",
     "CUSTOMER_VERIFICATION_EXPIRED": "یہ ای میل تصدیقی لنک ختم ہو چکا ہے۔ نیا درخواست کریں۔",
     "CAPTCHA_REQUIRED": "سائن ان سے پہلے سیکیورٹی چیک مکمل کریں۔",
-    "CAPTCHA_INVALID": "سیکیورٹی چیک ناکام۔ نیا کوڈ آزمائیں۔"
+    "CAPTCHA_INVALID": "سیکیورٹی چیک ناکام۔ نیا کوڈ آزمائیں۔",
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
   },
   "NAV": {
     "HOME": "ہوم",
@@ -1121,7 +1122,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Payment voided",
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
-    "AUDIT_ACTION_ITEM_EDIT": "Item edited"
+    "AUDIT_ACTION_ITEM_EDIT": "Item edited",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments."
   },
   "CUSTOMERS": {
     "TITLE": "گاہک (انوائس)",
@@ -1481,7 +1483,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "ایک اور میز میں یہ گروپ ہے فعال",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "جوڑا گروپ: {{names}} پہلے سے ہے فعال سیشن یا کھولیں آرڈر. Prefer استعمال کرتے ہوئے وہ ٹکٹ بشرطیکہ آپ ضرورت separate ایک.",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "بہرحال جاری رکھیں",
-    "GROUP_SIBLING_FLOOR_DOT": "ایک اور میز میں یہ گروپ ہے فعال سیشن یا کھولیں آرڈر"
+    "GROUP_SIBLING_FLOOR_DOT": "ایک اور میز میں یہ گروپ ہے فعال سیشن یا کھولیں آرڈر",
+    "STRICT_MUST_PAY_TITLE": "Payment required",
+    "STRICT_MUST_PAY_MESSAGE": "This table still has an unpaid order. Collect payment first, or enter your owner/admin password to override.",
+    "STRICT_MUST_PAY_PASSWORD": "Your password",
+    "STRICT_MUST_PAY_OVERRIDE": "Override and close",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot close: unpaid order (strict must-pay)."
   },
   "TABLE_STATUS": {
     "available": "دستیاب",
@@ -2519,7 +2526,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "کم اسٹاک الرٹس شامل کریں",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "اضافی ڈائجسٹ ای میلز",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "اختیاری: تصدیق شدہ owner/admin کے علاوہ کوما سے الگ پتے۔"
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "اختیاری: تصدیق شدہ owner/admin کے علاوہ کوما سے الگ پتے۔",
+    "STRICT_MUST_PAY": "Strict must-pay to close",
+    "STRICT_MUST_PAY_HINT": "When on, staff cannot close a table, finish, or delete an unpaid order for channels in scope. Default off.",
+    "STRICT_MUST_PAY_DINE_IN": "Apply to dine-in",
+    "STRICT_MUST_PAY_TAKEAWAY": "Apply to take-away",
+    "STRICT_MUST_PAY_DELIVERY": "Apply to delivery",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Off by default. Turn on to also block unpaid delivery orders.",
+    "STRICT_MUST_PAY_OVERRIDE": "Allow owner/admin password override",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "When on, owner or admin can enter their password once to close or finish an unpaid ticket in an emergency."
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

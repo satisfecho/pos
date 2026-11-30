@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "无效或未知的邮箱验证链接。",
     "CUSTOMER_VERIFICATION_EXPIRED": "此邮箱验证链接已过期。请重新申请。",
     "CAPTCHA_REQUIRED": "登录前请完成安全验证。",
-    "CAPTCHA_INVALID": "安全验证失败。请尝试新的验证码。"
+    "CAPTCHA_INVALID": "安全验证失败。请尝试新的验证码。",
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
   },
   "NAV": {
     "HOME": "首页",
@@ -1264,7 +1265,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Payment voided",
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
-    "AUDIT_ACTION_ITEM_EDIT": "Item edited"
+    "AUDIT_ACTION_ITEM_EDIT": "Item edited",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments."
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",
@@ -1624,7 +1626,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "同组另一张桌已激活",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "已合并组：{{names}} 已有活跃会话或未完成订单。除非需要单独一单，请优先使用该桌。",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "仍要继续",
-    "GROUP_SIBLING_FLOOR_DOT": "同组另一张桌有活跃会话或未完成订单"
+    "GROUP_SIBLING_FLOOR_DOT": "同组另一张桌有活跃会话或未完成订单",
+    "STRICT_MUST_PAY_TITLE": "Payment required",
+    "STRICT_MUST_PAY_MESSAGE": "This table still has an unpaid order. Collect payment first, or enter your owner/admin password to override.",
+    "STRICT_MUST_PAY_PASSWORD": "Your password",
+    "STRICT_MUST_PAY_OVERRIDE": "Override and close",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot close: unpaid order (strict must-pay)."
   },
   "TABLE_STATUS": {
     "available": "空闲",
@@ -2662,7 +2669,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "包含低库存提醒",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "额外摘要邮箱",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "可选：除已验证 owner/admin 外，用逗号分隔的地址。"
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "可选：除已验证 owner/admin 外，用逗号分隔的地址。",
+    "STRICT_MUST_PAY": "Strict must-pay to close",
+    "STRICT_MUST_PAY_HINT": "When on, staff cannot close a table, finish, or delete an unpaid order for channels in scope. Default off.",
+    "STRICT_MUST_PAY_DINE_IN": "Apply to dine-in",
+    "STRICT_MUST_PAY_TAKEAWAY": "Apply to take-away",
+    "STRICT_MUST_PAY_DELIVERY": "Apply to delivery",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Off by default. Turn on to also block unpaid delivery orders.",
+    "STRICT_MUST_PAY_OVERRIDE": "Allow owner/admin password override",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "When on, owner or admin can enter their password once to close or finish an unpaid ticket in an emergency."
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "Invalid or unknown email verification link.",
     "CUSTOMER_VERIFICATION_EXPIRED": "This email verification link has expired. Request a new one.",
     "CAPTCHA_REQUIRED": "Complete the security check before signing in.",
-    "CAPTCHA_INVALID": "Security check failed. Try a new code."
+    "CAPTCHA_INVALID": "Security check failed. Try a new code.",
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
   },
   "NAV": {
     "HOME": "Home",
@@ -1298,7 +1299,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Payment voided",
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
-    "AUDIT_ACTION_ITEM_EDIT": "Item edited"
+    "AUDIT_ACTION_ITEM_EDIT": "Item edited",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments."
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",
@@ -1658,7 +1660,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "Another table in this group is active",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "Joined group: {{names}} already has an active session or open order. Prefer using that ticket unless you need a separate one.",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "Continue anyway",
-    "GROUP_SIBLING_FLOOR_DOT": "Another table in this group has an active session or open order"
+    "GROUP_SIBLING_FLOOR_DOT": "Another table in this group has an active session or open order",
+    "STRICT_MUST_PAY_TITLE": "Payment required",
+    "STRICT_MUST_PAY_MESSAGE": "This table still has an unpaid order. Collect payment first, or enter your owner/admin password to override.",
+    "STRICT_MUST_PAY_PASSWORD": "Your password",
+    "STRICT_MUST_PAY_OVERRIDE": "Override and close",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot close: unpaid order (strict must-pay)."
   },
   "TABLE_STATUS": {
     "available": "Available",
@@ -2696,7 +2703,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Include low-stock product alerts",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Extra digest emails",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optional comma-separated addresses in addition to verified owner/admin users."
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Optional comma-separated addresses in addition to verified owner/admin users.",
+    "STRICT_MUST_PAY": "Strict must-pay to close",
+    "STRICT_MUST_PAY_HINT": "When on, staff cannot close a table, finish, or delete an unpaid order for channels in scope. Default off.",
+    "STRICT_MUST_PAY_DINE_IN": "Apply to dine-in",
+    "STRICT_MUST_PAY_TAKEAWAY": "Apply to take-away",
+    "STRICT_MUST_PAY_DELIVERY": "Apply to delivery",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Off by default. Turn on to also block unpaid delivery orders.",
+    "STRICT_MUST_PAY_OVERRIDE": "Allow owner/admin password override",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "When on, owner or admin can enter their password once to close or finish an unpaid ticket in an emergency."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

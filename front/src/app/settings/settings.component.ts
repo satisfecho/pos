@@ -1912,6 +1912,57 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     </div>
                   </div>
 
+                  <div class="form-group checkbox-row" data-testid="settings-strict-must-pay">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.strict_must_pay_to_close" name="strict_must_pay_to_close">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.STRICT_MUST_PAY_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.strict_must_pay_to_close) {
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_dine_in" name="strict_must_pay_dine_in">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_DINE_IN' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_takeaway" name="strict_must_pay_takeaway">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_TAKEAWAY' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_delivery" name="strict_must_pay_delivery">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_DELIVERY' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.STRICT_MUST_PAY_DELIVERY_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_allow_override" name="strict_must_pay_allow_override">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_OVERRIDE' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.STRICT_MUST_PAY_OVERRIDE_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                  }
+
                   <p class="hint" data-testid="settings-access-rights-payments-hint">
                     {{ 'SETTINGS.ACCESS_RIGHTS_PAYMENTS_HINT' | translate }}
                     <button type="button" class="link-btn" (click)="selectSection('access-rights')">
@@ -4009,6 +4060,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     stripe_crypto_enabled: false,
     revolut_merchant_secret: null,
     immediate_payment_required: false,
+    strict_must_pay_to_close: false,
+    strict_must_pay_dine_in: true,
+    strict_must_pay_takeaway: true,
+    strict_must_pay_delivery: false,
+    strict_must_pay_allow_override: true,
     unmark_paid_managers_only: true,
     unmark_paid_roles: ['owner', 'admin'] as string[],
     delete_paid_orders_owner_only: true,
@@ -4280,6 +4336,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           stripe_crypto_enabled: !!settings.stripe_crypto_enabled,
           revolut_merchant_secret: null,
           immediate_payment_required: settings.immediate_payment_required || false,
+          strict_must_pay_to_close: settings.strict_must_pay_to_close || false,
+          strict_must_pay_dine_in: settings.strict_must_pay_dine_in ?? true,
+          strict_must_pay_takeaway: settings.strict_must_pay_takeaway ?? true,
+          strict_must_pay_delivery: settings.strict_must_pay_delivery || false,
+          strict_must_pay_allow_override: settings.strict_must_pay_allow_override ?? true,
           unmark_paid_managers_only: settings.unmark_paid_managers_only ?? true,
           unmark_paid_roles: this.normalizeUnmarkPaidRoles(
             settings.unmark_paid_roles,

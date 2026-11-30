@@ -119,6 +119,13 @@ class Tenant(SQLModel, table=True):
         default=False
     )  # Require immediate payment for orders
 
+    # Strict must-pay-to-close (#465): block unpaid close/finish/soft-delete (default off)
+    strict_must_pay_to_close: bool = Field(default=False)
+    strict_must_pay_dine_in: bool = Field(default=True)
+    strict_must_pay_takeaway: bool = Field(default=True)
+    strict_must_pay_delivery: bool = Field(default=False)
+    strict_must_pay_allow_override: bool = Field(default=True)
+
     # Currency: store ISO 4217 code internally; frontend derives symbol via Intl.
     # Keep `currency` (symbol) for backward compatibility.
     currency_code: str | None = Field(
@@ -1940,6 +1947,14 @@ class OrderDeliveryUpdate(SQLModel):
 
 class OrderStatusUpdate(SQLModel):
     status: OrderStatus
+    # Owner/admin password when strict must-pay blocks unpaid → completed (#465)
+    override_password: str | None = None
+
+
+class StrictMustPayOverrideBody(SQLModel):
+    """Optional password for strict must-pay-to-close emergency override (#465)."""
+
+    override_password: str | None = None
 
 
 class CourierOrderActionType(str, Enum):
@@ -2080,6 +2095,11 @@ class TenantUpdate(SQLModel):
     ccc: str | None = None
     opening_hours: str | None = None  # JSON string
     immediate_payment_required: bool | None = None
+    strict_must_pay_to_close: bool | None = None
+    strict_must_pay_dine_in: bool | None = None
+    strict_must_pay_takeaway: bool | None = None
+    strict_must_pay_delivery: bool | None = None
+    strict_must_pay_allow_override: bool | None = None
 
     # Preferred configuration: ISO 4217 currency code.
     currency_code: str | None = None

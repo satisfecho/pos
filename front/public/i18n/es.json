@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "Enlace de verificación de correo no válido o desconocido.",
     "CUSTOMER_VERIFICATION_EXPIRED": "Este enlace de verificación ha caducado. Solicite uno nuevo.",
     "CAPTCHA_REQUIRED": "Complete la comprobación de seguridad antes de iniciar sesión.",
-    "CAPTCHA_INVALID": "La comprobación de seguridad falló. Pruebe un código nuevo."
+    "CAPTCHA_INVALID": "La comprobación de seguridad falló. Pruebe un código nuevo.",
+    "STRICT_MUST_PAY_REQUIRED": "Este pedido debe pagarse antes de continuar. Cobra el pago o pide a un propietario/admin que lo anule."
   },
   "NAV": {
     "HOME": "Inicio",
@@ -1121,7 +1122,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Pago anulado",
     "AUDIT_ACTION_ITEM_CANCEL": "Articulo cancelado",
     "AUDIT_ACTION_ITEM_REMOVE": "Articulo eliminado",
-    "AUDIT_ACTION_ITEM_EDIT": "Articulo editado"
+    "AUDIT_ACTION_ITEM_EDIT": "Articulo editado",
+    "STRICT_MUST_PAY_BLOCKED": "No se puede eliminar: pedido sin pagar (pago obligatorio). Cobra el pago o desactiva la opción en Ajustes → Pagos."
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",
@@ -1481,7 +1483,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "Otra mesa de este grupo está activa",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "Grupo unido: {{names}} ya tiene una sesión activa o un pedido abierto. Use ese ticket salvo que necesite otro aparte.",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "Continuar de todos modos",
-    "GROUP_SIBLING_FLOOR_DOT": "Otra mesa de este grupo tiene sesión activa o pedido abierto"
+    "GROUP_SIBLING_FLOOR_DOT": "Otra mesa de este grupo tiene sesión activa o pedido abierto",
+    "STRICT_MUST_PAY_TITLE": "Pago requerido",
+    "STRICT_MUST_PAY_MESSAGE": "Esta mesa aún tiene un pedido sin pagar. Cobra primero, o introduce tu contraseña de propietario/admin para anular.",
+    "STRICT_MUST_PAY_PASSWORD": "Tu contraseña",
+    "STRICT_MUST_PAY_OVERRIDE": "Anular y cerrar",
+    "STRICT_MUST_PAY_BLOCKED": "No se puede cerrar: pedido sin pagar (pago obligatorio)."
   },
   "TABLE_STATUS": {
     "available": "Disponible",
@@ -2519,7 +2526,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "Incluir alertas de stock bajo",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "Emails adicionales del resumen",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Opcional: direcciones separadas por comas además de owner/admin verificados."
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "Opcional: direcciones separadas por comas además de owner/admin verificados.",
+    "STRICT_MUST_PAY": "Pago obligatorio para cerrar",
+    "STRICT_MUST_PAY_HINT": "Si está activo, el personal no puede cerrar mesa, finalizar ni eliminar un pedido sin pagar en los canales seleccionados. Desactivado por defecto.",
+    "STRICT_MUST_PAY_DINE_IN": "Aplicar a sala",
+    "STRICT_MUST_PAY_TAKEAWAY": "Aplicar a para llevar",
+    "STRICT_MUST_PAY_DELIVERY": "Aplicar a delivery",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Desactivado por defecto. Actívalo para bloquear también pedidos de delivery sin pagar.",
+    "STRICT_MUST_PAY_OVERRIDE": "Permitir anulación con contraseña de propietario/admin",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "Si está activo, el propietario o admin puede introducir su contraseña una vez para cerrar o finalizar un ticket sin pagar en una emergencia."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

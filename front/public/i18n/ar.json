@@ -96,7 +96,8 @@
     "CUSTOMER_VERIFICATION_INVALID": "رابط تأكيد البريد الإلكتروني غير صالح أو غير معروف.",
     "CUSTOMER_VERIFICATION_EXPIRED": "انتهت صلاحية رابط تأكيد البريد الإلكتروني هذا. اطلب رابطًا جديدًا.",
     "CAPTCHA_REQUIRED": "أكمل التحقق الأمني قبل تسجيل الدخول.",
-    "CAPTCHA_INVALID": "فشل التحقق الأمني. جرّب رمزاً جديداً."
+    "CAPTCHA_INVALID": "فشل التحقق الأمني. جرّب رمزاً جديداً.",
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
   },
   "NAV": {
     "HOME": "الرئيسية",
@@ -550,7 +551,8 @@
     "AUDIT_ACTION_PAYMENT_VOID": "Payment voided",
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
-    "AUDIT_ACTION_ITEM_EDIT": "Item edited"
+    "AUDIT_ACTION_ITEM_EDIT": "Item edited",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments."
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",
@@ -922,7 +924,12 @@
     "GROUP_SIBLING_ACTIVITY_TITLE": "طاولة أخرى في هذه المجموعة نشطة",
     "GROUP_SIBLING_ACTIVITY_MESSAGE": "المجموعة المدمجة: {{names}} لديها بالفعل جلسة نشطة أو طلب مفتوح. يُفضّل استخدام تلك التذكرة إلا إذا احتجت لتذكرة منفصلة.",
     "GROUP_SIBLING_ACTIVITY_CONFIRM": "المتابعة على أي حال",
-    "GROUP_SIBLING_FLOOR_DOT": "طاولة أخرى في هذه المجموعة لديها جلسة نشطة أو طلب مفتوح"
+    "GROUP_SIBLING_FLOOR_DOT": "طاولة أخرى في هذه المجموعة لديها جلسة نشطة أو طلب مفتوح",
+    "STRICT_MUST_PAY_TITLE": "Payment required",
+    "STRICT_MUST_PAY_MESSAGE": "This table still has an unpaid order. Collect payment first, or enter your owner/admin password to override.",
+    "STRICT_MUST_PAY_PASSWORD": "Your password",
+    "STRICT_MUST_PAY_OVERRIDE": "Override and close",
+    "STRICT_MUST_PAY_BLOCKED": "Cannot close: unpaid order (strict must-pay)."
   },
   "TABLE_STATUS": {
     "available": "متاحة",
@@ -2828,7 +2835,15 @@
     "DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK": "تضمين تنبيهات المخزون المنخفض",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS": "عناوين إضافية للملخص",
     "DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER": "owner2@amvara.de, accountant@amvara.de",
-    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "اختياري: عناوين مفصولة بفواصل إضافة إلى المالك/المشرف الموثّقين."
+    "DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT": "اختياري: عناوين مفصولة بفواصل إضافة إلى المالك/المشرف الموثّقين.",
+    "STRICT_MUST_PAY": "Strict must-pay to close",
+    "STRICT_MUST_PAY_HINT": "When on, staff cannot close a table, finish, or delete an unpaid order for channels in scope. Default off.",
+    "STRICT_MUST_PAY_DINE_IN": "Apply to dine-in",
+    "STRICT_MUST_PAY_TAKEAWAY": "Apply to take-away",
+    "STRICT_MUST_PAY_DELIVERY": "Apply to delivery",
+    "STRICT_MUST_PAY_DELIVERY_HINT": "Off by default. Turn on to also block unpaid delivery orders.",
+    "STRICT_MUST_PAY_OVERRIDE": "Allow owner/admin password override",
+    "STRICT_MUST_PAY_OVERRIDE_HINT": "When on, owner or admin can enter their password once to close or finish an unpaid ticket in an emergency."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

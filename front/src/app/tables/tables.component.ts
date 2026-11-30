@@ -710,6 +710,37 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
           </div>
         }
 
+        @if (strictMustPayOverrideModal(); as ov) {
+          <div class="modal-overlay" data-testid="tables-strict-must-pay-override">
+            <div class="modal-content reassign-modal" (click)="$event.stopPropagation()" appFocusFirstInput>
+              <div class="modal-header">
+                <h3>{{ 'TABLES.STRICT_MUST_PAY_TITLE' | translate }}</h3>
+                <button type="button" class="close-btn" (click)="cancelStrictMustPayOverride()" aria-label="Close">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="modal-body">
+                <p class="reassign-message">{{ 'TABLES.STRICT_MUST_PAY_MESSAGE' | translate }}</p>
+                <label class="reassign-label" for="strict-must-pay-pw">{{ 'TABLES.STRICT_MUST_PAY_PASSWORD' | translate }}</label>
+                <input
+                  id="strict-must-pay-pw"
+                  type="password"
+                  class="reassign-select"
+                  [(ngModel)]="strictMustPayPassword"
+                  name="strict_must_pay_password"
+                  autocomplete="current-password"
+                />
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" (click)="cancelStrictMustPayOverride()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button type="button" class="btn btn-warning" (click)="confirmStrictMustPayOverride()" [disabled]="!strictMustPayPassword.trim()">
+                  {{ 'TABLES.STRICT_MUST_PAY_OVERRIDE' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
         <!-- Toast (e.g. after close table) -->
         @if (toast()) {
           <div class="toast" [class]="toast()!.type">
@@ -1243,6 +1274,10 @@ export class TablesComponent implements OnInit {
   reassignTableModal = signal<Table | null>(null);
   reassignTargetTableId = signal<number | null>(null);
 
+  /** Owner/admin password override when strict must-pay blocks close (#465). */
+  strictMustPayOverrideModal = signal<Table | null>(null);
+  strictMustPayPassword = '';
+
   otherTablesForReassign = computed(() => {
     const table = this.reassignTableModal();
     if (!table?.id) return [];
@@ -1703,6 +1738,55 @@ export class TablesComponent implements OnInit {
     });
   }
 
+  private isStrictMustPayBlocked(err: { status?: number; error?: { detail?: unknown } }): boolean {
+    if (err?.status !== 409) return false;
+    const d = err?.error?.detail;
+    return !!d && typeof d === 'object' && !Array.isArray(d) && (d as { code?: string }).code === 'strict_must_pay_required';
+  }
+
+  private applyTableClosedLocally(tableId: number) {
+    this.tables.update(tables => tables.map(t =>
+      t.id === tableId
+        ? { ...t, is_active: false, order_pin: null, active_order_id: null }
+        : t
+    ));
+  }
+
+  private handleCloseTableError(err: { status?: number; error?: { detail?: unknown } }, table: Table) {
+    this.activatingTableId.set(null);
+    if (this.isStrictMustPayBlocked(err) && this.permissions.isAdmin(this.api.getCurrentUser())) {
+      this.strictMustPayPassword = '';
+      this.strictMustPayOverrideModal.set(table);
+      return;
+    }
+    this.error.set(this.apiErr.fromHttpError(err as any, 'TABLES.STRICT_MUST_PAY_BLOCKED'));
+  }
+
+  cancelStrictMustPayOverride() {
+    this.strictMustPayOverrideModal.set(null);
+    this.strictMustPayPassword = '';
+  }
+
+  confirmStrictMustPayOverride() {
+    const table = this.strictMustPayOverrideModal();
+    const pw = this.strictMustPayPassword.trim();
+    if (!table?.id || !pw) return;
+    const tableId = table.id;
+    this.activatingTableId.set(tableId);
+    this.api.closeTable(tableId, { override_password: pw }).subscribe({
+      next: () => {
+        this.applyTableClosedLocally(tableId);
+        this.activatingTableId.set(null);
+        this.cancelStrictMustPayOverride();
+        this.showToast('TABLES.TABLE_CLOSED', 'success');
+      },
+      error: err => {
+        this.activatingTableId.set(null);
+        this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
+      },
+    });
+  }
+
   onConfirmationConfirm() {
     const modal = this.confirmationModal();
     if (modal.tableToClose?.id != null) {
@@ -1711,19 +1795,14 @@ export class TablesComponent implements OnInit {
       this.activatingTableId.set(tableId);
       this.api.closeTable(tableId).subscribe({
         next: () => {
-          this.tables.update(tables => tables.map(t =>
-            t.id === tableId
-              ? { ...t, is_active: false, order_pin: null, active_order_id: null }
-              : t
-          ));
+          this.applyTableClosedLocally(tableId);
           this.activatingTableId.set(null);
           this.showToast('TABLES.TABLE_CLOSED', 'success');
           this.onConfirmationCancel();
         },
         error: err => {
-          this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
-          this.activatingTableId.set(null);
           this.onConfirmationCancel();
+          this.handleCloseTableError(err, table);
         }
       });
       return;
@@ -1955,16 +2034,11 @@ export class TablesComponent implements OnInit {
     this.activatingTableId.set(table.id);
     this.api.closeTable(table.id).subscribe({
       next: () => {
-        this.tables.update(tables => tables.map(t =>
-          t.id === table.id
-            ? { ...t, is_active: false, order_pin: null, active_order_id: null }
-            : t
-        ));
+        this.applyTableClosedLocally(table.id as number);
         this.activatingTableId.set(null);
       },
       error: err => {
-        this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
-        this.activatingTableId.set(null);
+        this.handleCloseTableError(err, table);
       }
     });
   }
