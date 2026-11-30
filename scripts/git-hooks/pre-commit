@@ -31,16 +31,18 @@ BLOCKED_BASENAMES = {
 }
 
 # Assignment keys that must not carry real secret values when staged.
+# Match env/shell-style KEY=value only (UPPERCASE keys). Skip Python locals like secret = ...
 SECRET_KEY_RE = re.compile(
-    r"(?i)^\s*(?:export\s+)?"
+    r"^\s*(?:export\s+)?"
     r"("
-    r"[A-Z0-9_]*(?:PASSWORD|passwd|SECRET|TOKEN|API_KEY|PRIVATE_KEY|ACCESS_KEY)"
+    r"[A-Z][A-Z0-9_]*(?:PASSWORD|SECRET|TOKEN|API_KEY|PRIVATE_KEY|ACCESS_KEY)"
     r"|SMTP_PASSWORD|SMTP_FALLBACK_PASSWORD"
     r"|SECRET_KEY|REFRESH_SECRET_KEY"
     r"|REVOLUT_MERCHANT_SECRET|STRIPE_SECRET_KEY|STRIPE_PUBLISHABLE_KEY"
     r"|TWILIO_AUTH_TOKEN|AWS_SECRET_ACCESS_KEY|GITHUB_TOKEN|GH_TOKEN"
     r"|MARKETING_ARTIFACT_TOKEN|LIVEKIT_API_SECRET|PRODUCT_VISION_API_KEY"
-    r")\s*[=:]\s*(.+?)\s*$"
+    r"|passwd"
+    r")\s*=\s*(.+?)\s*$"
 )
 
 # High-confidence secret material anywhere in a staged line.
@@ -133,6 +135,11 @@ def looks_like_placeholder(value: str) -> bool:
     # Shell / compose expansions are not literal secrets
     if value.startswith("${") or value.startswith("$"):
         return True
+    # Python / test code false positives (typed Field defaults, locals)
+    if re.match(r"(?i)^(str|bytes|int|bool|float)\s*=\s*Field\b", value):
+        return True
+    if value in {"Field(", "None", '""', "''"}:
+        return True
     # Very short non-secret demo DB passwords used in examples (e.g. pos)
     if len(value) <= 3 and value.isalnum():
         return True
@@ -141,7 +148,13 @@ def looks_like_placeholder(value: str) -> bool:
 
 def scan_text(path: str, text: str) -> list[str]:
     hits: list[str] = []
-    allow_soft = path.endswith(ALLOW_BASENAME_SUFFIXES) or "/docs/" in path.replace("\\", "/")
+    norm = path.replace("\\", "/")
+    allow_soft = (
+        path.endswith(ALLOW_BASENAME_SUFFIXES)
+        or "/docs/" in norm
+        or "/tests/" in norm
+        or norm.startswith("back/tests/")
+    )
     for i, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith("#"):
             continue

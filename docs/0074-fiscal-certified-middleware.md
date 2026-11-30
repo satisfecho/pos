@@ -36,8 +36,8 @@ Related: GitHub **#342**.
 - POS keeps series/numbering, internal hash chain, immutability, anulación, ValidarQR URL shape.
 - Live submit goes through `app/fiscal_providers.py` → Fiskaly SIGN ES (or generic/mock).
 - Live **requires** middleware acceptance (`middleware_accepted` / `provider_accepted` / `mock_accepted`); failures return **502**.
-- Env: `FISCAL_MIDDLEWARE_PROVIDER`, `FISCAL_MIDDLEWARE_API_KEY`, `FISCAL_MIDDLEWARE_API_SECRET`, optional `FISCAL_MIDDLEWARE_BASE_URL`, `FISCAL_FISKALY_CLIENT_ID`, `FISCAL_LIVE_UNLOCK`.
-- Per-tenant Fiskaly **client UUID** may be stored in the existing fiscal credential field (`fiscal_aeat_api_secret`) or platform `FISCAL_FISKALY_CLIENT_ID`.
+- Env: `FISCAL_MIDDLEWARE_PROVIDER`; TEST pair `FISCAL_MIDDLEWARE_TEST_API_KEY` / `_SECRET` + `FISCAL_FISKALY_TEST_CLIENT_ID`; LIVE pair `FISCAL_MIDDLEWARE_LIVE_API_KEY` / `_SECRET` + `FISCAL_FISKALY_LIVE_CLIENT_ID`; optional `FISCAL_MIDDLEWARE_BASE_URL`, `FISCAL_LIVE_UNLOCK`. Legacy shared `FISCAL_MIDDLEWARE_API_KEY` / `_SECRET` / `FISCAL_FISKALY_CLIENT_ID` remain as fallback.
+- Per-tenant Fiskaly **client UUID** may be stored in the existing fiscal credential field (`fiscal_aeat_api_secret`) or the matching platform TEST/LIVE client id.
 
 ## TSE options compared
 
@@ -109,7 +109,7 @@ Human decisions (2026-11-29 on GitHub **#468**):
 
 Do this **after** Redmine **#8539** vendor/legal registration is ready. Order matches the priority table.
 
-1. **VeriFactu ES:** Put Fiskaly SIGN ES API key/secret (and optional `FISCAL_FISKALY_CLIENT_ID`) in deploy secrets / `config.env` on the host. Set `FISCAL_MIDDLEWARE_PROVIDER=fiskaly_sign_es`. Keep `FISCAL_LIVE_UNLOCK=false` until sandbox sign-off, then set `true` and restart `back`.
+1. **VeriFactu ES:** Put Fiskaly SIGN ES **TEST** key/secret (+ optional `FISCAL_FISKALY_TEST_CLIENT_ID`) in deploy secrets / `config.env`. After LIVE enablement in HUB, add the **LIVE** pair. Set `FISCAL_MIDDLEWARE_PROVIDER=fiskaly_sign_es`. Keep `FISCAL_LIVE_UNLOCK=false` until sandbox sign-off, then set `true` and restart `back`.
 2. **Wallet:** Install Apple PassKit PEMs + Google issuer JSON paths per `docs/0066`. Restart `back`. Confirm Settings → Loyalty shows Wallet ready (or staff program `wallet.detail` / availability flags).
 3. **TSE DE:** Put SIGN DE credentials + `TSE_FISKALY_TSS_ID`, set `TSE_PROVIDER=fiskaly_sign_de`, unlock with `TSE_LIVE_UNLOCK=true` only after TEST sign-off.
 

@@ -58,8 +58,10 @@ See **`docs/0065-verifactu-production.md`** (*Remaining gaps*) for what is still
 
 | Variable | Meaning |
 |----------|---------|
-| `FISCAL_MIDDLEWARE_BASE_URL` | Optional certified adapter base; empty = local sandbox only |
-| `FISCAL_MIDDLEWARE_API_KEY` | Middleware auth (do not commit secrets) |
+| `FISCAL_MIDDLEWARE_BASE_URL` | Optional certified adapter base; empty = Fiskaly TEST/LIVE hosts for SIGN ES |
+| `FISCAL_MIDDLEWARE_TEST_API_KEY` / `_SECRET` | Fiskaly sandbox credentials for `fiscal_mode=test` |
+| `FISCAL_MIDDLEWARE_LIVE_API_KEY` / `_SECRET` | Fiskaly production credentials for `fiscal_mode=live` |
+| `FISCAL_MIDDLEWARE_API_KEY` | Legacy shared middleware auth fallback (do not commit secrets) |
 | `FISCAL_LIVE_UNLOCK` | Must be true with middleware URL before `fiscal_mode: live` |
 
 Per-tenant secrets use **`fiscal_aeat_api_secret`** (optional).

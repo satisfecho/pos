@@ -87,9 +87,12 @@ Recommended next steps: (1) Fiskaly HUB sandbox org is open (2026-11-30). Next o
 |----------|---------|
 | `FISCAL_MIDDLEWARE_PROVIDER` | `fiskaly_sign_es` (chosen) \| `generic` \| `mock` |
 | `FISCAL_MIDDLEWARE_BASE_URL` | Optional HTTPS base override. Empty → Fiskaly TEST/LIVE defaults when provider is SIGN ES. |
-| `FISCAL_MIDDLEWARE_API_KEY` / `FISCAL_MIDDLEWARE_API_SECRET` | Fiskaly (or generic) credentials (never commit). |
-| `FISCAL_FISKALY_CLIENT_ID` | Default SIGN ES client UUID if tenant credential unset. |
-| `FISCAL_LIVE_UNLOCK` | Must be `true` **and** provider credentials ready before tenants may select `fiscal_mode: live`. |
+| `FISCAL_MIDDLEWARE_TEST_API_KEY` / `_SECRET` | Fiskaly SIGN ES **sandbox/TEST** credentials (used when `fiscal_mode=test`). |
+| `FISCAL_FISKALY_TEST_CLIENT_ID` | Default SIGN ES client UUID for TEST if tenant credential unset. |
+| `FISCAL_MIDDLEWARE_LIVE_API_KEY` / `_SECRET` | Fiskaly SIGN ES **production/LIVE** credentials (used when `fiscal_mode=live`). |
+| `FISCAL_FISKALY_LIVE_CLIENT_ID` | Default SIGN ES client UUID for LIVE if tenant credential unset. |
+| `FISCAL_MIDDLEWARE_API_KEY` / `_SECRET` / `FISCAL_FISKALY_CLIENT_ID` | Legacy shared fallback when the matching TEST/LIVE var is empty. |
+| `FISCAL_LIVE_UNLOCK` | Must be `true` **and** LIVE provider credentials ready before tenants may select `fiscal_mode: live`. |
 
 Per-tenant `fiscal_aeat_api_secret` may hold the Fiskaly **client UUID** (or other issuer credential the adapter needs). See **`docs/0074-fiscal-certified-middleware.md`** for renewal cadence.
 

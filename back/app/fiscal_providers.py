@@ -34,12 +34,36 @@ def fiscal_provider_name() -> str:
     return raw if raw in _VALID else PROVIDER_GENERIC
 
 
-def _api_key() -> str:
+def _api_key(*, live: bool = False) -> str:
+    """Pick LIVE or TEST key; fall back to legacy FISCAL_MIDDLEWARE_API_KEY."""
+    if live:
+        specific = (getattr(settings, "fiscal_middleware_live_api_key", None) or "").strip()
+    else:
+        specific = (getattr(settings, "fiscal_middleware_test_api_key", None) or "").strip()
+    if specific:
+        return specific
     return (getattr(settings, "fiscal_middleware_api_key", None) or "").strip()
 
 
-def _api_secret() -> str:
+def _api_secret(*, live: bool = False) -> str:
+    """Pick LIVE or TEST secret; fall back to legacy FISCAL_MIDDLEWARE_API_SECRET."""
+    if live:
+        specific = (getattr(settings, "fiscal_middleware_live_api_secret", None) or "").strip()
+    else:
+        specific = (getattr(settings, "fiscal_middleware_test_api_secret", None) or "").strip()
+    if specific:
+        return specific
     return (getattr(settings, "fiscal_middleware_api_secret", None) or "").strip()
+
+
+def _fiskaly_default_client_id(*, live: bool) -> str:
+    if live:
+        specific = (getattr(settings, "fiscal_fiskaly_live_client_id", None) or "").strip()
+    else:
+        specific = (getattr(settings, "fiscal_fiskaly_test_client_id", None) or "").strip()
+    if specific:
+        return specific
+    return (getattr(settings, "fiscal_fiskaly_client_id", None) or "").strip()
 
 
 def _configured_base() -> str:
@@ -60,9 +84,16 @@ def live_credentials_ready() -> bool:
         # Mock is for pytest / local vertical slice only — never production.
         return not bool(getattr(settings, "is_production", False))
     if name == PROVIDER_FISKALY_SIGN_ES:
-        return bool(_api_key() and _api_secret())
+        return bool(_api_key(live=True) and _api_secret(live=True))
     # generic adapter
     return bool(_configured_base())
+
+
+def test_credentials_ready() -> bool:
+    """True when SIGN ES TEST/sandbox key+secret are configured (or legacy shared pair)."""
+    if fiscal_provider_name() != PROVIDER_FISKALY_SIGN_ES:
+        return False
+    return bool(_api_key(live=False) and _api_secret(live=False))
 
 
 def submit_fiscal_record(
@@ -77,7 +108,7 @@ def submit_fiscal_record(
         return _submit_mock(payload, tenant, mode=mode)
     if name == PROVIDER_FISKALY_SIGN_ES:
         return _submit_fiskaly_sign_es(payload, tenant, mode=mode)
-    return _submit_generic(payload)
+    return _submit_generic(payload, mode=mode)
 
 
 def _submit_mock(
@@ -109,13 +140,13 @@ def _submit_mock(
     }
 
 
-def _submit_generic(payload: dict[str, Any]) -> dict[str, Any]:
+def _submit_generic(payload: dict[str, Any], *, mode: str = "test") -> dict[str, Any]:
     base = _configured_base()
     if not base:
         return {"status": "sandbox_recorded", "channel": "local", "provider": PROVIDER_GENERIC}
     url = f"{base}/fiscal/submit"
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
-    key = _api_key()
+    key = _api_key(live=(mode == "live"))
     if key:
         headers["Authorization"] = f"Bearer {key}"
     try:
@@ -154,32 +185,39 @@ def _submit_fiskaly_sign_es(
     mode: str,
 ) -> dict[str, Any]:
     """Map POS fiscal record → Fiskaly SIGN ES invoice create (official REST, not AEAT SOAP)."""
-    key = _api_key()
-    secret = _api_secret()
+    live = mode == "live"
+    key = _api_key(live=live)
+    secret = _api_secret(live=live)
     if not key or not secret:
+        which = "LIVE" if live else "TEST"
         return {
             "status": "middleware_error",
             "channel": "fiskaly_sign_es",
             "provider": PROVIDER_FISKALY_SIGN_ES,
-            "error": "FISCAL_MIDDLEWARE_API_KEY and FISCAL_MIDDLEWARE_API_SECRET required",
+            "error": (
+                f"Fiskaly SIGN ES {which} credentials required: "
+                f"FISCAL_MIDDLEWARE_{which}_API_KEY/_SECRET "
+                "(or legacy FISCAL_MIDDLEWARE_API_KEY/_SECRET)"
+            ),
         }
 
     client_id = (
         (getattr(tenant, "fiscal_aeat_api_secret", None) or "").strip()
-        or (getattr(settings, "fiscal_fiskaly_client_id", None) or "").strip()
+        or _fiskaly_default_client_id(live=live)
     )
     if not client_id:
+        which = "LIVE" if live else "TEST"
         return {
             "status": "middleware_error",
             "channel": "fiskaly_sign_es",
             "provider": PROVIDER_FISKALY_SIGN_ES,
             "error": (
                 "Fiskaly SIGN ES client_id missing: set tenant fiscal credential "
-                "or FISCAL_FISKALY_CLIENT_ID (see docs/0074)"
+                f"or FISCAL_FISKALY_{which}_CLIENT_ID / FISCAL_FISKALY_CLIENT_ID (see docs/0074)"
             ),
         }
 
-    base = fiskaly_base_url(live=(mode == "live"))
+    base = fiskaly_base_url(live=live)
     token = _fiskaly_auth(base, key, secret)
     if not token:
         return {

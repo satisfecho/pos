@@ -394,17 +394,47 @@ class Settings(BaseSettings):
     fiscal_middleware_api_key: str = Field(
         default="",
         validation_alias="FISCAL_MIDDLEWARE_API_KEY",
-        description="API key / bearer for fiscal middleware (never commit real values)",
+        description="Legacy shared API key (fallback if TEST/LIVE-specific unset)",
     )
     fiscal_middleware_api_secret: str = Field(
         default="",
         validation_alias="FISCAL_MIDDLEWARE_API_SECRET",
-        description="API secret for Fiskaly SIGN ES auth (never commit real values)",
+        description="Legacy shared API secret (fallback if TEST/LIVE-specific unset)",
+    )
+    fiscal_middleware_test_api_key: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_TEST_API_KEY",
+        description="Fiskaly SIGN ES sandbox/TEST API key (never commit real values)",
+    )
+    fiscal_middleware_test_api_secret: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_TEST_API_SECRET",
+        description="Fiskaly SIGN ES sandbox/TEST API secret (never commit real values)",
+    )
+    fiscal_middleware_live_api_key: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_LIVE_API_KEY",
+        description="Fiskaly SIGN ES production/LIVE API key (never commit real values)",
+    )
+    fiscal_middleware_live_api_secret: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_LIVE_API_SECRET",
+        description="Fiskaly SIGN ES production/LIVE API secret (never commit real values)",
     )
     fiscal_fiskaly_client_id: str = Field(
         default="",
         validation_alias="FISCAL_FISKALY_CLIENT_ID",
-        description="Default Fiskaly SIGN ES client UUID when tenant credential unset",
+        description="Legacy default SIGN ES client UUID (fallback if TEST/LIVE-specific unset)",
+    )
+    fiscal_fiskaly_test_client_id: str = Field(
+        default="",
+        validation_alias="FISCAL_FISKALY_TEST_CLIENT_ID",
+        description="Default Fiskaly SIGN ES client UUID for TEST/sandbox",
+    )
+    fiscal_fiskaly_live_client_id: str = Field(
+        default="",
+        validation_alias="FISCAL_FISKALY_LIVE_CLIENT_ID",
+        description="Default Fiskaly SIGN ES client UUID for LIVE",
     )
     fiscal_live_unlock: bool = Field(
         default=False,
