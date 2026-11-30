@@ -43,6 +43,177 @@ def _in_range(d: datetime | None, from_date: date, to_date: date) -> bool:
     return from_date <= d_date <= to_date
 
 
+def _normalize_payment_method(raw: str | None) -> str:
+    m = (raw or "").strip().lower()[:32]
+    return m or "unknown"
+
+
+def _active_order_payments(session: Session, order_id: int) -> list[models.OrderPayment]:
+    rows = session.exec(
+        select(models.OrderPayment)
+        .where(models.OrderPayment.order_id == order_id)
+        .order_by(models.OrderPayment.paid_at.asc(), models.OrderPayment.id.asc())
+    ).all()
+    return [p for p in rows if p.voided_at is None]
+
+
+def _payment_line_allocations(
+    session: Session, payment_id: int
+) -> list[models.OrderPaymentItem]:
+    return list(
+        session.exec(
+            select(models.OrderPaymentItem).where(
+                models.OrderPaymentItem.order_payment_id == payment_id
+            )
+        ).all()
+    )
+
+
+def _build_payment_method_sections(
+    session: Session,
+    tenant_id: int,
+    from_date: date,
+    to_date: date,
+    item_rows: list[dict],
+) -> dict:
+    """Cash/card (and other methods) totals from payment legs; split bills use legs (#470)."""
+    by_method: dict[str, dict] = defaultdict(
+        lambda: {"amount_cents": 0, "tips_cents": 0, "order_count": set()}
+    )
+    by_day_method: dict[tuple[str, str], int] = defaultdict(int)
+    by_method_category: dict[tuple[str, str], int] = defaultdict(int)
+    by_method_table: dict[tuple[str, str], int] = defaultdict(int)
+
+    items_by_order: dict[int, list[dict]] = defaultdict(list)
+    for r in item_rows:
+        items_by_order[r["order_id"]].append(r)
+
+    orders = session.exec(
+        select(models.Order)
+        .where(models.Order.tenant_id == tenant_id)
+        .where(models.Order.deleted_at.is_(None))
+        .where(models.Order.status.in_([s.value for s in REVENUE_STATUSES]))
+    ).all()
+
+    for order in orders:
+        rev_date = _revenue_date(order)
+        if not _in_range(rev_date, from_date, to_date):
+            continue
+        day = (
+            rev_date.strftime("%Y-%m-%d")
+            if hasattr(rev_date, "strftime")
+            else str(rev_date)[:10]
+        )
+        table = session.get(models.Table, order.table_id) if order.table_id is not None else None
+        table_name = table.name if table else "Unknown"
+        order_items = items_by_order.get(order.id or 0, [])
+        item_rev_total = sum(int(r["revenue_cents"]) for r in order_items)
+
+        payments = _active_order_payments(session, order.id) if order.id else []
+        if payments:
+            for p in payments:
+                method = _normalize_payment_method(p.payment_method)
+                amt = int(p.amount_cents or 0)
+                tip = int(p.tip_amount_cents or 0)
+                by_method[method]["amount_cents"] += amt
+                by_method[method]["tips_cents"] += tip
+                by_method[method]["order_count"].add(order.id)
+                by_day_method[(day, method)] += amt
+
+                allocs = _payment_line_allocations(session, p.id) if p.id else []
+                if allocs:
+                    for a in allocs:
+                        oi = session.get(models.OrderItem, a.order_item_id)
+                        product = (
+                            session.get(models.Product, oi.product_id) if oi else None
+                        )
+                        category = (
+                            (product.category or "Uncategorized")
+                            if product
+                            else "Uncategorized"
+                        )
+                        line_amt = int(a.amount_cents or 0)
+                        by_method_category[(method, category)] += line_amt
+                        by_method_table[(method, table_name)] += line_amt
+                else:
+                    # Amount-only leg: allocate non-tip portion across item categories
+                    base = max(0, amt - tip)
+                    if base <= 0 or item_rev_total <= 0:
+                        by_method_table[(method, table_name)] += base
+                        continue
+                    allocated = 0
+                    for i, r in enumerate(order_items):
+                        if i == len(order_items) - 1:
+                            share = base - allocated
+                        else:
+                            share = (base * int(r["revenue_cents"])) // item_rev_total
+                            allocated += share
+                        cat = r.get("category") or "Uncategorized"
+                        by_method_category[(method, cat)] += share
+                        by_method_table[(method, table_name)] += share
+        else:
+            # Legacy paid orders without payment legs
+            method = _normalize_payment_method(order.payment_method)
+            tip = int(order.tip_amount_cents or 0)
+            amt = item_rev_total + tip
+            if amt <= 0 and tip <= 0:
+                continue
+            by_method[method]["amount_cents"] += amt
+            by_method[method]["tips_cents"] += tip
+            by_method[method]["order_count"].add(order.id)
+            by_day_method[(day, method)] += amt
+            for r in order_items:
+                cat = r.get("category") or "Uncategorized"
+                by_method_category[(method, cat)] += int(r["revenue_cents"])
+                by_method_table[(method, table_name)] += int(r["revenue_cents"])
+            if tip > 0:
+                by_method_table[(method, table_name)] += tip
+
+    by_payment_method = [
+        {
+            "payment_method": k,
+            "amount_cents": v["amount_cents"],
+            "tips_cents": v["tips_cents"],
+            "order_count": len(v["order_count"]),
+        }
+        for k, v in sorted(by_method.items(), key=lambda x: -x[1]["amount_cents"])
+    ]
+    by_payment_method_daily = [
+        {
+            "date": d,
+            "payment_method": m,
+            "amount_cents": amt,
+        }
+        for (d, m), amt in sorted(by_day_method.items(), key=lambda x: (x[0][0], -x[1]))
+    ]
+    by_payment_method_and_category = [
+        {
+            "payment_method": m,
+            "category": c,
+            "amount_cents": amt,
+        }
+        for (m, c), amt in sorted(
+            by_method_category.items(), key=lambda x: (x[0][0], -x[1])
+        )
+    ]
+    by_payment_method_and_table = [
+        {
+            "payment_method": m,
+            "table_name": t,
+            "amount_cents": amt,
+        }
+        for (m, t), amt in sorted(
+            by_method_table.items(), key=lambda x: (x[0][0], -x[1])
+        )
+    ]
+    return {
+        "by_payment_method": by_payment_method,
+        "by_payment_method_daily": by_payment_method_daily,
+        "by_payment_method_and_category": by_payment_method_and_category,
+        "by_payment_method_and_table": by_payment_method_and_table,
+    }
+
+
 def _waiter_name_for_order_tips(session: Session, order: models.Order) -> str:
     """Waiter for tip attribution: stored tip_attributed_user_id, else table assignment."""
     tid = getattr(order, "tip_attributed_user_id", None)
@@ -313,6 +484,9 @@ def _build_report_payload(tenant_id: int, session: Session, from_date: date, to_
     average_revenue_per_order_cents = (
         total_revenue_cents // total_orders if total_orders else 0
     )
+    payment_sections = _build_payment_method_sections(
+        session, tenant_id, from_date, to_date, rows
+    )
     return {
         "from_date": from_date.isoformat(),
         "to_date": to_date.isoformat(),
@@ -330,6 +504,7 @@ def _build_report_payload(tenant_id: int, session: Session, from_date: date, to_
         "by_category": by_category_list,
         "by_table": by_table_list,
         "by_waiter": by_waiter_list,
+        **payment_sections,
     }
 
 
@@ -370,7 +545,10 @@ def export_report(
     from_date: date = Query(..., description="Start date (YYYY-MM-DD)"),
     to_date: date = Query(..., description="End date (YYYY-MM-DD)"),
     format: str = Query("csv", description="csv or xlsx"),
-    report: str = Query("summary", description="summary, products, category, table, waiter"),
+    report: str = Query(
+        "summary",
+        description="summary, products, category, table, waiter, payment_method, payment_method_daily, payment_method_category, payment_method_table",
+    ),
     lang: str | None = Query(None, description="UI language for headers (e.g. en, es, de)"),
 ) -> StreamingResponse:
     """Export report as CSV or Excel. Same date range as reports."""
@@ -517,6 +695,37 @@ def export_report(
                 w.get("tips_cents", 0),
                 w["order_count"],
             ])
+        # Payment method (#470)
+        ws6 = wb.create_sheet(L["sheet_by_payment_method"][:31])
+        ws6.append(
+            [
+                L["payment_method"],
+                L["amount_cents"],
+                L["tips_cents"],
+                L["orders"],
+            ]
+        )
+        for row in data.get("by_payment_method", []):
+            ws6.append(
+                [
+                    row["payment_method"],
+                    row["amount_cents"],
+                    row.get("tips_cents", 0),
+                    row["order_count"],
+                ]
+            )
+        ws7 = wb.create_sheet(L["sheet_payment_method_daily"][:31])
+        ws7.append([L["date"], L["payment_method"], L["amount_cents"]])
+        for row in data.get("by_payment_method_daily", []):
+            ws7.append([row["date"], row["payment_method"], row["amount_cents"]])
+        ws8 = wb.create_sheet(L["sheet_payment_method_category"][:31])
+        ws8.append([L["payment_method"], L["category"], L["amount_cents"]])
+        for row in data.get("by_payment_method_and_category", []):
+            ws8.append([row["payment_method"], row["category"], row["amount_cents"]])
+        ws9 = wb.create_sheet(L["sheet_payment_method_table"][:31])
+        ws9.append([L["payment_method"], L["table"], L["amount_cents"]])
+        for row in data.get("by_payment_method_and_table", []):
+            ws9.append([row["payment_method"], row["table_name"], row["amount_cents"]])
         buf = BytesIO()
         wb.save(buf)
         buf.seek(0)
@@ -590,6 +799,22 @@ def export_report(
             L["tips_cents"],
             L["orders"],
         ]
+    elif report == "payment_method":
+        rows = data.get("by_payment_method", [])
+        keys = ["payment_method", "amount_cents", "tips_cents", "order_count"]
+        header_row = [L["payment_method"], L["amount_cents"], L["tips_cents"], L["orders"]]
+    elif report == "payment_method_daily":
+        rows = data.get("by_payment_method_daily", [])
+        keys = ["date", "payment_method", "amount_cents"]
+        header_row = [L["date"], L["payment_method"], L["amount_cents"]]
+    elif report == "payment_method_category":
+        rows = data.get("by_payment_method_and_category", [])
+        keys = ["payment_method", "category", "amount_cents"]
+        header_row = [L["payment_method"], L["category"], L["amount_cents"]]
+    elif report == "payment_method_table":
+        rows = data.get("by_payment_method_and_table", [])
+        keys = ["payment_method", "table_name", "amount_cents"]
+        header_row = [L["payment_method"], L["table"], L["amount_cents"]]
     else:
         rows = data["summary"]["daily"]
         keys = ["date", "revenue_cents", "order_count"]

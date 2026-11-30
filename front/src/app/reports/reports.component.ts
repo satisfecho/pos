@@ -125,6 +125,18 @@ export class ReportsComponent implements OnInit {
     return r.by_category.reduce((sum, c) => sum + c.quantity, 0);
   });
 
+  totalPaymentMethodAmount = computed(() => {
+    const r = this.report();
+    if (!r?.by_payment_method?.length) return 0;
+    return r.by_payment_method.reduce((sum, row) => sum + row.amount_cents, 0);
+  });
+
+  maxPaymentMethodAmount = computed(() => {
+    const r = this.report();
+    if (!r?.by_payment_method?.length) return 1;
+    return Math.max(1, ...r.by_payment_method.map((row) => row.amount_cents));
+  });
+
   /** Bumps when UI language changes so currency/date formatting refreshes. */
   private reportIntlRevision = signal(0);
 
@@ -627,6 +639,15 @@ export class ReportsComponent implements OnInit {
     if (source === 'public') return this.translate.instant('REPORTS.RESERVATIONS_SOURCE_PUBLIC');
     if (source === 'staff') return this.translate.instant('REPORTS.RESERVATIONS_SOURCE_STAFF');
     return source;
+  }
+
+  /** Known payment_method codes → REPORTS.PAYMENT_METHOD_* i18n; else raw code. */
+  getPaymentMethodLabel(method: string): string {
+    const key = `REPORTS.PAYMENT_METHOD_${String(method || 'unknown')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')}`;
+    const t = this.translate.instant(key);
+    return t !== key ? t : method;
   }
 
   getReservationStatusLabel(status: string): string {

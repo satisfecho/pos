@@ -2128,6 +2128,28 @@ export interface SalesReport {
     tips_cents?: number;
     order_count: number;
   }[];
+  /** Paid amounts by payment method from order_payment legs (#470). */
+  by_payment_method?: {
+    payment_method: string;
+    amount_cents: number;
+    tips_cents?: number;
+    order_count: number;
+  }[];
+  by_payment_method_daily?: {
+    date: string;
+    payment_method: string;
+    amount_cents: number;
+  }[];
+  by_payment_method_and_category?: {
+    payment_method: string;
+    category: string;
+    amount_cents: number;
+  }[];
+  by_payment_method_and_table?: {
+    payment_method: string;
+    table_name: string;
+    amount_cents: number;
+  }[];
   reservations?: {
     total: number;
     by_source: { source: string; count: number }[];

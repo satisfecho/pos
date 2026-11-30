@@ -29,18 +29,26 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | **By category** | Category, quantity, revenue. Table + bar chart. |
 | **By table** | Table name, revenue, order count. Table + bar chart. |
 | **By waiter** | Waiter name (table’s assigned waiter or floor default), revenue, order count. Table + bar chart. |
-| **Export CSV** | Downloads the summary daily data as CSV. |
-| **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter. |
+| **By payment method (#470)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Includes daily series plus optional breakdowns by category and by table. |
+| **Export CSV** | Downloads the summary daily data as CSV (or choose `report=payment_method` / `payment_method_daily` / `payment_method_category` / `payment_method_table`). |
+| **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter, By payment method, Payment method daily, Payment method by category, Payment method by table. |
 
 Charts are CSS-only (no extra JS libs). Currency comes from tenant settings (same as Orders).
 
 ## API
 
 - **GET `/reports/sales?from_date=YYYY-MM-DD&to_date=YYYY-MM-DD`**  
-  Returns combined report: `summary` (includes `average_revenue_per_order_cents`), `reservations` (total, by_source, **`overbooking_slots_count`**), `by_product`, `by_category`, `by_table`, `by_waiter`. Requires auth and `report:read`.
+  Returns combined report: `summary` (includes `average_revenue_per_order_cents`), `reservations` (total, by_source, **`overbooking_slots_count`**), `by_product`, `by_category`, `by_table`, `by_waiter`, **`by_payment_method`**, **`by_payment_method_daily`**, **`by_payment_method_and_category`**, **`by_payment_method_and_table`**. Requires auth and `report:read`.
 
-- **GET `/reports/export?from_date=...&to_date=...&format=csv|xlsx&report=summary|products|category|table|waiter`**  
+- **GET `/reports/export?from_date=...&to_date=...&format=csv|xlsx&report=summary|products|category|table|waiter|payment_method|payment_method_daily|payment_method_category|payment_method_table`**  
   Returns file download. For `format=xlsx`, all report types are included in one workbook; `report` is ignored. For CSV, `report` selects which dataset to export.
+
+### Payment method attribution (#470)
+
+- Prefer non-voided **`order_payment`** rows (amount + method per leg). See [0071-split-bill.md](0071-split-bill.md).
+- When a leg has **`order_payment_item`** allocations, category totals use those line amounts.
+- Amount-only legs allocate the non-tip portion across the order’s item categories by revenue share.
+- Paid orders with **no** payment legs fall back to `Order.payment_method` and item revenue (+ tip).
 
 ## Testing
 

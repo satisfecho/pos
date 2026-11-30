@@ -143,6 +143,12 @@
     border-bottom: 2px solid var(--color-border);
   }
 
+  .section-hint {
+    margin: calc(var(--space-2) * -1) 0 var(--space-4);
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
   h3 {
     margin: 0 0 var(--space-3);
     font-size: 1rem;
