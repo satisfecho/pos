@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **SMTP primary + fallback:** Global mail keeps Google SMTP as primary; optional `SMTP_FALLBACK_*` in `config.env` retries on a second host (e.g. km0digital STARTTLS 587) when primary fails. Prefer one env file: symlink `.env` → `config.env`. See `docs/0056-gmail-setup.md`.
 - **Public pricing + tax:** Hosted plan on `/pricing` and the SaaS paywall show prices as net with a clear **+ tax** / **+ IVA** label (same idea as support hourly pricing).
 - **Dev host note:** Documented amvara3 as the shared POS development / agent-loop machine (`docs/pos-dev-amvara3.md`); production remains amvara9.
 - **Agent git-sync block age:** Sync blocker stamp keeps stable `first_ts` so the watchdog can escalate after 30 minutes of real conflict time (rewrites no longer reset the clock).

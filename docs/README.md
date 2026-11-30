@@ -61,6 +61,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 |-----|-------------|
 | [0005-email-sending-options.md](0005-email-sending-options.md) | **Research only** - provider comparison (Proton, SendGrid, Resend, Gmail); not a shipping checklist. Ops: [0056](0056-gmail-setup.md), [0030](0030-reservation-confirmation-email-troubleshooting.md). |
 | [0056-gmail-setup.md](0056-gmail-setup.md) | Gmail setup: create account, 2FA, App Password, POS Settings → Email (SMTP). |
+| [0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md) | Global SMTP primary + optional `SMTP_FALLBACK_*`; symlink `.env` → `config.env`; km0digital 587 vs 465. |
 | [0079-newsletter.md](0079-newsletter.md) | Newsletter campaigns (#435): Settings → Newsletter over the same tenant SMTP path; audience from billing/reservations. |
 | [0095-daily-owner-digest.md](0095-daily-owner-digest.md) | Daily owner operational digest (#464): Settings → Email; default off; tenant SMTP. |
 | [0080-stripe-crypto-stablecoin-payments.md](0080-stripe-crypto-stablecoin-payments.md) | Guest Pay with crypto (#439): Stripe stablecoin / Crypto PaymentIntent; Settings toggle; menu + delivery. |

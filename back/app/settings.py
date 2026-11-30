@@ -113,7 +113,7 @@ class Settings(BaseSettings):
         ),
     )
     
-    # Email configuration
+    # Email configuration (primary SMTP; typically Gmail App Password)
     smtp_host: str = Field(default="smtp.gmail.com", validation_alias="SMTP_HOST")
     smtp_port: int = Field(default=587, validation_alias="SMTP_PORT")
     smtp_user: str = Field(default="", validation_alias="SMTP_USER")
@@ -125,6 +125,18 @@ class Settings(BaseSettings):
         description="From address when tenant has none; use a domain you control (not example.com).",
     )
     email_from_name: str = Field(default="POS2 System", validation_alias="EMAIL_FROM_NAME")
+    # Optional second SMTP host used only when primary global send/connect fails.
+    # Example: mail.km0digital.com with STARTTLS on port 587 (not tenant Settings SMTP).
+    smtp_fallback_host: str = Field(default="", validation_alias="SMTP_FALLBACK_HOST")
+    smtp_fallback_port: int = Field(default=587, validation_alias="SMTP_FALLBACK_PORT")
+    smtp_fallback_user: str = Field(default="", validation_alias="SMTP_FALLBACK_USER")
+    smtp_fallback_password: str = Field(default="", validation_alias="SMTP_FALLBACK_PASSWORD")
+    smtp_fallback_use_tls: bool = Field(default=True, validation_alias="SMTP_FALLBACK_USE_TLS")
+    email_fallback_from: str = Field(
+        default="",
+        validation_alias="EMAIL_FALLBACK_FROM",
+        description="From address when sending via SMTP fallback; defaults to SMTP_FALLBACK_USER.",
+    )
 
     # WhatsApp (Twilio) – optional; when set, reminders can be sent via WhatsApp when customer_phone is present
     twilio_account_sid: str = Field(default="", validation_alias="TWILIO_ACCOUNT_SID")

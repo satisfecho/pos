@@ -79,8 +79,16 @@ async def main():
     print("SMTP_USER:", settings.smtp_user)
     print("SMTP_PASSWORD length:", len(settings.smtp_password or ""), "(first 2 chars:", repr((settings.smtp_password or "")[:2]) + ")")
     print("EMAIL_FROM:", settings.email_from)
+    print("SMTP_FALLBACK_HOST:", settings.smtp_fallback_host or "(unset)")
+    print("SMTP_FALLBACK_PORT:", settings.smtp_fallback_port)
+    print("SMTP_FALLBACK_USER:", settings.smtp_fallback_user or "(unset)")
+    print(
+        "SMTP_FALLBACK_PASSWORD length:",
+        len(settings.smtp_fallback_password or ""),
+    )
+    print("EMAIL_FALLBACK_FROM:", settings.email_fallback_from or "(defaults to fallback user)")
     print()
-    print("Testing connection...")
+    print("Testing connection (primary, then fallback if needed)...")
     result = await test_smtp_connection()
     print(result.get("message", result))
     if not result.get("success"):
