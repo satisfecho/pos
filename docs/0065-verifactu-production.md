@@ -76,10 +76,10 @@ Honest product status as of the #431 audit (not a certification claim):
 | **Fiskaly invoice payload fidelity** | Done in product (#431) | SIGN ES adapter maps order **line_items** with per-line IVA (`tax_rate_percent`); falls back to single 21% only when lines are missing |
 | **Issuer NIF quality** | Merchant data | Missing `tax_id`/`cif` falls back to placeholder `PENDING00` - QR/cotejo will be wrong until set |
 | **Staff UI for anulación** | Done in product (#431) | Orders Factura + edit-order show cancel (anulación) when an active alta exists; wired to `POST …/fiscal-invoice/cancel` |
-| **`declaración responsable` / legal SIF registration** | Legal / ops | Out of code; not claimed by Satisfecho alone. Tracked: GitHub **#483** (Amvara Fiskaly + declaración). First commercial driver: Hotel Anahita onboarding **#484**. Platform unlock after registration: **#468**. |
+| **`declaración responsable` / legal SIF registration** | Legal / ops | Out of code; not claimed by Satisfecho alone. Tracked on **Redmine #8536** (Hotel Anahita / Amvara fiscal registration). Platform unlock after credentials: GitHub **#468**. |
 | **Marketing honesty** | Done for now | `/features` + Settings describe preparation/test; do not claim “AEAT certified live” until LIVE verified |
 
-Recommended next issues: (1) **#483** Amvara Fiskaly commercial + `declaración responsable`, (2) **#468** amvara9 unlock after credentials, (3) per-merchant SIGN ES client onboarding (e.g. **#484** Anahita when they leave TPV-only fiscal).
+Recommended next steps: (1) Redmine **#8536** - Fiskaly commercial + `declaración responsable` + Anahita onboarding, (2) GitHub **#468** amvara9 unlock after credentials, (3) per-merchant SIGN ES client onboarding when a tenant leaves TPV-only fiscal.
 
 ## Configuration
 
