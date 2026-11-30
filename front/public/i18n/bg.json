@@ -3074,7 +3074,10 @@
     "QUEUED_CARD_OFFLINE": "Card-intent sale queued — after sync, collect card on the open order.",
     "BANNER_OFFLINE": "Offline mode — sales can be queued and will sync later.",
     "BANNER_DEGRADED": "Cannot reach the server — working offline; queued sales will sync when it returns.",
-    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…"
+    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
+    "CACHE_UPDATED_AT": "Кеш на менюто: {{time}}",
+    "CACHE_STALE_HINT": "Кешът може да е остарял. Цените се проверяват отново на сървъра при синхронизация.",
+    "CANNOT_SELL_OFFLINE": "Офлайн продажба не е възможна: няма кеширани продукти или Take Away маса. Свържете се и обновете кеша."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

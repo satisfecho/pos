@@ -3074,7 +3074,10 @@
     "QUEUED_CARD_OFFLINE": "Intention carte en file — après sync, encaisser sur la commande ouverte.",
     "BANNER_OFFLINE": "Mode hors ligne — les ventes peuvent être mises en file puis synchronisées.",
     "BANNER_DEGRADED": "Serveur injoignable — hors ligne ; les ventes en file synchroniseront plus tard.",
-    "BANNER_PENDING": "{{count}} vente(s) hors ligne en attente de sync…"
+    "BANNER_PENDING": "{{count}} vente(s) hors ligne en attente de sync…",
+    "CACHE_UPDATED_AT": "Cache menu : {{time}}",
+    "CACHE_STALE_HINT": "Le cache peut être obsolète. Les prix sont revérifiés sur le serveur à la synchro.",
+    "CANNOT_SELL_OFFLINE": "Vente hors ligne impossible : pas de produits en cache ni table Take Away. Connectez-vous et rafraîchissez le cache."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Club fidélité",

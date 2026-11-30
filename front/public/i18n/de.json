@@ -3074,7 +3074,10 @@
     "QUEUED_CARD_OFFLINE": "Karten-Absicht eingereiht — nach Sync Karte am offenen Auftrag einziehen.",
     "BANNER_OFFLINE": "Offline-Modus — Verkäufe können eingereiht und später synchronisiert werden.",
     "BANNER_DEGRADED": "Server nicht erreichbar — offline; eingereihte Verkäufe synchronisieren später.",
-    "BANNER_PENDING": "{{count}} Offline-Verkauf/Verkäufe warten auf Sync…"
+    "BANNER_PENDING": "{{count}} Offline-Verkauf/Verkäufe warten auf Sync…",
+    "CACHE_UPDATED_AT": "Menü-Cache: {{time}}",
+    "CACHE_STALE_HINT": "Cache möglicherweise veraltet. Preise werden beim Sync serverseitig geprüft.",
+    "CANNOT_SELL_OFFLINE": "Offline-Verkauf nicht möglich: kein Produkt-Cache oder Take-Away-Tisch. Online gehen und Cache aktualisieren."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Treueclub",

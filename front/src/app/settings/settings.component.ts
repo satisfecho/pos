@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -1478,13 +1478,13 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                               <div class="split-shifts">
                                 <div class="shift">
                                   <span class="shift-label">{{ 'SETTINGS.MORNING_SHIFT' | translate }}</span>
-                                  <select [ngModel]="openingHours[day.key]?.morningOpen" (ngModelChange)="setOpeningHourValue(day.key, 'morningOpen', $event)" [name]="'mo-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.morningOpen)" (ngModelChange)="setOpeningHourValue(day.key, 'morningOpen', $event)" [name]="'mo-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
                                   </select>
                                   <span>–</span>
-                                  <select [ngModel]="openingHours[day.key]?.morningClose" (ngModelChange)="setOpeningHourValue(day.key, 'morningClose', $event)" [name]="'mc-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.morningClose)" (ngModelChange)="setOpeningHourValue(day.key, 'morningClose', $event)" [name]="'mc-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
@@ -1502,13 +1502,13 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                                 </div>
                                 <div class="shift">
                                   <span class="shift-label">{{ 'SETTINGS.EVENING_SHIFT' | translate }}</span>
-                                  <select [ngModel]="openingHours[day.key]?.eveningOpen" (ngModelChange)="setOpeningHourValue(day.key, 'eveningOpen', $event)" [name]="'eo-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.eveningOpen)" (ngModelChange)="setOpeningHourValue(day.key, 'eveningOpen', $event)" [name]="'eo-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
                                   </select>
                                   <span>–</span>
-                                  <select [ngModel]="openingHours[day.key]?.eveningClose" (ngModelChange)="setOpeningHourValue(day.key, 'eveningClose', $event)" [name]="'ec-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.eveningClose)" (ngModelChange)="setOpeningHourValue(day.key, 'eveningClose', $event)" [name]="'ec-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
@@ -1528,7 +1528,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                             }
                             <div class="break-option">
                               <label class="checkbox-small">
-                                <input type="checkbox" [checked]="openingHours[day.key]?.hasBreak" (change)="toggleBreak(day.key, $event)">
+                                <input type="checkbox" [checked]="$safeNavigationMigration(openingHours[day.key]?.hasBreak)" (change)="toggleBreak(day.key, $event)">
                                 {{ 'SETTINGS.HAS_BREAK' | translate }}
                               </label>
                             </div>
@@ -2213,6 +2213,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     /* ==========================================
        MOBILE-FIRST RESPONSIVE SETTINGS STYLES

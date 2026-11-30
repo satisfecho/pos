@@ -24,7 +24,7 @@ These instructions apply to all work in this repository:
 
 Full-stack Point of Sale (POS) system.
 
-- **Frontend:** Angular 20+ (SPA with SSR capability; SSR is disabled in dev script).
+- **Frontend:** Angular 22+ (SPA with SSR capability; SSR is disabled in dev script).
 - **Backend:** FastAPI (Python) using SQLModel for ORM.
 - **Database:** PostgreSQL 18 (Alpine), managed via Docker Compose.
 

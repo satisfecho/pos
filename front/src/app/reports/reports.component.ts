@@ -13,6 +13,7 @@ import {
   HostListener,
   ViewChild,
   ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -44,6 +45,7 @@ export type ReportsDatePreset =
   standalone: true,
   imports: [CommonModule, FormsModule, SidebarComponent, TranslateModule],
   templateUrl: './reports.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reports.component.scss',
 })
 export class ReportsComponent implements OnInit {

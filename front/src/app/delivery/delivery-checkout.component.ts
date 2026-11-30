@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   DestroyRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -44,6 +45,7 @@ type CheckoutStep = 'menu' | 'cart' | 'address' | 'pay' | 'success';
   standalone: true,
   imports: [FormsModule, RouterLink, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
   templateUrl: './delivery-checkout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './delivery-checkout.component.scss'],
 })
 export class DeliveryCheckoutComponent implements OnInit, OnDestroy {

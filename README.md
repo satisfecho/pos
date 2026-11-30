@@ -112,7 +112,7 @@ Planned, not yet implemented: Order Phase 4 (batch operations, audit, item repla
 
 ## Built With
 
-- **Frontend:** Angular 21+ (SPA)
+- **Frontend:** Angular 22+ (SPA)
 - **Backend:** FastAPI, SQLModel ORM
 - **Database:** PostgreSQL 18
 - **Cache / pub-sub:** Redis 7

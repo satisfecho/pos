@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, computed, signal, viewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, computed, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent } from '../shared/sidebar.component';
@@ -228,6 +228,7 @@ import {
         </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .page-header {
       margin-bottom: var(--space-6);

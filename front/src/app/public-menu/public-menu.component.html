@@ -2,7 +2,7 @@
   class="book-page public-menu-page"
   [style.--color-bg]="tenant()?.public_background_color ?? null"
   [style.--hero-header-bg]="tenant()?.public_background_color ?? null"
-  [style.--color-primary]="resolvePublicPrimaryColor(tenant()?.public_primary_color)"
+  [style.--color-primary]="resolvePublicPrimaryColor($safeNavigationMigration(tenant()?.public_primary_color))"
 >
   <app-public-guest-header
     [tenantId]="tenantId()"
@@ -219,8 +219,8 @@
           data-testid="public-menu-back-home"
         >{{ 'PUBLIC_MENU.BACK_HOME' | translate }}</a>
         <app-legal-links
-          [termsUrl]="tenant()?.terms_of_service_url"
-          [privacyUrl]="tenant()?.privacy_policy_url"
+          [termsUrl]="$safeNavigationMigration(tenant()?.terms_of_service_url)"
+          [privacyUrl]="$safeNavigationMigration(tenant()?.privacy_policy_url)"
         />
       </div>
     </main>

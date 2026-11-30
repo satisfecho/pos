@@ -1,4 +1,4 @@
-import { afterNextRender, Component, DestroyRef, effect, inject, signal, computed, OnInit } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, effect, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -721,6 +721,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
         }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
     .page-header.page-header--staff-flow {

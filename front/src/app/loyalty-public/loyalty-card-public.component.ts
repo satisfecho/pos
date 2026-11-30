@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, TenantSummary } from '../services/api.service';
@@ -24,7 +24,7 @@ import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
       data-testid="loyalty-card-page"
       [style.--color-bg]="tenant()?.public_background_color ?? null"
       [style.--hero-header-bg]="tenant()?.public_background_color ?? null"
-      [style.--color-primary]="resolvePublicPrimaryColor(tenant()?.public_primary_color)"
+      [style.--color-primary]="resolvePublicPrimaryColor($safeNavigationMigration(tenant()?.public_primary_color))"
     >
       @if (tenantId(); as tid) {
         <app-public-guest-header
@@ -106,6 +106,7 @@ import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
     </div>
   `,
   styleUrls: ['../book/book.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .loyalty-card .loyalty-bare-header {

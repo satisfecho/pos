@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy, ElementRef, ViewChild, HostListener } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, ElementRef, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import {
   FLOOR_CANVAS_HEIGHT,
   FLOOR_CANVAS_WIDTH,
@@ -699,6 +699,7 @@ const STAFF_ORDERS_ROLES = new Set([
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .join-hint {
       font-size: 12px;

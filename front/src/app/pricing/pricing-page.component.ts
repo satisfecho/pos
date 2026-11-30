@@ -1,22 +1,29 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, type SaasPlanTier, type SaasSubscription } from '../services/api.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
+import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 
 @Component({
   selector: 'app-pricing-page',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent, LandingSiteFooterComponent],
+  imports: [
+    RouterLink,
+    TranslateModule,
+    LanguagePickerComponent,
+    LandingSiteFooterComponent,
+    SatisfechoBrandMarkComponent,
+  ],
   template: `
     <div class="pricing-page" data-testid="pricing-page">
       <div class="pricing-page__bg" aria-hidden="true"></div>
 
       <nav class="pricing-nav" aria-label="Main">
         <a routerLink="/" class="pricing-nav__brand">
-          <span class="pricing-nav__mark" aria-hidden="true"></span>
+          <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="pricing-nav__links">
@@ -153,6 +160,7 @@ import { LandingSiteFooterComponent } from '../shared/landing-site-footer.compon
       <app-landing-site-footer></app-landing-site-footer>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .pricing-page {
@@ -199,13 +207,6 @@ import { LandingSiteFooterComponent } from '../shared/landing-site-footer.compon
         font-weight: 700;
         font-size: 1.125rem;
         text-decoration: none;
-      }
-
-      .pricing-nav__mark {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, #ff8a65 0%, #d35233 55%, #9333ea 100%);
       }
 
       .pricing-nav__links {

@@ -1,20 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
+import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 
 @Component({
   selector: 'app-about-page',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent, LandingSiteFooterComponent],
+  imports: [
+    RouterLink,
+    TranslateModule,
+    LanguagePickerComponent,
+    LandingSiteFooterComponent,
+    SatisfechoBrandMarkComponent,
+  ],
   template: `
     <div class="about-page" data-testid="about-page">
       <div class="about-page__bg" aria-hidden="true"></div>
 
       <nav class="about-nav" aria-label="Main">
         <a routerLink="/" class="about-nav__brand">
-          <span class="about-nav__mark" aria-hidden="true"></span>
+          <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="about-nav__links">
@@ -83,6 +90,7 @@ import { LandingSiteFooterComponent } from '../shared/landing-site-footer.compon
       <app-landing-site-footer></app-landing-site-footer>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .about-page {
@@ -129,13 +137,6 @@ import { LandingSiteFooterComponent } from '../shared/landing-site-footer.compon
         font-weight: 700;
         font-size: 1.125rem;
         text-decoration: none;
-      }
-
-      .about-nav__mark {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, #ff8a65 0%, #d35233 55%, #9333ea 100%);
       }
 
       .about-nav__links {

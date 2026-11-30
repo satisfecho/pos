@@ -3074,7 +3074,10 @@
     "QUEUED_CARD_OFFLINE": "Card-intent sale queued — after sync, collect card on the open order.",
     "BANNER_OFFLINE": "Offline mode — sales can be queued and will sync later.",
     "BANNER_DEGRADED": "Cannot reach the server — working offline; queued sales will sync when it returns.",
-    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…"
+    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
+    "CACHE_UPDATED_AT": "菜单缓存：{{time}}",
+    "CACHE_STALE_HINT": "缓存可能已过期。同步时服务器会重新核对价格。",
+    "CANNOT_SELL_OFFLINE": "无法离线售卖：没有缓存的产品或外卖桌。请联网并刷新缓存。"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

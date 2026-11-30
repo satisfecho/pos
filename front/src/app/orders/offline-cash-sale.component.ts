@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ConnectivityService } from '../services/connectivity.service';
@@ -37,10 +37,22 @@ import { ApiService } from '../services/api.service';
       </div>
       <p class="offline-cash-hint">{{ 'OFFLINE.CASH_SALE_HINT' | translate }}</p>
       <p class="offline-cash-hint offline-cash-hint--secondary">{{ 'OFFLINE.CARD_DEFERRED_HINT' | translate }}</p>
+      @if (cacheUpdatedLabel()) {
+        <p class="offline-cache-meta">{{ 'OFFLINE.CACHE_UPDATED_AT' | translate: { time: cacheUpdatedLabel() } }}</p>
+      }
+      @if (queue.cacheIsStale() && cacheProducts().length > 0) {
+        <p class="offline-cache-stale">{{ 'OFFLINE.CACHE_STALE_HINT' | translate }}</p>
+      }
       @if (!hasTakeAway()) {
         <p class="offline-cash-error">{{ 'OFFLINE.NO_TAKE_AWAY' | translate }}</p>
+        @if (!connectivity.isOnline()) {
+          <p class="offline-cash-error">{{ 'OFFLINE.CANNOT_SELL_OFFLINE' | translate }}</p>
+        }
       } @else if ((cacheProducts().length === 0)) {
         <p class="offline-cash-error">{{ 'OFFLINE.NO_PRODUCT_CACHE' | translate }}</p>
+        @if (!connectivity.isOnline()) {
+          <p class="offline-cash-error">{{ 'OFFLINE.CANNOT_SELL_OFFLINE' | translate }}</p>
+        }
         @if (connectivity.isOnline()) {
           <button type="button" class="btn btn-secondary btn-sm" (click)="refreshCache()">
             {{ 'OFFLINE.REFRESH_CACHE' | translate }}
@@ -101,6 +113,7 @@ import { ApiService } from '../services/api.service';
       }
     </section>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .offline-cash {
       margin-bottom: 1rem;
@@ -149,7 +162,17 @@ import { ApiService } from '../services/api.service';
     }
     .offline-cash-hint--secondary {
       margin-top: 0;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+    .offline-cache-meta {
+      margin: 0 0 0.35rem;
+      font-size: 0.75rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .offline-cache-stale {
+      margin: 0 0 0.5rem;
+      font-size: 0.75rem;
+      color: #92400e;
     }
     .offline-cash-error {
       color: #991b1b;
@@ -214,6 +237,17 @@ export class OfflineCashSaleComponent implements OnInit {
   readonly cacheProducts = computed(() => this.queue.cache()?.products ?? []);
   readonly hasTakeAway = computed(() => !!this.queue.cache()?.take_away_table);
   readonly recent = computed(() => [...this.queue.queue()].slice(-8).reverse());
+  readonly cacheUpdatedLabel = computed(() => {
+    const raw = this.queue.cache()?.updated_at;
+    if (!raw) return null;
+    const t = Date.parse(raw);
+    if (!Number.isFinite(t)) return null;
+    try {
+      return new Date(t).toLocaleString();
+    } catch {
+      return raw;
+    }
+  });
 
   ngOnInit(): void {
     if (!this.canUse()) return;

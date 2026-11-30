@@ -1,23 +1,30 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { map } from 'rxjs/operators';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
+import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { SeoService } from '../services/seo.service';
 import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feature-landings';
 
 @Component({
   selector: 'app-feature-detail',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent, LandingSiteFooterComponent],
+  imports: [
+    RouterLink,
+    TranslateModule,
+    LanguagePickerComponent,
+    LandingSiteFooterComponent,
+    SatisfechoBrandMarkComponent,
+  ],
   template: `
     <div class="feature-detail-page">
       <div class="feature-detail-page__bg" aria-hidden="true"></div>
 
       <nav class="feature-detail-nav" aria-label="Main">
         <a routerLink="/" class="feature-detail-nav__brand">
-          <span class="feature-detail-nav__mark" aria-hidden="true"></span>
+          <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="feature-detail-nav__links">
@@ -105,6 +112,7 @@ import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feat
       <app-landing-site-footer></app-landing-site-footer>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .feature-detail-page {
@@ -151,13 +159,6 @@ import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feat
         font-weight: 700;
         font-size: 1.125rem;
         text-decoration: none;
-      }
-
-      .feature-detail-nav__mark {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, #ff8a65 0%, #d35233 55%, #9333ea 100%);
       }
 
       .feature-detail-nav__links {

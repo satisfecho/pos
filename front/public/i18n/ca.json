@@ -3074,7 +3074,10 @@
     "QUEUED_CARD_OFFLINE": "Card-intent sale queued — after sync, collect card on the open order.",
     "BANNER_OFFLINE": "Offline mode — sales can be queued and will sync later.",
     "BANNER_DEGRADED": "Cannot reach the server — working offline; queued sales will sync when it returns.",
-    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…"
+    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
+    "CACHE_UPDATED_AT": "Memòria cau del menú: {{time}}",
+    "CACHE_STALE_HINT": "La memòria cau pot estar desactualitzada. Els preus es tornen a comprovar al servidor en sincronitzar.",
+    "CANNOT_SELL_OFFLINE": "No es pot vendre sense connexió: no hi ha productes en memòria cau ni taula Take Away. Connecteu-vos i actualitzeu la memòria cau."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

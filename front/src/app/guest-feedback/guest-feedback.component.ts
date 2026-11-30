@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { ApiService, GuestFeedback, GuestFeedbackSummary } from '../services/api.service';
@@ -11,6 +11,7 @@ import { PermissionService } from '../services/permission.service';
   standalone: true,
   imports: [SidebarComponent, TranslateModule, RouterLink, QRCodeComponent],
   templateUrl: './guest-feedback.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './guest-feedback.component.scss',
 })
 export class GuestFeedbackComponent implements OnInit {

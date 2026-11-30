@@ -2,7 +2,7 @@
  * Billing customers (Factura) – register company details for tax invoicing.
  * Staff can add/search customers and use them when printing invoices from orders.
  */
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, BillingCustomer } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
@@ -175,7 +175,7 @@ import { TranslateModule } from '@ngx-translate/core';
         <div class="modal-overlay" (click)="deleting.set(null)">
           <div class="modal modal-sm" (click)="$event.stopPropagation()">
             <h3>{{ 'CUSTOMERS.DELETE_TITLE' | translate }}</h3>
-            <p>{{ 'CUSTOMERS.DELETE_CONFIRM' | translate:{ name: deleting()?.name } }}</p>
+            <p>{{ 'CUSTOMERS.DELETE_CONFIRM' | translate:{ name: $safeNavigationMigration(deleting()?.name) } }}</p>
             <div class="modal-actions">
               <button class="btn btn-secondary" (click)="deleting.set(null)">{{ 'COMMON.CANCEL' | translate }}</button>
               <button class="btn btn-danger" (click)="deleteCustomer()" [disabled]="saving()">
@@ -187,6 +187,7 @@ import { TranslateModule } from '@ngx-translate/core';
       }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .filters { display: flex; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
     .filter-input { flex: 1; max-width: 320px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 6px; }

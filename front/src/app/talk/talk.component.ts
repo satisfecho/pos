@@ -4,6 +4,7 @@ import {
   afterNextRender,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -118,6 +119,7 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './talk.component.scss',
 })
 export class TalkComponent implements OnDestroy {

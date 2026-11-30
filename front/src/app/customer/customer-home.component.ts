@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService, CustomerInfo, CustomerOrderSummary } from '../services/api.service';
@@ -79,6 +79,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
       </p>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .page { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--space-5); }
     .page-header {

@@ -4,7 +4,7 @@
  * Manage tenant stock locations (almacenes).
  */
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SidebarComponent } from '../../shared/sidebar.component';
@@ -156,7 +156,7 @@ import { TranslateModule } from '@ngx-translate/core';
         <div class="modal-overlay" (click)="showDeleteModal.set(false)">
           <div class="modal modal-sm" (click)="$event.stopPropagation()">
             <h3>{{ 'INVENTORY.WAREHOUSES.DELETE_WAREHOUSE' | translate }}</h3>
-            <p>{{ 'INVENTORY.WAREHOUSES.DELETE_CONFIRM' | translate:{ name: deletingWarehouse()?.name } }}</p>
+            <p>{{ 'INVENTORY.WAREHOUSES.DELETE_CONFIRM' | translate:{ name: $safeNavigationMigration(deletingWarehouse()?.name) } }}</p>
             <div class="modal-actions">
               <button class="btn btn-secondary" (click)="showDeleteModal.set(false)">{{ 'INVENTORY.COMMON.CANCEL' | translate }}</button>
               <button class="btn btn-danger" (click)="deleteWarehouse()" [disabled]="saving()">
@@ -168,6 +168,7 @@ import { TranslateModule } from '@ngx-translate/core';
       }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './warehouses.component.scss'
 })
 export class WarehousesComponent implements OnInit {

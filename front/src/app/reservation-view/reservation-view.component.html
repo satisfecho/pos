@@ -1,4 +1,4 @@
-<div class="view-page" [style.--hero-header-bg]="tenant()?.public_background_color ?? null" [style.--color-primary]="resolvePublicPrimaryColor(tenant()?.public_primary_color)">
+<div class="view-page" [style.--hero-header-bg]="tenant()?.public_background_color ?? null" [style.--color-primary]="resolvePublicPrimaryColor($safeNavigationMigration(tenant()?.public_primary_color))">
   @if (tenant(); as t) {
     <app-public-guest-header
       [tenantId]="t.id"
@@ -38,7 +38,7 @@
           <div class="hero-top-row">
             @if (logoUrl()) {
               <div class="logo-container">
-                <img [src]="getLogoSafeUrl(logoUrl())" [alt]="tenant()?.name" class="tenant-logo" />
+                <img [src]="getLogoSafeUrl(logoUrl())" [alt]="$safeNavigationMigration(tenant()?.name)" class="tenant-logo" />
               </div>
             }
           </div>
@@ -113,7 +113,7 @@
             <p class="guideline-item"><strong>{{ 'RESERVATIONS.CANCELLATION_POLICY' | translate }}:</strong> {{ tenant()?.reservation_cancellation_policy }}</p>
           }
           @if (tenant()?.reservation_arrival_tolerance_minutes != null && (tenant()?.reservation_arrival_tolerance_minutes ?? 0) > 0) {
-            <p class="guideline-item"><strong>{{ 'RESERVATIONS.ARRIVAL_TOLERANCE' | translate }}:</strong> {{ 'RESERVATIONS.ARRIVAL_TOLERANCE_MINUTES' | translate: { minutes: tenant()?.reservation_arrival_tolerance_minutes } }}</p>
+            <p class="guideline-item"><strong>{{ 'RESERVATIONS.ARRIVAL_TOLERANCE' | translate }}:</strong> {{ 'RESERVATIONS.ARRIVAL_TOLERANCE_MINUTES' | translate: { minutes: $safeNavigationMigration(tenant()?.reservation_arrival_tolerance_minutes) } }}</p>
           }
           @if (tenant()?.reservation_dress_code) {
             <p class="guideline-item"><strong>{{ 'RESERVATIONS.DRESS_CODE' | translate }}:</strong> {{ tenant()?.reservation_dress_code }}</p>

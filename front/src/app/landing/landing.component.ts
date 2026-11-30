@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -6,6 +6,7 @@ import { ApiService, PublicTableLookupChoice, TenantSummary } from '../services/
 import { FormsModule } from '@angular/forms';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
+import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { publicMenuTenantRef } from '../shared/public-menu-path';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 
@@ -17,7 +18,15 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, TranslateModule, FormsModule, LanguagePickerComponent, QRCodeComponent, LandingSiteFooterComponent],
+  imports: [
+    RouterLink,
+    TranslateModule,
+    FormsModule,
+    LanguagePickerComponent,
+    QRCodeComponent,
+    LandingSiteFooterComponent,
+    SatisfechoBrandMarkComponent,
+  ],
   template: `
     <div class="landing-page">
       <div class="landing-hero__bg" aria-hidden="true">
@@ -28,7 +37,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
 
       <nav class="landing-nav" aria-label="Main">
         <a routerLink="/" class="landing-nav__brand">
-          <span class="landing-nav__mark" aria-hidden="true"></span>
+          <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="landing-nav__links">
@@ -238,6 +247,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
       <app-landing-site-footer></app-landing-site-footer>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
 
@@ -329,14 +339,6 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
       font-size: 1.125rem;
       letter-spacing: -0.02em;
       text-decoration: none;
-    }
-
-    .landing-nav__mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #ff8a65 0%, #d35233 55%, #9333ea 100%);
-      box-shadow: 0 8px 24px rgba(211, 82, 51, 0.35);
     }
 
     .landing-nav__links {

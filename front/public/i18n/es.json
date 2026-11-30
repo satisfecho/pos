@@ -3074,7 +3074,10 @@
     "QUEUED_CARD_OFFLINE": "Intención de tarjeta en cola — tras sync, cobra en el pedido abierto.",
     "BANNER_OFFLINE": "Modo sin conexión — las ventas se pueden encolar y sincronizar después.",
     "BANNER_DEGRADED": "No se alcanza el servidor — sin conexión; las ventas en cola se sincronizarán.",
-    "BANNER_PENDING": "{{count}} venta(s) sin conexión esperando sync…"
+    "BANNER_PENDING": "{{count}} venta(s) sin conexión esperando sync…",
+    "CACHE_UPDATED_AT": "Caché del menú: {{time}}",
+    "CACHE_STALE_HINT": "La caché puede estar desactualizada. Los precios se revisan en el servidor al sincronizar.",
+    "CANNOT_SELL_OFFLINE": "No se puede vender sin conexión: no hay productos en caché ni mesa Take Away. Conéctate y actualiza la caché."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Club de fidelidad",

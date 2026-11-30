@@ -3074,7 +3074,10 @@
     "QUEUED_CARD_OFFLINE": "Card-intent sale queued — after sync, collect card on the open order.",
     "BANNER_OFFLINE": "Offline mode — sales can be queued and will sync later.",
     "BANNER_DEGRADED": "Cannot reach the server — working offline; queued sales will sync when it returns.",
-    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…"
+    "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
+    "CACHE_UPDATED_AT": "मेनू कैश: {{time}}",
+    "CACHE_STALE_HINT": "कैश पुराना हो सकता है। सिंक पर सर्वर कीमतें दोबारा जाँचता है।",
+    "CANNOT_SELL_OFFLINE": "ऑफ़लाइन बिक्री संभव नहीं: कैश में उत्पाद या Take Away टेबल नहीं। ऑनलाइन होकर कैश रीफ़्रेश करें।"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

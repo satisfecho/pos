@@ -3,9 +3,18 @@ import { isPlatformBrowser } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { ApiService, Product, Table } from './api.service';
 import { ConnectivityService } from './connectivity.service';
+import {
+  OfflineMenuCacheRecord,
+  readOfflineMenuCache,
+  writeOfflineMenuCache,
+} from './offline-menu-idb';
 
 const QUEUE_KEY = 'pos_offline_cash_queue_v1';
+/** Legacy localStorage mirror; IndexedDB is the durable source of truth (#461). */
 const CACHE_KEY = 'pos_offline_cache_v1';
+
+/** Soft UI hint when cache is older than target offline window (~2h). */
+export const OFFLINE_CACHE_STALE_MS = 2 * 60 * 60 * 1000;
 
 export type OfflinePaymentIntent = 'cash' | 'card';
 
@@ -25,15 +34,11 @@ export interface OfflineCashQueueItem {
   needs_payment?: boolean;
 }
 
-interface OfflineCache {
-  tenant_id: number | null;
-  products: { id: number; name: string; price_cents: number }[];
-  take_away_table: { id: number; name: string } | null;
-  updated_at: string;
-}
+export type OfflineCache = OfflineMenuCacheRecord;
 
 /**
- * Local queue + product/table cache for offline sales (#319 cash, #333 deferred card).
+ * Local queue + IndexedDB product/table cache for offline sales
+ * (#319 cash, #333 deferred card, #461 durable menu cache).
  */
 @Injectable({ providedIn: 'root' })
 export class OfflineOrderQueueService {
@@ -50,10 +55,18 @@ export class OfflineOrderQueueService {
     () => this.queueSignal().filter((q) => q.status === 'pending' || q.status === 'failed').length
   );
   readonly cache = this.cacheSignal.asReadonly();
+  readonly cacheIsStale = computed(() => {
+    const c = this.cacheSignal();
+    if (!c?.updated_at) return false;
+    const t = Date.parse(c.updated_at);
+    if (!Number.isFinite(t)) return false;
+    return Date.now() - t > OFFLINE_CACHE_STALE_MS;
+  });
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
     this.loadFromStorage();
+    void this.hydrateCacheFromIdb();
     window.addEventListener('online', () => void this.flush());
     setInterval(() => {
       if (this.connectivity.isOnline() && this.pendingCount() > 0) {
@@ -85,12 +98,7 @@ export class OfflineOrderQueueService {
                 : null,
               updated_at: new Date().toISOString(),
             };
-            this.cacheSignal.set(cache);
-            try {
-              localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
-            } catch {
-              /* ignore quota */
-            }
+            this.persistCache(cache);
           },
         });
       },
@@ -228,6 +236,44 @@ export class OfflineOrderQueueService {
       }
     } catch {
       /* ignore corrupt */
+    }
+  }
+
+  /** Prefer IndexedDB when present; migrate legacy localStorage cache into IDB. */
+  private async hydrateCacheFromIdb(): Promise<void> {
+    const fromIdb = await readOfflineMenuCache();
+    const fromLs = this.cacheSignal();
+    if (fromIdb) {
+      if (!fromLs || this.isNewerOrEqual(fromIdb.updated_at, fromLs.updated_at)) {
+        this.cacheSignal.set(fromIdb);
+        this.mirrorCacheToLocalStorage(fromIdb);
+      }
+      return;
+    }
+    if (fromLs) {
+      await writeOfflineMenuCache(fromLs);
+    }
+  }
+
+  private isNewerOrEqual(a: string, b: string): boolean {
+    const ta = Date.parse(a);
+    const tb = Date.parse(b);
+    if (!Number.isFinite(ta)) return false;
+    if (!Number.isFinite(tb)) return true;
+    return ta >= tb;
+  }
+
+  private persistCache(cache: OfflineCache): void {
+    this.cacheSignal.set(cache);
+    this.mirrorCacheToLocalStorage(cache);
+    void writeOfflineMenuCache(cache);
+  }
+
+  private mirrorCacheToLocalStorage(cache: OfflineCache): void {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch {
+      /* ignore quota */
     }
   }
 

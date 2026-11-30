@@ -5,7 +5,7 @@
  * Follows app design patterns.
  */
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent } from '../../shared/sidebar.component';
 import { InventoryService } from '../inventory.service';
@@ -123,6 +123,7 @@ import { TranslateModule } from '@ngx-translate/core';
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inventory-reports.component.scss'
 })
 export class InventoryReportsComponent implements OnInit {

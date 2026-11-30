@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { contactEmailValidator } from '../shared/contact-validators';
 import { Router, RouterLink } from '@angular/router';
@@ -331,6 +331,7 @@ const STARTER_DEFAULTS: StarterProductState[] = [
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .auth-page {
       min-height: 100vh;

@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+
 ### Changed
 
 - **Dev host note:** Documented amvara3 as the shared POS development / agent-loop machine (`docs/pos-dev-amvara3.md`); production remains amvara9.
@@ -18,6 +19,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Roadmap refresh (2026-11-29):** Moved kitchen SLAs and closed umbrellas out of active “in progress”; added Rejected section for true offline card/fiscal; pointed next offline work at SW/IndexedDB menu cache (`docs/0063` phase 1).
 - **Post-visit thank-you email (#462):** Queued owner revenue slice - Settings default off, auto thank-you + feedback/Google review link after a visit, no guest signup. FEAT ready for agents.
 - **Owner-ease backlog (#463-#468):** Queued onboarding checklist, daily owner digest, strict must-pay-to-close, reservation agent Settings toggle, tables/customers migration CSV, and ops fiscal/Wallet cert unlock. Human decisions posted: prefer tenant Settings whenever behavior can vary; #468 priority VeriFactu → Wallet → TSE.
+- **Offline menu cache + shell SW (#461):** Staff product and Take Away table cache now persists in IndexedDB (`pos_offline_v1`) with a localStorage mirror; a network-first service worker (`/sw-offline-cache.js`) caches the app shell (never `/api/`). Offline sale UI shows cache age / stale hint and blocks sell when cache is missing. Cash + deferred-card queue unchanged; no PAN/CVV or offline fiscal. See `docs/0063-offline-capable-client.md`.
+- **Angular 22 upgrade (#459):** Front on Angular / CLI / build **22.3.0**, TypeScript **6.0.3**, `angularx-qrcode` **22.0.1**; exact pins kept (`npm ci --ignore-scripts`). Official `ng update` migrations applied (Eager CD opt-in, `$safeNavigationMigration`, SSR `withNoIncrementalHydration` / `trustProxyHeaders`). Docs now say Angular 22+.
+- **Public marketing logo (#460):** Replaced the generic gradient nav mark on landing, pricing, features, about, and user manual with the real Satisfecho four-square logo (`/favicon.svg` via shared `app-satisfecho-brand-mark`).
 
 ### Fixed
 

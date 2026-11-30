@@ -3,7 +3,7 @@
   data-testid="loyalty-public-page"
   [style.--color-bg]="tenant()?.public_background_color ?? null"
   [style.--hero-header-bg]="tenant()?.public_background_color ?? null"
-  [style.--color-primary]="resolvePublicPrimaryColor(tenant()?.public_primary_color)"
+  [style.--color-primary]="resolvePublicPrimaryColor($safeNavigationMigration(tenant()?.public_primary_color))"
 >
   @if (tenantId() > 0) {
     <app-public-guest-header

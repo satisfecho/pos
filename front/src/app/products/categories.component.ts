@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, output } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -131,6 +131,7 @@ import { forkJoin } from 'rxjs';
       @if (loading()) { <div class="loading-overlay"><div class="spinner"></div></div> }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .categories-container {
       height: calc(100vh - 250px);

@@ -5,7 +5,7 @@
  * Follows app design patterns from products.component.ts
  */
 
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -362,7 +362,7 @@ import {
         <div class="modal-overlay" (click)="closeModals()">
           <div class="modal modal-sm" (click)="$event.stopPropagation()">
             <h3>{{ 'INVENTORY.ITEMS.DELETE_ITEM' | translate }}</h3>
-            <p>{{ 'INVENTORY.ITEMS.DELETE_CONFIRM' | translate:{ name: deletingItem()?.name } }}</p>
+            <p>{{ 'INVENTORY.ITEMS.DELETE_CONFIRM' | translate:{ name: $safeNavigationMigration(deletingItem()?.name) } }}</p>
             <div class="modal-actions">
               <button class="btn btn-secondary" (click)="closeModals()">{{ 'INVENTORY.COMMON.CANCEL' | translate }}</button>
               <button class="btn btn-danger" (click)="deleteItem()" [disabled]="saving()">
@@ -374,6 +374,7 @@ import {
       }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './inventory-items.component.scss'
 })
 export class InventoryItemsComponent implements OnInit {

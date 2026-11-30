@@ -7,6 +7,7 @@ import {
   OnDestroy,
   DestroyRef,
   afterNextRender,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
@@ -33,6 +34,7 @@ import { formatMoneyCents } from '../shared/currency-symbol';
   standalone: true,
   imports: [RouterLink, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
   templateUrl: './public-menu.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './public-menu.component.scss'],
 })
 export class PublicMenuComponent implements OnInit, OnDestroy {
