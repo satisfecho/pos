@@ -97,6 +97,18 @@ Progress (2026-11-30): Fiskaly HUB **sandbox / TEST** org for Amvara Consulting 
 
 Auth note: SIGN ES `/auth` returns `access_token.bearer` (object). The POS adapter extracts the JWT bearer string.
 
+### Multi-restaurant model (POS provider)
+
+Fiskaly expects **one main Group** (Amvara / Satisfecho as POS provider) and **one managed Organization UNIT per merchant/taxpayer** (usually per restaurant NIF).
+
+| Layer | Who | What |
+|-------|-----|------|
+| Group (main org) | Platform | Billing + **Management API** to create Units and Unit API keys |
+| Organization UNIT | Each restaurant | Own SIGN ES API key/secret, taxpayer, signer, client(s) |
+| SIGN ES invoice API | Per Unit key | Issue/cancel invoices for that taxpayer only |
+
+So: you **do** need a Fiskaly Unit (and credentials) per restaurant taxpayer. You do **not** have to click that by hand every time. Use the Group Management API (`createOrganization` with `managed_by_organization_id`, then `createApiKey` on the Unit) and store per-tenant credentials in Satisfecho (tenant fiscal fields / secrets). Platform `FISCAL_MIDDLEWARE_TEST_*` is for one smoke merchant (e.g. tenant 1); production scale is per-tenant Units.
+
 Full checklist: Redmine **#8539**. Client driver (Anahita): Redmine **#8536**. Platform unlock: GitHub **#468**.
 
 ## Platform unlock runbook (#468)
