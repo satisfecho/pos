@@ -40,6 +40,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Agent git-sync CHANGELOG loop (#476):** Sync parks local `[Unreleased]` bullets before pull, auto-unions `CHANGELOG.md`-only conflicts, and auto-shelves runaway dirty trees to `wip/agent-host-autoshelve-*` so the agent host cannot stay blocked for days.
 - **SMTP primary + fallback:** Global mail uses km0digital SMTP as primary; optional `SMTP_FALLBACK_*` in `config.env` retries on Gmail when primary fails. Prefer one env file: symlink `.env` → `config.env`. See `docs/0098-smtp-fallback-and-env.md`.
 - **Prod log-review gap note:** Documented why 001 can see ASGI 500 heuristics on amvara9 yet skip opening issues when the local log reviewer path is on (`docs/0099-prod-log-review-gap-password-reset.md`, #477).
+- **VeriFactu ops (#8539):** Fiskaly HUB sandbox/TEST org for Amvara is open; docs next step is API key/secret + SIGN ES TEST remisión (`docs/0065`, `docs/0074`).
 
 ### Fixed
 

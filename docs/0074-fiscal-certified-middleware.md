@@ -84,11 +84,14 @@ Related: GitHub **#342**.
 
 ### First ops step (Amvara)
 
+Progress (2026-11-30): Fiskaly HUB **sandbox / TEST** org for Amvara Consulting S.L. is open. Track the rest on Redmine **#8539**.
+
 1. Open Fiskaly Quick Start: [workspace.fiskaly.com/getting-started/quickstart](https://workspace.fiskaly.com/getting-started/quickstart).
-2. Register at [hub.fiskaly.com](https://hub.fiskaly.com) under **Amvara Consulting S.L.**
-3. Create an API Key + Secret in the HUB (secret shown once; deploy secrets only).
-4. Stay on **sandbox / TEST** (default for new orgs).
+2. ~~Register at [hub.fiskaly.com](https://hub.fiskaly.com) under **Amvara Consulting S.L.**~~ Done (sandbox).
+3. Create an API Key + Secret in the HUB (secret shown once; deploy secrets only). **Next.**
+4. Stay on **sandbox / TEST** (default for new orgs). Done for now.
 5. On Quick Start, choose **Spain (SIGN ES)** (Taxpayer, Signer, Invoice / Verifactu). The hands-on walkthrough on that page is **SIGN DE** - do not use it for VeriFactu.
+6. Create a TEST taxpayer/client; wire TEST credentials into deploy/local secrets; run one TEST remisión via the POS adapter. Keep `FISCAL_LIVE_UNLOCK=false` until sign-off.
 
 Full checklist: Redmine **#8539**. Client driver (Anahita): Redmine **#8536**. Platform unlock: GitHub **#468**.
 
