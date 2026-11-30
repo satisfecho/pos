@@ -33,7 +33,10 @@ Tenant Settings SMTP is unchanged: no automatic retry on the global fallback hos
 
 Prefer **587**. Outbound **465** may be blocked on some networks.
 
-Status on 2026-11-30 (local laptop): primary Gmail send OK. Fallback host reachable on 587 but authentication returns **535** until the km0 mailbox password is corrected in the panel.
+Status on 2026-11-30:
+
+- Local laptop: primary Gmail send OK. Fallback host reachable on 587 but authentication returns **535** until the km0 mailbox password is corrected in the panel.
+- **amvara3**: same layout applied (`config.env` + `.env` symlink); primary Gmail send OK.
 
 ## Single env file
 

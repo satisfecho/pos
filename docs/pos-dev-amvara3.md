@@ -34,6 +34,8 @@ On the host itself: `http://127.0.0.1:14202/` (HAProxy container publish).
 
 `config.env` and `.secrets` are copies on the server. `API_URL` is `/api`. `WS_URL` is empty, so the browser uses the same host.
 
+**Env file:** Use one file. `config.env` holds secrets (including `SMTP_*` and optional `SMTP_FALLBACK_*`). `.env` is a symlink to `config.env` (do not keep a separate conflicting `.env`, and do not leave an empty `.env` directory). See `docs/0098-smtp-fallback-and-env.md`.
+
 ## Demo data
 
 Tenant 1 is **Demo Restaurant**. It has tables T01-T10 and the demo products. Register on the site to join that tenant.
