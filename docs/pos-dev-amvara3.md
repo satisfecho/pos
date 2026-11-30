@@ -36,7 +36,7 @@ On the host itself: `http://127.0.0.1:14202/` (HAProxy container publish).
 
 ## Demo data
 
-Tenant 1 is **Demo Restaurant**. It has tables T01–T10 and the demo products. Register on the site to join that tenant.
+Tenant 1 is **Demo Restaurant**. It has tables T01-T10 and the demo products. Register on the site to join that tenant.
 
 ## Agent loop
 
