@@ -82,6 +82,16 @@ Related: GitHub **#342**.
 - Until production credentials are verified, keep unlock flags **false** and marketing copy as **preparation / test** (no “certified live” claims).
 - Vertical slice for CI: `FISCAL_MIDDLEWARE_PROVIDER=mock` + `FISCAL_LIVE_UNLOCK=true` (and TSE equivalents) in **non-production** pytest.
 
+### First ops step (Amvara)
+
+1. Open Fiskaly Quick Start: [workspace.fiskaly.com/getting-started/quickstart](https://workspace.fiskaly.com/getting-started/quickstart).
+2. Register at [hub.fiskaly.com](https://hub.fiskaly.com) under **Amvara Consulting S.L.**
+3. Create an API Key + Secret in the HUB (secret shown once; deploy secrets only).
+4. Stay on **sandbox / TEST** (default for new orgs).
+5. On Quick Start, choose **Spain (SIGN ES)** (Taxpayer, Signer, Invoice / Verifactu). The hands-on walkthrough on that page is **SIGN DE** - do not use it for VeriFactu.
+
+Full checklist: Redmine **#8539**. Client driver (Anahita): Redmine **#8536**. Platform unlock: GitHub **#468**.
+
 ## Marketing / product copy
 
 `/features` and Settings already describe preparation and locked live. Review after this ship: still **do not** claim AEAT/BSI certification by Satisfecho alone. When production Fiskaly LIVE is verified, update copy and ROADMAP row together.
