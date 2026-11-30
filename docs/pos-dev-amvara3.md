@@ -74,7 +74,14 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 | After fix | **010** running again; `#460` moved to `WIP-`; `#459` is `UNTESTED-`; FEAT queue still holds `#461`-`#468`. |
 | Risk | ~100+ uncommitted Angular 22 files on the host can cause stash/CHANGELOG conflicts again until #459 is committed. |
 
-**Conflict handling (in the loop):** `git-sync-development.sh` refuses pull when unmerged (non-CHANGELOG) and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog escalates to a GitHub issue after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30). **Exception:** `CHANGELOG.md`-only Unreleased conflicts are auto-parked / auto-unioned (`scripts/git-sync-merge-changelog.py`) so Angular WIP on the host does not block every cycle. Disable with `AGENT_GIT_SYNC_CHANGELOG_AUTO=0`. Do **not** auto-resolve arbitrary code conflicts.
+**Hard rule - keep the agent worktree clean:** Do not leave multi-day uncommitted feature WIP on `/home/amvara/projects/pos`. That caused repeated `CHANGELOG.md` `UU` blocks (#476). Finish via committer, or shelve to a `wip/*` branch. On 2026-11-30 the Angular 22 / logo / offline cache WIP was committed to `development` (`8225d93d0`) so the tree is clean again.
+
+**Conflict handling (in the loop):** `git-sync-development.sh` refuses pull when unmerged (non-CHANGELOG) and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog escalates after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30). Mitigations:
+
+- `CHANGELOG.md`-only Unreleased conflicts: auto-park / auto-union (`scripts/git-sync-merge-changelog.py`; `AGENT_GIT_SYNC_CHANGELOG_AUTO=0` disables).
+- Large dirty trees (≥40 non-stamp paths, or CHANGELOG dirty with ≥20 other paths): **auto-shelve** to `wip/agent-host-autoshelve-*`, push, hard-reset `development` to `origin/development` (`AGENT_GIT_SYNC_AUTOSHELVE=0` disables).
+
+Do **not** auto-resolve arbitrary code conflicts beyond those rules.
 
 **2026-11-30 fix:** The stamp used to rewrite `ts=` / mtime every failed sync, so the watchdog age never reached 30 minutes. Stamps now keep stable `first_ts=`; the watchdog ages from that.
 

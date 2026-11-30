@@ -13,6 +13,12 @@
 # park local-only Unreleased bullets before pull, reapply after; if only
 # CHANGELOG.md is unmerged, auto-union both sides (AGENT_GIT_SYNC_CHANGELOG_AUTO=0
 # disables).
+#
+# Large dirty trees: if non-stamp dirt exceeds the threshold (or CHANGELOG is
+# dirty with many other files), auto-shelve to wip/agent-host-autoshelve-* ,
+# push, and hard-reset development to origin/development so the agent loop
+# cannot stay blocked for days (amvara3 #476). AGENT_GIT_SYNC_AUTOSHELVE=0
+# disables.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,6 +27,8 @@ cd "$ROOT"
 BLOCK_FILE="${AGENT_GIT_SYNC_BLOCK_FILE:-$ROOT/tmp/agent-git-sync-blocked.txt}"
 CHANGELOG_PARK="${AGENT_GIT_SYNC_CHANGELOG_PARK:-$ROOT/tmp/agent-changelog-unreleased.park}"
 CHANGELOG_HELPER="$ROOT/scripts/git-sync-merge-changelog.py"
+AUTOSHELVE_THRESHOLD="${AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD:-40}"
+AUTOSHELVE_CHANGELOG_MIN="${AGENT_GIT_SYNC_AUTOSHELVE_CHANGELOG_MIN:-20}"
 
 if [[ "${AGENT_GIT_SYNC:-1}" == "0" ]]; then
   exit 0
@@ -164,6 +172,85 @@ discard_stamp_only_dirt() {
   return 0
 }
 
+non_stamp_dirty_count() {
+  local f n=0
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    if is_stamp_allowlist_path "$f"; then
+      continue
+    fi
+    n=$((n + 1))
+  done < <(changed_paths)
+  echo "$n"
+}
+
+changelog_is_dirty() {
+  git diff --name-only HEAD -- CHANGELOG.md 2>/dev/null | grep -qx 'CHANGELOG.md' \
+    || git diff --name-only --cached -- CHANGELOG.md 2>/dev/null | grep -qx 'CHANGELOG.md' \
+    || git ls-files --others --exclude-standard -- CHANGELOG.md 2>/dev/null | grep -qx 'CHANGELOG.md'
+}
+
+# Shelve a runaway dirty agent-host tree so sync/loop can continue.
+maybe_autoshelve_large_dirt() {
+  [[ "${AGENT_GIT_SYNC_AUTOSHELVE:-1}" != "0" ]] || return 0
+  has_unmerged_paths && return 0
+  local n branch stamp
+  n="$(non_stamp_dirty_count)"
+  if (( n < AUTOSHELVE_THRESHOLD )); then
+    if ! { changelog_is_dirty && (( n >= AUTOSHELVE_CHANGELOG_MIN )); }; then
+      return 0
+    fi
+  fi
+  stamp="$(date -u +%Y%m%dT%H%MZ)"
+  branch="wip/agent-host-autoshelve-${stamp}"
+  echo "git-sync-development: autoshelve ${n} dirty path(s) → ${branch} (threshold=${AUTOSHELVE_THRESHOLD})" >&2
+  discard_stamp_only_dirt || true
+  # Drop stamps again after count (may no-op)
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    is_stamp_allowlist_path "$f" || continue
+    if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
+      git restore --worktree --staged -- "$f" 2>/dev/null || true
+    fi
+  done < <(changed_paths)
+
+  git checkout -b "$branch"
+  git add -A
+  # Never commit secrets if somehow tracked
+  git reset HEAD -- config.env .secrets 2>/dev/null || true
+  if git diff --cached --quiet; then
+    echo "git-sync-development: autoshelve: nothing staged; abort branch" >&2
+    git checkout development
+    git branch -D "$branch" 2>/dev/null || true
+    return 0
+  fi
+  if git diff --cached --name-only | grep -E '(^|/)(config\.env|\.secrets)$' >/dev/null; then
+    echo "git-sync-development: autoshelve refused: secrets in index" >&2
+    git reset HEAD
+    git checkout development
+    git branch -D "$branch" 2>/dev/null || true
+    write_block_stamp "autoshelve-refused-secrets"
+    exit 2
+  fi
+  git commit -m "$(cat <<EOF
+Autoshelve agent-host dirty tree (${n} paths) for git-sync.
+
+Temporary branch so development can stay syncable. Recover with:
+  git checkout ${branch}
+EOF
+)" || true
+  if ! git rev-parse --verify --quiet HEAD >/dev/null; then
+    git checkout development
+    return 0
+  fi
+  git push -u origin "$branch" || echo "git-sync-development: WARN: could not push ${branch}" >&2
+  git checkout development
+  git reset --hard origin/development
+  rm -f "$CHANGELOG_PARK"
+  clear_block_stamp
+  echo "git-sync-development: development hard-reset to origin/development after autoshelve" >&2
+}
+
 if has_unmerged_paths; then
   if try_auto_resolve_changelog_only; then
     echo "git-sync-development: CHANGELOG-only conflict cleared before pull"
@@ -191,6 +278,9 @@ if [[ "$current" != "development" ]]; then
   fi
 fi
 
+discard_stamp_only_dirt || true
+maybe_autoshelve_large_dirt
+# Re-check stamps after possible shelve/reset
 discard_stamp_only_dirt || true
 park_and_restore_changelog_if_dirty
 
