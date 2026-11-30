@@ -2389,6 +2389,8 @@
     "RESERVATION_REMINDER_24H_HINT": "When enabled, a reminder can be sent (manually or via automation) one day before the booking.",
     "RESERVATION_REMINDER_2H": "Send reminder 2 hours before",
     "RESERVATION_REMINDER_2H_HINT": "When enabled, a reminder can be sent (manually or via automation) two hours before the booking.",
+    "POST_VISIT_THANK_YOU_EMAIL": "Send thank-you email after visit",
+    "POST_VISIT_THANK_YOU_EMAIL_HINT": "When a reservation is marked finished, email the guest a thank-you with the feedback link. Includes the Google review link when configured below. Default off. Requires SMTP.",
     "EMAIL_SETTINGS": "Email (SMTP)",
     "EMAIL_SETTINGS_SUBTITLE": "Configure SMTP for transactional emails (e.g. reservation confirmations). Leave empty to use the global server configuration.",
     "SMTP_HOST": "SMTP host",

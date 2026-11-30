@@ -2161,6 +2161,8 @@
     "RESERVATION_REMINDER_24H_HINT": "Wenn aktiviert, kann eine Erinnerung (manuell oder automatisch) einen Tag vorher gesendet werden.",
     "RESERVATION_REMINDER_2H": "Erinnerung 2 h vorher",
     "RESERVATION_REMINDER_2H_HINT": "Wenn aktiviert, kann eine Erinnerung (manuell oder automatisch) zwei Stunden vorher gesendet werden.",
+    "POST_VISIT_THANK_YOU_EMAIL": "Dankes-E-Mail nach dem Besuch senden",
+    "POST_VISIT_THANK_YOU_EMAIL_HINT": "Wenn eine Reservierung als beendet markiert wird, erhält der Gast eine Dankes-E-Mail mit Feedback-Link. Enthält den Google-Bewertungslink, falls unten konfiguriert. Standard aus. SMTP erforderlich.",
     "EMAIL_SETTINGS": "E-Mail (SMTP)",
     "EMAIL_SETTINGS_SUBTITLE": "SMTP für transaktionale E-Mails konfigurieren (z. B. Reservierungsbestätigungen). Leer lassen, um die globale Serverkonfiguration zu verwenden.",
     "SMTP_HOST": "SMTP-Host",

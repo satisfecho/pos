@@ -61,7 +61,7 @@ Owner focus: **revenue + ease of use**. **Decisions posted 2026-11-29** on [#463
 
 | Item | Status | Tracking |
 |------|--------|----------|
-| **Post-visit thank-you + review email** | Queued | [#462](https://github.com/satisfecho/pos/issues/462) - Settings default **off**; no guest signup |
+| **Post-visit thank-you + review email** | Shipped | [#462](https://github.com/satisfecho/pos/issues/462) - Settings default **off**; reservation-finished trigger; no guest signup |
 | **Owner onboarding checklist** | Queued | [#463](https://github.com/satisfecho/pos/issues/463) - SMTP / menu / payments / review link |
 | **Daily owner digest email** | Queued | [#464](https://github.com/satisfecho/pos/issues/464) - sales + unpaid + low stock; default **off** |
 | **Strict must-pay-to-close** | Queued | [#465](https://github.com/satisfecho/pos/issues/465) - default **off** |

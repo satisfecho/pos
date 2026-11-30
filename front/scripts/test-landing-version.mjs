@@ -27,7 +27,7 @@
 
 import { isHeadless } from './puppeteer-headless.mjs';
 import { createRequire } from 'module';
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, statSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -38,7 +38,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const frontRoot = resolve(__dirname, '..');
 const projectRoot = resolve(__dirname, '../..');
 const envPath = resolve(projectRoot, '.env');
-if (existsSync(envPath)) {
+if (existsSync(envPath) && statSync(envPath).isFile()) {
   const content = readFileSync(envPath, 'utf8');
   for (const line of content.split('\n')) {
     const trimmed = line.trim();

@@ -16,6 +16,7 @@ from .messages import get_message, reservation_transactional_lang
 from .reservation_email_template import (
     normalize_confirmation_html_fragment,
     render_confirmation_email,
+    render_post_visit_thank_you_email,
     render_reminder_email,
     wrap_html_email,
 )
@@ -592,6 +593,30 @@ async def send_reservation_reminder(
         lang=lang,
     )
     return await send_email(to_email, subject, html_content, text_content, tenant=tenant)
+
+
+async def send_post_visit_thank_you(
+    to_email: str,
+    customer_name: str,
+    tenant: "Tenant",
+    feedback_url: str,
+    google_review_url: Optional[str] = None,
+    smtp_tenant: Optional["Tenant"] = None,
+    reservation: Optional[object] = None,
+) -> bool:
+    """Send post-visit thank-you with feedback link and optional Google review CTA (#462)."""
+    mail_tenant = smtp_tenant if smtp_tenant is not None else tenant
+    lang = reservation_transactional_lang(tenant, reservation)
+    subject, text_content, html_content = render_post_visit_thank_you_email(
+        customer_name=customer_name,
+        tenant_name=tenant.name or "",
+        feedback_url=feedback_url,
+        google_review_url=google_review_url,
+        tenant=tenant,
+        public_app_base_url=settings.public_app_base_url,
+        lang=lang,
+    )
+    return await send_email(to_email, subject, html_content, text_content, tenant=mail_tenant)
 
 
 async def test_smtp_connection(tenant: Optional["Tenant"] = None) -> dict:

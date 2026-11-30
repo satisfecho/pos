@@ -2351,6 +2351,8 @@
     "RESERVATION_REMINDER_24H_HINT": "Si està actiu, es pot enviar un recordatori (manual o automàtic) un dia abans.",
     "RESERVATION_REMINDER_2H": "Recordatori 2 h abans",
     "RESERVATION_REMINDER_2H_HINT": "Si està actiu, es pot enviar un recordatori (manual o automàtic) dues hores abans.",
+    "POST_VISIT_THANK_YOU_EMAIL": "Enviar correu d'agraïment després de la visita",
+    "POST_VISIT_THANK_YOU_EMAIL_HINT": "Quan una reserva es marca com a finalitzada, envia al client un agraïment amb l'enllaç de feedback. Inclou l'enllaç de ressenya de Google si està configurat a sota. Desactivat per defecte. Cal SMTP.",
     "EMAIL_SETTINGS": "Correu (SMTP)",
     "EMAIL_SETTINGS_SUBTITLE": "Configura l’SMTP per als correus transaccionals (p. ex. confirmacions de reserva). Deixa-ho buit per usar la configuració global del servidor.",
     "SMTP_HOST": "Servidor SMTP",

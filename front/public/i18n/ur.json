@@ -2201,6 +2201,8 @@
     "RESERVATION_REMINDER_24H_HINT": "جب فعال, یاد دہانی سکتا ہے ہو بھیج دیا (دستی طور پر یا بذریعہ automation) ایک دن پہلے بکنگ.",
     "RESERVATION_REMINDER_2H": "یاد دہانی بھیجیں 2 گھنٹے پہلے",
     "RESERVATION_REMINDER_2H_HINT": "جب فعال, یاد دہانی سکتا ہے ہو بھیج دیا (دستی طور پر یا بذریعہ automation) دو گھنٹے پہلے بکنگ.",
+    "POST_VISIT_THANK_YOU_EMAIL": "وزٹ کے بعد شکریہ ای میل بھیجیں",
+    "POST_VISIT_THANK_YOU_EMAIL_HINT": "جب ریزرویشن ختم نشان زد ہو، مہمان کو فیڈبیک لنک کے ساتھ شکریہ ای میل بھیجیں۔ نیچے سیٹ ہونے پر Google جائزہ لنک شامل۔ طے شدہ بند۔ SMTP درکار۔",
     "EMAIL_SETTINGS": "ای میل (SMTP)",
     "EMAIL_SETTINGS_SUBTITLE": "ترتیب دیں SMTP کے لیے ٹرانزیکشنل emails (مثلاً بکنگ تصدیقات). چھوڑیں خالی کو استعمال کریں گلوبل سرور ترتیب.",
     "SMTP_HOST": "SMTP ہوسٹ",

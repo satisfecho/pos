@@ -5027,6 +5027,10 @@ def update_tenant_settings(
         tenant.reservation_reminder_24h_enabled = tenant_update.reservation_reminder_24h_enabled
     if tenant_update.reservation_reminder_2h_enabled is not None:
         tenant.reservation_reminder_2h_enabled = tenant_update.reservation_reminder_2h_enabled
+    if tenant_update.post_visit_thank_you_email_enabled is not None:
+        tenant.post_visit_thank_you_email_enabled = bool(
+            tenant_update.post_visit_thank_you_email_enabled
+        )
     if tenant_update.guest_birthday_capture_enabled is not None:
         tenant.guest_birthday_capture_enabled = bool(
             tenant_update.guest_birthday_capture_enabled
@@ -11085,6 +11089,105 @@ def _send_reservation_confirmation_background(tenant_id: int, reservation_id: in
             logger.exception("Reservation confirmation email failed for reservation_id=%s: %s", reservation_id, e)
 
 
+def _send_post_visit_thank_you_background(tenant_id: int, reservation_id: int) -> None:
+    """Background: optional thank-you after reservation finished (#462). Never raises to callers."""
+    with Session(engine) as session:
+        tenant = session.get(models.Tenant, tenant_id)
+        reservation = session.get(models.Reservation, reservation_id)
+        if not tenant or not reservation:
+            logger.warning(
+                "Post-visit thank-you skipped: tenant_id=%s reservation_id=%s not found",
+                tenant_id,
+                reservation_id,
+            )
+            return
+        if not getattr(tenant, "post_visit_thank_you_email_enabled", False):
+            logger.info(
+                "Post-visit thank-you skipped: tenant_id=%s setting off",
+                tenant_id,
+            )
+            return
+        if reservation.thank_you_email_sent_at is not None:
+            logger.info(
+                "Post-visit thank-you skipped: reservation_id=%s already sent at %s",
+                reservation_id,
+                reservation.thank_you_email_sent_at,
+            )
+            return
+        email = (reservation.customer_email or "").strip()
+        if not email:
+            logger.info(
+                "Post-visit thank-you skipped: reservation_id=%s has no customer_email",
+                reservation_id,
+            )
+            return
+        has_tenant_smtp = bool(tenant.smtp_user and tenant.smtp_password)
+        has_global_smtp = bool(settings.smtp_user and settings.smtp_password)
+        if not has_tenant_smtp and not has_global_smtp:
+            logger.warning(
+                "Post-visit thank-you skipped: tenant_id=%s (name=%s) has no SMTP and global SMTP not set.",
+                tenant_id,
+                tenant.name,
+            )
+            return
+        smtp_tenant = tenant if has_tenant_smtp else None
+        base = (settings.public_app_base_url or "").rstrip("/")
+        if not base:
+            logger.warning(
+                "Post-visit thank-you skipped: PUBLIC_APP_BASE_URL not set (tenant_id=%s)",
+                tenant_id,
+            )
+            return
+        feedback_url = f"{base}/feedback/{tenant_id}"
+        if reservation.token:
+            feedback_url = f"{feedback_url}?token={reservation.token}"
+        review_url = (tenant.public_google_review_url or "").strip() or None
+        try:
+            ok = asyncio.run(
+                email_svc.send_post_visit_thank_you(
+                    to_email=email,
+                    customer_name=reservation.customer_name or "",
+                    tenant=tenant,
+                    feedback_url=feedback_url,
+                    google_review_url=review_url,
+                    smtp_tenant=smtp_tenant,
+                    reservation=reservation,
+                )
+            )
+            if ok:
+                reservation.thank_you_email_sent_at = datetime.now(timezone.utc)
+                reservation.updated_at = datetime.now(timezone.utc)
+                session.add(reservation)
+                session.commit()
+                logger.info(
+                    "Post-visit thank-you email sent for reservation_id=%s to %s",
+                    reservation_id,
+                    email,
+                )
+            else:
+                logger.warning(
+                    "Post-visit thank-you email returned False for reservation_id=%s",
+                    reservation_id,
+                )
+        except Exception as e:
+            logger.exception(
+                "Post-visit thank-you email failed for reservation_id=%s: %s",
+                reservation_id,
+                e,
+            )
+
+
+def _schedule_post_visit_thank_you(
+    background_tasks: BackgroundTasks | None,
+    tenant_id: int,
+    reservation_id: int | None,
+) -> None:
+    """Queue thank-you send after finish; safe no-op when BackgroundTasks missing."""
+    if background_tasks is None or reservation_id is None:
+        return
+    background_tasks.add_task(_send_post_visit_thank_you_background, tenant_id, reservation_id)
+
+
 @app.post("/reservations")
 def create_reservation(
     request: Request,
@@ -12049,6 +12152,7 @@ def update_reservation_status(
     reservation_id: int,
     body: models.ReservationStatusUpdate,
     current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
 ) -> dict:
     """Update reservation status (e.g. cancel, seat, finish). Staff only."""
@@ -12060,6 +12164,7 @@ def update_reservation_status(
     ).first()
     if not reservation:
         raise HTTPException(status_code=404, detail="Reservation not found")
+    became_finished = False
     if body.status == models.ReservationStatus.cancelled:
         reservation.status = models.ReservationStatus.cancelled
         reservation.table_id = None
@@ -12070,12 +12175,15 @@ def update_reservation_status(
         reservation.seated_at = None
     elif body.status == models.ReservationStatus.finished:
         _mark_reservation_finished(reservation)
+        became_finished = True
     else:
         reservation.status = body.status
     reservation.updated_at = datetime.now(timezone.utc)
     session.add(reservation)
     session.commit()
     session.refresh(reservation)
+    if became_finished:
+        _schedule_post_visit_thank_you(background_tasks, current_user.tenant_id, reservation.id)
     out = _reservation_to_dict(reservation, session, include_client_tech=True)
     publish_reservation_update(current_user.tenant_id, {"type": "reservation_status", "reservation": out})
     return out
@@ -12171,6 +12279,7 @@ def _mark_reservation_finished(reservation: models.Reservation) -> None:
 def finish_reservation(
     reservation_id: int,
     current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
 ) -> dict:
     """Clear table assignment and mark reservation finished. Staff only."""
@@ -12186,6 +12295,7 @@ def finish_reservation(
     session.add(reservation)
     session.commit()
     session.refresh(reservation)
+    _schedule_post_visit_thank_you(background_tasks, current_user.tenant_id, reservation.id)
     out = _reservation_to_dict(reservation, session, include_client_tech=True)
     publish_reservation_update(current_user.tenant_id, {"type": "reservation_finished", "reservation": out})
     return out
@@ -12425,6 +12535,7 @@ def close_table(
     request: Request,
     table_id: int,
     current_user: Annotated[models.User, Depends(require_permission(Permission.TABLE_ACTIVATE))],
+    background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
 ) -> dict:
     """
@@ -12487,6 +12598,7 @@ def close_table(
             publish_reservation_update(
                 current_user.tenant_id, {"type": "reservation_finished", "reservation": out}
             )
+            _schedule_post_visit_thank_you(background_tasks, current_user.tenant_id, rid)
 
     # Drop ephemeral shared draft cart for this table
     table_cart_svc.clear_cart(get_redis(), table_id)

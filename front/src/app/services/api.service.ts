@@ -2025,6 +2025,8 @@ export interface TenantSettings {
   reservation_dress_code?: string | null;
   reservation_reminder_24h_enabled?: boolean | null;
   reservation_reminder_2h_enabled?: boolean | null;
+  /** Post-visit thank-you email with feedback/Google review link (#462); default off. */
+  post_visit_thank_you_email_enabled?: boolean | null;
   /** Guest birthday on reservations: show field on public book (default true). */
   guest_birthday_capture_enabled?: boolean | null;
   /** Allow marketing use of birthday data (default false = capture-only). */

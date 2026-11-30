@@ -2044,6 +2044,16 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                       <p class="hint">{{ 'SETTINGS.RESERVATION_REMINDER_2H_HINT' | translate }}</p>
                     </div>
                   </div>
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.post_visit_thank_you_email_enabled" name="post_visit_thank_you_email_enabled">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.POST_VISIT_THANK_YOU_EMAIL' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.POST_VISIT_THANK_YOU_EMAIL_HINT' | translate }}</p>
+                    </div>
+                  </div>
                   <h3 class="subsection-title">{{ 'SETTINGS.CAREERS' | translate }}</h3>
                   <p class="subsection-desc">{{ 'SETTINGS.CAREERS_DESC' | translate }}</p>
                   <div class="form-group check-row">
@@ -3784,6 +3794,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     reservation_dress_code: null,
     reservation_reminder_24h_enabled: false,
     reservation_reminder_2h_enabled: false,
+    post_visit_thank_you_email_enabled: false,
     guest_birthday_capture_enabled: true,
     guest_birthday_marketing_enabled: false,
     guest_birthday_consent_text: null,
@@ -4041,6 +4052,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           reservation_dress_code: settings.reservation_dress_code ?? null,
           reservation_reminder_24h_enabled: settings.reservation_reminder_24h_enabled ?? false,
           reservation_reminder_2h_enabled: settings.reservation_reminder_2h_enabled ?? false,
+          post_visit_thank_you_email_enabled: settings.post_visit_thank_you_email_enabled ?? false,
           guest_birthday_capture_enabled: settings.guest_birthday_capture_enabled ?? true,
           guest_birthday_marketing_enabled: settings.guest_birthday_marketing_enabled ?? false,
           guest_birthday_consent_text: settings.guest_birthday_consent_text ?? null,
@@ -5188,6 +5200,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // Always send reminder options so they are persisted (default false if unset)
     updateData.reservation_reminder_24h_enabled = this.formData.reservation_reminder_24h_enabled ?? false;
     updateData.reservation_reminder_2h_enabled = this.formData.reservation_reminder_2h_enabled ?? false;
+    updateData.post_visit_thank_you_email_enabled =
+      this.formData.post_visit_thank_you_email_enabled ?? false;
     updateData.guest_birthday_capture_enabled = this.formData.guest_birthday_capture_enabled ?? true;
     updateData.guest_birthday_marketing_enabled = this.formData.guest_birthday_marketing_enabled ?? false;
     updateData.guest_birthday_consent_text = (this.formData.guest_birthday_consent_text || '').trim() || null;

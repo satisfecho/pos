@@ -193,6 +193,8 @@ class Tenant(SQLModel, table=True):
     reservation_dress_code: str | None = Field(default=None)
     reservation_reminder_24h_enabled: bool = Field(default=False)
     reservation_reminder_2h_enabled: bool = Field(default=False)
+    # Post-visit thank-you + feedback/Google review email (#462); default off
+    post_visit_thank_you_email_enabled: bool = Field(default=False)
 
     # Guest birthday capture (reservations): default capture-only, no marketing outbound
     guest_birthday_capture_enabled: bool = Field(default=True)
@@ -953,6 +955,8 @@ class Reservation(TenantMixin, table=True):
     # When each reminder was sent (by staff or by heartbeat); null = not sent yet
     reminder_24h_sent_at: datetime | None = Field(default=None)
     reminder_2h_sent_at: datetime | None = Field(default=None)
+    # Post-visit thank-you email (#462); set only after a successful send
+    thank_you_email_sent_at: datetime | None = Field(default=None)
     # Booking preferences (public / staff): lunch vs dinner when opening hours have a break; seating; allergies
     service_type: str | None = Field(default=None, max_length=16)  # lunch | dinner
     seating_preference: str | None = Field(default=None, max_length=32)  # indoor | terrace | no_preference
@@ -2093,6 +2097,7 @@ class TenantUpdate(SQLModel):
     reservation_dress_code: str | None = None
     reservation_reminder_24h_enabled: bool | None = None
     reservation_reminder_2h_enabled: bool | None = None
+    post_visit_thank_you_email_enabled: bool | None = None
 
     guest_birthday_capture_enabled: bool | None = None
     guest_birthday_marketing_enabled: bool | None = None
