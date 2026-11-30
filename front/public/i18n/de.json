@@ -1148,7 +1148,12 @@
     "DELETE_CONFIRM": "{{name}} löschen? Verknüpfte Bestellungen behalten die gespeicherten Daten.",
     "PRINT_FACTURA": "Rechnung drucken",
     "SELECT_FOR_FACTURA": "Kunde für Rechnung auswählen",
-    "BILL_TO": "Rechnungsadresse"
+    "BILL_TO": "Rechnungsadresse",
+    "IMPORT_CSV": "CSV importieren",
+    "IMPORT_CSV_TITLE": "Rechnungskunden aus CSV importieren",
+    "IMPORT_CSV_LEDE": "Jede Zeile vor dem Speichern prüfen. Abgleich über Einstellungen → Steuern (E-Mail dann Steuer-ID standardmäßig).",
+    "IMPORT_CSV_HINT": "Pflicht: name sowie email und/oder tax_id. Optional: company_name, address, phone, birth_date.",
+    "IMPORT_CSV_PLACEHOLDER": "name,company_name,tax_id,email\nAna Lopez,Lopez SL,B12345678,ana.lopez@amvara.de"
   },
   "ORDER_STATUS": {
     "pending": "Ausstehend",
@@ -1268,7 +1273,12 @@
     "STRICT_MUST_PAY_MESSAGE": "Dieser Tisch hat noch eine unbezahlte Bestellung. Zuerst kassieren, oder Owner/Admin-Passwort zum Override eingeben.",
     "STRICT_MUST_PAY_PASSWORD": "Ihr Passwort",
     "STRICT_MUST_PAY_OVERRIDE": "Override und schließen",
-    "STRICT_MUST_PAY_BLOCKED": "Schließen nicht möglich: unbezahlte Bestellung (strikt bezahlen)."
+    "STRICT_MUST_PAY_BLOCKED": "Schließen nicht möglich: unbezahlte Bestellung (strikt bezahlen).",
+    "IMPORT_CSV": "CSV importieren",
+    "IMPORT_CSV_TITLE": "Tische aus CSV importieren",
+    "IMPORT_CSV_LEDE": "Jede Zeile vor dem Speichern prüfen. Fehlende Etagen werden angelegt.",
+    "IMPORT_CSV_HINT": "Pflicht: name. Optional: seats (Standard 4), floor. Idempotent nach Tischname.",
+    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main"
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",
@@ -2499,7 +2509,11 @@
     "OTP_SETUP_FAILED": "2FA-Einrichtung konnte nicht gestartet werden.",
     "OTP_CONFIRM_FAILED": "Ungultiger Code. Erneut versuchen.",
     "OTP_ENFORCE_SAVE_FAILED": "2FA-Pflicht konnte nicht gespeichert werden. Aktivieren Sie zuerst Ihre eigene 2FA.",
-    "OTP_TITLE": "Two-factor authentication"
+    "OTP_TITLE": "Two-factor authentication",
+    "BILLING_CUSTOMER_IMPORT_MATCH": "Kunden-CSV Abgleichsschlüssel",
+    "BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX": "Zuerst E-Mail, dann Steuer-ID (Standard)",
+    "BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL": "Zuerst Steuer-ID, dann E-Mail",
+    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Für den CSV-Import von Rechnungskunden (Kunden → CSV oder CLI)."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -3797,5 +3811,19 @@
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
     "LOAD_FAILED": "Daten konnten nicht geladen werden. Bitte erneut anmelden."
+  },
+  "MIGRATION_CSV": {
+    "FILE": "CSV- oder TSV-Datei hochladen",
+    "PASTE": "Oder CSV / TSV einfügen",
+    "PREVIEW": "Vorschau",
+    "SUMMARY": "{{valid}} von {{total}} Zeilen bereit ({{create}} neu, {{update}} Updates, {{invalid}} mit Fehlern).",
+    "NAME": "Name",
+    "ACTION": "Aktion",
+    "STATUS": "Status",
+    "CONFIRM": "{{count}} Zeilen speichern",
+    "CONFIRMING": "Speichern…",
+    "EMPTY": "Zuerst CSV einfügen oder hochladen.",
+    "PREVIEW_FAILED": "CSV-Vorschau fehlgeschlagen. Spalten prüfen.",
+    "CONFIRM_FAILED": "Import konnte nicht gespeichert werden."
   }
 }

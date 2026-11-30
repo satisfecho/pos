@@ -1148,7 +1148,12 @@
     "DELETE_CONFIRM": "¿Eliminar {{name}}? Los pedidos ya vinculados conservan los datos.",
     "PRINT_FACTURA": "Imprimir Factura",
     "SELECT_FOR_FACTURA": "Cliente para la factura",
-    "BILL_TO": "Facturar a"
+    "BILL_TO": "Facturar a",
+    "IMPORT_CSV": "Importar CSV",
+    "IMPORT_CSV_TITLE": "Importar clientes de facturación desde CSV",
+    "IMPORT_CSV_LEDE": "Revisa cada fila antes de guardar. La coincidencia usa Ajustes → Impuestos (email y luego NIF por defecto).",
+    "IMPORT_CSV_HINT": "Obligatorio: name, más email y/o tax_id. Opcional: company_name, address, phone, birth_date.",
+    "IMPORT_CSV_PLACEHOLDER": "name,company_name,tax_id,email\nAna Lopez,Lopez SL,B12345678,ana.lopez@amvara.de"
   },
   "ORDER_STATUS": {
     "pending": "Pendiente",
@@ -1489,7 +1494,12 @@
     "STRICT_MUST_PAY_MESSAGE": "Esta mesa aún tiene un pedido sin pagar. Cobra primero, o introduce tu contraseña de propietario/admin para anular.",
     "STRICT_MUST_PAY_PASSWORD": "Tu contraseña",
     "STRICT_MUST_PAY_OVERRIDE": "Anular y cerrar",
-    "STRICT_MUST_PAY_BLOCKED": "No se puede cerrar: pedido sin pagar (pago obligatorio)."
+    "STRICT_MUST_PAY_BLOCKED": "No se puede cerrar: pedido sin pagar (pago obligatorio).",
+    "IMPORT_CSV": "Importar CSV",
+    "IMPORT_CSV_TITLE": "Importar mesas desde CSV",
+    "IMPORT_CSV_LEDE": "Revisa cada fila antes de guardar. El nombre de planta crea la planta si falta.",
+    "IMPORT_CSV_HINT": "Obligatorio: name. Opcional: seats (por defecto 4), floor. Idempotente por nombre de mesa.",
+    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main"
   },
   "TABLE_STATUS": {
     "available": "Disponible",
@@ -2548,7 +2558,11 @@
     "OTP_SETUP_FAILED": "No se pudo iniciar la configuracion de 2FA.",
     "OTP_CONFIRM_FAILED": "Codigo no valido. Intentelo de nuevo.",
     "OTP_ENFORCE_SAVE_FAILED": "No se pudo actualizar la exigencia de 2FA. Active primero su propio 2FA.",
-    "OTP_TITLE": "Two-factor authentication"
+    "OTP_TITLE": "Two-factor authentication",
+    "BILLING_CUSTOMER_IMPORT_MATCH": "Clave de coincidencia CSV de clientes",
+    "BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX": "Email primero, luego NIF/CIF (predeterminado)",
+    "BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL": "NIF/CIF primero, luego email",
+    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Se usa al importar clientes Factura por CSV (Clientes → Importar CSV o CLI)."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",
@@ -3797,5 +3811,19 @@
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
     "LOAD_FAILED": "No se pudieron cargar los datos. Vuelve a iniciar sesión."
+  },
+  "MIGRATION_CSV": {
+    "FILE": "Subir archivo CSV o TSV",
+    "PASTE": "O pegar CSV / TSV",
+    "PREVIEW": "Vista previa",
+    "SUMMARY": "{{valid}} de {{total}} filas listas ({{create}} nuevas, {{update}} actualizaciones, {{invalid}} con errores).",
+    "NAME": "Nombre",
+    "ACTION": "Acción",
+    "STATUS": "Estado",
+    "CONFIRM": "Guardar {{count}} filas",
+    "CONFIRMING": "Guardando…",
+    "EMPTY": "Pega o sube un CSV primero.",
+    "PREVIEW_FAILED": "No se pudo previsualizar el CSV. Revisa las columnas.",
+    "CONFIRM_FAILED": "No se pudo guardar la importación."
   }
 }

@@ -1148,7 +1148,12 @@
     "DELETE_CONFIRM": "حذف کریں {{name}}? آرڈرز پہلے سے لنک شدہ گا رکھیں محفوظ کر لیا گیا ڈیٹا.",
     "PRINT_FACTURA": "انوائس پرنٹ کریں",
     "SELECT_FOR_FACTURA": "منتخب کریں گاہک کے لیے انوائس",
-    "BILL_TO": "بل بنام"
+    "BILL_TO": "بل بنام",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import billing customers from CSV",
+    "IMPORT_CSV_LEDE": "Preview every row before saving. Match uses Settings → Taxes (email then tax id by default).",
+    "IMPORT_CSV_HINT": "Required: name, plus email and/or tax_id. Optional: company_name, address, phone, birth_date.",
+    "IMPORT_CSV_PLACEHOLDER": "name,company_name,tax_id,email\nAna Lopez,Lopez SL,B12345678,ana.lopez@amvara.de"
   },
   "ORDER_STATUS": {
     "pending": "زیر التواء",
@@ -1489,7 +1494,12 @@
     "STRICT_MUST_PAY_MESSAGE": "This table still has an unpaid order. Collect payment first, or enter your owner/admin password to override.",
     "STRICT_MUST_PAY_PASSWORD": "Your password",
     "STRICT_MUST_PAY_OVERRIDE": "Override and close",
-    "STRICT_MUST_PAY_BLOCKED": "Cannot close: unpaid order (strict must-pay)."
+    "STRICT_MUST_PAY_BLOCKED": "Cannot close: unpaid order (strict must-pay).",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import tables from CSV",
+    "IMPORT_CSV_LEDE": "Preview every row before saving. Floor names create a floor when missing.",
+    "IMPORT_CSV_HINT": "Required: name. Optional: seats (default 4), floor. Idempotent by table name.",
+    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main"
   },
   "TABLE_STATUS": {
     "available": "دستیاب",
@@ -2548,7 +2558,11 @@
     "OTP_SETUP_FAILED": "Could not start 2FA setup.",
     "OTP_CONFIRM_FAILED": "Invalid code. Try again.",
     "OTP_ENFORCE_SAVE_FAILED": "Could not update the require-2FA setting. Enable your own 2FA first.",
-    "OTP_TITLE": "Two-factor authentication"
+    "OTP_TITLE": "Two-factor authentication",
+    "BILLING_CUSTOMER_IMPORT_MATCH": "Customer CSV match key",
+    "BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX": "Email first, then tax id (default)",
+    "BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL": "Tax id first, then email",
+    "BILLING_CUSTOMER_IMPORT_MATCH_HINT": "Used when importing Factura customers via CSV (Customers → Import CSV or CLI)."
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",
@@ -3797,5 +3811,19 @@
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
     "LOAD_FAILED": "Could not load feature digest data. Please sign in again."
+  },
+  "MIGRATION_CSV": {
+    "FILE": "Upload CSV or TSV file",
+    "PASTE": "Or paste CSV / TSV",
+    "PREVIEW": "Preview import",
+    "SUMMARY": "{{valid}} of {{total}} rows ready ({{create}} new, {{update}} updates, {{invalid}} with errors).",
+    "NAME": "Name",
+    "ACTION": "Action",
+    "STATUS": "Status",
+    "CONFIRM": "Save {{count}} rows",
+    "CONFIRMING": "Saving…",
+    "EMPTY": "Paste or upload CSV first.",
+    "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
   }
 }

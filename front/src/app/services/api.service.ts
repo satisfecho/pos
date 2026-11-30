@@ -1296,6 +1296,50 @@ export interface ProductBulkImportConfirmResult {
   product_ids: number[];
 }
 
+/** Tables / billing-customers CSV migration import (#467). */
+export interface MigrationCsvPreviewRow {
+  row_index: number;
+  name: string;
+  valid: boolean;
+  errors: string[];
+  action: string;
+  seat_count?: number | null;
+  floor_name?: string | null;
+  floor_will_create?: boolean;
+  existing_table_id?: number | null;
+  company_name?: string | null;
+  tax_id?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  birth_date?: string | null;
+  match_key?: string | null;
+  existing_customer_id?: number | null;
+  floor_id?: number | null;
+}
+
+export interface MigrationCsvPreviewResponse {
+  items: MigrationCsvPreviewRow[];
+  summary: {
+    total: number;
+    valid: number;
+    invalid: number;
+    create: number;
+    update: number;
+    floors_to_create?: number;
+    match_mode?: string;
+  };
+}
+
+export interface MigrationCsvConfirmResult {
+  created: number;
+  updated: number;
+  skipped: number;
+  floors_created?: number;
+  table_ids?: number[];
+  customer_ids?: number[];
+}
+
 /** Choice option: plain label, or label + per-option price delta in cents (#451). */
 export type ProductChoiceOption =
   | string
@@ -1972,6 +2016,8 @@ export interface TenantSettings {
   default_tax_id?: number | null;
   /** inclusive (default) | exclusive — how unit prices are shown; billing stays inclusive (#455) */
   price_display_mode?: 'inclusive' | 'exclusive' | string | null;
+  /** Billing customer CSV upsert key order (#467). Default email_then_tax_id. */
+  billing_customer_import_match?: 'email_then_tax_id' | 'tax_id_then_email' | string | null;
   logo_filename?: string | null;
   header_background_filename?: string | null;
   opening_hours?: string | null;
@@ -2856,6 +2902,30 @@ export class ApiService {
     return this.http.post<ProductBulkImportConfirmResult>(`${this.apiUrl}/products/bulk-import/confirm`, {
       items,
     });
+  }
+
+  previewTablesBulkImportCsv(csv: string): Observable<MigrationCsvPreviewResponse> {
+    return this.http.post<MigrationCsvPreviewResponse>(`${this.apiUrl}/tables/bulk-import/preview-csv`, {
+      csv,
+    });
+  }
+
+  confirmTablesBulkImport(items: MigrationCsvPreviewRow[]): Observable<MigrationCsvConfirmResult> {
+    return this.http.post<MigrationCsvConfirmResult>(`${this.apiUrl}/tables/bulk-import/confirm`, { items });
+  }
+
+  previewBillingCustomersBulkImportCsv(csv: string): Observable<MigrationCsvPreviewResponse> {
+    return this.http.post<MigrationCsvPreviewResponse>(
+      `${this.apiUrl}/billing-customers/bulk-import/preview-csv`,
+      { csv }
+    );
+  }
+
+  confirmBillingCustomersBulkImport(items: MigrationCsvPreviewRow[]): Observable<MigrationCsvConfirmResult> {
+    return this.http.post<MigrationCsvConfirmResult>(
+      `${this.apiUrl}/billing-customers/bulk-import/confirm`,
+      { items }
+    );
   }
 
   getProductQuestions(productId: number): Observable<ProductQuestionStaff[]> {

@@ -47,6 +47,8 @@ from .settings import settings
 from .inventory_routes import router as inventory_router
 from .pricing_routes import router as pricing_router
 from .product_bulk_import_routes import router as product_bulk_import_router
+from .tables_csv_import_routes import router as tables_csv_import_router
+from .billing_customers_csv_import_routes import router as billing_customers_csv_import_router
 from .tenant_subcategory_routes import router as tenant_subcategory_router
 from .reports_routes import router as reports_router
 from .platform_routes import router as platform_router
@@ -767,6 +769,16 @@ app.include_router(
     product_bulk_import_router,
     prefix="/products/bulk-import",
     tags=["Products"],
+)
+app.include_router(
+    tables_csv_import_router,
+    prefix="/tables/bulk-import",
+    tags=["Tables"],
+)
+app.include_router(
+    billing_customers_csv_import_router,
+    prefix="/billing-customers/bulk-import",
+    tags=["Billing customers"],
 )
 app.include_router(
     tenant_subcategory_router,
@@ -5394,6 +5406,20 @@ def update_tenant_settings(
                 detail="price_display_mode must be inclusive or exclusive",
             )
         tenant.price_display_mode = normalize_price_display_mode(raw_mode)
+
+    if tenant_update.billing_customer_import_match is not None:
+        from .billing_customers_csv_import import (
+            VALID_MATCH_MODES,
+            normalize_match_mode,
+        )
+
+        raw_match = (tenant_update.billing_customer_import_match or "").strip().lower()
+        if raw_match not in VALID_MATCH_MODES:
+            raise HTTPException(
+                status_code=400,
+                detail="billing_customer_import_match must be email_then_tax_id or tax_id_then_email",
+            )
+        tenant.billing_customer_import_match = normalize_match_mode(raw_match)
 
     # Kitchen/Bar display timer thresholds (minutes)
     if tenant_update.kitchen_display_timer_yellow_minutes is not None:

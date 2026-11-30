@@ -120,7 +120,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0032-github-issues-roadmap.md](0032-github-issues-roadmap.md) | GitHub **#52-#54**: umbrella theme table (keep aligned with root [ROADMAP.md](../ROADMAP.md)). |
 | [0061-multi-warehouse-inventory.md](0061-multi-warehouse-inventory.md) | Multi-warehouse inventory MVP (#320): warehouses, receive/adjust attribution, stock filter. |
 | [0069-branch-hub-fulfillment.md](0069-branch-hub-fulfillment.md) | Central kitchen → branches (#323): ADR (linked tenants + hub) + hub fulfillment / prepared-at-HQ MVP. |
-| [0062-pos-migration-import.md](0062-pos-migration-import.md) | Import from existing POS (#321): products/categories CSV CLI, dry-run/apply, cutover runbook. |
+| [0062-pos-migration-import.md](0062-pos-migration-import.md) | Import from existing POS: products (#321), tables + billing customers CSV (#467); dry-run/apply + staff UI. |
 | [0063-offline-capable-client.md](0063-offline-capable-client.md) | Offline POS client (#319/#333): ADR + threat model; staff cash + deferred card intent queue; fiscal online-only. |
 | [0064-guest-feedback-analytics.md](0064-guest-feedback-analytics.md) | Guest feedback staff trends + CSV export; receipt QR link format (#325). |
 | [0065-verifactu-production.md](0065-verifactu-production.md) | VeriFactu production path: Phase 0 build-vs-buy ADR (prefer certified middleware), certification status, live-mode gate, QR/hash/sandbox notes (#326). |

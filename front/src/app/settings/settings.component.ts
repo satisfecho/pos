@@ -562,6 +562,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                   </select>
                   <small class="field-hint">{{ 'SETTINGS.PRICE_DISPLAY_HINT' | translate }}</small>
                 </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                  <label for="billing_customer_import_match">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_MATCH' | translate }}</label>
+                  <select
+                    id="billing_customer_import_match"
+                    data-testid="settings-billing-customer-import-match"
+                    [(ngModel)]="formData.billing_customer_import_match"
+                    name="billing_customer_import_match"
+                  >
+                    <option value="email_then_tax_id">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX' | translate }}</option>
+                    <option value="tax_id_then_email">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL' | translate }}</option>
+                  </select>
+                  <small class="field-hint">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_MATCH_HINT' | translate }}</small>
+                </div>
                 <div class="form-actions" style="margin-top: 0.75rem;">
                   <button
                     type="submit"
@@ -4102,6 +4115,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     ccc: null,
     default_tax_id: null,
     price_display_mode: 'inclusive' as 'inclusive' | 'exclusive',
+    billing_customer_import_match: 'email_then_tax_id' as 'email_then_tax_id' | 'tax_id_then_email',
     opening_hours: null,
     currency_code: 'EUR',
     stripe_secret_key: null,
@@ -4378,6 +4392,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
           default_tax_id: settings.default_tax_id ?? null,
           price_display_mode:
             settings.price_display_mode === 'exclusive' ? 'exclusive' : 'inclusive',
+          billing_customer_import_match:
+            settings.billing_customer_import_match === 'tax_id_then_email'
+              ? 'tax_id_then_email'
+              : 'email_then_tax_id',
           opening_hours: settings.opening_hours || null,
           currency_code: settings.currency_code || 'EUR',
           stripe_secret_key: null,
@@ -5732,7 +5750,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Persist default tax (IVA) and price display mode from the Taxes section. */
+  /** Persist default tax (IVA), price display, and customer CSV match from Taxes. */
   saveDefaultTax(): void {
     this.saving.set(true);
     this.error.set(null);
@@ -5740,10 +5758,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.success.set(null);
     const mode =
       this.formData.price_display_mode === 'exclusive' ? 'exclusive' : 'inclusive';
+    const match =
+      this.formData.billing_customer_import_match === 'tax_id_then_email'
+        ? 'tax_id_then_email'
+        : 'email_then_tax_id';
     this.api
       .updateTenantSettings({
         default_tax_id: this.formData.default_tax_id ?? null,
         price_display_mode: mode,
+        billing_customer_import_match: match,
       })
       .subscribe({
       next: (updatedSettings) => {
@@ -5751,6 +5774,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.default_tax_id = updatedSettings.default_tax_id ?? null;
         this.formData.price_display_mode =
           updatedSettings.price_display_mode === 'exclusive' ? 'exclusive' : 'inclusive';
+        this.formData.billing_customer_import_match =
+          updatedSettings.billing_customer_import_match === 'tax_id_then_email'
+            ? 'tax_id_then_email'
+            : 'email_then_tax_id';
         this.success.set(this.translate.instant('SETTINGS.SAVE_CHANGES'));
         this.scheduleSuccessDismiss();
         this.saving.set(false);

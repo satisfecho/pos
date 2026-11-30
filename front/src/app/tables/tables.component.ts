@@ -13,6 +13,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
+import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
 import { findNonOverlappingDefaultPosition } from './table-floor-layout.util';
 import { formatActivatedAtTime, formatElapsedActiveDuration } from './table-active-duration.util';
 
@@ -37,7 +38,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 @Component({
   selector: 'app-tables',
   standalone: true,
-  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective],
+  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <div class="page-header page-header--staff-flow">
@@ -73,13 +74,20 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
               </div>
             }
           </div>
-          @if (!showForm() && floors().length > 0) {
-            <button class="btn btn-primary" (click)="showForm.set(true)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              {{ 'TABLES.ADD_TABLE' | translate }}
-            </button>
+          @if (!showForm()) {
+            <div class="header-actions">
+              <button type="button" class="btn btn-ghost" (click)="csvImportOpen.set(true)" data-testid="tables-import-csv">
+                {{ 'TABLES.IMPORT_CSV' | translate }}
+              </button>
+              @if (floors().length > 0) {
+                <button class="btn btn-primary" (click)="showForm.set(true)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  {{ 'TABLES.ADD_TABLE' | translate }}
+                </button>
+              }
+            </div>
           }
           </div>
         </div>
@@ -750,10 +758,23 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
             </button>
           </div>
         }
+
+        @if (csvImportOpen()) {
+          <app-migration-csv-import
+            kind="tables"
+            titleKey="TABLES.IMPORT_CSV_TITLE"
+            ledeKey="TABLES.IMPORT_CSV_LEDE"
+            hintKey="TABLES.IMPORT_CSV_HINT"
+            placeholderKey="TABLES.IMPORT_CSV_PLACEHOLDER"
+            (closed)="csvImportOpen.set(false)"
+            (imported)="onCsvImported()"
+          />
+        }
     </app-sidebar>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
     .page-header.page-header--staff-flow {
       flex-direction: column;
@@ -1230,6 +1251,7 @@ export class TablesComponent implements OnInit {
   loading = signal(true);
   error = signal('');
   showForm = signal(false);
+  csvImportOpen = signal(false);
   viewMode = signal<'tiles' | 'table'>(getInitialTablesViewMode());
   newTableName = '';
   selectedFloorId: number | null = null;
@@ -1472,6 +1494,11 @@ export class TablesComponent implements OnInit {
       },
       error: err => { this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED')); this.loading.set(false); }
     });
+  }
+
+  onCsvImported() {
+    this.csvImportOpen.set(false);
+    this.loadData();
   }
 
   getTablesByFloor(floorId: number): Table[] {
