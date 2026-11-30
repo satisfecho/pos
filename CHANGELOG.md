@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Owner help chat options:** Documented why not to wire IDE `cursor-agent` to tenant chat, and preferred docs/RAG or Cursor SDK paths (`docs/0100-owner-help-chat-options.md`).
 - **Strict must-pay-to-close (#465):** Optional tenant Settings → Payments master toggle (default **off**). When on, unpaid billable orders block table close, soft-delete, and status → completed for dine-in/take-away (delivery opt-in). Owner/admin password override with audit when allowed. See `docs/0097-strict-must-pay-to-close.md`.
 - **Reservation voice/chat agent Settings (#466):** Tenant toggles (master default **off**; chat/voice default on when master is on). Public session mint requires platform LiveKit + env allowlist (empty = all) + tenant toggle. Settings hints when LiveKit is not configured; public `/book` shows a CTA when enabled. See `docs/0093-livekit-reservation-agents.md`.
 - **Daily owner digest email (#464):** Optional tenant Settings → Email toggle (default **off**). When on, a morning email summarizes yesterday's paid sales, channel mix, optional unpaid/deferred-card tickets, and optional low-stock alerts. Configurable send time (default 07:00 local / Europe/Madrid), extra recipients, and one send per calendar day. Skips when SMTP is missing. See `docs/0095-daily-owner-digest.md`.
