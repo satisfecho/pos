@@ -28,8 +28,15 @@ Staff records one or more **payment legs** against a single `Order`. Each leg ha
 | **DELETE** | `/orders/{id}/payments/{payment_id}` | Void a leg (only while order is not fiscally locked / not fully paid, or via unmark flow). |
 | **PUT** | `/orders/{id}/mark-paid` | Pays **remaining** balance in one leg (creates `order_payment`), then marks paid. Same permission as today. |
 | **PUT** | `/orders/{id}/unmark-paid` | Clears paid mark and **voids all** payment legs for that order. |
+| **GET** | `/tenant/order-payment-policy` | Staff-readable cash-control flags (`unmark_paid_managers_only`, `can_unmark_paid`). |
 
-Permission: existing **`order:mark_paid`**.
+Permission: existing **`order:mark_paid`** for mark/unmark and the policy endpoint.
+
+### Unmark paid cash control (#471)
+
+- Tenant setting **`unmark_paid_managers_only`** (default **true**): only **owner** / **admin** may call unmark-paid. Waiters and other floor roles get **403**.
+- Settings → Payments: toggle **Only owner/admin may unmark paid**. Turn **off** to restore the old behaviour (anyone with `order:mark_paid` may unmark).
+- Orders UI hides **Unmark paid** when `can_unmark_paid` is false.
 
 ## Stripe
 

@@ -1106,7 +1106,8 @@
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
     "DELIVERY_FEE": "ڈیلیوری فیس",
-    "PRECUENTA_DISCLAIMER": "یہ دستاویز درست انوائس نہیں ہے"
+    "PRECUENTA_DISCLAIMER": "یہ دستاویز درست انوائس نہیں ہے",
+    "UNMARK_PAID_FORBIDDEN": "صرف مالک یا ایڈمن ادائیگی کا نشان ہٹا سکتے ہیں۔"
   },
   "CUSTOMERS": {
     "TITLE": "گاہک (انوائس)",
@@ -2448,7 +2449,9 @@
     "PRECUENTA_DISCLAIMER_AUTO": "آٹو (اسپین / ES کے لیے آن)",
     "PRECUENTA_DISCLAIMER_ON": "ہمیشہ آن",
     "PRECUENTA_DISCLAIMER_OFF": "آف",
-    "PRECUENTA_DISCLAIMER_HINT": "صرف غیر فسکل مہمان بل اور رسید پرنٹ پر۔ فسکل Factura / VeriFactu الگ رہتا ہے۔"
+    "PRECUENTA_DISCLAIMER_HINT": "صرف غیر فسکل مہمان بل اور رسید پرنٹ پر۔ فسکل Factura / VeriFactu الگ رہتا ہے۔",
+    "UNMARK_PAID_MANAGERS_ONLY": "صرف مالک/ایڈمن ادائیگی کا نشان ہٹا سکتے ہیں",
+    "UNMARK_PAID_MANAGERS_ONLY_HINT": "کیش کنٹرول کے لیے ڈیفالٹ آن۔ بند کریں تو ویٹر اور دیگر عملہ جن کے پاس مارک پیڈ ہے، ادائیگی کی حالت دوبارہ ہٹا سکتے ہیں۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

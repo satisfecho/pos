@@ -1247,7 +1247,8 @@
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
     "DELIVERY_FEE": "डिलीवरी शुल्क",
-    "PRECUENTA_DISCLAIMER": "यह दस्तावेज़ वैध चालान नहीं है"
+    "PRECUENTA_DISCLAIMER": "यह दस्तावेज़ वैध चालान नहीं है",
+    "UNMARK_PAID_FORBIDDEN": "केवल स्वामी या एडमिन पेड अनमार्क कर सकते हैं।"
   },
   "CUSTOMERS": {
     "TITLE": "ग्राहक (इनवॉइस)",
@@ -2589,7 +2590,9 @@
     "PRECUENTA_DISCLAIMER_AUTO": "ऑटो (स्पेन / ES के लिए चालू)",
     "PRECUENTA_DISCLAIMER_ON": "हमेशा चालू",
     "PRECUENTA_DISCLAIMER_OFF": "बंद",
-    "PRECUENTA_DISCLAIMER_HINT": "केवल गैर-राजकोषीय अतिथि बिल और रसीद प्रिंट पर। राजकोषीय Factura / VeriFactu अलग रहता है।"
+    "PRECUENTA_DISCLAIMER_HINT": "केवल गैर-राजकोषीय अतिथि बिल और रसीद प्रिंट पर। राजकोषीय Factura / VeriFactu अलग रहता है।",
+    "UNMARK_PAID_MANAGERS_ONLY": "केवल स्वामी/एडमिन पेड अनमार्क कर सकते हैं",
+    "UNMARK_PAID_MANAGERS_ONLY_HINT": "कैश नियंत्रण के लिए डिफ़ॉल्ट चालू। बंद करें तो वेटर और अन्य स्टाफ जिनके पास मार्क-पेड है, पेड स्थिति फिर हटा सकते हैं।"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

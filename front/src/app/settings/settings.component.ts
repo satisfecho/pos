@@ -1825,6 +1825,22 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     </div>
                   </div>
 
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="formData.unmark_paid_managers_only"
+                        name="unmark_paid_managers_only"
+                        data-testid="settings-unmark-paid-managers-only"
+                      />
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.UNMARK_PAID_MANAGERS_ONLY' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.UNMARK_PAID_MANAGERS_ONLY_HINT' | translate }}</p>
+                    </div>
+                  </div>
+
                   <div class="divider"></div>
 
                   <h3>{{ 'SETTINGS.TIP_PRESETS_TITLE' | translate }}</h3>
@@ -3770,6 +3786,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     stripe_crypto_enabled: false,
     revolut_merchant_secret: null,
     immediate_payment_required: false,
+    unmark_paid_managers_only: true,
     timezone: null,
     country_code: null,
     smtp_host: null,
@@ -4028,6 +4045,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           stripe_crypto_enabled: !!settings.stripe_crypto_enabled,
           revolut_merchant_secret: null,
           immediate_payment_required: settings.immediate_payment_required || false,
+          unmark_paid_managers_only: settings.unmark_paid_managers_only ?? true,
           timezone: settings.timezone || null,
           country_code: settings.country_code ?? null,
           smtp_host: settings.smtp_host ?? null,
@@ -5228,6 +5246,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     );
     updateData.tip_entry_mode =
       this.formData.tip_entry_mode === 'overpayment' ? 'overpayment' : 'preset';
+    updateData.unmark_paid_managers_only = this.formData.unmark_paid_managers_only ?? true;
 
     updateData.ui_modules = {
       ...DEFAULT_TENANT_UI_MODULES,

@@ -1247,7 +1247,8 @@
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
     "DELIVERY_FEE": "配送费",
-    "PRECUENTA_DISCLAIMER": "本文件不是有效发票"
+    "PRECUENTA_DISCLAIMER": "本文件不是有效发票",
+    "UNMARK_PAID_FORBIDDEN": "仅所有者或管理员可取消订单的已付款标记。"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",
@@ -2589,7 +2590,9 @@
     "PRECUENTA_DISCLAIMER_AUTO": "自动（西班牙 / ES 开启）",
     "PRECUENTA_DISCLAIMER_ON": "始终开启",
     "PRECUENTA_DISCLAIMER_OFF": "关闭",
-    "PRECUENTA_DISCLAIMER_HINT": "仅显示在非税务宾客账单和收据打印上。税务 Factura / VeriFactu 保持独立。"
+    "PRECUENTA_DISCLAIMER_HINT": "仅显示在非税务宾客账单和收据打印上。税务 Factura / VeriFactu 保持独立。",
+    "UNMARK_PAID_MANAGERS_ONLY": "仅所有者/管理员可取消已付款",
+    "UNMARK_PAID_MANAGERS_ONLY_HINT": "默认开启（现金管控）。关闭后，服务员等有“标记已付款”权限的员工也可再次取消已付款。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

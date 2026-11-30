@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Restrict unmark-paid (#471):** Default tenant setting `unmark_paid_managers_only` so only owner/admin can clear a paid mark; Settings → Payments can allow waiters again; Orders UI hides Unmark paid when denied.
 - **Reports payment method totals (#470):** Sales reports and Excel/CSV export show cash vs card (and other methods) from payment legs, with daily series and optional category/table breakdown; split bills use legs, not order-level `split`.
 - **Reports-only accountant role (#474):** New staff role `accountant` with `report:read` only; Users can assign it; login lands on `/reports`; nav/API hide write modules.
 - **Pre-cuenta print disclaimer (#475):** Non-fiscal guest bills and ESC/POS receipt jobs can show «Documento no válido como factura» (i18n). Settings → Printing mode `auto` (default on for ES) / `on` / `off`. Fiscal VeriFactu prints stay separate.

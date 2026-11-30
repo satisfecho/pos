@@ -534,7 +534,8 @@
     "ISSUE_PAYER_FACTURA": "Issue Factura for payer",
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
     "DELIVERY_FEE": "رسوم التوصيل",
-    "PRECUENTA_DISCLAIMER": "هذا المستند ليس فاتورة صالحة"
+    "PRECUENTA_DISCLAIMER": "هذا المستند ليس فاتورة صالحة",
+    "UNMARK_PAID_FORBIDDEN": "المالك أو المسؤول فقط يمكنه إلغاء علامة مدفوع على الطلب."
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",
@@ -2756,7 +2757,9 @@
     "PRECUENTA_DISCLAIMER_AUTO": "تلقائي (مفعّل لإسبانيا / ES)",
     "PRECUENTA_DISCLAIMER_ON": "دائماً مفعّل",
     "PRECUENTA_DISCLAIMER_OFF": "إيقاف",
-    "PRECUENTA_DISCLAIMER_HINT": "يظهر فقط على فواتير الضيوف غير الضريبية وإيصالات الطباعة. تبقى Factura / VeriFactu الضريبية منفصلة."
+    "PRECUENTA_DISCLAIMER_HINT": "يظهر فقط على فواتير الضيوف غير الضريبية وإيصالات الطباعة. تبقى Factura / VeriFactu الضريبية منفصلة.",
+    "UNMARK_PAID_MANAGERS_ONLY": "المالك/المسؤول فقط يمكنه إلغاء علامة مدفوع",
+    "UNMARK_PAID_MANAGERS_ONLY_HINT": "مفعّل افتراضياً لضبط النقد. عطّله للسماح للنوادل وغيرهم ممن لديهم تعليم مدفوع بإلغاء الحالة مجدداً."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

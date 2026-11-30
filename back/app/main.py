@@ -107,7 +107,14 @@ from .svg_sanitize import SvgSanitizeError, sanitize_svg
 
 # Minimum advance booking for public (unauthenticated) reservations
 RESERVATION_PUBLIC_MIN_LEAD_MINUTES = 10
-from .permissions import Permission, require_permission, require_role, has_permission, can_manage_all_schedules
+from .permissions import (
+    Permission,
+    require_permission,
+    require_role,
+    has_permission,
+    can_manage_all_schedules,
+    can_unmark_order_paid,
+)
 from . import email_service as email_svc
 from . import owner_signup as owner_signup_svc
 from . import inactive_tenant_housekeeping as inactive_tenant_svc
@@ -4676,6 +4683,8 @@ def update_tenant_settings(
         )
     if tenant_update.immediate_payment_required is not None:
         tenant.immediate_payment_required = tenant_update.immediate_payment_required
+    if tenant_update.unmark_paid_managers_only is not None:
+        tenant.unmark_paid_managers_only = bool(tenant_update.unmark_paid_managers_only)
     # Use model_fields_set so explicit null clears the default (None alone is the unset default).
     if "default_tax_id" in tenant_update.model_fields_set:
         if tenant_update.default_tax_id:
@@ -15680,6 +15689,30 @@ def finish_order(
     }
 
 
+@app.get("/tenant/order-payment-policy")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def get_order_payment_policy(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_MARK_PAID))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Staff-readable cash-control flags for Orders UI (#471). No secrets."""
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    managers_only = bool(getattr(tenant, "unmark_paid_managers_only", True))
+    return {
+        "unmark_paid_managers_only": managers_only,
+        "can_unmark_paid": can_unmark_order_paid(current_user, managers_only=managers_only),
+    }
+
+
 @app.put("/orders/{order_id}/unmark-paid")
 def unmark_order_paid(
     order_id: int,
@@ -15702,6 +15735,14 @@ def unmark_order_paid(
         raise HTTPException(status_code=400, detail="Cannot unmark a cancelled order.")
     if order.status != models.OrderStatus.paid and order.paid_at is None:
         raise HTTPException(status_code=400, detail="Order is not paid.")
+
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    managers_only = bool(getattr(tenant, "unmark_paid_managers_only", True)) if tenant else True
+    if not can_unmark_order_paid(current_user, managers_only=managers_only):
+        raise HTTPException(
+            status_code=403,
+            detail="Only owner or admin may unmark paid orders (cash control).",
+        )
 
     # TSE storno before clearing paid mark (#316)
     maybe_sign_storno_after_unmark(session, order)

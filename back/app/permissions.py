@@ -247,6 +247,15 @@ def can_manage_all_schedules(user: User) -> bool:
     return user.role in (UserRole.owner, UserRole.admin)
 
 
+def can_unmark_order_paid(user: User, *, managers_only: bool = True) -> bool:
+    """Who may clear a paid mark (#471). Default managers_only restricts to owner/admin."""
+    if not has_permission(user, Permission.ORDER_MARK_PAID):
+        return False
+    if managers_only:
+        return user.role in (UserRole.owner, UserRole.admin)
+    return True
+
+
 def has_any_permission(user: User, *permissions: Permission) -> bool:
     """Check if a user has any of the specified permissions."""
     user_permissions = ROLE_PERMISSIONS.get(user.role, set())

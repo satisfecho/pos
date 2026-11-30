@@ -245,6 +245,9 @@ class Tenant(SQLModel, table=True):
     # POS: "preset" = tip from tip_preset_percents; "overpayment" = staff enters amount paid, tip = difference (see OrderMarkPaid)
     tip_entry_mode: str = Field(default="preset", max_length=32)
 
+    # Cash control (#471): when True (default), only owner/admin may PUT /orders/{id}/unmark-paid
+    unmark_paid_managers_only: bool = Field(default=True)
+
     # Default tax (IVA) applied system-wide when product has no tax override
     default_tax_id: int | None = Field(default=None, foreign_key="tax.id", index=True)
     # How guest/staff surfaces show unit prices (#455): inclusive (default) | exclusive.
@@ -2140,6 +2143,8 @@ class TenantUpdate(SQLModel):
     tip_preset_percents: list | None = None
     tip_tax_rate_percent: int | None = Field(default=None, ge=0, le=100)
     tip_entry_mode: str | None = None  # "preset" | "overpayment"
+    # Cash control (#471): True = only owner/admin may unmark paid
+    unmark_paid_managers_only: bool | None = None
 
     # VeriFactu / fiscal invoicing (Spain-oriented)
     fiscal_mode: str | None = Field(default=None, max_length=16)

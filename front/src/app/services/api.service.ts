@@ -2047,6 +2047,8 @@ export interface TenantSettings {
   tip_tax_rate_percent?: number | null;
   /** POS checkout: preset % buttons vs card overpayment difference */
   tip_entry_mode?: 'preset' | 'overpayment' | string | null;
+  /** Cash control (#471): when true (default), only owner/admin may unmark paid. */
+  unmark_paid_managers_only?: boolean | null;
   /** Resolved flags for staff UI modules (GET always expands defaults). */
   ui_modules?: Partial<Record<TenantUiModuleKey, boolean>> | null;
   /** Spain-oriented fiscal invoicing (VeriFactu preparation): off | test | live */
@@ -3421,6 +3423,16 @@ export class ApiService {
     return this.http.put<{ status: string; order_id: number; new_status: string }>(
       `${this.apiUrl}/orders/${orderId}/unmark-paid`,
       {}
+    );
+  }
+
+  /** Staff-readable cash-control flags for Orders UI (#471). */
+  getOrderPaymentPolicy(): Observable<{
+    unmark_paid_managers_only: boolean;
+    can_unmark_paid: boolean;
+  }> {
+    return this.http.get<{ unmark_paid_managers_only: boolean; can_unmark_paid: boolean }>(
+      `${this.apiUrl}/tenant/order-payment-policy`,
     );
   }
 

@@ -414,7 +414,7 @@ ModuleRegistry.registerModules([
                                   </button>
                                 </div>
                               }
-                              @if (order.status === 'paid' && canMarkPaid()) {
+                              @if (order.status === 'paid' && canUnmarkPaid()) {
                                 <div class="dropdown-section">
                                   <button
                                     class="dropdown-item backward"
@@ -744,7 +744,7 @@ ModuleRegistry.registerModules([
                                     </button>
                                   </div>
                                 }
-                                @if (order.status === 'paid' && canMarkPaid()) {
+                                @if (order.status === 'paid' && canUnmarkPaid()) {
                                   <div class="dropdown-section">
                                     <button
                                       class="dropdown-item backward"
@@ -2623,6 +2623,13 @@ export class OrdersComponent implements OnInit, OnDestroy {
   canUpdateStatus = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:update_status'));
   canUpdateItemStatus = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:item_status'));
   canMarkPaid = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:mark_paid'));
+  /** Server policy for unmark-paid (#471); null until loaded. Waiters stay hidden until allowed. */
+  private orderPaymentCanUnmark = signal<boolean | null>(null);
+  canUnmarkPaid = computed(() => {
+    if (!this.canMarkPaid()) return false;
+    if (this.permissions.isAdmin(this.api.getCurrentUser())) return true;
+    return this.orderPaymentCanUnmark() === true;
+  });
   canRedeemLoyalty = computed(() =>
     this.permissions.hasPermission(this.api.getCurrentUser(), 'loyalty:redeem'),
   );
@@ -3763,6 +3770,19 @@ export class OrdersComponent implements OnInit, OnDestroy {
         console.error('Failed to load tenant settings:', err);
       }
     });
+    this.loadOrderPaymentPolicy();
+  }
+
+  /** Cash-control flags for Unmark paid (#471); readable with order:mark_paid. */
+  loadOrderPaymentPolicy() {
+    if (!this.canMarkPaid()) {
+      this.orderPaymentCanUnmark.set(false);
+      return;
+    }
+    this.api.getOrderPaymentPolicy().subscribe({
+      next: (p) => this.orderPaymentCanUnmark.set(!!p.can_unmark_paid),
+      error: () => this.orderPaymentCanUnmark.set(false),
+    });
   }
 
   openMenuForOrder(order: Order) {
@@ -4543,7 +4563,12 @@ export class OrdersComponent implements OnInit, OnDestroy {
             };
           })
         );
-      }
+      },
+      error: (err: { status?: number }) => {
+        if (err?.status === 403) {
+          this.showToast(this.translate.instant('ORDERS.UNMARK_PAID_FORBIDDEN'), 'error');
+        }
+      },
     });
   }
 
