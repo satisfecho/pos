@@ -34,8 +34,9 @@ Permission: existing **`order:mark_paid`** for mark/unmark and the policy endpoi
 
 ### Unmark paid cash control (#471)
 
-- Tenant setting **`unmark_paid_managers_only`** (default **true**): only **owner** / **admin** may call unmark-paid. Waiters and other floor roles get **403**.
-- Settings → Payments: toggle **Only owner/admin may unmark paid**. Turn **off** to restore the old behaviour (anyone with `order:mark_paid` may unmark).
+- Tenant setting **`unmark_paid_roles`** (JSON list, default `["owner","admin"]`): roles that may call unmark-paid. **Owner** is always allowed. Candidates: owner, admin, waiter (roles with `order:mark_paid`).
+- Legacy **`unmark_paid_managers_only`** stays in sync (true when the list is owner+admin only).
+- Settings → **Access rights**: checkboxes per role. Payments tab links to this panel.
 - Orders UI hides **Unmark paid** when `can_unmark_paid` is false.
 
 ### Soft-delete paid orders (#472)

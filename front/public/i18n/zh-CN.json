@@ -2595,7 +2595,15 @@
     "UNMARK_PAID_MANAGERS_ONLY": "仅所有者/管理员可取消已付款",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "默认开启（现金管控）。关闭后，服务员等有“标记已付款”权限的员工也可再次取消已付款。",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "仅所有者可删除已付款/已完成订单",
-    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "默认开启：已付款销售额保留在报表中，除非所有者删除。关闭后管理员也可软删除已付款或已完成订单。未付款测试订单管理员仍可删除。"
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "默认开启：已付款销售额保留在报表中，除非所有者删除。关闭后管理员也可软删除已付款或已完成订单。未付款测试订单管理员仍可删除。",
+    "ACCESS_RIGHTS_TAB": "访问权限",
+    "ACCESS_RIGHTS_TITLE": "访问权限",
+    "ACCESS_RIGHTS_HINT": "控制哪些角色可撤销与现金相关的订单操作。员工仍需具备基础权限（例如标记已付款）。",
+    "ACCESS_UNMARK_PAID_TITLE": "谁可取消已付款",
+    "ACCESS_UNMARK_PAID_HINT": "默认：所有者和管理员。启用服务员后，服务员也可取消已付款。所有者始终允许。",
+    "ACCESS_DELETE_PAID_TITLE": "谁可删除已付款订单",
+    "ACCESS_ROLE_ALWAYS": "始终",
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "现金管控角色规则在"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

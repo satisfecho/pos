@@ -2629,7 +2629,15 @@
     "UNMARK_PAID_MANAGERS_ONLY": "Only owner/admin may unmark paid",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "On by default for cash control. Turn off to let waiters and other staff with mark-paid clear a paid mark again.",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "Only owner may delete paid/completed orders",
-    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "On by default so paid sales stay in Reports unless the owner removes them. Turn off to let admins soft-delete paid or completed orders too. Unpaid test orders can still be deleted by admin."
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "On by default so paid sales stay in Reports unless the owner removes them. Turn off to let admins soft-delete paid or completed orders too. Unpaid test orders can still be deleted by admin.",
+    "ACCESS_RIGHTS_TAB": "Access rights",
+    "ACCESS_RIGHTS_TITLE": "Access rights",
+    "ACCESS_RIGHTS_HINT": "Control which staff roles may reverse cash-sensitive order actions. Staff still need the matching base permission (for example mark paid).",
+    "ACCESS_UNMARK_PAID_TITLE": "Who may unmark paid",
+    "ACCESS_UNMARK_PAID_HINT": "Default: owner and admin. Enable Waiter to let waiters clear a paid mark. Owner is always allowed.",
+    "ACCESS_DELETE_PAID_TITLE": "Who may delete paid orders",
+    "ACCESS_ROLE_ALWAYS": "always",
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Cash-control role rules live under"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

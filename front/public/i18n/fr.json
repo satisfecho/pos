@@ -2401,7 +2401,15 @@
     "UNMARK_PAID_MANAGERS_ONLY": "Seul le propriétaire/admin peut décocher payé",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "Activé par défaut pour le contrôle de caisse. Désactivez pour autoriser les serveurs et autres rôles avec marquage payé à annuler le statut payé.",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "Seul le propriétaire peut supprimer les commandes payées/terminées",
-    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Activé par défaut pour garder les ventes payées dans les Rapports sauf action du propriétaire. Désactivez pour autoriser aussi les admins. Les commandes non payées de test restent suppressibles par l admin."
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Activé par défaut pour garder les ventes payées dans les Rapports sauf action du propriétaire. Désactivez pour autoriser aussi les admins. Les commandes non payées de test restent suppressibles par l admin.",
+    "ACCESS_RIGHTS_TAB": "Droits d accès",
+    "ACCESS_RIGHTS_TITLE": "Droits d accès",
+    "ACCESS_RIGHTS_HINT": "Choisissez quels rôles peuvent annuler des actions sensibles de caisse. Le personnel doit toujours avoir la permission de base (par ex. marquer payé).",
+    "ACCESS_UNMARK_PAID_TITLE": "Qui peut décocher payé",
+    "ACCESS_UNMARK_PAID_HINT": "Par défaut: propriétaire et admin. Activez Serveur pour autoriser les serveurs. Le propriétaire est toujours autorisé.",
+    "ACCESS_DELETE_PAID_TITLE": "Qui peut supprimer les commandes payées",
+    "ACCESS_ROLE_ALWAYS": "toujours",
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Les règles de contrôle de caisse sont sous"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

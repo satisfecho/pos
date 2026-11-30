@@ -2627,7 +2627,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
   private orderPaymentCanUnmark = signal<boolean | null>(null);
   canUnmarkPaid = computed(() => {
     if (!this.canMarkPaid()) return false;
-    if (this.permissions.isAdmin(this.api.getCurrentUser())) return true;
+    // Owner always; other roles follow Access rights policy (#471).
+    if (this.permissions.isOwner(this.api.getCurrentUser())) return true;
     return this.orderPaymentCanUnmark() === true;
   });
   /** Soft-delete paid/completed (#472); null until policy loaded. */

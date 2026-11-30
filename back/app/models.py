@@ -246,7 +246,10 @@ class Tenant(SQLModel, table=True):
     tip_entry_mode: str = Field(default="preset", max_length=32)
 
     # Cash control (#471): when True (default), only owner/admin may PUT /orders/{id}/unmark-paid
+    # Kept in sync with unmark_paid_roles for older clients.
     unmark_paid_managers_only: bool = Field(default=True)
+    # Roles allowed to unmark paid (#471 Access rights); JSON list e.g. ["owner","admin"]. Owner always implied.
+    unmark_paid_roles: list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
 
     # Report integrity (#472): when True (default), only owner may soft-delete paid/completed orders
     delete_paid_orders_owner_only: bool = Field(default=True)
@@ -2146,8 +2149,9 @@ class TenantUpdate(SQLModel):
     tip_preset_percents: list | None = None
     tip_tax_rate_percent: int | None = Field(default=None, ge=0, le=100)
     tip_entry_mode: str | None = None  # "preset" | "overpayment"
-    # Cash control (#471): True = only owner/admin may unmark paid
+    # Cash control (#471): True = only owner/admin may unmark paid (legacy mirror of roles)
     unmark_paid_managers_only: bool | None = None
+    unmark_paid_roles: list | None = None  # e.g. ["owner","admin","waiter"]
     # Report integrity (#472): True = only owner may soft-delete paid/completed orders
     delete_paid_orders_owner_only: bool | None = None
 

@@ -36,6 +36,7 @@ import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upl
 type SettingsSectionId =
   | 'general'
   | 'navigation'
+  | 'access-rights'
   | 'contact'
   | 'hours'
   | 'payments'
@@ -70,6 +71,7 @@ const SETTINGS_SECTION_ALIASES: Record<string, SettingsSectionId> = {
 const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
   general: 'general',
   navigation: 'navigation',
+  'access-rights': 'access-rights',
   contact: 'contact',
   hours: 'openinghours',
   payments: 'payments',
@@ -145,6 +147,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               <path d="M4 6h16M4 12h16M4 18h10"/>
             </svg>
             <span>{{ 'SETTINGS.NAVIGATION_UI_TAB' | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="settings-nav-item"
+            data-testid="settings-access-rights-tab"
+            [class.active]="activeSection() === 'access-rights'"
+            (click)="selectSection('access-rights')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span>{{ 'SETTINGS.ACCESS_RIGHTS_TAB' | translate }}</span>
           </button>
           
           <button 
@@ -418,6 +433,78 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                   </div>
                 </div>
               }
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" (click)="cancel()">{{ 'SETTINGS.CANCEL' | translate }}</button>
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                  {{ saving() ? ('SETTINGS.SAVING' | translate) : ('SETTINGS.SAVE_CHANGES' | translate) }}
+                </button>
+              </div>
+              @if (error()) {
+                <div class="toast error">
+                  <span>{{ error() }}</span>
+                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                </div>
+              }
+              @if (success()) {
+                <div class="toast success">
+                  <span>{{ success() }}</span>
+                  <button type="button" class="toast-close" (click)="dismissSuccessToast()" aria-label="Dismiss">×</button>
+                </div>
+              }
+            </form>
+          </div>
+        } @else if (activeSection() === 'access-rights') {
+          <div class="section" data-testid="settings-access-rights-section">
+            <div class="section-header">
+              <h2>{{ 'SETTINGS.ACCESS_RIGHTS_TITLE' | translate }}</h2>
+              <p>{{ 'SETTINGS.ACCESS_RIGHTS_HINT' | translate }}</p>
+            </div>
+            <form (ngSubmit)="saveSettings()" class="settings-form">
+              <h3 class="subsection-title">{{ 'SETTINGS.ACCESS_UNMARK_PAID_TITLE' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.ACCESS_UNMARK_PAID_HINT' | translate }}</p>
+              @for (role of unmarkPaidRoleOptions; track role) {
+                <div class="form-group checkbox-row">
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      [id]="'unmark_role_' + role"
+                      [checked]="isUnmarkPaidRoleEnabled(role)"
+                      [disabled]="role === 'owner'"
+                      (change)="toggleUnmarkPaidRole(role, $event)"
+                      [attr.data-testid]="'settings-unmark-role-' + role"
+                    />
+                    <span class="slider round"></span>
+                  </label>
+                  <div>
+                    <label class="check-label" [attr.for]="'unmark_role_' + role">
+                      {{ ('USERS.ROLES.' + role.toUpperCase()) | translate }}
+                      @if (role === 'owner') {
+                        <span class="optional">({{ 'SETTINGS.ACCESS_ROLE_ALWAYS' | translate }})</span>
+                      }
+                    </label>
+                  </div>
+                </div>
+              }
+
+              <div class="divider"></div>
+
+              <h3 class="subsection-title">{{ 'SETTINGS.ACCESS_DELETE_PAID_TITLE' | translate }}</h3>
+              <div class="form-group checkbox-row">
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="formData.delete_paid_orders_owner_only"
+                    name="delete_paid_orders_owner_only"
+                    data-testid="settings-delete-paid-orders-owner-only"
+                  />
+                  <span class="slider round"></span>
+                </label>
+                <div>
+                  <label class="check-label">{{ 'SETTINGS.DELETE_PAID_ORDERS_OWNER_ONLY' | translate }}</label>
+                  <p class="hint">{{ 'SETTINGS.DELETE_PAID_ORDERS_OWNER_ONLY_HINT' | translate }}</p>
+                </div>
+              </div>
+
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="cancel()">{{ 'SETTINGS.CANCEL' | translate }}</button>
                 <button type="submit" class="btn btn-primary" [disabled]="saving()">
@@ -1825,37 +1912,12 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     </div>
                   </div>
 
-                  <div class="form-group checkbox-row">
-                    <label class="switch">
-                      <input
-                        type="checkbox"
-                        [(ngModel)]="formData.unmark_paid_managers_only"
-                        name="unmark_paid_managers_only"
-                        data-testid="settings-unmark-paid-managers-only"
-                      />
-                      <span class="slider round"></span>
-                    </label>
-                    <div>
-                      <label class="check-label">{{ 'SETTINGS.UNMARK_PAID_MANAGERS_ONLY' | translate }}</label>
-                      <p class="hint">{{ 'SETTINGS.UNMARK_PAID_MANAGERS_ONLY_HINT' | translate }}</p>
-                    </div>
-                  </div>
-
-                  <div class="form-group checkbox-row">
-                    <label class="switch">
-                      <input
-                        type="checkbox"
-                        [(ngModel)]="formData.delete_paid_orders_owner_only"
-                        name="delete_paid_orders_owner_only"
-                        data-testid="settings-delete-paid-orders-owner-only"
-                      />
-                      <span class="slider round"></span>
-                    </label>
-                    <div>
-                      <label class="check-label">{{ 'SETTINGS.DELETE_PAID_ORDERS_OWNER_ONLY' | translate }}</label>
-                      <p class="hint">{{ 'SETTINGS.DELETE_PAID_ORDERS_OWNER_ONLY_HINT' | translate }}</p>
-                    </div>
-                  </div>
+                  <p class="hint" data-testid="settings-access-rights-payments-hint">
+                    {{ 'SETTINGS.ACCESS_RIGHTS_PAYMENTS_HINT' | translate }}
+                    <button type="button" class="link-btn" (click)="selectSection('access-rights')">
+                      {{ 'SETTINGS.ACCESS_RIGHTS_TAB' | translate }}
+                    </button>
+                  </p>
 
                   <div class="divider"></div>
 
@@ -2274,6 +2336,18 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         color: var(--color-text);
         margin: 0;
       }
+    }
+
+    button.link-btn {
+      display: inline;
+      padding: 0;
+      margin: 0 0 0 0.25rem;
+      border: none;
+      background: none;
+      color: var(--color-primary, #0d9488);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
     }
     
     @media (min-width: 640px) {
@@ -3589,6 +3663,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private static readonly SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
     'general',
     'navigation',
+    'access-rights',
     'contact',
     'hours',
     'payments',
@@ -3609,6 +3684,41 @@ export class SettingsComponent implements OnInit, OnDestroy {
     'security',
     'data-privacy',
   ];
+
+  /** Roles that can have order:mark_paid and appear in Access rights (#471). */
+  readonly unmarkPaidRoleOptions: string[] = ['owner', 'admin', 'waiter'];
+
+  normalizeUnmarkPaidRoles(
+    raw: string[] | null | undefined,
+    managersOnlyFallback: boolean,
+  ): string[] {
+    const allowed = new Set(this.unmarkPaidRoleOptions);
+    let roles = (raw || [])
+      .map((r) => String(r || '').trim().toLowerCase())
+      .filter((r) => allowed.has(r));
+    if (!roles.length) {
+      roles = managersOnlyFallback ? ['owner', 'admin'] : [...this.unmarkPaidRoleOptions];
+    }
+    if (!roles.includes('owner')) roles = ['owner', ...roles];
+    return [...new Set(roles)];
+  }
+
+  isUnmarkPaidRoleEnabled(role: string): boolean {
+    const roles = this.formData.unmark_paid_roles || [];
+    return roles.map((r) => String(r).toLowerCase()).includes(role);
+  }
+
+  toggleUnmarkPaidRole(role: string, event: Event): void {
+    if (role === 'owner') return;
+    const checked = (event.target as HTMLInputElement | null)?.checked === true;
+    const set = new Set(
+      (this.formData.unmark_paid_roles || []).map((r) => String(r).toLowerCase()),
+    );
+    set.add('owner');
+    if (checked) set.add(role);
+    else set.delete(role);
+    this.formData.unmark_paid_roles = this.normalizeUnmarkPaidRoles([...set], true);
+  }
 
   readonly uiModuleRows: { key: TenantUiModuleKey; labelKey: string; descKey: string }[] = [
     { key: 'tables', labelKey: 'SETTINGS.UI_MODULE_TABLES', descKey: 'SETTINGS.UI_MODULE_TABLES_DESC' },
@@ -3803,6 +3913,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     revolut_merchant_secret: null,
     immediate_payment_required: false,
     unmark_paid_managers_only: true,
+    unmark_paid_roles: ['owner', 'admin'] as string[],
     delete_paid_orders_owner_only: true,
     timezone: null,
     country_code: null,
@@ -4063,6 +4174,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
           revolut_merchant_secret: null,
           immediate_payment_required: settings.immediate_payment_required || false,
           unmark_paid_managers_only: settings.unmark_paid_managers_only ?? true,
+          unmark_paid_roles: this.normalizeUnmarkPaidRoles(
+            settings.unmark_paid_roles,
+            settings.unmark_paid_managers_only ?? true,
+          ),
           delete_paid_orders_owner_only: settings.delete_paid_orders_owner_only ?? true,
           timezone: settings.timezone || null,
           country_code: settings.country_code ?? null,
@@ -5264,7 +5379,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     );
     updateData.tip_entry_mode =
       this.formData.tip_entry_mode === 'overpayment' ? 'overpayment' : 'preset';
-    updateData.unmark_paid_managers_only = this.formData.unmark_paid_managers_only ?? true;
+    const unmarkRoles = this.normalizeUnmarkPaidRoles(
+      this.formData.unmark_paid_roles,
+      this.formData.unmark_paid_managers_only ?? true,
+    );
+    updateData.unmark_paid_roles = unmarkRoles;
+    updateData.unmark_paid_managers_only =
+      unmarkRoles.includes('admin') && !unmarkRoles.includes('waiter');
     updateData.delete_paid_orders_owner_only =
       this.formData.delete_paid_orders_owner_only ?? true;
 

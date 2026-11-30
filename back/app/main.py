@@ -116,6 +116,9 @@ from .permissions import (
     can_unmark_order_paid,
     can_soft_delete_order,
     order_affects_sales_reports,
+    normalize_unmark_paid_roles,
+    unmark_roles_are_managers_only,
+    UNMARK_PAID_CANDIDATE_ROLES,
 )
 from . import email_service as email_svc
 from . import owner_signup as owner_signup_svc
@@ -4685,8 +4688,18 @@ def update_tenant_settings(
         )
     if tenant_update.immediate_payment_required is not None:
         tenant.immediate_payment_required = tenant_update.immediate_payment_required
-    if tenant_update.unmark_paid_managers_only is not None:
-        tenant.unmark_paid_managers_only = bool(tenant_update.unmark_paid_managers_only)
+    if tenant_update.unmark_paid_roles is not None:
+        roles = normalize_unmark_paid_roles(tenant_update.unmark_paid_roles, managers_only=True)
+        # Reject unknown roles outside the candidate set (already filtered); require owner.
+        tenant.unmark_paid_roles = sorted(roles)
+        tenant.unmark_paid_managers_only = unmark_roles_are_managers_only(roles)
+    elif tenant_update.unmark_paid_managers_only is not None:
+        # Legacy boolean: map to role list.
+        managers_only = bool(tenant_update.unmark_paid_managers_only)
+        tenant.unmark_paid_managers_only = managers_only
+        tenant.unmark_paid_roles = sorted(
+            normalize_unmark_paid_roles(None, managers_only=managers_only)
+        )
     if tenant_update.delete_paid_orders_owner_only is not None:
         tenant.delete_paid_orders_owner_only = bool(
             tenant_update.delete_paid_orders_owner_only
@@ -15712,7 +15725,11 @@ def get_order_payment_policy(
     ).first()
     if not tenant:
         raise HTTPException(status_code=404, detail="Tenant not found")
-    managers_only = bool(getattr(tenant, "unmark_paid_managers_only", True))
+    unmark_roles = normalize_unmark_paid_roles(
+        getattr(tenant, "unmark_paid_roles", None),
+        managers_only=bool(getattr(tenant, "unmark_paid_managers_only", True)),
+    )
+    managers_only = unmark_roles_are_managers_only(unmark_roles)
     delete_paid_owner_only = bool(getattr(tenant, "delete_paid_orders_owner_only", True))
     has_delete = has_permission(current_user, Permission.ORDER_DELETE)
     if not has_delete:
@@ -15723,7 +15740,11 @@ def get_order_payment_policy(
         can_delete_paid = current_user.role in (models.UserRole.owner, models.UserRole.admin)
     return {
         "unmark_paid_managers_only": managers_only,
-        "can_unmark_paid": can_unmark_order_paid(current_user, managers_only=managers_only),
+        "unmark_paid_roles": sorted(unmark_roles),
+        "unmark_paid_candidate_roles": list(UNMARK_PAID_CANDIDATE_ROLES),
+        "can_unmark_paid": can_unmark_order_paid(
+            current_user, managers_only=managers_only, allowed_roles=unmark_roles
+        ),
         "delete_paid_orders_owner_only": delete_paid_owner_only,
         "can_delete_unpaid_orders": has_delete,
         "can_delete_paid_orders": can_delete_paid,
@@ -15754,11 +15775,18 @@ def unmark_order_paid(
         raise HTTPException(status_code=400, detail="Order is not paid.")
 
     tenant = session.get(models.Tenant, current_user.tenant_id)
-    managers_only = bool(getattr(tenant, "unmark_paid_managers_only", True)) if tenant else True
-    if not can_unmark_order_paid(current_user, managers_only=managers_only):
+    unmark_roles = normalize_unmark_paid_roles(
+        getattr(tenant, "unmark_paid_roles", None) if tenant else None,
+        managers_only=bool(getattr(tenant, "unmark_paid_managers_only", True)) if tenant else True,
+    )
+    if not can_unmark_order_paid(
+        current_user,
+        managers_only=unmark_roles_are_managers_only(unmark_roles),
+        allowed_roles=unmark_roles,
+    ):
         raise HTTPException(
             status_code=403,
-            detail="Only owner or admin may unmark paid orders (cash control).",
+            detail="Your role may not unmark paid orders (cash control / Access rights).",
         )
 
     # TSE storno before clearing paid mark (#316)

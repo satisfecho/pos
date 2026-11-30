@@ -141,7 +141,8 @@ class TestUnmarkPaidManagersOnly(PgClientTestCase):
         self.assertEqual(r.status_code, 200, r.text)
         self.assertEqual(r.json()["status"], "unmarked")
 
-    def test_waiter_allowed_when_setting_off(self) -> None:
+    def test_waiter_allowed_when_roles_include_waiter(self) -> None:
+        self.tenant.unmark_paid_roles = ["owner", "admin", "waiter"]
         self.tenant.unmark_paid_managers_only = False
         self.session.add(self.tenant)
         self.session.commit()
@@ -157,5 +158,19 @@ class TestUnmarkPaidManagersOnly(PgClientTestCase):
             headers=_bearer_headers(self.waiter),
         )
         self.assertEqual(policy.status_code, 200)
-        self.assertFalse(policy.json()["unmark_paid_managers_only"])
-        self.assertTrue(policy.json()["can_unmark_paid"])
+        body = policy.json()
+        self.assertFalse(body["unmark_paid_managers_only"])
+        self.assertIn("waiter", body["unmark_paid_roles"])
+        self.assertTrue(body["can_unmark_paid"])
+
+    def test_settings_put_roles_syncs_legacy_flag(self) -> None:
+        h = _bearer_headers(self.admin)
+        r = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"unmark_paid_roles": ["owner", "admin", "waiter"]},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.session.refresh(self.tenant)
+        self.assertFalse(self.tenant.unmark_paid_managers_only)
+        self.assertIn("waiter", self.tenant.unmark_paid_roles or [])

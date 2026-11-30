@@ -2405,7 +2405,15 @@
     "UNMARK_PAID_MANAGERS_ONLY": "Nur Inhaber/Admin darf Bezahlt aufheben",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "Standard an (Kassenkontrolle). Ausschalten, damit Kellner und anderes Personal mit Mark-paid den Bezahlt-Status wieder aufheben dürfen.",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "Nur Inhaber darf bezahlte/abgeschlossene Bestellungen löschen",
-    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Standard an: bezahlte Umsätze bleiben in Berichten, bis der Inhaber sie entfernt. Ausschalten, damit Admins bezahlte oder abgeschlossene Bestellungen ebenfalls soft-löschen dürfen. Unbezahlte Testbestellungen darf der Admin weiter löschen."
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Standard an: bezahlte Umsätze bleiben in Berichten, bis der Inhaber sie entfernt. Ausschalten, damit Admins bezahlte oder abgeschlossene Bestellungen ebenfalls soft-löschen dürfen. Unbezahlte Testbestellungen darf der Admin weiter löschen.",
+    "ACCESS_RIGHTS_TAB": "Zugriffsrechte",
+    "ACCESS_RIGHTS_TITLE": "Zugriffsrechte",
+    "ACCESS_RIGHTS_HINT": "Steuern Sie, welche Rollen kassenrelevante Aktionen rückgängig machen dürfen. Personal braucht weiterhin die Basisberechtigung (z. B. als bezahlt markieren).",
+    "ACCESS_UNMARK_PAID_TITLE": "Wer darf Bezahlt aufheben",
+    "ACCESS_UNMARK_PAID_HINT": "Standard: Inhaber und Admin. Kellner aktivieren, damit Kellner den Bezahlt-Status aufheben dürfen. Inhaber immer erlaubt.",
+    "ACCESS_DELETE_PAID_TITLE": "Wer darf bezahlte Bestellungen löschen",
+    "ACCESS_ROLE_ALWAYS": "immer",
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Kassenkontroll-Rollenregeln finden Sie unter"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

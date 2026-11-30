@@ -2454,7 +2454,15 @@
     "UNMARK_PAID_MANAGERS_ONLY": "Solo propietario/admin puede desmarcar pagado",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "Activado por defecto para control de caja. Desactívelo para que camareros y otro personal con marcar pagado puedan desmarcar de nuevo.",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "Solo el propietario puede borrar pedidos pagados/completados",
-    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Activado por defecto para que las ventas pagadas sigan en Informes salvo que el propietario las quite. Desactívelo para que los administradores también puedan borrar pedidos pagados o completados. Los pedidos de prueba sin pagar los puede borrar el admin."
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Activado por defecto para que las ventas pagadas sigan en Informes salvo que el propietario las quite. Desactívelo para que los administradores también puedan borrar pedidos pagados o completados. Los pedidos de prueba sin pagar los puede borrar el admin.",
+    "ACCESS_RIGHTS_TAB": "Derechos de acceso",
+    "ACCESS_RIGHTS_TITLE": "Derechos de acceso",
+    "ACCESS_RIGHTS_HINT": "Controle qué roles pueden revertir acciones sensibles de caja. El personal sigue necesitando el permiso base (por ejemplo marcar pagado).",
+    "ACCESS_UNMARK_PAID_TITLE": "Quién puede desmarcar pagado",
+    "ACCESS_UNMARK_PAID_HINT": "Por defecto: propietario y admin. Active Camarero para que puedan desmarcar. El propietario siempre puede.",
+    "ACCESS_DELETE_PAID_TITLE": "Quién puede borrar pedidos pagados",
+    "ACCESS_ROLE_ALWAYS": "siempre",
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Las reglas de control de caja están en"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

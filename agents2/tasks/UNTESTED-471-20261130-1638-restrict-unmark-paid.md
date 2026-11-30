@@ -25,3 +25,8 @@ Waiters with `order:mark_paid` can also call `PUT /orders/{id}/unmark-paid`. Cas
 3. As owner/admin: Unmark paid still works.
 4. Settings → Payments: turn off **Only owner/admin may unmark paid**, save; as waiter, Unmark paid appears and works.
 5. Turn the setting back on (default strict).
+
+
+## Follow-up (Access rights panel)
+- Settings → **Access rights** configures \`unmark_paid_roles\` (owner/admin/waiter checkboxes).
+- Paid-order soft-delete toggle also lives on that panel (#472).

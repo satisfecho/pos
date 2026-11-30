@@ -2595,7 +2595,15 @@
     "UNMARK_PAID_MANAGERS_ONLY": "Només propietari/admin pot desmarcar pagat",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "Activat per defecte per al control de caixa. Desactiveu-lo perquè cambrers i altre personal amb marcar pagat puguin desmarcar de nou.",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "Només el propietari pot esborrar comandes pagades/completades",
-    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Activat per defecte perquè les vendes pagades restin als Informes tret que el propietari les tregui. Desactiveu-lo perquè els admins també puguin esborrar comandes pagades o completades. Les comandes de prova sense pagar les pot esborrar l admin."
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Activat per defecte perquè les vendes pagades restin als Informes tret que el propietari les tregui. Desactiveu-lo perquè els admins també puguin esborrar comandes pagades o completades. Les comandes de prova sense pagar les pot esborrar l admin.",
+    "ACCESS_RIGHTS_TAB": "Drets d accés",
+    "ACCESS_RIGHTS_TITLE": "Drets d accés",
+    "ACCESS_RIGHTS_HINT": "Controleu quins rols poden revertir accions sensibles de caixa. El personal continua necessitant el permís base (per exemple marcar pagat).",
+    "ACCESS_UNMARK_PAID_TITLE": "Qui pot desmarcar pagat",
+    "ACCESS_UNMARK_PAID_HINT": "Per defecte: propietari i admin. Activeu Cambrer perquè puguin desmarcar. El propietari sempre pot.",
+    "ACCESS_DELETE_PAID_TITLE": "Qui pot esborrar comandes pagades",
+    "ACCESS_ROLE_ALWAYS": "sempre",
+    "ACCESS_RIGHTS_PAYMENTS_HINT": "Les regles de control de caixa són a"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
