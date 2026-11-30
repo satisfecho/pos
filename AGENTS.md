@@ -93,7 +93,7 @@ See **Reservation tests (Puppeteer)** and **Demo tables** below for more test sc
 
 ## Docker: status, port, and logs
 
-**Compose files:** Local dev = `docker compose -f docker-compose.yml -f docker-compose.dev.yml`. Production (amvara9) = `docker compose -f docker-compose.yml -f docker-compose.prod.yml`. Use the same `-f` list for `ps`, `logs`, `exec`, etc.
+**Compose files:** Local notebook = `docker compose -f docker-compose.yml -f docker-compose.dev.yml`. **Shared POS development host = amvara3** (`docker-compose.dev.yml` + `docker-compose.amvara3.yml`, app on `127.0.0.1:14202` / `https://pos-dev.157.90.66.148.sslip.io/` - see `docs/pos-dev-amvara3.md`). Production (amvara9) = `docker compose -f docker-compose.yml -f docker-compose.prod.yml`. Use the same `-f` list for `ps`, `logs`, `exec`, etc.
 
 **Deploy (amvara9) - migrations:** `scripts/deploy-amvara9.sh` starts only db+redis, runs `python -m app.migrate` then `python -m app.migrate --sync-idempotent` (repair when schema_version was wrong), then starts all services. So the app never serves traffic before migrations. Host access stays in operator docs. Do not copy host names, paths, or SSH steps into task files.
 
@@ -204,7 +204,9 @@ Exit 0 means tenant 1 has T01-T10 with the correct seat counts; exit 1 reports m
 
 ## Key URLs
 
-- **Frontend (run.sh):** http://localhost:4202 - **Frontend (Docker):** use HAProxy port from `docker compose ps` (e.g. http://127.0.0.1:4202).
+- **Shared dev (amvara3):** https://pos-dev.157.90.66.148.sslip.io/ (details: `docs/pos-dev-amvara3.md`) - not production.
+- **Frontend (run.sh / local Docker):** http://localhost:4202 - use HAProxy port from `docker compose ps` when local.
+
 - **Backend API docs:** http://localhost:8020/docs
 - **Health check:** http://localhost:8020/health
 - **Public booking:** http://localhost:4202/{public_slug}/book (or `/book/{tenantId}`, e.g. `/book/1`)

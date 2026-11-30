@@ -1,7 +1,9 @@
 # POS development on amvara3
 
 Date: 2026-10-03  
-Updated: 2026-11-21
+Updated: 2026-11-30
+
+**amvara3 is the POS development / agent-loop host.** Production is **amvara9** (deploy from `master`). Do not treat tunix, machtnix, or garnix as the live POS lab stack unless that changes here.
 
 ## Browser
 
@@ -13,16 +15,20 @@ The host HAProxy on amvara3 sends that name to the POS dev proxy. HTTP redirects
 
 `pos-dev.amvara.de` is not in DNS. The Joker API key in use cannot write the zone. `sslip.io` resolves to the amvara3 address, so no DNS change was required.
 
+On the host itself: `http://127.0.0.1:14202/` (HAProxy container publish).
+
 ## Where it runs
 
 | Item | Value |
 | --- | --- |
-| Host | amvara3 |
+| Host | **amvara3** (`157.90.66.148`) - **dev machine** |
+| Production host | amvara9 / satisfecho.de (`master`) |
 | Code | `/home/amvara/projects/pos` |
 | Branch | `development` |
 | Compose | `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml` |
 | POS proxy | `127.0.0.1:14202` (not published on the public interface) |
 | Host route | HAProxy backend `pos_dev` |
+| Containers | `pos-front`, `pos-back`, `pos-haproxy`, `pos-postgres`, `pos-redis`, `pos-ws-bridge` |
 
 `docker-compose.amvara3.yml` is only on the server. It is listed in `.git/info/exclude`. It publishes the POS HAProxy on `127.0.0.1:14202` and does not bind host ports 80 or 443.
 
@@ -44,6 +50,12 @@ The loop is running on amvara3 with `AGENT_PROMOTE=0`. This host does not merge 
 | Preflight digests | `/tmp/pos-agent-loop/` (e.g. `001-latest-context.txt`) |
 
 **Not on the Mac laptop.** The local `tmp/pos-cursor-loop.log` on a developer notebook can be months stale. Treat amvara3 as the live agent host.
+
+### Incident 2026-11-30 - CHANGELOG stash conflict blocked sync
+
+Symptom: `git-sync-development.sh` wrote `tmp/agent-git-sync-blocked.txt` (`unmerged-before-pull`); only `CHANGELOG.md` was `UU` after a stash apply during pull (Angular 22 WIP on #459 vs upstream #458 note).
+
+Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 decision), `git add CHANGELOG.md`, `git pull --rebase --autostash origin development` to `21c44aeec`, removed the block stamp. Local Angular 22 WIP remains uncommitted on the host (expected until #459 finishes).
 
 ### Incident 2026-11-21 - why GitHub issues were not picked up
 
