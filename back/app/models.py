@@ -248,6 +248,9 @@ class Tenant(SQLModel, table=True):
     # Cash control (#471): when True (default), only owner/admin may PUT /orders/{id}/unmark-paid
     unmark_paid_managers_only: bool = Field(default=True)
 
+    # Report integrity (#472): when True (default), only owner may soft-delete paid/completed orders
+    delete_paid_orders_owner_only: bool = Field(default=True)
+
     # Default tax (IVA) applied system-wide when product has no tax override
     default_tax_id: int | None = Field(default=None, foreign_key="tax.id", index=True)
     # How guest/staff surfaces show unit prices (#455): inclusive (default) | exclusive.
@@ -2145,6 +2148,8 @@ class TenantUpdate(SQLModel):
     tip_entry_mode: str | None = None  # "preset" | "overpayment"
     # Cash control (#471): True = only owner/admin may unmark paid
     unmark_paid_managers_only: bool | None = None
+    # Report integrity (#472): True = only owner may soft-delete paid/completed orders
+    delete_paid_orders_owner_only: bool | None = None
 
     # VeriFactu / fiscal invoicing (Spain-oriented)
     fiscal_mode: str | None = Field(default=None, max_length=16)

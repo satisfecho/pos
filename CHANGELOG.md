@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Soft-delete paid orders owner-only (#472):** Default `delete_paid_orders_owner_only` so only the owner may soft-delete paid/completed orders (keeps them in Reports); Settings can allow owner+admin; confirm warns that the order leaves Reports; `deleted_by_user_id` recorded.
 - **Restrict unmark-paid (#471):** Default tenant setting `unmark_paid_managers_only` so only owner/admin can clear a paid mark; Settings → Payments can allow waiters again; Orders UI hides Unmark paid when denied.
 - **Reports payment method totals (#470):** Sales reports and Excel/CSV export show cash vs card (and other methods) from payment legs, with daily series and optional category/table breakdown; split bills use legs, not order-level `split`.
 - **Reports-only accountant role (#474):** New staff role `accountant` with `report:read` only; Users can assign it; login lands on `/reports`; nav/API hide write modules.

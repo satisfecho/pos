@@ -2049,6 +2049,8 @@ export interface TenantSettings {
   tip_entry_mode?: 'preset' | 'overpayment' | string | null;
   /** Cash control (#471): when true (default), only owner/admin may unmark paid. */
   unmark_paid_managers_only?: boolean | null;
+  /** Report integrity (#472): when true (default), only owner may soft-delete paid/completed orders. */
+  delete_paid_orders_owner_only?: boolean | null;
   /** Resolved flags for staff UI modules (GET always expands defaults). */
   ui_modules?: Partial<Record<TenantUiModuleKey, boolean>> | null;
   /** Spain-oriented fiscal invoicing (VeriFactu preparation): off | test | live */
@@ -3426,14 +3428,21 @@ export class ApiService {
     );
   }
 
-  /** Staff-readable cash-control flags for Orders UI (#471). */
+  /** Staff-readable cash-control flags for Orders UI (#471 / #472). */
   getOrderPaymentPolicy(): Observable<{
     unmark_paid_managers_only: boolean;
     can_unmark_paid: boolean;
+    delete_paid_orders_owner_only: boolean;
+    can_delete_unpaid_orders: boolean;
+    can_delete_paid_orders: boolean;
   }> {
-    return this.http.get<{ unmark_paid_managers_only: boolean; can_unmark_paid: boolean }>(
-      `${this.apiUrl}/tenant/order-payment-policy`,
-    );
+    return this.http.get<{
+      unmark_paid_managers_only: boolean;
+      can_unmark_paid: boolean;
+      delete_paid_orders_owner_only: boolean;
+      can_delete_unpaid_orders: boolean;
+      can_delete_paid_orders: boolean;
+    }>(`${this.apiUrl}/tenant/order-payment-policy`);
   }
 
   deleteOrder(orderId: number): Observable<{ status: string; order_id: number }> {

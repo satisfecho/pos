@@ -429,7 +429,7 @@ ModuleRegistry.registerModules([
                             </div>
                           }
                         </div>
-                        @if (canDeleteOrder()) {
+                        @if (canDeleteThisOrder(order)) {
                           <button type="button" class="btn btn-delete-order" (click)="deleteOrder(order)" [title]="'ORDERS.DELETE_ORDER' | translate">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                               <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
@@ -759,7 +759,7 @@ ModuleRegistry.registerModules([
                               </div>
                             }
                           </div>
-                          @if (canDeleteOrder()) {
+                          @if (canDeleteThisOrder(order)) {
                             <button type="button" class="btn btn-delete-order" (click)="deleteOrder(order)" [title]="'ORDERS.DELETE_ORDER' | translate">
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
@@ -2630,6 +2630,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
     if (this.permissions.isAdmin(this.api.getCurrentUser())) return true;
     return this.orderPaymentCanUnmark() === true;
   });
+  /** Soft-delete paid/completed (#472); null until policy loaded. */
+  private canDeletePaidOrdersPolicy = signal<boolean | null>(null);
   canRedeemLoyalty = computed(() =>
     this.permissions.hasPermission(this.api.getCurrentUser(), 'loyalty:redeem'),
   );
@@ -2641,6 +2643,19 @@ export class OrdersComponent implements OnInit, OnDestroy {
   canCancelOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:cancel'));
   canRemoveItem = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:remove_item'));
   canDeleteOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:delete'));
+
+  /** Paid/completed orders affect Reports; unpaid cleanup still uses canDeleteOrder. */
+  orderAffectsReports(order: Order): boolean {
+    const s = String(order.status || '').toLowerCase();
+    return s === 'paid' || s === 'completed' || !!order.paid_at;
+  }
+
+  canDeleteThisOrder(order: Order): boolean {
+    if (!this.canDeleteOrder()) return false;
+    if (!this.orderAffectsReports(order)) return true;
+    if (this.permissions.isOwner(this.api.getCurrentUser())) return true;
+    return this.canDeletePaidOrdersPolicy() === true;
+  }
 
   // Get browser's timezone automatically
   private getBrowserTimezone(): string {
@@ -2964,8 +2979,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
         sortable: false,
         filter: false,
         cellRenderer: (params: ICellRendererParams) => {
-          const id = params.data?.id;
-          if (id == null) return '';
+          const order = params.data as Order | undefined;
+          const id = order?.id;
+          if (id == null || !order || !this.canDeleteThisOrder(order)) return '';
           const deleteTitle = this.translate.instant('ORDERS.DELETE_ORDER');
           const safeDeleteTitle = (deleteTitle || 'Delete').replace(/"/g, '&quot;');
           const deleteIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
@@ -3773,15 +3789,22 @@ export class OrdersComponent implements OnInit, OnDestroy {
     this.loadOrderPaymentPolicy();
   }
 
-  /** Cash-control flags for Unmark paid (#471); readable with order:mark_paid. */
+  /** Cash-control flags for Unmark paid / soft-delete (#471 / #472). */
   loadOrderPaymentPolicy() {
-    if (!this.canMarkPaid()) {
+    if (!this.canMarkPaid() && !this.canDeleteOrder()) {
       this.orderPaymentCanUnmark.set(false);
+      this.canDeletePaidOrdersPolicy.set(false);
       return;
     }
     this.api.getOrderPaymentPolicy().subscribe({
-      next: (p) => this.orderPaymentCanUnmark.set(!!p.can_unmark_paid),
-      error: () => this.orderPaymentCanUnmark.set(false),
+      next: (p) => {
+        this.orderPaymentCanUnmark.set(!!p.can_unmark_paid);
+        this.canDeletePaidOrdersPolicy.set(!!p.can_delete_paid_orders);
+      },
+      error: () => {
+        this.orderPaymentCanUnmark.set(false);
+        this.canDeletePaidOrdersPolicy.set(false);
+      },
     });
   }
 
@@ -4573,8 +4596,11 @@ export class OrdersComponent implements OnInit, OnDestroy {
   }
 
   deleteOrder(order: Order) {
+    const confirmKey = this.orderAffectsReports(order)
+      ? 'ORDERS.DELETE_ORDER_CONFIRM_REPORTS'
+      : 'ORDERS.DELETE_ORDER_CONFIRM';
     this.openConfirmModal(
-      this.translate.instant('ORDERS.DELETE_ORDER_CONFIRM'),
+      this.translate.instant(confirmKey),
       () => {
         this.api.deleteOrder(order.id).subscribe({
           next: () => {
@@ -4583,7 +4609,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
           },
           error: (err: { error?: { detail?: unknown }; status?: number }) => {
             const detail = err?.error?.detail;
-            // Surface fiscal immutability (409) so staff know to run anulación first.
+            // Surface fiscal immutability (409) / cash-control 403 so staff know why.
             const msg =
               typeof detail === 'string' && detail.trim()
                 ? detail

@@ -114,6 +114,8 @@ from .permissions import (
     has_permission,
     can_manage_all_schedules,
     can_unmark_order_paid,
+    can_soft_delete_order,
+    order_affects_sales_reports,
 )
 from . import email_service as email_svc
 from . import owner_signup as owner_signup_svc
@@ -4685,6 +4687,10 @@ def update_tenant_settings(
         tenant.immediate_payment_required = tenant_update.immediate_payment_required
     if tenant_update.unmark_paid_managers_only is not None:
         tenant.unmark_paid_managers_only = bool(tenant_update.unmark_paid_managers_only)
+    if tenant_update.delete_paid_orders_owner_only is not None:
+        tenant.delete_paid_orders_owner_only = bool(
+            tenant_update.delete_paid_orders_owner_only
+        )
     # Use model_fields_set so explicit null clears the default (None alone is the unset default).
     if "default_tax_id" in tenant_update.model_fields_set:
         if tenant_update.default_tax_id:
@@ -15700,16 +15706,27 @@ def get_order_payment_policy(
     current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_MARK_PAID))],
     session: Session = Depends(get_session),
 ) -> dict:
-    """Staff-readable cash-control flags for Orders UI (#471). No secrets."""
+    """Staff-readable cash-control flags for Orders UI (#471 / #472). No secrets."""
     tenant = session.exec(
         select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
     ).first()
     if not tenant:
         raise HTTPException(status_code=404, detail="Tenant not found")
     managers_only = bool(getattr(tenant, "unmark_paid_managers_only", True))
+    delete_paid_owner_only = bool(getattr(tenant, "delete_paid_orders_owner_only", True))
+    has_delete = has_permission(current_user, Permission.ORDER_DELETE)
+    if not has_delete:
+        can_delete_paid = False
+    elif delete_paid_owner_only:
+        can_delete_paid = current_user.role == models.UserRole.owner
+    else:
+        can_delete_paid = current_user.role in (models.UserRole.owner, models.UserRole.admin)
     return {
         "unmark_paid_managers_only": managers_only,
         "can_unmark_paid": can_unmark_order_paid(current_user, managers_only=managers_only),
+        "delete_paid_orders_owner_only": delete_paid_owner_only,
+        "can_delete_unpaid_orders": has_delete,
+        "can_delete_paid_orders": can_delete_paid,
     }
 
 
@@ -15793,6 +15810,22 @@ def delete_order(
         raise HTTPException(status_code=400, detail="Order is already deleted")
     assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
 
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    delete_paid_owner_only = (
+        bool(getattr(tenant, "delete_paid_orders_owner_only", True)) if tenant else True
+    )
+    if not can_soft_delete_order(
+        current_user, order, delete_paid_owner_only=delete_paid_owner_only
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Only the owner may delete paid or completed orders (reports integrity)."
+                if delete_paid_owner_only
+                else "Only owner or admin may delete paid or completed orders."
+            ),
+        )
+
     order.deleted_at = datetime.now(timezone.utc)
     order.deleted_by_user_id = current_user.id
     order.table_id = None
@@ -15808,6 +15841,13 @@ def delete_order(
         session.add(table)
     session.add(order)
     session.commit()
+    logging.getLogger(__name__).info(
+        "order soft-deleted order_id=%s tenant_id=%s by_user_id=%s affects_reports=%s",
+        order.id,
+        current_user.tenant_id,
+        current_user.id,
+        order_affects_sales_reports(order),
+    )
     return {"status": "deleted", "order_id": order.id}
 
 

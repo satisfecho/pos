@@ -1107,7 +1107,8 @@
     "PAYER_FACTURA_ISSUED": "Zahler-Factura ausgestellt.",
     "DELIVERY_FEE": "Liefergebühr",
     "PRECUENTA_DISCLAIMER": "Dieses Dokument ist keine gültige Rechnung",
-    "UNMARK_PAID_FORBIDDEN": "Nur Inhaber oder Admin dürfen den Bezahlt-Status aufheben."
+    "UNMARK_PAID_FORBIDDEN": "Nur Inhaber oder Admin dürfen den Bezahlt-Status aufheben.",
+    "DELETE_ORDER_CONFIRM_REPORTS": "Diese bezahlte oder abgeschlossene Bestellung verschwindet aus Berichten und der betrieblichen Buchhaltung. Soft-Delete ist nicht rückgängig zu machen. Fortfahren?"
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",
@@ -2402,7 +2403,9 @@
     "PRECUENTA_DISCLAIMER_OFF": "Aus",
     "PRECUENTA_DISCLAIMER_HINT": "Nur auf nicht-fiskalischen Gastrechnungen und Bondrucken. Fiskalische Factura / VeriFactu bleibt getrennt.",
     "UNMARK_PAID_MANAGERS_ONLY": "Nur Inhaber/Admin darf Bezahlt aufheben",
-    "UNMARK_PAID_MANAGERS_ONLY_HINT": "Standard an (Kassenkontrolle). Ausschalten, damit Kellner und anderes Personal mit Mark-paid den Bezahlt-Status wieder aufheben dürfen."
+    "UNMARK_PAID_MANAGERS_ONLY_HINT": "Standard an (Kassenkontrolle). Ausschalten, damit Kellner und anderes Personal mit Mark-paid den Bezahlt-Status wieder aufheben dürfen.",
+    "DELETE_PAID_ORDERS_OWNER_ONLY": "Nur Inhaber darf bezahlte/abgeschlossene Bestellungen löschen",
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Standard an: bezahlte Umsätze bleiben in Berichten, bis der Inhaber sie entfernt. Ausschalten, damit Admins bezahlte oder abgeschlossene Bestellungen ebenfalls soft-löschen dürfen. Unbezahlte Testbestellungen darf der Admin weiter löschen."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

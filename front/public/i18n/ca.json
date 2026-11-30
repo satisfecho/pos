@@ -1248,7 +1248,8 @@
     "PAYER_FACTURA_ISSUED": "Factura del pagador emesa.",
     "DELIVERY_FEE": "Despeses d'enviament",
     "PRECUENTA_DISCLAIMER": "Document no vàlid com a factura",
-    "UNMARK_PAID_FORBIDDEN": "Només el propietari o l administrador poden desmarcar un comanda com a pagada."
+    "UNMARK_PAID_FORBIDDEN": "Només el propietari o l administrador poden desmarcar un comanda com a pagada.",
+    "DELETE_ORDER_CONFIRM_REPORTS": "Aquesta comanda pagada o completada sortirà dels Informes i de la comptabilitat operativa. L esborrat suau no es pot desfer. Continuar?"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",
@@ -2592,7 +2593,9 @@
     "PRECUENTA_DISCLAIMER_OFF": "Desactivat",
     "PRECUENTA_DISCLAIMER_HINT": "Només en comptes de client no fiscals i impressions de rebut. La Factura / VeriFactu fiscal roman separada.",
     "UNMARK_PAID_MANAGERS_ONLY": "Només propietari/admin pot desmarcar pagat",
-    "UNMARK_PAID_MANAGERS_ONLY_HINT": "Activat per defecte per al control de caixa. Desactiveu-lo perquè cambrers i altre personal amb marcar pagat puguin desmarcar de nou."
+    "UNMARK_PAID_MANAGERS_ONLY_HINT": "Activat per defecte per al control de caixa. Desactiveu-lo perquè cambrers i altre personal amb marcar pagat puguin desmarcar de nou.",
+    "DELETE_PAID_ORDERS_OWNER_ONLY": "Només el propietari pot esborrar comandes pagades/completades",
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "Activat per defecte perquè les vendes pagades restin als Informes tret que el propietari les tregui. Desactiveu-lo perquè els admins també puguin esborrar comandes pagades o completades. Les comandes de prova sense pagar les pot esborrar l admin."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

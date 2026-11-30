@@ -7,7 +7,7 @@ Use require_permission() as a FastAPI dependency to protect endpoints.
 
 from enum import Enum
 from fastapi import HTTPException, status, Depends
-from .models import User, UserRole
+from .models import Order, OrderStatus, User, UserRole
 from .security import get_current_user
 
 
@@ -254,6 +254,32 @@ def can_unmark_order_paid(user: User, *, managers_only: bool = True) -> bool:
     if managers_only:
         return user.role in (UserRole.owner, UserRole.admin)
     return True
+
+
+def order_affects_sales_reports(order: Order) -> bool:
+    """Paid or completed orders appear in sales reports (see docs/0016-reports.md)."""
+    status = order.status
+    if status in (OrderStatus.paid, OrderStatus.completed):
+        return True
+    if getattr(order, "paid_at", None) is not None:
+        return True
+    return False
+
+
+def can_soft_delete_order(
+    user: User,
+    order: Order,
+    *,
+    delete_paid_owner_only: bool = True,
+) -> bool:
+    """Soft-delete permission (#472). Paid/completed default to owner-only."""
+    if not has_permission(user, Permission.ORDER_DELETE):
+        return False
+    if not order_affects_sales_reports(order):
+        return True
+    if delete_paid_owner_only:
+        return user.role == UserRole.owner
+    return user.role in (UserRole.owner, UserRole.admin)
 
 
 def has_any_permission(user: User, *permissions: Permission) -> bool:

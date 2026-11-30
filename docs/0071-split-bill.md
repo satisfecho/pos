@@ -38,6 +38,13 @@ Permission: existing **`order:mark_paid`** for mark/unmark and the policy endpoi
 - Settings → Payments: toggle **Only owner/admin may unmark paid**. Turn **off** to restore the old behaviour (anyone with `order:mark_paid` may unmark).
 - Orders UI hides **Unmark paid** when `can_unmark_paid` is false.
 
+### Soft-delete paid orders (#472)
+
+- Soft-delete removes the order from sales reports. Setting **`delete_paid_orders_owner_only`** (default **true**): only **owner** may delete **paid** / **completed** orders; admins keep `order:delete` for unpaid cleanup.
+- Settings → Payments: toggle **Only owner may delete paid/completed orders**. Turn **off** to allow owner+admin.
+- `GET /tenant/order-payment-policy` also returns `delete_paid_orders_owner_only`, `can_delete_paid_orders`, `can_delete_unpaid_orders`.
+- Who deleted is stored on `order.deleted_by_user_id` (and logged).
+
 ## Stripe
 
 - **MVP:** staff-recorded **cash / terminal / other** (and existing single-intent guest Stripe confirm still settles the whole order as one leg).

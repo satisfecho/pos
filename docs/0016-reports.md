@@ -13,9 +13,15 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 
 ## Data source
 
-- **Orders:** Only **paid** or **completed** orders in the selected date range.
+- **Orders:** Only **paid** or **completed** orders in the selected date range (and not soft-deleted).
 - **Revenue date:** `paid_at` if set, otherwise `created_at`.
 - **Items:** Excludes items that are removed by customer or cancelled.
+
+### Soft-delete and report integrity (#472)
+
+- Soft-delete (`DELETE /orders/{id}`) sets `deleted_at` / `deleted_by_user_id` and removes the order from lists and from these reports.
+- Tenant setting **`delete_paid_orders_owner_only`** (default **true**): only the **owner** may soft-delete **paid** or **completed** orders. Admins may still delete unpaid/test orders. Settings → Payments can allow **owner+admin** for paid/completed when the toggle is off.
+- See also [0071-split-bill.md](0071-split-bill.md) cash-control notes.
 
 ## Features
 

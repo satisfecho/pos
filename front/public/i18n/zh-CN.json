@@ -1248,7 +1248,8 @@
     "PAYER_FACTURA_ISSUED": "Payer Factura issued.",
     "DELIVERY_FEE": "配送费",
     "PRECUENTA_DISCLAIMER": "本文件不是有效发票",
-    "UNMARK_PAID_FORBIDDEN": "仅所有者或管理员可取消订单的已付款标记。"
+    "UNMARK_PAID_FORBIDDEN": "仅所有者或管理员可取消订单的已付款标记。",
+    "DELETE_ORDER_CONFIRM_REPORTS": "此已付款或已完成订单将从销售报表和运营记账中移除。软删除不可撤销。继续？"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",
@@ -2592,7 +2593,9 @@
     "PRECUENTA_DISCLAIMER_OFF": "关闭",
     "PRECUENTA_DISCLAIMER_HINT": "仅显示在非税务宾客账单和收据打印上。税务 Factura / VeriFactu 保持独立。",
     "UNMARK_PAID_MANAGERS_ONLY": "仅所有者/管理员可取消已付款",
-    "UNMARK_PAID_MANAGERS_ONLY_HINT": "默认开启（现金管控）。关闭后，服务员等有“标记已付款”权限的员工也可再次取消已付款。"
+    "UNMARK_PAID_MANAGERS_ONLY_HINT": "默认开启（现金管控）。关闭后，服务员等有“标记已付款”权限的员工也可再次取消已付款。",
+    "DELETE_PAID_ORDERS_OWNER_ONLY": "仅所有者可删除已付款/已完成订单",
+    "DELETE_PAID_ORDERS_OWNER_ONLY_HINT": "默认开启：已付款销售额保留在报表中，除非所有者删除。关闭后管理员也可软删除已付款或已完成订单。未付款测试订单管理员仍可删除。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
