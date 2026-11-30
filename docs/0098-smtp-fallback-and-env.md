@@ -39,6 +39,7 @@ Status on 2026-11-30:
 - Fallback: `smtp.gmail.com:587` (Gmail App Password).
 - Local laptop, **amvara3**, and **amvara9** (production): both hosts auth + send OK after the swap.
 - amvara9 backup before change: `/development/pos/tmp/backup-smtp-20261130T183038Z` (`config.env`, `.env`, SMTP Python files, `pos-pre-smtp.dump`). Only `pos-back` was recreated (`--no-deps`); DB volumes untouched.
+- amvara9 also needs `PUBLIC_APP_BASE_URL=https://satisfecho.de` for password-reset and email links (set 2026-11-30; backup `tmp/backup-public-url-20261130T183339Z`).
 
 ## Single env file
 
