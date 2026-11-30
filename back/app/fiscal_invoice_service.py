@@ -247,12 +247,31 @@ def build_verification_qr_url(
 
 def _verification_text(mode: str, submission_status: str) -> str:
     if mode == "live":
+        if submission_status in LIVE_OK_STATUSES:
+            return (
+                "VeriFactu — live mode. Certified middleware accepted this record. "
+                "Confirm cotejo on AEAT ValidarQR. "
+                "This application does not by itself satisfy all legal filing obligations."
+            )
         return (
             "VeriFactu — live mode unlocked only with certified middleware. "
             "Confirm remisión status with your fiscal provider and AEAT cotejo. "
             "This application does not by itself satisfy legal filing obligations."
         )
-    if submission_status in ("sandbox_recorded", "middleware_accepted", "middleware_queued"):
+    # test mode
+    if submission_status in (
+        "provider_accepted",
+        "middleware_accepted",
+        "mock_accepted",
+        "sandbox_recorded",
+        "middleware_queued",
+    ):
+        if submission_status in ("provider_accepted", "middleware_accepted", "mock_accepted"):
+            return (
+                "VeriFactu — test / sandbox mode. "
+                "Certified middleware (Fiskaly SIGN ES TEST) accepted this invoice. "
+                "Not a production AEAT filing; use AEAT pretest ValidarQR for checks."
+            )
         return (
             "VeriFactu — test / sandbox mode. "
             "Record chained and sandbox-submitted locally (or via middleware hook). "

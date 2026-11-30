@@ -371,6 +371,15 @@ class TestFiscalInvoiceApi(PgClientTestCase):
         self.assertEqual(rates, [10, 21])
         self.assertEqual(sum(int(x["full_amount_cents"]) for x in lines), 1500)
 
+    def test_verification_text_provider_accepted_test_mode(self) -> None:
+        from app.fiscal_invoice_service import _verification_text
+
+        text = _verification_text("test", "provider_accepted")
+        self.assertIn("Fiskaly SIGN ES TEST", text)
+        self.assertNotIn("Internal hash chain only", text)
+        draft = _verification_text("test", "local_only")
+        self.assertIn("Internal hash chain only", draft)
+
     def test_fiskaly_extract_bearer_token_nested(self) -> None:
         from app.fiscal_providers import _extract_bearer_token
 
