@@ -37,7 +37,8 @@ Status on 2026-11-30:
 
 - Primary: `mail.km0digital.com:587` (`hello@satisfecho.de`, app password).
 - Fallback: `smtp.gmail.com:587` (Gmail App Password).
-- Local laptop and **amvara3**: both hosts auth + send OK after the swap.
+- Local laptop, **amvara3**, and **amvara9** (production): both hosts auth + send OK after the swap.
+- amvara9 backup before change: `/development/pos/tmp/backup-smtp-20261130T183038Z` (`config.env`, `.env`, SMTP Python files, `pos-pre-smtp.dump`). Only `pos-back` was recreated (`--no-deps`); DB volumes untouched.
 
 ## Single env file
 
@@ -69,4 +70,4 @@ Unit tests: `back/tests/test_smtp_fallback.py`.
 
 - Local / laptop: validate primary (Gmail) first.
 - Shared dev (**amvara3**): same `SMTP_*` (km0 primary) / `SMTP_FALLBACK_*` (Gmail) keys in `config.env`, symlink `.env` if needed, restart `pos-back`.
-- Production (**amvara9**): apply when ready; not required for this change.
+- Production (**amvara9**): applied 2026-11-30 (config + surgical SMTP code on bind-mounted `back/`; full `master` deploy still brings the same code via normal promote).
