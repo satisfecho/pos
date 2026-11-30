@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **VeriFactu ops (#8539):** Fiskaly HUB sandbox/TEST org for Amvara is open; docs next step is API key/secret + SIGN ES TEST remisión (`docs/0065`, `docs/0074`).
 - **Fiskaly TEST vs LIVE env:** Separate `FISCAL_MIDDLEWARE_TEST_*` / `FISCAL_MIDDLEWARE_LIVE_*` (and matching `FISCAL_FISKALY_*_CLIENT_ID`) with legacy shared key fallback; SIGN ES picks credentials by `fiscal_mode`.
 - **Fiskaly SIGN ES auth token:** Parse nested `access_token.bearer` from SIGN ES `/auth` (plain JWT string still works).
+- **Platform operator password:** Document that changing `PLATFORM_OPERATOR_PASSWORD` in `config.env` requires re-running `ensure_platform_operator` (DB hash); note login rate limit (`docs/0059`).
 - **VeriFactu pause point:** Documented TEST-proven / pre-LIVE status and Fiskaly EU hosting + DPA guidance in `docs/0065` / `docs/0074`.
 - **Fiscal Factura disclaimer:** Show middleware-accepted TEST copy when `submission_status=provider_accepted` (was wrongly still “hash chain only”).
 - **Fiskaly SIGN ES TEST smoke:** Documented managed Unit key + signer body `{}` quirk; localhost tenant 1 remisión reached `provider_accepted` (`docs/0074`).

@@ -75,7 +75,7 @@ Set credentials in **`config.env`** (never commit real passwords):
 
 ```env
 PLATFORM_OPERATOR_EMAIL=ops@yourcompany.de
-PLATFORM_OPERATOR_PASSWORD=choose-a-strong-password
+PLATFORM_OPERATOR_PASSWORD=CHANGE_THIS_secure_password
 ```
 
 Then run (with backend in Docker):
@@ -85,6 +85,20 @@ docker compose exec back python -m app.seeds.ensure_platform_operator
 ```
 
 The seed is idempotent: re-running updates the password and ensures role/tenant fields are correct.
+
+**Important:** Login checks the **database hash**, not `config.env` by itself. If you change `PLATFORM_OPERATOR_PASSWORD` in `config.env` on the host, run the seed again (and pass the password into the container if it is not already in the process env), e.g. on amvara9:
+
+```bash
+cd /development/pos
+# inject from config.env — do not paste the password into shell history if you can avoid it
+set -a && source <(grep -E '^PLATFORM_OPERATOR_(EMAIL|PASSWORD)=' config.env | sed 's/^/export /') && set +a
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T \
+  -e PLATFORM_OPERATOR_EMAIL \
+  -e PLATFORM_OPERATOR_PASSWORD \
+  back python -m app.seeds.ensure_platform_operator
+```
+
+Failed logins are rate-limited (**5 per 15 minutes** per client IP). After several wrong attempts you get **429**; wait or try from another network after the hash is synced.
 
 ---
 
