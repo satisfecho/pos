@@ -20,6 +20,16 @@ Optional captures (skipped with a clear log line when unset or login fails):
 
 Public **delivery** and **waitlist** use `TENANT_ID` (default `1`) and need no extra credentials. Runs headless by default; set `HEADLESS=0` to open a visible browser.
 
+### Reports payment method only (#470)
+
+Refresh `reports.png` (full page) and `reports-payment-method.png` (section crop). Uses a ~1 year date range so demo paid legs are visible:
+
+```bash
+LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:4202 \
+  node front/scripts/capture-reports-payment-screenshots.mjs
+# Or: npm run capture-reports-payment --prefix front
+```
+
 ## Adding screenshots manually
 
 1. Run the app locally or use a staging instance.

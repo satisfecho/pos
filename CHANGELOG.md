@@ -45,6 +45,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Order change audit log (#473):** Append-only tenant audit for mark paid, unmark paid, payment legs, soft-delete, and staff item cancel/remove/edit. Owner/admin APIs and UI on Orders (per order) and Reports (date filter). See `docs/0096-order-change-audit.md`.
 
+### Changed
+
+- **Reports screenshots (#470):** Refreshed `docs/screenshots/reports.png` and added `reports-payment-method.png` (cash / TPV overview) in `docs/0016-reports.md`.
+
 ## [2.1.208] - 2026-11-27
 
 ### Added

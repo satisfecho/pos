@@ -1,8 +1,10 @@
 # Reports (Sales & Revenue)
 
-Reports give restaurant owners and admins revenue analysis from paid orders: date range, summary, breakdown by product, category, table, and waiter, with simple charts and CSV/Excel export.
+Reports give restaurant owners and admins revenue analysis from paid orders: date range, summary, breakdown by product, category, table, waiter, and payment method (cash / TPV / card), with simple charts and CSV/Excel export.
 
-![Reports - date range, summary, by product/category/table](screenshots/reports.png)
+![Reports - date range, summary, by product/category/table/waiter and payment method](screenshots/reports.png)
+
+![Reports - by payment method (cash, card terminal, Stripe, daily and category breakdown)](screenshots/reports-payment-method.png)
 
 ## Access
 
@@ -35,7 +37,7 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | **By category** | Category, quantity, revenue. Table + bar chart. |
 | **By table** | Table name, revenue, order count. Table + bar chart. |
 | **By waiter** | Waiter name (table’s assigned waiter or floor default), revenue, order count. Table + bar chart. |
-| **By payment method (#470)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Includes daily series plus optional breakdowns by category and by table. |
+| **By payment method (#470)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Includes daily series plus optional breakdowns by category and by table. See screenshot above (`reports-payment-method.png`). |
 | **Export CSV** | Downloads the summary daily data as CSV (or choose `report=payment_method` / `payment_method_daily` / `payment_method_category` / `payment_method_table`). |
 | **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter, By payment method, Payment method daily, Payment method by category, Payment method by table. |
 
