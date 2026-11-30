@@ -194,6 +194,10 @@ class Tenant(SQLModel, table=True):
     reservation_dress_code: str | None = Field(default=None)
     reservation_reminder_24h_enabled: bool = Field(default=False)
     reservation_reminder_2h_enabled: bool = Field(default=False)
+    # LiveKit reservation voice/chat agent (#466); master default off
+    reservation_agent_enabled: bool = Field(default=False)
+    reservation_agent_chat_enabled: bool = Field(default=True)
+    reservation_agent_voice_enabled: bool = Field(default=True)
     # Post-visit thank-you + feedback/Google review email (#462); default off
     post_visit_thank_you_email_enabled: bool = Field(default=False)
 
@@ -2117,6 +2121,9 @@ class TenantUpdate(SQLModel):
     reservation_dress_code: str | None = None
     reservation_reminder_24h_enabled: bool | None = None
     reservation_reminder_2h_enabled: bool | None = None
+    reservation_agent_enabled: bool | None = None
+    reservation_agent_chat_enabled: bool | None = None
+    reservation_agent_voice_enabled: bool | None = None
     post_visit_thank_you_email_enabled: bool | None = None
 
     daily_owner_digest_enabled: bool | None = None

@@ -1691,10 +1691,21 @@ def get_public_reservation_agent_status(
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail=api_error_payload("tenant_not_found", lang))
-    enabled = lk_res.livekit_reservation_agent_enabled_for_tenant(tenant_id)
+    tenant_toggle = bool(getattr(tenant, "reservation_agent_enabled", False))
+    enabled = lk_res.livekit_reservation_agent_enabled_for_tenant(
+        tenant_id, tenant_toggle=tenant_toggle
+    )
+    channels = lk_res.reservation_agent_channels(
+        enabled=enabled,
+        chat_enabled=bool(getattr(tenant, "reservation_agent_chat_enabled", True)),
+        voice_enabled=bool(getattr(tenant, "reservation_agent_voice_enabled", True)),
+    )
+    # Master on but both channels off → treat as unavailable for guests
+    if enabled and not channels:
+        enabled = False
     return {
         "enabled": enabled,
-        "channels": ["voice", "chat"] if enabled else [],
+        "channels": channels if enabled else [],
         "actions": ["availability", "create", "cancel_by_token"] if enabled else [],
     }
 
@@ -1708,8 +1719,10 @@ def create_public_reservation_agent_session(
     session: Session = Depends(get_session),
     lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Public: mint a LiveKit guest token for the reservation agent room (pilot tenants only).
+    """Public: mint a LiveKit guest token for the reservation agent room.
 
+    Allowed when platform LiveKit is configured, env allowlist permits the tenant
+    (empty allowlist = all), and the tenant Settings toggle is on (#466).
     The optional LiveKit Agents worker joins the same room and calls existing public
     reservation APIs (availability / create / cancel-by-token). No second booking store.
     """
@@ -1718,7 +1731,16 @@ def create_public_reservation_agent_session(
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail=api_error_payload("tenant_not_found", lang))
-    if not lk_res.livekit_reservation_agent_enabled_for_tenant(tenant_id):
+    tenant_toggle = bool(getattr(tenant, "reservation_agent_enabled", False))
+    enabled = lk_res.livekit_reservation_agent_enabled_for_tenant(
+        tenant_id, tenant_toggle=tenant_toggle
+    )
+    channels = lk_res.reservation_agent_channels(
+        enabled=enabled,
+        chat_enabled=bool(getattr(tenant, "reservation_agent_chat_enabled", True)),
+        voice_enabled=bool(getattr(tenant, "reservation_agent_voice_enabled", True)),
+    )
+    if not enabled or not channels:
         raise HTTPException(
             status_code=404,
             detail={
@@ -1746,7 +1768,7 @@ def create_public_reservation_agent_session(
         "room_name": room_name,
         "identity": identity,
         "tenant_id": tenant_id,
-        "channels": ["voice", "chat"],
+        "channels": channels,
         "actions": ["availability", "create", "cancel_by_token"],
     }
 
@@ -4604,6 +4626,16 @@ def get_tenant_settings(
         tenant.clock_qr_token_hash and (tenant.clock_qr_token_encrypted or "").strip()
     )
 
+    # LiveKit reservation agent (#466): platform readiness for Settings UX (no secrets)
+    from . import livekit_reservation as lk_res
+
+    tenant_dict["reservation_agent_platform_configured"] = (
+        lk_res.livekit_reservation_agent_configured()
+    )
+    tenant_dict["reservation_agent_platform_allowlisted"] = (
+        lk_res.livekit_reservation_agent_allowlist_allows(tenant.id)
+    )
+
     return tenant_dict
 
 
@@ -5077,6 +5109,16 @@ def update_tenant_settings(
         tenant.reservation_reminder_24h_enabled = tenant_update.reservation_reminder_24h_enabled
     if tenant_update.reservation_reminder_2h_enabled is not None:
         tenant.reservation_reminder_2h_enabled = tenant_update.reservation_reminder_2h_enabled
+    if tenant_update.reservation_agent_enabled is not None:
+        tenant.reservation_agent_enabled = bool(tenant_update.reservation_agent_enabled)
+    if tenant_update.reservation_agent_chat_enabled is not None:
+        tenant.reservation_agent_chat_enabled = bool(
+            tenant_update.reservation_agent_chat_enabled
+        )
+    if tenant_update.reservation_agent_voice_enabled is not None:
+        tenant.reservation_agent_voice_enabled = bool(
+            tenant_update.reservation_agent_voice_enabled
+        )
     if tenant_update.post_visit_thank_you_email_enabled is not None:
         tenant.post_visit_thank_you_email_enabled = bool(
             tenant_update.post_visit_thank_you_email_enabled
@@ -5311,6 +5353,15 @@ def update_tenant_settings(
     tenant_dict["clock_qr_active"] = bool(tenant.clock_qr_token_hash)
     tenant_dict["clock_qr_downloadable"] = bool(
         tenant.clock_qr_token_hash and (tenant.clock_qr_token_encrypted or "").strip()
+    )
+
+    from . import livekit_reservation as lk_res
+
+    tenant_dict["reservation_agent_platform_configured"] = (
+        lk_res.livekit_reservation_agent_configured()
+    )
+    tenant_dict["reservation_agent_platform_allowlisted"] = (
+        lk_res.livekit_reservation_agent_allowlist_allows(tenant.id)
     )
 
     return tenant_dict

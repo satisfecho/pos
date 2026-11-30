@@ -2138,6 +2138,48 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                       <p class="hint">{{ 'SETTINGS.RESERVATION_REMINDER_2H_HINT' | translate }}</p>
                     </div>
                   </div>
+                  <h3 class="subsection-title">{{ 'SETTINGS.RESERVATION_AGENT_TITLE' | translate }}</h3>
+                  <p class="subsection-desc">{{ 'SETTINGS.RESERVATION_AGENT_DESC' | translate }}</p>
+                  @if (!formData.reservation_agent_platform_configured) {
+                    <p class="hint" data-testid="reservation-agent-platform-hint">{{ 'SETTINGS.RESERVATION_AGENT_PLATFORM_HINT' | translate }}</p>
+                  } @else if (formData.reservation_agent_platform_allowlisted === false) {
+                    <p class="hint" data-testid="reservation-agent-allowlist-hint">{{ 'SETTINGS.RESERVATION_AGENT_ALLOWLIST_HINT' | translate }}</p>
+                  }
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.reservation_agent_enabled" name="reservation_agent_enabled" data-testid="reservation-agent-enabled">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.RESERVATION_AGENT_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.RESERVATION_AGENT_ENABLED_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.reservation_agent_enabled) {
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.reservation_agent_voice_enabled" name="reservation_agent_voice_enabled">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.RESERVATION_AGENT_VOICE' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.RESERVATION_AGENT_VOICE_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.reservation_agent_chat_enabled" name="reservation_agent_chat_enabled">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.RESERVATION_AGENT_CHAT' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.RESERVATION_AGENT_CHAT_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <p class="hint">
+                      <a [href]="reservationAgentJoinUrl()" target="_blank" rel="noopener noreferrer">{{ 'SETTINGS.RESERVATION_AGENT_TEST_LINK' | translate }}</a>
+                    </p>
+                  }
                   <div class="form-group checkbox-row">
                     <label class="switch">
                       <input type="checkbox" [(ngModel)]="formData.post_visit_thank_you_email_enabled" name="post_visit_thank_you_email_enabled">
@@ -3994,6 +4036,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     reservation_dress_code: null,
     reservation_reminder_24h_enabled: false,
     reservation_reminder_2h_enabled: false,
+    reservation_agent_enabled: false,
+    reservation_agent_chat_enabled: true,
+    reservation_agent_voice_enabled: true,
+    reservation_agent_platform_configured: false,
+    reservation_agent_platform_allowlisted: true,
     post_visit_thank_you_email_enabled: false,
     daily_owner_digest_enabled: false,
     daily_owner_digest_send_time: '07:00',
@@ -4263,6 +4310,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           reservation_dress_code: settings.reservation_dress_code ?? null,
           reservation_reminder_24h_enabled: settings.reservation_reminder_24h_enabled ?? false,
           reservation_reminder_2h_enabled: settings.reservation_reminder_2h_enabled ?? false,
+          reservation_agent_enabled: settings.reservation_agent_enabled ?? false,
+          reservation_agent_chat_enabled: settings.reservation_agent_chat_enabled ?? true,
+          reservation_agent_voice_enabled: settings.reservation_agent_voice_enabled ?? true,
+          reservation_agent_platform_configured: settings.reservation_agent_platform_configured ?? false,
+          reservation_agent_platform_allowlisted: settings.reservation_agent_platform_allowlisted ?? true,
           post_visit_thank_you_email_enabled: settings.post_visit_thank_you_email_enabled ?? false,
           daily_owner_digest_enabled: settings.daily_owner_digest_enabled ?? false,
           daily_owner_digest_send_time: settings.daily_owner_digest_send_time || '07:00',
@@ -5416,6 +5468,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // Always send reminder options so they are persisted (default false if unset)
     updateData.reservation_reminder_24h_enabled = this.formData.reservation_reminder_24h_enabled ?? false;
     updateData.reservation_reminder_2h_enabled = this.formData.reservation_reminder_2h_enabled ?? false;
+    updateData.reservation_agent_enabled = this.formData.reservation_agent_enabled ?? false;
+    updateData.reservation_agent_chat_enabled = this.formData.reservation_agent_chat_enabled ?? true;
+    updateData.reservation_agent_voice_enabled = this.formData.reservation_agent_voice_enabled ?? true;
+    delete (updateData as Record<string, unknown>)['reservation_agent_platform_configured'];
+    delete (updateData as Record<string, unknown>)['reservation_agent_platform_allowlisted'];
     updateData.post_visit_thank_you_email_enabled =
       this.formData.post_visit_thank_you_email_enabled ?? false;
     updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;
@@ -5659,6 +5716,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const t = this.clockQrLastToken();
     if (!t || !navigator.clipboard?.writeText) return;
     navigator.clipboard.writeText(t).catch(() => {});
+  }
+
+  /** Guest join URL for reservation agent testing (#466). */
+  reservationAgentJoinUrl(): string {
+    const tid = this.settings()?.id ?? this.formData.id;
+    const q = tid != null ? `?tenantId=${tid}` : '';
+    return `/reservation-agent-pilot.html${q}`;
   }
 
   /** Full app URL encoded in the printable QR (same pattern as SETTINGS.CLOCK_QR_URL_HINT). */

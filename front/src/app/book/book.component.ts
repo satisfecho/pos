@@ -95,6 +95,8 @@ export class BookComponent implements OnInit {
   submitting = signal(false);
   error = signal<string | null>(null);
   successReservation = signal<Reservation | null>(null);
+  /** Public LiveKit reservation agent CTA (#466); off until status API says enabled. */
+  reservationAgentEnabled = signal(false);
 
   /** Today YYYY-MM-DD in tenant IANA timezone (or browser TZ as fallback). */
   tenantTodayDate(): string {
@@ -201,11 +203,20 @@ export class BookComponent implements OnInit {
             this.formFloorId = null;
           },
         });
+        this.api.getPublicReservationAgentStatus(t.id).subscribe({
+          next: (st) => this.reservationAgentEnabled.set(!!st?.enabled),
+          error: () => this.reservationAgentEnabled.set(false),
+        });
       },
       error: () => {
         this.loading.set(false);
       },
     });
+  }
+
+  reservationAgentJoinHref(): string {
+    const id = this.tenantId();
+    return id ? `/reservation-agent-pilot.html?tenantId=${id}` : '/reservation-agent-pilot.html';
   }
 
   getLogoSafeUrl(url: string | null): SafeResourceUrl | null {

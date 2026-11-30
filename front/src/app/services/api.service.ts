@@ -2025,6 +2025,14 @@ export interface TenantSettings {
   reservation_dress_code?: string | null;
   reservation_reminder_24h_enabled?: boolean | null;
   reservation_reminder_2h_enabled?: boolean | null;
+  /** LiveKit reservation voice/chat agent master toggle (#466); default off. */
+  reservation_agent_enabled?: boolean | null;
+  reservation_agent_chat_enabled?: boolean | null;
+  reservation_agent_voice_enabled?: boolean | null;
+  /** Read-only: platform LiveKit credentials present (no secrets). */
+  reservation_agent_platform_configured?: boolean | null;
+  /** Read-only: env allowlist empty or includes this tenant. */
+  reservation_agent_platform_allowlisted?: boolean | null;
   /** Post-visit thank-you email with feedback/Google review link (#462); default off. */
   post_visit_thank_you_email_enabled?: boolean | null;
   /** Daily owner digest email (#464); default off. */
@@ -4236,6 +4244,17 @@ export class ApiService {
   getReservationBookZones(tenantId: number): Observable<ReservationBookZonesResponse> {
     return this.http.get<ReservationBookZonesResponse>(
       `${this.apiUrl}/public/tenants/${tenantId}/reservation-book-zones`
+    );
+  }
+
+  /** Public: LiveKit reservation agent availability for book CTA (#466). */
+  getPublicReservationAgentStatus(tenantId: number): Observable<{
+    enabled: boolean;
+    channels: string[];
+    actions: string[];
+  }> {
+    return this.http.get<{ enabled: boolean; channels: string[]; actions: string[] }>(
+      `${this.apiUrl}/public/tenants/${tenantId}/reservation-agent`
     );
   }
 

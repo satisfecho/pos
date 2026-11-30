@@ -319,6 +319,14 @@
             <p class="book-waitlist-link">
               <a [routerLink]="['/waitlist', tenantId()]">{{ 'BOOK.LINK_WAITLIST' | translate }}</a>
             </p>
+            @if (reservationAgentEnabled()) {
+              <p class="book-agent-link">
+                <a
+                  [href]="reservationAgentJoinHref()"
+                  data-testid="book-reservation-agent-cta"
+                >{{ 'BOOK.LINK_RESERVATION_AGENT' | translate }}</a>
+              </p>
+            }
           </form>
         </div>
       } @else {

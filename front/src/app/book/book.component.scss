@@ -693,6 +693,16 @@
   margin-top: var(--space-4);
 }
 
+.book-agent-link {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}
+
 .book-waitlist-link {
   margin-top: 1rem;
   text-align: center;
