@@ -41,6 +41,9 @@ Status on 2026-11-30:
 - amvara9 backup before change: `/development/pos/tmp/backup-smtp-20261130T183038Z` (`config.env`, `.env`, SMTP Python files, `pos-pre-smtp.dump`). Only `pos-back` was recreated (`--no-deps`); DB volumes untouched.
 - amvara9 also needs `PUBLIC_APP_BASE_URL=https://satisfecho.de` for password-reset and email links (set 2026-11-30; backup outside repo under `/var/backups/pos-config-*`).
 - Password rotation 2026-11-30 evening: synced SMTP + demo/platform passwords from laptop `config.env` to amvara3 and amvara9. Backups only under `/var/backups/pos-config-*` (not inside the git tree). Did **not** overwrite `SECRET_KEY` / DB / Revolut (laptop `SECRET_KEY` is still a `CHANGE_THIS_` placeholder). Primary km0 auth+send OK on both hosts; Gmail fallback returned `Unexpected EOF` with the new fallback password (re-check App Password).
+- Local retest 2026-11-30 ~21:45 CET (`docker compose exec back python /app/scripts/debug_smtp.py ralf.roeber@amvara.de` + forced fallback probe):
+  - **Primary** `mail.km0digital.com:587` (`hello@satisfecho.de`): connection test **OK**; send to `ralf.roeber@amvara.de` **OK**.
+  - **Fallback** `smtp.gmail.com:587` (`satisfechopos@gmail.com`): connection + send **FAIL** (`Unexpected EOF received`). App Password still needs a fresh Google App Password in `SMTP_FALLBACK_PASSWORD` (current value length 17, not a clean 16-char app password).
 
 ## Single env file
 
