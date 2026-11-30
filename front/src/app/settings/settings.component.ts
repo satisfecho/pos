@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import {
   ApiService,
+  OnboardingChecklist,
   PersonalProviderPatch,
   Provider,
   ProviderCreate,
@@ -35,6 +36,7 @@ import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upl
 
 type SettingsSectionId =
   | 'general'
+  | 'setup'
   | 'navigation'
   | 'access-rights'
   | 'contact'
@@ -70,6 +72,7 @@ const SETTINGS_SECTION_ALIASES: Record<string, SettingsSectionId> = {
 /** Public hash slug per section (e.g. `/settings#openinghours`). */
 const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
   general: 'general',
+  setup: 'setup',
   navigation: 'navigation',
   'access-rights': 'access-rights',
   contact: 'contact',
@@ -135,6 +138,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               <rect x="3" y="14" width="7" height="7"/>
             </svg>
             <span>{{ 'SETTINGS.BUSINESS_PROFILE' | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="settings-nav-item"
+            data-testid="settings-setup-tab"
+            [class.active]="activeSection() === 'setup'"
+            (click)="selectSection('setup')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+            <span>{{ 'SETTINGS.SETUP_TAB' | translate }}</span>
           </button>
 
           <button
@@ -1146,6 +1162,57 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
             <!-- Tenant Settings Sections (Shared Form) -->
             <form (ngSubmit)="saveSettings()" class="settings-form">
 
+              <!-- Setup / onboarding checklist (#463) -->
+              @if (activeSection() === 'setup') {
+                <div class="section" data-testid="settings-setup-section">
+                  <div class="section-header">
+                    <h2>{{ 'SETTINGS.SETUP_TITLE' | translate }}</h2>
+                    <p>{{ 'SETTINGS.SETUP_SUBTITLE' | translate }}</p>
+                  </div>
+                  @if (onboardingChecklist(); as cl) {
+                    <ul class="setup-checklist" data-testid="settings-setup-checklist">
+                      @for (item of cl.items; track item.id) {
+                        <li [class.done]="item.done">
+                          <span class="setup-status" aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
+                          <a [href]="item.link" (click)="onSetupItemClick($event, item.link)">
+                            {{ setupItemLabel(item.id) | translate }}
+                            @if (!item.critical) {
+                              <span class="optional-tag">{{ 'ONBOARDING_CHECKLIST.OPTIONAL' | translate }}</span>
+                            }
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                    <div class="form-group checkbox-group">
+                      <label>
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.cash_only_payments_ack"
+                          name="cash_only_payments_ack_setup"
+                          data-testid="cash-only-ack-setup"
+                        />
+                        {{ 'SETTINGS.CASH_ONLY_ACK' | translate }}
+                      </label>
+                      <p class="hint">{{ 'SETTINGS.CASH_ONLY_ACK_HINT' | translate }}</p>
+                    </div>
+                    <div class="setup-actions">
+                      @if (cl.dismissed) {
+                        <button type="button" class="btn-secondary" data-testid="checklist-undismiss" (click)="undismissChecklist()">
+                          {{ 'SETTINGS.SETUP_SHOW_ON_HOME' | translate }}
+                        </button>
+                      } @else {
+                        <p class="hint">{{ 'SETTINGS.SETUP_VISIBLE_ON_HOME' | translate }}</p>
+                        <button type="button" class="btn-secondary" data-testid="checklist-dismiss-setup" (click)="dismissChecklistFromSetup()">
+                          {{ 'ONBOARDING_CHECKLIST.DISMISS' | translate }}
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <p class="hint">{{ 'SETTINGS.SETUP_LOADING' | translate }}</p>
+                  }
+                </div>
+              }
+
               <!-- General Section -->
               @if (activeSection() === 'general') {
                 <div class="section">
@@ -1864,6 +1931,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <label>{{ 'SETTINGS.REVOLUT_MERCHANT_SECRET' | translate }}</label>
                     <input type="password" [(ngModel)]="formData.revolut_merchant_secret" name="revolut_merchant_secret" placeholder="••••••••••••••••" />
                     <p class="hint">{{ 'SETTINGS.REVOLUT_MERCHANT_SECRET_HINT' | translate }}</p>
+                  </div>
+
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="formData.cash_only_payments_ack"
+                        name="cash_only_payments_ack"
+                        data-testid="cash-only-ack-payments"
+                      />
+                      {{ 'SETTINGS.CASH_ONLY_ACK' | translate }}
+                    </label>
+                    <p class="hint">{{ 'SETTINGS.CASH_ONLY_ACK_HINT' | translate }}</p>
                   </div>
 
                   @if (showVeriFactuFiscalPrep()) {
@@ -2841,6 +2921,61 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       .hint {
         font-size: 0.8125rem;
       }
+    }
+
+    .setup-checklist {
+      list-style: none;
+      margin: 0 0 var(--space-4);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .setup-checklist li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .setup-status {
+      width: 1.25rem;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .setup-checklist li.done .setup-status {
+      color: var(--color-success, #15803d);
+    }
+
+    .setup-checklist a {
+      color: var(--color-text);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .setup-checklist a:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
+    }
+
+    .setup-checklist .optional-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+    }
+
+    .setup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+      margin-top: var(--space-3);
     }
 
     /* ==========================================
@@ -3879,6 +4014,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   private static readonly SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
     'general',
+    'setup',
     'navigation',
     'access-rights',
     'contact',
@@ -3901,6 +4037,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     'security',
     'data-privacy',
   ];
+
+  onboardingChecklist = signal<OnboardingChecklist | null>(null);
 
   /** Roles that can have order:mark_paid and appear in Access rights (#471). */
   readonly unmarkPaidRoleOptions: string[] = ['owner', 'admin', 'waiter'];
@@ -4136,6 +4274,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     stripe_publishable_key: null,
     stripe_crypto_enabled: false,
     revolut_merchant_secret: null,
+    cash_only_payments_ack: false,
     immediate_payment_required: false,
     strict_must_pay_to_close: false,
     strict_must_pay_dine_in: true,
@@ -4256,6 +4395,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.applySectionFromUrl(params['section'], false);
     });
     this.loadSettings();
+    this.loadOnboardingChecklist();
   }
 
   /** Open a settings section; sync `?section=` and `#hash` for deep links / refresh. */
@@ -4267,6 +4407,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.loadProviders();
     } else if (section === 'security') {
       this.loadOtpStatus();
+    } else if (section === 'setup') {
+      this.loadOnboardingChecklist();
     }
     if (updateUrl) {
       const hash = SETTINGS_SECTION_HASH[section];
@@ -4422,6 +4564,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           stripe_publishable_key: settings.stripe_publishable_key || null,
           stripe_crypto_enabled: !!settings.stripe_crypto_enabled,
           revolut_merchant_secret: null,
+          cash_only_payments_ack: !!settings.cash_only_payments_ack,
           immediate_payment_required: settings.immediate_payment_required || false,
           strict_must_pay_to_close: settings.strict_must_pay_to_close || false,
           strict_must_pay_dine_in: settings.strict_must_pay_dine_in ?? true,
@@ -5783,6 +5926,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.reservation_agent_platform_allowlisted =
           updatedSettings.reservation_agent_platform_allowlisted ?? true;
         this.api.applyTenantUiModulesFromSettings(updatedSettings);
+        this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();
         this.saving.set(false);
@@ -5999,5 +6143,39 @@ export class SettingsComponent implements OnInit, OnDestroy {
     } finally {
       this.clockQrDownloadBusy.set(false);
     }
+  }
+
+  loadOnboardingChecklist(): void {
+    this.api.getOnboardingChecklist().subscribe({
+      next: (c) => this.onboardingChecklist.set(c),
+      error: () => this.onboardingChecklist.set(null),
+    });
+  }
+
+  setupItemLabel(id: string): string {
+    return `ONBOARDING_CHECKLIST.ITEM_${id.replace(/-/g, '_').toUpperCase()}`;
+  }
+
+  onSetupItemClick(event: Event, link: string): void {
+    event.preventDefault();
+    const [path, hash] = (link || '').split('#');
+    if (path === '/settings' || path === '' || !path) {
+      const section = this.resolveSectionId(hash) ?? 'general';
+      this.selectSection(section, true);
+      return;
+    }
+    void this.router.navigateByUrl(link.startsWith('/') ? link : `/${link}`);
+  }
+
+  dismissChecklistFromSetup(): void {
+    this.api.dismissOnboardingChecklist().subscribe({
+      next: () => this.loadOnboardingChecklist(),
+    });
+  }
+
+  undismissChecklist(): void {
+    this.api.undismissOnboardingChecklist().subscribe({
+      next: () => this.loadOnboardingChecklist(),
+    });
   }
 }

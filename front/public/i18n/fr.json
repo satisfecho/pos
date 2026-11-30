@@ -2523,7 +2523,15 @@
     "LOYALTY_WALLET_GOOGLE_ONLY": "Les passes Google Wallet sont disponibles. Apple Wallet nécessite des certificats PassKit sur le serveur (ops ; docs/0066).",
     "LOYALTY_WALLET_APPLE_FILES_MISSING": "L'env Apple Wallet est défini mais les fichiers de certificat manquent sur le serveur. Google Wallet est disponible.",
     "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "L'env Google Wallet est défini mais le JSON du compte de service manque sur le serveur. Apple Wallet est disponible.",
-    "LOYALTY_WALLET_PLATFORM_PARTIAL": "L'env Wallet est partiellement défini mais des certificats ou fichiers émetteur manquent sur le serveur. L'adhésion et la carte de solde fonctionnent toujours. Demandez aux ops Satisfecho de terminer l'installation (docs/0066)."
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "L'env Wallet est partiellement défini mais des certificats ou fichiers émetteur manquent sur le serveur. L'adhésion et la carte de solde fonctionnent toujours. Demandez aux ops Satisfecho de terminer l'installation (docs/0066).",
+    "SETUP_TAB": "Configuration",
+    "SETUP_TITLE": "Liste de configuration",
+    "SETUP_SUBTITLE": "Voyez ce qui manque encore. Les liens mènent à la section Paramètres ou aux Produits.",
+    "SETUP_LOADING": "Chargement de la liste…",
+    "SETUP_SHOW_ON_HOME": "Réafficher sur l’accueil du personnel",
+    "SETUP_VISIBLE_ON_HOME": "La liste s’affiche sur l’accueil jusqu’à masquage ou complétion des points critiques.",
+    "CASH_ONLY_ACK": "Espèces uniquement OK (pas de carte en ligne pour l’instant)",
+    "CASH_ONLY_ACK_HINT": "Marque le point paiement comme terminé sans Stripe ni Revolut. Les encaissements cash POS fonctionnent toujours."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",
@@ -3839,5 +3847,17 @@
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
     "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+  },
+  "ONBOARDING_CHECKLIST": {
+    "TITLE": "Configuration du restaurant",
+    "SUBTITLE": "Complétez ces points pour que Satisfecho soit prêt pour les clients. Vous pouvez masquer la liste et la rouvrir dans Paramètres → Configuration.",
+    "OPTIONAL": "Facultatif",
+    "OPEN_SETUP": "Ouvrir la configuration",
+    "DISMISS": "Masquer pour l’instant",
+    "ITEM_SMTP": "E-mail / SMTP prêt",
+    "ITEM_PRODUCTS": "Au moins un produit",
+    "ITEM_PAYMENTS": "Paiement (Stripe, Revolut ou espèces uniquement)",
+    "ITEM_GOOGLE_REVIEW": "Lien d’avis Google",
+    "ITEM_PUBLIC_SLUG": "Slug du menu / réservation public"
   }
 }

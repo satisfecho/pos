@@ -3242,6 +3242,83 @@ def onboarding_starter_products(
     )
 
 
+# ============ OWNER ONBOARDING CHECKLIST (#463) ============
+
+
+@app.get("/tenant/onboarding-checklist")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def get_onboarding_checklist(
+    request: Request,
+    response: Response,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Computed setup checklist for owner/admin (tenant-scoped readiness)."""
+    from .onboarding_checklist import build_onboarding_checklist
+
+    if current_user.tenant_id is None:
+        raise HTTPException(status_code=400, detail="No tenant")
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    return build_onboarding_checklist(session, tenant, current_user)
+
+
+@app.post("/users/me/onboarding-checklist/dismiss")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def dismiss_onboarding_checklist_endpoint(
+    request: Request,
+    response: Response,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Per-user dismiss of the home checklist (re-open from Settings → Setup)."""
+    from .onboarding_checklist import dismiss_onboarding_checklist
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    dismissed_at = dismiss_onboarding_checklist(user)
+    session.add(user)
+    session.commit()
+    return {"dismissed": True, "dismissed_at": dismissed_at.isoformat()}
+
+
+@app.post("/users/me/onboarding-checklist/undismiss")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def undismiss_onboarding_checklist_endpoint(
+    request: Request,
+    response: Response,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Clear per-user dismiss so the checklist can show on staff home again."""
+    from .onboarding_checklist import undismiss_onboarding_checklist
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    undismiss_onboarding_checklist(user)
+    session.add(user)
+    session.commit()
+    return {"dismissed": False, "dismissed_at": None}
+
+
 @app.post("/register/provider")
 @limiter.limit(f"{getattr(settings, 'rate_limit_register_per_hour', 3)}/hour")
 def register_provider(
@@ -5043,6 +5120,8 @@ def update_tenant_settings(
         # Empty = don't change (same as Stripe secret)
     if tenant_update.stripe_crypto_enabled is not None:
         tenant.stripe_crypto_enabled = bool(tenant_update.stripe_crypto_enabled)
+    if tenant_update.cash_only_payments_ack is not None:
+        tenant.cash_only_payments_ack = bool(tenant_update.cash_only_payments_ack)
 
     if tenant_update.fiscal_mode is not None:
         fm = tenant_update.fiscal_mode.strip().lower() if isinstance(tenant_update.fiscal_mode, str) else ""

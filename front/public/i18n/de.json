@@ -2527,7 +2527,15 @@
     "LOYALTY_WALLET_GOOGLE_ONLY": "Google-Wallet-Pässe sind verfügbar. Apple Wallet braucht PassKit-Signaturzertifikate auf dem Server (Ops; docs/0066).",
     "LOYALTY_WALLET_APPLE_FILES_MISSING": "Apple-Wallet-Env ist gesetzt, aber Zertifikatsdateien fehlen auf dem Server. Google Wallet ist verfügbar.",
     "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "Google-Wallet-Env ist gesetzt, aber die Service-Account-JSON fehlt auf dem Server. Apple Wallet ist verfügbar.",
-    "LOYALTY_WALLET_PLATFORM_PARTIAL": "Wallet-Env ist teilweise gesetzt, aber Zertifikats- oder Issuer-Dateien fehlen auf dem Server. Beitritt und Guthabenkarte funktionieren weiter. Satisfecho-Ops um Abschluss der Installation bitten (docs/0066)."
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "Wallet-Env ist teilweise gesetzt, aber Zertifikats- oder Issuer-Dateien fehlen auf dem Server. Beitritt und Guthabenkarte funktionieren weiter. Satisfecho-Ops um Abschluss der Installation bitten (docs/0066).",
+    "SETUP_TAB": "Einrichtung",
+    "SETUP_TITLE": "Einrichtungsliste",
+    "SETUP_SUBTITLE": "Sehen Sie, was noch fehlt. Links führen zum passenden Einstellungsbereich oder zu Produkten.",
+    "SETUP_LOADING": "Liste wird geladen…",
+    "SETUP_SHOW_ON_HOME": "Liste wieder auf der Startseite anzeigen",
+    "SETUP_VISIBLE_ON_HOME": "Die Liste erscheint auf der Startseite, bis Sie sie ausblenden oder kritische Punkte erledigt sind.",
+    "CASH_ONLY_ACK": "Nur Barzahlung ist OK (vorerst keine Online-Karte)",
+    "CASH_ONLY_ACK_HINT": "Markiert den Zahlungspunkt ohne Stripe/Revolut als erledigt. POS-Barzahlung funktioniert weiterhin."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -3839,5 +3847,17 @@
     "EMPTY": "Zuerst CSV einfügen oder hochladen.",
     "PREVIEW_FAILED": "CSV-Vorschau fehlgeschlagen. Spalten prüfen.",
     "CONFIRM_FAILED": "Import konnte nicht gespeichert werden."
+  },
+  "ONBOARDING_CHECKLIST": {
+    "TITLE": "Restaurant-Einrichtung",
+    "SUBTITLE": "Erledigen Sie diese Punkte, damit Satisfecho gastbereit ist. Sie können die Liste ausblenden und unter Einstellungen → Einrichtung wieder öffnen.",
+    "OPTIONAL": "Optional",
+    "OPEN_SETUP": "Einrichtung öffnen",
+    "DISMISS": "Vorerst ausblenden",
+    "ITEM_SMTP": "E-Mail / SMTP bereit",
+    "ITEM_PRODUCTS": "Mindestens ein Produkt",
+    "ITEM_PAYMENTS": "Zahlungsweg (Stripe, Revolut oder nur Bar)",
+    "ITEM_GOOGLE_REVIEW": "Google-Bewertungslink",
+    "ITEM_PUBLIC_SLUG": "Öffentlicher Menü- / Buchungs-Slug"
   }
 }

@@ -2719,7 +2719,15 @@
     "LOYALTY_WALLET_GOOGLE_ONLY": "Els passis de Google Wallet estan disponibles. Apple Wallet necessita certificats PassKit al servidor (ops; docs/0066).",
     "LOYALTY_WALLET_APPLE_FILES_MISSING": "L'entorn Apple Wallet està definit però falten els fitxers de certificat al servidor. Google Wallet està disponible.",
     "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "L'entorn Google Wallet està definit però falta el JSON del compte de servei al servidor. Apple Wallet està disponible.",
-    "LOYALTY_WALLET_PLATFORM_PARTIAL": "L'entorn Wallet està parcialment definit però falten certificats o fitxers de l'emissor al servidor. Unir-se i la targeta de saldo continuen funcionant. Demaneu a Satisfecho ops que acabi la instal·lació (docs/0066)."
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "L'entorn Wallet està parcialment definit però falten certificats o fitxers de l'emissor al servidor. Unir-se i la targeta de saldo continuen funcionant. Demaneu a Satisfecho ops que acabi la instal·lació (docs/0066).",
+    "SETUP_TAB": "Preparació",
+    "SETUP_TITLE": "Llista de preparació",
+    "SETUP_SUBTITLE": "Vegeu què falta encara. Els enllaços van a la secció d’ajustos o a Productes.",
+    "SETUP_LOADING": "Carregant la llista…",
+    "SETUP_SHOW_ON_HOME": "Tornar a mostrar a l’inici del personal",
+    "SETUP_VISIBLE_ON_HOME": "La llista es mostra a l’inici fins que l’amagueu o completeu els punts crítics.",
+    "CASH_ONLY_ACK": "Només efectiu està bé (sense targeta en línia de moment)",
+    "CASH_ONLY_ACK_HINT": "Marca el punt de pagaments com a complet sense Stripe ni Revolut. El cobrament en efectiu del TPV continua funcionant."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
@@ -3839,5 +3847,17 @@
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
     "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+  },
+  "ONBOARDING_CHECKLIST": {
+    "TITLE": "Configuració del restaurant",
+    "SUBTITLE": "Completeu aquests punts perquè Satisfecho estigui a punt. Podeu amagar-ho i tornar-lo a obrir a Configuració → Preparació.",
+    "OPTIONAL": "Opcional",
+    "OPEN_SETUP": "Obrir preparació",
+    "DISMISS": "Amagar de moment",
+    "ITEM_SMTP": "Correu / SMTP a punt",
+    "ITEM_PRODUCTS": "Com a mínim un producte",
+    "ITEM_PAYMENTS": "Via de pagament (Stripe, Revolut o només efectiu)",
+    "ITEM_GOOGLE_REVIEW": "Enllaç de ressenyes de Google",
+    "ITEM_PUBLIC_SLUG": "Slug del menú / reserves públiques"
   }
 }

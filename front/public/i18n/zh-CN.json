@@ -2719,7 +2719,15 @@
     "LOYALTY_WALLET_GOOGLE_ONLY": "Google Wallet passes are available. Apple Wallet needs PassKit signing certificates on the server (ops; see docs/0066).",
     "LOYALTY_WALLET_APPLE_FILES_MISSING": "Apple Wallet env is set but certificate files are missing on the server. Google Wallet is available.",
     "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "Google Wallet env is set but the service-account JSON is missing on the server. Apple Wallet is available.",
-    "LOYALTY_WALLET_PLATFORM_PARTIAL": "Wallet env is partially set but certificate or issuer files are missing on the server. Join and balance card still work. Ask Satisfecho ops to finish install (docs/0066)."
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "Wallet env is partially set but certificate or issuer files are missing on the server. Join and balance card still work. Ask Satisfecho ops to finish install (docs/0066).",
+    "SETUP_TAB": "Setup",
+    "SETUP_TITLE": "Setup checklist",
+    "SETUP_SUBTITLE": "See what is still missing for your restaurant. Links jump to the matching Settings section or Products.",
+    "SETUP_LOADING": "Loading checklist…",
+    "SETUP_SHOW_ON_HOME": "Show checklist on staff home again",
+    "SETUP_VISIBLE_ON_HOME": "Checklist is visible on staff home for you until dismissed or critical items are done.",
+    "CASH_ONLY_ACK": "Cash-only is OK (no online card for now)",
+    "CASH_ONLY_ACK_HINT": "Marks the payment checklist item complete without Stripe or Revolut. POS cash payments still work either way."
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
@@ -3839,5 +3847,17 @@
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
     "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+  },
+  "ONBOARDING_CHECKLIST": {
+    "TITLE": "Restaurant setup",
+    "SUBTITLE": "Complete these items so Satisfecho is ready for guests. You can dismiss this and reopen it anytime from Settings → Setup.",
+    "OPTIONAL": "Optional",
+    "OPEN_SETUP": "Open Setup",
+    "DISMISS": "Dismiss for now",
+    "ITEM_SMTP": "Email / SMTP ready",
+    "ITEM_PRODUCTS": "At least one product",
+    "ITEM_PAYMENTS": "Payment path (Stripe, Revolut, or cash-only)",
+    "ITEM_GOOGLE_REVIEW": "Google review link",
+    "ITEM_PUBLIC_SLUG": "Public menu / book slug"
   }
 }

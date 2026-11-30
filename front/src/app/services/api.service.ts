@@ -1997,6 +1997,24 @@ export interface Tax {
   created_at?: string;
 }
 
+/** Owner/admin setup checklist (#463). */
+export interface OnboardingChecklistItem {
+  id: string;
+  critical: boolean;
+  done: boolean;
+  link: string;
+  meta?: Record<string, unknown>;
+}
+
+export interface OnboardingChecklist {
+  dismissed: boolean;
+  dismissed_at?: string | null;
+  all_critical_done: boolean;
+  show_on_home: boolean;
+  cash_only_payments_ack?: boolean;
+  items: OnboardingChecklistItem[];
+}
+
 export interface TenantSettings {
   id?: number;
   name: string;
@@ -2041,6 +2059,8 @@ export interface TenantSettings {
   /** When true, guest menu/delivery may offer Stripe stablecoin (crypto) pay (#439). */
   stripe_crypto_enabled?: boolean;
   revolut_merchant_secret?: string | null;
+  /** Owner checklist (#463): cash-only OK without Stripe/Revolut. */
+  cash_only_payments_ack?: boolean;
   logo_size_bytes?: number | null;
   logo_size_formatted?: string | null;
   /** Staff clock QR is configured (no secret exposed). */
@@ -2467,6 +2487,24 @@ export class ApiService {
     return this.http.post<{ status: string; products: { id: number; name: string; price_cents: number; image_filename: string | null }[] }>(
       `${this.apiUrl}/onboarding/starter-products`,
       { products },
+    );
+  }
+
+  getOnboardingChecklist(): Observable<OnboardingChecklist> {
+    return this.http.get<OnboardingChecklist>(`${this.apiUrl}/tenant/onboarding-checklist`);
+  }
+
+  dismissOnboardingChecklist(): Observable<{ dismissed: boolean; dismissed_at: string | null }> {
+    return this.http.post<{ dismissed: boolean; dismissed_at: string | null }>(
+      `${this.apiUrl}/users/me/onboarding-checklist/dismiss`,
+      {},
+    );
+  }
+
+  undismissOnboardingChecklist(): Observable<{ dismissed: boolean; dismissed_at: string | null }> {
+    return this.http.post<{ dismissed: boolean; dismissed_at: string | null }>(
+      `${this.apiUrl}/users/me/onboarding-checklist/undismiss`,
+      {},
     );
   }
 

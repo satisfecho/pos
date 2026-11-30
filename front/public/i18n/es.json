@@ -2576,7 +2576,15 @@
     "LOYALTY_WALLET_GOOGLE_ONLY": "Los pases de Google Wallet están disponibles. Apple Wallet necesita certificados PassKit en el servidor (ops; docs/0066).",
     "LOYALTY_WALLET_APPLE_FILES_MISSING": "El entorno Apple Wallet está definido pero faltan los archivos de certificado en el servidor. Google Wallet está disponible.",
     "LOYALTY_WALLET_GOOGLE_FILES_MISSING": "El entorno Google Wallet está definido pero falta el JSON de la cuenta de servicio en el servidor. Apple Wallet está disponible.",
-    "LOYALTY_WALLET_PLATFORM_PARTIAL": "El entorno Wallet está parcialmente definido pero faltan certificados o archivos del emisor en el servidor. Unirse y la tarjeta de saldo siguen funcionando. Pida a Satisfecho ops que termine la instalación (docs/0066)."
+    "LOYALTY_WALLET_PLATFORM_PARTIAL": "El entorno Wallet está parcialmente definido pero faltan certificados o archivos del emisor en el servidor. Unirse y la tarjeta de saldo siguen funcionando. Pida a Satisfecho ops que termine la instalación (docs/0066).",
+    "SETUP_TAB": "Configuración",
+    "SETUP_TITLE": "Lista de configuración",
+    "SETUP_SUBTITLE": "Vea qué falta aún. Los enlaces llevan a la sección de Ajustes o a Productos.",
+    "SETUP_LOADING": "Cargando lista…",
+    "SETUP_SHOW_ON_HOME": "Mostrar de nuevo en el inicio del personal",
+    "SETUP_VISIBLE_ON_HOME": "La lista se muestra en el inicio hasta que la oculte o complete los puntos críticos.",
+    "CASH_ONLY_ACK": "Solo efectivo está bien (sin tarjeta online por ahora)",
+    "CASH_ONLY_ACK_HINT": "Marca el punto de pagos como completo sin Stripe ni Revolut. El cobro en efectivo del TPV sigue funcionando."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",
@@ -3839,5 +3847,17 @@
     "EMPTY": "Pega o sube un CSV primero.",
     "PREVIEW_FAILED": "No se pudo previsualizar el CSV. Revisa las columnas.",
     "CONFIRM_FAILED": "No se pudo guardar la importación."
+  },
+  "ONBOARDING_CHECKLIST": {
+    "TITLE": "Configuración del restaurante",
+    "SUBTITLE": "Complete estos puntos para que Satisfecho esté listo para los clientes. Puede ocultarlo y volver a abrirlo en Ajustes → Configuración.",
+    "OPTIONAL": "Opcional",
+    "OPEN_SETUP": "Abrir configuración",
+    "DISMISS": "Ocultar por ahora",
+    "ITEM_SMTP": "Correo / SMTP listo",
+    "ITEM_PRODUCTS": "Al menos un producto",
+    "ITEM_PAYMENTS": "Método de pago (Stripe, Revolut o solo efectivo)",
+    "ITEM_GOOGLE_REVIEW": "Enlace de reseñas de Google",
+    "ITEM_PUBLIC_SLUG": "Slug del menú / reservas públicas"
   }
 }

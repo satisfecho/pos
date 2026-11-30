@@ -155,6 +155,9 @@ class Tenant(SQLModel, table=True):
         default=None
     )  # Revolut Merchant API secret for this tenant (online payments via Revolut)
 
+    # Owner onboarding checklist (#463): explicit cash-only path (no Stripe/Revolut)
+    cash_only_payments_ack: bool = Field(default=False)
+
     # Inventory Management (commented out - migration not applied)
     # inventory_tracking_enabled: bool = Field(
     #     default=False
@@ -394,6 +397,11 @@ class User(SQLModel, table=True):
     # Platform monthly feature digest (#453). Default subscribed; honor unsubscribe token.
     feature_digest_subscribed: bool = Field(default=True)
     feature_digest_unsub_token: str | None = Field(default=None, max_length=64, index=True)
+
+    # Owner onboarding checklist (#463): per-user dismiss (re-open from Settings → Setup)
+    onboarding_checklist_dismissed_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
 
 
 class OwnerSignupVerifyBody(SQLModel):
@@ -2126,6 +2134,7 @@ class TenantUpdate(SQLModel):
     stripe_publishable_key: str | None = None
     stripe_crypto_enabled: bool | None = None
     revolut_merchant_secret: str | None = None
+    cash_only_payments_ack: bool | None = None
     # inventory_tracking_enabled: bool | None = None  # Commented out - migration not applied
 
     # Location verification settings
