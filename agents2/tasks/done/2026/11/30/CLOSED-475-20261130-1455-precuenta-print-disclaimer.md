@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Pre-cuenta / guest-bill print needed a clear non-fiscal disclaimer («Documento no válido como factura») without mixing it into VeriFactu / Factura output.
+- **What was done:** Added tenant setting `precuenta_print_disclaimer_mode` (`auto`/`on`/`off`), browser + ESC/POS disclaimer on non-fiscal paths only, Settings → Printing control, migration, and pytest coverage.
+- **What was tested:** Tester PASS on amvara3 - browser non-fiscal vs fiscal, ESC/POS receipt vs kitchen, settings persistence, Spanish phrasing; `tests/test_print_jobs.py` 9 passed.
+- **Why closed:** All pass/fail criteria met; no product gaps in scope.
+- **Closed at (UTC):** 2026-11-30 16:46
+---
+
 # Pre-cuenta print disclaimer (Documento no valido como factura)
 
 ## GitHub Issues
