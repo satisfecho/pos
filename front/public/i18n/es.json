@@ -1124,7 +1124,8 @@
     "AUDIT_ACTION_ITEM_CANCEL": "Articulo cancelado",
     "AUDIT_ACTION_ITEM_REMOVE": "Articulo eliminado",
     "AUDIT_ACTION_ITEM_EDIT": "Articulo editado",
-    "STRICT_MUST_PAY_BLOCKED": "No se puede eliminar: pedido sin pagar (pago obligatorio). Cobra el pago o desactiva la opción en Ajustes → Pagos."
+    "STRICT_MUST_PAY_BLOCKED": "No se puede eliminar: pedido sin pagar (pago obligatorio). Cobra el pago o desactiva la opción en Ajustes → Pagos.",
+    "FLOOR_SURCHARGE": "Recargo de planta ({{percent}}%)"
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",
@@ -1500,7 +1501,9 @@
     "IMPORT_CSV_TITLE": "Importar mesas desde CSV",
     "IMPORT_CSV_LEDE": "Revisa cada fila antes de guardar. El nombre de planta crea la planta si falta.",
     "IMPORT_CSV_HINT": "Obligatorio: name. Opcional: seats (por defecto 4), floor. Idempotente por nombre de mesa.",
-    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main"
+    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
+    "FLOOR_SURCHARGE_PERCENT": "Recargo de planta %",
+    "FLOOR_SURCHARGE_HINT": "Porcentaje opcional añadido a pedidos de mesas de esta planta (0 = off). Útil para terraza."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

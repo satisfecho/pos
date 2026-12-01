@@ -1267,7 +1267,8 @@
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
-    "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments."
+    "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
+    "FLOOR_SURCHARGE": "楼层附加费 ({{percent}}%)"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",
@@ -1643,7 +1644,9 @@
     "IMPORT_CSV_TITLE": "Import tables from CSV",
     "IMPORT_CSV_LEDE": "Preview every row before saving. Floor names create a floor when missing.",
     "IMPORT_CSV_HINT": "Required: name. Optional: seats (default 4), floor. Idempotent by table name.",
-    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main"
+    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
+    "FLOOR_SURCHARGE_PERCENT": "楼层附加费 %",
+    "FLOOR_SURCHARGE_HINT": "可选百分比，加到该楼层桌台订单（0 = 关闭）。适用于露台。"
   },
   "TABLE_STATUS": {
     "available": "空闲",

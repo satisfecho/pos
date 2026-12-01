@@ -1124,7 +1124,8 @@
     "AUDIT_ACTION_ITEM_CANCEL": "Item cancelled",
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
-    "STRICT_MUST_PAY_BLOCKED": "Suppression impossible : commande non payée (paiement obligatoire). Encaissez ou désactivez l'option dans Paramètres → Paiements."
+    "STRICT_MUST_PAY_BLOCKED": "Suppression impossible : commande non payée (paiement obligatoire). Encaissez ou désactivez l'option dans Paramètres → Paiements.",
+    "FLOOR_SURCHARGE": "Supplément étage ({{percent}}%)"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",
@@ -1500,7 +1501,9 @@
     "IMPORT_CSV_TITLE": "Import tables from CSV",
     "IMPORT_CSV_LEDE": "Preview every row before saving. Floor names create a floor when missing.",
     "IMPORT_CSV_HINT": "Required: name. Optional: seats (default 4), floor. Idempotent by table name.",
-    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main"
+    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
+    "FLOOR_SURCHARGE_PERCENT": "Supplément étage %",
+    "FLOOR_SURCHARGE_HINT": "Pourcentage optionnel ajouté aux commandes de tables de cet étage (0 = désactivé). Utile pour la terrasse."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

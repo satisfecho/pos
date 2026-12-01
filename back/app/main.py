@@ -1237,17 +1237,8 @@ def _resolve_guest_payment_order(
 
 
 def _guest_order_payable_total_cents(session: Session, order: models.Order) -> int:
-    """Line items + delivery fee for Satisfecho Delivery guest checkout totals."""
-    items = session.exec(
-        select(models.OrderItem).where(models.OrderItem.order_id == order.id)
-    ).all()
-    subtotal = sum((item.price_cents or 0) * item.quantity for item in items)
-    if _order_channel_value(order) == models.OrderChannel.satisfecho_delivery.value:
-        from app.delivery_order_service import order_delivery_fee_cents
-
-        subtotal = subtotal + order_delivery_fee_cents(order)
-    discount = order_level_discount_cents(order)
-    return max(0, subtotal - discount)
+    """Guest payable (no tip): lines + delivery fee + floor surcharge − loyalty (#482)."""
+    return order_pay_svc.order_due_cents(session, order, include_tip=False)
 
 
 def _stripe_metadata_get(metadata: Any, key: str, default: Any = None) -> Any:
@@ -8973,12 +8964,21 @@ def create_floor(
         if floor_data.seating_zone is not None
         else "any"
     )
+    surcharge_pct = 0
+    if floor_data.surcharge_percent is not None:
+        try:
+            surcharge_pct = int(floor_data.surcharge_percent)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="surcharge_percent must be an integer 0-100")
+        if surcharge_pct < 0 or surcharge_pct > 100:
+            raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
     floor = models.Floor(
         name=floor_data.name,
         sort_order=sort_order,
         tenant_id=current_user.tenant_id,
         is_active=floor_data.is_active if floor_data.is_active is not None else True,
         seating_zone=sz,
+        surcharge_percent=surcharge_pct,
     )
     session.add(floor)
     session.commit()
@@ -9026,6 +9026,14 @@ def update_floor(
         floor.is_active = floor_update.is_active
     if floor_update.seating_zone is not None:
         floor.seating_zone = _parse_floor_seating_zone_for_write(floor_update.seating_zone)
+    if floor_update.surcharge_percent is not None:
+        try:
+            surcharge_pct = int(floor_update.surcharge_percent)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="surcharge_percent must be an integer 0-100")
+        if surcharge_pct < 0 or surcharge_pct > 100:
+            raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
+        floor.surcharge_percent = surcharge_pct
 
     session.add(floor)
     session.commit()
@@ -14059,7 +14067,9 @@ def _public_order_summary_dict(
     subtotal_cents = sum(item.price_cents * item.quantity for item in items)
     loyalty_discount = order_level_discount_cents(order)
     tip_amt = int(getattr(order, "tip_amount_cents", 0) or 0)
-    total_cents = max(0, subtotal_cents - loyalty_discount) + tip_amt
+    floor_surcharge_cents = order_pay_svc.order_floor_surcharge_for_display(session, order)
+    floor_surcharge_percent = order_pay_svc.order_floor_surcharge_percent_for_display(session, order)
+    total_cents = order_pay_svc.order_due_cents(session, order, include_tip=True)
     return {
         "id": order.id,
         "status": status_value,
@@ -14090,6 +14100,8 @@ def _public_order_summary_dict(
         ],
         "subtotal_cents": subtotal_cents,
         "loyalty_discount_cents": loyalty_discount,
+        "floor_surcharge_cents": floor_surcharge_cents,
+        "floor_surcharge_percent": floor_surcharge_percent if floor_surcharge_cents else None,
         "tip_amount_cents": tip_amt if tip_amt else None,
         "total_cents": total_cents,
         "payment_options": _public_menu_payment_options(tenant),
@@ -15535,9 +15547,13 @@ def list_orders(
         subtotal_cents = sum(item.price_cents * item.quantity for item in active_items)
         tip_amt = int(order.tip_amount_cents or 0)
         loyalty_discount = order_level_discount_cents(order)
-        # Server-authoritative payable (#455): include delivery fee + loyalty + tip
+        # Server-authoritative payable (#455/#482): delivery fee + floor surcharge + loyalty + tip
         total_cents = order_pay_svc.order_due_cents(session, order, include_tip=True)
         delivery_fee_cents = order_pay_svc.order_delivery_fee_for_display(order)
+        floor_surcharge_cents = order_pay_svc.order_floor_surcharge_for_display(session, order)
+        floor_surcharge_percent = order_pay_svc.order_floor_surcharge_percent_for_display(
+            session, order
+        )
 
         # Product categories for kitchen/bar display filtering (one query per order)
         product_ids = list({i.product_id for i in items})
@@ -15647,6 +15663,8 @@ def list_orders(
             "items": order_items_json,
             "subtotal_cents": subtotal_cents,
             "delivery_fee_cents": delivery_fee_cents,
+            "floor_surcharge_cents": floor_surcharge_cents,
+            "floor_surcharge_percent": floor_surcharge_percent if floor_surcharge_cents else None,
             "loyalty_membership_id": getattr(order, "loyalty_membership_id", None),
             "loyalty_discount_cents": loyalty_discount,
             "loyalty_units_redeemed": int(getattr(order, "loyalty_units_redeemed", 0) or 0),
@@ -15789,6 +15807,9 @@ def mark_order_paid(
     order.tip_amount_cents = tip_amt if tip_amt else None
     order.tip_attributed_user_id = _effective_waiter_for_tip(session, order)
     session.add(order)
+    session.flush()
+    # Snapshot floor/terrace surcharge before computing due (#482)
+    order_pay_svc.snapshot_floor_surcharge_on_settle(session, order)
     session.flush()
 
     due = order_pay_svc.order_due_cents(session, order, include_tip=True)
@@ -16361,6 +16382,7 @@ def unmark_order_paid(
     order.tip_percent_applied = None
     order.tip_amount_cents = None
     order.tip_attributed_user_id = None
+    order_pay_svc.clear_floor_surcharge_snapshot(order)
     # Restore workflow status from items (do not leave status as 'paid')
     items = session.exec(select(models.OrderItem).where(models.OrderItem.order_id == order_id)).all()
     order.status = compute_order_status_from_items(list(items))

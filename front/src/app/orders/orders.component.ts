@@ -1275,6 +1275,21 @@ ModuleRegistry.registerModules([
                     {{ formatPrice(orderToMarkPaid()!.delivery_fee_cents || 0) }}
                   </p>
                 }
+                @if ((orderToMarkPaid()!.floor_surcharge_cents || 0) > 0) {
+                  <p class="payment-amount-line" data-testid="floor-surcharge-line">
+                    {{
+                      'ORDERS.FLOOR_SURCHARGE'
+                        | translate
+                          : {
+                              percent:
+                                orderToMarkPaid()!.floor_surcharge_percent != null
+                                  ? orderToMarkPaid()!.floor_surcharge_percent
+                                  : ''
+                            }
+                    }}:
+                    {{ formatPrice(orderToMarkPaid()!.floor_surcharge_cents || 0) }}
+                  </p>
+                }
                 @if ((orderToMarkPaid()!.loyalty_discount_cents || 0) > 0) {
                   <p class="payment-amount-line" data-testid="loyalty-discount-line">
                     {{ 'ORDERS.LOYALTY_DISCOUNT' | translate }}:
@@ -4184,6 +4199,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
     );
     const tipAmt = order.tip_amount_cents || 0;
     const tipPct = order.tip_percent_applied;
+    const surchargeAmt = order.floor_surcharge_cents || 0;
+    const surchargePct = order.floor_surcharge_percent;
     const tipTaxRate = Math.min(
       100,
       Math.max(0, Math.floor(Number(settings?.tip_tax_rate_percent) || 0))
@@ -4197,17 +4214,35 @@ export class OrdersComponent implements OnInit, OnDestroy {
       tipPct != null && tipPct > 0
         ? this.translate.instant('ORDERS.INVOICE_TIP_LINE', { percent: tipPct })
         : this.translate.instant('ORDERS.TIP');
+    const surchargeLabel = this.translate.instant('ORDERS.FLOOR_SURCHARGE', {
+      percent: surchargePct != null ? surchargePct : '',
+    });
+    const surchargeTaxPart =
+      surchargeAmt > 0 ? Math.floor((surchargeAmt * 21 + 121 / 2) / 121) : 0;
+    const surchargeRowHtml =
+      surchargeAmt > 0
+        ? `<tr>
+        <td colspan="3">${this.escapeHtml(surchargeLabel)}</td>
+        <td style="text-align:right">${this.formatPrice(surchargeTaxPart)}</td>
+        <td style="text-align:right">${this.formatPrice(surchargeAmt)}</td>
+      </tr>`
+        : '';
     const tipRowsHtml =
-      tipAmt > 0
+      tipAmt > 0 || surchargeAmt > 0
         ? `<tr>
         <td colspan="4" style="text-align:right;font-size:12px;color:#555;">${this.escapeHtml(this.translate.instant('ORDERS.INVOICE_SUBTOTAL'))}</td>
         <td style="text-align:right">${this.formatPrice(subtotalCents)}</td>
       </tr>
-      <tr>
+      ${surchargeRowHtml}
+      ${
+        tipAmt > 0
+          ? `<tr>
         <td colspan="3">${this.escapeHtml(tipLabel)}</td>
         <td style="text-align:right">${tipTaxPart > 0 ? this.formatPrice(tipTaxPart) : '—'}</td>
         <td style="text-align:right">${this.formatPrice(tipAmt)}</td>
       </tr>`
+          : ''
+      }`
         : '';
 
     // Totals by tax rate for invoice breakdown
@@ -4221,6 +4256,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
     });
     if (tipTaxPart > 0) {
       taxByRate[tipTaxRate] = (taxByRate[tipTaxRate] ?? 0) + tipTaxPart;
+    }
+    if (surchargeTaxPart > 0) {
+      taxByRate[21] = (taxByRate[21] ?? 0) + surchargeTaxPart;
     }
     const totalTaxCents = Object.values(taxByRate).reduce((a, b) => a + b, 0);
     const taxSummaryRows = Object.entries(taxByRate)

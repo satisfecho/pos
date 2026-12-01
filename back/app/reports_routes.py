@@ -155,8 +155,9 @@ def _build_payment_method_sections(
             # Legacy paid orders without payment legs
             method = _normalize_payment_method(order.payment_method)
             tip = int(order.tip_amount_cents or 0)
-            amt = item_rev_total + tip
-            if amt <= 0 and tip <= 0:
+            surcharge = int(getattr(order, "floor_surcharge_cents", 0) or 0)
+            amt = item_rev_total + tip + surcharge
+            if amt <= 0 and tip <= 0 and surcharge <= 0:
                 continue
             by_method[method]["amount_cents"] += amt
             by_method[method]["tips_cents"] += tip
@@ -168,6 +169,8 @@ def _build_payment_method_sections(
                 by_method_table[(method, table_name)] += int(r["revenue_cents"])
             if tip > 0:
                 by_method_table[(method, table_name)] += tip
+            if surcharge > 0:
+                by_method_table[(method, table_name)] += surcharge
 
     by_payment_method = [
         {

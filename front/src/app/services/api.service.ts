@@ -1406,6 +1406,8 @@ export interface Floor {
   is_active?: boolean;
   /** indoor | outdoor | any */
   seating_zone?: string;
+  /** Optional terrace/floor surcharge % (0 = off) (#482) */
+  surcharge_percent?: number;
 }
 
 export interface Table {
@@ -1807,6 +1809,10 @@ export interface Order {
   subtotal_cents?: number;
   /** Satisfecho Delivery fee snapshot included in total_cents / amount_due (#455) */
   delivery_fee_cents?: number | null;
+  /** Floor/terrace surcharge included in total_cents / amount_due (#482) */
+  floor_surcharge_cents?: number | null;
+  /** Floor surcharge percent snapshotted at mark-paid; live floor % while unpaid (#482) */
+  floor_surcharge_percent?: number | null;
   loyalty_membership_id?: number | null;
   loyalty_discount_cents?: number;
   loyalty_units_redeemed?: number;

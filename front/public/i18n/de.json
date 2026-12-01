@@ -1124,7 +1124,8 @@
     "AUDIT_ACTION_ITEM_CANCEL": "Position storniert",
     "AUDIT_ACTION_ITEM_REMOVE": "Position entfernt",
     "AUDIT_ACTION_ITEM_EDIT": "Position bearbeitet",
-    "STRICT_MUST_PAY_BLOCKED": "Löschen nicht möglich: unbezahlte Bestellung (strikt bezahlen). Zahlung einziehen oder Einstellung unter Einstellungen → Zahlungen deaktivieren."
+    "STRICT_MUST_PAY_BLOCKED": "Löschen nicht möglich: unbezahlte Bestellung (strikt bezahlen). Zahlung einziehen oder Einstellung unter Einstellungen → Zahlungen deaktivieren.",
+    "FLOOR_SURCHARGE": "Etagen-Zuschlag ({{percent}}%)"
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",
@@ -1279,7 +1280,9 @@
     "IMPORT_CSV_TITLE": "Tische aus CSV importieren",
     "IMPORT_CSV_LEDE": "Jede Zeile vor dem Speichern prüfen. Fehlende Etagen werden angelegt.",
     "IMPORT_CSV_HINT": "Pflicht: name. Optional: seats (Standard 4), floor. Idempotent nach Tischname.",
-    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main"
+    "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
+    "FLOOR_SURCHARGE_PERCENT": "Etagen-Zuschlag %",
+    "FLOOR_SURCHARGE_HINT": "Optionaler Prozentsatz für Tischbestellungen auf dieser Etage (0 = aus). Nützlich für Terrasse."
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",

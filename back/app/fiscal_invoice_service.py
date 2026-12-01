@@ -53,12 +53,10 @@ def _active_order_items(session: Session, order_id: int) -> list[models.OrderIte
 
 
 def order_fiscal_amount_cents(session: Session, order: models.Order) -> int:
-    active = _active_order_items(session, order.id)
-    subtotal = sum(i.price_cents * i.quantity for i in active)
-    tip = int(order.tip_amount_cents or 0)
-    fee = int(getattr(order, "delivery_fee_cents", 0) or 0)
-    discount = order_level_discount_cents(order)
-    return max(0, subtotal - discount + tip + fee)
+    from app.order_payment_service import order_due_cents
+
+    # Align fiscal amount with server-authoritative payable (delivery + floor surcharge + tip) (#482)
+    return order_due_cents(session, order, include_tip=True)
 
 
 def build_fiscal_line_items(
@@ -117,6 +115,20 @@ def build_fiscal_line_items(
                 "quantity": "1",
                 "unit_amount_cents": fee,
                 "full_amount_cents": fee,
+                "vat_rate_percent": 21,
+            }
+        )
+
+    from app.order_payment_service import order_floor_surcharge_for_display
+
+    surcharge = int(order_floor_surcharge_for_display(session, order) or 0)
+    if surcharge > 0:
+        lines.append(
+            {
+                "text": "Floor surcharge",
+                "quantity": "1",
+                "unit_amount_cents": surcharge,
+                "full_amount_cents": surcharge,
                 "vat_rate_percent": 21,
             }
         )

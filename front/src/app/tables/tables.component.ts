@@ -327,6 +327,21 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                             <option value="outdoor">{{ 'TABLES.SEATING_ZONE_OUTDOOR' | translate }}</option>
                           </select>
                         </label>
+                        <label class="floor-surcharge-label">
+                          <span class="floor-waiter-label">{{ 'TABLES.FLOOR_SURCHARGE_PERCENT' | translate }}</span>
+                          <input
+                            type="number"
+                            class="waiter-select waiter-select-sm floor-surcharge-input"
+                            min="0"
+                            max="100"
+                            step="1"
+                            [value]="floor.surcharge_percent ?? 0"
+                            (change)="onFloorSurchargePercentChange(floor, $event)"
+                            [attr.aria-label]="'TABLES.FLOOR_SURCHARGE_PERCENT' | translate"
+                            [title]="'TABLES.FLOOR_SURCHARGE_HINT' | translate"
+                          />
+                          <span class="floor-surcharge-suffix">%</span>
+                        </label>
                         <button
                           type="button"
                           class="btn btn-ghost btn-sm"
@@ -866,10 +881,19 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
       cursor: pointer;
     }
     .floor-active-toggle input { cursor: pointer; }
-    .floor-seating-zone-label {
+    .floor-seating-zone-label,
+    .floor-surcharge-label {
       display: flex;
       align-items: center;
       gap: var(--space-1);
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+    .floor-surcharge-input {
+      width: 4.5rem;
+      min-width: 4.5rem;
+    }
+    .floor-surcharge-suffix {
       font-size: 0.75rem;
       color: var(--color-text-muted);
     }
@@ -1442,6 +1466,19 @@ export class TablesComponent implements OnInit {
     const v = sel.value;
     if (!floor.id) return;
     this.api.updateFloor(floor.id, { seating_zone: v }).subscribe({
+      next: (u) => this.floors.update((fs) => fs.map((f) => (f.id === u.id ? u : f))),
+      error: (err: any) => this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED')),
+    });
+  }
+
+  onFloorSurchargePercentChange(floor: Floor, event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (!floor.id) return;
+    let pct = Math.floor(Number(input.value));
+    if (!Number.isFinite(pct)) pct = 0;
+    pct = Math.max(0, Math.min(100, pct));
+    input.value = String(pct);
+    this.api.updateFloor(floor.id, { surcharge_percent: pct }).subscribe({
       next: (u) => this.floors.update((fs) => fs.map((f) => (f.id === u.id ? u : f))),
       error: (err: any) => this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED')),
     });

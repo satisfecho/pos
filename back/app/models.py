@@ -870,6 +870,8 @@ class Floor(TenantMixin, table=True):
     is_active: bool = Field(default=True, index=True)  # False = hidden from public booking zones
     # indoor | outdoor | any — used with reservation seating_preference (terrace ↔ outdoor)
     seating_zone: str = Field(default="any", max_length=16)
+    # Optional terrace/floor surcharge % (0 = off). Applied to table orders on this floor (#482).
+    surcharge_percent: int = Field(default=0, ge=0, le=100)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     # Default waiter for tables on this floor (fallback when table has no explicit assignment)
@@ -1443,6 +1445,9 @@ class Order(TenantMixin, table=True):
     customer_phone: str | None = Field(default=None, max_length=40)
     courier_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
     delivery_fee_cents: int = Field(default=0)  # Snapshot of tenant delivery fee at create
+    # Floor/terrace surcharge snapshotted when paid; while unpaid, payable uses live floor % (#482)
+    floor_surcharge_cents: int = Field(default=0)
+    floor_surcharge_percent: int = Field(default=0)
 
     # Club loyalty (#327): order-level discount via order_discounts.order_level_discount_cents (#322)
     loyalty_membership_id: int | None = Field(
@@ -1854,6 +1859,7 @@ class FloorCreate(SQLModel):
     sort_order: int | None = None
     is_active: bool | None = None
     seating_zone: str | None = None  # indoor | outdoor | any
+    surcharge_percent: int | None = None  # 0-100; default 0 = off (#482)
 
 
 class FloorUpdate(SQLModel):
@@ -1862,6 +1868,7 @@ class FloorUpdate(SQLModel):
     default_waiter_id: int | None = None
     is_active: bool | None = None
     seating_zone: str | None = None
+    surcharge_percent: int | None = None  # 0-100; 0 = off (#482)
 
 
 class ShiftCreate(SQLModel):
