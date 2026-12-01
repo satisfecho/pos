@@ -146,7 +146,7 @@ class TestMenuOrderStaffInactiveTable(PgClientTestCase):
         self.assertEqual(detail.get("code"), "TABLE_CLOSED")
 
     def test_staff_get_menu_allowed_when_inactive(self) -> None:
-        staff_token = _sign_staff_menu_token(self.table.token)
+        staff_token = _sign_staff_menu_token(self.table.token, self.owner.id)
         r = self.client.get(
             f"/menu/{self.table.token}",
             params={"staff_access": staff_token},
@@ -156,3 +156,21 @@ class TestMenuOrderStaffInactiveTable(PgClientTestCase):
         self.assertFalse(body.get("table_is_active"))
         self.assertFalse(body.get("table_requires_pin"))
         self.assertGreaterEqual(len(body.get("products") or []), 1)
+        self.assertEqual(body.get("staff_display_name"), "Owner")
+
+    def test_staff_menu_token_includes_display_name(self) -> None:
+        r = self.client.get(
+            f"/tables/{self.table.id}/staff-menu-token",
+            headers=self.headers,
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertEqual(body.get("staff_display_name"), "Owner")
+        self.assertEqual(body.get("staff_user_id"), self.owner.id)
+        token = body.get("token") or ""
+        r2 = self.client.get(
+            f"/menu/{self.table.token}",
+            params={"staff_access": token},
+        )
+        self.assertEqual(r2.status_code, 200, r2.text)
+        self.assertEqual(r2.json().get("staff_display_name"), "Owner")

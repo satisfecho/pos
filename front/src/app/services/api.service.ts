@@ -1996,6 +1996,8 @@ export interface MenuResponse {
   active_order_id?: number | null;
   /** When true, draft cart is shared across devices on this table token (#349). */
   table_shared_cart?: boolean;
+  /** Present when request used a valid staff_access token with embedded waiter id. */
+  staff_display_name?: string | null;
   products: Product[];
 }
 
@@ -3437,10 +3439,20 @@ export class ApiService {
   }
 
   /** Staff-only: get a short-lived token to open the public menu for a table without PIN. */
-  getStaffMenuToken(tableId: number): Observable<{ token: string; table_token: string; expires_in: number }> {
-    return this.http.get<{ token: string; table_token: string; expires_in: number }>(
-      `${this.apiUrl}/tables/${tableId}/staff-menu-token`
-    );
+  getStaffMenuToken(tableId: number): Observable<{
+    token: string;
+    table_token: string;
+    expires_in: number;
+    staff_display_name?: string | null;
+    staff_user_id?: number | null;
+  }> {
+    return this.http.get<{
+      token: string;
+      table_token: string;
+      expires_in: number;
+      staff_display_name?: string | null;
+      staff_user_id?: number | null;
+    }>(`${this.apiUrl}/tables/${tableId}/staff-menu-token`);
   }
 
   updateOrderStatus(orderId: number, status: string): Observable<any> {

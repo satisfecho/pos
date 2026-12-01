@@ -252,6 +252,11 @@ export class MenuComponent implements OnInit, OnDestroy {
     }
     this.sessionId = sessionId;
 
+    // Staff Open menu / Start order: use the signed-in waiter, never ask for a guest name.
+    if (this.applyStaffIdentity()) {
+      return;
+    }
+
     const nameKey = `customer_name_${this.tableToken}`;
     const customerName = localStorage.getItem(nameKey);
 
@@ -260,6 +265,21 @@ export class MenuComponent implements OnInit, OnDestroy {
     } else {
       this.customerName.set(customerName);
     }
+  }
+
+  /** When staff_access is present, set order name from API / logged-in user and hide name modal. */
+  private applyStaffIdentity(preferredName?: string | null): boolean {
+    if (!this.staffAccess) return false;
+    const fromApi = (preferredName || '').trim();
+    const user = this.api.getCurrentUser();
+    const fromUser = (user?.full_name || user?.email || '').trim();
+    const name = fromApi || fromUser;
+    if (name) {
+      this.customerName.set(name);
+      localStorage.setItem(`customer_name_${this.tableToken}`, name);
+    }
+    this.showNameModal.set(false);
+    return true;
   }
 
   private generateUUID(): string {
@@ -341,6 +361,7 @@ export class MenuComponent implements OnInit, OnDestroy {
         this.tableIsActive.set(data.table_is_active !== false);  // Default true for backward compatibility
         this.tableRequiresPin.set(data.table_requires_pin === true);
         this.sharedCartEnabled.set(data.table_shared_cart === true);
+        this.applyStaffIdentity(data.staff_display_name ?? null);
 
         this.maybeCompleteCryptoReturn();
 
@@ -365,7 +386,9 @@ export class MenuComponent implements OnInit, OnDestroy {
           const newSessionId = this.generateUUID();
           localStorage.setItem(`session_${this.tableToken}`, newSessionId);
           this.sessionId = newSessionId;
-          this.showNameModal.set(true);
+          if (!this.applyStaffIdentity(data.staff_display_name ?? null)) {
+            this.showNameModal.set(true);
+          }
 
           // Store new active_order_id
           localStorage.setItem(`active_order_${this.tableToken}`, currentOrderId);

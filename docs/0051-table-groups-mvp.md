@@ -18,7 +18,7 @@
 ## Staff orders (`/staff/orders?table=...`)
 
 - `?table=` scopes the list to that table **and** any **joined group members** (so a free table joined onto a live party still shows the party’s open order).
-- When the scoped set has no order yet, staff use **Start order** (opens the staff menu link for that table). Valid `staff_access` can load the menu and place the first items even when that physical table session is still closed; the order POST re-activates the table. Floor-plan **Open order** prefers a sibling's `active_order_id` when the selected joined table has none.
+- When the scoped set has no order yet, staff use **Start order** (opens the staff menu link for that table). Valid `staff_access` can load the menu and place the first items even when that physical table session is still closed; the order POST re-activates the table. Staff links skip the guest name prompt and use the signed-in waiter's name. Floor-plan **Open order** prefers a sibling's `active_order_id` when the selected joined table has none.
 
 ## Customer menu / QR (`/menu/...`)
 

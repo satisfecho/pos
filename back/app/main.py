@@ -1099,10 +1099,13 @@ def _is_take_away_table(table) -> bool:
 STAFF_MENU_TOKEN_EXPIRY = 3600  # 1 hour
 
 
-def _sign_staff_menu_token(table_token: str) -> str:
+def _sign_staff_menu_token(table_token: str, staff_user_id: int | None = None) -> str:
     """Produce a signed token for staff to open menu for this table without PIN."""
     expiry = int(_time.time()) + STAFF_MENU_TOKEN_EXPIRY
-    payload = f"{table_token}:{expiry}"
+    if staff_user_id is not None:
+        payload = f"{table_token}:{expiry}:{int(staff_user_id)}"
+    else:
+        payload = f"{table_token}:{expiry}"
     sig = hmac.new(
         settings.secret_key.encode("utf-8"),
         payload.encode("utf-8"),
@@ -1111,31 +1114,71 @@ def _sign_staff_menu_token(table_token: str) -> str:
     return base64.urlsafe_b64encode(f"{payload}".encode("utf-8") + b"." + sig).decode("ascii").rstrip("=")
 
 
-def _verify_staff_menu_token(table_token: str, token: str) -> bool:
-    """Verify staff_access token for this table_token; returns True if valid and not expired."""
+def _parse_staff_menu_token(table_token: str, token: str) -> tuple[bool, int | None]:
+    """Verify staff_access; return (ok, staff_user_id). user_id may be None for legacy tokens."""
     if not token or not table_token:
-        return False
+        return False, None
     try:
         # Restore padding if stripped
         padded = token + "=" * (4 - len(token) % 4) if len(token) % 4 else token
         raw = base64.urlsafe_b64decode(padded)
-        payload_b, _, sig_b = raw.rpartition(b".")
-        if not payload_b or not sig_b:
-            return False
+        # Wire format: utf8(payload) + b"." + sha256_digest (32 bytes).
+        # Do not rpartition on "." - the raw digest can contain 0x2e and would split wrong.
+        if len(raw) < 34 or raw[-33:-32] != b".":
+            return False, None
+        payload_b = raw[:-33]
+        sig_b = raw[-32:]
         payload = payload_b.decode("utf-8")
-        tt, exp_str = payload.split(":", 1)
+        parts = payload.split(":")
+        staff_user_id: int | None = None
+        if len(parts) == 2:
+            tt, exp_str = parts
+        elif len(parts) == 3:
+            tt, exp_str, uid_str = parts
+            staff_user_id = int(uid_str)
+        else:
+            return False, None
         if tt != table_token:
-            return False
+            return False, None
         if int(exp_str) < _time.time():
-            return False
+            return False, None
         expected = hmac.new(
             settings.secret_key.encode("utf-8"),
             payload.encode("utf-8"),
             hashlib.sha256,
         ).digest()
-        return hmac.compare_digest(sig_b, expected)
+        if not hmac.compare_digest(sig_b, expected):
+            return False, None
+        return True, staff_user_id
     except Exception:
-        return False
+        return False, None
+
+
+def _verify_staff_menu_token(table_token: str, token: str) -> bool:
+    """Verify staff_access token for this table_token; returns True if valid and not expired."""
+    ok, _ = _parse_staff_menu_token(table_token, token)
+    return ok
+
+
+def _staff_display_name_from_access(
+    session: Session, tenant_id: int | None, table_token: str, staff_access: str | None
+) -> str | None:
+    """Resolve waiter display name from a valid staff_access token (when user id is embedded)."""
+    if not staff_access or tenant_id is None:
+        return None
+    ok, staff_user_id = _parse_staff_menu_token(table_token, staff_access)
+    if not ok or staff_user_id is None:
+        return None
+    user = session.exec(
+        select(models.User).where(
+            models.User.id == staff_user_id,
+            models.User.tenant_id == tenant_id,
+        )
+    ).first()
+    if not user:
+        return None
+    name = (user.full_name or "").strip() or (user.email or "").strip()
+    return name or None
 
 
 # Public Satisfecho Delivery checkout + track: signed token covers pay and track (24h)
@@ -13308,11 +13351,14 @@ def get_staff_menu_token(
     ).first()
     if not table:
         raise HTTPException(status_code=404, detail="Table not found")
-    token = _sign_staff_menu_token(table.token)
+    token = _sign_staff_menu_token(table.token, current_user.id)
+    display = (current_user.full_name or "").strip() or (current_user.email or "").strip() or None
     return {
         "token": token,
         "table_token": table.token,
         "expires_in": STAFF_MENU_TOKEN_EXPIRY,
+        "staff_display_name": display,
+        "staff_user_id": current_user.id,
     }
 
 
@@ -13893,6 +13939,11 @@ def get_menu(
         "table_shared_cart": bool(table.is_active and not _is_take_away_table(table)),
         "products": products_list,
     }
+    staff_display = _staff_display_name_from_access(
+        session, table.tenant_id, table.token, staff_access
+    )
+    if staff_display:
+        tenant_data["staff_display_name"] = staff_display
 
     # Add translations for tenant fields if requested language differs from default
     if tenant and lang != "en":
