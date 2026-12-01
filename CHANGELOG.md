@@ -42,6 +42,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Menu order page contrast on dark tenant wash:** Category chips use light chrome (not the page wash fill); wash headings use `--color-on-bg` / muted ink from `pickContrastingForeground`. See `docs/0028-tenant-public-branding.md`.
 - **Kitchen SLA select width:** Timer settings dropdowns (SLA mode / ticket aggregation) grow with the modal so long labels are not clipped (e.g. Spanish «Absoluto (vencido…)»).
 - **Mark-as-paid modal scroll:** Payment / finish dialog is wider and uses a scrollable body so tip, split-pay, and loyalty controls stay reachable on short screens.
 - **Print agent version check:** Heartbeat reports agent version; Settings shows an update banner + URL when it differs from the repo expected version. Last-seen times use the browser locale/timezone (`date` pipe).

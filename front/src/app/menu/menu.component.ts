@@ -19,7 +19,11 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { getSubcategoryLabel as resolveSubcategoryLabel } from '../shared/product-subcategory-label.util';
 import { productStockLeft } from '../shared/product-stock.util';
-import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
+import {
+  pickContrastingForeground,
+  pickContrastingMutedForeground,
+  resolvePublicPrimaryColor,
+} from '../shared/public-brand-colors';
 import {
   menuDisplayListUnitCents,
   menuDisplayUnitCents,
@@ -69,6 +73,17 @@ interface PlacedOrder {
 })
 export class MenuComponent implements OnInit, OnDestroy {
   readonly resolvePublicPrimaryColor = resolvePublicPrimaryColor;
+  /** Ink for text sitting on the tenant page wash (not inside surface cards). */
+  readonly pageOnBgColor = computed(() =>
+    pickContrastingForeground(this.tenantPublicBackgroundColor()),
+  );
+  readonly pageOnBgMutedColor = computed(() =>
+    pickContrastingMutedForeground(this.tenantPublicBackgroundColor()),
+  );
+  /** Ink on solid primary fills (active chips / CTAs). */
+  readonly onPrimaryColor = computed(() =>
+    pickContrastingForeground(resolvePublicPrimaryColor(this.tenantPublicPrimaryColor())),
+  );
   private route = inject(ActivatedRoute);
   private api = inject(ApiService);
   private audio = inject(AudioService);

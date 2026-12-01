@@ -1,4 +1,11 @@
-<div class="menu-page" [style.--hero-header-bg]="tenantPublicBackgroundColor() ?? null" [style.--color-bg]="tenantPublicBackgroundColor() ?? null" [style.--color-primary]="resolvePublicPrimaryColor(tenantPublicPrimaryColor())">
+<div
+  class="menu-page"
+  [style.--hero-header-bg]="tenantPublicBackgroundColor() ?? null"
+  [style.--color-bg]="tenantPublicBackgroundColor() ?? null"
+  [style.--color-primary]="resolvePublicPrimaryColor(tenantPublicPrimaryColor())"
+  [style.--color-on-bg]="pageOnBgColor()"
+  [style.--color-on-bg-muted]="pageOnBgMutedColor()"
+  [style.--color-on-primary]="onPrimaryColor()">
   @if (loading()) {
   <div class="loading-screen">
     <div class="loading-content">
