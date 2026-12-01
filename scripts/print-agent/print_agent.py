@@ -17,9 +17,13 @@ Environment:
   PRINT_AGENT_DRY_RUN    If 1/true, write bytes to tmp/print-agent-last.bin instead of TCP
 
 Usage (from repo root):
-  PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api \\
-  PRINT_AGENT_TOKEN=... PRINT_AGENT_DRY_RUN=1 \\
+  export PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api
+  export PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE
+  export PRINT_AGENT_DRY_RUN=1
   python3 scripts/print-agent/print_agent.py
+
+Docs: docs/0070-hardware-printing.md
+  https://github.com/satisfecho/pos/blob/master/docs/0070-hardware-printing.md
 """
 
 from __future__ import annotations
@@ -36,9 +40,51 @@ from pathlib import Path
 ESC = b"\x1b"
 GS = b"\x1d"
 
+DOCS_URL = (
+    "https://github.com/satisfecho/pos/blob/master/docs/0070-hardware-printing.md"
+)
+DOCS_LOCAL = "docs/0070-hardware-printing.md"
+
 
 def _env(name: str, default: str = "") -> str:
     return (os.environ.get(name) or default).strip()
+
+
+def _print_usage(*, missing_token: bool = False) -> None:
+    """Help text for -h/--help and when PRINT_AGENT_TOKEN is missing."""
+    if missing_token:
+        print("PRINT_AGENT_TOKEN is required.", file=sys.stderr)
+        print(file=sys.stderr)
+    print(
+        "Satisfecho LAN print agent. Set PRINT_AGENT_TOKEN from Settings → Printing\n"
+        "(token is shown once when you create the agent).\n"
+        "\n"
+        "Linux / macOS (bash/zsh), from the repo root:\n"
+        "  export PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api\n"
+        "  export PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE\n"
+        "  export PRINT_AGENT_DRY_RUN=1\n"
+        "  python3 scripts/print-agent/print_agent.py\n"
+        "\n"
+        "Or one line:\n"
+        "  PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE PRINT_AGENT_DRY_RUN=1 \\\n"
+        "    python3 scripts/print-agent/print_agent.py\n"
+        "\n"
+        "Windows PowerShell:\n"
+        "  $env:PRINT_AGENT_API_BASE = 'http://127.0.0.1:4202/api'\n"
+        "  $env:PRINT_AGENT_TOKEN = 'YOUR_TOKEN_HERE'\n"
+        "  $env:PRINT_AGENT_DRY_RUN = '1'\n"
+        "  python scripts\\print-agent\\print_agent.py\n"
+        "\n"
+        "Windows cmd.exe:\n"
+        "  set PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api\n"
+        "  set PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE\n"
+        "  set PRINT_AGENT_DRY_RUN=1\n"
+        "  python scripts\\print-agent\\print_agent.py\n"
+        "\n"
+        f"Docs: {DOCS_LOCAL}\n"
+        f"      {DOCS_URL}",
+        file=sys.stderr if missing_token else sys.stdout,
+    )
 
 
 def _truthy(val: str) -> bool:
@@ -151,10 +197,21 @@ def process_job(token: str, base: str, job: dict, *, dry_run: bool) -> None:
             print(f"[warn] could not ack failure for job {job_id}: {ack_exc}", flush=True)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if any(a in ("-h", "--help", "/?") for a in args):
+        _print_usage()
+        return 0
+    if args:
+        print(
+            f"Unknown argument(s): {' '.join(args)}. Use -h for help.",
+            file=sys.stderr,
+        )
+        return 2
+
     token = _env("PRINT_AGENT_TOKEN")
     if not token:
-        print("PRINT_AGENT_TOKEN is required", file=sys.stderr)
+        _print_usage(missing_token=True)
         return 2
     base = _api_base()
     dry_run = _truthy(_env("PRINT_AGENT_DRY_RUN", "0"))

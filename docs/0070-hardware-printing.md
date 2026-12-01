@@ -50,16 +50,43 @@ Unauthenticated print endpoints are not exposed. Agent routes are SaaS-paywall e
 ## Install / runbook
 
 1. **Create agent** in Settings → Printing (owner/admin). Copy the one-time token. The Printing tab links to this runbook on GitHub (`docs/0070-hardware-printing.md`).
-2. **On a LAN machine** (Pi / staff PC), set env and run:
+2. **On a LAN machine** (Pi / staff PC), set env and run. Create the agent first and copy the one-time token. Run `python3 scripts/print-agent/print_agent.py -h` for the same examples.
+
+**Linux / macOS (bash/zsh):**
 
 ```bash
-export PRINT_AGENT_API_BASE=https://satisfecho.de/api   # or http://127.0.0.1:4202/api
-export PRINT_AGENT_TOKEN='…'                            # from step 1
+# API base: production or local HAProxy
+export PRINT_AGENT_API_BASE=https://satisfecho.de/api
+# or: export PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api
+export PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE
 export KITCHEN_PRINTER_HOST=192.168.1.50
 export RECEIPT_PRINTER_HOST=192.168.1.51
 # optional dry-run (writes tmp/print-agent-last.bin):
 export PRINT_AGENT_DRY_RUN=1
 python3 scripts/print-agent/print_agent.py
+```
+
+**Windows PowerShell:**
+
+```powershell
+$env:PRINT_AGENT_API_BASE = 'https://satisfecho.de/api'
+# or: $env:PRINT_AGENT_API_BASE = 'http://127.0.0.1:4202/api'
+$env:PRINT_AGENT_TOKEN = 'YOUR_TOKEN_HERE'
+$env:KITCHEN_PRINTER_HOST = '192.168.1.50'
+$env:RECEIPT_PRINTER_HOST = '192.168.1.51'
+$env:PRINT_AGENT_DRY_RUN = '1'
+python scripts\print-agent\print_agent.py
+```
+
+**Windows cmd.exe:**
+
+```bat
+set PRINT_AGENT_API_BASE=https://satisfecho.de/api
+set PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE
+set KITCHEN_PRINTER_HOST=192.168.1.50
+set RECEIPT_PRINTER_HOST=192.168.1.51
+set PRINT_AGENT_DRY_RUN=1
+python scripts\print-agent\print_agent.py
 ```
 
 3. Confirm **online** in Settings → Printing (`last_seen` within ~60s).
