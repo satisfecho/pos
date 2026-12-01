@@ -162,6 +162,8 @@ class TestPrintJobs(PgClientTestCase):
         self.assertEqual(job["status"], "pending")
         self.assertIn("KITCHEN", job["payload"].get("plain_text", ""))
         self.assertIn("Burger", job["payload"].get("plain_text", ""))
+        self.assertRegex(job["payload"].get("printed_at") or "", r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
+        self.assertIn("Printed:", job["payload"].get("plain_text", ""))
 
         claimed = self.client.get(
             "/print-agent/jobs",

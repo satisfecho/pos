@@ -392,12 +392,14 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
         plain_lines.append(" | ".join(tax_bits))
     if plain_lines:
         plain_lines.append(sep)
+    printed_at = format_printed_at(tenant)
     plain_lines.extend(
         [
             title,
             f"Order #{order.id}",
             f"Table: {table_name or '-'}",
             f"Customer: {order.customer_name or '-'}",
+            f"Printed: {printed_at}",
             sep,
         ]
     )
@@ -450,12 +452,25 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
         "plain_text": "\n".join(plain_lines),
         "paper_mm": paper_mm,
         "paper_columns": width,
+        "printed_at": printed_at,
     }
     if job_type == "receipt" and tse_fields:
         out["tse"] = tse_fields
     if job_type == "receipt" and precuenta_disclaimer_enabled(tenant):
         out["precuenta_disclaimer"] = precuenta_disclaimer_text(tenant)
     return out
+
+
+def format_printed_at(tenant: models.Tenant | None = None) -> str:
+    """Local date+time for ticket header (kitchen stress: when was this printed?)."""
+    from zoneinfo import ZoneInfo
+
+    tz_name = (getattr(tenant, "timezone", None) or "").strip() or "UTC"
+    try:
+        tz = ZoneInfo(tz_name)
+    except Exception:
+        tz = timezone.utc
+    return datetime.now(tz).strftime("%Y-%m-%d %H:%M")
 
 
 def _inject_paper_settings(
@@ -468,9 +483,28 @@ def _inject_paper_settings(
     protocol = normalize_thermal_print_protocol(
         getattr(tenant, "thermal_print_protocol", None) if tenant else None
     )
+    printed_at = format_printed_at(tenant)
     body.setdefault("paper_mm", paper_mm)
     body.setdefault("paper_columns", thermal_paper_columns(paper_mm))
     body.setdefault("print_protocol", protocol)
+    # Always stamp enqueue time so reprints/tests show when the slip was made.
+    body["printed_at"] = printed_at
+    plain = body.get("plain_text")
+    if isinstance(plain, str) and plain.strip() and "Printed:" not in plain:
+        # Insert after first non-empty block of header lines when possible.
+        parts = plain.replace("\r\n", "\n").split("\n")
+        insert_at = 0
+        for i, line in enumerate(parts):
+            if line.strip():
+                insert_at = i + 1
+                # Prefer after title / order meta before item list (first blank after content).
+                if line.startswith("Customer:") or line.startswith("Table:") or line.startswith(
+                    "Order #"
+                ):
+                    insert_at = i + 1
+                    break
+        parts.insert(insert_at, f"Printed: {printed_at}")
+        body["plain_text"] = "\n".join(parts)
     return body
 
 
@@ -573,11 +607,13 @@ def create_test_job(
     ]
     total = sum(int(ln["quantity"]) * int(ln["price_cents"]) for ln in lines)
     sep = "-" * width
+    printed_at = format_printed_at(tenant)
     plain = "\n".join(
         [
             business,
             title,
             f"Paper: {paper_mm} mm ({width} cols)",
+            f"Printed: {printed_at}",
             sep,
             "1x Test item A",
             "2x Test item B",
@@ -597,6 +633,7 @@ def create_test_job(
         "plain_text": plain,
         "paper_mm": paper_mm,
         "paper_columns": width,
+        "printed_at": printed_at,
         "is_test_print": True,
     }
     return create_job(

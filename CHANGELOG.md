@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Print tickets show date/time:** Every kitchen/receipt/test slip includes `Printed: YYYY-MM-DD HH:MM` (tenant timezone when set).
 - **Settings → Printing protocol:** Choose **Thermal ESC/POS** or **Plain text** (office printers like HP ENVY). Plain mode drops ESC bytes that printed as ☺ and split pages.
 - **Settings → Printing per-printer Test:** Each reported kitchen/bar/receipt row has a **Test print** button (next to host:port).
 - **Print agent no paper on start:** Disable automatic `GS I` model probe by default (`PRINT_AGENT_PROBE=0`). The probe was sent once per kitchen/bar/receipt role and made many printers spit blank pages or a single glyph. Paper output is only from queued jobs / Settings test buttons.

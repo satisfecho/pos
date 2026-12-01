@@ -34,11 +34,13 @@ def main() -> int:
             "order_id": 42,
             "table_name": "T01",
             "customer_name": "Ada",
+            "printed_at": "2026-12-01 07:15",
             "total_cents": 1250,
             "lines": [{"name": "Burger", "quantity": 2, "price_cents": 500}],
         }
     )
     assert b"Demo Bistro\r\n" in rich
+    assert b"Printed: 2026-12-01 07:15\r\n" in rich
     assert b"TOTAL" in rich
     assert b"10.00" in rich  # 2x 5.00
     assert b"12.50" in rich

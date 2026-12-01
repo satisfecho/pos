@@ -120,6 +120,10 @@ Non-fiscal guest bills (browser invoice print **without** a VeriFactu fiscal alt
 
 Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser prints keep their own verification block and do **not** use this disclaimer. Kitchen tickets never include it. See also `docs/0017-billing-customers-factura.md`.
 
+### Printed date/time
+
+Every agent ticket includes a **`Printed: YYYY-MM-DD HH:MM`** line (tenant timezone when configured). Kitchen and bar staff can see when the slip was made under rush.
+
 ### Office printers (HP ENVY, etc.) vs thermal
 
 The LAN agent defaults to **ESC/POS** for kitchen/receipt **thermal** printers. An office inkjet (e.g. HP ENVY 5000) on raw `:9100` will:

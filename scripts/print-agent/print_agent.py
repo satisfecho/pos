@@ -218,6 +218,11 @@ def _payload_text_lines(payload: dict) -> list[str]:
     order_id = payload.get("order_id")
     table_name = payload.get("table_name") or "-"
     customer = payload.get("customer_name") or "-"
+    printed_at = (payload.get("printed_at") or "").strip()
+    if not printed_at:
+        from datetime import datetime
+
+        printed_at = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = payload.get("lines") if isinstance(payload.get("lines"), list) else []
     total_cents = int(payload.get("total_cents") or 0)
     disclaimer = (payload.get("precuenta_disclaimer") or "").strip()
@@ -238,6 +243,7 @@ def _payload_text_lines(payload: dict) -> list[str]:
         out.append(f"Order #{order_id}")
     out.append(f"Table: {table_name}")
     out.append(f"Customer: {customer}")
+    out.append(f"Printed: {printed_at}"[:width])
     out.append(sep)
     title_u = title.upper()
     is_receipt = title_u == "RECEIPT" or title_u.endswith("RECEIPT TEST")
@@ -285,8 +291,10 @@ def render_payload_plain(payload: dict) -> bytes:
     return text.encode("utf-8", errors="replace")
 
 
-def render_plain_text(plain_text: str) -> bytes:
+def render_plain_text(plain_text: str, *, printed_at: str | None = None) -> bytes:
     text = (plain_text or "").replace("\r\n", "\n").replace("\r", "\n")
+    if printed_at and "Printed:" not in text:
+        text = text.rstrip("\n") + f"\nPrinted: {printed_at}\n"
     lines = text.split("\n")
     return ("\r\n".join(lines) + "\r\n\r\n").encode("utf-8", errors="replace")
 
@@ -390,6 +398,7 @@ def render_job_escpos(payload: dict) -> bytes:
         or payload.get("lines")
         or payload.get("order_id") is not None
     )
+    printed_at = (payload.get("printed_at") or "").strip() or None
     if protocol == "plain":
         if structured:
             return render_payload_plain(payload)
@@ -401,7 +410,7 @@ def render_job_escpos(payload: dict) -> bytes:
                 if isinstance(ln, dict)
             ]
             plain = "\n".join(lines) + "\n"
-        return render_plain_text(plain)
+        return render_plain_text(plain, printed_at=printed_at)
     if structured:
         return render_payload_escpos(payload)
     plain = payload.get("plain_text") or ""
@@ -412,8 +421,9 @@ def render_job_escpos(payload: dict) -> bytes:
             if isinstance(ln, dict)
         ]
         plain = "\n".join(lines) + "\n"
+    if printed_at and "Printed:" not in plain:
+        plain = plain.rstrip("\n") + f"\nPrinted: {printed_at}\n"
     return render_escpos(plain)
-
 def resolve_printer(role: str) -> tuple[str, int]:
     role = (role or "receipt").lower()
     if role == "kitchen":
