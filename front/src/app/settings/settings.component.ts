@@ -2548,6 +2548,22 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <textarea id="reservation_confirmation_email_body" [(ngModel)]="formData.reservation_confirmation_email_body" name="reservation_confirmation_email_body" rows="14"></textarea>
                     <p class="hint">{{ 'SETTINGS.RESERVATION_CONFIRMATION_BODY_HINT' | translate }}</p>
                   </div>
+                  <div class="form-group smtp-test-row">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="reservation-confirmation-test-send"
+                      [disabled]="reservationConfirmationTestSending() || saving()"
+                      (click)="sendReservationConfirmationTestEmail()"
+                    >
+                      {{
+                        reservationConfirmationTestSending()
+                          ? ('SETTINGS.RESERVATION_CONFIRMATION_TEST_SENDING' | translate)
+                          : ('SETTINGS.RESERVATION_CONFIRMATION_TEST_SEND' | translate)
+                      }}
+                    </button>
+                    <p class="hint">{{ 'SETTINGS.RESERVATION_CONFIRMATION_TEST_SEND_HINT' | translate }}</p>
+                  </div>
                   <div class="section-header" style="margin-top: 1.5rem;">
                     <h3>{{ 'SETTINGS.DAILY_OWNER_DIGEST_TITLE' | translate }}</h3>
                     <p>{{ 'SETTINGS.DAILY_OWNER_DIGEST_DESC' | translate }}</p>
@@ -4163,6 +4179,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   loading = signal<boolean>(false);
   saving = signal<boolean>(false);
   smtpTestSending = signal<boolean>(false);
+  reservationConfirmationTestSending = signal<boolean>(false);
   error = signal<string | null>(null);
   success = signal<string | null>(null);
   /** Auto-hide save success toast; manual dismiss still works. */
@@ -5841,6 +5858,41 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.scheduleErrorDismiss();
       },
     });
+  }
+
+  sendReservationConfirmationTestEmail(): void {
+    if (this.reservationConfirmationTestSending() || this.saving()) return;
+    this.reservationConfirmationTestSending.set(true);
+    this.clearErrorDismissTimer();
+    this.error.set(null);
+    this.clearSuccessDismissTimer();
+    this.success.set(null);
+    this.api
+      .sendTenantReservationConfirmationTestEmail({
+        subject: this.formData.reservation_confirmation_email_subject,
+        body: this.formData.reservation_confirmation_email_body,
+      })
+      .subscribe({
+        next: (r) => {
+          this.reservationConfirmationTestSending.set(false);
+          this.success.set(
+            this.translate.instant('SETTINGS.RESERVATION_CONFIRMATION_TEST_OK', {
+              email: r.to_email,
+            })
+          );
+          this.scheduleSuccessDismiss();
+        },
+        error: (err) => {
+          this.reservationConfirmationTestSending.set(false);
+          const detail = err?.error?.detail;
+          this.error.set(
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('SETTINGS.RESERVATION_CONFIRMATION_TEST_FAIL')
+          );
+          this.scheduleErrorDismiss();
+        },
+      });
   }
 
   saveSettings() {

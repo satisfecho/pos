@@ -5651,6 +5651,14 @@ class TenantSmtpTestEmailBody(_BaseModel):
     to_email: str | None = None
 
 
+class TenantReservationConfirmationTestEmailBody(_BaseModel):
+    """Optional recipient and unsaved subject/body draft for confirmation preview send."""
+
+    to_email: str | None = None
+    subject: str | None = None
+    body: str | None = None
+
+
 @app.post("/tenant/settings/test-email")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
@@ -5701,6 +5709,54 @@ async def tenant_settings_test_email(
         raise HTTPException(
             status_code=502,
             detail="Failed to send test email. Check SMTP host, port, TLS, and credentials.",
+        )
+    return {"ok": True, "to_email": to_email}
+
+
+@app.post("/tenant/settings/test-reservation-confirmation-email")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+async def tenant_settings_test_reservation_confirmation_email(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.SETTINGS_UPDATE))],
+    session: Session = Depends(get_session),
+    body: TenantReservationConfirmationTestEmailBody = Body(
+        default_factory=TenantReservationConfirmationTestEmailBody
+    ),
+) -> dict:
+    """
+    Send a sample reservation confirmation to check layout and {{placeholder}} replacement.
+
+    Uses sample guest data. Optional subject/body apply the unsaved form draft (not persisted).
+    """
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    if not email_svc.smtp_credentials_configured(tenant):
+        raise HTTPException(
+            status_code=400,
+            detail="SMTP is not configured. Set credentials under Settings → Email, or configure server SMTP.",
+        )
+    to_raw = (body.to_email or current_user.email or "").strip()
+    to_email = normalize_email_address(to_raw) if to_raw else None
+    if not to_email:
+        raise HTTPException(status_code=400, detail="Valid to_email required")
+    ok = await email_svc.send_reservation_confirmation_preview(
+        to_email,
+        tenant,
+        draft_subject=body.subject,
+        draft_body=body.body,
+        smtp_tenant=tenant,
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to send confirmation preview. Check SMTP host, port, TLS, and credentials.",
         )
     return {"ok": True, "to_email": to_email}
 

@@ -56,6 +56,7 @@ Step-by-step guide to use Gmail for sending transactional emails (e.g. reservati
   | **From name** (optional) | leave blank to use **Business Name** from Settings → Business; or set a custom sender name |
 
 - Save. Then use **Send test email** on the same page to send a short message to your login address and confirm SMTP works.
+- Under **Reservation confirmation email**, use **Send sample confirmation email** to deliver a real layout preview with sample guest data and `{{placeholder}}` replacement (uses the subject/body fields on the form; save is optional for that preview).
 - Emails sent by POS will use this account; if you leave the SMTP fields empty, the server’s global SMTP config (`config.env`) is used instead.
 - **From name default:** If **From name** is empty, outbound mail uses the tenant **Business Name**. A saved From name is never overwritten. The Settings field shows Business Name as a placeholder only until you type and save a value.
 

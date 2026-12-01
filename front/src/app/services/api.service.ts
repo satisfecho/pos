@@ -4432,6 +4432,22 @@ export class ApiService {
     );
   }
 
+  /** Settings → Email: send a sample reservation confirmation (layout + placeholders). */
+  sendTenantReservationConfirmationTestEmail(body?: {
+    to_email?: string | null;
+    subject?: string | null;
+    body?: string | null;
+  }): Observable<{ ok: boolean; to_email: string }> {
+    return this.http.post<{ ok: boolean; to_email: string }>(
+      `${this.apiUrl}/tenant/settings/test-reservation-confirmation-email`,
+      {
+        to_email: body?.to_email?.trim() || undefined,
+        subject: body?.subject ?? null,
+        body: body?.body ?? null,
+      }
+    );
+  }
+
   getKitchenDisplaySettings(): Observable<KitchenDisplaySettings> {
     return this.http.get<KitchenDisplaySettings>(`${this.apiUrl}/tenant/kitchen-display-settings`);
   }
