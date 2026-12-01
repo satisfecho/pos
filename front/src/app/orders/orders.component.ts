@@ -426,7 +426,7 @@ ModuleRegistry.registerModules([
                                   </button>
                                 </div>
                               }
-                              @if (order.status === 'paid' && canUnmarkPaid()) {
+                              @if (orderCanUnmarkPaid(order) && canUnmarkPaid()) {
                                 <div class="dropdown-section">
                                   <button
                                     class="dropdown-item backward"
@@ -773,7 +773,7 @@ ModuleRegistry.registerModules([
                                     </button>
                                   </div>
                                 }
-                                @if (order.status === 'paid' && canUnmarkPaid()) {
+                                @if (orderCanUnmarkPaid(order) && canUnmarkPaid()) {
                                   <div class="dropdown-section">
                                     <button
                                       class="dropdown-item backward"
@@ -2793,6 +2793,13 @@ export class OrdersComponent implements OnInit, OnDestroy {
     if (this.permissions.isOwner(this.api.getCurrentUser())) return true;
     return this.orderPaymentCanUnmark() === true;
   });
+
+  /** Paid finish can display as completed; still allow unmark when paid_at is set. */
+  orderCanUnmarkPaid(order: Order): boolean {
+    if (order.status === 'paid') return true;
+    return !!order.paid_at && order.status !== 'cancelled';
+  }
+
   /** Soft-delete paid/completed (#472); null until policy loaded. */
   private canDeletePaidOrdersPolicy = signal<boolean | null>(null);
   canRedeemLoyalty = computed(() =>
@@ -4863,10 +4870,10 @@ export class OrdersComponent implements OnInit, OnDestroy {
     this.statusDropdownOpen.set(null); // Close dropdown
     this.api.updateOrderStatus(order.id, status).subscribe({
       next: () => {
-        this.orders.update(list =>
-          list.map(o => o.id === order.id ? { ...o, status } : o)
-        );
-      }
+        // Reload so computed status / item lines match reopen remaps.
+        this.loadOrders();
+      },
+      error: () => this.showToast(this.translate.instant('ORDERS.FAILED_TO_UPDATE_STATUS'), 'error'),
     });
   }
 

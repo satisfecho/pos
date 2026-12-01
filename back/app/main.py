@@ -16024,17 +16024,29 @@ def update_order_status(
         }
         
         item_status = status_mapping.get(status_update.status)
+        # Reopen (completed/paid → pending/preparing/ready): also remaps delivered lines.
+        # Forward complete still skips already-delivered lines.
+        reopen_item_statuses = {
+            models.OrderItemStatus.pending,
+            models.OrderItemStatus.preparing,
+            models.OrderItemStatus.ready,
+        }
         if item_status:
             for item in active_items:
-                # Only update if item is not already delivered
-                if item.status != models.OrderItemStatus.delivered:
-                    item.status = item_status
-                    item.status_updated_at = datetime.now(timezone.utc)
-                    if item_status == models.OrderItemStatus.ready:
-                        item.prepared_by_user_id = current_user.id
-                    elif item_status == models.OrderItemStatus.delivered:
-                        item.delivered_by_user_id = current_user.id
-                    session.add(item)
+                if item.status == models.OrderItemStatus.cancelled:
+                    continue
+                if (
+                    item.status == models.OrderItemStatus.delivered
+                    and item_status not in reopen_item_statuses
+                ):
+                    continue
+                item.status = item_status
+                item.status_updated_at = datetime.now(timezone.utc)
+                if item_status == models.OrderItemStatus.ready:
+                    item.prepared_by_user_id = current_user.id
+                elif item_status == models.OrderItemStatus.delivered:
+                    item.delivered_by_user_id = current_user.id
+                session.add(item)
     
     session.add(order)
     session.commit()
