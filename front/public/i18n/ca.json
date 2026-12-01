@@ -2748,7 +2748,12 @@
     "SETUP_VISIBLE_ON_HOME": "La llista es mostra a l’inici fins que l’amagueu o completeu els punts crítics.",
     "CASH_ONLY_ACK": "Només efectiu està bé (sense targeta en línia de moment)",
     "CASH_ONLY_ACK_HINT": "Marca el punt de pagaments com a complet sense Stripe ni Revolut. El cobrament en efectiu del TPV continua funcionant.",
-    "PRINTING_TEST_BUTTON": "Impressió de prova"
+    "PRINTING_TEST_BUTTON": "Impressió de prova",
+    "PRINTING_PROTOCOL": "Protocol d’impressora",
+    "PRINTING_PROTOCOL_ESCPOS": "Tèrmica ESC/POS (cuina / tiquet)",
+    "PRINTING_PROTOCOL_PLAIN": "Text pla (oficina, p. ex. HP ENVY)",
+    "PRINTING_PROTOCOL_HINT": "ESC/POS és per a impressores tèrmiques. Les d’oficina imprimeixen bytes ESC com a smileys i parteixen pàgines — useu Text pla.",
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Text pla és per proves en impressores d’oficina. En producció cal una tèrmica ESC/POS."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

@@ -12,6 +12,7 @@ from print_agent import (  # noqa: E402
     render_escpos,
     render_job_escpos,
     render_payload_escpos,
+    render_payload_plain,
 )
 
 
@@ -71,6 +72,31 @@ def main() -> int:
     assert report["printers"]
     assert all((p.get("model") or "") == "" for p in report["printers"]), report
     print("ok: default report does not probe printers")
+
+    plain = render_payload_plain(
+        {
+            "title": "KITCHEN TEST",
+            "business_name": "Demo Pizzeria",
+            "table_name": "TEST",
+            "customer_name": "Print test",
+            "lines": [{"name": "Test item A", "quantity": 1, "price_cents": 100}],
+            "print_protocol": "plain",
+        }
+    )
+    assert b"\x1b" not in plain and b"\x1d" not in plain, plain
+    assert b"\x01" not in plain, plain
+    assert b"Demo Pizzeria\r\n" in plain
+    assert b"KITCHEN TEST\r\n" in plain
+    via_plain = render_job_escpos(
+        {
+            "title": "KITCHEN TEST",
+            "business_name": "Demo Pizzeria",
+            "lines": [{"name": "Soup", "quantity": 1, "price_cents": 0}],
+            "print_protocol": "plain",
+        }
+    )
+    assert b"\x1b" not in via_plain
+    print("ok: plain protocol has no ESC/POS smileys")
     return 0
 
 

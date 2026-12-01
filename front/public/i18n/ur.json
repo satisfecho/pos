@@ -2605,7 +2605,12 @@
     "SETUP_VISIBLE_ON_HOME": "Checklist is visible on staff home for you until dismissed or critical items are done.",
     "CASH_ONLY_ACK": "Cash-only is OK (no online card for now)",
     "CASH_ONLY_ACK_HINT": "Marks the payment checklist item complete without Stripe or Revolut. POS cash payments still work either way.",
-    "PRINTING_TEST_BUTTON": "ٹیسٹ پرنٹ"
+    "PRINTING_TEST_BUTTON": "ٹیسٹ پرنٹ",
+    "PRINTING_PROTOCOL": "پرنٹر پروٹوکول",
+    "PRINTING_PROTOCOL_ESCPOS": "تھرمل ESC/POS (کچن / رسید)",
+    "PRINTING_PROTOCOL_PLAIN": "سادہ متن (آفس پرنٹر، جیسے HP ENVY)",
+    "PRINTING_PROTOCOL_HINT": "ESC/POS تھرمل رول پرنٹر کے لیے ہے۔ آفس پرنٹر ESC بائٹس کو سمائلی دکھاتے ہیں اور صفحات توڑتے ہیں — Plain منتخب کریں۔",
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Plain text آفس پرنٹر پر ٹیسٹ کے لیے ہے۔ پروڈکشن کچن کے لیے اصل ESC/POS تھرمل درکار ہے۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

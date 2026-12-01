@@ -2782,7 +2782,12 @@
     "SETUP_VISIBLE_ON_HOME": "Checklist is visible on staff home for you until dismissed or critical items are done.",
     "CASH_ONLY_ACK": "Cash-only is OK (no online card for now)",
     "CASH_ONLY_ACK_HINT": "Marks the payment checklist item complete without Stripe or Revolut. POS cash payments still work either way.",
-    "PRINTING_TEST_BUTTON": "Test print"
+    "PRINTING_TEST_BUTTON": "Test print",
+    "PRINTING_PROTOCOL": "Printer protocol",
+    "PRINTING_PROTOCOL_ESCPOS": "Thermal ESC/POS (kitchen / receipt printer)",
+    "PRINTING_PROTOCOL_PLAIN": "Plain text (office printer, e.g. HP ENVY)",
+    "PRINTING_PROTOCOL_HINT": "ESC/POS is for thermal roll printers. Office inkjets print ESC bytes as smileys and split pages — use Plain text for those.",
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Plain text is for testing on office printers. Production kitchen tickets need a real ESC/POS thermal printer."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

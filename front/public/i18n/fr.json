@@ -2552,7 +2552,12 @@
     "SETUP_VISIBLE_ON_HOME": "La liste s’affiche sur l’accueil jusqu’à masquage ou complétion des points critiques.",
     "CASH_ONLY_ACK": "Espèces uniquement OK (pas de carte en ligne pour l’instant)",
     "CASH_ONLY_ACK_HINT": "Marque le point paiement comme terminé sans Stripe ni Revolut. Les encaissements cash POS fonctionnent toujours.",
-    "PRINTING_TEST_BUTTON": "Impression test"
+    "PRINTING_TEST_BUTTON": "Impression test",
+    "PRINTING_PROTOCOL": "Protocole imprimante",
+    "PRINTING_PROTOCOL_ESCPOS": "Thermique ESC/POS (cuisine / ticket)",
+    "PRINTING_PROTOCOL_PLAIN": "Texte brut (bureau, ex. HP ENVY)",
+    "PRINTING_PROTOCOL_HINT": "ESC/POS pour imprimantes thermiques. Les jet d’encre de bureau affichent des smileys et coupent les pages — choisissez Texte brut.",
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Texte brut pour tests sur imprimante de bureau. En production, il faut une thermique ESC/POS."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

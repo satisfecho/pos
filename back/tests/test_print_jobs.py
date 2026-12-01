@@ -352,6 +352,29 @@ class TestPrintJobs(PgClientTestCase):
         )
         self.assertEqual(bad_role.status_code, 400)
 
+    def test_thermal_print_protocol_plain_on_jobs(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        r = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"thermal_print_protocol": "plain"},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json().get("thermal_print_protocol"), "plain")
+        job = self.client.post(
+            "/print-jobs/test",
+            headers=h,
+            json={"printer_role": "kitchen"},
+        )
+        self.assertEqual(job.status_code, 200, job.text)
+        self.assertEqual(job.json()["job"]["payload"].get("print_protocol"), "plain")
+        bad = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"thermal_print_protocol": "pcl"},
+        )
+        self.assertEqual(bad.status_code, 400)
+
     def test_pending_job_cap(self) -> None:
         h = _bearer_headers(self.owner_a)
         # Bypass API rate limits by inserting near the cap, then one more via API.

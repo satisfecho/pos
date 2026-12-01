@@ -5157,6 +5157,22 @@ def update_tenant_settings(
         tenant.thermal_paper_mm = normalize_thermal_paper_mm(
             tenant_update.thermal_paper_mm
         )
+    if tenant_update.thermal_print_protocol is not None:
+        from .print_service import normalize_thermal_print_protocol
+
+        raw_proto = (
+            tenant_update.thermal_print_protocol.strip().lower()
+            if isinstance(tenant_update.thermal_print_protocol, str)
+            else ""
+        )
+        if raw_proto and raw_proto not in ("escpos", "plain"):
+            raise HTTPException(
+                status_code=400,
+                detail="thermal_print_protocol must be escpos or plain",
+            )
+        tenant.thermal_print_protocol = normalize_thermal_print_protocol(
+            raw_proto or "escpos"
+        )
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()

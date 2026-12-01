@@ -2605,7 +2605,12 @@
     "SETUP_VISIBLE_ON_HOME": "La lista se muestra en el inicio hasta que la oculte o complete los puntos críticos.",
     "CASH_ONLY_ACK": "Solo efectivo está bien (sin tarjeta online por ahora)",
     "CASH_ONLY_ACK_HINT": "Marca el punto de pagos como completo sin Stripe ni Revolut. El cobro en efectivo del TPV sigue funcionando.",
-    "PRINTING_TEST_BUTTON": "Imprimir prueba"
+    "PRINTING_TEST_BUTTON": "Imprimir prueba",
+    "PRINTING_PROTOCOL": "Protocolo de impresora",
+    "PRINTING_PROTOCOL_ESCPOS": "Térmica ESC/POS (cocina / ticket)",
+    "PRINTING_PROTOCOL_PLAIN": "Texto plano (oficina, p. ej. HP ENVY)",
+    "PRINTING_PROTOCOL_HINT": "ESC/POS es para impresoras térmicas. Las de oficina imprimen bytes ESC como emoticonos y parten páginas — use Texto plano.",
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Texto plano es para pruebas en impresoras de oficina. En producción hace falta una térmica ESC/POS."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

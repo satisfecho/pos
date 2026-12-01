@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Settings → Printing protocol:** Choose **Thermal ESC/POS** or **Plain text** (office printers like HP ENVY). Plain mode drops ESC bytes that printed as ☺ and split pages.
 - **Settings → Printing per-printer Test:** Each reported kitchen/bar/receipt row has a **Test print** button (next to host:port).
 - **Print agent no paper on start:** Disable automatic `GS I` model probe by default (`PRINT_AGENT_PROBE=0`). The probe was sent once per kitchen/bar/receipt role and made many printers spit blank pages or a single glyph. Paper output is only from queued jobs / Settings test buttons.
 - **Print agent staircase receipts:** ESC/POS output uses CR+LF per line (many printers treat bare LF as feed-only and skew text). Title is centered/bold; receipt `plain_text` aligns item prices on 32 columns. Docs clarify browser HTML preview vs thermal agent print (`docs/0070-hardware-printing.md`).

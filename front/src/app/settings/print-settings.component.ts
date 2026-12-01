@@ -38,6 +38,32 @@ import {
         </p>
       }
 
+      <div class="form-group disclaimer-mode" data-testid="thermal-protocol-settings">
+        <label for="thermal_print_protocol">
+          {{ 'SETTINGS.PRINTING_PROTOCOL' | translate }}
+        </label>
+        <select
+          id="thermal_print_protocol"
+          name="thermal_print_protocol"
+          [(ngModel)]="printProtocol"
+          (ngModelChange)="savePrintProtocol()"
+          [disabled]="savingProtocol()"
+          data-testid="thermal-print-protocol"
+        >
+          <option value="escpos">{{ 'SETTINGS.PRINTING_PROTOCOL_ESCPOS' | translate }}</option>
+          <option value="plain">{{ 'SETTINGS.PRINTING_PROTOCOL_PLAIN' | translate }}</option>
+        </select>
+        <small class="hint">{{ 'SETTINGS.PRINTING_PROTOCOL_HINT' | translate }}</small>
+        @if (printProtocol === 'plain') {
+          <p class="hint warn" data-testid="printing-protocol-plain-warn">
+            {{ 'SETTINGS.PRINTING_PROTOCOL_PLAIN_WARN' | translate }}
+          </p>
+        }
+        @if (protocolSaved()) {
+          <p class="hint saved">{{ 'COMMON.SUCCESS' | translate }}</p>
+        }
+      </div>
+
       <div class="form-group disclaimer-mode" data-testid="thermal-paper-settings">
         <label for="thermal_paper_mm">
           {{ 'SETTINGS.PRINTING_PAPER_SIZE' | translate }}
@@ -372,6 +398,10 @@ import {
         color: #15803d;
         margin: 0;
       }
+      .disclaimer-mode .warn {
+        color: #b45309;
+        margin: 0;
+      }
     `,
   ],
 })
@@ -388,6 +418,8 @@ export class PrintSettingsComponent implements OnInit {
   readonly disclaimerSaved = signal(false);
   readonly savingPaper = signal(false);
   readonly paperSaved = signal(false);
+  readonly savingProtocol = signal(false);
+  readonly protocolSaved = signal(false);
   readonly testing = signal<'kitchen' | 'bar' | 'receipt' | null>(null);
   readonly testMessage = signal<string | null>(null);
 
@@ -395,6 +427,7 @@ export class PrintSettingsComponent implements OnInit {
   displayName = 'Print agent';
   disclaimerMode: 'auto' | 'on' | 'off' = 'auto';
   paperMm: 58 | 80 = 58;
+  printProtocol: 'escpos' | 'plain' = 'escpos';
 
   ngOnInit(): void {
     this.reload();
@@ -458,10 +491,32 @@ export class PrintSettingsComponent implements OnInit {
         this.disclaimerMode = m === 'on' || m === 'off' ? m : 'auto';
         const mm = Number(s.thermal_paper_mm ?? 58);
         this.paperMm = mm === 80 ? 80 : 58;
+        const proto = (s.thermal_print_protocol || 'escpos').toString().trim().toLowerCase();
+        this.printProtocol = proto === 'plain' ? 'plain' : 'escpos';
       },
       error: () => {
         this.disclaimerMode = 'auto';
         this.paperMm = 58;
+        this.printProtocol = 'escpos';
+      },
+    });
+  }
+
+  savePrintProtocol(): void {
+    const protocol = this.printProtocol === 'plain' ? 'plain' : 'escpos';
+    this.savingProtocol.set(true);
+    this.protocolSaved.set(false);
+    this.api.updateTenantSettings({ thermal_print_protocol: protocol }).subscribe({
+      next: (s) => {
+        const proto = (s.thermal_print_protocol || 'escpos').toString().trim().toLowerCase();
+        this.printProtocol = proto === 'plain' ? 'plain' : 'escpos';
+        this.savingProtocol.set(false);
+        this.protocolSaved.set(true);
+        setTimeout(() => this.protocolSaved.set(false), 2000);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.detail ?? 'Failed to save print protocol');
+        this.savingProtocol.set(false);
       },
     });
   }

@@ -19,6 +19,8 @@ Environment:
   PRINT_AGENT_DRY_RUN    If 1/true, write bytes to tmp/print-agent-last.bin instead of TCP
   PRINT_AGENT_PROBE      If 1/true, send Epson GS I model inquiry on TCP :9100
                          (OFF by default — many printers print garbage / blank pages)
+  PRINT_AGENT_PROTOCOL   Override: escpos (thermal) or plain (office/HP). Job payload
+                         print_protocol from Settings wins when set.
 
 Usage (from repo root):
   export PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api
@@ -196,6 +198,99 @@ def _escpos_cut(out: bytearray) -> None:
     out.extend(GS + b"V\x00")
 
 
+def _protocol_from_payload(payload: dict | None) -> str:
+    """escpos (thermal) or plain (office printers). Env fallback PRINT_AGENT_PROTOCOL."""
+    if isinstance(payload, dict):
+        raw = str(payload.get("print_protocol") or "").strip().lower()
+        if raw in ("escpos", "plain"):
+            return raw
+    env = _env("PRINT_AGENT_PROTOCOL", "escpos").lower()
+    return env if env in ("escpos", "plain") else "escpos"
+
+
+def _payload_text_lines(payload: dict) -> list[str]:
+    """Logical ticket lines shared by ESC/POS and plain renderers."""
+    width = _width_from_payload(payload)
+    title = (payload.get("title") or "RECEIPT").strip() or "RECEIPT"
+    business = (payload.get("business_name") or "").strip()
+    address = (payload.get("business_address") or "").strip()
+    tax_line = (payload.get("tax_line") or "").strip()
+    order_id = payload.get("order_id")
+    table_name = payload.get("table_name") or "-"
+    customer = payload.get("customer_name") or "-"
+    lines = payload.get("lines") if isinstance(payload.get("lines"), list) else []
+    total_cents = int(payload.get("total_cents") or 0)
+    disclaimer = (payload.get("precuenta_disclaimer") or "").strip()
+    sep = "-" * width
+    out: list[str] = []
+    if business:
+        out.append(business[:width])
+        if address:
+            for part in address.replace(",", "\n").split("\n"):
+                part = part.strip()
+                if part:
+                    out.append(part[:width])
+        if tax_line:
+            out.append(tax_line[:width])
+        out.append(sep)
+    out.append(title[:width])
+    if order_id is not None:
+        out.append(f"Order #{order_id}")
+    out.append(f"Table: {table_name}")
+    out.append(f"Customer: {customer}")
+    out.append(sep)
+    title_u = title.upper()
+    is_receipt = title_u == "RECEIPT" or title_u.endswith("RECEIPT TEST")
+    for ln in lines:
+        if not isinstance(ln, dict):
+            continue
+        qty = int(ln.get("quantity") or 1)
+        name = str(ln.get("name") or "Item")
+        unit = int(ln.get("price_cents") or 0)
+        label = f"{qty}x {name}"
+        if is_receipt:
+            out.append(_pad_columns(label, _fmt_money(qty * unit), width))
+        else:
+            out.append(label[:width])
+        notes = (ln.get("notes") or "").strip()
+        if notes:
+            out.append(f"  {notes}"[:width])
+    if is_receipt:
+        out.append(sep)
+        out.append(_pad_columns("TOTAL", _fmt_money(total_cents), width))
+        tse = payload.get("tse") if isinstance(payload.get("tse"), dict) else None
+        if tse:
+            out.append(sep)
+            out.append("TSE (KassenSichV)")
+            out.append(f"Serial: {tse.get('tse_serial') or '-'}"[:width])
+            out.append(f"SigCounter: {tse.get('signature_counter')}"[:width])
+            out.append(f"Time: {tse.get('time_start') or '-'}"[:width])
+        if disclaimer:
+            out.append(sep)
+            for part in disclaimer.split("\n"):
+                out.append(part[:width])
+    out.append("")
+    out.append("")
+    return out
+
+
+def render_payload_plain(payload: dict) -> bytes:
+    """
+    ASCII/UTF-8 text only for office printers (HP ENVY, etc.) on raw :9100.
+
+    No ESC/POS controls: those print as ☺ / page breaks on non-thermal devices.
+    """
+    lines = _payload_text_lines(payload)
+    text = "\r\n".join(lines) + "\r\n"
+    return text.encode("utf-8", errors="replace")
+
+
+def render_plain_text(plain_text: str) -> bytes:
+    text = (plain_text or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    return ("\r\n".join(lines) + "\r\n\r\n").encode("utf-8", errors="replace")
+
+
 def render_escpos(plain_text: str) -> bytes:
     """
     Minimal ESC/POS from plain text: init, CR+LF lines, feed, cut.
@@ -233,20 +328,13 @@ def render_payload_escpos(payload: dict) -> bytes:
     """
     width = _width_from_payload(payload)
     title = (payload.get("title") or "RECEIPT").strip() or "RECEIPT"
+    lines_text = _payload_text_lines(payload)
+    # Rebuild with emphasis on business + title + total using ESC/POS.
     business = (payload.get("business_name") or "").strip()
-    address = (payload.get("business_address") or "").strip()
-    tax_line = (payload.get("tax_line") or "").strip()
-    order_id = payload.get("order_id")
-    table_name = payload.get("table_name") or "-"
-    customer = payload.get("customer_name") or "-"
-    lines = payload.get("lines") if isinstance(payload.get("lines"), list) else []
-    total_cents = int(payload.get("total_cents") or 0)
-    disclaimer = (payload.get("precuenta_disclaimer") or "").strip()
-    sep = "-" * width
-
     out = bytearray()
     _escpos_init(out)
 
+    idx = 0
     if business:
         _escpos_align(out, "center")
         _escpos_emphasis(out, True)
@@ -254,82 +342,77 @@ def render_payload_escpos(payload: dict) -> bytes:
         _escpos_line(out, business[:width])
         _escpos_size(out, double=False)
         _escpos_emphasis(out, False)
-        if address:
-            for part in address.replace(",", "\n").split("\n"):
-                part = part.strip()
-                if part:
-                    _escpos_line(out, part[:width])
-        if tax_line:
-            _escpos_line(out, tax_line[:width])
-        _escpos_line(out, sep)
+        idx = 1
+        while idx < len(lines_text) and lines_text[idx] != ("-" * width):
+            _escpos_line(out, lines_text[idx])
+            idx += 1
+        if idx < len(lines_text) and lines_text[idx] == ("-" * width):
+            _escpos_line(out, lines_text[idx])
+            idx += 1
         _escpos_align(out, "left")
 
-    _escpos_align(out, "center")
-    _escpos_emphasis(out, True)
-    _escpos_size(out, double=True)
-    _escpos_line(out, title[:width])
-    _escpos_size(out, double=False)
-    _escpos_emphasis(out, False)
-    _escpos_align(out, "left")
-
-    if order_id is not None:
-        _escpos_line(out, f"Order #{order_id}")
-    _escpos_line(out, f"Table: {table_name}")
-    _escpos_line(out, f"Customer: {customer}")
-    _escpos_line(out, sep)
+    if idx < len(lines_text):
+        _escpos_align(out, "center")
+        _escpos_emphasis(out, True)
+        _escpos_size(out, double=True)
+        _escpos_line(out, lines_text[idx][:width])
+        _escpos_size(out, double=False)
+        _escpos_emphasis(out, False)
+        _escpos_align(out, "left")
+        idx += 1
 
     title_u = title.upper()
     is_receipt = title_u == "RECEIPT" or title_u.endswith("RECEIPT TEST")
-    for ln in lines:
-        if not isinstance(ln, dict):
-            continue
-        qty = int(ln.get("quantity") or 1)
-        name = str(ln.get("name") or "Item")
-        unit = int(ln.get("price_cents") or 0)
-        label = f"{qty}x {name}"
-        if is_receipt:
-            _escpos_line(out, _pad_columns(label, _fmt_money(qty * unit), width))
+    # Remaining body lines; bold TOTAL line when present.
+    while idx < len(lines_text):
+        line = lines_text[idx]
+        if is_receipt and line.startswith("TOTAL"):
+            _escpos_emphasis(out, True)
+            _escpos_size(out, double=True)
+            _escpos_line(out, line)
+            _escpos_size(out, double=False)
+            _escpos_emphasis(out, False)
         else:
-            _escpos_line(out, label[:width])
-        notes = (ln.get("notes") or "").strip()
-        if notes:
-            _escpos_line(out, f"  {notes}"[:width])
-
-    if is_receipt:
-        _escpos_line(out, sep)
-        _escpos_emphasis(out, True)
-        _escpos_size(out, double=True)
-        _escpos_line(out, _pad_columns("TOTAL", _fmt_money(total_cents), width))
-        _escpos_size(out, double=False)
-        _escpos_emphasis(out, False)
-        tse = payload.get("tse") if isinstance(payload.get("tse"), dict) else None
-        if tse:
-            _escpos_line(out, sep)
-            _escpos_line(out, "TSE (KassenSichV)")
-            _escpos_line(out, f"Serial: {tse.get('tse_serial') or '-'}"[:width])
-            _escpos_line(out, f"SigCounter: {tse.get('signature_counter')}"[:width])
-            _escpos_line(out, f"Time: {tse.get('time_start') or '-'}"[:width])
-        if disclaimer:
-            _escpos_line(out, sep)
-            for part in disclaimer.split("\n"):
-                _escpos_line(out, part[:width])
+            _escpos_line(out, line)
+        idx += 1
 
     _escpos_cut(out)
     return bytes(out)
 
 
 def render_job_escpos(payload: dict) -> bytes:
-    """Prefer structured payload; fall back to plain_text ESC/POS."""
+    """Prefer structured payload; honor print_protocol plain|escpos."""
     if not isinstance(payload, dict):
-        return render_escpos("")
-    if payload.get("business_name") or payload.get("lines") or payload.get("order_id") is not None:
+        payload = {}
+    protocol = _protocol_from_payload(payload)
+    structured = bool(
+        payload.get("business_name")
+        or payload.get("lines")
+        or payload.get("order_id") is not None
+    )
+    if protocol == "plain":
+        if structured:
+            return render_payload_plain(payload)
+        plain = payload.get("plain_text") or ""
+        if not plain and payload.get("lines"):
+            lines = [
+                f"{ln.get('quantity', 1)}x {ln.get('name', '')}"
+                for ln in payload["lines"]
+                if isinstance(ln, dict)
+            ]
+            plain = "\n".join(lines) + "\n"
+        return render_plain_text(plain)
+    if structured:
         return render_payload_escpos(payload)
     plain = payload.get("plain_text") or ""
     if not plain and payload.get("lines"):
-        lines = [f"{ln.get('quantity', 1)}x {ln.get('name', '')}" for ln in payload["lines"]]
+        lines = [
+            f"{ln.get('quantity', 1)}x {ln.get('name', '')}"
+            for ln in payload["lines"]
+            if isinstance(ln, dict)
+        ]
         plain = "\n".join(lines) + "\n"
     return render_escpos(plain)
-
 
 def resolve_printer(role: str) -> tuple[str, int]:
     role = (role or "receipt").lower()

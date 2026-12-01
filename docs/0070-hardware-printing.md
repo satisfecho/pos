@@ -120,6 +120,15 @@ Non-fiscal guest bills (browser invoice print **without** a VeriFactu fiscal alt
 
 Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser prints keep their own verification block and do **not** use this disclaimer. Kitchen tickets never include it. See also `docs/0017-billing-customers-factura.md`.
 
+### Office printers (HP ENVY, etc.) vs thermal
+
+The LAN agent defaults to **ESC/POS** for kitchen/receipt **thermal** printers. An office inkjet (e.g. HP ENVY 5000) on raw `:9100` will:
+
+- Print control bytes as glyphs (☺ is often `0x01` from “bold on”)
+- Split one ticket across several A4 pages
+
+**Fix for testing on an office printer:** Settings → Printing → **Printer protocol** → **Plain text**. Restart is not required for the next job (protocol rides on the job payload). For production kitchen tickets, use a real ESC/POS thermal.
+
 ### Browser preview vs agent print
 
 Staff UI can show a **browser HTML** preview (logo, CSS tables, proportional fonts). That looks “modern” because Chrome/Edge lay out HTML.

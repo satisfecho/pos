@@ -2748,7 +2748,12 @@
     "SETUP_VISIBLE_ON_HOME": "Checklist is visible on staff home for you until dismissed or critical items are done.",
     "CASH_ONLY_ACK": "Cash-only is OK (no online card for now)",
     "CASH_ONLY_ACK_HINT": "Marks the payment checklist item complete without Stripe or Revolut. POS cash payments still work either way.",
-    "PRINTING_TEST_BUTTON": "测试打印"
+    "PRINTING_TEST_BUTTON": "测试打印",
+    "PRINTING_PROTOCOL": "打印机协议",
+    "PRINTING_PROTOCOL_ESCPOS": "热敏 ESC/POS（厨房 / 小票）",
+    "PRINTING_PROTOCOL_PLAIN": "纯文本（办公打印机，如 HP ENVY）",
+    "PRINTING_PROTOCOL_HINT": "ESC/POS 用于热敏小票机。办公喷墨会把 ESC 字节打成笑脸并分页 — 请选纯文本。",
+    "PRINTING_PROTOCOL_PLAIN_WARN": "纯文本仅适合办公机测试。正式厨房请使用真正的 ESC/POS 热敏打印机。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

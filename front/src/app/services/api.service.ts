@@ -2193,6 +2193,8 @@ export interface TenantSettings {
   precuenta_print_disclaimer_mode?: 'auto' | 'on' | 'off' | string | null;
   /** Thermal ESC/POS paper width in mm for LAN agent (58 or 80). */
   thermal_paper_mm?: 58 | 80 | number | null;
+  /** escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY). */
+  thermal_print_protocol?: 'escpos' | 'plain' | string | null;
   /** Fiscal regime hint (e.g. DE, ES); independent of VeriFactu/TSE mode switches */
   fiscal_country?: string | null;
   /** Germany TSE / KassenSichV: off | test | live */

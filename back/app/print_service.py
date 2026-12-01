@@ -96,6 +96,11 @@ def thermal_paper_columns(mm: int | str | None) -> int:
     return PAPER_MM_COLUMNS[normalize_thermal_paper_mm(mm)]
 
 
+def normalize_thermal_print_protocol(raw: str | None) -> str:
+    proto = (raw or "escpos").strip().lower()
+    return proto if proto in ("escpos", "plain") else "escpos"
+
+
 def agent_to_dict(agent: models.PrintAgent, *, include_online: bool = True) -> dict[str, Any]:
     online = False
     if include_online and agent.last_seen_at and agent.revoked_at is None:
@@ -460,8 +465,12 @@ def _inject_paper_settings(
     paper_mm = normalize_thermal_paper_mm(
         getattr(tenant, "thermal_paper_mm", None) if tenant else None
     )
+    protocol = normalize_thermal_print_protocol(
+        getattr(tenant, "thermal_print_protocol", None) if tenant else None
+    )
     body.setdefault("paper_mm", paper_mm)
     body.setdefault("paper_columns", thermal_paper_columns(paper_mm))
+    body.setdefault("print_protocol", protocol)
     return body
 
 

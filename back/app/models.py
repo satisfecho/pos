@@ -324,6 +324,8 @@ class Tenant(SQLModel, table=True):
 
     # Thermal ESC/POS paper width for LAN print agent (58 → 32 cols, 80 → 48 cols)
     thermal_paper_mm: int = Field(default=58)
+    # escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY etc.)
+    thermal_print_protocol: str = Field(default="escpos", max_length=16)
 
     # Germany TSE / KassenSichV (separate from VeriFactu — see docs/0072-tse-fiscal-compliance.md)
     fiscal_country: str | None = Field(default=None, max_length=2)  # e.g. DE, ES (UI hint)
@@ -2254,6 +2256,8 @@ class TenantUpdate(SQLModel):
 
     # Thermal paper mm for LAN agent layout: 58 or 80
     thermal_paper_mm: int | None = None
+    # escpos | plain
+    thermal_print_protocol: str | None = Field(default=None, max_length=16)
 
     # Germany TSE (separate from VeriFactu)
     fiscal_country: str | None = Field(default=None, max_length=2)

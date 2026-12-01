@@ -191,8 +191,12 @@ def agent_heartbeat(
     paper_mm = print_svc.normalize_thermal_paper_mm(
         getattr(tenant, "thermal_paper_mm", None) if tenant else None
     )
+    protocol = print_svc.normalize_thermal_print_protocol(
+        getattr(tenant, "thermal_print_protocol", None) if tenant else None
+    )
     out["thermal_paper_mm"] = paper_mm
     out["thermal_paper_columns"] = print_svc.thermal_paper_columns(paper_mm)
+    out["thermal_print_protocol"] = protocol
     return out
 
 
