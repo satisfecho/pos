@@ -2833,7 +2833,10 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         color: var(--color-text);
       }
 
-      input, select, textarea {
+      /* Keep checkboxes/radios compact; full-width rules are for text fields only. */
+      input:not([type='checkbox']):not([type='radio']),
+      select,
+      textarea {
         width: 100%;
         padding: var(--space-3);
         border: 1px solid var(--color-border);
@@ -2850,6 +2853,21 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         }
       }
 
+      input[type='checkbox'],
+      input[type='radio'] {
+        width: 1.125rem;
+        height: 1.125rem;
+        min-height: unset;
+        margin: 0;
+        padding: 0;
+        flex-shrink: 0;
+        border: none;
+        background: transparent;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+        vertical-align: middle;
+      }
+
       textarea {
         resize: vertical;
         min-height: 100px;
@@ -2863,6 +2881,20 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         font-family: monospace;
         font-size: 0.875rem;
       }
+    }
+
+    .checkbox-group > label {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      margin-bottom: 0;
+      font-weight: 500;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .checkbox-group > label input[type='checkbox'] {
+      margin-top: 0.15rem;
     }
 
     .background-color-row {
@@ -2900,7 +2932,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         margin-bottom: var(--space-4);
       }
       
-      .form-group input,
+      .form-group input:not([type='checkbox']):not([type='radio']),
       .form-group select,
       .form-group textarea {
         font-size: 0.9375rem;
