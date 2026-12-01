@@ -800,8 +800,8 @@ const VIEW_CATEGORY: Record<string, string> = {
       box-shadow: var(--shadow-md);
       padding: var(--space-6);
       z-index: 1001;
-      min-width: 320px;
-      max-width: 90vw;
+      min-width: min(420px, 92vw);
+      max-width: min(560px, 94vw);
     }
     .modal-title { margin: 0 0 var(--space-2); font-size: 1.25rem; }
     .modal-desc { margin: 0 0 var(--space-4); color: var(--color-text-muted); font-size: 0.9375rem; }
@@ -813,19 +813,33 @@ const VIEW_CATEGORY: Record<string, string> = {
     }
     .timer-settings-form label {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--space-3);
     }
-    .timer-settings-form label span { min-width: 140px; font-weight: 500; }
+    .timer-settings-form label span {
+      min-width: 140px;
+      flex: 0 1 auto;
+      font-weight: 500;
+    }
     .timer-settings-form input,
     .timer-settings-form select {
-      width: 140px;
       padding: var(--space-2) var(--space-3);
       font-size: 1rem;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
     }
-    .timer-settings-form input { width: 80px; }
+    /* Long SLA option labels (ES/DE/…) need more than the old fixed 140px. */
+    .timer-settings-form select {
+      flex: 1 1 16rem;
+      width: auto;
+      min-width: min(100%, 16rem);
+      max-width: 100%;
+    }
+    .timer-settings-form input {
+      width: 80px;
+      flex: 0 0 auto;
+    }
     .category-prep-heading { margin: var(--space-2) 0 0; font-weight: 600; }
     .modal-actions {
       display: flex;
