@@ -61,7 +61,26 @@
     <p>{{ 'ERRORS.NOT_FOUND' | translate }}</p>
   </div>
   } @else {
-  <!-- Hero Header -->
+  @if (isStaffMenu()) {
+  <!-- Compact staff bar: no guest marketing hero; way back to Satisfecho back-office -->
+  <header class="staff-menu-bar" data-testid="staff-menu-bar">
+    <a
+      class="staff-back-link"
+      routerLink="/staff/orders"
+      [queryParams]="staffBackofficeQueryParams()"
+      data-testid="staff-menu-back-office">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      <span>{{ 'MENU.BACK_TO_BACKOFFICE' | translate }}</span>
+    </a>
+    <div class="staff-menu-meta">
+      <span class="staff-table-pill">{{ tableGreeting() }}</span>
+      <app-language-picker class="staff-menu-lang"></app-language-picker>
+    </div>
+  </header>
+  } @else {
+  <!-- Guest Hero Header -->
   <header class="hero-header" [class.has-bg-image]="tenantHeaderBackgroundFilename()" [style.background-image]="headerBackgroundStyle()">
     <div class="hero-overlay"></div>
     <app-language-picker class="menu-language-picker"></app-language-picker>
@@ -107,6 +126,7 @@
       </div>
     </div>
   </header>
+  }
 
   <!-- Sticky Category Navigation -->
   <nav class="category-nav" [class.scrolled]="isScrolled()">

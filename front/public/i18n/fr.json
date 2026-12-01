@@ -672,7 +672,8 @@
     "PLACE_OWN_ITEMS_ONLY": "Ajoutez vos propres articles avant de commander. Ceux des autres restent dans le panier partagé jusqu’à leur commande.",
     "STOCK_ONLY_LEFT": "Plus que {{count}}",
     "PRICE_INCL_TAX": "TTC",
-    "PRICE_EXCL_TAX": "HT"
+    "PRICE_EXCL_TAX": "HT",
+    "BACK_TO_BACKOFFICE": "Retour au back-office"
   },
   "PRODUCTS": {
     "TITLE": "Produits",

@@ -672,7 +672,8 @@
     "PLACE_OWN_ITEMS_ONLY": "آرڈر سے پہلے اپنے آئٹمز شامل کریں۔ دوسرے مہمانوں کے آئٹمز شیئرڈ کارٹ میں رہتے ہیں جب تک وہ آرڈر نہ دیں۔",
     "STOCK_ONLY_LEFT": "صرف {{count}} باقی",
     "PRICE_INCL_TAX": "ٹیکس سمیت",
-    "PRICE_EXCL_TAX": "ٹیکس کے بغیر"
+    "PRICE_EXCL_TAX": "ٹیکس کے بغیر",
+    "BACK_TO_BACKOFFICE": "بیک آفس پر واپس"
   },
   "PRODUCTS": {
     "TITLE": "پروڈکٹس",

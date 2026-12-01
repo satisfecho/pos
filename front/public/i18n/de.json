@@ -672,7 +672,8 @@
     "PLACE_OWN_ITEMS_ONLY": "Fügen Sie eigene Artikel hinzu, bevor Sie bestellen. Artikel anderer Gäste bleiben im gemeinsamen Warenkorb, bis sie bestellen.",
     "STOCK_ONLY_LEFT": "Nur noch {{count}} übrig",
     "PRICE_INCL_TAX": "inkl. MwSt.",
-    "PRICE_EXCL_TAX": "zzgl. MwSt."
+    "PRICE_EXCL_TAX": "zzgl. MwSt.",
+    "BACK_TO_BACKOFFICE": "Zurück zum Backoffice"
   },
   "PRODUCTS": {
     "TITLE": "Produkte",

@@ -672,7 +672,8 @@
     "PLACE_OWN_ITEMS_ONLY": "Añade tus propios artículos antes de pedir. Los de otros comensales siguen en el carrito compartido hasta que ellos pidan.",
     "STOCK_ONLY_LEFT": "Solo quedan {{count}}",
     "PRICE_INCL_TAX": "IVA incl.",
-    "PRICE_EXCL_TAX": "IVA excl."
+    "PRICE_EXCL_TAX": "IVA excl.",
+    "BACK_TO_BACKOFFICE": "Volver al backoffice"
   },
   "PRODUCTS": {
     "TITLE": "Productos",

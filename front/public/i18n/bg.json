@@ -672,7 +672,8 @@
     "PLACE_OWN_ITEMS_ONLY": "Добавете свои артикули преди поръчка. Артикулите на другите остават в споделената количка, докато поръчат.",
     "STOCK_ONLY_LEFT": "Остават само {{count}}",
     "PRICE_INCL_TAX": "с ДДС",
-    "PRICE_EXCL_TAX": "без ДДС"
+    "PRICE_EXCL_TAX": "без ДДС",
+    "BACK_TO_BACKOFFICE": "Назад към бекофиса"
   },
   "PRODUCTS": {
     "TITLE": "Продукта",

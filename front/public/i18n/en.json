@@ -849,7 +849,8 @@
     "PLACE_OWN_ITEMS_ONLY": "Add your own items before placing an order. Other guests’ items stay in the shared cart until they place their order.",
     "STOCK_ONLY_LEFT": "Only {{count}} left",
     "PRICE_INCL_TAX": "incl. tax",
-    "PRICE_EXCL_TAX": "excl. tax"
+    "PRICE_EXCL_TAX": "excl. tax",
+    "BACK_TO_BACKOFFICE": "Back to back-office"
   },
   "PRODUCTS": {
     "TITLE": "Products",

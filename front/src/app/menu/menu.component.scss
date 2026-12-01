@@ -181,6 +181,66 @@ $cart-expanded-max: 60vh;
 }
 
 // ============================================
+// STAFF MENU BAR (Start order / Open menu)
+// ============================================
+.staff-menu-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface, #fff);
+  border-bottom: 1px solid var(--color-border, #e7e5e4);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.staff-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-primary, #d35233);
+  text-decoration: none;
+  padding: 0.35rem 0.25rem;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.staff-menu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.staff-table-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text, #1c1917);
+  background: var(--color-primary-light, rgba(211, 82, 51, 0.12));
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+}
+
+.staff-menu-lang {
+  ::ng-deep .language-select {
+    font-size: 0.8125rem;
+    padding: 0.35rem 0.65rem;
+    min-width: 90px;
+    border-radius: 20px;
+  }
+}
+
+// ============================================
 // HERO HEADER
 // ============================================
 .hero-header {

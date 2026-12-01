@@ -2,7 +2,7 @@ import { Component, inject, signal, computed, OnInit, OnDestroy, HostListener, C
 import { DomSanitizer, SafeResourceUrl, SafeStyle } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { CommonModule, SlicePipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   ApiService,
   Product,
@@ -54,7 +54,15 @@ interface PlacedOrder {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [CommonModule, FormsModule, FocusFirstInputDirective, LanguagePickerComponent, TranslateModule, SlicePipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    FocusFirstInputDirective,
+    LanguagePickerComponent,
+    TranslateModule,
+    SlicePipe,
+    RouterLink,
+  ],
   templateUrl: './menu.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './menu.component.scss'
@@ -85,6 +93,9 @@ export class MenuComponent implements OnInit, OnDestroy {
   // Tenant info
   tenantName = signal('');
   tableName = signal('');
+  tableId = signal<number | null>(null);
+  /** True when opened via staff Start order / Open menu (`staff_access`). */
+  isStaffMenu = signal(false);
   tenantLogo = signal<string | null>(null);
   tenantDescription = signal<string | null>(null);
   tenantPhone = signal<string | null>(null);
@@ -225,11 +236,18 @@ export class MenuComponent implements OnInit, OnDestroy {
         ? new URLSearchParams(window.location.search).get('staff_access')
         : null) ??
       null;
+    this.isStaffMenu.set(!!this.staffAccess);
     this.initializeSession();
     this.loadMenu();
     this.loadStoredOrders();
     this.loadOrderHistory();
   }
+
+  /** Staff back-office: orders for this table when known. */
+  staffBackofficeQueryParams = computed(() => {
+    const tid = this.tableId();
+    return tid != null ? { table: tid } : {};
+  });
 
   ngOnDestroy() {
     this.ws?.close();
@@ -318,6 +336,7 @@ export class MenuComponent implements OnInit, OnDestroy {
         this.products.set(productsWithSource);
         this.tenantName.set(data.tenant_name);
         this.tableName.set(data.table_name);
+        this.tableId.set(data.table_id ?? null);
         this.tenantId = data.tenant_id;
 
         this.connectWebSocket();

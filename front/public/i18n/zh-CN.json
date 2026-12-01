@@ -815,7 +815,8 @@
     "PLACE_OWN_ITEMS_ONLY": "下单前请先添加您自己的菜品。其他客人的菜品会留在共享购物车中，直到他们自己下单。",
     "STOCK_ONLY_LEFT": "仅剩 {{count}} 份",
     "PRICE_INCL_TAX": "含税",
-    "PRICE_EXCL_TAX": "不含税"
+    "PRICE_EXCL_TAX": "不含税",
+    "BACK_TO_BACKOFFICE": "返回后台"
   },
   "PRODUCTS": {
     "TITLE": "产品",
