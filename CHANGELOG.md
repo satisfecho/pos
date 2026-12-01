@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Thermal layout research:** `docs/0071-thermal-receipt-layout-research.md` - how other POS systems get nicer thermal tickets (ESC/POS graphics vs full raster); linked from `docs/0070-hardware-printing.md`.
 - **Settings → Email test send:** **Send test email** button posts `POST /tenant/settings/test-email` and delivers a short message to the signed-in user (optional `to_email`). See `docs/0056-gmail-setup.md`.
 
 ### Fixed

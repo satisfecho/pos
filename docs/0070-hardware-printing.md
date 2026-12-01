@@ -120,14 +120,21 @@ Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser pr
 
 Staff UI can show a **browser HTML** preview (logo, CSS tables, proportional fonts). That looks “modern” because Chrome/Edge lay out HTML.
 
-The LAN agent talks to a **thermal receipt printer** on TCP `:9100` with **ESC/POS** (monospace columns, bold/double-size, cut). That is the same class of output restaurants have used for decades. It cannot replay the browser CSS page.
+The LAN agent talks to a **thermal receipt printer** on TCP `:9100` with **ESC/POS** (monospace columns, bold/double-size, cut). That is the same class of output restaurants have used for decades. It cannot replay the browser CSS page as HTML.
 
-| | Browser / preview | Print agent |
-|---|-------------------|-------------|
-| Engine | HTML + CSS | ESC/POS bytes |
-| Logo / colors | Yes | Not yet (raster logo is a later option) |
-| Layout | Flexible | ~32 character columns |
-| Target | A4 / system dialog | 58/80 mm kitchen roll |
+Other POS systems make thermal tickets look nicer in two ways (see research note `docs/0071-thermal-receipt-layout-research.md`):
+
+1. **Richer ESC/POS** - logo bitmap / NV logo, QR/barcode, better columns (Epson ePOS, CatzPrint-style command lists)
+2. **Raster the whole receipt** - render HTML/canvas to a 1-bit image (~576 dots on 80 mm), send `GS v 0` (Clover custom PNG receipts, many “pretty receipt” libraries)
+
+Modern thermals **can** print sharp logos and layouts; they stay black-and-white on a fixed dot grid. Our agent is still mostly text ESC/POS today.
+
+| | Browser / preview | Print agent (today) | Nice thermal (industry) |
+|---|-------------------|---------------------|-------------------------|
+| Engine | HTML + CSS | ESC/POS text | ESC/POS + graphics and/or full raster |
+| Logo | Yes | Not yet | `GS v 0` or NV logo |
+| Layout | Flexible | ~32-48 character columns | Columns + optional full-width bitmap |
+| Target | A4 / system dialog | 58/80 mm roll | Same roll, higher visual density |
 
 The agent still improves the ticket when possible: business name header, CR+LF (no staircase), centered title, price columns, bold TOTAL. Restart `print_agent.py` after updates.
 
