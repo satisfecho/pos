@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Mark-as-paid modal scroll:** Payment / finish dialog is wider and uses a scrollable body so tip, split-pay, and loyalty controls stay reachable on short screens.
 - **Print agent version check:** Heartbeat reports agent version; Settings shows an update banner + URL when it differs from the repo expected version. Last-seen times use the browser locale/timezone (`date` pipe).
 - **Print tickets show date/time:** Every kitchen/receipt/test slip includes `Printed: YYYY-MM-DD HH:MM` (tenant timezone when set).
 - **Settings → Printing protocol:** Choose **Thermal ESC/POS** or **Plain text** (office printers like HP ENVY). Plain mode drops ESC bytes that printed as ☺ and split pages.

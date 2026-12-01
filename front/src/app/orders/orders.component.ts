@@ -1255,7 +1255,12 @@ ModuleRegistry.registerModules([
         <!-- Mark as Paid / Finish order Modal -->
         @if (orderToMarkPaid()) {
           <div class="modal-overlay">
-            <div class="modal" (click)="$event.stopPropagation()" appFocusFirstInput>
+            <div
+              class="modal modal-payment"
+              (click)="$event.stopPropagation()"
+              appFocusFirstInput
+              data-testid="payment-modal"
+            >
               <div class="modal-header">
                 <h3>{{ paymentModalFinishMode() ? ('ORDERS.FINISH_ORDER_TITLE' | translate) : ('ORDERS.MARK_ORDER_AS_PAID' | translate) }}</h3>
                 <button class="icon-btn" (click)="closePaymentModal()">
@@ -2310,6 +2315,27 @@ ModuleRegistry.registerModules([
       max-width: 400px;
       overflow: hidden;
       box-shadow: var(--shadow-lg);
+    }
+
+    /* Mark-as-paid / finish: taller + scrollable body (split pay, tips, loyalty). */
+    .modal-payment {
+      max-width: min(560px, 96vw);
+      width: min(560px, 96vw);
+      max-height: min(92vh, 920px);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-payment .modal-header,
+    .modal-payment .modal-actions {
+      flex: 0 0 auto;
+    }
+    .modal-payment .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
 
     .modal-header {
