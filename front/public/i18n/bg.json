@@ -244,7 +244,7 @@
     "FOOTER_PARTNERS": "Partners",
     "FOOTER_SUPPORT": "Support",
     "GITHUB_REPO": "Изходен код в GitHub",
-    "OPEN_SOURCE_TAGLINE": "Отворен код с ♥ от Ел Масноу (Барселона) и Лос Мочис (Мексико).",
+    "OPEN_SOURCE_TAGLINE": "Отворен код с ♥ от Барселона и Лос Мочис (Мексико).",
     "PUBLIC_MENU_QR_LABEL": "QR код за публично меню",
     "PUBLIC_MENU_QR_HINT": "Сканирайте или щракнете за менюто (без вход)",
     "PUBLIC_MENU_QR_LINK_ARIA": "Отвори публичното меню на {{name}}",
