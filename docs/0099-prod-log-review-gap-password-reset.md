@@ -19,6 +19,14 @@ After `PUBLIC_APP_BASE_URL` was set on amvara9, `POST /password-reset/confirm` r
 - Default **`AGENT_001_LOCAL_LOG_REVIEWER=1`**: when the GitHub FEAT queue is empty, **001 skips `cursor-agent`** and does **not** open a NEW/FEAT issue from logs alone. Stamps show `001 local (no cursor-agent)` with **NEW: 0**.
 - So production ASGI 500 lines can sit in Docker logs without a GitHub issue until a human hits the flow.
 
-## Follow-up
+## Follow-up / fix (#477)
 
-Tracking issue: [#477](https://github.com/satisfecho/pos/issues/477) — production log incidents with ASGI / Internal Server should not be silently skipped on the production host.
+Tracking issue: [#477](https://github.com/satisfecho/pos/issues/477).
+
+**Fixed in the agent loop:** when Docker heuristics include **`Exception in ASGI`** or **`Internal Server`**, preflight sets **`G001_SEVERE_LOG_SIGNALS=1`**. That path:
+
+1. Is **not** cleared by local LLM triage.
+2. **Bypasses** **`AGENT_001_LOCAL_LOG_REVIEWER`** (cursor-agent still runs).
+3. Runs **`scripts/agent-001-escalate-severe-logs.sh`** (unless **`AGENT_001_SEVERE_LOG_ESCALATE=0`**) to open a deduped tracking GitHub issue without pasting raw log blobs.
+
+Ordinary noise (TS/NG, scanner 404s) still uses the stamp-only local reviewer path when the FEAT queue is empty. See **`docs/agent-loop.md`**.

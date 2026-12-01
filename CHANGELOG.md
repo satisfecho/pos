@@ -49,6 +49,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Fiskaly SIGN ES TEST smoke:** Documented managed Unit key + signer body `{}` quirk; localhost tenant 1 remisión reached `provider_accepted` (`docs/0074`).
 - **Pre-commit secret scan:** `scripts/git-hooks/pre-commit` blocks staging `config.env` / `.env` / `.secrets` / `config.env.bak*` and non-placeholder password/API-key assignments. `./scripts/install-git-hooks.sh` also installs a global dispatcher when `core.hooksPath` is set. See `docs/0102-pre-commit-secret-scan.md` and `docs/0103-secret-leak-autoshelve-config-env-bak.md`.
 - **Pre-commit false positives:** Secret scan matches env-style `KEY=value` only (not Python `name: str = Field(...)`); soft-allow `tests/`.
+- **001 severe log escalate (#477):** Standing `Exception in ASGI` / `Internal Server` Docker hits set `G001_SEVERE_LOG_SIGNALS=1`, bypass the local log-reviewer skip, skip local-LLM downgrade, and open a deduped tracking GitHub issue via `scripts/agent-001-escalate-severe-logs.sh` (no raw log blobs). Ordinary TS/NG/404 noise still stamps without cursor-agent. See `docs/agent-loop.md` and `docs/0099-prod-log-review-gap-password-reset.md`.
 
 ### Fixed
 

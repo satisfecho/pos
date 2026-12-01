@@ -176,6 +176,7 @@ gh_stderr_looks_like_auth_failure() {
 # G001_UNTRACKED_ISSUES: count of open issues with no #NN / issues/NN link in root tasks (0 if gh failed).
 # G001_UNTRACKED_ADVISORIES: count of open repo security advisories (triage/draft/published) with no GHSA in root tasks.
 # G001_LOG_SIGNALS: 1 if heuristic incident lines found in recent container logs.
+# G001_SEVERE_LOG_SIGNALS: 1 if hits include standing ASGI / Internal Server (not TS/NG/404 noise).
 prepare_001_preflight_context() {
   local ctx="$1"
   mkdir -p "$(dirname "$ctx")"
@@ -184,6 +185,7 @@ prepare_001_preflight_context() {
   G001_UNTRACKED_ISSUES=0
   G001_UNTRACKED_ADVISORIES=0
   G001_LOG_SIGNALS=0
+  G001_SEVERE_LOG_SIGNALS=0
   local utc
   utc=$(date -u "+%Y-%m-%dT%H:%M:%SZ")
   {
@@ -315,6 +317,9 @@ prepare_001_preflight_context() {
         fi
         if [[ -n "$hits" ]]; then
           G001_LOG_SIGNALS=1
+          if printf '%s\n' "$hits" | grep -qiE 'Exception in ASGI|Internal Server'; then
+            G001_SEVERE_LOG_SIGNALS=1
+          fi
           printf '%s\n' "$hits" >>"$ctx"
         else
           echo "(no heuristic matches in sampled window)" >>"$ctx"
@@ -331,7 +336,7 @@ prepare_001_preflight_context() {
   {
     echo ""
     echo "=== Preflight summary ==="
-    echo "G001_GH_OK=$G001_GH_OK G001_GH_AUTH_FAILED=$G001_GH_AUTH_FAILED G001_UNTRACKED_ISSUES=$G001_UNTRACKED_ISSUES G001_UNTRACKED_ADVISORIES=$G001_UNTRACKED_ADVISORIES G001_LOG_SIGNALS=$G001_LOG_SIGNALS"
+    echo "G001_GH_OK=$G001_GH_OK G001_GH_AUTH_FAILED=$G001_GH_AUTH_FAILED G001_UNTRACKED_ISSUES=$G001_UNTRACKED_ISSUES G001_UNTRACKED_ADVISORIES=$G001_UNTRACKED_ADVISORIES G001_LOG_SIGNALS=$G001_LOG_SIGNALS G001_SEVERE_LOG_SIGNALS=$G001_SEVERE_LOG_SIGNALS"
   } >>"$ctx"
 }
 
@@ -344,6 +349,10 @@ should_run_001_cursor_agent() {
     return 0
   fi
   if [[ "$G001_LOG_SIGNALS" == "1" ]]; then
+    # Standing ASGI / Internal Server must not be silently skipped (#477).
+    if [[ "${G001_SEVERE_LOG_SIGNALS:-0}" == "1" ]]; then
+      return 0
+    fi
     # Default: do not spend cursor-agent on log-only noise when GitHub queue is empty.
     if [[ "${AGENT_001_LOCAL_LOG_REVIEWER:-1}" != "0" ]] && [[ "$G001_GH_OK" == "1" ]] \
       && [[ "${G001_UNTRACKED_ISSUES:-0}" -eq 0 ]] && [[ "${G001_UNTRACKED_ADVISORIES:-0}" -eq 0 ]]; then
@@ -382,6 +391,7 @@ local_llm_triage_available() {
 
 # If only Docker heuristics fired (no untracked issues/advisories), local LLM may clear G001_LOG_SIGNALS.
 # Default: Ollama first, then llama.cpp (AGENT_001_LLAMA_CPP_FIRST=1 for legacy llama-first order).
+# Severe ASGI / Internal Server hits are never cleared by local triage (#477).
 maybe_local_llm_downgrade_log_signals() {
   local ctx="$1"
   local ollama_model="${OLLAMA_MODEL:-Gemma4:latest}"
@@ -397,6 +407,15 @@ maybe_local_llm_downgrade_log_signals() {
   [[ "$G001_LOG_SIGNALS" == "1" ]] || return 0
   [[ "${G001_UNTRACKED_ISSUES:-0}" -eq 0 ]] || return 0
   [[ "${G001_UNTRACKED_ADVISORIES:-0}" -eq 0 ]] || return 0
+  if [[ "${G001_SEVERE_LOG_SIGNALS:-0}" == "1" ]]; then
+    echo "----- 001 local LLM log triage: skip (severe ASGI/Internal Server — keep escalate path)"
+    {
+      echo ""
+      echo "=== Local LLM log triage (${triage_label}) ==="
+      echo "SKIPPED — G001_SEVERE_LOG_SIGNALS=1 (ASGI / Internal Server kept)."
+    } >>"$ctx"
+    return 0
+  fi
   local triage_script="${REPO_ROOT}/scripts/agent-ollama-log-triage.sh"
   [[ -f "$triage_script" ]] || return 0
   echo "----- 001 local LLM log triage: auto (${triage_label})"
@@ -414,6 +433,24 @@ maybe_local_llm_downgrade_log_signals() {
     } >>"$ctx"
   elif ((trc == 2)); then
     echo "----- 001 local LLM log triage: error or empty output — keeping Docker heuristics"
+  fi
+}
+
+# When standing ASGI / Internal Server heuristics fire, open a tracking GitHub issue
+# without waiting for cursor-agent (local log reviewer must not drop these).
+maybe_escalate_severe_log_signals() {
+  local ctx="$1"
+  [[ "${G001_SEVERE_LOG_SIGNALS:-0}" == "1" ]] || return 0
+  [[ "${AGENT_001_SEVERE_LOG_ESCALATE:-1}" != "0" ]] || return 0
+  local esc="${REPO_ROOT}/scripts/agent-001-escalate-severe-logs.sh"
+  [[ -x "$esc" || -f "$esc" ]] || return 0
+  echo "----- 001 severe log escalate: ASGI/Internal Server → deterministic gh issue (if needed)"
+  set +e
+  AGENT_GH_REPO="$GH_REPO" bash "$esc" "$ctx"
+  local erc=$?
+  set -e
+  if ((erc != 0)); then
+    echo "----- 001 severe log escalate: script exited ${erc} (non-fatal; cursor may still run)" >&2
   fi
 }
 
@@ -588,6 +625,7 @@ step_log_reviewer() {
   local ctx="${AGENT_LOOP_TMP}/001-latest-context.txt"
   prepare_001_preflight_context "$ctx"
   maybe_local_llm_downgrade_log_signals "$ctx"
+  maybe_escalate_severe_log_signals "$ctx"
   echo "----- 001 preflight digest: $ctx"
   warn_001_github_auth_if_needed
   if should_run_001_cursor_agent; then
@@ -601,6 +639,7 @@ step_log_reviewer() {
     fi
     prepare_001_preflight_context "$ctx"
     maybe_local_llm_downgrade_log_signals "$ctx"
+    maybe_escalate_severe_log_signals "$ctx"
     warn_001_github_auth_if_needed
     if ! should_run_001_cursor_agent; then
       echo "----- log reviewer (001) (skip after sync+preflight: gate closed — e.g. local LLM downgraded logs only)"
@@ -614,14 +653,15 @@ Then follow 001-gh-reviewer.md — (A) Security advisories first (triage/draft/p
       "001-gh-reviewer.md" \
       "$msg" \
       "log"
-  elif [[ "$G001_LOG_SIGNALS" == "1" ]] && [[ "$G001_GH_OK" == "1" ]] \
+  elif [[ "$G001_LOG_SIGNALS" == "1" ]] && [[ "${G001_SEVERE_LOG_SIGNALS:-0}" != "1" ]] \
+    && [[ "$G001_GH_OK" == "1" ]] \
     && [[ "${G001_UNTRACKED_ISSUES:-0}" -eq 0 ]] && [[ "${G001_UNTRACKED_ADVISORIES:-0}" -eq 0 ]] \
     && [[ "${AGENT_001_LOCAL_LOG_REVIEWER:-1}" != "0" ]]; then
-    echo "----- log reviewer (001) (skip cursor-agent: local log review — Docker heuristics only, GitHub ok, zero untracked issues/advisories)"
+    echo "----- log reviewer (001) (skip cursor-agent: local log review — Docker heuristics only, GitHub ok, zero untracked issues/advisories; no severe ASGI/Internal Server)"
     append_001_local_no_cursor_stamp "$ctx"
   else
     echo "----- log reviewer (001) (skip: nothing for 001 — no open issues/advisories missing a task link, no log incident heuristics)"
-    echo "----- Override: AGENT_LOG_REVIEWER_ALWAYS=1 or AGENT_001_SKIP_PREFLIGHT=1 (always invoke); AGENT_001_RUN_WHEN_GH_UNKNOWN=1 if gh failed but you still want a run; AGENT_001_LOCAL_LOG_REVIEWER=0 to invoke cursor-agent when only Docker heuristics fire."
+    echo "----- Override: AGENT_LOG_REVIEWER_ALWAYS=1 or AGENT_001_SKIP_PREFLIGHT=1 (always invoke); AGENT_001_RUN_WHEN_GH_UNKNOWN=1 if gh failed but you still want a run; AGENT_001_LOCAL_LOG_REVIEWER=0 to invoke cursor-agent when only Docker heuristics fire. Severe ASGI/Internal Server always runs cursor (and optional escalate script)."
   fi
 }
 
@@ -1163,8 +1203,9 @@ Environment:
   AGENT_001_RUN_WHEN_GH_UNKNOWN  If 1, run 001 when gh failed/missing and digest otherwise empty.
   AGENT_COMMITTER_LOCAL        If not 0 (default 1), when the dirty tree is only allowlisted stamp/scan files (001/005/008/011 time-of-last-review / last-scan.json), skip commit and cursor-agent (leave stamps local). Set to 0 to fall through (not recommended for stamp-only).
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes. Set to 0 to disable cursor committer (manual commits only).
-  AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only Docker log heuristics fired and GitHub preflight succeeded with zero untracked issues and zero untracked security advisories (fully local digest + optional Ollama triage). Set to 0 to allow cursor-agent for that case (e.g. auto NEW-* from logs).
-  AGENT_001_OLLAMA_LOG_TRIAGE  If 0, never run local LLM triage. Otherwise (default) triage runs when llama.cpp OpenAI API responds (GET \$LLAMA_CPP_BASE_URL/models, default http://127.0.0.1:8080/v1) and python3 exists, or when ollama list shows ≥1 model at OLLAMA_HOST (default http://127.0.0.1:11434) — only for log-only 001 signals. LLAMA_CPP_MODEL (default Bonsai-8B.gguf); OLLAMA_MODEL (default Gemma4:latest). Default triage order is Ollama first, then llama.cpp; AGENT_001_LLAMA_CPP_FIRST=1 restores llama-first. AGENT_001_SKIP_LLAMA_CPP=1 forces Ollama only.   AGENT_001_LOG_TRIAGE_DEBUG=1 prints triage script stderr (llama.cpp / ollama errors).
+  AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only non-severe Docker log heuristics fired and GitHub preflight succeeded with zero untracked issues and zero untracked security advisories (fully local digest + optional Ollama triage). Standing ASGI / Internal Server hits set G001_SEVERE_LOG_SIGNALS=1 and always bypass this skip (#477). Set to 0 to allow cursor-agent for ordinary log-only noise too.
+  AGENT_001_SEVERE_LOG_ESCALATE  If not 0 (default 1), when G001_SEVERE_LOG_SIGNALS=1 run scripts/agent-001-escalate-severe-logs.sh to open a deduped tracking GitHub issue (no raw log blobs). Set to 0 to skip deterministic create (cursor-agent still runs for severe).
+  AGENT_001_OLLAMA_LOG_TRIAGE  If 0, never run local LLM triage. Otherwise (default) triage runs when llama.cpp OpenAI API responds (GET \$LLAMA_CPP_BASE_URL/models, default http://127.0.0.1:8080/v1) and python3 exists, or when ollama list shows ≥1 model at OLLAMA_HOST (default http://127.0.0.1:11434) — only for log-only 001 signals. Severe ASGI/Internal Server is never cleared by local triage. LLAMA_CPP_MODEL (default Bonsai-8B.gguf); OLLAMA_MODEL (default Gemma4:latest). Default triage order is Ollama first, then llama.cpp; AGENT_001_LLAMA_CPP_FIRST=1 restores llama-first. AGENT_001_SKIP_LLAMA_CPP=1 forces Ollama only.   AGENT_001_LOG_TRIAGE_DEBUG=1 prints triage script stderr (llama.cpp / ollama errors).
   AGENT_MARKETING_REVIEWER_ALWAYS  If 1, always invoke 005 cursor-agent.
   AGENT_005_SKIP_PREFLIGHT         If 1, always invoke 005 (legacy always-run).
   AGENT_CURSOR_TIMEOUT             If 0, no wall-clock limit on cursor-agent (default: on).
