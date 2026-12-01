@@ -352,6 +352,29 @@ class TestPrintJobs(PgClientTestCase):
         )
         self.assertEqual(bad_role.status_code, 400)
 
+    def test_pending_job_cap(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        # Bypass API rate limits by inserting near the cap, then one more via API.
+        from app.print_service import MAX_PENDING_JOBS_PER_TENANT
+
+        for i in range(MAX_PENDING_JOBS_PER_TENANT):
+            self.session.add(
+                models.PrintJob(
+                    tenant_id=self.t_a.id,
+                    job_type="kitchen",
+                    printer_role="kitchen",
+                    status="pending",
+                    payload={"plain_text": f"cap-{i}\n", "lines": [{"name": "x", "quantity": 1}]},
+                )
+            )
+        self.session.commit()
+        r = self.client.post(
+            "/print-jobs",
+            headers=h,
+            json={"job_type": "kitchen", "payload": {"plain_text": "overflow\n"}},
+        )
+        self.assertEqual(r.status_code, 429, r.text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,7 +12,7 @@ from . import models
 from . import print_service as print_svc
 from .db import get_session
 from .permissions import Permission, require_permission
-from .rate_limits import admin_user_limit
+from .rate_limits import admin_user_limit, limiter, rate_limit_key_user
 
 staff_router = APIRouter(tags=["Print jobs"])
 agent_router = APIRouter(prefix="/print-agent", tags=["Print agent"])
@@ -148,7 +148,7 @@ def revoke_print_agent(
 
 
 @staff_router.post("/print-jobs/test")
-@admin_user_limit()
+@limiter.limit("10/minute", key_func=rate_limit_key_user)
 def create_test_print_job(
     request: Request,
     response: Response,

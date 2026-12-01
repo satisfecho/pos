@@ -19,6 +19,8 @@ PRINTER_ROLES = frozenset({"kitchen", "bar", "receipt"})
 JOB_STATUSES = frozenset({"pending", "claimed", "done", "failed", "cancelled"})
 # ESC/POS monospace columns for common roll widths.
 PAPER_MM_COLUMNS = {58: 32, 80: 48}
+# Soft cap so a stolen staff session cannot flood LAN printers forever.
+MAX_PENDING_JOBS_PER_TENANT = 40
 
 # Non-fiscal pre-cuenta / guest-bill disclaimer (#475). Spanish uses the legal phrasing.
 _PRECUENTA_DISCLAIMER_BY_LANG: dict[str, str] = {
@@ -493,6 +495,25 @@ def create_job(
         raise HTTPException(
             status_code=400,
             detail="Provide order_id or payload with plain_text/lines",
+        )
+
+    from sqlalchemy import func
+
+    pending_count = session.exec(
+        select(func.count())
+        .select_from(models.PrintJob)
+        .where(
+            models.PrintJob.tenant_id == tenant_id,
+            models.PrintJob.status == "pending",
+        )
+    ).one()
+    if int(pending_count or 0) >= MAX_PENDING_JOBS_PER_TENANT:
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Too many pending print jobs (max {MAX_PENDING_JOBS_PER_TENANT}). "
+                "Wait for the LAN agent to drain the queue."
+            ),
         )
 
     _inject_paper_settings(session, tenant_id, body)

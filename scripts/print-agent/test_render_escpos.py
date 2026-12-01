@@ -7,7 +7,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from print_agent import render_escpos, render_job_escpos, render_payload_escpos  # noqa: E402
+from print_agent import (  # noqa: E402
+    build_printer_report,
+    render_escpos,
+    render_job_escpos,
+    render_payload_escpos,
+)
 
 
 def main() -> int:
@@ -61,6 +66,13 @@ def main() -> int:
     )
     assert b"-" * 48 + b"\r\n" in wide or wide.count(b"-") >= 48
     print("ok: 80 mm paper uses 48 columns")
+
+    report = build_printer_report(dry_run=False, probe=False)
+    assert report["printers"]
+    assert all(
+        "probe off" in (p.get("model") or "") for p in report["printers"]
+    ), report
+    print("ok: default report does not probe printers")
     return 0
 
 

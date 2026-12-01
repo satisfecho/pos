@@ -10,14 +10,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
-- **Settings → Printing controls:** Thermal paper width (58/80 mm), agent-reported printer hosts/models from heartbeat, and **Test kitchen / bar / receipt** (`POST /print-jobs/test`). Agent supports optional `BAR_PRINTER_HOST`.
+- **Settings → Printing controls:** Thermal paper width (58/80 mm), agent-reported printer hosts/models from heartbeat, and **Test kitchen / bar / receipt** (`POST /print-jobs/test`). Agent supports optional `BAR_PRINTER_HOST`. Pending-job cap + test endpoint 10/min rate limit; security notes in `docs/0070-hardware-printing.md`.
 - **Thermal layout research:** `docs/0071-thermal-receipt-layout-research.md` - how other POS systems get nicer thermal tickets (ESC/POS graphics vs full raster); linked from `docs/0070-hardware-printing.md`.
 - **Settings → Email test send:** **Send test email** button posts `POST /tenant/settings/test-email` and delivers a short message to the signed-in user (optional `to_email`). See `docs/0056-gmail-setup.md`.
 
 ### Fixed
 
+- **Print agent no paper on start:** Disable automatic `GS I` model probe by default (`PRINT_AGENT_PROBE=0`). The probe was sent once per kitchen/bar/receipt role and made many printers spit blank pages or a single glyph. Paper output is only from queued jobs / Settings test buttons.
 - **Print agent staircase receipts:** ESC/POS output uses CR+LF per line (many printers treat bare LF as feed-only and skew text). Title is centered/bold; receipt `plain_text` aligns item prices on 32 columns. Docs clarify browser HTML preview vs thermal agent print (`docs/0070-hardware-printing.md`).
-- **Print agent richer tickets:** Structured ESC/POS from job payload (business header, line totals, bold TOTAL); optional Epson-style `GS I` model probe at startup (best-effort; often no reply on raw :9100).
+- **Print agent richer tickets:** Structured ESC/POS from job payload (business header, line totals, bold TOTAL); optional Epson-style `GS I` model probe only when `PRINT_AGENT_PROBE=1`.
 - **Settings careers toggle spacing:** Reservations → Careers uses the same switch + label layout as neighboring toggles so the label is not tight against the control.
 - **Loyalty save toast:** Settings → Loyalty save feedback uses a top toast (auto-hide) instead of inline “Success” next to the button.
 - **Settings save toast:** Success (and save-error) toasts auto-hide after 4 seconds instead of lingering for 60 seconds.

@@ -17,6 +17,8 @@ Environment:
   RECEIPT_PRINTER_HOST   Host/IP for receipt role (default same as kitchen)
   RECEIPT_PRINTER_PORT   Port (default 9100)
   PRINT_AGENT_DRY_RUN    If 1/true, write bytes to tmp/print-agent-last.bin instead of TCP
+  PRINT_AGENT_PROBE      If 1/true, send Epson GS I model inquiry on TCP :9100
+                         (OFF by default — many printers print garbage / blank pages)
 
 Usage (from repo root):
   export PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api
@@ -377,15 +379,26 @@ def _printer_source(role: str) -> str:
 
 
 def build_printer_report(*, dry_run: bool, probe: bool = False) -> dict:
-    """Status payload for heartbeat → Settings → Printing."""
+    """
+    Status payload for heartbeat → Settings → Printing.
+
+    Never sends bytes to the printer unless probe=True (opt-in). Probes are
+    deduped by host:port so kitchen/bar/receipt sharing one IP hit once.
+    """
     printers: list[dict] = []
+    probed: dict[tuple[str, int], str] = {}
     for role in ("kitchen", "bar", "receipt"):
         host, port = resolve_printer(role)
         model = ""
-        if probe and not dry_run:
-            model = probe_printer_model(host, port)
-        elif dry_run:
+        if dry_run:
             model = "dry-run (no TCP probe)"
+        elif probe:
+            key = (host, port)
+            if key not in probed:
+                probed[key] = probe_printer_model(host, port)
+            model = probed[key]
+        else:
+            model = "probe off (set PRINT_AGENT_PROBE=1 to enable)"
         printers.append(
             {
                 "role": role,
@@ -397,7 +410,7 @@ def build_printer_report(*, dry_run: bool, probe: bool = False) -> dict:
         )
     return {
         "dry_run": dry_run,
-        "agent_version": "1.1",
+        "agent_version": "1.2",
         "printers": printers,
     }
 
@@ -406,8 +419,9 @@ def probe_printer_model(host: str, port: int) -> str:
     """
     Best-effort model probe over raw TCP :9100 (Epson-style GS I).
 
-    Many printers ignore this or do not reply on JetDirect. Returns a short
-    label; never raises.
+    OFF by default via PRINT_AGENT_PROBE. Many non-Epson / JetDirect stacks
+    treat GS I as printable data → blank pages or a single glyph. Prefer
+    Settings test-print buttons for live checks.
     """
     try:
         with socket.create_connection((host, port), timeout=2.0) as sock:
@@ -436,9 +450,9 @@ def probe_printer_model(host: str, port: int) -> str:
         return f"unreachable ({exc})"
 
 
-def log_printer_config(*, dry_run: bool) -> dict:
-    """Print resolved kitchen/bar/receipt targets at startup (LAN env, not cloud DB)."""
-    report = build_printer_report(dry_run=dry_run, probe=not dry_run)
+def log_printer_config(*, dry_run: bool, probe: bool) -> dict:
+    """Log kitchen/bar/receipt targets at startup. Does not print jobs."""
+    report = build_printer_report(dry_run=dry_run, probe=probe and not dry_run)
     for row in report["printers"]:
         print(
             f"[printers] {row['role']}={row['host']}:{row['port']} ({row['source']})",
@@ -450,11 +464,6 @@ def log_printer_config(*, dry_run: bool) -> dict:
             "(TCP to the hosts above is skipped)",
             flush=True,
         )
-        print(
-            "[printers] model probe skipped in dry-run "
-            "(raw :9100 has no reliable auto-detect on all brands)",
-            flush=True,
-        )
     else:
         print(
             "[printers] IPs come from this machine's env "
@@ -462,14 +471,26 @@ def log_printer_config(*, dry_run: bool) -> dict:
             "not from the cloud DB.",
             flush=True,
         )
-        seen: set[tuple[str, int]] = set()
-        for row in report["printers"]:
-            key = (row["host"], row["port"])
-            if key in seen:
-                continue
-            seen.add(key)
+        print(
+            "[printers] No paper output on start — only queued jobs "
+            "(and Settings test-print buttons) send ESC/POS.",
+            flush=True,
+        )
+        if probe:
+            seen: set[tuple[str, int]] = set()
+            for row in report["printers"]:
+                key = (row["host"], row["port"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                print(
+                    f"[printers] probe {row['role']} {row['host']}:{row['port']} -> {row['model']}",
+                    flush=True,
+                )
+        else:
             print(
-                f"[printers] probe {row['role']} {row['host']}:{row['port']} -> {row['model']}",
+                "[printers] model probe disabled (PRINT_AGENT_PROBE=0). "
+                "Enable only on Epson-class printers that answer GS I without printing.",
                 flush=True,
             )
     return report
@@ -540,10 +561,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     base = _api_base()
     dry_run = _truthy(_env("PRINT_AGENT_DRY_RUN", "0"))
+    # Default OFF: GS I probe prints garbage on many thermals (blank pages / one glyph).
+    probe = _truthy(_env("PRINT_AGENT_PROBE", "0"))
     poll = float(_env("PRINT_AGENT_POLL_SEC", "2") or "2")
-    print(f"print-agent starting base={base} dry_run={dry_run} poll={poll}s", flush=True)
-    startup_report = log_printer_config(dry_run=dry_run)
-    # Re-probe models rarely; refresh hosts every heartbeat without hammering TCP.
+    print(
+        f"print-agent starting base={base} dry_run={dry_run} probe={probe} poll={poll}s",
+        flush=True,
+    )
+    startup_report = log_printer_config(dry_run=dry_run, probe=probe)
+    # Refresh host list every heartbeat; never auto-probe unless PRINT_AGENT_PROBE=1.
     heartbeat_n = 0
     last_paper_log: object = None
     while True:
@@ -552,7 +578,10 @@ def main(argv: list[str] | None = None) -> int:
             report = (
                 startup_report
                 if heartbeat_n == 1
-                else build_printer_report(dry_run=dry_run, probe=(heartbeat_n % 30 == 0))
+                else build_printer_report(
+                    dry_run=dry_run,
+                    probe=probe and (heartbeat_n % 30 == 0),
+                )
             )
             hb = _request("POST", f"{base}/print-agent/heartbeat", token, report)
             if isinstance(hb, dict) and hb.get("thermal_paper_mm") is not None:

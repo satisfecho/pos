@@ -144,9 +144,24 @@ The agent still improves the ticket when possible: business name header, CR+LF (
 
 ### Printer model detection
 
-**Not reliable as auto-config.** Raw JetDirect `:9100` is usually write-only. On start the agent may send Epson-style `GS I` and log a probe result (`[printers] probe …`). Many brands return nothing; that is normal. Keep setting `KITCHEN_PRINTER_HOST` / `RECEIPT_PRINTER_HOST` yourself.
+**Off by default.** Raw JetDirect `:9100` is usually write-only. An Epson-style `GS I` inquiry (`PRINT_AGENT_PROBE=1`) can make many printers **print garbage** (blank pages or a single glyph) instead of answering. Do **not** enable probe unless you know the device answers without printing.
+
+Normal start only logs host:port. Live paper checks use **Settings → Printing → Test kitchen / bar / receipt**.
+
+Keep setting `KITCHEN_PRINTER_HOST` / `BAR_PRINTER_HOST` / `RECEIPT_PRINTER_HOST` yourself.
 
 Future options (not MVP): SNMP / mDNS discovery, CUPS queues, or optional Settings fields for model hints.
+
+### Security (who can print)
+
+| Surface | Auth | Notes |
+|---------|------|-------|
+| `POST /print-jobs` | Staff JWT + `order:read` | Tenant-scoped; rate-limited (~30/min/user); pending-queue cap |
+| `POST /print-jobs/test` | Staff JWT + `settings:update` | Stricter 10/min/user |
+| `POST /tenant/print-agents` | Staff JWT + `settings:update` | Token shown once; store hash only |
+| `/print-agent/*` | Agent Bearer token | Tenant-scoped jobs only; SaaS-exempt path |
+
+There is **no public** enqueue endpoint. An anonymous internet client cannot push tickets to a restaurant printer without a stolen staff session or agent token. Protect agent tokens like passwords; revoke in Settings if leaked. The agent only opens outbound HTTPS + LAN `:9100` (printers are not exposed to the internet by this design).
 
 ### Troubleshooting
 
@@ -157,5 +172,6 @@ Future options (not MVP): SNMP / mDNS discovery, CUPS queues, or optional Settin
 | TCP print fails | Printer IP/port `:9100`, same LAN as agent; try `PRINT_AGENT_DRY_RUN=1` first |
 | Browser dialog still appears | Expected when `agent_online` is false |
 | Staircase / skewed text | Old agent binary still running? Update/restart `print_agent.py` (CR+LF fix). Confirm dry-run file uses `\r\n` |
+| Blank pages / one glyph on agent start | Old agent with auto `GS I` probe. Update agent (probe off by default). Do not set `PRINT_AGENT_PROBE=1` unless safe for that model. |
 
 See also `docs/PRINTING.md` (design background) and `docs/0015-kitchen-display.md` / `docs/0017-billing-customers-factura.md`.
