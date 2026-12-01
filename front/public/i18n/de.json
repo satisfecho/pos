@@ -1132,7 +1132,7 @@
     "START_ORDER": "Bestellung starten",
     "NO_ORDERS_TABLE_DESC": "Keine aktive Bestellung für diesen Tisch. Öffnen Sie das Menü, um Artikel hinzuzufügen.",
     "COMBINE_FOR_PAYMENT": "{{count}} zur Zahlung verbinden",
-    "COMBINE_CONFIRM_MESSAGE": "{{count}} offene Bestellungen an diesem Tisch zu einer Rechnung verbinden (Summe {{total}})? Positionen landen auf einer Bestellung. Danach eine Vorrechnung / Factura und eine Zahlung. Bestellungen mit Teilzahlungen können nicht verbunden werden.",
+    "COMBINE_CONFIRM_MESSAGE": "{{count}} offene unbezahlt ({{ids}}, Summe {{total}}) zu einer Rechnung verbinden? Inkl. Aktiv und Noch nicht bezahlt. Positionen landen auf einer Bestellung. Danach Vorrechnung / Factura und eine Zahlung. Mit Teilzahlungen nicht möglich.",
     "COMBINE_SUCCESS": "Verbunden zu Bestellung #{{id}}. Mit Jetzt zahlen abschließen.",
     "COMBINE_FAILED": "Tischbestellungen konnten nicht verbunden werden"
   },

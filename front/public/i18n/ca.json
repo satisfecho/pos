@@ -1275,7 +1275,7 @@
     "START_ORDER": "Iniciar comanda",
     "NO_ORDERS_TABLE_DESC": "No hi ha comanda activa per a aquesta taula. Obriu el menú per afegir productes.",
     "COMBINE_FOR_PAYMENT": "Uneix {{count}} per pagar",
-    "COMBINE_CONFIRM_MESSAGE": "Uneixes {{count}} comandes obertes d'aquesta taula en un compte (total {{total}})? Les línies passen a una comanda. Després una pre-compte / Factura i un pagament. No es poden unir comandes amb pagaments parcials.",
+    "COMBINE_CONFIRM_MESSAGE": "Uneixes {{count}} comandes sense pagar ({{ids}}, total {{total}}) en un compte? Inclou Actives i No pagades. Les línies passen a una comanda. Després pre-compte / Factura i un pagament. No es poden unir amb pagaments parcials.",
     "COMBINE_SUCCESS": "Unit al comanda #{{id}}. Obriu Paga ara.",
     "COMBINE_FAILED": "No s'han pogut unir les comandes de la taula"
   },

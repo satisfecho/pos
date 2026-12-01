@@ -1132,7 +1132,7 @@
     "START_ORDER": "Démarrer la commande",
     "NO_ORDERS_TABLE_DESC": "Aucune commande active pour cette table. Ouvrez le menu pour ajouter des articles.",
     "COMBINE_FOR_PAYMENT": "Fusionner {{count}} pour payer",
-    "COMBINE_CONFIRM_MESSAGE": "Fusionner {{count}} commandes ouvertes de cette table en une addition (total {{total}}) ? Les lignes passent sur une commande. Ensuite une pré-addition / Factura et un paiement. Impossible si paiements partiels.",
+    "COMBINE_CONFIRM_MESSAGE": "Fusionner {{count}} commandes non payées ({{ids}}, total {{total}}) en une addition ? Inclut Actives et Non payées. Les lignes passent sur une commande. Ensuite pré-addition / Factura et un paiement. Impossible avec paiements partiels.",
     "COMBINE_SUCCESS": "Fusionné dans la commande #{{id}}. Ouvrez Payer maintenant.",
     "COMBINE_FAILED": "Impossible de fusionner les commandes de la table"
   },

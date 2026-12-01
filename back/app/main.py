@@ -10910,7 +10910,7 @@ def combine_table_open_orders(
     table_id: int,
     current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_MARK_PAID))],
     session: Session = Depends(get_session),
-) -> dict:
+) -> JSONResponse:
     """
     Merge unpaid open table orders for this table (and joined group members) into one order.
 
@@ -10955,11 +10955,17 @@ def combine_table_open_orders(
                 detail=f"Order #{o.id} already has payments; finish or void them before combining",
             )
 
+    def _combine_target_key(o: models.Order) -> tuple[int, int]:
+        # Prefer live kitchen/service tickets over old "completed but unpaid" rows,
+        # then the newest id. Avoid absorbing fresh tickets into a July zombie bill.
+        completed_penalty = 1 if o.status == models.OrderStatus.completed else 0
+        return (completed_penalty, -(o.id or 0))
+
     target: models.Order | None = None
     if table.active_order_id:
         target = next((o for o in open_orders if o.id == table.active_order_id), None)
     if target is None:
-        target = sorted(open_orders, key=lambda o: o.id or 0)[0]
+        target = sorted(open_orders, key=_combine_target_key)[0]
     sources = [o for o in open_orders if o.id != target.id]
     source_ids = [o.id for o in sources if o.id is not None]
 
@@ -11013,6 +11019,13 @@ def combine_table_open_orders(
     if names:
         target.customer_name = " + ".join(names)[:200]
     target.notes = " | ".join(note_bits)[:2000]
+    # Re-open a completed unpaid target when live tickets were merged into it.
+    if target.status == models.OrderStatus.completed and any(
+        o.status
+        not in (models.OrderStatus.completed, models.OrderStatus.cancelled)
+        for o in sources
+    ):
+        target.status = models.OrderStatus.ready
     session.add(target)
 
     for mid in member_ids:
@@ -11028,12 +11041,15 @@ def combine_table_open_orders(
 
     session.commit()
     session.refresh(target)
-    return {
-        "order_id": target.id,
-        "merged_from_order_ids": source_ids,
-        "table_ids": member_ids,
-        "customer_name": target.customer_name,
-    }
+    # JSONResponse so slowapi can inject rate-limit headers (plain dict → 500 after commit).
+    return JSONResponse(
+        content={
+            "order_id": target.id,
+            "merged_from_order_ids": source_ids,
+            "table_ids": member_ids,
+            "customer_name": target.customer_name,
+        }
+    )
 
 
 @app.delete("/table-groups/{group_id}")

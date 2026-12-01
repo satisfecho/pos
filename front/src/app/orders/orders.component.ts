@@ -4057,8 +4057,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
     const open = this.unpaidOpenOrdersInScope();
     if (tid == null || open.length < 2 || this.combineInFlight()) return;
     const total = this.formatPrice(this.unpaidOpenOrdersInScopeTotalCents());
+    const ids = open.map((o) => `#${o.id}`).join(', ');
     this.openConfirmModal(
-      this.translate.instant('ORDERS.COMBINE_CONFIRM_MESSAGE', { count: open.length, total }),
+      this.translate.instant('ORDERS.COMBINE_CONFIRM_MESSAGE', { count: open.length, total, ids }),
       () => this.confirmCombineScopedOpenOrders(),
       { confirmText: this.translate.instant('ORDERS.COMBINE_FOR_PAYMENT', { count: open.length }) },
     );

@@ -1132,7 +1132,7 @@
     "START_ORDER": "Iniciar pedido",
     "NO_ORDERS_TABLE_DESC": "No hay pedido activo para esta mesa. Abre el menú para añadir productos.",
     "COMBINE_FOR_PAYMENT": "Unir {{count}} para pagar",
-    "COMBINE_CONFIRM_MESSAGE": "¿Unir {{count}} pedidos abiertos de esta mesa en una sola cuenta (total {{total}})? Las líneas pasan a un pedido. Luego puede imprimir una pre-cuenta / Factura y cobrar una vez. No se pueden unir pedidos con pagos parciales.",
+    "COMBINE_CONFIRM_MESSAGE": "¿Unir {{count}} pedidos sin pagar ({{ids}}, total {{total}}) en una sola cuenta? Incluye Activos y No pagados. Las líneas pasan a un pedido. Luego una pre-cuenta / Factura y un cobro. No se pueden unir pedidos con pagos parciales.",
     "COMBINE_SUCCESS": "Unido en el pedido #{{id}}. Abra Pagar ahora para cobrar.",
     "COMBINE_FAILED": "No se pudieron unir los pedidos de la mesa"
   },

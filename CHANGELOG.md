@@ -63,6 +63,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
 
 
+## [2.2.2] - 2026-12-01
+
+### Fixed
+
+- **Combine table orders toast / 500:** `POST /tables/{id}/combine-open-orders` returned a plain dict under slowapi, so the merge could commit and still show **Could not combine table orders**. Now returns `JSONResponse`. Target pick prefers newest live tickets over old completed unpaid rows.
+
 ## [2.2.1] - 2026-12-01
 
 ### Added

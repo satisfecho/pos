@@ -140,3 +140,37 @@ class TestCombineTableOpenOrders(PgClientTestCase):
             headers=self.headers,
         )
         self.assertEqual(r.status_code, 400, r.text)
+
+    def test_combine_prefers_newest_live_over_old_completed(self) -> None:
+        """When active_order_id is paid/missing from open set, do not absorb into oldest completed."""
+        old = self._make_order(name="OldCompleted")
+        old.status = models.OrderStatus.completed
+        self.session.add(old)
+        self.session.commit()
+
+        live_a = self._make_order(name="LiveA")
+        live_b = self._make_order(name="LiveB")
+        self.table.active_order_id = None
+        self.session.add(self.table)
+        self.session.commit()
+
+        r = self.client.post(
+            f"/tables/{self.table.id}/combine-open-orders",
+            headers=self.headers,
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertEqual(body["order_id"], live_b.id)
+        self.assertCountEqual(body["merged_from_order_ids"], [old.id, live_a.id])
+
+        self.session.refresh(old)
+        self.session.refresh(live_a)
+        self.session.refresh(live_b)
+        self.assertIsNotNone(old.deleted_at)
+        self.assertIsNotNone(live_a.deleted_at)
+        self.assertIsNone(live_b.deleted_at)
+        self.assertEqual(live_b.status, models.OrderStatus.ready)
+        items = self.session.exec(
+            select(models.OrderItem).where(models.OrderItem.order_id == live_b.id)
+        ).all()
+        self.assertEqual(len(items), 3)
