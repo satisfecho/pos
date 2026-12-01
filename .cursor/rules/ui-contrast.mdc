@@ -12,4 +12,5 @@ When you change colours, backgrounds, or chrome under `front/`:
 2. Prefer shared tokens (`--color-text` on light surfaces, `--color-on-primary` on primary fills, `--color-on-bg` / `--hero-header-fg` via `pickContrastingForeground` in `front/src/app/shared/public-brand-colors.ts`) over one-off hex pairs.
 3. Tenant public washes (`public_background_color`) may be light or dark - never assume white or black ink is always safe on the sticky guest nav, menu wash headings, or chips. See `docs/0028-tenant-public-branding.md` (#408, #411, menu `--color-on-bg`).
 4. Controls that sit on a wash must use `--color-subtle` / `--color-surface` fills, not `--color-bg`, unless chip/label ink is `pickContrastingForeground(fill)`.
-5. If contrast fails, fix tokens/styles before shipping; do not leave unreadable UI for the tester to catch alone.
+5. Modal / bottom sheets on public menu pages must not inherit the tenant wash as `--color-bg` (reset to `--color-subtle` on the sheet) so Total banners and icon tiles stay readable.
+6. If contrast fails, fix tokens/styles before shipping; do not leave unreadable UI for the tester to catch alone.

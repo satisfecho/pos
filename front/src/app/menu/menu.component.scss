@@ -2332,6 +2332,9 @@ $cart-expanded-max: 60vh;
   background: var(--color-surface);
   border-radius: 20px 20px 0 0;
   animation: slideUp 0.3s ease;
+  // Sheets are light surfaces: do not inherit the page wash as --color-bg
+  // (Total banner / option icons were navy-on-navy under dark tenant branding).
+  --color-bg: var(--color-subtle, #faf9f7);
 
   @include for-tablet-portrait-up {
     max-width: 400px;
@@ -2655,9 +2658,9 @@ $cart-expanded-max: 60vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-bg);
+  background: var(--color-primary-light, var(--color-subtle, #faf9f7));
   border-radius: var(--radius-md);
-  color: var(--color-text);
+  color: var(--color-primary);
 }
 
 .payment-option-text {
@@ -2750,7 +2753,8 @@ $cart-expanded-max: 60vh;
   justify-content: space-between;
   align-items: center;
   padding: var(--space-4);
-  background: var(--color-bg);
+  background: var(--color-subtle, #faf9f7);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   margin-bottom: var(--space-4);
 
@@ -2762,7 +2766,7 @@ $cart-expanded-max: 60vh;
   .payment-value {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-text);
   }
 }
 
