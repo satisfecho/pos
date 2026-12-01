@@ -64,6 +64,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
 
 
+## [2.2.5] - 2026-12-01
+
+### Fixed
+
+- **Dashboard Urdu onboarding / Setup copy (#488):** Under locale Urdu, the staff home onboarding checklist and Settings Setup chrome no longer stay in English next to RTL dashboard text.
+
 ## [2.2.4] - 2026-12-01
 
 ### Fixed
