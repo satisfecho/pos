@@ -1125,7 +1125,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Articulo eliminado",
     "AUDIT_ACTION_ITEM_EDIT": "Articulo editado",
     "STRICT_MUST_PAY_BLOCKED": "No se puede eliminar: pedido sin pagar (pago obligatorio). Cobra el pago o desactiva la opción en Ajustes → Pagos.",
-    "FLOOR_SURCHARGE": "Recargo de planta ({{percent}}%)"
+    "FLOOR_SURCHARGE": "Recargo de planta ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "No se pudo añadir el artículo al pedido.",
+    "STAFF_MENU_TOKEN_REQUIRED": "Falta el acceso de menú del personal. Cierre y vuelva a abrir Editar pedido."
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",

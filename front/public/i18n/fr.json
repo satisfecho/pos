@@ -1125,7 +1125,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
     "STRICT_MUST_PAY_BLOCKED": "Suppression impossible : commande non payée (paiement obligatoire). Encaissez ou désactivez l'option dans Paramètres → Paiements.",
-    "FLOOR_SURCHARGE": "Supplément étage ({{percent}}%)"
+    "FLOOR_SURCHARGE": "Supplément étage ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "Impossible d'ajouter l'article à la commande.",
+    "STAFF_MENU_TOKEN_REQUIRED": "Accès menu staff manquant. Fermez puis rouvrez Modifier la commande."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",

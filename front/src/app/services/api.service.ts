@@ -2239,6 +2239,8 @@ export interface OrderCreate {
   customer_name?: string;  // Optional customer name
   pin?: string;  // Required PIN for table ordering
   staff_access?: string;  // Staff link token: when valid, PIN is not required
+  /** Staff edit modal: add lines to this order (requires staff_access). */
+  target_order_id?: number | null;
   latitude?: number | null;  // Optional GPS latitude for location verification
   longitude?: number | null;  // Optional GPS longitude for location verification
 }

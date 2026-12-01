@@ -1268,7 +1268,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
-    "FLOOR_SURCHARGE": "फ़्लोर सरचार्ज ({{percent}}%)"
+    "FLOOR_SURCHARGE": "फ़्लोर सरचार्ज ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "आइटम ऑर्डर में नहीं जोड़ा जा सका.",
+    "STAFF_MENU_TOKEN_REQUIRED": "स्टाफ मेनू पहुँच नहीं मिली. एडिट ऑर्डर बंद करें और फिर खोलें."
   },
   "CUSTOMERS": {
     "TITLE": "ग्राहक (इनवॉइस)",

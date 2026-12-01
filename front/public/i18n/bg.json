@@ -1125,7 +1125,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
-    "FLOOR_SURCHARGE": "Надбавка за етаж ({{percent}}%)"
+    "FLOOR_SURCHARGE": "Надбавка за етаж ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "Артикулът не можа да бъде добавен към поръчката.",
+    "STAFF_MENU_TOKEN_REQUIRED": "Липсва достъп до менюто за персонал. Затворете и отворете отново редакцията."
   },
   "CUSTOMERS": {
     "TITLE": "Клиенти (фактура)",

@@ -1125,7 +1125,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Position entfernt",
     "AUDIT_ACTION_ITEM_EDIT": "Position bearbeitet",
     "STRICT_MUST_PAY_BLOCKED": "Löschen nicht möglich: unbezahlte Bestellung (strikt bezahlen). Zahlung einziehen oder Einstellung unter Einstellungen → Zahlungen deaktivieren.",
-    "FLOOR_SURCHARGE": "Etagen-Zuschlag ({{percent}}%)"
+    "FLOOR_SURCHARGE": "Etagen-Zuschlag ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "Artikel konnte nicht zur Bestellung hinzugefügt werden.",
+    "STAFF_MENU_TOKEN_REQUIRED": "Mitarbeiter-Menüzugriff fehlt. Bestellung schließen und erneut bearbeiten."
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",

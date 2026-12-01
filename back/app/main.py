@@ -14648,15 +14648,29 @@ def create_order(
     tenant = session.get(models.Tenant, table.tenant_id)
 
     # ============ TABLE ACTIVATION & PIN VALIDATION ============
-    # Check if table is active (staff has opened it)
-    if not table.is_active:
+    # Staff edit / Open menu: valid staff_access skips PIN and may order even if the table
+    # session was closed (common after join / expand). Guests still need an active table.
+    staff_skip_pin = bool(
+        order_data.staff_access and _verify_staff_menu_token(table_token, order_data.staff_access)
+    )
+    if not table.is_active and not staff_skip_pin and not _is_take_away_table(table):
         raise HTTPException(
-            status_code=403, 
-            detail="Table is not accepting orders. Please ask staff to activate the table."
+            status_code=403,
+            detail="Table is not accepting orders. Please ask staff to activate the table.",
         )
 
+    if staff_skip_pin and not table.is_active:
+        import secrets
+
+        table.is_active = True
+        if not (table.order_pin or "").strip():
+            table.order_pin = str(secrets.randbelow(9000) + 1000)
+        if table.activated_at is None:
+            table.activated_at = datetime.now(timezone.utc)
+        session.add(table)
+        session.flush()
+
     # Validate PIN (with rate limiting). Skip for take-away/home ordering tables or valid staff_access.
-    staff_skip_pin = order_data.staff_access and _verify_staff_menu_token(table_token, order_data.staff_access)
     if not _is_take_away_table(table) and not staff_skip_pin:
         redis_conn = get_redis()
         attempts_key = None
@@ -14708,13 +14722,59 @@ def create_order(
     # Order is created when table is activated only as a slot; we create it on first item add.
     # If no active order yet, we will create one below (requires at least one item).
     order = None
-    if table.active_order_id:
+    is_new_order = False
+    if (
+        staff_skip_pin
+        and order_data.target_order_id is not None
+        and int(order_data.target_order_id) > 0
+    ):
+        candidate = session.get(models.Order, int(order_data.target_order_id))
+        if (
+            candidate is None
+            or candidate.deleted_at is not None
+            or candidate.table_id != table.id
+            or candidate.tenant_id != table.tenant_id
+        ):
+            raise HTTPException(
+                status_code=404,
+                detail="Target order not found for this table.",
+            )
+        if candidate.status in (models.OrderStatus.paid, models.OrderStatus.cancelled):
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot add items to a paid or cancelled order.",
+            )
+        order = candidate
+        table.active_order_id = order.id
+        session.add(table)
+        session.flush()
+
+    if order is None and table.active_order_id:
         order = session.get(models.Order, table.active_order_id)
         if order and order.status in (
             models.OrderStatus.paid,
             models.OrderStatus.cancelled,
         ):
             order = None  # Will create a new order below if we have items
+
+    if order is None and staff_skip_pin:
+        # Prefer the latest unpaid open/completed order on this table (staff edit after close).
+        order = session.exec(
+            select(models.Order)
+            .where(
+                models.Order.table_id == table.id,
+                models.Order.tenant_id == table.tenant_id,
+                models.Order.deleted_at.is_(None),
+                models.Order.status.notin_(
+                    [models.OrderStatus.paid, models.OrderStatus.cancelled]
+                ),
+            )
+            .order_by(models.Order.id.desc())
+        ).first()
+        if order is not None:
+            table.active_order_id = order.id
+            session.add(table)
+            session.flush()
 
     if order is None:
         # No order yet, or previous shared order was paid/cancelled: create new order only if customer is adding items

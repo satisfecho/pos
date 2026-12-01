@@ -1932,6 +1932,8 @@ class OrderCreate(SQLModel):
     customer_name: str | None = None  # Optional customer name
     pin: str | None = None  # Required PIN for table ordering
     staff_access: str | None = None  # Staff link token: when valid, PIN is not required
+    # Staff edit modal: add lines to this order (requires valid staff_access; same table).
+    target_order_id: int | None = None
     latitude: float | None = None  # Optional GPS latitude for location verification
     longitude: float | None = None  # Optional GPS longitude for location verification
 

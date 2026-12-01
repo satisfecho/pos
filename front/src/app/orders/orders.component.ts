@@ -321,7 +321,7 @@ ModuleRegistry.registerModules([
                           </button>
                         }
                         <button type="button" class="btn btn-edit-order" (click)="openOrderEdit(order)" [title]="'ORDERS.EDIT_ORDER' | translate">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
                             <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
                           </svg>
@@ -656,7 +656,7 @@ ModuleRegistry.registerModules([
                             </button>
                           }
                           <button type="button" class="btn btn-edit-order" (click)="openOrderEdit(order)" [title]="'ORDERS.EDIT_ORDER' | translate">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
                               <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
                             </svg>
@@ -890,6 +890,10 @@ ModuleRegistry.registerModules([
                             </button>
                           }
                           <button type="button" class="btn btn-edit-order" (click)="openOrderEdit(order)" [title]="'ORDERS.EDIT_ORDER' | translate">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
                             {{ 'COMMON.EDIT' | translate }}
                           </button>
                           @if (isSatisfechoDelivery(order) && canUpdateStatus() && order.status !== 'cancelled') {
@@ -962,7 +966,12 @@ ModuleRegistry.registerModules([
           <div class="modal-overlay">
             <div class="modal modal-order-edit" (click)="$event.stopPropagation()" appFocusFirstInput>
               <div class="modal-header">
-                <h3>{{ 'ORDERS.EDIT_ORDER' | translate }} — #{{ order.id }} {{ order.table_name }}</h3>
+                <h3 class="edit-order-title">
+                  <span class="edit-order-title-main">{{ 'COMMON.EDIT' | translate }} #{{ order.id }}</span>
+                  @if (order.table_name) {
+                    <span class="edit-order-title-sub">{{ order.table_name }}</span>
+                  }
+                </h3>
                 <button class="icon-btn" (click)="closeOrderEdit()">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M18 6L6 18M6 6l12 12"/>
@@ -1029,7 +1038,12 @@ ModuleRegistry.registerModules([
                         }
                       </select>
                       <input type="number" class="quantity-input" [(ngModel)]="addItemQuantity" min="1" name="addQty" />
-                      <button type="button" class="btn btn-primary" (click)="addItemToEditOrder()" [disabled]="!addItemProductId || addItemQuantity < 1 || addingItem()">
+                      <button
+                        type="button"
+                        class="btn btn-primary"
+                        (click)="addItemToEditOrder()"
+                        [disabled]="!addItemProductId || addItemQuantity < 1 || addingItem() || !staffMenuToken"
+                      >
                         {{ addingItem() ? ('COMMON.LOADING' | translate) : ('COMMON.ADD' | translate) }}
                       </button>
                     </div>
@@ -1821,13 +1835,22 @@ ModuleRegistry.registerModules([
     }
     .order-header-main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1; }
     .btn-edit-order {
-      display: inline-flex; align-items: center; gap: var(--space-2);
-      padding: var(--space-2) var(--space-3); min-height: 44px;
-      border-radius: 14px; font-size: 0.875rem; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.55rem 0.9rem; min-height: 48px; min-width: 6.5rem;
+      border-radius: 14px; font-size: 1rem; font-weight: 600;
       border: 1px solid var(--color-border); background: var(--color-surface);
       color: var(--color-text); cursor: pointer; transition: all 0.15s;
+      white-space: nowrap;
     }
     .btn-edit-order:hover { background: var(--color-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .edit-order-title {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem;
+      margin: 0; font-size: 1.15rem; line-height: 1.25; min-width: 0;
+    }
+    .edit-order-title-main { font-weight: 700; }
+    .edit-order-title-sub {
+      font-size: 0.9rem; font-weight: 500; color: var(--color-text-muted, #666);
+    }
     .btn-urgent {
       display: inline-flex; align-items: center; gap: var(--space-2);
       padding: var(--space-2) var(--space-3); min-height: 44px;
@@ -2273,8 +2296,8 @@ ModuleRegistry.registerModules([
       display: inline-flex !important;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       padding: 0 !important;
       cursor: pointer;
       background: #fff !important;
@@ -3056,7 +3079,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
           const editTitle = this.translate.instant('ORDERS.EDIT_ORDER');
           const safeEditTitle = (editTitle || 'Edit').replace(/"/g, '&quot;');
           const editIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-          return `<button type="button" class="btn-edit-order-row" data-order-id="${id}" title="${safeEditTitle}" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;cursor:pointer;background:#fff;color:#333;border:1px solid #ddd;border-radius:8px;">${editIcon}</button>`;
+          return `<button type="button" class="btn-edit-order-row" data-order-id="${id}" title="${safeEditTitle}" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;cursor:pointer;background:#fff;color:#333;border:1px solid #ddd;border-radius:10px;">${editIcon}</button>`;
         },
       },
       {
@@ -3505,7 +3528,11 @@ export class OrdersComponent implements OnInit, OnDestroy {
 
   addItemToEditOrder() {
     const order = this.editOrder();
-    if (!order?.table_token || !this.addItemProductId || this.addItemQuantity < 1 || !this.staffMenuToken) return;
+    if (!order?.table_token || !this.addItemProductId || this.addItemQuantity < 1) return;
+    if (!this.staffMenuToken) {
+      this.showToast(this.translate.instant('ORDERS.STAFF_MENU_TOKEN_REQUIRED'), 'error');
+      return;
+    }
     this.addingItem.set(true);
     const lm = this.buildLineModifiersFromStrings(
       this.addItemModifiersRemove,
@@ -3521,22 +3548,34 @@ export class OrdersComponent implements OnInit, OnDestroy {
     if (note) row.notes = note;
     if (lm) row.line_modifiers = lm;
     const items: OrderItemCreate[] = [row];
-    this.api.submitOrder(order.table_token, { items, staff_access: this.staffMenuToken }).subscribe({
-      next: () => {
-        this.addingItem.set(false);
-        this.addItemProductId = null;
-        this.addItemQuantity = 1;
-        this.addItemNotes = '';
-        this.addItemModifiersRemove = '';
-        this.addItemModifiersAdd = '';
-        this.addItemModifiersSubstitute = '';
-        this.refreshEditOrder(order.id);
-      },
-      error: () => {
-        this.addingItem.set(false);
-        this.showToast(this.translate.instant('ORDERS.FAILED_TO_UPDATE_ITEM'), 'error');
-      }
-    });
+    this.api
+      .submitOrder(order.table_token, {
+        items,
+        staff_access: this.staffMenuToken,
+        target_order_id: order.id,
+      })
+      .subscribe({
+        next: () => {
+          this.addingItem.set(false);
+          this.addItemProductId = null;
+          this.addItemQuantity = 1;
+          this.addItemNotes = '';
+          this.addItemModifiersRemove = '';
+          this.addItemModifiersAdd = '';
+          this.addItemModifiersSubstitute = '';
+          this.refreshEditOrder(order.id);
+        },
+        error: (err) => {
+          this.addingItem.set(false);
+          const detail = err?.error?.detail;
+          this.showToast(
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('ORDERS.FAILED_TO_ADD_ORDER_ITEM'),
+            'error'
+          );
+        },
+      });
   }
 
   saveEditOrderBilling() {

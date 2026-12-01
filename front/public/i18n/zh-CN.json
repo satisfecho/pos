@@ -1268,7 +1268,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
-    "FLOOR_SURCHARGE": "楼层附加费 ({{percent}}%)"
+    "FLOOR_SURCHARGE": "楼层附加费 ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "无法将商品加入订单。",
+    "STAFF_MENU_TOKEN_REQUIRED": "缺少员工菜单访问权限。请关闭后重新打开“编辑订单”。"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",

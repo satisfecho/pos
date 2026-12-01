@@ -1268,7 +1268,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
     "STRICT_MUST_PAY_BLOCKED": "No es pot eliminar: comanda sense pagar (pagament obligatori). Cobra el pagament o desactiva l'opció a Configuració → Pagaments.",
-    "FLOOR_SURCHARGE": "Recàrrec de planta ({{percent}}%)"
+    "FLOOR_SURCHARGE": "Recàrrec de planta ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "No s'ha pogut afegir l'article a la comanda.",
+    "STAFF_MENU_TOKEN_REQUIRED": "Falta l'accés de menú del personal. Tanqueu i torneu a obrir Editar comanda."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",

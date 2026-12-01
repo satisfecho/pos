@@ -1302,7 +1302,9 @@
     "AUDIT_ACTION_ITEM_REMOVE": "Item removed",
     "AUDIT_ACTION_ITEM_EDIT": "Item edited",
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
-    "FLOOR_SURCHARGE": "Floor surcharge ({{percent}}%)"
+    "FLOOR_SURCHARGE": "Floor surcharge ({{percent}}%)",
+    "FAILED_TO_ADD_ORDER_ITEM": "Could not add the item to the order.",
+    "STAFF_MENU_TOKEN_REQUIRED": "Staff menu access is missing. Close and open Edit order again."
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",
