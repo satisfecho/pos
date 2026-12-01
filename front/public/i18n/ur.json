@@ -2612,7 +2612,8 @@
     "PRINTING_PROTOCOL_HINT": "ESC/POS تھرمل رول پرنٹر کے لیے ہے۔ آفس پرنٹر ESC بائٹس کو سمائلی دکھاتے ہیں اور صفحات توڑتے ہیں — Plain منتخب کریں۔",
     "PRINTING_PROTOCOL_PLAIN_WARN": "Plain text آفس پرنٹر پر ٹیسٹ کے لیے ہے۔ پروڈکشن کچن کے لیے اصل ESC/POS تھرمل درکار ہے۔",
     "PRINTING_AGENT_UPDATE": "براہ کرم پرنٹ ایجنٹ اپ ڈیٹ کریں — نیا ورژن یہاں دستیاب ہے:",
-    "PRINTING_AGENT_UPDATE_VERSIONS": "انسٹال → متوقع:"
+    "PRINTING_AGENT_UPDATE_VERSIONS": "انسٹال → متوقع:",
+    "PROMOS_SAVE": "پروموشن محفوظ کریں"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

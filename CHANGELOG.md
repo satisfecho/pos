@@ -14,6 +14,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Thermal layout research:** `docs/0071-thermal-receipt-layout-research.md` - how other POS systems get nicer thermal tickets (ESC/POS graphics vs full raster); linked from `docs/0070-hardware-printing.md`.
 - **Settings → Email test send:** **Send test email** button posts `POST /tenant/settings/test-email` and delivers a short message to the signed-in user (optional `to_email`). See `docs/0056-gmail-setup.md`.
 
+### Changed
+
+- **Print agent help:** Missing `PRINT_AGENT_TOKEN` (and `-h` / `--help`) shows Linux, PowerShell, and cmd examples plus a link to `docs/0070-hardware-printing.md`.
+- **Print agent startup:** Logs resolved kitchen/receipt printer host:port (from local env) when the token is set; docs note why IPs stay on the LAN agent, not the cloud DB.
+- **SMTP TLS default:** Settings → Email **Use TLS** defaults to on when unset (`smtp_use_tls ?? true`).
+- **Company location copy:** About body and open-source footer tagline say Barcelona (no El Masnou); Los Mochis stays.
+- **Agent loop git-sync block (#487):** Parked for human recovery on the agent host (`unmerged-before-pull`); amvara3 local sync stays healthy. No product change until the stamp clears.
+- **Settings → Promotions edit:** Edit existing promos (name, %, category, channel, start/end time); list shows start + end time columns.
+
 ### Fixed
 
 - **Mark-as-paid modal scroll:** Payment / finish dialog is wider and uses a scrollable body so tip, split-pay, and loyalty controls stay reachable on short screens.
@@ -28,14 +37,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Loyalty save toast:** Settings → Loyalty save feedback uses a top toast (auto-hide) instead of inline “Success” next to the button.
 - **Settings save toast:** Success (and save-error) toasts auto-hide after 4 seconds instead of lingering for 60 seconds.
 - **Settings cash-only checkbox:** Stop applying full-width text-input styles to checkboxes so Setup / Payments “Cash-only” control stays compact.
-
-### Changed
-
-- **Print agent help:** Missing `PRINT_AGENT_TOKEN` (and `-h` / `--help`) shows Linux, PowerShell, and cmd examples plus a link to `docs/0070-hardware-printing.md`.
-- **Print agent startup:** Logs resolved kitchen/receipt printer host:port (from local env) when the token is set; docs note why IPs stay on the LAN agent, not the cloud DB.
-- **SMTP TLS default:** Settings → Email **Use TLS** defaults to on when unset (`smtp_use_tls ?? true`).
-- **Company location copy:** About body and open-source footer tagline say Barcelona (no El Masnou); Los Mochis stays.
-- **Agent loop git-sync block (#487):** Parked for human recovery on the agent host (`unmerged-before-pull`); amvara3 local sync stays healthy. No product change until the stamp clears.
 
 ## [2.2.0] - 2026-12-01
 

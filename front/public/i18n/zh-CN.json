@@ -2755,7 +2755,8 @@
     "PRINTING_PROTOCOL_HINT": "ESC/POS 用于热敏小票机。办公喷墨会把 ESC 字节打成笑脸并分页 — 请选纯文本。",
     "PRINTING_PROTOCOL_PLAIN_WARN": "纯文本仅适合办公机测试。正式厨房请使用真正的 ESC/POS 热敏打印机。",
     "PRINTING_AGENT_UPDATE": "请更新打印代理 — 新版本地址：",
-    "PRINTING_AGENT_UPDATE_VERSIONS": "已安装 → 期望："
+    "PRINTING_AGENT_UPDATE_VERSIONS": "已安装 → 期望：",
+    "PROMOS_SAVE": "保存促销"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
