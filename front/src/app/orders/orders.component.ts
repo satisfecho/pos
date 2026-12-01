@@ -2324,12 +2324,13 @@ ModuleRegistry.registerModules([
       overflow: hidden;
     }
     .grid-container .btn-factura-row,
-    .grid-container .btn-edit-order-row {
+    .grid-container .btn-edit-order-row,
+    .grid-container .btn-delete-order-row {
       display: inline-flex !important;
       align-items: center;
       justify-content: center;
-      width: 48px;
-      height: 48px;
+      width: 40px;
+      height: 40px;
       padding: 0 !important;
       cursor: pointer;
       background: #fff !important;
@@ -2338,12 +2339,19 @@ ModuleRegistry.registerModules([
       border-radius: 8px;
       transition: background 0.15s ease;
     }
+    .grid-container .btn-delete-order-row {
+      color: #666 !important;
+    }
     .grid-container .btn-factura-row:hover,
-    .grid-container .btn-edit-order-row:hover {
+    .grid-container .btn-edit-order-row:hover,
+    .grid-container .btn-delete-order-row:hover {
       background: #f5f5f5 !important;
     }
     .grid-container .btn-factura-row svg,
-    .grid-container .btn-edit-order-row svg {
+    .grid-container .btn-edit-order-row svg,
+    .grid-container .btn-delete-order-row svg {
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
     }
 
@@ -3142,7 +3150,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
           const editTitle = this.translate.instant('ORDERS.EDIT_ORDER');
           const safeEditTitle = (editTitle || 'Edit').replace(/"/g, '&quot;');
           const editIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-          return `<button type="button" class="btn-edit-order-row" data-order-id="${id}" title="${safeEditTitle}" style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;cursor:pointer;background:#fff;color:#333;border:1px solid #ddd;border-radius:10px;">${editIcon}</button>`;
+          return `<button type="button" class="btn-edit-order-row" data-order-id="${id}" title="${safeEditTitle}" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;cursor:pointer;background:#fff;color:#333;border:1px solid #ddd;border-radius:8px;">${editIcon}</button>`;
         },
       },
       {
