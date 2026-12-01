@@ -31,6 +31,34 @@ UPSTREAM_PREFLIGHT="${REPO_ROOT}/scripts/upstream-repos-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
+
+# Host role: full coding loop (default) vs production ops (logs + alert only).
+# amvara9 should use AGENT_LOOP_MODE=prod-ops so /development/pos stays on master.
+apply_agent_loop_mode() {
+  local mode="${AGENT_LOOP_MODE:-full}"
+  case "$mode" in
+    full|"")
+      AGENT_LOOP_MODE=full
+      ;;
+    prod-ops|prod_ops|prod)
+      AGENT_LOOP_MODE=prod-ops
+      # Never checkout development on the production tree.
+      AGENT_GIT_SYNC=0
+      AGENT_PROMOTE=0
+      export AGENT_GIT_SYNC AGENT_PROMOTE AGENT_LOOP_MODE
+      echo "----- AGENT_LOOP_MODE=prod-ops (logs + severe-log alert only; no git-sync-development, no coding, no promote)"
+      ;;
+    *)
+      echo "ERROR: unknown AGENT_LOOP_MODE=${mode} (use full or prod-ops)" >&2
+      exit 1
+      ;;
+  esac
+}
+
+is_prod_ops_mode() {
+  [[ "${AGENT_LOOP_MODE:-full}" == "prod-ops" ]]
+}
+
 cd "$SCRIPTDIR" || exit 1
 
 # Stale GITHUB_TOKEN/GH_TOKEN in the environment override gh keyring auth and cause 401s.
@@ -628,6 +656,10 @@ step_log_reviewer() {
   maybe_escalate_severe_log_signals "$ctx"
   echo "----- 001 preflight digest: $ctx"
   warn_001_github_auth_if_needed
+  if is_prod_ops_mode; then
+    echo "----- log reviewer (001) (prod-ops: preflight + severe-log escalate only; no cursor-agent, no FEAT/NEW intake)"
+    return 0
+  fi
   if should_run_001_cursor_agent; then
     if ! have_cursor_agent; then
       echo "----- log reviewer (001) (skip: cursor-agent not on PATH — this run wanted cursor-agent)" >&2
@@ -1127,6 +1159,11 @@ step_feat_stale_reject() {
 
 run_full_cycle() {
   echo "$(date)"
+  apply_agent_loop_mode
+  if is_prod_ops_mode; then
+    run_step "001 log reviewer (prod-ops)" step_log_reviewer
+    return 0
+  fi
   run_step "001 log reviewer" step_log_reviewer
   run_step "005 marketing repos" step_marketing_repos
   run_step "008 enhancement reviewer" step_enhancement_reviewer
@@ -1190,6 +1227,7 @@ Usage: $(basename "$0") [COMMAND]
     help, -h, --help   Show this help
 
 Environment:
+  AGENT_LOOP_MODE            full (default) or prod-ops. prod-ops = Docker log preflight + severe-log GitHub alert only; forces AGENT_GIT_SYNC=0 and AGENT_PROMOTE=0 (use on amvara9).
   AGENT_LOOP_SLEEP_MINUTES   Sleep between full cycles when looping (default: 5).
   AGENT_PROMOTE              If 0, skip 009 daily promote (default: 1).
   AGENT_PROMOTE_INTERVAL_HOURS  Min hours since last master tip before promote (default: 24).
@@ -1261,10 +1299,14 @@ if [[ -n "${1:-}" ]]; then
   exit 0
 fi
 
-if ! have_cursor_agent; then
+apply_agent_loop_mode
+if ! is_prod_ops_mode && ! have_cursor_agent; then
   echo "cursor-agent not found on PATH. Install Cursor CLI or add to PATH." >&2
   echo "Loop aborted. Single commands will no-op until cursor-agent is available." >&2
   exit 1
+fi
+if is_prod_ops_mode; then
+  echo "----- starting prod-ops loop (logs + alert; AGENT_GIT_SYNC=0 AGENT_PROMOTE=0)"
 fi
 
 # Local wall-clock when the current sleep ends (GNU date first, then BSD/macOS).

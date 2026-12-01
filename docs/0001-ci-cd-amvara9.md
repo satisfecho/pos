@@ -4,10 +4,13 @@ When code is pushed to the **production branch** (**`master`**) of **https://git
 
 **Daily promote (agent loop):** **`agents2/pos-cursor-loop.sh`** step **009** runs **`scripts/promote-development-to-master.sh`** after the committer when **`development`** is ahead of **`master`** and the last master tip is at least **`AGENT_PROMOTE_INTERVAL_HOURS`** old (default **24**). That merge+push to **`master`** is what triggers this workflow. Manual: `AGENT_PROMOTE_FORCE=1 ./scripts/promote-development-to-master.sh` (optional **`AGENT_PROMOTE_WAIT_DEPLOY=1`** to poll the Actions run).
 
-**Keep the agent loop up on amvara9 (once):** install the systemd unit + cron watchdog so the loop survives reboot and process death - see **`docs/agent-loop.md`** (*Keep the loop running*):
+**Prod-ops loop on amvara9 (once):** install the systemd unit + cron watchdog, then set **prod-ops** so the checkout stays on **`master`** (logs + severe-log alerts only; no coding / no `git-sync-development` / no promote). Coding + daily promote run on **amvara3**. Deploy is this workflow on push to **`master`**. See **`docs/agent-loop.md`** (*Host roles*).
 
 ```bash
 cd /development/pos && ./scripts/install-pos-cursor-loop-systemd.sh
+# Ensure /etc/default/pos-cursor-loop contains:
+#   AGENT_LOOP_MODE=prod-ops
+systemctl restart pos-cursor-loop
 systemctl status pos-cursor-loop
 ```
 
@@ -21,13 +24,13 @@ systemctl status pos-cursor-loop
 
 ## What you need to do: add the private key to GitHub
 
-The workflow accepts **either** the raw private key (with `-----BEGIN ... END-----` lines) **or** its base64 encoding. Prefer the raw key so newlines are preserved.
+The workflow accepts **either** the raw private key (PEM / OpenSSH text with BEGIN/END marker lines) **or** its base64 encoding. Prefer the raw key so newlines are preserved.
 
 1. **Get the private key** from amvara9 (one-time). SSH in and run:
    ```bash
    ssh amvara9 "cat /root/.ssh/github_deploy"
    ```
-   Copy the **entire** output (including `-----BEGIN OPENSSH PRIVATE KEY-----` and `-----END OPENSSH PRIVATE KEY-----` and all lines between).
+   Copy the **entire** output (including the OpenSSH private-key BEGIN/END marker lines and all lines between).
 
 2. **Add it as a repository secret** in GitHub:
    - Repository **satisfecho/pos** → **Settings** → **Secrets and variables** → **Actions**

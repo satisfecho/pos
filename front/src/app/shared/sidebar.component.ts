@@ -489,6 +489,10 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
     this.api.ensureTenantUiModulesLoaded().subscribe();
     this.api.user$.subscribe(user => {
       this.user.set(user);
+      if (user) {
+        this.restoreOpenNavGroups();
+        this.syncGroupOpenFromRoute(this.router.url);
+      }
       if (user && String(user.role).toLowerCase() === 'owner') {
         this.api.getScheduleNotification().subscribe({
           next: (n) => this.api.workingPlanHasUpdates.set(n.has_updates),
@@ -642,6 +646,7 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
       admin: this.adminOpen,
     } as const;
     signalMap[group].update(v => !v);
+    this.persistOpenNavGroups();
   }
 
   isCatalogHubNavActive(): boolean {
@@ -652,12 +657,33 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Navigate to hub: expand group and close mobile drawer. */
   openCatalogHub() {
     this.catalogOpen.set(true);
+    this.persistOpenNavGroups();
     this.closeSidebar();
   }
 
   toggleInventory(event: Event) {
     event.stopPropagation();
     this.inventoryOpen.update(v => !v);
+    this.persistOpenNavGroups();
+  }
+
+  private restoreOpenNavGroups(): void {
+    const groups = this.staffLayout.getOpenNavGroups(this.navScrollStorageKey());
+    this.operationsOpen.set(groups.includes('operations'));
+    this.planningOpen.set(groups.includes('planning'));
+    this.catalogOpen.set(groups.includes('catalog'));
+    this.adminOpen.set(groups.includes('admin'));
+    this.inventoryOpen.set(groups.includes('inventory'));
+  }
+
+  private persistOpenNavGroups(): void {
+    const open: Array<'operations' | 'planning' | 'catalog' | 'admin' | 'inventory'> = [];
+    if (this.operationsOpen()) open.push('operations');
+    if (this.planningOpen()) open.push('planning');
+    if (this.catalogOpen()) open.push('catalog');
+    if (this.adminOpen()) open.push('admin');
+    if (this.inventoryOpen()) open.push('inventory');
+    this.staffLayout.setOpenNavGroups(this.navScrollStorageKey(), open);
   }
 
   logout() {

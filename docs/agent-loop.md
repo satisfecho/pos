@@ -138,6 +138,15 @@ Same idea as **mac-stats-reviewer** `agents/run.sh`, but named for clarity: one 
 | **`./agents2/pos-cursor-loop.sh promote`** (or **`009`**, **`deploy`**) | Run **009** daily promote: merge **`development` → `master`** via **`scripts/promote-development-to-master.sh`** when cadence allows (default ≥24h since last master tip and development is ahead). No **`cursor-agent`**. Disable with **`AGENT_PROMOTE=0`**. |
 | **`./agents2/pos-cursor-loop.sh help`** | Usage. |
 
+**Host roles:**
+
+| Host | Checkout | Loop mode | Role |
+|------|----------|-----------|------|
+| **amvara3** | `development` | `AGENT_LOOP_MODE=full` (default) | Coding agents, FEAT intake, committer, **009 promote** (`development` → `master`) |
+| **amvara9** | `master` (`/development/pos`) | `AGENT_LOOP_MODE=prod-ops` | Docker log preflight + severe-log GitHub alerts only. **No** `git-sync-development`, coding, or promote. Deploy is **GitHub Actions** on push to `master` (SSH reset to `master`). |
+
+Set prod-ops in `/etc/default/pos-cursor-loop` on amvara9 (`AGENT_LOOP_MODE=prod-ops`), then `systemctl restart pos-cursor-loop`.
+
 **Keep the loop running (reboot-safe):** on the host (e.g. amvara9 / amvara3), install once as root:
 
 ```bash
@@ -150,9 +159,9 @@ That installs **`pos-cursor-loop.service`** (`Restart=always`, enabled on boot),
 
 1. **`scripts/git-sync-development.sh`** discards allowlisted stamp dirt before pull; on unmerged paths it exits **2** and writes **`tmp/agent-git-sync-blocked.txt`**.
 2. **CHANGELOG.md (recurring amvara3 case):** Sync **parks** local-only Unreleased bullets before pull and **auto-unions** `CHANGELOG.md`-only conflicts (`scripts/git-sync-merge-changelog.py`). Disable with **`AGENT_GIT_SYNC_CHANGELOG_AUTO=0`**.
-3. **Large dirty trees:** If non-stamp dirt is huge (≥40 paths, or CHANGELOG dirty with ≥20 other paths), sync **auto-shelves** to `wip/agent-host-autoshelve-*`, pushes, and hard-resets `development` to `origin/development` so the loop cannot stay blocked for days. Disable with **`AGENT_GIT_SYNC_AUTOSHELVE=0`**. Prefer committing via **007** so this never fires.
-4. **`scripts/watchdog-pos-cursor-loop.sh`** alerts when the block stamp is older than **`AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES`** (default **30**) and opens one GitHub issue (`agent-loop-blocker: git-sync`).
-5. Operator: for other conflicts, SSH to the agent host, resolve, re-run **`./scripts/git-sync-development.sh`**. See **`docs/pos-dev-amvara3.md`**.
+3. **Large dirty trees:** If non-stamp dirt is huge (≥40 paths, or CHANGELOG dirty with ≥20 other paths), sync **auto-shelves** to `wip/agent-host-autoshelve-*`, pushes, and hard-resets `development` to `origin/development` so the loop cannot stay blocked for days. Disable with **`AGENT_GIT_SYNC_AUTOSHELVE=0`**. Prefer committing via **007** so this never fires. **Branch housekeeping:** keep **`master`**, **`development`**, and any human WIP with unique product work (e.g. **`gilberto-dev`**). After recovery onto **`development`**, prune old **`wip/agent-host-autoshelve-*`** refs; keep only the newest one or two as a short backup. Do not delete closed feature branches until you confirm the work landed elsewhere or is abandoned.
+4. **`scripts/watchdog-pos-cursor-loop.sh`** alerts when the block stamp is older than **`AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES`** (default **30**). It first runs **`scripts/recover-agent-git-sync-block.sh`** (abort merge/rebase, hard-reset tracked conflicts, re-sync). Disable with **`AGENT_GIT_SYNC_AUTO_RECOVER=0`**. Only if recovery fails does it open one GitHub issue (`agent-loop-blocker: git-sync`).
+5. **Delegation:** Coding loop host is **amvara3** (`/home/amvara/projects/pos`). Stamp path **`/development/pos`** is **amvara9** (production checkout). Do **not** park a FEAT as waiting-for-human when SSH can recover: on the host run **`./scripts/recover-agent-git-sync-block.sh`**, or from a laptop with SSH use **`AGENT_GIT_SYNC_REMOTE_HOST=amvara9 AGENT_GIT_SYNC_REMOTE_PATH=/development/pos AGENT_GIT_SYNC_RETURN_BRANCH=master ./scripts/recover-agent-git-sync-block.sh`**. See **`docs/pos-dev-amvara3.md`**.
 
 **Legacy background loop (no systemd):** **`./scripts/start-pos-cursor-loop-background.sh`** (or **`--restart`**) runs the full cycle under **`nohup`**; pid **`tmp/pos-cursor-loop.pid`**, log **`tmp/pos-cursor-loop.log`**. The watchdog falls back to this path when the systemd unit is not enabled.
 
@@ -296,7 +305,7 @@ On **test failure** (**testing → wip**), the tester should comment on the issu
 ### Example `gh` commands (run from any directory)
 
 ```bash
-export GH_TOKEN=…   # or rely on `gh auth login`
+# Prefer: gh auth login  (or export GH_TOKEN from a local secret store)
 
 gh issue list --repo satisfecho/pos --state open --limit 30
 

@@ -86,9 +86,30 @@ ModuleRegistry.registerModules([
             @if (tableScopeId() != null) {
               <div class="orders-table-scope-banner" role="status">
                 <span>{{ 'ORDERS.TABLE_SCOPE_LABEL' | translate: { name: tableScopeLabel() } }}</span>
-                <button type="button" class="btn btn-sm btn-secondary" (click)="clearTableScope()">
-                  {{ 'ORDERS.TABLE_SCOPE_CLEAR' | translate }}
-                </button>
+                <div class="orders-table-scope-actions">
+                  @if (canMarkPaid() && unpaidOpenOrdersInScope().length >= 2) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      (click)="requestCombineScopedOpenOrders()"
+                      [disabled]="combineInFlight()"
+                      data-testid="orders-table-combine-open">
+                      {{ 'ORDERS.COMBINE_FOR_PAYMENT' | translate: { count: unpaidOpenOrdersInScope().length } }}
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    (click)="openStaffMenuForScopedTable()"
+                    [disabled]="staffMenuOpening()"
+                    [title]="'ORDERS.OPEN_MENU_LINK' | translate"
+                    data-testid="orders-table-scope-start">
+                    {{ 'ORDERS.START_ORDER' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="clearTableScope()">
+                    {{ 'ORDERS.TABLE_SCOPE_CLEAR' | translate }}
+                  </button>
+                </div>
               </div>
             }
             <!-- Filter Toggle -->
@@ -321,7 +342,7 @@ ModuleRegistry.registerModules([
                           </button>
                         }
                         <button type="button" class="btn btn-edit-order" (click)="openOrderEdit(order)" [title]="'ORDERS.EDIT_ORDER' | translate">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
                             <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
                           </svg>
@@ -415,7 +436,7 @@ ModuleRegistry.registerModules([
                                   </button>
                                 </div>
                               }
-                              @if (order.status === 'paid' && canUnmarkPaid()) {
+                              @if (orderCanUnmarkPaid(order) && canUnmarkPaid()) {
                                 <div class="dropdown-section">
                                   <button
                                     class="dropdown-item backward"
@@ -471,7 +492,19 @@ ModuleRegistry.registerModules([
                   </svg>
                 </div>
                 <h3>{{ 'ORDERS.NO_ORDERS' | translate }}</h3>
-                <p>{{ 'ORDERS.NO_ORDERS_DESC' | translate }}</p>
+                @if (tableScopeId() != null) {
+                  <p>{{ 'ORDERS.NO_ORDERS_TABLE_DESC' | translate }}</p>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    (click)="openStaffMenuForScopedTable()"
+                    [disabled]="staffMenuOpening()"
+                    data-testid="orders-empty-start-order">
+                    {{ 'ORDERS.START_ORDER' | translate }}
+                  </button>
+                } @else {
+                  <p>{{ 'ORDERS.NO_ORDERS_DESC' | translate }}</p>
+                }
               </div>
             }
 
@@ -656,7 +689,7 @@ ModuleRegistry.registerModules([
                             </button>
                           }
                           <button type="button" class="btn btn-edit-order" (click)="openOrderEdit(order)" [title]="'ORDERS.EDIT_ORDER' | translate">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
                               <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
                             </svg>
@@ -750,7 +783,7 @@ ModuleRegistry.registerModules([
                                     </button>
                                   </div>
                                 }
-                                @if (order.status === 'paid' && canUnmarkPaid()) {
+                                @if (orderCanUnmarkPaid(order) && canUnmarkPaid()) {
                                   <div class="dropdown-section">
                                     <button
                                       class="dropdown-item backward"
@@ -890,6 +923,10 @@ ModuleRegistry.registerModules([
                             </button>
                           }
                           <button type="button" class="btn btn-edit-order" (click)="openOrderEdit(order)" [title]="'ORDERS.EDIT_ORDER' | translate">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
                             {{ 'COMMON.EDIT' | translate }}
                           </button>
                           @if (isSatisfechoDelivery(order) && canUpdateStatus() && order.status !== 'cancelled') {
@@ -962,7 +999,12 @@ ModuleRegistry.registerModules([
           <div class="modal-overlay">
             <div class="modal modal-order-edit" (click)="$event.stopPropagation()" appFocusFirstInput>
               <div class="modal-header">
-                <h3>{{ 'ORDERS.EDIT_ORDER' | translate }} — #{{ order.id }} {{ order.table_name }}</h3>
+                <h3 class="edit-order-title">
+                  <span class="edit-order-title-main">{{ 'COMMON.EDIT' | translate }} #{{ order.id }}</span>
+                  @if (order.table_name) {
+                    <span class="edit-order-title-sub">{{ order.table_name }}</span>
+                  }
+                </h3>
                 <button class="icon-btn" (click)="closeOrderEdit()">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M18 6L6 18M6 6l12 12"/>
@@ -1029,7 +1071,12 @@ ModuleRegistry.registerModules([
                         }
                       </select>
                       <input type="number" class="quantity-input" [(ngModel)]="addItemQuantity" min="1" name="addQty" />
-                      <button type="button" class="btn btn-primary" (click)="addItemToEditOrder()" [disabled]="!addItemProductId || addItemQuantity < 1 || addingItem()">
+                      <button
+                        type="button"
+                        class="btn btn-primary"
+                        (click)="addItemToEditOrder()"
+                        [disabled]="!addItemProductId || addItemQuantity < 1 || addingItem() || !staffMenuToken"
+                      >
                         {{ addingItem() ? ('COMMON.LOADING' | translate) : ('COMMON.ADD' | translate) }}
                       </button>
                     </div>
@@ -1255,7 +1302,12 @@ ModuleRegistry.registerModules([
         <!-- Mark as Paid / Finish order Modal -->
         @if (orderToMarkPaid()) {
           <div class="modal-overlay">
-            <div class="modal" (click)="$event.stopPropagation()" appFocusFirstInput>
+            <div
+              class="modal modal-payment"
+              (click)="$event.stopPropagation()"
+              appFocusFirstInput
+              data-testid="payment-modal"
+            >
               <div class="modal-header">
                 <h3>{{ paymentModalFinishMode() ? ('ORDERS.FINISH_ORDER_TITLE' | translate) : ('ORDERS.MARK_ORDER_AS_PAID' | translate) }}</h3>
                 <button class="icon-btn" (click)="closePaymentModal()">
@@ -1603,7 +1655,7 @@ ModuleRegistry.registerModules([
         @if (toast()) {
           <div class="toast" [class]="toast()!.type">
             <span>{{ toast()!.message }}</span>
-            <button class="toast-close" (click)="toast.set(null)">
+            <button class="toast-close" type="button" (click)="dismissToast()" [attr.aria-label]="'COMMON.CLOSE' | translate">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
@@ -1673,6 +1725,15 @@ ModuleRegistry.registerModules([
       font-size: 0.9375rem;
       font-weight: 500;
       color: var(--color-text);
+    }
+    .orders-table-scope-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+    }
+    .empty-state .btn {
+      margin-top: var(--space-3);
     }
 
     .page-header-actions {
@@ -1816,13 +1877,22 @@ ModuleRegistry.registerModules([
     }
     .order-header-main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1; }
     .btn-edit-order {
-      display: inline-flex; align-items: center; gap: var(--space-2);
-      padding: var(--space-2) var(--space-3); min-height: 44px;
-      border-radius: 14px; font-size: 0.875rem; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.55rem 0.9rem; min-height: 48px; min-width: 6.5rem;
+      border-radius: 14px; font-size: 1rem; font-weight: 600;
       border: 1px solid var(--color-border); background: var(--color-surface);
       color: var(--color-text); cursor: pointer; transition: all 0.15s;
+      white-space: nowrap;
     }
     .btn-edit-order:hover { background: var(--color-bg); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .edit-order-title {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem;
+      margin: 0; font-size: 1.15rem; line-height: 1.25; min-width: 0;
+    }
+    .edit-order-title-main { font-weight: 700; }
+    .edit-order-title-sub {
+      font-size: 0.9rem; font-weight: 500; color: var(--color-text-muted, #666);
+    }
     .btn-urgent {
       display: inline-flex; align-items: center; gap: var(--space-2);
       padding: var(--space-2) var(--space-3); min-height: 44px;
@@ -2264,7 +2334,8 @@ ModuleRegistry.registerModules([
       overflow: hidden;
     }
     .grid-container .btn-factura-row,
-    .grid-container .btn-edit-order-row {
+    .grid-container .btn-edit-order-row,
+    .grid-container .btn-delete-order-row {
       display: inline-flex !important;
       align-items: center;
       justify-content: center;
@@ -2278,12 +2349,19 @@ ModuleRegistry.registerModules([
       border-radius: 8px;
       transition: background 0.15s ease;
     }
+    .grid-container .btn-delete-order-row {
+      color: #666 !important;
+    }
     .grid-container .btn-factura-row:hover,
-    .grid-container .btn-edit-order-row:hover {
+    .grid-container .btn-edit-order-row:hover,
+    .grid-container .btn-delete-order-row:hover {
       background: #f5f5f5 !important;
     }
     .grid-container .btn-factura-row svg,
-    .grid-container .btn-edit-order-row svg {
+    .grid-container .btn-edit-order-row svg,
+    .grid-container .btn-delete-order-row svg {
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
     }
 
@@ -2310,6 +2388,27 @@ ModuleRegistry.registerModules([
       max-width: 400px;
       overflow: hidden;
       box-shadow: var(--shadow-lg);
+    }
+
+    /* Mark-as-paid / finish: taller + scrollable body (split pay, tips, loyalty). */
+    .modal-payment {
+      max-width: min(560px, 96vw);
+      width: min(560px, 96vw);
+      max-height: min(92vh, 920px);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-payment .modal-header,
+    .modal-payment .modal-actions {
+      flex: 0 0 auto;
+    }
+    .modal-payment .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
     }
 
     .modal-header {
@@ -2378,7 +2477,10 @@ ModuleRegistry.registerModules([
     }
     .payment-tip-preview { margin-top: var(--space-2); margin-bottom: 0; }
 
-    .modal-order-edit { max-width: 520px; }
+    .modal-order-edit {
+      width: min(920px, 96vw);
+      max-width: min(920px, 96vw);
+    }
     .modal-order-edit .modal-body { max-height: 70vh; overflow-y: auto; }
     .fiscal-anulacion-block {
       margin-top: var(--space-3, 12px);
@@ -2403,18 +2505,23 @@ ModuleRegistry.registerModules([
     .edit-order-items { margin-bottom: var(--space-4); }
     .edit-order-label { font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: var(--space-2); }
     .edit-order-row {
-      display: flex; align-items: center; gap: var(--space-2);
+      display: flex; align-items: center; gap: var(--space-3);
       padding: var(--space-2) 0;
+      flex-wrap: wrap;
     }
     .modal-order-edit .edit-order-row { border-bottom: none; }
-    .edit-order-row .edit-item-name { flex: 1; min-width: 0; font-size: 0.9375rem; }
-    .edit-order-row .quantity-input { width: 56px; }
-    .edit-order-row .edit-item-status { width: 120px; }
+    .edit-order-row .edit-item-name {
+      flex: 1 1 12rem;
+      min-width: 10rem;
+      font-size: 0.9375rem;
+    }
+    .edit-order-row .quantity-input { width: 64px; flex-shrink: 0; }
+    .edit-order-row .edit-item-status { width: 140px; flex: 0 0 140px; }
     .edit-order-row .btn-remove-item { flex-shrink: 0; padding: var(--space-2); color: var(--color-text-muted); border: none; background: none; cursor: pointer; border-radius: 6px; }
     .edit-order-row .btn-remove-item:hover { color: var(--color-error, #dc2626); background: rgba(0,0,0,0.05); }
-    .add-items-section .add-items-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-    .add-items-section .add-items-row .form-select { flex: 1; min-width: 160px; }
-    .add-items-section .add-items-row .quantity-input { width: 56px; }
+    .add-items-section .add-items-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+    .add-items-section .add-items-row .form-select { flex: 1 1 16rem; min-width: 12rem; }
+    .add-items-section .add-items-row .quantity-input { width: 64px; flex-shrink: 0; }
     .edit-order-item-block { border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-1); }
     .edit-order-item-block:last-child { border-bottom: none; }
     .modifier-edit-fields, .add-modifiers-fields {
@@ -2696,6 +2803,13 @@ export class OrdersComponent implements OnInit, OnDestroy {
     if (this.permissions.isOwner(this.api.getCurrentUser())) return true;
     return this.orderPaymentCanUnmark() === true;
   });
+
+  /** Paid finish can display as completed; still allow unmark when paid_at is set. */
+  orderCanUnmarkPaid(order: Order): boolean {
+    if (order.status === 'paid') return true;
+    return !!order.paid_at && order.status !== 'cancelled';
+  }
+
   /** Soft-delete paid/completed (#472); null until policy loaded. */
   private canDeletePaidOrdersPolicy = signal<boolean | null>(null);
   canRedeemLoyalty = computed(() =>
@@ -2753,6 +2867,11 @@ export class OrdersComponent implements OnInit, OnDestroy {
   orders = signal<Order[]>([]);
   /** When set (via `?table=` query), order lists show only this table's orders. */
   tableScopeId = signal<number | null>(null);
+  /** Joined group members for table scope (includes scoped id). Alone: [scopedId]. */
+  tableScopeMemberIds = signal<number[]>([]);
+  /** Display name from floor status when scoped table has no orders yet. */
+  tableScopeName = signal<string | null>(null);
+  staffMenuOpening = signal(false);
   loading = signal(true);
   currency = signal<string>('€');
   currencyCode = signal<string | null>(null);
@@ -2842,13 +2961,36 @@ export class OrdersComponent implements OnInit, OnDestroy {
   // Loading state for async actions
   loadingAction = signal<string | null>(null);
 
-  /** Display name for the scoped table (from loaded orders). */
+  /** Display name for the scoped table (orders list, else floor status name). */
   tableScopeLabel = computed(() => {
     const tid = this.tableScopeId();
     if (tid == null) return '';
-    const o = this.orders().find(x => x.table_id === tid);
+    const named = this.tableScopeName();
+    if (named) return named;
+    const memberIds = this.tableScopeMemberIds();
+    const ids = memberIds.length ? memberIds : [tid];
+    const o = this.orders().find(x => x.table_id != null && ids.includes(x.table_id));
     return (o?.table_name && String(o.table_name).trim()) ? String(o.table_name) : `#${tid}`;
   });
+
+  /** Unpaid open table orders in current `?table=` scope (combine-for-payment). */
+  unpaidOpenOrdersInScope = computed(() => {
+    const tid = this.tableScopeId();
+    if (tid == null) return [];
+    return this.orders().filter(
+      o =>
+        this.orderInTableScope(o, tid) &&
+        !o.paid_at &&
+        o.status !== 'cancelled' &&
+        (o.order_channel == null || o.order_channel === 'table'),
+    );
+  });
+
+  unpaidOpenOrdersInScopeTotalCents = computed(() =>
+    this.unpaidOpenOrdersInScope().reduce((sum, o) => sum + (o.total_cents || 0), 0),
+  );
+
+  combineInFlight = signal(false);
 
   // Paid orders stay active until all items are delivered; then only History (#345).
   /** True when the order still has kitchen/service work (not fully delivered). */
@@ -2869,10 +3011,24 @@ export class OrdersComponent implements OnInit, OnDestroy {
     return false;
   }
 
+  /** Table ids included in current `?table=` scope (joined group when known). */
+  private scopeTableIdSet(scopeId: number | null = this.tableScopeId()): Set<number> | null {
+    if (scopeId == null) return null;
+    const members = this.tableScopeMemberIds();
+    if (members.length > 0) return new Set(members);
+    return new Set([scopeId]);
+  }
+
+  private orderInTableScope(order: Order, scopeId: number | null = this.tableScopeId()): boolean {
+    const ids = this.scopeTableIdSet(scopeId);
+    if (!ids) return true;
+    return order.table_id != null && ids.has(order.table_id);
+  }
+
   activeOrders = computed(() => {
     const tid = this.tableScopeId();
     let list = this.orders().filter((o) => this.isActiveOrderStatus(o));
-    if (tid != null) list = list.filter(o => o.table_id === tid);
+    if (tid != null) list = list.filter(o => this.orderInTableScope(o, tid));
     return [...list].sort((a, b) => {
       if (!!a.staff_urgent !== !!b.staff_urgent) {
         return a.staff_urgent ? -1 : 1;
@@ -2889,13 +3045,13 @@ export class OrdersComponent implements OnInit, OnDestroy {
       if (o.status === 'paid' && !this.orderHasUndeliveredActiveItems(o)) return true;
       return false;
     });
-    if (tid != null) list = list.filter(o => o.table_id === tid);
+    if (tid != null) list = list.filter(o => this.orderInTableScope(o, tid));
     return list;
   });
   notPaidOrders = computed(() => {
     const tid = this.tableScopeId();
     let list = this.orders().filter(o => o.status === 'completed' && !o.paid_at);
-    if (tid != null) list = list.filter(o => o.table_id === tid);
+    if (tid != null) list = list.filter(o => this.orderInTableScope(o, tid));
     return list;
   });
   /** Satisfecho Delivery + marketplace delivery orders (Delivery tab). */
@@ -3075,7 +3231,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
     this.tableScopeQuerySub = this.route.queryParamMap.subscribe(q => {
       const t = q.get('table');
       const id = t != null && t !== '' ? Number(t) : NaN;
-      this.tableScopeId.set(Number.isFinite(id) && id > 0 ? id : null);
+      const scopeId = Number.isFinite(id) && id > 0 ? id : null;
+      this.tableScopeId.set(scopeId);
+      this.loadTableScopeContext(scopeId);
     });
     this.loadTenantSettings();
     this.ensureDeliveryLookups();
@@ -3137,15 +3295,48 @@ export class OrdersComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.wsSub?.unsubscribe();
     this.tableScopeQuerySub?.unsubscribe();
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+      this.toastTimeout = undefined;
+    }
   }
 
   clearTableScope() {
     this.tableScopeId.set(null);
+    this.tableScopeMemberIds.set([]);
+    this.tableScopeName.set(null);
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { table: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
+    });
+  }
+
+  /** Resolve joined-group member ids + name for `?table=` scope. */
+  private loadTableScopeContext(scopeId: number | null) {
+    if (scopeId == null) {
+      this.tableScopeMemberIds.set([]);
+      this.tableScopeName.set(null);
+      return;
+    }
+    this.api.getTablesWithStatus().subscribe({
+      next: tables => {
+        if (this.tableScopeId() !== scopeId) return;
+        const table = tables.find(t => t.id === scopeId);
+        const name = table?.name?.trim() || null;
+        this.tableScopeName.set(name);
+        const members =
+          table?.group_member_ids?.filter((id): id is number => id != null && id > 0) ?? [];
+        this.tableScopeMemberIds.set(members.length ? members : [scopeId]);
+        this.applyStaffOrdersFocusFromQuery();
+      },
+      error: () => {
+        if (this.tableScopeId() !== scopeId) return;
+        this.tableScopeName.set(null);
+        this.tableScopeMemberIds.set([scopeId]);
+        this.applyStaffOrdersFocusFromQuery();
+      },
     });
   }
 
@@ -3223,7 +3414,14 @@ export class OrdersComponent implements OnInit, OnDestroy {
       }
     } else if (Number.isFinite(focusTableId) && focusTableId > 0) {
       preserveTableId = focusTableId;
-      const forTable = this.orders().filter(o => o.table_id === focusTableId);
+      // Wait for joined-group membership so we do not miss a sibling's order.
+      const membersReady =
+        this.tableScopeId() === focusTableId && this.tableScopeMemberIds().length > 0;
+      if (!membersReady) {
+        return;
+      }
+      // Include joined siblings so a free joined table still finds the party order.
+      const forTable = this.orders().filter(o => this.orderInTableScope(o, focusTableId));
       const activeForTable = forTable
         .filter((o) => this.isActiveOrderStatus(o))
         .sort((a, b) => (b.staff_urgent ? 1 : 0) - (a.staff_urgent ? 1 : 0) || a.id - b.id);
@@ -3247,7 +3445,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
             mode = 'history';
             openEdit = hist[0];
           } else {
-            this.showToast(this.translate.instant('ORDERS.FOCUS_TABLE_NO_ORDERS'), 'error');
+            // Empty-state CTA covers start-order; avoid a sticky error toast.
             mode = 'active';
           }
         }
@@ -3479,7 +3677,11 @@ export class OrdersComponent implements OnInit, OnDestroy {
 
   addItemToEditOrder() {
     const order = this.editOrder();
-    if (!order?.table_token || !this.addItemProductId || this.addItemQuantity < 1 || !this.staffMenuToken) return;
+    if (!order?.table_token || !this.addItemProductId || this.addItemQuantity < 1) return;
+    if (!this.staffMenuToken) {
+      this.showToast(this.translate.instant('ORDERS.STAFF_MENU_TOKEN_REQUIRED'), 'error');
+      return;
+    }
     this.addingItem.set(true);
     const lm = this.buildLineModifiersFromStrings(
       this.addItemModifiersRemove,
@@ -3495,22 +3697,34 @@ export class OrdersComponent implements OnInit, OnDestroy {
     if (note) row.notes = note;
     if (lm) row.line_modifiers = lm;
     const items: OrderItemCreate[] = [row];
-    this.api.submitOrder(order.table_token, { items, staff_access: this.staffMenuToken }).subscribe({
-      next: () => {
-        this.addingItem.set(false);
-        this.addItemProductId = null;
-        this.addItemQuantity = 1;
-        this.addItemNotes = '';
-        this.addItemModifiersRemove = '';
-        this.addItemModifiersAdd = '';
-        this.addItemModifiersSubstitute = '';
-        this.refreshEditOrder(order.id);
-      },
-      error: () => {
-        this.addingItem.set(false);
-        this.showToast(this.translate.instant('ORDERS.FAILED_TO_UPDATE_ITEM'), 'error');
-      }
-    });
+    this.api
+      .submitOrder(order.table_token, {
+        items,
+        staff_access: this.staffMenuToken,
+        target_order_id: order.id,
+      })
+      .subscribe({
+        next: () => {
+          this.addingItem.set(false);
+          this.addItemProductId = null;
+          this.addItemQuantity = 1;
+          this.addItemNotes = '';
+          this.addItemModifiersRemove = '';
+          this.addItemModifiersAdd = '';
+          this.addItemModifiersSubstitute = '';
+          this.refreshEditOrder(order.id);
+        },
+        error: (err) => {
+          this.addingItem.set(false);
+          const detail = err?.error?.detail;
+          this.showToast(
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('ORDERS.FAILED_TO_ADD_ORDER_ITEM'),
+            'error'
+          );
+        },
+      });
   }
 
   saveEditOrderBilling() {
@@ -3796,12 +4010,36 @@ export class OrdersComponent implements OnInit, OnDestroy {
     }
   }
 
-  showToast(message: string, type: 'success' | 'error') {
+  dismissToast() {
     if (this.toastTimeout) {
       clearTimeout(this.toastTimeout);
       this.toastTimeout = undefined;
     }
+    this.toast.set(null);
+  }
+
+  showToast(message: string, type: 'success' | 'error') {
+    this.dismissToast();
     this.toast.set({ message, type });
+    this.toastTimeout = setTimeout(() => this.dismissToast(), 4000);
+  }
+
+  /** Open staff menu for the scoped table so waiters can start / edit an order. */
+  openStaffMenuForScopedTable() {
+    const tableId = this.tableScopeId();
+    if (tableId == null) return;
+    this.staffMenuOpening.set(true);
+    this.api.getStaffMenuToken(tableId).subscribe({
+      next: (res) => {
+        this.staffMenuOpening.set(false);
+        const url = `${window.location.origin}/menu/${res.table_token}?staff_access=${encodeURIComponent(res.token)}`;
+        window.open(url, '_blank');
+      },
+      error: () => {
+        this.staffMenuOpening.set(false);
+        this.showToast(this.translate.instant('ORDERS.OPEN_MENU_ERROR'), 'error');
+      },
+    });
   }
 
   openConfirmModal(message: string, onConfirm: () => void, options?: { confirmText?: string; requireReason?: boolean }) {
@@ -3811,6 +4049,54 @@ export class OrdersComponent implements OnInit, OnDestroy {
       onConfirm,
       confirmText: options?.confirmText,
       requireReason: options?.requireReason
+    });
+  }
+
+  requestCombineScopedOpenOrders(): void {
+    const tid = this.tableScopeId();
+    const open = this.unpaidOpenOrdersInScope();
+    if (tid == null || open.length < 2 || this.combineInFlight()) return;
+    const total = this.formatPrice(this.unpaidOpenOrdersInScopeTotalCents());
+    const ids = open.map((o) => `#${o.id}`).join(', ');
+    this.openConfirmModal(
+      this.translate.instant('ORDERS.COMBINE_CONFIRM_MESSAGE', { count: open.length, total, ids }),
+      () => this.confirmCombineScopedOpenOrders(),
+      { confirmText: this.translate.instant('ORDERS.COMBINE_FOR_PAYMENT', { count: open.length }) },
+    );
+  }
+
+  confirmCombineScopedOpenOrders(): void {
+    const tid = this.tableScopeId();
+    if (tid == null || this.combineInFlight()) return;
+    this.combineInFlight.set(true);
+    this.api.combineTableOpenOrders(tid).subscribe({
+      next: (res) => {
+        this.combineInFlight.set(false);
+        this.showToast(
+          this.translate.instant('ORDERS.COMBINE_SUCCESS', { id: res.order_id }),
+          'success',
+        );
+        this.api.getOrders(this.showRemovedItems).subscribe({
+          next: (orders) => {
+            this.orders.set(orders);
+            const combined = orders.find(o => o.id === res.order_id);
+            if (combined && this.canMarkPaid()) {
+              this.markAsPaid(combined);
+            }
+          },
+          error: () => this.loadOrders(),
+        });
+      },
+      error: (err: { error?: { detail?: string } }) => {
+        this.combineInFlight.set(false);
+        const detail = err?.error?.detail;
+        this.showToast(
+          typeof detail === 'string' && detail.trim()
+            ? detail
+            : this.translate.instant('ORDERS.COMBINE_FAILED'),
+          'error',
+        );
+      },
     });
   }
 
@@ -4661,10 +4947,10 @@ export class OrdersComponent implements OnInit, OnDestroy {
     this.statusDropdownOpen.set(null); // Close dropdown
     this.api.updateOrderStatus(order.id, status).subscribe({
       next: () => {
-        this.orders.update(list =>
-          list.map(o => o.id === order.id ? { ...o, status } : o)
-        );
-      }
+        // Reload so computed status / item lines match reopen remaps.
+        this.loadOrders();
+      },
+      error: () => this.showToast(this.translate.instant('ORDERS.FAILED_TO_UPDATE_STATUS'), 'error'),
     });
   }
 

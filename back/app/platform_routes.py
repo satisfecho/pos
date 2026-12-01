@@ -4,14 +4,20 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlmodel import Session, select
 
 from . import models
 from .db import get_session
+from .phone_utils import normalize_phone_to_e164
 from .security import get_current_user
+from .settings import settings
 
 router = APIRouter()
+public_router = APIRouter()
+
+_MAX_SUPPORT_CONTACTS = 10
 
 # High enough for AG Grid paging (default page size 500) as the client base grows.
 _TENANT_LIST_LIMIT = 5000
@@ -522,3 +528,126 @@ def platform_metrics(
             session, days=resolved_usage_days, limit=10
         ),
     )
+
+
+class PlatformSupportContactPublic(BaseModel):
+    id: int | None = None
+    display_name: str
+    whatsapp: str
+    sort_order: int = 0
+    enabled: bool = True
+
+
+class PlatformSupportContactWrite(BaseModel):
+    display_name: str = Field(min_length=1, max_length=80)
+    whatsapp: str = Field(min_length=8, max_length=32)
+    sort_order: int = 0
+    enabled: bool = True
+
+
+class PlatformSupportContactsReplace(BaseModel):
+    contacts: list[PlatformSupportContactWrite] = Field(default_factory=list)
+
+
+def _support_contact_public(row: models.PlatformSupportContact) -> PlatformSupportContactPublic:
+    return PlatformSupportContactPublic(
+        id=row.id,
+        display_name=row.display_name,
+        whatsapp=row.whatsapp,
+        sort_order=row.sort_order,
+        enabled=bool(row.enabled),
+    )
+
+
+def _list_support_contacts(
+    session: Session, *, enabled_only: bool = False
+) -> list[models.PlatformSupportContact]:
+    stmt = select(models.PlatformSupportContact).order_by(
+        models.PlatformSupportContact.sort_order,  # type: ignore[arg-type]
+        models.PlatformSupportContact.id,  # type: ignore[arg-type]
+    )
+    if enabled_only:
+        stmt = stmt.where(models.PlatformSupportContact.enabled.is_(True))  # type: ignore[attr-defined]
+    return list(session.exec(stmt).all())
+
+
+@router.get("/support-contacts", response_model=list[PlatformSupportContactPublic])
+def list_platform_support_contacts(
+    _: Annotated[models.User, Depends(_require_platform_operator)],
+    session: Session = Depends(get_session),
+) -> list[PlatformSupportContactPublic]:
+    return [_support_contact_public(row) for row in _list_support_contacts(session)]
+
+
+@router.put("/support-contacts", response_model=list[PlatformSupportContactPublic])
+def replace_platform_support_contacts(
+    body: PlatformSupportContactsReplace,
+    _: Annotated[models.User, Depends(_require_platform_operator)],
+    session: Session = Depends(get_session),
+) -> list[PlatformSupportContactPublic]:
+    if len(body.contacts) > _MAX_SUPPORT_CONTACTS:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"At most {_MAX_SUPPORT_CONTACTS} support contacts allowed",
+        )
+
+    default_region = (getattr(settings, "default_phone_country", None) or "ES").upper()[:2]
+    normalized: list[tuple[str, str, int, bool]] = []
+    seen_names: set[str] = set()
+    for idx, item in enumerate(body.contacts):
+        name = (item.display_name or "").strip()
+        if not name:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="display_name is required",
+            )
+        name_key = name.casefold()
+        if name_key in seen_names:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Duplicate display_name: {name}",
+            )
+        seen_names.add(name_key)
+        e164 = normalize_phone_to_e164(item.whatsapp, default_region)
+        if not e164:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Invalid WhatsApp number for {name}",
+            )
+        normalized.append((name, e164, int(item.sort_order if item.sort_order else idx), bool(item.enabled)))
+
+    for row in session.exec(select(models.PlatformSupportContact)).all():
+        session.delete(row)
+    session.commit()
+
+    now = datetime.now(timezone.utc)
+    created: list[models.PlatformSupportContact] = []
+    for name, e164, sort_order, enabled in normalized:
+        row = models.PlatformSupportContact(
+            display_name=name,
+            whatsapp=e164,
+            sort_order=sort_order,
+            enabled=enabled,
+            created_at=now,
+            updated_at=now,
+        )
+        session.add(row)
+        created.append(row)
+    session.commit()
+    for row in created:
+        session.refresh(row)
+    return [_support_contact_public(row) for row in _list_support_contacts(session)]
+
+
+@public_router.get(
+    "/public/platform-support-contacts",
+    response_model=list[PlatformSupportContactPublic],
+)
+def public_platform_support_contacts(
+    session: Session = Depends(get_session),
+) -> list[PlatformSupportContactPublic]:
+    """Enabled support WhatsApp contacts for staff dashboard Need help? buttons."""
+    return [
+        _support_contact_public(row)
+        for row in _list_support_contacts(session, enabled_only=True)
+    ]

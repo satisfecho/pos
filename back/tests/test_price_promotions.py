@@ -216,3 +216,26 @@ class TestPricePromotions(PgClientTestCase):
         )
         self.assertEqual(applied["price_cents"], 700)
         self.assertEqual(applied["promo_snapshot"]["percent_off"], 30)
+
+    def test_update_promo_name_and_local_times(self):
+        created = self._create_promo(start_time_local="17:00", end_time_local="19:00")
+        promo_id = created["id"]
+        r = self.client.put(
+            f"/promos/{promo_id}",
+            headers=_bearer_headers(self.admin),
+            json={
+                "name": "Evening Bevs",
+                "percent_off": 25,
+                "category": "Beverages",
+                "start_time_local": "18:00",
+                "end_time_local": "21:30",
+                "channels": ["table"],
+            },
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertEqual(body["name"], "Evening Bevs")
+        self.assertEqual(body["percent_off"], 25)
+        self.assertEqual(body["start_time_local"], "18:00")
+        self.assertEqual(body["end_time_local"], "21:30")
+        self.assertEqual(body["channels"], ["table"])

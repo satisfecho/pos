@@ -1,6 +1,6 @@
 # Order change audit log (#473)
 
-Append-only tenant-scoped audit for material order changes. Complements cash-control settings (#471 / #472).
+Append-only tenant-scoped audit for material order changes. Complements cash-control settings (#471 / #472). For logins, staff roles, table join/unjoin, and cash settings, see [0105-tenant-activity-audit.md](0105-tenant-activity-audit.md).
 
 ## What is recorded
 
@@ -14,6 +14,7 @@ Append-only tenant-scoped audit for material order changes. Complements cash-con
 | `item_cancel` | Staff cancels an item |
 | `item_remove` | Staff removes an item (or qty 0) |
 | `item_edit` | Significant edit after kitchen start (preparing/ready) |
+| `combine_orders` | Staff combined several unpaid table orders into one for payment |
 
 Each row stores: `tenant_id`, `order_id`, `actor_user_id`, `action`, short `summary`, optional JSON `payload` (no secrets / minimal PII), `created_at`.
 

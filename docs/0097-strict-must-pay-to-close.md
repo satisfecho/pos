@@ -39,5 +39,5 @@ Empty orders (no active lines) can still be cleaned up on table close.
 
 ## Related
 
-- Guest-side “pay before place order” remains `immediate_payment_required` (separate).
+- Guest-side **Immediate payment required** (`immediate_payment_required`) is separate. When on, the menu pay sheet opens after place and hides **Pay later**. When off (default), guests can choose **Pay later** to keep the unpaid table bill. Orders are still created unpaid first; this flag does not block place-order on the API.
 - Soft-delete of **paid** orders still follows `delete_paid_orders_owner_only` (#472).

@@ -50,21 +50,63 @@ Unauthenticated print endpoints are not exposed. Agent routes are SaaS-paywall e
 ## Install / runbook
 
 1. **Create agent** in Settings → Printing (owner/admin). Copy the one-time token. The Printing tab links to this runbook on GitHub (`docs/0070-hardware-printing.md`).
-2. **On a LAN machine** (Pi / staff PC), set env and run:
+2. **On a LAN machine** (Pi / staff PC), set env and run. Create the agent first and copy the one-time token. Run `python3 scripts/print-agent/print_agent.py -h` for the same examples.
+
+**Linux / macOS (bash/zsh):**
 
 ```bash
-export PRINT_AGENT_API_BASE=https://satisfecho.de/api   # or http://127.0.0.1:4202/api
-export PRINT_AGENT_TOKEN='…'                            # from step 1
+# API base: production or local HAProxy
+export PRINT_AGENT_API_BASE=https://satisfecho.de/api
+# or: export PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api
+export PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE
 export KITCHEN_PRINTER_HOST=192.168.1.50
+# optional bar station (falls back to kitchen host when unset):
+# export BAR_PRINTER_HOST=192.168.1.52
 export RECEIPT_PRINTER_HOST=192.168.1.51
 # optional dry-run (writes tmp/print-agent-last.bin):
 export PRINT_AGENT_DRY_RUN=1
 python3 scripts/print-agent/print_agent.py
 ```
 
-3. Confirm **online** in Settings → Printing (`last_seen` within ~60s).
-4. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
-5. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
+**Windows PowerShell:**
+
+```powershell
+$env:PRINT_AGENT_API_BASE = 'https://satisfecho.de/api'
+# or: $env:PRINT_AGENT_API_BASE = 'http://127.0.0.1:4202/api'
+$env:PRINT_AGENT_TOKEN = 'YOUR_TOKEN_HERE'
+$env:KITCHEN_PRINTER_HOST = '192.168.1.50'
+# optional: $env:BAR_PRINTER_HOST = '192.168.1.52'
+$env:RECEIPT_PRINTER_HOST = '192.168.1.51'
+$env:PRINT_AGENT_DRY_RUN = '1'
+python scripts\print-agent\print_agent.py
+```
+
+**Windows cmd.exe:**
+
+```bat
+set PRINT_AGENT_API_BASE=https://satisfecho.de/api
+set PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE
+set KITCHEN_PRINTER_HOST=192.168.1.50
+set RECEIPT_PRINTER_HOST=192.168.1.51
+set PRINT_AGENT_DRY_RUN=1
+python scripts\print-agent\print_agent.py
+```
+
+3. On start, the agent prints the resolved **kitchen**, **bar**, and **receipt** targets (host:port and which env var was used). Confirm those match your LAN printers.
+4. Confirm **online** in Settings → Printing (`last_seen` within ~60s). The agent heartbeat also reports hosts / model probe into the agent list.
+5. In Settings → Printing, set **thermal paper width** (58 mm = 32 columns, 80 mm = 48 columns). Use **Test kitchen / bar / receipt** to enqueue sample jobs (`POST /print-jobs/test`).
+6. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
+7. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
+
+### Why printer IPs are env on the agent (not the cloud DB)
+
+Private LAN addresses (`192.168.x.x`) belong on the machine that can reach the printers. The cloud only stores the agent token and job queue. Keeping hosts in `KITCHEN_PRINTER_HOST` / `RECEIPT_PRINTER_HOST` means:
+
+- Each site / Pi can use different IPs without cloud edits
+- DHCP or router changes stay local
+- The agent still only needs outbound HTTPS to Satisfecho
+
+A later option can push optional printer targets from Settings into the agent (config on heartbeat). That is not required for MVP and must not replace local overrides.
 
 ## Pre-cuenta / guest bill disclaimer (#475)
 
@@ -78,6 +120,68 @@ Non-fiscal guest bills (browser invoice print **without** a VeriFactu fiscal alt
 
 Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser prints keep their own verification block and do **not** use this disclaimer. Kitchen tickets never include it. See also `docs/0017-billing-customers-factura.md`.
 
+### Printed date/time
+
+Every agent ticket includes a **`Printed: YYYY-MM-DD HH:MM`** line (tenant timezone when configured). Kitchen and bar staff can see when the slip was made under rush.
+
+### Agent version check
+
+The agent reports `AGENT_VERSION` (and a short script SHA) on each heartbeat. The API compares it to `EXPECTED_PRINT_AGENT_VERSION` in `back/app/print_agent_version.py` (must match `scripts/print-agent/print_agent.py`).
+
+If they differ, Settings → Printing shows an update banner with the GitHub script URL, and the agent logs the same hint once. Bump **both** constants when you change the agent.
+
+### Office printers (HP ENVY, etc.) vs thermal
+
+The LAN agent defaults to **ESC/POS** for kitchen/receipt **thermal** printers. An office inkjet (e.g. HP ENVY 5000) on raw `:9100` will:
+
+- Print control bytes as glyphs (☺ is often `0x01` from “bold on”)
+- Split one ticket across several A4 pages
+
+**Fix for testing on an office printer:** Settings → Printing → **Printer protocol** → **Plain text**. Restart is not required for the next job (protocol rides on the job payload). For production kitchen tickets, use a real ESC/POS thermal.
+
+### Browser preview vs agent print
+
+Staff UI can show a **browser HTML** preview (logo, CSS tables, proportional fonts). That looks “modern” because Chrome/Edge lay out HTML.
+
+The LAN agent talks to a **thermal receipt printer** on TCP `:9100` with **ESC/POS** (monospace columns, bold/double-size, cut). That is the same class of output restaurants have used for decades. It cannot replay the browser CSS page as HTML.
+
+Other POS systems make thermal tickets look nicer in two ways (see research note `docs/0071-thermal-receipt-layout-research.md`):
+
+1. **Richer ESC/POS** - logo bitmap / NV logo, QR/barcode, better columns (Epson ePOS, CatzPrint-style command lists)
+2. **Raster the whole receipt** - render HTML/canvas to a 1-bit image (~576 dots on 80 mm), send `GS v 0` (Clover custom PNG receipts, many “pretty receipt” libraries)
+
+Modern thermals **can** print sharp logos and layouts; they stay black-and-white on a fixed dot grid. Our agent is still mostly text ESC/POS today.
+
+| | Browser / preview | Print agent (today) | Nice thermal (industry) |
+|---|-------------------|---------------------|-------------------------|
+| Engine | HTML + CSS | ESC/POS text | ESC/POS + graphics and/or full raster |
+| Logo | Yes | Not yet | `GS v 0` or NV logo |
+| Layout | Flexible | ~32-48 character columns | Columns + optional full-width bitmap |
+| Target | A4 / system dialog | 58/80 mm roll | Same roll, higher visual density |
+
+The agent still improves the ticket when possible: business name header, CR+LF (no staircase), centered title, price columns, bold TOTAL. Restart `print_agent.py` after updates.
+
+### Printer model detection
+
+**Off by default.** Raw JetDirect `:9100` is usually write-only. An Epson-style `GS I` inquiry (`PRINT_AGENT_PROBE=1`) can make many printers **print garbage** (blank pages or a single glyph) instead of answering. Do **not** enable probe unless you know the device answers without printing.
+
+Normal start only logs host:port. Live paper checks use **Settings → Printing → Test kitchen / bar / receipt**.
+
+Keep setting `KITCHEN_PRINTER_HOST` / `BAR_PRINTER_HOST` / `RECEIPT_PRINTER_HOST` yourself.
+
+Future options (not MVP): SNMP / mDNS discovery, CUPS queues, or optional Settings fields for model hints.
+
+### Security (who can print)
+
+| Surface | Auth | Notes |
+|---------|------|-------|
+| `POST /print-jobs` | Staff JWT + `order:read` | Tenant-scoped; rate-limited (~30/min/user); pending-queue cap |
+| `POST /print-jobs/test` | Staff JWT + `settings:update` | Stricter 10/min/user |
+| `POST /tenant/print-agents` | Staff JWT + `settings:update` | Token shown once; store hash only |
+| `/print-agent/*` | Agent Bearer token | Tenant-scoped jobs only; SaaS-exempt path |
+
+There is **no public** enqueue endpoint. An anonymous internet client cannot push tickets to a restaurant printer without a stolen staff session or agent token. Protect agent tokens like passwords; revoke in Settings if leaked. The agent only opens outbound HTTPS + LAN `:9100` (printers are not exposed to the internet by this design).
+
 ### Troubleshooting
 
 | Symptom | Check |
@@ -86,5 +190,7 @@ Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser pr
 | Jobs stay `pending` | Agent process running? Heartbeat succeeding? |
 | TCP print fails | Printer IP/port `:9100`, same LAN as agent; try `PRINT_AGENT_DRY_RUN=1` first |
 | Browser dialog still appears | Expected when `agent_online` is false |
+| Staircase / skewed text | Old agent binary still running? Update/restart `print_agent.py` (CR+LF fix). Confirm dry-run file uses `\r\n` |
+| Blank pages / one glyph on agent start | Old agent with auto `GS I` probe. Update agent (probe off by default). Do not set `PRINT_AGENT_PROBE=1` unless safe for that model. |
 
 See also `docs/PRINTING.md` (design background) and `docs/0015-kitchen-display.md` / `docs/0017-billing-customers-factura.md`.

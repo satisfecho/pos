@@ -48,6 +48,9 @@ ModuleRegistry.registerModules([
           }
         </div>
         <div class="header-actions">
+          <a routerLink="/platform/settings" class="btn-link">
+            {{ 'PLATFORM_SETTINGS.NAV' | translate }}
+          </a>
           <a routerLink="/platform/feature-digest" class="btn-link">
             {{ 'PLATFORM_DIGEST.NAV' | translate }}
           </a>

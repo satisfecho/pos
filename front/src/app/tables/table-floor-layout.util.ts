@@ -127,3 +127,39 @@ export function findNonOverlappingDefaultPosition(
     y: Math.min(maxCy, CANVAS_EDGE + Math.floor(n / 10) * cellH),
   };
 }
+
+/** Gap between footprints when docking a dragged table beside its join target. */
+export const JOIN_DOCK_GAP = 10;
+
+/**
+ * Place `moved` so it sits beside `target` (abutting with a small gap), on the side
+ * suggested by the current relative centers. Keeps joined tables visually connected
+ * without leaving them stacked/overlapping after a drag-to-join.
+ */
+export function dockTableBesideTarget(
+  moved: FloorTableLayout,
+  target: FloorTableLayout,
+  gap: number = JOIN_DOCK_GAP,
+  canvasWidth: number = FLOOR_CANVAS_WIDTH,
+  canvasHeight: number = FLOOR_CANVAS_HEIGHT
+): { x: number; y: number } {
+  const ba = tableCanvasBounds(moved);
+  const bb = tableCanvasBounds(target);
+  const mw = moved.width ?? 100;
+  const mh = moved.height ?? 70;
+  const dx = ba.cx - bb.cx;
+  const dy = ba.cy - bb.cy;
+  let cx: number;
+  let cy: number;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    cx = dx >= 0 ? bb.right + gap + mw / 2 : bb.left - gap - mw / 2;
+    cy = bb.cy;
+  } else {
+    cy = dy >= 0 ? bb.bottom + gap + mh / 2 : bb.top - gap - mh / 2;
+    cx = bb.cx;
+  }
+  return {
+    x: Math.max(CANVAS_EDGE, Math.min(canvasWidth - CANVAS_EDGE, cx)),
+    y: Math.max(CANVAS_EDGE, Math.min(canvasHeight - CANVAS_EDGE, cy)),
+  };
+}

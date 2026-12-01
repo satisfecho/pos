@@ -362,6 +362,11 @@ def delete_tenant_cascade(session: Session, tenant_id: int) -> list[str]:
             | (models.LoginEvent.user_id.in_(user_ids_subq))
         )
     )
+    session.exec(
+        delete(models.TenantActivityEvent).where(
+            models.TenantActivityEvent.tenant_id == tenant_id
+        )
+    )
 
     for fl in session.exec(select(models.Floor).where(models.Floor.tenant_id == tenant_id)).all():
         fl.default_waiter_id = None

@@ -1,4 +1,4 @@
-import { ApplicationConfig, importProvidersFrom, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, importProvidersFrom, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -7,6 +7,7 @@ import { authInterceptor } from './auth/auth.interceptor';
 import { acceptLanguageInterceptor } from './accept-language.interceptor';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { ClientErrorReporter } from './services/client-error-reporter.service';
 
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
@@ -22,6 +23,7 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([acceptLanguageInterceptor, authInterceptor]),
     ),
+    { provide: ErrorHandler, useClass: ClientErrorReporter },
     importProvidersFrom(
       TranslateModule.forRoot({
         defaultLanguage: 'en',

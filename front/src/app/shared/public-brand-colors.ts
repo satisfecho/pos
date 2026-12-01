@@ -58,6 +58,24 @@ export function pickContrastingForeground(
   return L > 0.179 ? PUBLIC_ON_LIGHT_INK : PUBLIC_ON_DARK_INK;
 }
 
+/**
+ * Softer secondary ink on `bgHex` (headings' supporting copy on a tenant wash).
+ * Keeps the same light/dark choice as `pickContrastingForeground`.
+ */
+export function pickContrastingMutedForeground(
+  bgHex: string | null | undefined,
+): string {
+  const fg = pickContrastingForeground(bgHex);
+  return fg === PUBLIC_ON_DARK_INK
+    ? 'rgba(255, 255, 255, 0.78)'
+    : 'rgba(28, 25, 23, 0.72)';
+}
+
+/** True when wash is dark enough that page chrome should use light on-bg ink. */
+export function isDarkWash(bgHex: string | null | undefined): boolean {
+  return pickContrastingForeground(bgHex) === PUBLIC_ON_DARK_INK;
+}
+
 /** Contrast ratio between two hex colours (WCAG), or null if either is invalid. */
 export function contrastRatio(
   a: string | null | undefined,

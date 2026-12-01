@@ -6,7 +6,7 @@
 
 Tenant-scoped **pricing promotions** distinct from social-media scheduling (#199-#201) and from club loyalty earn/redeem (#327):
 
-- Staff create/enable rules under **Settings → Promotions**
+- Staff create/edit/enable rules under **Settings → Promotions** (list shows local start/end times)
 - MVP rule type: **`percent_off_category`** (e.g. 20% off `Beverages`)
 - Eligibility: absolute `starts_at`/`ends_at`, optional local daily `start_time_local`/`end_time_local` (tenant timezone), optional `days_of_week` (Mon=0…Sun=6), optional `channels` (`table`, `satisfecho_delivery`, `marketplace`; empty/null = all)
 - Public QR menu (`GET /menu/{token}`) and public tenant menu show live discounted `price_cents` plus `list_price_cents` / `promo_label`

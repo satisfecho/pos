@@ -419,6 +419,14 @@ export interface PlatformMailSettings {
   updated_at?: string | null;
 }
 
+export interface PlatformSupportContact {
+  id?: number | null;
+  display_name: string;
+  whatsapp: string;
+  sort_order?: number;
+  enabled?: boolean;
+}
+
 export interface PlatformFeatureDigestAudience {
   subscribed_owners: number;
   sample_emails: string[];
@@ -1008,6 +1016,11 @@ export interface PrintBridgeStatus {
   agent_count: number;
   last_seen_at: string | null;
   online_window_seconds: number;
+  expected_agent_version?: string | null;
+  reported_agent_version?: string | null;
+  update_available?: boolean;
+  update_url?: string | null;
+  docs_url?: string | null;
 }
 
 export interface PrintJob {
@@ -1031,6 +1044,22 @@ export interface PrintJobCreateResponse {
   bridge: PrintBridgeStatus;
 }
 
+export interface PrintAgentPrinterReport {
+  role?: string;
+  host?: string;
+  port?: number;
+  model?: string;
+  source?: string;
+}
+
+export interface PrintAgentLastReport {
+  reported_at?: string;
+  dry_run?: boolean;
+  agent_version?: string;
+  script_sha256?: string;
+  printers?: PrintAgentPrinterReport[];
+}
+
 export interface PrintAgent {
   id: number;
   tenant_id: number;
@@ -1040,6 +1069,12 @@ export interface PrintAgent {
   revoked_at: string | null;
   created_at?: string | null;
   online: boolean;
+  /** Hosts / model probe from the last agent heartbeat */
+  last_report?: PrintAgentLastReport | null;
+  agent_version?: string | null;
+  expected_agent_version?: string | null;
+  update_available?: boolean;
+  update_url?: string | null;
   /** Present only on create response */
   token?: string;
 }
@@ -1789,6 +1824,17 @@ export interface OrderChangeEvent {
   created_at: string | null;
 }
 
+/** Owner/admin security & floor activity row. */
+export interface TenantActivityEvent {
+  id: number;
+  actor_user_id: number | null;
+  actor_name?: string | null;
+  action: string;
+  summary: string;
+  payload?: Record<string, unknown> | null;
+  created_at: string | null;
+}
+
 export interface Order {
   id: number;
   table_name: string;
@@ -1969,6 +2015,8 @@ export interface MenuResponse {
   active_order_id?: number | null;
   /** When true, draft cart is shared across devices on this table token (#349). */
   table_shared_cart?: boolean;
+  /** Present when request used a valid staff_access token with embedded waiter id. */
+  staff_display_name?: string | null;
   products: Product[];
 }
 
@@ -2174,6 +2222,10 @@ export interface TenantSettings {
    * auto = on when country_code or fiscal_country is ES; on = always; off = never.
    */
   precuenta_print_disclaimer_mode?: 'auto' | 'on' | 'off' | string | null;
+  /** Thermal ESC/POS paper width in mm for LAN agent (58 or 80). */
+  thermal_paper_mm?: 58 | 80 | number | null;
+  /** escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY). */
+  thermal_print_protocol?: 'escpos' | 'plain' | string | null;
   /** Fiscal regime hint (e.g. DE, ES); independent of VeriFactu/TSE mode switches */
   fiscal_country?: string | null;
   /** Germany TSE / KassenSichV: off | test | live */
@@ -2208,6 +2260,8 @@ export interface OrderCreate {
   customer_name?: string;  // Optional customer name
   pin?: string;  // Required PIN for table ordering
   staff_access?: string;  // Staff link token: when valid, PIN is not required
+  /** Staff edit modal: add lines to this order (requires staff_access). */
+  target_order_id?: number | null;
   latitude?: number | null;  // Optional GPS latitude for location verification
   longitude?: number | null;  // Optional GPS longitude for location verification
 }
@@ -2811,6 +2865,24 @@ export class ApiService {
     return this.http.get<PlatformTenantDetail>(`${this.apiUrl}/platform/tenants/${tenantId}`);
   }
 
+  getPlatformSupportContacts(): Observable<PlatformSupportContact[]> {
+    return this.http.get<PlatformSupportContact[]>(`${this.apiUrl}/platform/support-contacts`);
+  }
+
+  replacePlatformSupportContacts(
+    contacts: PlatformSupportContact[]
+  ): Observable<PlatformSupportContact[]> {
+    return this.http.put<PlatformSupportContact[]>(`${this.apiUrl}/platform/support-contacts`, {
+      contacts,
+    });
+  }
+
+  getPublicPlatformSupportContacts(): Observable<PlatformSupportContact[]> {
+    return this.http.get<PlatformSupportContact[]>(
+      `${this.apiUrl}/public/platform-support-contacts`
+    );
+  }
+
   getPlatformFeatureDigestSettings(): Observable<PlatformMailSettings> {
     return this.http.get<PlatformMailSettings>(`${this.apiUrl}/platform/feature-digest/settings`);
   }
@@ -3299,11 +3371,32 @@ export class ApiService {
     return this.http.put<Table>(`${this.apiUrl}/tables/${id}`, data);
   }
 
-  createTableGroup(tableIds: number[]): Observable<{ id: number; table_ids: number[]; tenant_id: number }> {
+  createTableGroup(
+    tableIds: number[],
+    options?: { allowMultipleOccupied?: boolean },
+  ): Observable<{ id: number; table_ids: number[]; tenant_id: number }> {
     return this.http.post<{ id: number; table_ids: number[]; tenant_id: number }>(
       `${this.apiUrl}/table-groups`,
-      { table_ids: tableIds }
+      {
+        table_ids: tableIds,
+        allow_multiple_occupied: !!options?.allowMultipleOccupied,
+      },
     );
+  }
+
+  /** Merge unpaid open orders for a table (and joined members) into one order for payment. */
+  combineTableOpenOrders(tableId: number): Observable<{
+    order_id: number;
+    merged_from_order_ids: number[];
+    table_ids: number[];
+    customer_name?: string | null;
+  }> {
+    return this.http.post<{
+      order_id: number;
+      merged_from_order_ids: number[];
+      table_ids: number[];
+      customer_name?: string | null;
+    }>(`${this.apiUrl}/tables/${tableId}/combine-open-orders`, {});
   }
 
   deleteTableGroup(groupId: number): Observable<{ dissolved: boolean; id: number; table_ids: number[] }> {
@@ -3404,10 +3497,20 @@ export class ApiService {
   }
 
   /** Staff-only: get a short-lived token to open the public menu for a table without PIN. */
-  getStaffMenuToken(tableId: number): Observable<{ token: string; table_token: string; expires_in: number }> {
-    return this.http.get<{ token: string; table_token: string; expires_in: number }>(
-      `${this.apiUrl}/tables/${tableId}/staff-menu-token`
-    );
+  getStaffMenuToken(tableId: number): Observable<{
+    token: string;
+    table_token: string;
+    expires_in: number;
+    staff_display_name?: string | null;
+    staff_user_id?: number | null;
+  }> {
+    return this.http.get<{
+      token: string;
+      table_token: string;
+      expires_in: number;
+      staff_display_name?: string | null;
+      staff_user_id?: number | null;
+    }>(`${this.apiUrl}/tables/${tableId}/staff-menu-token`);
   }
 
   updateOrderStatus(orderId: number, status: string): Observable<any> {
@@ -3699,6 +3802,38 @@ export class ApiService {
     return this.http.get<{ events: OrderChangeEvent[]; count: number }>(
       `${this.apiUrl}/orders/change-events`,
       { params },
+    );
+  }
+
+  listTenantActivityEvents(opts?: {
+    fromDate?: string;
+    toDate?: string;
+    category?: string;
+    action?: string;
+    limit?: number;
+  }): Observable<{ events: TenantActivityEvent[]; count: number }> {
+    let params = new HttpParams();
+    if (opts?.fromDate) params = params.set('from_date', opts.fromDate);
+    if (opts?.toDate) params = params.set('to_date', opts.toDate);
+    if (opts?.category) params = params.set('category', opts.category);
+    if (opts?.action) params = params.set('action', opts.action);
+    if (opts?.limit != null) params = params.set('limit', String(opts.limit));
+    return this.http.get<{ events: TenantActivityEvent[]; count: number }>(
+      `${this.apiUrl}/tenant/activity-events`,
+      { params },
+    );
+  }
+
+  reportClientError(body: {
+    message: string;
+    source?: string;
+    path?: string;
+    request_id?: string | null;
+    stack?: string;
+  }): Observable<{ ok: boolean; request_id?: string | null }> {
+    return this.http.post<{ ok: boolean; request_id?: string | null }>(
+      `${this.apiUrl}/client-errors`,
+      body,
     );
   }
 
@@ -4392,6 +4527,31 @@ export class ApiService {
     );
   }
 
+  /** Settings → Email: send one SMTP test message to the current user. */
+  sendTenantSmtpTestEmail(toEmail?: string | null): Observable<{ ok: boolean; to_email: string }> {
+    const body = toEmail?.trim() ? { to_email: toEmail.trim() } : {};
+    return this.http.post<{ ok: boolean; to_email: string }>(
+      `${this.apiUrl}/tenant/settings/test-email`,
+      body
+    );
+  }
+
+  /** Settings → Email: send a sample reservation confirmation (layout + placeholders). */
+  sendTenantReservationConfirmationTestEmail(body?: {
+    to_email?: string | null;
+    subject?: string | null;
+    body?: string | null;
+  }): Observable<{ ok: boolean; to_email: string }> {
+    return this.http.post<{ ok: boolean; to_email: string }>(
+      `${this.apiUrl}/tenant/settings/test-reservation-confirmation-email`,
+      {
+        to_email: body?.to_email?.trim() || undefined,
+        subject: body?.subject ?? null,
+        body: body?.body ?? null,
+      }
+    );
+  }
+
   getKitchenDisplaySettings(): Observable<KitchenDisplaySettings> {
     return this.http.get<KitchenDisplaySettings>(`${this.apiUrl}/tenant/kitchen-display-settings`);
   }
@@ -4786,6 +4946,12 @@ export class ApiService {
     payload?: Record<string, unknown> | null;
   }): Observable<PrintJobCreateResponse> {
     return this.http.post<PrintJobCreateResponse>(`${this.apiUrl}/print-jobs`, body);
+  }
+
+  createTestPrintJob(printerRole: 'kitchen' | 'bar' | 'receipt'): Observable<PrintJobCreateResponse> {
+    return this.http.post<PrintJobCreateResponse>(`${this.apiUrl}/print-jobs/test`, {
+      printer_role: printerRole,
+    });
   }
 
   listPrintJobs(limit = 50, status?: string): Observable<PrintJob[]> {

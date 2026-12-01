@@ -2,7 +2,7 @@ import { Component, inject, signal, computed, OnInit, OnDestroy, HostListener, C
 import { DomSanitizer, SafeResourceUrl, SafeStyle } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { CommonModule, SlicePipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   ApiService,
   Product,
@@ -19,7 +19,11 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { getSubcategoryLabel as resolveSubcategoryLabel } from '../shared/product-subcategory-label.util';
 import { productStockLeft } from '../shared/product-stock.util';
-import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
+import {
+  pickContrastingForeground,
+  pickContrastingMutedForeground,
+  resolvePublicPrimaryColor,
+} from '../shared/public-brand-colors';
 import {
   menuDisplayListUnitCents,
   menuDisplayUnitCents,
@@ -54,13 +58,32 @@ interface PlacedOrder {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [CommonModule, FormsModule, FocusFirstInputDirective, LanguagePickerComponent, TranslateModule, SlicePipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    FocusFirstInputDirective,
+    LanguagePickerComponent,
+    TranslateModule,
+    SlicePipe,
+    RouterLink,
+  ],
   templateUrl: './menu.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './menu.component.scss'
 })
 export class MenuComponent implements OnInit, OnDestroy {
   readonly resolvePublicPrimaryColor = resolvePublicPrimaryColor;
+  /** Ink for text sitting on the tenant page wash (not inside surface cards). */
+  readonly pageOnBgColor = computed(() =>
+    pickContrastingForeground(this.tenantPublicBackgroundColor()),
+  );
+  readonly pageOnBgMutedColor = computed(() =>
+    pickContrastingMutedForeground(this.tenantPublicBackgroundColor()),
+  );
+  /** Ink on solid primary fills (active chips / CTAs). */
+  readonly onPrimaryColor = computed(() =>
+    pickContrastingForeground(resolvePublicPrimaryColor(this.tenantPublicPrimaryColor())),
+  );
   private route = inject(ActivatedRoute);
   private api = inject(ApiService);
   private audio = inject(AudioService);
@@ -85,6 +108,9 @@ export class MenuComponent implements OnInit, OnDestroy {
   // Tenant info
   tenantName = signal('');
   tableName = signal('');
+  tableId = signal<number | null>(null);
+  /** True when opened via staff Start order / Open menu (`staff_access`). */
+  isStaffMenu = signal(false);
   tenantLogo = signal<string | null>(null);
   tenantDescription = signal<string | null>(null);
   tenantPhone = signal<string | null>(null);
@@ -225,11 +251,18 @@ export class MenuComponent implements OnInit, OnDestroy {
         ? new URLSearchParams(window.location.search).get('staff_access')
         : null) ??
       null;
+    this.isStaffMenu.set(!!this.staffAccess);
     this.initializeSession();
     this.loadMenu();
     this.loadStoredOrders();
     this.loadOrderHistory();
   }
+
+  /** Staff back-office: orders for this table when known. */
+  staffBackofficeQueryParams = computed(() => {
+    const tid = this.tableId();
+    return tid != null ? { table: tid } : {};
+  });
 
   ngOnDestroy() {
     this.ws?.close();
@@ -252,6 +285,11 @@ export class MenuComponent implements OnInit, OnDestroy {
     }
     this.sessionId = sessionId;
 
+    // Staff Open menu / Start order: use the signed-in waiter, never ask for a guest name.
+    if (this.applyStaffIdentity()) {
+      return;
+    }
+
     const nameKey = `customer_name_${this.tableToken}`;
     const customerName = localStorage.getItem(nameKey);
 
@@ -260,6 +298,21 @@ export class MenuComponent implements OnInit, OnDestroy {
     } else {
       this.customerName.set(customerName);
     }
+  }
+
+  /** When staff_access is present, set order name from API / logged-in user and hide name modal. */
+  private applyStaffIdentity(preferredName?: string | null): boolean {
+    if (!this.staffAccess) return false;
+    const fromApi = (preferredName || '').trim();
+    const user = this.api.getCurrentUser();
+    const fromUser = (user?.full_name || user?.email || '').trim();
+    const name = fromApi || fromUser;
+    if (name) {
+      this.customerName.set(name);
+      localStorage.setItem(`customer_name_${this.tableToken}`, name);
+    }
+    this.showNameModal.set(false);
+    return true;
   }
 
   private generateUUID(): string {
@@ -298,6 +351,7 @@ export class MenuComponent implements OnInit, OnDestroy {
         this.products.set(productsWithSource);
         this.tenantName.set(data.tenant_name);
         this.tableName.set(data.table_name);
+        this.tableId.set(data.table_id ?? null);
         this.tenantId = data.tenant_id;
 
         this.connectWebSocket();
@@ -341,6 +395,7 @@ export class MenuComponent implements OnInit, OnDestroy {
         this.tableIsActive.set(data.table_is_active !== false);  // Default true for backward compatibility
         this.tableRequiresPin.set(data.table_requires_pin === true);
         this.sharedCartEnabled.set(data.table_shared_cart === true);
+        this.applyStaffIdentity(data.staff_display_name ?? null);
 
         this.maybeCompleteCryptoReturn();
 
@@ -365,7 +420,9 @@ export class MenuComponent implements OnInit, OnDestroy {
           const newSessionId = this.generateUUID();
           localStorage.setItem(`session_${this.tableToken}`, newSessionId);
           this.sessionId = newSessionId;
-          this.showNameModal.set(true);
+          if (!this.applyStaffIdentity(data.staff_display_name ?? null)) {
+            this.showNameModal.set(true);
+          }
 
           // Store new active_order_id
           localStorage.setItem(`active_order_${this.tableToken}`, currentOrderId);
@@ -1246,8 +1303,9 @@ export class MenuComponent implements OnInit, OnDestroy {
   // ORDER SUBMISSION
   // ============================================
   submitOrder() {
-    // Check if table is active
-    if (!this.tableIsActive()) {
+    // Guests need an active table session. Staff menu links may start an order
+    // on a closed table; POST /menu/.../order re-activates with staff_access.
+    if (!this.tableIsActive() && !this.staffAccess) {
       alert('This table is not accepting orders. Please ask staff for assistance.');
       return;
     }
@@ -1775,6 +1833,11 @@ export class MenuComponent implements OnInit, OnDestroy {
   selectCallWaiter() {
     this.paymentMessageTarget.set('waiter');
     this.paymentOptionsStep.set('message');
+  }
+
+  /** Keep the unpaid table bill; shown only when Immediate payment is off. */
+  selectPayLater() {
+    this.closePaymentOptions();
   }
 
   submitPaymentRequest() {

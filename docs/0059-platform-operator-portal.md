@@ -37,6 +37,7 @@ Operator users live in the same `User` table with `role=platform_operator`, `ten
 |--------|-----|
 | Operator login | `/platform/login` |
 | Operator dashboard | `/platform` |
+| Platform settings (support WhatsApp) | `/platform/settings` |
 | Monthly feature digest | `/platform/feature-digest` |
 | Tenant detail | `/platform/tenants/{tenantId}` |
 | Guest menu (review) | `/public-menu/{tenantId}` |
@@ -54,6 +55,8 @@ All endpoints require a JWT from login with `?scope=platform`.
 |--------|------|-------------|
 | `POST` | `/token?scope=platform` | Operator login (email + password). |
 | `GET` | `/platform/me` | Current operator profile. |
+| `GET`/`PUT` | `/platform/support-contacts` | Named WhatsApp support contacts (e.g. Yoel, Ralf) for staff Need help?. |
+| `GET` | `/public/platform-support-contacts` | Enabled support contacts (public; dashboard buttons). |
 | `GET` | `/platform/metrics` | Aggregated metrics + recent tenants/logins + `usage_series` + `top_active_tenants` (`usage_days`: 7, 30, 90, 365, 1095). |
 | `GET` | `/platform/usage` | Usage series + top-active tenants (`days`: 7, 30, 90, 365, 1095). Year windows return monthly buckets. |
 | `GET` | `/platform/tenants` | Up to 5000 tenants with `tenant_login_count` / `tenant_last_login_at`. |

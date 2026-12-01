@@ -40,6 +40,8 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | **By payment method (#470)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Includes daily series plus optional breakdowns by category and by table. See screenshot above (`reports-payment-method.png`). |
 | **Export CSV** | Downloads the summary daily data as CSV (or choose `report=payment_method` / `payment_method_daily` / `payment_method_category` / `payment_method_table`). |
 | **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter, By payment method, Payment method daily, Payment method by category, Payment method by table. |
+| **Order change audit** | Owner/admin: who marked paid, unmarked, deleted, or edited items. See [0096](0096-order-change-audit.md). |
+| **Security & activity** | Owner/admin: failed/OK logins, staff create/delete/role, table join/unjoin, cash/security settings. See [0105](0105-tenant-activity-audit.md). |
 
 Charts are CSS-only (no extra JS libs). Currency comes from tenant settings (same as Orders).
 

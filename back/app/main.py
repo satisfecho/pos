@@ -52,6 +52,7 @@ from .billing_customers_csv_import_routes import router as billing_customers_csv
 from .tenant_subcategory_routes import router as tenant_subcategory_router
 from .reports_routes import router as reports_router
 from .platform_routes import router as platform_router
+from .platform_routes import public_router as platform_public_router
 from .saas_routes import router as saas_router
 from .attendance_routes import router as attendance_router
 from .tenant_lifecycle_routes import router as tenant_lifecycle_router
@@ -141,6 +142,7 @@ from . import loyalty_wallet
 from . import promo_service as promo_svc
 from . import order_payment_service as order_pay_svc
 from . import order_audit as order_audit_svc
+from . import tenant_activity as tenant_activity_svc
 from . import staff_otp_policy as staff_otp_policy_svc
 from . import strict_must_pay as strict_must_pay_svc
 from .order_discounts import order_level_discount_cents
@@ -495,6 +497,51 @@ def _bearer_or_cookie_access_token(request: Request) -> str | None:
 
 
 @app.middleware("http")
+async def request_context_middleware(request: Request, call_next):
+    """Attach X-Request-ID and emit a compact access log line for devops."""
+    incoming = (request.headers.get("x-request-id") or "").strip()
+    request_id = incoming[:128] if incoming else str(uuid4())
+    request.state.request_id = request_id
+    started = _time.perf_counter()
+    tenant_id: int | None = None
+    user_sub: str | None = None
+    token = _bearer_or_cookie_access_token(request)
+    if token:
+        try:
+            from jose import jwt
+
+            payload = jwt.decode(
+                token, settings.secret_key, algorithms=[settings.algorithm]
+            )
+            raw_tid = payload.get("tenant_id")
+            if raw_tid is not None:
+                tenant_id = int(raw_tid)
+            sub = payload.get("sub")
+            if isinstance(sub, str) and sub.strip():
+                user_sub = sub.strip()[:120]
+        except Exception:
+            pass
+    request.state.tenant_id = tenant_id
+    request.state.user_sub = user_sub
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    path = request.url.path or ""
+    if path not in ("/health", "/healthz", "/ready") and not path.startswith("/assets"):
+        duration_ms = int((_time.perf_counter() - started) * 1000)
+        logging.getLogger("pos.access").info(
+            "request_id=%s method=%s path=%s status=%s duration_ms=%s tenant_id=%s user=%s",
+            request_id,
+            request.method,
+            path,
+            getattr(response, "status_code", "?"),
+            duration_ms,
+            tenant_id if tenant_id is not None else "-",
+            user_sub or "-",
+        )
+    return response
+
+
+@app.middleware("http")
 async def saas_paywall_middleware(request: Request, call_next):
     """Block staff APIs for tenants without trial/subscription when SAAS_PAYWALL_ENABLED."""
     from .saas_billing import (
@@ -789,6 +836,7 @@ app.include_router(
 app.include_router(reports_router, prefix="/reports", tags=["Reports"])
 app.include_router(attendance_router, prefix="/reports", tags=["Reports"])
 app.include_router(platform_router, prefix="/platform", tags=["Platform"])
+app.include_router(platform_public_router, tags=["Platform"])
 app.include_router(
     feature_digest_router, prefix="/platform", tags=["Platform - feature digest"]
 )
@@ -1099,10 +1147,13 @@ def _is_take_away_table(table) -> bool:
 STAFF_MENU_TOKEN_EXPIRY = 3600  # 1 hour
 
 
-def _sign_staff_menu_token(table_token: str) -> str:
+def _sign_staff_menu_token(table_token: str, staff_user_id: int | None = None) -> str:
     """Produce a signed token for staff to open menu for this table without PIN."""
     expiry = int(_time.time()) + STAFF_MENU_TOKEN_EXPIRY
-    payload = f"{table_token}:{expiry}"
+    if staff_user_id is not None:
+        payload = f"{table_token}:{expiry}:{int(staff_user_id)}"
+    else:
+        payload = f"{table_token}:{expiry}"
     sig = hmac.new(
         settings.secret_key.encode("utf-8"),
         payload.encode("utf-8"),
@@ -1111,31 +1162,71 @@ def _sign_staff_menu_token(table_token: str) -> str:
     return base64.urlsafe_b64encode(f"{payload}".encode("utf-8") + b"." + sig).decode("ascii").rstrip("=")
 
 
-def _verify_staff_menu_token(table_token: str, token: str) -> bool:
-    """Verify staff_access token for this table_token; returns True if valid and not expired."""
+def _parse_staff_menu_token(table_token: str, token: str) -> tuple[bool, int | None]:
+    """Verify staff_access; return (ok, staff_user_id). user_id may be None for legacy tokens."""
     if not token or not table_token:
-        return False
+        return False, None
     try:
         # Restore padding if stripped
         padded = token + "=" * (4 - len(token) % 4) if len(token) % 4 else token
         raw = base64.urlsafe_b64decode(padded)
-        payload_b, _, sig_b = raw.rpartition(b".")
-        if not payload_b or not sig_b:
-            return False
+        # Wire format: utf8(payload) + b"." + sha256_digest (32 bytes).
+        # Do not rpartition on "." - the raw digest can contain 0x2e and would split wrong.
+        if len(raw) < 34 or raw[-33:-32] != b".":
+            return False, None
+        payload_b = raw[:-33]
+        sig_b = raw[-32:]
         payload = payload_b.decode("utf-8")
-        tt, exp_str = payload.split(":", 1)
+        parts = payload.split(":")
+        staff_user_id: int | None = None
+        if len(parts) == 2:
+            tt, exp_str = parts
+        elif len(parts) == 3:
+            tt, exp_str, uid_str = parts
+            staff_user_id = int(uid_str)
+        else:
+            return False, None
         if tt != table_token:
-            return False
+            return False, None
         if int(exp_str) < _time.time():
-            return False
+            return False, None
         expected = hmac.new(
             settings.secret_key.encode("utf-8"),
             payload.encode("utf-8"),
             hashlib.sha256,
         ).digest()
-        return hmac.compare_digest(sig_b, expected)
+        if not hmac.compare_digest(sig_b, expected):
+            return False, None
+        return True, staff_user_id
     except Exception:
-        return False
+        return False, None
+
+
+def _verify_staff_menu_token(table_token: str, token: str) -> bool:
+    """Verify staff_access token for this table_token; returns True if valid and not expired."""
+    ok, _ = _parse_staff_menu_token(table_token, token)
+    return ok
+
+
+def _staff_display_name_from_access(
+    session: Session, tenant_id: int | None, table_token: str, staff_access: str | None
+) -> str | None:
+    """Resolve waiter display name from a valid staff_access token (when user id is embedded)."""
+    if not staff_access or tenant_id is None:
+        return None
+    ok, staff_user_id = _parse_staff_menu_token(table_token, staff_access)
+    if not ok or staff_user_id is None:
+        return None
+    user = session.exec(
+        select(models.User).where(
+            models.User.id == staff_user_id,
+            models.User.tenant_id == tenant_id,
+        )
+    ).first()
+    if not user:
+        return None
+    name = (user.full_name or "").strip() or (user.email or "").strip()
+    return name or None
 
 
 # Public Satisfecho Delivery checkout + track: signed token covers pay and track (24h)
@@ -3414,8 +3505,58 @@ def _record_login_event(session: Session, user: models.User, scope: str | None) 
         login_scope=_login_scope_label(user, scope),
     )
     session.add(event)
+    if user.tenant_id is not None:
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=user.tenant_id,
+            actor_user_id=user.id,
+            action=tenant_activity_svc.ACTION_LOGIN_OK,
+            summary=f"Login OK ({_login_scope_label(user, scope)})",
+            payload={
+                "scope": _login_scope_label(user, scope),
+                "role": user.role.value if user.role else None,
+                "email_hint": tenant_activity_svc.mask_email(user.email),
+            },
+        )
     session.commit()
     inactive_tenant_svc.clear_inactivity_warning_on_login(session, user)
+
+
+def _record_login_failure(
+    session: Session,
+    *,
+    email: str,
+    user: models.User | None,
+    tenant_id_hint: int | None,
+    scope: str | None,
+) -> None:
+    """Owner-visible failed login when we can attribute a tenant. No password stored."""
+    tid = user.tenant_id if user is not None else tenant_id_hint
+    if tid is None:
+        logging.getLogger("pos.access").warning(
+            "login_fail scope=%s email_hint=%s tenant=-",
+            scope or "-",
+            tenant_activity_svc.mask_email(email),
+        )
+        return
+    tenant_activity_svc.record_activity(
+        session,
+        tenant_id=int(tid),
+        actor_user_id=user.id if user is not None else None,
+        action=tenant_activity_svc.ACTION_LOGIN_FAIL,
+        summary=f"Failed login ({scope or 'tenant'}) for {tenant_activity_svc.mask_email(email)}",
+        payload={
+            "scope": scope or "tenant",
+            "email_hint": tenant_activity_svc.mask_email(email),
+            "user_found": user is not None,
+            "role": user.role.value if user is not None and user.role else None,
+        },
+    )
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        logging.getLogger(__name__).exception("login_fail activity commit failed")
 
 
 @app.get("/captcha/challenge")
@@ -3477,6 +3618,13 @@ def login_for_access_token(
         form_data.password, user.hashed_password
     ):
         login_captcha.record_failure(client_key)
+        _record_login_failure(
+            session,
+            email=form_data.username,
+            user=user,
+            tenant_id_hint=tenant_id,
+            scope=scope,
+        )
         content: dict[str, Any] = {
             "detail": api_error_payload("incorrect_username_or_password", lang),
         }
@@ -4481,6 +4629,20 @@ def create_user(
         tenant_id=current_user.tenant_id,
     )
     session.add(new_user)
+    session.flush()
+    if current_user.tenant_id is not None and new_user.id is not None:
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_USER_CREATE,
+            summary=f"Created user {tenant_activity_svc.mask_email(new_user.email)} ({new_user.role.value})",
+            payload={
+                "target_user_id": new_user.id,
+                "role": new_user.role.value,
+                "email_hint": tenant_activity_svc.mask_email(new_user.email),
+            },
+        )
     session.commit()
     session.refresh(new_user)
     
@@ -4524,6 +4686,8 @@ def update_user(
         )
     
     # Check if trying to change role
+    role_changed_from: str | None = None
+    role_changed_to: str | None = None
     if user_data.role is not None and user_data.role != target_user.role:
         # Verify can assign this role
         if not can_manage_user(current_user, user_data.role):
@@ -4539,6 +4703,8 @@ def update_user(
                 detail="Cannot demote yourself from owner role"
             )
         
+        role_changed_from = target_user.role.value if target_user.role else None
+        role_changed_to = user_data.role.value
         target_user.role = user_data.role
     
     # Update other fields
@@ -4591,6 +4757,27 @@ def update_user(
         target_user.token_version += 1
     
     session.add(target_user)
+    if (
+        role_changed_from is not None
+        and role_changed_to is not None
+        and current_user.tenant_id is not None
+    ):
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_USER_ROLE_CHANGE,
+            summary=(
+                f"Role change {tenant_activity_svc.mask_email(target_user.email)}: "
+                f"{role_changed_from} -> {role_changed_to}"
+            ),
+            payload={
+                "target_user_id": target_user.id,
+                "from_role": role_changed_from,
+                "to_role": role_changed_to,
+                "email_hint": tenant_activity_svc.mask_email(target_user.email),
+            },
+        )
     session.commit()
     session.refresh(target_user)
     
@@ -4634,6 +4821,23 @@ def delete_user(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot delete an owner"
+        )
+
+    if current_user.tenant_id is not None:
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_USER_DELETE,
+            summary=(
+                f"Deleted user {tenant_activity_svc.mask_email(target_user.email)} "
+                f"({target_user.role.value if target_user.role else '?'})"
+            ),
+            payload={
+                "target_user_id": target_user.id,
+                "role": target_user.role.value if target_user.role else None,
+                "email_hint": tenant_activity_svc.mask_email(target_user.email),
+            },
         )
     
     session.delete(target_user)
@@ -4879,6 +5083,8 @@ def update_tenant_settings(
 
     if not tenant:
         raise HTTPException(status_code=404, detail="Tenant not found")
+
+    cash_before = tenant_activity_svc.snapshot_cash_settings(tenant)
 
     # Update fields if provided (convert empty strings to None)
     if tenant_update.name is not None:
@@ -5151,6 +5357,28 @@ def update_tenant_settings(
                 status_code=400,
                 detail="precuenta_print_disclaimer_mode must be auto, on, or off",
             )
+    if tenant_update.thermal_paper_mm is not None:
+        from .print_service import normalize_thermal_paper_mm
+
+        tenant.thermal_paper_mm = normalize_thermal_paper_mm(
+            tenant_update.thermal_paper_mm
+        )
+    if tenant_update.thermal_print_protocol is not None:
+        from .print_service import normalize_thermal_print_protocol
+
+        raw_proto = (
+            tenant_update.thermal_print_protocol.strip().lower()
+            if isinstance(tenant_update.thermal_print_protocol, str)
+            else ""
+        )
+        if raw_proto and raw_proto not in ("escpos", "plain"):
+            raise HTTPException(
+                status_code=400,
+                detail="thermal_print_protocol must be escpos or plain",
+            )
+        tenant.thermal_print_protocol = normalize_thermal_print_protocol(
+            raw_proto or "escpos"
+        )
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()
@@ -5563,6 +5791,19 @@ def update_tenant_settings(
 
     ensure_tenant_public_slug(session, tenant)
 
+    cash_after = tenant_activity_svc.snapshot_cash_settings(tenant)
+    cash_changed = tenant_activity_svc.diff_cash_settings(cash_before, cash_after)
+    if cash_changed and current_user.tenant_id is not None:
+        keys = ", ".join(sorted(cash_changed.keys()))
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_CASH_SETTINGS_CHANGE,
+            summary=f"Cash/security settings changed: {keys}",
+            payload={"changes": cash_changed},
+        )
+
     session.add(tenant)
     session.commit()
     session.refresh(tenant)
@@ -5621,6 +5862,122 @@ def update_tenant_settings(
     _attach_platform_readiness_to_tenant_dict(tenant_dict, tenant)
 
     return tenant_dict
+
+
+class TenantSmtpTestEmailBody(_BaseModel):
+    """Optional override recipient for Settings → Email test send."""
+
+    to_email: str | None = None
+
+
+class TenantReservationConfirmationTestEmailBody(_BaseModel):
+    """Optional recipient and unsaved subject/body draft for confirmation preview send."""
+
+    to_email: str | None = None
+    subject: str | None = None
+    body: str | None = None
+
+
+@app.post("/tenant/settings/test-email")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+async def tenant_settings_test_email(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.SETTINGS_UPDATE))],
+    session: Session = Depends(get_session),
+    body: TenantSmtpTestEmailBody = Body(default_factory=TenantSmtpTestEmailBody),
+) -> dict:
+    """Send one short SMTP test message to the current user (or optional to_email)."""
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    if not email_svc.smtp_credentials_configured(tenant):
+        raise HTTPException(
+            status_code=400,
+            detail="SMTP is not configured. Set credentials under Settings → Email, or configure server SMTP.",
+        )
+    to_raw = (body.to_email or current_user.email or "").strip()
+    to_email = normalize_email_address(to_raw) if to_raw else None
+    if not to_email:
+        raise HTTPException(status_code=400, detail="Valid to_email required")
+    from html import escape as _html_escape
+
+    business = (tenant.name or "Satisfecho").strip() or "Satisfecho"
+    subject = f"{business}: SMTP test"
+    text = (
+        f"This is a test email from {business} Settings → Email.\n"
+        "If you received this, SMTP is working.\n"
+    )
+    html = (
+        f"<p>This is a test email from <strong>{_html_escape(business)}</strong> "
+        "Settings → Email.</p><p>If you received this, SMTP is working.</p>"
+    )
+    ok = await email_svc.send_email(
+        to_email,
+        subject,
+        html,
+        text_content=text,
+        tenant=tenant,
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to send test email. Check SMTP host, port, TLS, and credentials.",
+        )
+    return {"ok": True, "to_email": to_email}
+
+
+@app.post("/tenant/settings/test-reservation-confirmation-email")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+async def tenant_settings_test_reservation_confirmation_email(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.SETTINGS_UPDATE))],
+    session: Session = Depends(get_session),
+    body: TenantReservationConfirmationTestEmailBody = Body(
+        default_factory=TenantReservationConfirmationTestEmailBody
+    ),
+) -> dict:
+    """
+    Send a sample reservation confirmation to check layout and {{placeholder}} replacement.
+
+    Uses sample guest data. Optional subject/body apply the unsaved form draft (not persisted).
+    """
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    if not email_svc.smtp_credentials_configured(tenant):
+        raise HTTPException(
+            status_code=400,
+            detail="SMTP is not configured. Set credentials under Settings → Email, or configure server SMTP.",
+        )
+    to_raw = (body.to_email or current_user.email or "").strip()
+    to_email = normalize_email_address(to_raw) if to_raw else None
+    if not to_email:
+        raise HTTPException(status_code=400, detail="Valid to_email required")
+    ok = await email_svc.send_reservation_confirmation_preview(
+        to_email,
+        tenant,
+        draft_subject=body.subject,
+        draft_body=body.body,
+        smtp_tenant=tenant,
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to send confirmation preview. Check SMTP host, port, TLS, and credentials.",
+        )
+    return {"ok": True, "to_email": to_email}
 
 
 @app.post("/tenant/settings/clock-qr/regenerate")
@@ -10366,46 +10723,13 @@ def update_table(
     )
 
 
-@app.post("/table-groups")
-@limiter.limit(
-    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
-    key_func=_rate_limit_key_user,
-)
-def create_table_group(
-    request: Request,
-    body: models.TableGroupCreate,
-    current_user: Annotated[models.User, Depends(require_permission(Permission.TABLE_WRITE))],
-    session: Session = Depends(get_session),
-) -> JSONResponse:
-    """Join N tables into one logical group (same floor, no open orders or blocking reservations)."""
-    ids = sorted({int(x) for x in body.table_ids})
-    if len(ids) < 2:
-        raise HTTPException(status_code=400, detail="At least two tables are required")
-    tables = session.exec(
-        select(models.Table).where(
-            models.Table.id.in_(ids),
-            models.Table.tenant_id == current_user.tenant_id,
-        )
-    ).all()
-    if len(tables) != len(ids):
-        raise HTTPException(status_code=404, detail="One or more tables not found")
-    if any(t.table_group_id for t in tables):
-        raise HTTPException(
-            status_code=400,
-            detail="A selected table is already in a group; unjoin it first",
-        )
-    floor_ids = {t.floor_id for t in tables}
-    if len(floor_ids) != 1:
-        raise HTTPException(status_code=400, detail="Tables must be on the same floor to join")
-    for t in tables:
-        if t.is_active:
-            raise HTTPException(
-                status_code=400,
-                detail="Close active table sessions before joining",
-            )
-        ao = session.exec(
+def _table_has_open_kitchen_order(session: Session, table_id: int | None) -> bool:
+    if table_id is None:
+        return False
+    return (
+        session.exec(
             select(models.Order).where(
-                models.Order.table_id == t.id,
+                models.Order.table_id == table_id,
                 models.Order.deleted_at.is_(None),
                 models.Order.status.in_(
                     [
@@ -10417,50 +10741,316 @@ def create_table_group(
                 ),
             )
         ).first()
-        if ao:
-            raise HTTPException(
-                status_code=400,
-                detail="Finish or clear open orders on all selected tables before joining",
-            )
-        seated = session.exec(
+        is not None
+    )
+
+
+def _table_has_reservation_status(
+    session: Session, table_id: int | None, status: models.ReservationStatus
+) -> bool:
+    if table_id is None:
+        return False
+    return (
+        session.exec(
             select(models.Reservation).where(
-                models.Reservation.table_id == t.id,
-                models.Reservation.status == models.ReservationStatus.seated,
+                models.Reservation.table_id == table_id,
+                models.Reservation.status == status,
             )
         ).first()
-        if seated:
+        is not None
+    )
+
+
+def _table_has_live_party(session: Session, table: models.Table) -> bool:
+    """True when the table already hosts a party (session, open order, or seated reservation)."""
+    if table.is_active:
+        return True
+    if _table_has_open_kitchen_order(session, table.id):
+        return True
+    if _table_has_reservation_status(session, table.id, models.ReservationStatus.seated):
+        return True
+    return False
+
+
+@app.post("/table-groups")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def create_table_group(
+    request: Request,
+    body: models.TableGroupCreate,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.TABLE_WRITE))],
+    session: Session = Depends(get_session),
+) -> JSONResponse:
+    """
+    Join N tables into one logical group (same floor).
+
+    Creates a new group from ungrouped tables, or expands one existing group by adding
+    free (ungrouped) tables. By default allows one live party across the resulting set.
+    With allow_multiple_occupied=true (staff confirm), multiple live parties may share one
+    seating group; open orders stay on each table (not transferred or merged). Blocks
+    merging two existing groups, or any table with a booked reservation.
+    """
+    ids = sorted({int(x) for x in body.table_ids})
+    if len(ids) < 2:
+        raise HTTPException(status_code=400, detail="At least two tables are required")
+    tables = session.exec(
+        select(models.Table).where(
+            models.Table.id.in_(ids),
+            models.Table.tenant_id == current_user.tenant_id,
+        )
+    ).all()
+    if len(tables) != len(ids):
+        raise HTTPException(status_code=404, detail="One or more tables not found")
+    floor_ids = {t.floor_id for t in tables}
+    if len(floor_ids) != 1:
+        raise HTTPException(status_code=400, detail="Tables must be on the same floor to join")
+
+    existing_group_ids = {t.table_group_id for t in tables if t.table_group_id}
+    if len(existing_group_ids) > 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot merge two table groups; unjoin one first",
+        )
+
+    to_add = [t for t in tables if not t.table_group_id]
+    expand_gid = next(iter(existing_group_ids)) if existing_group_ids else None
+    if expand_gid is not None:
+        if not to_add:
             raise HTTPException(
                 status_code=400,
-                detail="Finish seated reservations on all selected tables before joining",
+                detail="Selected tables are already in the same group",
             )
-        booked = session.exec(
-            select(models.Reservation).where(
-                models.Reservation.table_id == t.id,
-                models.Reservation.status == models.ReservationStatus.booked,
-            )
-        ).first()
-        if booked:
+        result_members = list(_tables_in_group(session, current_user.tenant_id, expand_gid)) + to_add
+    else:
+        to_add = list(tables)
+        result_members = list(tables)
+
+    busy_names: list[str] = []
+    for t in result_members:
+        if t.id is not None and _table_has_reservation_status(
+            session, t.id, models.ReservationStatus.booked
+        ):
             raise HTTPException(
                 status_code=400,
                 detail="Resolve booked reservations on all selected tables before joining",
             )
+        if _table_has_live_party(session, t):
+            busy_names.append((t.name or "").strip() or f"#{t.id}")
 
-    g = models.TableGroup(tenant_id=current_user.tenant_id)
-    session.add(g)
-    session.commit()
-    session.refresh(g)
-    for t in tables:
-        t.table_group_id = g.id
+    if len(busy_names) > 1 and not body.allow_multiple_occupied:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Cannot join two occupied tables. Keep one live party and join free tables "
+                f"onto it, or confirm Join anyway (orders stay per table; busy: "
+                f"{', '.join(busy_names)})."
+            ),
+        )
+
+    if expand_gid is not None:
+        g_id = expand_gid
+    else:
+        g = models.TableGroup(tenant_id=current_user.tenant_id)
+        session.add(g)
+        session.commit()
+        session.refresh(g)
+        g_id = g.id
+
+    for t in to_add:
+        t.table_group_id = g_id
         session.add(t)
+    member_ids = sorted(
+        {
+            m.id
+            for m in _tables_in_group(session, current_user.tenant_id, g_id)
+            if m.id is not None
+        }
+    )
+    names = [
+        ((m.name or "").strip() or f"#{m.id}")
+        for m in _tables_in_group(session, current_user.tenant_id, g_id)
+    ]
+    join_kind = "expand" if expand_gid is not None else "create"
+    if len(busy_names) > 1 and body.allow_multiple_occupied:
+        join_kind = "join_anyway"
+    tenant_activity_svc.record_activity(
+        session,
+        tenant_id=current_user.tenant_id,
+        actor_user_id=current_user.id,
+        action=tenant_activity_svc.ACTION_TABLE_JOIN,
+        summary=f"Joined tables ({join_kind}): {', '.join(names)}",
+        payload={
+            "group_id": g_id,
+            "table_ids": member_ids,
+            "table_names": names,
+            "join_kind": join_kind,
+            "allow_multiple_occupied": bool(body.allow_multiple_occupied),
+            "busy_tables": busy_names,
+        },
+    )
     session.commit()
     # JSONResponse so slowapi can inject rate-limit headers (requires a Response instance)
     return JSONResponse(
         content={
-            "id": g.id,
-            "table_ids": ids,
+            "id": g_id,
+            "table_ids": member_ids,
             "tenant_id": current_user.tenant_id,
         },
         status_code=status.HTTP_201_CREATED,
+    )
+
+
+@app.post("/tables/{table_id}/combine-open-orders")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def combine_table_open_orders(
+    request: Request,
+    table_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_MARK_PAID))],
+    session: Session = Depends(get_session),
+) -> JSONResponse:
+    """
+    Merge unpaid open table orders for this table (and joined group members) into one order.
+
+    Moves line items onto a target order, soft-deletes the others, and points active_order_id
+    at the target. Does not transfer money: staff then mark the combined order paid once and
+    print one pre-cuenta / Factura. Refuses orders with payment legs or fiscal invoices.
+    """
+    table = session.exec(
+        select(models.Table).where(
+            models.Table.id == table_id,
+            models.Table.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not table:
+        raise HTTPException(status_code=404, detail="Table not found")
+
+    member_ids = _group_member_table_ids(session, current_user.tenant_id, table)
+    if not member_ids:
+        member_ids = [table_id]
+
+    open_orders = session.exec(
+        select(models.Order).where(
+            models.Order.tenant_id == current_user.tenant_id,
+            models.Order.table_id.in_(member_ids),
+            models.Order.deleted_at.is_(None),
+            models.Order.paid_at.is_(None),
+            models.Order.status != models.OrderStatus.cancelled,
+            models.Order.order_channel == models.OrderChannel.table,
+        )
+    ).all()
+    if len(open_orders) < 2:
+        raise HTTPException(
+            status_code=400,
+            detail="Need at least two unpaid open orders on this table or joined group to combine",
+        )
+
+    for o in open_orders:
+        assert_order_fiscally_mutable(session, current_user.tenant_id, o.id)
+        if order_pay_svc.list_active_payments(session, o.id):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Order #{o.id} already has payments; finish or void them before combining",
+            )
+
+    def _combine_target_key(o: models.Order) -> tuple[int, int]:
+        # Prefer live kitchen/service tickets over old "completed but unpaid" rows,
+        # then the newest id. Avoid absorbing fresh tickets into a July zombie bill.
+        completed_penalty = 1 if o.status == models.OrderStatus.completed else 0
+        return (completed_penalty, -(o.id or 0))
+
+    target: models.Order | None = None
+    if table.active_order_id:
+        target = next((o for o in open_orders if o.id == table.active_order_id), None)
+    if target is None:
+        target = sorted(open_orders, key=_combine_target_key)[0]
+    sources = [o for o in open_orders if o.id != target.id]
+    source_ids = [o.id for o in sources if o.id is not None]
+
+    names: list[str] = []
+    for o in [target, *sources]:
+        n = (o.customer_name or "").strip()
+        if n and n not in names:
+            names.append(n)
+    tip_extra = sum(int(o.tip_amount_cents or 0) for o in sources)
+    note_bits = [f"Combined from orders {', '.join(f'#{i}' for i in source_ids)}"]
+    if (target.notes or "").strip():
+        note_bits.insert(0, target.notes.strip())
+
+    for src in sources:
+        items = session.exec(
+            select(models.OrderItem).where(models.OrderItem.order_id == src.id)
+        ).all()
+        for it in items:
+            it.order_id = target.id
+            session.add(it)
+        src.deleted_at = datetime.now(timezone.utc)
+        src.deleted_by_user_id = current_user.id
+        prev_table_id = src.table_id
+        src.table_id = None
+        session.add(src)
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=src.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_SOFT_DELETE,
+            summary=f"Soft-deleted after combine into order #{target.id}",
+            payload={
+                "combined_into_order_id": target.id,
+                "previous_table_id": prev_table_id,
+            },
+        )
+
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=target.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_COMBINE_ORDERS,
+        summary=f"Combined open table orders into #{target.id}",
+        payload={"merged_from_order_ids": source_ids, "table_ids": member_ids},
+    )
+
+    if tip_extra:
+        target.tip_amount_cents = int(target.tip_amount_cents or 0) + tip_extra
+    if names:
+        target.customer_name = " + ".join(names)[:200]
+    target.notes = " | ".join(note_bits)[:2000]
+    # Re-open a completed unpaid target when live tickets were merged into it.
+    if target.status == models.OrderStatus.completed and any(
+        o.status
+        not in (models.OrderStatus.completed, models.OrderStatus.cancelled)
+        for o in sources
+    ):
+        target.status = models.OrderStatus.ready
+    session.add(target)
+
+    for mid in member_ids:
+        trow = session.get(models.Table, mid)
+        if not trow or trow.tenant_id != current_user.tenant_id:
+            continue
+        if trow.active_order_id in source_ids or trow.active_order_id is None:
+            trow.active_order_id = target.id
+            session.add(trow)
+    if table.active_order_id in source_ids or table.active_order_id is None:
+        table.active_order_id = target.id
+        session.add(table)
+
+    session.commit()
+    session.refresh(target)
+    # JSONResponse so slowapi can inject rate-limit headers (plain dict → 500 after commit).
+    return JSONResponse(
+        content={
+            "order_id": target.id,
+            "merged_from_order_ids": source_ids,
+            "table_ids": member_ids,
+            "customer_name": target.customer_name,
+        }
     )
 
 
@@ -10486,10 +11076,23 @@ def delete_table_group(
         raise HTTPException(status_code=404, detail="Table group not found")
     members = _tables_in_group(session, current_user.tenant_id, group_id)
     member_ids = [m.id for m in members if m.id is not None]
+    names = [((m.name or "").strip() or f"#{m.id}") for m in members]
     for t in members:
         t.table_group_id = None
         session.add(t)
     session.delete(g)
+    tenant_activity_svc.record_activity(
+        session,
+        tenant_id=current_user.tenant_id,
+        actor_user_id=current_user.id,
+        action=tenant_activity_svc.ACTION_TABLE_UNJOIN,
+        summary=f"Unjoined tables: {', '.join(names)}",
+        payload={
+            "group_id": group_id,
+            "table_ids": member_ids,
+            "table_names": names,
+        },
+    )
     session.commit()
     return JSONResponse(
         content={"dissolved": True, "id": group_id, "table_ids": member_ids},
@@ -13143,11 +13746,14 @@ def get_staff_menu_token(
     ).first()
     if not table:
         raise HTTPException(status_code=404, detail="Table not found")
-    token = _sign_staff_menu_token(table.token)
+    token = _sign_staff_menu_token(table.token, current_user.id)
+    display = (current_user.full_name or "").strip() or (current_user.email or "").strip() or None
     return {
         "token": token,
         "table_token": table.token,
         "expires_in": STAFF_MENU_TOKEN_EXPIRY,
+        "staff_display_name": display,
+        "staff_user_id": current_user.id,
     }
 
 
@@ -13237,7 +13843,12 @@ def get_menu(
         table_row[6],
     )
 
-    if not table.is_active:
+    # Guests see "table closed" when the session is inactive. Valid staff_access
+    # (Start order / Open menu) may load the menu anyway; POST /order re-activates.
+    staff_menu_ok = bool(
+        staff_access and _verify_staff_menu_token(table_token, staff_access)
+    )
+    if not table.is_active and not staff_menu_ok:
         # Return tenant/table info so the frontend can show a branded "table closed" page
         tenant = session.exec(
             select(models.Tenant).where(models.Tenant.id == table.tenant_id)
@@ -13723,6 +14334,11 @@ def get_menu(
         "table_shared_cart": bool(table.is_active and not _is_take_away_table(table)),
         "products": products_list,
     }
+    staff_display = _staff_display_name_from_access(
+        session, table.tenant_id, table.token, staff_access
+    )
+    if staff_display:
+        tenant_data["staff_display_name"] = staff_display
 
     # Add translations for tenant fields if requested language differs from default
     if tenant and lang != "en":
@@ -14483,15 +15099,29 @@ def create_order(
     tenant = session.get(models.Tenant, table.tenant_id)
 
     # ============ TABLE ACTIVATION & PIN VALIDATION ============
-    # Check if table is active (staff has opened it)
-    if not table.is_active:
+    # Staff edit / Open menu: valid staff_access skips PIN and may order even if the table
+    # session was closed (common after join / expand). Guests still need an active table.
+    staff_skip_pin = bool(
+        order_data.staff_access and _verify_staff_menu_token(table_token, order_data.staff_access)
+    )
+    if not table.is_active and not staff_skip_pin and not _is_take_away_table(table):
         raise HTTPException(
-            status_code=403, 
-            detail="Table is not accepting orders. Please ask staff to activate the table."
+            status_code=403,
+            detail="Table is not accepting orders. Please ask staff to activate the table.",
         )
 
+    if staff_skip_pin and not table.is_active:
+        import secrets
+
+        table.is_active = True
+        if not (table.order_pin or "").strip():
+            table.order_pin = str(secrets.randbelow(9000) + 1000)
+        if table.activated_at is None:
+            table.activated_at = datetime.now(timezone.utc)
+        session.add(table)
+        session.flush()
+
     # Validate PIN (with rate limiting). Skip for take-away/home ordering tables or valid staff_access.
-    staff_skip_pin = order_data.staff_access and _verify_staff_menu_token(table_token, order_data.staff_access)
     if not _is_take_away_table(table) and not staff_skip_pin:
         redis_conn = get_redis()
         attempts_key = None
@@ -14543,13 +15173,59 @@ def create_order(
     # Order is created when table is activated only as a slot; we create it on first item add.
     # If no active order yet, we will create one below (requires at least one item).
     order = None
-    if table.active_order_id:
+    is_new_order = False
+    if (
+        staff_skip_pin
+        and order_data.target_order_id is not None
+        and int(order_data.target_order_id) > 0
+    ):
+        candidate = session.get(models.Order, int(order_data.target_order_id))
+        if (
+            candidate is None
+            or candidate.deleted_at is not None
+            or candidate.table_id != table.id
+            or candidate.tenant_id != table.tenant_id
+        ):
+            raise HTTPException(
+                status_code=404,
+                detail="Target order not found for this table.",
+            )
+        if candidate.status in (models.OrderStatus.paid, models.OrderStatus.cancelled):
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot add items to a paid or cancelled order.",
+            )
+        order = candidate
+        table.active_order_id = order.id
+        session.add(table)
+        session.flush()
+
+    if order is None and table.active_order_id:
         order = session.get(models.Order, table.active_order_id)
         if order and order.status in (
             models.OrderStatus.paid,
             models.OrderStatus.cancelled,
         ):
             order = None  # Will create a new order below if we have items
+
+    if order is None and staff_skip_pin:
+        # Prefer the latest unpaid open/completed order on this table (staff edit after close).
+        order = session.exec(
+            select(models.Order)
+            .where(
+                models.Order.table_id == table.id,
+                models.Order.tenant_id == table.tenant_id,
+                models.Order.deleted_at.is_(None),
+                models.Order.status.notin_(
+                    [models.OrderStatus.paid, models.OrderStatus.cancelled]
+                ),
+            )
+            .order_by(models.Order.id.desc())
+        ).first()
+        if order is not None:
+            table.active_order_id = order.id
+            session.add(table)
+            session.flush()
 
     if order is None:
         # No order yet, or previous shared order was paid/cancelled: create new order only if customer is adding items
@@ -15743,17 +16419,29 @@ def update_order_status(
         }
         
         item_status = status_mapping.get(status_update.status)
+        # Reopen (completed/paid → pending/preparing/ready): also remaps delivered lines.
+        # Forward complete still skips already-delivered lines.
+        reopen_item_statuses = {
+            models.OrderItemStatus.pending,
+            models.OrderItemStatus.preparing,
+            models.OrderItemStatus.ready,
+        }
         if item_status:
             for item in active_items:
-                # Only update if item is not already delivered
-                if item.status != models.OrderItemStatus.delivered:
-                    item.status = item_status
-                    item.status_updated_at = datetime.now(timezone.utc)
-                    if item_status == models.OrderItemStatus.ready:
-                        item.prepared_by_user_id = current_user.id
-                    elif item_status == models.OrderItemStatus.delivered:
-                        item.delivered_by_user_id = current_user.id
-                    session.add(item)
+                if item.status == models.OrderItemStatus.cancelled:
+                    continue
+                if (
+                    item.status == models.OrderItemStatus.delivered
+                    and item_status not in reopen_item_statuses
+                ):
+                    continue
+                item.status = item_status
+                item.status_updated_at = datetime.now(timezone.utc)
+                if item_status == models.OrderItemStatus.ready:
+                    item.prepared_by_user_id = current_user.id
+                elif item_status == models.OrderItemStatus.delivered:
+                    item.delivered_by_user_id = current_user.id
+                session.add(item)
     
     session.add(order)
     session.commit()
@@ -16022,6 +16710,99 @@ def get_order_change_events(
         ],
         "count": len(events),
     }
+
+
+def _activity_actor_names(
+    session: Session, events: list[models.TenantActivityEvent]
+) -> dict[int, str]:
+    ids = {e.actor_user_id for e in events if e.actor_user_id}
+    if not ids:
+        return {}
+    users = session.exec(select(models.User).where(models.User.id.in_(ids))).all()
+    out: dict[int, str] = {}
+    for u in users:
+        if u.id is None:
+            continue
+        name = (u.full_name or "").strip() or (u.email or "").strip() or f"user:{u.id}"
+        out[u.id] = name
+    return out
+
+
+@app.get("/tenant/activity-events")
+def list_tenant_activity_events(
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+    from_date: date | None = Query(None, description="Inclusive start date (UTC calendar day)"),
+    to_date: date | None = Query(None, description="Inclusive end date"),
+    category: str | None = Query(
+        None, description="Optional group: login, staff, floor, cash"
+    ),
+    action: str | None = Query(None, description="Optional exact action filter"),
+    limit: int = Query(200, ge=1, le=500),
+) -> dict:
+    """Owner/admin: security and floor activity (failed logins, roles, joins, cash settings)."""
+    stmt = select(models.TenantActivityEvent).where(
+        models.TenantActivityEvent.tenant_id == current_user.tenant_id
+    )
+    cat = (category or "").strip().lower()
+    if cat and cat in tenant_activity_svc.CATEGORY_ACTIONS:
+        stmt = stmt.where(
+            models.TenantActivityEvent.action.in_(
+                tenant_activity_svc.CATEGORY_ACTIONS[cat]
+            )
+        )
+    if action:
+        stmt = stmt.where(models.TenantActivityEvent.action == action.strip()[:64])
+    if from_date is not None:
+        start = datetime.combine(from_date, time.min, tzinfo=timezone.utc)
+        stmt = stmt.where(models.TenantActivityEvent.created_at >= start)
+    if to_date is not None:
+        end = datetime.combine(to_date, time.max, tzinfo=timezone.utc)
+        stmt = stmt.where(models.TenantActivityEvent.created_at <= end)
+    stmt = stmt.order_by(models.TenantActivityEvent.created_at.desc()).limit(limit)
+    events = list(session.exec(stmt).all())
+    names = _activity_actor_names(session, events)
+    return {
+        "events": [
+            tenant_activity_svc.event_to_dict(
+                e, actor_name=names.get(e.actor_user_id) if e.actor_user_id else None
+            )
+            for e in events
+        ],
+        "count": len(events),
+    }
+
+
+class ClientErrorBody(_BaseModel):
+    message: str = Field(default="", max_length=500)
+    source: str | None = Field(default=None, max_length=64)
+    path: str | None = Field(default=None, max_length=300)
+    request_id: str | None = Field(default=None, max_length=128)
+    stack: str | None = Field(default=None, max_length=2000)
+
+
+@app.post("/client-errors")
+@limiter.limit("30/minute")
+def post_client_error(
+    request: Request,
+    body: ClientErrorBody,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_READ))],
+) -> dict:
+    """Staff UI error report for devops logs (not shown in owner audit)."""
+    rid = (body.request_id or getattr(request.state, "request_id", None) or "").strip()
+    logging.getLogger("pos.client").warning(
+        "client_error request_id=%s tenant_id=%s user_id=%s source=%s path=%s message=%s stack=%s",
+        rid or "-",
+        current_user.tenant_id if current_user.tenant_id is not None else "-",
+        current_user.id if current_user.id is not None else "-",
+        (body.source or "ui")[:64],
+        (body.path or "")[:300],
+        (body.message or "")[:500],
+        (body.stack or "")[:2000],
+    )
+    return {"ok": True, "request_id": rid or None}
 
 
 @app.post("/orders/{order_id}/payments")

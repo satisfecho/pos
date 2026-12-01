@@ -12,7 +12,7 @@ from . import models
 from . import print_service as print_svc
 from .db import get_session
 from .permissions import Permission, require_permission
-from .rate_limits import admin_user_limit
+from .rate_limits import admin_user_limit, limiter, rate_limit_key_user
 
 staff_router = APIRouter(tags=["Print jobs"])
 agent_router = APIRouter(prefix="/print-agent", tags=["Print agent"])
@@ -147,15 +147,67 @@ def revoke_print_agent(
     return print_svc.agent_to_dict(agent)
 
 
+@staff_router.post("/print-jobs/test")
+@limiter.limit("10/minute", key_func=rate_limit_key_user)
+def create_test_print_job(
+    request: Request,
+    response: Response,
+    body: models.PrintTestJobCreate,
+    current_user: Annotated[
+        models.User, Depends(require_permission(Permission.SETTINGS_UPDATE))
+    ],
+    session: Session = Depends(get_session),
+):
+    """Enqueue a sample kitchen / bar / receipt ticket for the LAN agent."""
+    if current_user.tenant_id is None:
+        raise HTTPException(status_code=403, detail="Tenant required")
+    job = print_svc.create_test_job(
+        session,
+        tenant_id=current_user.tenant_id,
+        user_id=current_user.id,
+        printer_role=body.printer_role,
+    )
+    status = print_svc.tenant_bridge_status(session, current_user.tenant_id)
+    return {
+        "job": print_svc.job_to_dict(job),
+        "bridge": status,
+    }
+
+
 @agent_router.post("/heartbeat")
 def agent_heartbeat(
+    body: models.PrintAgentHeartbeat | None = None,
     session: Session = Depends(get_session),
     authorization: Annotated[str | None, Header()] = None,
     x_print_agent_token: Annotated[str | None, Header()] = None,
 ):
     agent = _agent_from_auth(session, authorization, x_print_agent_token)
-    agent = print_svc.touch_agent(session, agent)
-    return print_svc.agent_to_dict(agent)
+    report = None
+    if body is not None:
+        report = body.model_dump(exclude_none=True)
+    agent = print_svc.touch_agent(session, agent, report=report)
+    out = print_svc.agent_to_dict(agent)
+    tenant = session.get(models.Tenant, agent.tenant_id)
+    paper_mm = print_svc.normalize_thermal_paper_mm(
+        getattr(tenant, "thermal_paper_mm", None) if tenant else None
+    )
+    protocol = print_svc.normalize_thermal_print_protocol(
+        getattr(tenant, "thermal_print_protocol", None) if tenant else None
+    )
+    out["thermal_paper_mm"] = paper_mm
+    out["thermal_paper_columns"] = print_svc.thermal_paper_columns(paper_mm)
+    out["thermal_print_protocol"] = protocol
+    from .print_agent_version import agent_version_info
+
+    reported = None
+    if isinstance(out.get("last_report"), dict):
+        reported = out["last_report"].get("agent_version")
+    ver = agent_version_info(reported if isinstance(reported, str) else None)
+    out["expected_agent_version"] = ver["expected_version"]
+    out["update_available"] = ver["update_available"]
+    out["update_url"] = ver["update_url"]
+    out["docs_url"] = ver["docs_url"]
+    return out
 
 
 @agent_router.get("/jobs")

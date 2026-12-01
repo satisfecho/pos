@@ -26,6 +26,8 @@ Script path inside the back container (`WORKDIR /app`): `scripts/diagnose_reserv
 
 This prints: global SMTP status, **per-tenant SMTP** (confirmations use tenant SMTP if set, else global `config.env`), recent reservations with email, and what to check next. Share this output to investigate further.
 
+**Preview layout without a booking:** Settings → Email → **Send sample confirmation email** sends a `[TEST]` confirmation to your login address with sample guest data and the current subject/body (including unsaved form draft). Use this to check HTML layout and `{{placeholder}}` replacement before creating a real reservation.
+
 **Create a test reservation (Puppeteer)** after deploy to trigger the confirmation flow; the reservation email defaults to **ralf.roeber@amvara.de** so you can verify the mail in the inbox. Then inspect backend logs:
 
 ```bash

@@ -52,6 +52,16 @@ When the open question is **which of several product options** (modes, surfaces,
 
 Park **only** for hard gates humans must decide: secrets/credentials, irreversible production ops, legal/compliance yes-no, paid third-party signup, or an issue that explicitly says wait.
 
+### Host recovery (git-sync blocker) - do not park when SSH works
+
+For **`agent-loop-blocker: git-sync`** / stamp **`tmp/agent-git-sync-blocked.txt`**:
+
+1. **amvara3** coding host: `/home/amvara/projects/pos` - recover locally with **`./scripts/recover-agent-git-sync-block.sh`**.
+2. **amvara9** production path: `/development/pos` - if this machine has **`ssh amvara9`**, run  
+   **`AGENT_GIT_SYNC_REMOTE_HOST=amvara9 AGENT_GIT_SYNC_REMOTE_PATH=/development/pos AGENT_GIT_SYNC_RETURN_BRANCH=master ./scripts/recover-agent-git-sync-block.sh`**  
+   then confirm **`./scripts/watchdog-pos-cursor-loop.sh --status`** shows **`git_sync_block=no`** on that host.
+3. Park **waiting for human** only when SSH/recovery is impossible from the current host. Watchdog auto-recover is on by default (`AGENT_GIT_SYNC_AUTO_RECOVER=1`).
+
 ### Blocked - waiting for human (design / product gate)
 
 When the task **Status** or body says the work is **blocked** until humans decide (hard gate only - see **Prefer config over parking**):

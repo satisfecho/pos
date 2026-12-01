@@ -125,9 +125,29 @@ class TestPrintJobs(PgClientTestCase):
         hb = self.client.post(
             "/print-agent/heartbeat",
             headers={"Authorization": f"Bearer {token}"},
+            json={
+                "dry_run": True,
+                "agent_version": "1.1",
+                "printers": [
+                    {
+                        "role": "kitchen",
+                        "host": "192.168.1.50",
+                        "port": 9100,
+                        "model": "TM-T20",
+                        "source": "KITCHEN_PRINTER_HOST",
+                    }
+                ],
+            },
         )
         self.assertEqual(hb.status_code, 200, hb.text)
-        self.assertTrue(hb.json()["online"])
+        hb_body = hb.json()
+        self.assertTrue(hb_body["online"])
+        self.assertEqual(hb_body.get("thermal_paper_mm"), 58)
+        self.assertEqual(hb_body.get("thermal_paper_columns"), 32)
+        self.assertTrue(hb_body.get("last_report", {}).get("dry_run"))
+        self.assertEqual(
+            hb_body["last_report"]["printers"][0]["host"], "192.168.1.50"
+        )
 
         status2 = self.client.get("/print-jobs/status", headers=h)
         self.assertTrue(status2.json()["agent_online"])
@@ -142,6 +162,8 @@ class TestPrintJobs(PgClientTestCase):
         self.assertEqual(job["status"], "pending")
         self.assertIn("KITCHEN", job["payload"].get("plain_text", ""))
         self.assertIn("Burger", job["payload"].get("plain_text", ""))
+        self.assertRegex(job["payload"].get("printed_at") or "", r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
+        self.assertIn("Printed:", job["payload"].get("plain_text", ""))
 
         claimed = self.client.get(
             "/print-agent/jobs",
@@ -288,6 +310,133 @@ class TestPrintJobs(PgClientTestCase):
             json={"precuenta_print_disclaimer_mode": "maybe"},
         )
         self.assertEqual(bad.status_code, 400)
+
+    def test_thermal_paper_mm_and_test_print(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        r = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"thermal_paper_mm": 80},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json().get("thermal_paper_mm"), 80)
+
+        agent = self.client.post(
+            "/tenant/print-agents",
+            headers=h,
+            json={"device_id": "pi-test-print"},
+        )
+        self.assertEqual(agent.status_code, 200, agent.text)
+        token = agent.json()["token"]
+        self.client.post(
+            "/print-agent/heartbeat",
+            headers={"Authorization": f"Bearer {token}"},
+            json={},
+        )
+
+        for role in ("kitchen", "bar", "receipt"):
+            tr = self.client.post(
+                "/print-jobs/test",
+                headers=h,
+                json={"printer_role": role},
+            )
+            self.assertEqual(tr.status_code, 200, tr.text)
+            job = tr.json()["job"]
+            self.assertEqual(job["printer_role"], role)
+            self.assertEqual(job["payload"].get("paper_mm"), 80)
+            self.assertEqual(job["payload"].get("paper_columns"), 48)
+            self.assertTrue(job["payload"].get("is_test_print"))
+
+        bad_role = self.client.post(
+            "/print-jobs/test",
+            headers=h,
+            json={"printer_role": "patio"},
+        )
+        self.assertEqual(bad_role.status_code, 400)
+
+    def test_print_agent_version_constant_matches_script(self) -> None:
+        from pathlib import Path
+        import re
+
+        from app.print_agent_version import EXPECTED_PRINT_AGENT_VERSION
+
+        script = Path(__file__).resolve().parents[2] / "scripts" / "print-agent" / "print_agent.py"
+        if not script.is_file():
+            # Docker image may not mount scripts/; skip then.
+            self.skipTest("print_agent.py not mounted")
+        text = script.read_text(encoding="utf-8")
+        m = re.search(r'^AGENT_VERSION\s*=\s*"([^"]+)"', text, re.M)
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group(1), EXPECTED_PRINT_AGENT_VERSION)
+
+    def test_bridge_status_includes_agent_version_fields(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        agent = self.client.post(
+            "/tenant/print-agents",
+            headers=h,
+            json={"device_id": "pi-ver"},
+        ).json()
+        token = agent["token"]
+        hb = self.client.post(
+            "/print-agent/heartbeat",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"agent_version": "0.0.1", "dry_run": True, "printers": []},
+        )
+        self.assertEqual(hb.status_code, 200, hb.text)
+        self.assertTrue(hb.json().get("update_available"))
+        self.assertIn("update_url", hb.json())
+        st = self.client.get("/print-jobs/status", headers=h)
+        self.assertEqual(st.status_code, 200, st.text)
+        body = st.json()
+        self.assertTrue(body.get("update_available"))
+        self.assertEqual(body.get("reported_agent_version"), "0.0.1")
+        self.assertTrue(body.get("expected_agent_version"))
+
+    def test_thermal_print_protocol_plain_on_jobs(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        r = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"thermal_print_protocol": "plain"},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json().get("thermal_print_protocol"), "plain")
+        job = self.client.post(
+            "/print-jobs/test",
+            headers=h,
+            json={"printer_role": "kitchen"},
+        )
+        self.assertEqual(job.status_code, 200, job.text)
+        self.assertEqual(job.json()["job"]["payload"].get("print_protocol"), "plain")
+        bad = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"thermal_print_protocol": "pcl"},
+        )
+        self.assertEqual(bad.status_code, 400)
+
+    def test_pending_job_cap(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        # Bypass API rate limits by inserting near the cap, then one more via API.
+        from app.print_service import MAX_PENDING_JOBS_PER_TENANT
+
+        for i in range(MAX_PENDING_JOBS_PER_TENANT):
+            self.session.add(
+                models.PrintJob(
+                    tenant_id=self.t_a.id,
+                    job_type="kitchen",
+                    printer_role="kitchen",
+                    status="pending",
+                    payload={"plain_text": f"cap-{i}\n", "lines": [{"name": "x", "quantity": 1}]},
+                )
+            )
+        self.session.commit()
+        r = self.client.post(
+            "/print-jobs",
+            headers=h,
+            json={"job_type": "kitchen", "payload": {"plain_text": "overflow\n"}},
+        )
+        self.assertEqual(r.status_code, 429, r.text)
 
 
 if __name__ == "__main__":

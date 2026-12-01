@@ -655,6 +655,68 @@ async def send_post_visit_thank_you(
     return await send_email(to_email, subject, html_content, text_content, tenant=mail_tenant)
 
 
+async def send_reservation_confirmation_preview(
+    to_email: str,
+    tenant: "Tenant",
+    *,
+    draft_subject: Optional[str] = None,
+    draft_body: Optional[str] = None,
+    smtp_tenant: Optional["Tenant"] = None,
+) -> bool:
+    """
+    Send one sample reservation confirmation using the real layout and placeholders.
+
+    Sample guest data fills {{placeholders}}. Optional draft_subject / draft_body override
+    saved templates in memory only (not written to the DB). Subject is prefixed with [TEST].
+    """
+    from datetime import date, timedelta
+
+    from .reservation_email_template import MAX_BODY_LEN, MAX_SUBJECT_LEN
+
+    mail_tenant = smtp_tenant if smtp_tenant is not None else tenant
+    orig_subject = tenant.reservation_confirmation_email_subject
+    orig_body = tenant.reservation_confirmation_email_body
+    try:
+        if draft_subject is not None:
+            s = draft_subject.strip()
+            tenant.reservation_confirmation_email_subject = s[:MAX_SUBJECT_LEN] if s else None
+        if draft_body is not None:
+            s = draft_body.strip()
+            tenant.reservation_confirmation_email_body = s[:MAX_BODY_LEN] if s else None
+
+        sample_date = (date.today() + timedelta(days=7)).isoformat()
+        sample_time = "19:30"
+        sample_name = "Alex Sample"
+        sample_party = 4
+        view_url = None
+        base = (settings.public_app_base_url or "").strip().rstrip("/")
+        if base:
+            view_url = f"{base}/reservation?token=preview-sample"
+
+        lang = reservation_transactional_lang(tenant, None)
+        subject, text_content, html_inner = render_confirmation_email(
+            tenant,
+            sample_name,
+            sample_date,
+            sample_time,
+            sample_party,
+            view_url,
+            lang=lang,
+        )
+        if not subject.upper().startswith("[TEST]"):
+            subject = f"[TEST] {subject}"
+        html_content = wrap_html_email(
+            normalize_confirmation_html_fragment(html_inner),
+            tenant=tenant,
+            public_app_base_url=settings.public_app_base_url,
+            lang=lang,
+        )
+        return await send_email(to_email, subject, html_content, text_content, tenant=mail_tenant)
+    finally:
+        tenant.reservation_confirmation_email_subject = orig_subject
+        tenant.reservation_confirmation_email_body = orig_body
+
+
 async def _test_one_smtp(cfg: dict[str, Any], label: str) -> dict[str, Any]:
     """Probe one SMTP config; return success/message (no secrets)."""
     if not cfg.get("user") or not cfg.get("password"):

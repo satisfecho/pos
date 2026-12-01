@@ -322,6 +322,11 @@ class Tenant(SQLModel, table=True):
     # auto = show when country_code or fiscal_country is ES
     precuenta_print_disclaimer_mode: str = Field(default="auto", max_length=8)
 
+    # Thermal ESC/POS paper width for LAN print agent (58 → 32 cols, 80 → 48 cols)
+    thermal_paper_mm: int = Field(default=58)
+    # escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY etc.)
+    thermal_print_protocol: str = Field(default="escpos", max_length=16)
+
     # Germany TSE / KassenSichV (separate from VeriFactu — see docs/0072-tse-fiscal-compliance.md)
     fiscal_country: str | None = Field(default=None, max_length=2)  # e.g. DE, ES (UI hint)
     tse_mode: str = Field(default="off", max_length=16)  # off | test | live
@@ -1507,6 +1512,22 @@ class OrderChangeEvent(TenantMixin, table=True):
     )
 
 
+class TenantActivityEvent(TenantMixin, table=True):
+    """Append-only tenant security/ops activity for owners (not every DB write)."""
+
+    __tablename__ = "tenant_activity_event"
+
+    id: int | None = Field(default=None, primary_key=True)
+    actor_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
+    action: str = Field(max_length=64, index=True)
+    summary: str = Field(default="", max_length=500)
+    payload: dict | list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False, index=True),
+    )
+
+
 class OfflineOrderIdempotency(TenantMixin, table=True):
     """Ledger so staff offline cash sales sync without double-creating orders (#319)."""
 
@@ -1657,6 +1678,8 @@ class TableUpdate(SQLModel):
 
 class TableGroupCreate(SQLModel):
     table_ids: list[int]
+    # Staff confirm: allow joining multiple live parties (orders stay per table; not merged).
+    allow_multiple_occupied: bool = False
 
 
 class ReservationCreate(SQLModel):
@@ -1927,6 +1950,8 @@ class OrderCreate(SQLModel):
     customer_name: str | None = None  # Optional customer name
     pin: str | None = None  # Required PIN for table ordering
     staff_access: str | None = None  # Staff link token: when valid, PIN is not required
+    # Staff edit modal: add lines to this order (requires valid staff_access; same table).
+    target_order_id: int | None = None
     latitude: float | None = None  # Optional GPS latitude for location verification
     longitude: float | None = None  # Optional GPS longitude for location verification
 
@@ -2248,6 +2273,11 @@ class TenantUpdate(SQLModel):
 
     # Pre-cuenta / guest bill disclaimer (#475): auto | on | off
     precuenta_print_disclaimer_mode: str | None = Field(default=None, max_length=8)
+
+    # Thermal paper mm for LAN agent layout: 58 or 80
+    thermal_paper_mm: int | None = None
+    # escpos | plain
+    thermal_print_protocol: str | None = Field(default=None, max_length=16)
 
     # Germany TSE (separate from VeriFactu)
     fiscal_country: str | None = Field(default=None, max_length=2)
@@ -2857,6 +2887,8 @@ class PrintAgent(TenantMixin, table=True):
     revoked_at: datetime | None = Field(
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
+    # Heartbeat payload from LAN agent (hosts, model probe, dry_run); not editable in cloud.
+    last_report: dict | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column=Column(DateTime(timezone=True), nullable=False),
@@ -2903,6 +2935,20 @@ class PrintAgentCreate(SQLModel):
 
     device_id: str = Field(min_length=1, max_length=64)
     display_name: str = Field(default="Print agent", max_length=120)
+
+
+class PrintAgentHeartbeat(SQLModel):
+    """Optional LAN status from the print agent (hosts + model probe)."""
+
+    dry_run: bool | None = None
+    printers: list[dict[str, Any]] | None = None
+    agent_version: str | None = Field(default=None, max_length=32)
+
+
+class PrintTestJobCreate(SQLModel):
+    """Enqueue a sample ticket for kitchen, bar, or receipt."""
+
+    printer_role: str = Field(max_length=32)  # kitchen | bar | receipt
 
 
 class PrintJobComplete(SQLModel):
@@ -3016,3 +3062,17 @@ class PlatformFeatureDigestRecipient(SQLModel, table=True):
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PlatformSupportContact(SQLModel, table=True):
+    """Named platform support WhatsApp contact (e.g. Yoel, Ralf) for staff Need help?."""
+
+    __tablename__ = "platform_support_contact"
+
+    id: int | None = Field(default=None, primary_key=True)
+    display_name: str = Field(max_length=80)
+    whatsapp: str = Field(max_length=32)
+    sort_order: int = Field(default=0)
+    enabled: bool = Field(default=True)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

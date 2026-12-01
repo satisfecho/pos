@@ -11,11 +11,17 @@ from fastapi import HTTPException
 from sqlmodel import Session, select
 
 from . import models
+from .print_agent_version import agent_version_info
 
 # Agent considered online if heartbeat within this window.
 AGENT_ONLINE_SECONDS = 60
 JOB_TYPES = frozenset({"kitchen", "receipt"})
+PRINTER_ROLES = frozenset({"kitchen", "bar", "receipt"})
 JOB_STATUSES = frozenset({"pending", "claimed", "done", "failed", "cancelled"})
+# ESC/POS monospace columns for common roll widths.
+PAPER_MM_COLUMNS = {58: 32, 80: 48}
+# Soft cap so a stolen staff session cannot flood LAN printers forever.
+MAX_PENDING_JOBS_PER_TENANT = 40
 
 # Non-fiscal pre-cuenta / guest-bill disclaimer (#475). Spanish uses the legal phrasing.
 _PRECUENTA_DISCLAIMER_BY_LANG: dict[str, str] = {
@@ -79,6 +85,23 @@ def generate_agent_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+def normalize_thermal_paper_mm(raw: int | str | None) -> int:
+    try:
+        mm = int(raw) if raw is not None else 58
+    except (TypeError, ValueError):
+        return 58
+    return 80 if mm == 80 else 58
+
+
+def thermal_paper_columns(mm: int | str | None) -> int:
+    return PAPER_MM_COLUMNS[normalize_thermal_paper_mm(mm)]
+
+
+def normalize_thermal_print_protocol(raw: str | None) -> str:
+    proto = (raw or "escpos").strip().lower()
+    return proto if proto in ("escpos", "plain") else "escpos"
+
+
 def agent_to_dict(agent: models.PrintAgent, *, include_online: bool = True) -> dict[str, Any]:
     online = False
     if include_online and agent.last_seen_at and agent.revoked_at is None:
@@ -86,6 +109,15 @@ def agent_to_dict(agent: models.PrintAgent, *, include_online: bool = True) -> d
         if seen.tzinfo is None:
             seen = seen.replace(tzinfo=timezone.utc)
         online = (_now() - seen) <= timedelta(seconds=AGENT_ONLINE_SECONDS)
+    report = getattr(agent, "last_report", None)
+    if report is not None and not isinstance(report, dict):
+        report = None
+    reported_ver = None
+    if isinstance(report, dict):
+        raw_ver = report.get("agent_version")
+        if isinstance(raw_ver, str) and raw_ver.strip():
+            reported_ver = raw_ver.strip()
+    ver = agent_version_info(reported_ver)
     return {
         "id": agent.id,
         "tenant_id": agent.tenant_id,
@@ -95,6 +127,11 @@ def agent_to_dict(agent: models.PrintAgent, *, include_online: bool = True) -> d
         "revoked_at": agent.revoked_at.isoformat() if agent.revoked_at else None,
         "created_at": agent.created_at.isoformat() if agent.created_at else None,
         "online": online,
+        "last_report": report,
+        "agent_version": ver["reported_version"],
+        "expected_agent_version": ver["expected_version"],
+        "update_available": ver["update_available"],
+        "update_url": ver["update_url"],
     }
 
 
@@ -185,8 +222,57 @@ def get_agent_by_token(session: Session, raw_token: str) -> models.PrintAgent:
     return agent
 
 
-def touch_agent(session: Session, agent: models.PrintAgent) -> models.PrintAgent:
+def _sanitize_agent_report(raw: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Keep a small, safe heartbeat report for Settings UI (no secrets)."""
+    if not raw or not isinstance(raw, dict):
+        return None
+    printers_out: list[dict[str, Any]] = []
+    printers = raw.get("printers")
+    if isinstance(printers, list):
+        for row in printers[:8]:
+            if not isinstance(row, dict):
+                continue
+            role = str(row.get("role") or "")[:32]
+            host = str(row.get("host") or "")[:120]
+            try:
+                port = int(row.get("port") or 9100)
+            except (TypeError, ValueError):
+                port = 9100
+            model = str(row.get("model") or "")[:120]
+            source = str(row.get("source") or "")[:80]
+            printers_out.append(
+                {
+                    "role": role,
+                    "host": host,
+                    "port": max(1, min(port, 65535)),
+                    "model": model,
+                    "source": source,
+                }
+            )
+    out: dict[str, Any] = {
+        "reported_at": _now().isoformat(),
+        "dry_run": bool(raw.get("dry_run")),
+        "printers": printers_out,
+    }
+    ver = raw.get("agent_version")
+    if isinstance(ver, str) and ver.strip():
+        out["agent_version"] = ver.strip()[:32]
+    sha = raw.get("script_sha256")
+    if isinstance(sha, str) and sha.strip():
+        out["script_sha256"] = sha.strip()[:64]
+    return out
+
+
+def touch_agent(
+    session: Session,
+    agent: models.PrintAgent,
+    *,
+    report: dict[str, Any] | None = None,
+) -> models.PrintAgent:
     agent.last_seen_at = _now()
+    cleaned = _sanitize_agent_report(report)
+    if cleaned is not None:
+        agent.last_report = cleaned
     session.add(agent)
     session.commit()
     session.refresh(agent)
@@ -196,25 +282,60 @@ def touch_agent(session: Session, agent: models.PrintAgent) -> models.PrintAgent
 def tenant_bridge_status(session: Session, tenant_id: int) -> dict[str, Any]:
     agents = [a for a in list_agents(session, tenant_id) if a.revoked_at is None]
     online_agents = []
+    update_available = False
+    reported_versions: list[str] = []
     for a in agents:
         d = agent_to_dict(a)
         if d["online"]:
             online_agents.append(d)
+            if d.get("update_available"):
+                update_available = True
+            if d.get("agent_version"):
+                reported_versions.append(str(d["agent_version"]))
     latest = None
     for a in agents:
         if a.last_seen_at and (latest is None or a.last_seen_at > latest):
             latest = a.last_seen_at
+    ver = agent_version_info(reported_versions[0] if reported_versions else None)
+    # Any online outdated agent triggers the Settings banner.
+    if update_available:
+        ver = {**ver, "update_available": True}
     return {
         "agent_online": len(online_agents) > 0,
         "online_count": len(online_agents),
         "agent_count": len(agents),
         "last_seen_at": latest.isoformat() if latest else None,
         "online_window_seconds": AGENT_ONLINE_SECONDS,
+        "expected_agent_version": ver["expected_version"],
+        "reported_agent_version": ver["reported_version"],
+        "update_available": bool(ver["update_available"]),
+        "update_url": ver["update_url"],
+        "docs_url": ver["docs_url"],
     }
 
 
 def _default_role(job_type: str) -> str:
     return "kitchen" if job_type == "kitchen" else "receipt"
+
+
+# Default when tenant paper size is unset (58 mm).
+RECEIPT_WIDTH = 32
+
+
+def _fmt_money(cents: int) -> str:
+    return f"{(cents or 0) / 100:.2f}"
+
+
+def _pad_columns(left: str, right: str, width: int = RECEIPT_WIDTH) -> str:
+    """Left + right-aligned price on one thermal line."""
+    left = (left or "").replace("\n", " ").strip()
+    right = (right or "").strip()
+    if len(left) + len(right) + 1 > width:
+        left = left[: max(0, width - len(right) - 1)]
+    space = width - len(left) - len(right)
+    if space < 1:
+        return (left + " " + right)[:width]
+    return left + (" " * space) + right
 
 
 def _order_table_name(session: Session, order: models.Order) -> str | None:
@@ -278,40 +399,71 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
     table_name = _order_table_name(session, order)
     total_cents = _order_total_cents(session, items, order)
     title = "KITCHEN" if job_type == "kitchen" else "RECEIPT"
-    plain_lines = [
-        title,
-        f"Order #{order.id}",
-        f"Table: {table_name or '—'}",
-        f"Customer: {order.customer_name or '—'}",
-        "-" * 32,
-    ]
+    tenant = session.get(models.Tenant, order.tenant_id) if order.tenant_id else None
+    paper_mm = normalize_thermal_paper_mm(
+        getattr(tenant, "thermal_paper_mm", None) if tenant else None
+    )
+    width = thermal_paper_columns(paper_mm)
+    sep = "-" * width
+    business_name = (tenant.name or "").strip() if tenant else ""
+    business_address = (tenant.address or "").strip() if tenant else ""
+    tax_bits: list[str] = []
+    if tenant and (tenant.tax_id or "").strip():
+        tax_bits.append(f"Tax ID: {tenant.tax_id.strip()}")
+    if tenant and (getattr(tenant, "cif", None) or "").strip():
+        tax_bits.append(f"CIF: {str(tenant.cif).strip()}")
+    plain_lines: list[str] = []
+    if business_name:
+        plain_lines.append(business_name)
+    if business_address:
+        plain_lines.append(business_address)
+    if tax_bits:
+        plain_lines.append(" | ".join(tax_bits))
+    if plain_lines:
+        plain_lines.append(sep)
+    printed_at = format_printed_at(tenant)
+    plain_lines.extend(
+        [
+            title,
+            f"Order #{order.id}",
+            f"Table: {table_name or '-'}",
+            f"Customer: {order.customer_name or '-'}",
+            f"Printed: {printed_at}",
+            sep,
+        ]
+    )
     for line in lines:
-        plain_lines.append(f"{line['quantity']}x {line['name']}")
+        qty = int(line.get("quantity") or 1)
+        unit = int(line.get("price_cents") or 0)
+        qty_name = f"{qty}x {line['name']}"
+        if job_type == "receipt":
+            plain_lines.append(_pad_columns(qty_name, _fmt_money(qty * unit), width))
+        else:
+            plain_lines.append(qty_name)
         if line.get("notes"):
             plain_lines.append(f"  {line['notes']}")
-    tenant = session.get(models.Tenant, order.tenant_id) if order.tenant_id else None
     if job_type == "receipt":
-        plain_lines.append("-" * 32)
-        plain_lines.append(f"TOTAL: {total_cents / 100:.2f}")
+        plain_lines.append(sep)
+        plain_lines.append(_pad_columns("TOTAL", _fmt_money(total_cents), width))
         try:
             from app.tse_service import get_sale_tse, receipt_fields_dict
 
             tse_row = get_sale_tse(session, order.tenant_id, order.id)  # type: ignore[arg-type]
             tse_fields = receipt_fields_dict(tse_row)
             if tse_fields:
-                plain_lines.append("-" * 32)
+                plain_lines.append(sep)
                 plain_lines.append("TSE (KassenSichV)")
-                plain_lines.append(f"Serial: {tse_fields.get('tse_serial') or '—'}")
+                plain_lines.append(f"Serial: {tse_fields.get('tse_serial') or '-'}")
                 plain_lines.append(f"SigCounter: {tse_fields.get('signature_counter')}")
-                plain_lines.append(f"Time: {tse_fields.get('time_start') or '—'}")
+                plain_lines.append(f"Time: {tse_fields.get('time_start') or '-'}")
                 sig = (tse_fields.get("signature_value") or "")[:32]
                 if sig:
-                    plain_lines.append(f"Sig: {sig}…")
+                    plain_lines.append(f"Sig: {sig}...")
         except Exception:
             tse_fields = None
         # Non-fiscal guest bill / pre-cuenta disclaimer (#475); never on kitchen tickets.
         if precuenta_disclaimer_enabled(tenant):
-            plain_lines.append("-" * 32)
+            plain_lines.append(sep)
             plain_lines.append(precuenta_disclaimer_text(tenant))
     else:
         tse_fields = None
@@ -321,15 +473,68 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
         "order_id": order.id,
         "table_name": table_name,
         "customer_name": order.customer_name,
+        "business_name": business_name or None,
+        "business_address": business_address or None,
+        "tax_line": " | ".join(tax_bits) if tax_bits else None,
         "total_cents": total_cents,
         "lines": lines,
         "plain_text": "\n".join(plain_lines),
+        "paper_mm": paper_mm,
+        "paper_columns": width,
+        "printed_at": printed_at,
     }
     if job_type == "receipt" and tse_fields:
         out["tse"] = tse_fields
     if job_type == "receipt" and precuenta_disclaimer_enabled(tenant):
         out["precuenta_disclaimer"] = precuenta_disclaimer_text(tenant)
     return out
+
+
+def format_printed_at(tenant: models.Tenant | None = None) -> str:
+    """Local date+time for ticket header (kitchen stress: when was this printed?)."""
+    from zoneinfo import ZoneInfo
+
+    tz_name = (getattr(tenant, "timezone", None) or "").strip() or "UTC"
+    try:
+        tz = ZoneInfo(tz_name)
+    except Exception:
+        tz = timezone.utc
+    return datetime.now(tz).strftime("%Y-%m-%d %H:%M")
+
+
+def _inject_paper_settings(
+    session: Session, tenant_id: int, body: dict[str, Any]
+) -> dict[str, Any]:
+    tenant = session.get(models.Tenant, tenant_id)
+    paper_mm = normalize_thermal_paper_mm(
+        getattr(tenant, "thermal_paper_mm", None) if tenant else None
+    )
+    protocol = normalize_thermal_print_protocol(
+        getattr(tenant, "thermal_print_protocol", None) if tenant else None
+    )
+    printed_at = format_printed_at(tenant)
+    body.setdefault("paper_mm", paper_mm)
+    body.setdefault("paper_columns", thermal_paper_columns(paper_mm))
+    body.setdefault("print_protocol", protocol)
+    # Always stamp enqueue time so reprints/tests show when the slip was made.
+    body["printed_at"] = printed_at
+    plain = body.get("plain_text")
+    if isinstance(plain, str) and plain.strip() and "Printed:" not in plain:
+        # Insert after first non-empty block of header lines when possible.
+        parts = plain.replace("\r\n", "\n").split("\n")
+        insert_at = 0
+        for i, line in enumerate(parts):
+            if line.strip():
+                insert_at = i + 1
+                # Prefer after title / order meta before item list (first blank after content).
+                if line.startswith("Customer:") or line.startswith("Table:") or line.startswith(
+                    "Order #"
+                ):
+                    insert_at = i + 1
+                    break
+        parts.insert(insert_at, f"Printed: {printed_at}")
+        body["plain_text"] = "\n".join(parts)
+    return body
 
 
 def create_job(
@@ -364,7 +569,30 @@ def create_job(
             detail="Provide order_id or payload with plain_text/lines",
         )
 
-    role = (printer_role or "").strip() or _default_role(jt)
+    from sqlalchemy import func
+
+    pending_count = session.exec(
+        select(func.count())
+        .select_from(models.PrintJob)
+        .where(
+            models.PrintJob.tenant_id == tenant_id,
+            models.PrintJob.status == "pending",
+        )
+    ).one()
+    if int(pending_count or 0) >= MAX_PENDING_JOBS_PER_TENANT:
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Too many pending print jobs (max {MAX_PENDING_JOBS_PER_TENANT}). "
+                "Wait for the LAN agent to drain the queue."
+            ),
+        )
+
+    _inject_paper_settings(session, tenant_id, body)
+    role = (printer_role or "").strip().lower() or _default_role(jt)
+    if role not in PRINTER_ROLES:
+        # Allow custom station names later; keep common roles validated lightly.
+        role = role[:32] or _default_role(jt)
     job = models.PrintJob(
         tenant_id=tenant_id,
         job_type=jt,
@@ -378,6 +606,73 @@ def create_job(
     session.commit()
     session.refresh(job)
     return job
+
+
+def create_test_job(
+    session: Session,
+    *,
+    tenant_id: int,
+    user_id: int | None,
+    printer_role: str,
+) -> models.PrintJob:
+    """Sample ticket so staff can verify kitchen / bar / receipt printers."""
+    role = (printer_role or "").strip().lower()
+    if role not in PRINTER_ROLES:
+        raise HTTPException(
+            status_code=400,
+            detail="printer_role must be kitchen, bar, or receipt",
+        )
+    jt = "receipt" if role == "receipt" else "kitchen"
+    tenant = session.get(models.Tenant, tenant_id)
+    paper_mm = normalize_thermal_paper_mm(
+        getattr(tenant, "thermal_paper_mm", None) if tenant else None
+    )
+    width = thermal_paper_columns(paper_mm)
+    business = (tenant.name or "Satisfecho").strip() if tenant else "Satisfecho"
+    title = {"kitchen": "KITCHEN TEST", "bar": "BAR TEST", "receipt": "RECEIPT TEST"}[role]
+    lines = [
+        {"name": "Test item A", "quantity": 1, "price_cents": 350, "notes": "sample"},
+        {"name": "Test item B", "quantity": 2, "price_cents": 250, "notes": None},
+    ]
+    total = sum(int(ln["quantity"]) * int(ln["price_cents"]) for ln in lines)
+    sep = "-" * width
+    printed_at = format_printed_at(tenant)
+    plain = "\n".join(
+        [
+            business,
+            title,
+            f"Paper: {paper_mm} mm ({width} cols)",
+            f"Printed: {printed_at}",
+            sep,
+            "1x Test item A",
+            "2x Test item B",
+            sep,
+            _pad_columns("TOTAL", _fmt_money(total), width) if role == "receipt" else "END TEST",
+            "",
+        ]
+    )
+    payload: dict[str, Any] = {
+        "title": title,
+        "business_name": business,
+        "table_name": "TEST",
+        "customer_name": "Print test",
+        "order_id": None,
+        "lines": lines,
+        "total_cents": total,
+        "plain_text": plain,
+        "paper_mm": paper_mm,
+        "paper_columns": width,
+        "printed_at": printed_at,
+        "is_test_print": True,
+    }
+    return create_job(
+        session,
+        tenant_id=tenant_id,
+        user_id=user_id,
+        job_type=jt,
+        printer_role=role,
+        payload=payload,
+    )
 
 
 def list_jobs(

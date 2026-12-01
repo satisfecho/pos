@@ -8,6 +8,80 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Combine table orders for payment:** On `/staff/orders?table=…` with 2+ unpaid open orders, **Combine N for payment** merges lines into one order so staff can print one bill and take one payment (`POST /tables/{id}/combine-open-orders`). See `docs/0051-table-groups-mvp.md`.
+- **Settings → Printing controls:** Thermal paper width (58/80 mm), agent-reported printer hosts/models from heartbeat, and **Test kitchen / bar / receipt** (`POST /print-jobs/test`). Agent supports optional `BAR_PRINTER_HOST`. Pending-job cap + test endpoint 10/min rate limit; security notes in `docs/0070-hardware-printing.md`.
+- **Thermal layout research:** `docs/0071-thermal-receipt-layout-research.md` - how other POS systems get nicer thermal tickets (ESC/POS graphics vs full raster); linked from `docs/0070-hardware-printing.md`.
+- **Settings → Email test send:** **Send test email** button posts `POST /tenant/settings/test-email` and delivers a short message to the signed-in user (optional `to_email`). See `docs/0056-gmail-setup.md`.
+- **Staff Edit order add item:** Adding products from **Edit order** works when the table session is inactive (common after join/expand). Staff `staff_access` re-activates the table, attaches lines to the edited order (`target_order_id`), and the UI shows the API error reason instead of a vague failure toast. Edit control/title are larger and shorter.
+- **Menu pay sheet Pay later:** Guests can choose **Pay later** / **Pagar más tarde** when Settings → Immediate payment is off. Closes the sheet and keeps the unpaid table bill. Hidden when Immediate payment is on.
+
+### Changed
+
+- **GitHub branch housekeeping:** Removed 41 stale remote branches (closed superseded i18n/RBAC tips + old `wip/agent-host-autoshelve-*`). Kept `master`, `development`, `gilberto-dev`, and the two newest autoshelve backups. Policy note in `docs/agent-loop.md`.
+- **amvara9 prod-ops agent loop:** Production host runs `AGENT_LOOP_MODE=prod-ops` (Docker log preflight + severe-log alerts only). No development sync, coding, or promote on `/development/pos`; those stay on amvara3. Deploy remains GitHub Actions on push to `master`.
+- **Joined-table Open Menu is party-first:** Open Menu adds to the party’s live ticket instead of a blocking “continue anyway” path that left an empty cart. Multi-ticket groups go to staff orders; **⋯** keeps “this table only”. Optional device preference under Tables header **⋯**. See `docs/0051-table-groups-mvp.md`.
+- **Tablet join many tables:** Floor canvas **Select to join** mode lets staff tap tables (no Ctrl/Cmd) then **Join tables** - for large parties on tablet. Free tables can also expand an existing joined group (drag or multi-select). See `docs/0051-table-groups-mvp.md`.
+- **Join anyway (occupied tables):** Staff can confirm joining several live parties into one seating group. Open orders stay per table (not transferred). See `docs/0051-table-groups-mvp.md`.
+- **Print agent help:** Missing `PRINT_AGENT_TOKEN` (and `-h` / `--help`) shows Linux, PowerShell, and cmd examples plus a link to `docs/0070-hardware-printing.md`.
+- **Print agent startup:** Logs resolved kitchen/receipt printer host:port (from local env) when the token is set; docs note why IPs stay on the LAN agent, not the cloud DB.
+- **SMTP TLS default:** Settings → Email **Use TLS** defaults to on when unset (`smtp_use_tls ?? true`).
+- **Company location copy:** About body and open-source footer tagline say Barcelona (no El Masnou); Los Mochis stays.
+- **Agent loop git-sync recovery (#487):** Cleared the stale amvara9 `/development/pos` unmerged stamp; watchdog now auto-runs `scripts/recover-agent-git-sync-block.sh` (optional remote SSH) before opening a blocker issue so agents do not park forever when recovery is possible.
+- **Settings → Promotions edit:** Edit existing promos (name, %, category, channel, start/end time); list shows start + end time columns.
+- **Staff sidebar submenus:** Open nav groups (Operations, Planning, Catalog, Admin, Inventory) are remembered in `localStorage` per tenant/user so a full page reload keeps them open.
+- **Tables canvas join layout:** After confirming a drag-to-join, the moved table docks beside its partner instead of snapping back; joined sets show a purple dashed hull and link line (`docs/0051-table-groups-mvp.md`).
+- **Tables list copy control:** Larger copy-link button (SVG) in the table list actions column.
+- **Tables canvas Unjoin:** Unjoin is also in the side panel when a joined table is selected (still in the top bar).
+- **Tables join with open party:** Staff can join a free table onto one that already has an active session, open order, or seated reservation (expand a party). Joining two occupied tables, or any booked table, is still blocked (`docs/0051-table-groups-mvp.md`).
+- **Staff orders empty joined table:** `?table=` includes joined group members so the party order appears; empty scope shows **Start order** (staff menu). Staff toasts auto-dismiss after 4s. Canvas **Open order** uses a sibling `active_order_id` when the selected joined table has none.
+- **Start order on closed table:** Staff menu with `staff_access` can load and submit when the table session is inactive (joined free tables / Start order). Guests still get the closed screen.
+- **Staff Start order name prompt:** Staff menu links skip the guest name modal and use the signed-in waiter's name on the order.
+- **Staff menu chrome:** Staff Start order / Open menu hides the guest marketing hero and shows a compact bar with **Back to back-office** (scoped `/staff/orders`).
+- **Edit order modal width:** Staff **Edit order** dialog uses more horizontal space (~920px) so item name, qty, status, and modifiers fit better.
+- **Order history action icons:** Edit, print, and delete buttons in the past-orders grid share the same 40px size.
+- **Reopen finished order:** Moving a completed order back to **Ready** also remaps delivered lines, so the ticket returns to Active instead of snapping back to completed.
+
+### Fixed
+
+- **Combine-open-orders SlowAPI regression (#486):** Added a pytest that re-enables rate limits so a plain-dict return cannot regress to ASGI 500 after a successful merge.
+- **Menu pay sheet Total banner:** Payment options sheet no longer paints Total / option icons with the dark tenant wash (`--color-bg`); sheets reset to light chrome so labels and icons stay readable.
+- **Menu order page contrast on dark tenant wash:** Category chips use light chrome (not the page wash fill); wash headings use `--color-on-bg` / muted ink from `pickContrastingForeground`. See `docs/0028-tenant-public-branding.md`.
+- **Kitchen SLA select width:** Timer settings dropdowns (SLA mode / ticket aggregation) grow with the modal so long labels are not clipped (e.g. Spanish «Absoluto (vencido…)»).
+- **Mark-as-paid modal scroll:** Payment / finish dialog is wider and uses a scrollable body so tip, split-pay, and loyalty controls stay reachable on short screens.
+- **Print agent version check:** Heartbeat reports agent version; Settings shows an update banner + URL when it differs from the repo expected version. Last-seen times use the browser locale/timezone (`date` pipe).
+- **Print tickets show date/time:** Every kitchen/receipt/test slip includes `Printed: YYYY-MM-DD HH:MM` (tenant timezone when set).
+- **Settings → Printing protocol:** Choose **Thermal ESC/POS** or **Plain text** (office printers like HP ENVY). Plain mode drops ESC bytes that printed as ☺ and split pages.
+- **Settings → Printing per-printer Test:** Each reported kitchen/bar/receipt row has a **Test print** button (next to host:port).
+- **Print agent no paper on start:** Disable automatic `GS I` model probe by default (`PRINT_AGENT_PROBE=0`). The probe was sent once per kitchen/bar/receipt role and made many printers spit blank pages or a single glyph. Paper output is only from queued jobs / Settings test buttons.
+- **Print agent staircase receipts:** ESC/POS output uses CR+LF per line (many printers treat bare LF as feed-only and skew text). Title is centered/bold; receipt `plain_text` aligns item prices on 32 columns. Docs clarify browser HTML preview vs thermal agent print (`docs/0070-hardware-printing.md`).
+- **Print agent richer tickets:** Structured ESC/POS from job payload (business header, line totals, bold TOTAL); optional Epson-style `GS I` model probe only when `PRINT_AGENT_PROBE=1`.
+- **Settings careers toggle spacing:** Reservations → Careers uses the same switch + label layout as neighboring toggles so the label is not tight against the control.
+- **Loyalty save toast:** Settings → Loyalty save feedback uses a top toast (auto-hide) instead of inline “Success” next to the button.
+- **Settings save toast:** Success (and save-error) toasts auto-hide after 4 seconds instead of lingering for 60 seconds.
+- **Settings cash-only checkbox:** Stop applying full-width text-input styles to checkboxes so Setup / Payments “Cash-only” control stays compact.
+- **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
+
+
+## [2.2.3] - 2026-12-01
+
+### Added
+
+- **Platform support WhatsApp contacts:** Operators manage multiple named numbers (e.g. Yoel and Ralf) under `/platform/settings`. Staff dashboard **Need help?** shows a WhatsApp button per enabled contact. See `docs/0106-platform-support-whatsapp-contacts.md`.
+
+## [2.2.2] - 2026-12-01
+
+### Fixed
+
+- **Combine table orders toast / 500:** `POST /tables/{id}/combine-open-orders` returned a plain dict under slowapi, so the merge could commit and still show **Could not combine table orders**. Now returns `JSONResponse`. Target pick prefers newest live tickets over old completed unpaid rows.
+
+## [2.2.1] - 2026-12-01
+
+### Added
+
+- **Security & activity audit:** Owner/admin Reports section for failed/OK logins, staff create/delete/role changes, table join/unjoin, and cash/security settings (`tenant_activity_event`). Devops: `X-Request-ID` on API responses, access logs, and staff UI error reports (`POST /client-errors`). See `docs/0105-tenant-activity-audit.md`.
+
 ## [2.2.0] - 2026-12-01
 
 Production catch-up release: everything verified on `development` since **2.1.207** (amvara9 was still on that build). This cut brings owners stronger daily ops, Spain fiscal TEST readiness, safer money controls, and a fresher staff client.

@@ -1,4 +1,4 @@
-import { afterNextRender, Component, DestroyRef, effect, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, effect, HostListener, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -9,7 +9,7 @@ import { StaffPosToolbarComponent } from '../shared/staff-pos-toolbar.component'
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
@@ -18,6 +18,9 @@ import { findNonOverlappingDefaultPosition } from './table-floor-layout.util';
 import { formatActivatedAtTime, formatElapsedActiveDuration } from './table-active-duration.util';
 
 const TABLES_VIEW_STORAGE_KEY = 'pos.tables.viewMode';
+/** Staff preference: party-first Open Menu (default) vs always this physical table. */
+const JOINED_MENU_MODE_KEY = 'pos.tables.joinedMenuMode';
+type JoinedMenuMode = 'party' | 'physical';
 
 /** One combined list row per joined group, or one row per ungrouped table. */
 type TablesListRow =
@@ -87,6 +90,28 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                   {{ 'TABLES.ADD_TABLE' | translate }}
                 </button>
               }
+              <div class="header-more" data-testid="tables-header-more">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="toggleHeaderMore($event)"
+                  [attr.aria-expanded]="headerMoreOpen()"
+                  [title]="'TABLES.MORE_ACTIONS' | translate"
+                  data-testid="tables-header-more-btn"
+                >⋯</button>
+                @if (headerMoreOpen()) {
+                  <div class="more-menu" role="menu" (click)="$event.stopPropagation()">
+                    <button type="button" class="more-menu-item" role="menuitem" (click)="toggleJoinedMenuMode()">
+                      {{
+                        (joinedMenuMode() === 'party'
+                          ? 'TABLES.JOINED_MENU_MODE_PARTY_ON'
+                          : 'TABLES.JOINED_MENU_MODE_PHYSICAL_ON') | translate
+                      }}
+                    </button>
+                    <p class="more-menu-hint">{{ 'TABLES.JOINED_MENU_MODE_HINT' | translate }}</p>
+                  </div>
+                }
+              </div>
             </div>
           }
           </div>
@@ -196,6 +221,15 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                         <td class="pin-cell">—</td>
                         <td>—</td>
                         <td class="td-actions">
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-sm"
+                            (click)="openPartyForGroup(row.members); $event.stopPropagation()"
+                            [title]="'TABLES.OPEN_PARTY_MENU' | translate"
+                            data-testid="tables-group-open-party"
+                          >
+                            {{ 'TABLES.OPEN_PARTY_MENU' | translate }}
+                          </button>
                           <button type="button" class="btn btn-ghost btn-sm" (click)="toggleListGroupExpand(row.groupId); $event.stopPropagation()">
                             {{ (isListGroupExpanded(row.groupId) ? 'TABLES.GROUP_COLLAPSE_MEMBERS' : 'TABLES.GROUP_EXPAND_MEMBERS') | translate }}
                           </button>
@@ -287,9 +321,36 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                       }
                       <button type="button" class="btn btn-secondary btn-sm" (click)="openStaffMenu(table)"
                         [disabled]="staffMenuOpeningTableId() === table.id"
-                        [title]="'TABLES.OPEN_MENU' | translate">↗</button>
-                      <button type="button" class="icon-btn" (click)="copyLink(table)" [title]="'COMMON.COPY' | translate">⎘</button>
-                      <button type="button" class="icon-btn icon-btn-danger" (click)="deleteTable(table)" [title]="'COMMON.DELETE' | translate">🗑</button>
+                        [title]="(table.table_group_id ? 'TABLES.OPEN_PARTY_MENU' : 'TABLES.OPEN_MENU') | translate"
+                        data-testid="tables-list-open-menu">↗</button>
+                      <div class="row-more">
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          (click)="toggleRowMore(table, $event)"
+                          [attr.aria-expanded]="rowMoreTableId() === table.id"
+                          [title]="'TABLES.MORE_ACTIONS' | translate"
+                          data-testid="tables-list-row-more"
+                        >⋯</button>
+                        @if (rowMoreTableId() === table.id) {
+                          <div class="more-menu more-menu--row" role="menu" (click)="$event.stopPropagation()">
+                            @if (table.table_group_id) {
+                              <button type="button" class="more-menu-item" role="menuitem" (click)="openStaffMenu(table, { forceThisTable: true })">
+                                {{ 'TABLES.OPEN_THIS_TABLE_MENU' | translate }}
+                              </button>
+                              <button type="button" class="more-menu-item" role="menuitem" (click)="openGroupOrders(table)">
+                                {{ 'TABLES.OPEN_GROUP_ORDERS' | translate }}
+                              </button>
+                            }
+                            <button type="button" class="more-menu-item" role="menuitem" (click)="copyLink(table); closeMoreMenus()">
+                              {{ 'COMMON.COPY' | translate }}
+                            </button>
+                            <button type="button" class="more-menu-item more-menu-item--danger" role="menuitem" (click)="deleteTable(table); closeMoreMenus()">
+                              {{ 'COMMON.DELETE' | translate }}
+                            </button>
+                          </div>
+                        }
+                      </div>
                     }
                   </td>
                 </ng-template>
@@ -652,25 +713,34 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 
               <div class="table-actions">
                 <button type="button" class="btn btn-secondary btn-sm" (click)="openStaffMenu(table)"
-                  [disabled]="staffMenuOpeningTableId() === table.id">{{ 'TABLES.OPEN_MENU' | translate }}</button>
-                <button 
-                  class="btn btn-sm" 
-                  [class.btn-ghost]="copiedTableId() !== table.id"
-                  [class.btn-copied]="copiedTableId() === table.id"
-                  (click)="copyLink(table)">
-                  @if (copiedTableId() === table.id) {
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="20,6 9,17 4,12"/>
-                    </svg>
-                    Copied!
-                  } @else {
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                      <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-                    </svg>
-                    Copy
-                  }
+                  [disabled]="staffMenuOpeningTableId() === table.id"
+                  [title]="(table.table_group_id ? 'TABLES.OPEN_PARTY_MENU' : 'TABLES.OPEN_MENU') | translate">
+                  {{ (table.table_group_id ? 'TABLES.OPEN_PARTY_MENU' : 'TABLES.OPEN_MENU') | translate }}
                 </button>
+                <div class="row-more">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    (click)="toggleRowMore(table, $event)"
+                    [attr.aria-expanded]="rowMoreTableId() === table.id"
+                    [title]="'TABLES.MORE_ACTIONS' | translate"
+                  >⋯</button>
+                  @if (rowMoreTableId() === table.id) {
+                    <div class="more-menu more-menu--row" role="menu" (click)="$event.stopPropagation()">
+                      @if (table.table_group_id) {
+                        <button type="button" class="more-menu-item" role="menuitem" (click)="openStaffMenu(table, { forceThisTable: true })">
+                          {{ 'TABLES.OPEN_THIS_TABLE_MENU' | translate }}
+                        </button>
+                        <button type="button" class="more-menu-item" role="menuitem" (click)="openGroupOrders(table)">
+                          {{ 'TABLES.OPEN_GROUP_ORDERS' | translate }}
+                        </button>
+                      }
+                      <button type="button" class="more-menu-item" role="menuitem" (click)="copyLink(table); closeMoreMenus()">
+                        {{ 'COMMON.COPY' | translate }}
+                      </button>
+                    </div>
+                  }
+                </div>
               </div>
               </div>
             </ng-template>
@@ -767,7 +837,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
         <!-- Toast (e.g. after close table) -->
         @if (toast()) {
           <div class="toast" [class]="toast()!.type">
-            <span>{{ toast()!.message | translate }}</span>
+            <span>{{ toast()!.translate === false ? toast()!.message : (toast()!.message | translate) }}</span>
             <button type="button" class="toast-close" (click)="dismissToast()" aria-label="Dismiss">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </button>
@@ -790,6 +860,42 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .header-more, .row-more { position: relative; display: inline-flex; }
+    .more-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 40;
+      min-width: 220px;
+      max-width: min(320px, 90vw);
+      padding: 6px;
+      background: var(--color-surface, #fff);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .more-menu--row { right: 0; }
+    .more-menu-item {
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--color-text);
+    }
+    .more-menu-item:hover { background: var(--color-bg-muted, #f1f5f9); }
+    .more-menu-item--danger { color: var(--color-danger, #b91c1c); }
+    .more-menu-hint {
+      margin: 4px 10px 6px;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      line-height: 1.35;
+    }
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
     .page-header.page-header--staff-flow {
       flex-direction: column;
@@ -1045,6 +1151,25 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
     .icon-btn { background: none; border: none; padding: var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-muted); cursor: pointer; transition: all 0.15s ease; }
     .icon-btn:hover { background: var(--color-bg); color: var(--color-text); }
     .icon-btn-danger:hover { background: rgba(220, 38, 38, 0.1); color: var(--color-error); }
+    .tables-data-table .td-actions .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      min-height: 2rem;
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+    .tables-data-table .td-actions .icon-btn-lg {
+      min-width: 2.25rem;
+      min-height: 2.25rem;
+      padding: 0.35rem;
+    }
+    .tables-data-table .td-actions .icon-btn svg {
+      display: block;
+      width: 1.125rem;
+      height: 1.125rem;
+    }
 
     /* Status and PIN Section */
     .pin-display {
@@ -1256,6 +1381,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 })
 export class TablesComponent implements OnInit {
   private api = inject(ApiService);
+  private translate = inject(TranslateService);
   private permissions = inject(PermissionService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -1314,7 +1440,13 @@ export class TablesComponent implements OnInit {
   });
 
   private toastTimeout?: ReturnType<typeof setTimeout>;
-  toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
+  toast = signal<{ message: string; type: 'success' | 'error'; translate?: boolean } | null>(null);
+  /** Header ⋯ menu (joined Open Menu preference). */
+  headerMoreOpen = signal(false);
+  /** Row ⋯ menu (table id). */
+  rowMoreTableId = signal<number | null>(null);
+  /** party = add to live party ticket (default); physical = always this table token. */
+  joinedMenuMode = signal<JoinedMenuMode>(this.readJoinedMenuMode());
 
   /** When set, show modal to reassign this table's orders to another table before delete. */
   reassignTableModal = signal<Table | null>(null);
@@ -1399,6 +1531,11 @@ export class TablesComponent implements OnInit {
         });
       }
     });
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.closeMoreMenus();
   }
 
   /** Params for TABLES.ACTIVE_SESSION_META when the table has a live activation timestamp. */
@@ -1922,10 +2059,104 @@ export class TablesComponent implements OnInit {
     this.confirmationModal.update(m => ({ ...m, show: false, tableToDelete: null, tableToClose: null }));
   }
 
-  showToast(messageKey: string, type: 'success' | 'error') {
+  showToast(messageKey: string, type: 'success' | 'error', opts?: { translate?: boolean }) {
     if (this.toastTimeout) clearTimeout(this.toastTimeout);
     this.toastTimeout = undefined;
-    this.toast.set({ message: messageKey, type });
+    this.toast.set({ message: messageKey, type, translate: opts?.translate });
+    this.toastTimeout = setTimeout(() => this.dismissToast(), 4000);
+  }
+
+  private readJoinedMenuMode(): JoinedMenuMode {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem(JOINED_MENU_MODE_KEY) === 'physical') {
+        return 'physical';
+      }
+    } catch (_) {}
+    return 'party';
+  }
+
+  private writeJoinedMenuMode(mode: JoinedMenuMode): void {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(JOINED_MENU_MODE_KEY, mode);
+      }
+    } catch (_) {}
+    this.joinedMenuMode.set(mode);
+  }
+
+  toggleJoinedMenuMode(): void {
+    const next: JoinedMenuMode = this.joinedMenuMode() === 'party' ? 'physical' : 'party';
+    this.writeJoinedMenuMode(next);
+    this.closeMoreMenus();
+    this.showToast(
+      next === 'party' ? 'TABLES.JOINED_MENU_MODE_PARTY_ON' : 'TABLES.JOINED_MENU_MODE_PHYSICAL_ON',
+      'success',
+    );
+  }
+
+  toggleHeaderMore(event: Event): void {
+    event.stopPropagation();
+    const next = !this.headerMoreOpen();
+    this.closeMoreMenus();
+    this.headerMoreOpen.set(next);
+  }
+
+  toggleRowMore(table: Table, event: Event): void {
+    event.stopPropagation();
+    const id = table.id ?? null;
+    const next = this.rowMoreTableId() === id ? null : id;
+    this.closeMoreMenus();
+    this.rowMoreTableId.set(next);
+  }
+
+  closeMoreMenus(): void {
+    this.headerMoreOpen.set(false);
+    this.rowMoreTableId.set(null);
+  }
+
+  /**
+   * Party-first target for Open Menu (industry: joined set = one check).
+   * Multiple distinct open tickets → staff orders for the group.
+   */
+  private resolvePartyMenuTarget(
+    table: Table,
+  ): { kind: 'menu'; table: Table } | { kind: 'orders'; tableId: number } {
+    if (!table.table_group_id || table.id == null) {
+      return { kind: 'menu', table };
+    }
+    const members = this.tables().filter(t => t.table_group_id === table.table_group_id && t.id != null);
+    const withOrder = members.filter(t => t.active_order_id != null && t.active_order_id > 0);
+    const orderIds = new Set(withOrder.map(t => t.active_order_id as number));
+    if (orderIds.size >= 2) {
+      return { kind: 'orders', tableId: table.id };
+    }
+    if (orderIds.size === 1) {
+      const oid = [...orderIds][0];
+      const host =
+        withOrder.find(t => t.active_order_id === oid && t.id === table.id) ||
+        withOrder.find(t => t.active_order_id === oid) ||
+        withOrder[0];
+      return { kind: 'menu', table: host };
+    }
+    const active = members.filter(t => t.is_active);
+    if (active.length === 1) return { kind: 'menu', table: active[0] };
+    return { kind: 'menu', table };
+  }
+
+  openPartyForGroup(members: Table[]): void {
+    const seed =
+      members.find(m => m.active_order_id != null && m.active_order_id > 0) ||
+      members.find(m => m.is_active) ||
+      members[0];
+    if (seed) this.openStaffMenu(seed);
+  }
+
+  openGroupOrders(table: Table): void {
+    if (!table.id) return;
+    this.closeMoreMenus();
+    void this.router.navigate(['/staff/orders'], {
+      queryParams: { table: table.id, focusTableId: table.id },
+    });
   }
 
   dismissToast() {
@@ -1939,18 +2170,32 @@ export class TablesComponent implements OnInit {
     return `${window.location.origin}/menu/${table.token}`;
   }
 
-  openStaffMenu(table: Table) {
+  openStaffMenu(table: Table, opts?: { forceThisTable?: boolean }) {
     if (!table.id) return;
-    const others = this.getGroupSiblingActivityOthers(table);
-    if (others.length) {
-      this.groupSafetyModal.set({
-        table,
-        action: 'menu',
-        siblingNames: others.map(t => t.name || '?').join(', '),
+    this.closeMoreMenus();
+    const forceThis = !!opts?.forceThisTable || this.joinedMenuMode() === 'physical';
+    if (forceThis) {
+      this.doOpenStaffMenu(table);
+      return;
+    }
+    const target = this.resolvePartyMenuTarget(table);
+    if (target.kind === 'orders') {
+      this.showToast('TABLES.PARTY_MULTI_TICKET_HINT', 'success');
+      void this.router.navigate(['/staff/orders'], {
+        queryParams: { table: target.tableId, focusTableId: target.tableId },
       });
       return;
     }
-    this.doOpenStaffMenu(table);
+    if (target.table.id != null && target.table.id !== table.id) {
+      this.showToast(
+        this.translate.instant('TABLES.PARTY_MENU_REDIRECT', {
+          name: target.table.name || `#${target.table.id}`,
+        }),
+        'success',
+        { translate: false },
+      );
+    }
+    this.doOpenStaffMenu(target.table);
   }
 
   private doOpenStaffMenu(table: Table) {

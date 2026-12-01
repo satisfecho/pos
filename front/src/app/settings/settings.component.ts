@@ -458,7 +458,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -530,7 +530,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -605,7 +605,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -2392,12 +2392,15 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                   </div>
                   <h3 class="subsection-title">{{ 'SETTINGS.CAREERS' | translate }}</h3>
                   <p class="subsection-desc">{{ 'SETTINGS.CAREERS_DESC' | translate }}</p>
-                  <div class="form-group check-row">
-                    <label class="check-label-wrap">
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
                       <input type="checkbox" [(ngModel)]="formData.careers_enabled" name="careers_enabled" />
-                      <span class="check-label">{{ 'SETTINGS.CAREERS_ENABLED' | translate }}</span>
+                      <span class="slider round"></span>
                     </label>
-                    <p class="hint">{{ 'SETTINGS.CAREERS_ENABLED_HINT' | translate }}</p>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.CAREERS_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.CAREERS_ENABLED_HINT' | translate }}</p>
+                    </div>
                   </div>
                   @if (formData.careers_enabled) {
                     <div class="form-group">
@@ -2516,6 +2519,22 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     />
                     <p class="hint">{{ 'SETTINGS.EMAIL_FROM_NAME_HINT' | translate }}</p>
                   </div>
+                  <div class="form-group smtp-test-row">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="smtp-test-send"
+                      [disabled]="smtpTestSending() || saving()"
+                      (click)="sendSmtpTestEmail()"
+                    >
+                      {{
+                        smtpTestSending()
+                          ? ('SETTINGS.SMTP_TEST_SENDING' | translate)
+                          : ('SETTINGS.SMTP_TEST_SEND' | translate)
+                      }}
+                    </button>
+                    <p class="hint">{{ 'SETTINGS.SMTP_TEST_SEND_HINT' | translate }}</p>
+                  </div>
                   <div class="section-header" style="margin-top: 1.5rem;">
                     <h3>{{ 'SETTINGS.RESERVATION_CONFIRMATION_EMAIL_TITLE' | translate }}</h3>
                     <p>{{ 'SETTINGS.RESERVATION_CONFIRMATION_EMAIL_DESC' | translate }}</p>
@@ -2528,6 +2547,22 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <label for="reservation_confirmation_email_body">{{ 'SETTINGS.RESERVATION_CONFIRMATION_BODY' | translate }}</label>
                     <textarea id="reservation_confirmation_email_body" [(ngModel)]="formData.reservation_confirmation_email_body" name="reservation_confirmation_email_body" rows="14"></textarea>
                     <p class="hint">{{ 'SETTINGS.RESERVATION_CONFIRMATION_BODY_HINT' | translate }}</p>
+                  </div>
+                  <div class="form-group smtp-test-row">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="reservation-confirmation-test-send"
+                      [disabled]="reservationConfirmationTestSending() || saving()"
+                      (click)="sendReservationConfirmationTestEmail()"
+                    >
+                      {{
+                        reservationConfirmationTestSending()
+                          ? ('SETTINGS.RESERVATION_CONFIRMATION_TEST_SENDING' | translate)
+                          : ('SETTINGS.RESERVATION_CONFIRMATION_TEST_SEND' | translate)
+                      }}
+                    </button>
+                    <p class="hint">{{ 'SETTINGS.RESERVATION_CONFIRMATION_TEST_SEND_HINT' | translate }}</p>
                   </div>
                   <div class="section-header" style="margin-top: 1.5rem;">
                     <h3>{{ 'SETTINGS.DAILY_OWNER_DIGEST_TITLE' | translate }}</h3>
@@ -2598,7 +2633,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -2833,7 +2868,10 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         color: var(--color-text);
       }
 
-      input, select, textarea {
+      /* Keep checkboxes/radios compact; full-width rules are for text fields only. */
+      input:not([type='checkbox']):not([type='radio']),
+      select,
+      textarea {
         width: 100%;
         padding: var(--space-3);
         border: 1px solid var(--color-border);
@@ -2850,6 +2888,21 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         }
       }
 
+      input[type='checkbox'],
+      input[type='radio'] {
+        width: 1.125rem;
+        height: 1.125rem;
+        min-height: unset;
+        margin: 0;
+        padding: 0;
+        flex-shrink: 0;
+        border: none;
+        background: transparent;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+        vertical-align: middle;
+      }
+
       textarea {
         resize: vertical;
         min-height: 100px;
@@ -2863,6 +2916,20 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         font-family: monospace;
         font-size: 0.875rem;
       }
+    }
+
+    .checkbox-group > label {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      margin-bottom: 0;
+      font-weight: 500;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .checkbox-group > label input[type='checkbox'] {
+      margin-top: 0.15rem;
     }
 
     .background-color-row {
@@ -2900,7 +2967,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         margin-bottom: var(--space-4);
       }
       
-      .form-group input,
+      .form-group input:not([type='checkbox']):not([type='radio']),
       .form-group select,
       .form-group textarea {
         font-size: 0.9375rem;
@@ -2976,6 +3043,14 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       gap: var(--space-3);
       align-items: center;
       margin-top: var(--space-3);
+    }
+
+    .smtp-test-row {
+      margin-top: var(--space-2);
+    }
+
+    .smtp-test-row .btn {
+      align-self: flex-start;
     }
 
     /* ==========================================
@@ -4103,11 +4178,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
   ];
   loading = signal<boolean>(false);
   saving = signal<boolean>(false);
+  smtpTestSending = signal<boolean>(false);
+  reservationConfirmationTestSending = signal<boolean>(false);
   error = signal<string | null>(null);
   success = signal<string | null>(null);
-  /** Auto-hide save success toast (GitHub #80); manual dismiss still works. */
-  private static readonly SETTINGS_SUCCESS_TOAST_MS = 60_000;
+  /** Auto-hide save success toast; manual dismiss still works. */
+  private static readonly SETTINGS_SUCCESS_TOAST_MS = 4_000;
   private successDismissTimer?: ReturnType<typeof setTimeout>;
+  private errorDismissTimer?: ReturnType<typeof setTimeout>;
   logoPreview = signal<string | null>(null);
   logoFile: File | null = null;
   headerBackgroundPreview = signal<string | null>(null);
@@ -4288,7 +4366,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     country_code: null,
     smtp_host: null,
     smtp_port: null,
-    smtp_use_tls: null,
+    smtp_use_tls: true,
     smtp_user: null,
     smtp_password: null,
     email_from: null,
@@ -4581,7 +4659,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           country_code: settings.country_code ?? null,
           smtp_host: settings.smtp_host ?? null,
           smtp_port: settings.smtp_port ?? null,
-          smtp_use_tls: settings.smtp_use_tls ?? null,
+          smtp_use_tls: settings.smtp_use_tls ?? true,
           smtp_user: settings.smtp_user ?? null,
           smtp_password: null,
           email_from: settings.email_from ?? null,
@@ -5711,12 +5789,20 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearSuccessDismissTimer();
+    this.clearErrorDismissTimer();
   }
 
   private clearSuccessDismissTimer(): void {
     if (this.successDismissTimer !== undefined) {
       clearTimeout(this.successDismissTimer);
       this.successDismissTimer = undefined;
+    }
+  }
+
+  private clearErrorDismissTimer(): void {
+    if (this.errorDismissTimer !== undefined) {
+      clearTimeout(this.errorDismissTimer);
+      this.errorDismissTimer = undefined;
     }
   }
 
@@ -5728,13 +5814,90 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }, SettingsComponent.SETTINGS_SUCCESS_TOAST_MS);
   }
 
+  private scheduleErrorDismiss(): void {
+    this.clearErrorDismissTimer();
+    this.errorDismissTimer = setTimeout(() => {
+      this.errorDismissTimer = undefined;
+      this.error.set(null);
+    }, SettingsComponent.SETTINGS_SUCCESS_TOAST_MS);
+  }
+
   dismissSuccessToast(): void {
     this.clearSuccessDismissTimer();
     this.success.set(null);
   }
 
+  dismissErrorToast(): void {
+    this.clearErrorDismissTimer();
+    this.error.set(null);
+  }
+
+  sendSmtpTestEmail(): void {
+    if (this.smtpTestSending() || this.saving()) return;
+    this.smtpTestSending.set(true);
+    this.clearErrorDismissTimer();
+    this.error.set(null);
+    this.clearSuccessDismissTimer();
+    this.success.set(null);
+    this.api.sendTenantSmtpTestEmail().subscribe({
+      next: (r) => {
+        this.smtpTestSending.set(false);
+        this.success.set(
+          this.translate.instant('SETTINGS.SMTP_TEST_OK', { email: r.to_email })
+        );
+        this.scheduleSuccessDismiss();
+      },
+      error: (err) => {
+        this.smtpTestSending.set(false);
+        const detail = err?.error?.detail;
+        this.error.set(
+          typeof detail === 'string' && detail.trim()
+            ? detail
+            : this.translate.instant('SETTINGS.SMTP_TEST_FAIL')
+        );
+        this.scheduleErrorDismiss();
+      },
+    });
+  }
+
+  sendReservationConfirmationTestEmail(): void {
+    if (this.reservationConfirmationTestSending() || this.saving()) return;
+    this.reservationConfirmationTestSending.set(true);
+    this.clearErrorDismissTimer();
+    this.error.set(null);
+    this.clearSuccessDismissTimer();
+    this.success.set(null);
+    this.api
+      .sendTenantReservationConfirmationTestEmail({
+        subject: this.formData.reservation_confirmation_email_subject,
+        body: this.formData.reservation_confirmation_email_body,
+      })
+      .subscribe({
+        next: (r) => {
+          this.reservationConfirmationTestSending.set(false);
+          this.success.set(
+            this.translate.instant('SETTINGS.RESERVATION_CONFIRMATION_TEST_OK', {
+              email: r.to_email,
+            })
+          );
+          this.scheduleSuccessDismiss();
+        },
+        error: (err) => {
+          this.reservationConfirmationTestSending.set(false);
+          const detail = err?.error?.detail;
+          this.error.set(
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('SETTINGS.RESERVATION_CONFIRMATION_TEST_FAIL')
+          );
+          this.scheduleErrorDismiss();
+        },
+      });
+  }
+
   saveSettings() {
     this.saving.set(true);
+    this.clearErrorDismissTimer();
     this.error.set(null);
     this.clearSuccessDismissTimer();
     this.success.set(null);
@@ -5750,6 +5913,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           },
           error: (err) => {
             this.error.set('Failed to upload logo. Please try again.');
+            this.scheduleErrorDismiss();
             this.saving.set(false);
             console.error('Error uploading logo:', err);
           }
@@ -5769,6 +5933,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.error.set('Failed to upload header background. Please try again.');
+          this.scheduleErrorDismiss();
           this.saving.set(false);
           console.error('Error uploading header background:', err);
         }
@@ -5830,6 +5995,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     delete (updateData as Record<string, unknown>)['tse_live_unlock'];
     delete (updateData as Record<string, unknown>)['tse_provider_credentials_ready'];
     delete (updateData as Record<string, unknown>)['tse_live_platform_ready'];
+    updateData.smtp_use_tls = this.formData.smtp_use_tls ?? true;
     updateData.post_visit_thank_you_email_enabled =
       this.formData.post_visit_thank_you_email_enabled ?? false;
     updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;
@@ -5933,6 +6099,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.error.set('Failed to save settings. Please try again.');
+        this.scheduleErrorDismiss();
         this.saving.set(false);
         console.error('Error updating settings:', err);
       }
@@ -5942,6 +6109,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   /** Persist default tax (IVA), price display, and customer CSV match from Taxes. */
   saveDefaultTax(): void {
     this.saving.set(true);
+    this.clearErrorDismissTimer();
     this.error.set(null);
     this.clearSuccessDismissTimer();
     this.success.set(null);
@@ -5973,6 +6141,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.error.set('Failed to save settings. Please try again.');
+        this.scheduleErrorDismiss();
         this.saving.set(false);
         console.error('Error updating default tax:', err);
       },

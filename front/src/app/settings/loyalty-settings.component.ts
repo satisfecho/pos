@@ -1,4 +1,11 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -10,6 +17,12 @@ import { ApiService, LoyaltyMembership, LoyaltyProgram } from '../services/api.s
   imports: [CommonModule, FormsModule, TranslateModule],
   template: `
     <div class="section" data-testid="settings-loyalty-section">
+      @if (toast()) {
+        <div class="toast" [class]="toast()!.type" data-testid="loyalty-toast" role="status">
+          <span>{{ toast()!.message }}</span>
+          <button type="button" class="toast-close" (click)="dismissToast()" aria-label="Dismiss">×</button>
+        </div>
+      }
       <div class="section-header">
         <h2>{{ 'SETTINGS.LOYALTY_TITLE' | translate }}</h2>
         <p>{{ 'SETTINGS.LOYALTY_SUBTITLE' | translate }}</p>
@@ -303,12 +316,6 @@ import { ApiService, LoyaltyMembership, LoyaltyProgram } from '../services/api.s
           >
             {{ saving() ? ('COMMON.SAVING' | translate) : ('COMMON.SAVE' | translate) }}
           </button>
-          @if (saveError()) {
-            <span class="error">{{ saveError() }}</span>
-          }
-          @if (saveOk()) {
-            <span class="ok">{{ 'COMMON.SUCCESS' | translate }}</span>
-          }
         </div>
 
         <section class="loyalty-block members-block" aria-labelledby="loyalty-members-heading">
@@ -530,11 +537,44 @@ import { ApiService, LoyaltyMembership, LoyaltyProgram } from '../services/api.s
         gap: 0.75rem;
         margin: 1.25rem 0 0.5rem;
       }
-      .error {
-        color: #b00020;
+      .toast {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + var(--space-4, 1rem));
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        width: min(400px, calc(100% - 2rem));
+        max-width: 400px;
+        padding: 0.875rem 1rem;
+        border-radius: 8px;
+        color: #fff;
+        font-weight: 500;
+        transform: translateX(-50%);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
       }
-      .ok {
-        color: #0a7a2f;
+      .toast.success {
+        background: var(--color-success, #16a34a);
+      }
+      .toast.error {
+        background: var(--color-error, #dc2626);
+      }
+      .toast-close {
+        background: none;
+        border: none;
+        color: inherit;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0.15rem;
+        opacity: 0.9;
+      }
+      .toast-close:hover {
+        opacity: 1;
       }
       .members-block .subsection-title {
         margin-top: 1.25rem;
@@ -598,15 +638,16 @@ import { ApiService, LoyaltyMembership, LoyaltyProgram } from '../services/api.s
     `,
   ],
 })
-export class LoyaltySettingsComponent implements OnInit {
+export class LoyaltySettingsComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private translate = inject(TranslateService);
+  private static readonly TOAST_MS = 4_000;
 
   loading = signal(true);
   saving = signal(false);
   dirty = signal(false);
-  saveError = signal('');
-  saveOk = signal(false);
+  toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
+  private toastTimer?: ReturnType<typeof setTimeout>;
   program = signal<LoyaltyProgram | null>(null);
   members = signal<LoyaltyMembership[]>([]);
   joinUrl = signal('');
@@ -631,6 +672,32 @@ export class LoyaltySettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.reload();
+  }
+
+  ngOnDestroy(): void {
+    this.clearToastTimer();
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+  }
+
+  private clearToastTimer(): void {
+    if (this.toastTimer !== undefined) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = undefined;
+    }
+  }
+
+  showToast(message: string, type: 'success' | 'error'): void {
+    this.clearToastTimer();
+    this.toast.set({ message, type });
+    this.toastTimer = setTimeout(() => {
+      this.toastTimer = undefined;
+      this.toast.set(null);
+    }, LoyaltySettingsComponent.TOAST_MS);
+  }
+
+  dismissToast(): void {
+    this.clearToastTimer();
+    this.toast.set(null);
   }
 
   /** Map platform Wallet readiness to an i18n Settings key (#468). */
@@ -691,7 +758,6 @@ export class LoyaltySettingsComponent implements OnInit {
     const msg = this.translate.instant('SETTINGS.LOYALTY_CONFIRM_DELETE_MEMBER', { name });
     if (typeof window !== 'undefined' && !window.confirm(msg)) return;
     this.deletingId.set(member.id);
-    this.saveError.set('');
     this.api.deleteLoyaltyMembership(member.id).subscribe({
       next: () => {
         this.deletingId.set(null);
@@ -699,7 +765,11 @@ export class LoyaltySettingsComponent implements OnInit {
       },
       error: (err) => {
         this.deletingId.set(null);
-        this.saveError.set(err?.error?.detail || 'Delete failed');
+        const detail = err?.error?.detail;
+        this.showToast(
+          typeof detail === 'string' && detail.trim() ? detail : 'Delete failed',
+          'error'
+        );
       },
     });
   }
@@ -745,7 +815,7 @@ export class LoyaltySettingsComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.saveError.set('Failed to load loyalty program');
+        this.showToast('Failed to load loyalty program', 'error');
       },
     });
     this.loadMembers();
@@ -753,8 +823,7 @@ export class LoyaltySettingsComponent implements OnInit {
 
   save(): void {
     this.saving.set(true);
-    this.saveError.set('');
-    this.saveOk.set(false);
+    this.dismissToast();
     this.api
       .updateLoyaltyProgram({
         enabled: this.enabled,
@@ -773,12 +842,16 @@ export class LoyaltySettingsComponent implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.saveOk.set(true);
+          this.showToast(this.translate.instant('COMMON.SUCCESS'), 'success');
           this.reload();
         },
         error: (err) => {
           this.saving.set(false);
-          this.saveError.set(err?.error?.detail || 'Save failed');
+          const detail = err?.error?.detail;
+          this.showToast(
+            typeof detail === 'string' && detail.trim() ? detail : 'Save failed',
+            'error'
+          );
         },
       });
   }

@@ -2,7 +2,12 @@ import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@ang
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
-import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.service';
+import {
+  ApiService,
+  PrintAgent,
+  PrintAgentPrinterReport,
+  PrintBridgeStatus,
+} from '../services/api.service';
 
 @Component({
   selector: 'app-print-settings',
@@ -28,10 +33,79 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
               : ('SETTINGS.PRINTING_BRIDGE_OFFLINE' | translate)
           }}
           @if (status()!.last_seen_at) {
-            <span class="hint"> · {{ status()!.last_seen_at }}</span>
+            <span class="hint"> · {{ status()!.last_seen_at | date: 'medium' }}</span>
+          }
+          @if (status()!.reported_agent_version) {
+            <span class="hint"> · v{{ status()!.reported_agent_version }}</span>
           }
         </p>
       }
+
+      @if (status()?.update_available) {
+        <div class="update-banner" data-testid="print-agent-update-banner">
+          <p>{{ 'SETTINGS.PRINTING_AGENT_UPDATE' | translate }}</p>
+          <p class="hint">
+            {{ 'SETTINGS.PRINTING_AGENT_UPDATE_VERSIONS' | translate }}
+            {{ status()!.reported_agent_version || '?' }}
+            → {{ status()!.expected_agent_version }}
+          </p>
+          <a
+            class="docs-link"
+            [href]="status()!.update_url || defaultUpdateUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="print-agent-update-link"
+            >{{ status()!.update_url || defaultUpdateUrl }}</a
+          >
+        </div>
+      }
+
+      <div class="form-group disclaimer-mode" data-testid="thermal-protocol-settings">
+        <label for="thermal_print_protocol">
+          {{ 'SETTINGS.PRINTING_PROTOCOL' | translate }}
+        </label>
+        <select
+          id="thermal_print_protocol"
+          name="thermal_print_protocol"
+          [(ngModel)]="printProtocol"
+          (ngModelChange)="savePrintProtocol()"
+          [disabled]="savingProtocol()"
+          data-testid="thermal-print-protocol"
+        >
+          <option value="escpos">{{ 'SETTINGS.PRINTING_PROTOCOL_ESCPOS' | translate }}</option>
+          <option value="plain">{{ 'SETTINGS.PRINTING_PROTOCOL_PLAIN' | translate }}</option>
+        </select>
+        <small class="hint">{{ 'SETTINGS.PRINTING_PROTOCOL_HINT' | translate }}</small>
+        @if (printProtocol === 'plain') {
+          <p class="hint warn" data-testid="printing-protocol-plain-warn">
+            {{ 'SETTINGS.PRINTING_PROTOCOL_PLAIN_WARN' | translate }}
+          </p>
+        }
+        @if (protocolSaved()) {
+          <p class="hint saved">{{ 'COMMON.SUCCESS' | translate }}</p>
+        }
+      </div>
+
+      <div class="form-group disclaimer-mode" data-testid="thermal-paper-settings">
+        <label for="thermal_paper_mm">
+          {{ 'SETTINGS.PRINTING_PAPER_SIZE' | translate }}
+        </label>
+        <select
+          id="thermal_paper_mm"
+          name="thermal_paper_mm"
+          [(ngModel)]="paperMm"
+          (ngModelChange)="savePaperMm()"
+          [disabled]="savingPaper()"
+          data-testid="thermal-paper-mm"
+        >
+          <option [ngValue]="58">{{ 'SETTINGS.PRINTING_PAPER_58' | translate }}</option>
+          <option [ngValue]="80">{{ 'SETTINGS.PRINTING_PAPER_80' | translate }}</option>
+        </select>
+        <small class="hint">{{ 'SETTINGS.PRINTING_PAPER_HINT' | translate }}</small>
+        @if (paperSaved()) {
+          <p class="hint saved">{{ 'COMMON.SUCCESS' | translate }}</p>
+        }
+      </div>
 
       <div class="form-group disclaimer-mode" data-testid="precuenta-disclaimer-settings">
         <label for="precuenta_print_disclaimer_mode">
@@ -106,21 +180,108 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
         <ul class="agent-list">
           @for (a of agents(); track a.id) {
             <li [attr.data-testid]="'print-agent-' + a.id">
-              <strong>{{ a.display_name }}</strong>
-              <span class="hint"> ({{ a.device_id }})</span>
-              <span [class.online]="a.online && !a.revoked_at" [class.offline]="!a.online || !!a.revoked_at">
-                {{
-                  a.revoked_at
-                    ? ('SETTINGS.PRINTING_REVOKED' | translate)
-                    : a.online
-                      ? ('SETTINGS.PRINTING_ONLINE' | translate)
-                      : ('SETTINGS.PRINTING_OFFLINE' | translate)
-                }}
-              </span>
-              @if (!a.revoked_at) {
-                <button type="button" class="btn btn-secondary btn-sm" (click)="revoke(a)">
-                  {{ 'SETTINGS.PRINTING_REVOKE' | translate }}
-                </button>
+              <div class="agent-row">
+                <strong>{{ a.display_name }}</strong>
+                <span class="hint"> ({{ a.device_id }})</span>
+                @if (a.agent_version) {
+                  <span class="hint">v{{ a.agent_version }}</span>
+                }
+                <span
+                  [class.online]="a.online && !a.revoked_at"
+                  [class.offline]="!a.online || !!a.revoked_at"
+                >
+                  {{
+                    a.revoked_at
+                      ? ('SETTINGS.PRINTING_REVOKED' | translate)
+                      : a.online
+                        ? ('SETTINGS.PRINTING_ONLINE' | translate)
+                        : ('SETTINGS.PRINTING_OFFLINE' | translate)
+                  }}
+                </span>
+                @if (a.last_seen_at) {
+                  <span class="hint">{{ a.last_seen_at | date: 'medium' }}</span>
+                }
+                @if (!a.revoked_at) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="revoke(a)">
+                    {{ 'SETTINGS.PRINTING_REVOKE' | translate }}
+                  </button>
+                }
+              </div>
+              @if (a.update_available && a.update_url) {
+                <p class="hint warn" [attr.data-testid]="'print-agent-outdated-' + a.id">
+                  {{ 'SETTINGS.PRINTING_AGENT_UPDATE' | translate }}
+                  <a class="docs-link" [href]="a.update_url" target="_blank" rel="noopener noreferrer">{{
+                    a.update_url
+                  }}</a>
+                </p>
+              }
+              @if (printerRows(a).length) {
+                <ul class="printer-report" [attr.data-testid]="'print-agent-report-' + a.id">
+                  @for (p of printerRows(a); track p.role) {
+                    <li class="printer-row">
+                      <div class="printer-meta">
+                        <span class="role">{{ p.role }}</span>
+                        <span class="hint"
+                          >{{ p.host }}:{{ p.port }}
+                          @if (modelLabel(p)) {
+                            · {{ modelLabel(p) }}
+                          }
+                          @if (p.source) {
+                            · {{ p.source }}
+                          }
+                        </span>
+                      </div>
+                      @if (!a.revoked_at && isTestableRole(p.role)) {
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          [disabled]="testing() !== null || !canTestPrint()"
+                          (click)="testPrint(asTestRole(p.role || 'kitchen'))"
+                          [attr.data-testid]="'print-test-' + p.role"
+                        >
+                          {{ 'SETTINGS.PRINTING_TEST_BUTTON' | translate }}
+                        </button>
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (a.last_report?.dry_run) {
+                  <p class="hint">{{ 'SETTINGS.PRINTING_AGENT_DRY_RUN' | translate }}</p>
+                }
+                @if (testMessage()) {
+                  <p class="hint saved" data-testid="print-test-message">{{ testMessage() }}</p>
+                }
+              } @else if (a.online && !a.revoked_at) {
+                <p class="hint">{{ 'SETTINGS.PRINTING_NO_REPORT_YET' | translate }}</p>
+                <div class="actions test-row-actions" data-testid="print-test-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="testing() !== null || !canTestPrint()"
+                    (click)="testPrint('kitchen')"
+                    data-testid="print-test-kitchen"
+                  >
+                    {{ 'SETTINGS.PRINTING_TEST_KITCHEN' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="testing() !== null || !canTestPrint()"
+                    (click)="testPrint('bar')"
+                    data-testid="print-test-bar"
+                  >
+                    {{ 'SETTINGS.PRINTING_TEST_BAR' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="testing() !== null || !canTestPrint()"
+                    (click)="testPrint('receipt')"
+                    data-testid="print-test-receipt"
+                  >
+                    {{ 'SETTINGS.PRINTING_TEST_RECEIPT' | translate }}
+                  </button>
+                </div>
               }
             </li>
           }
@@ -134,12 +295,13 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
           target="_blank"
           rel="noopener noreferrer"
           data-testid="settings-printing-docs-link"
-        >{{ 'SETTINGS.PRINTING_DOCS_LINK' | translate }}</a>
+          >{{ 'SETTINGS.PRINTING_DOCS_LINK' | translate }}</a
+        >
         <span> — {{ 'SETTINGS.PRINTING_AGENT_CMD_HINT' | translate }}</span>
       </p>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Default,
   styles: [
     `
       .section-header h2 {
@@ -177,6 +339,7 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
       }
       .actions {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.5rem;
         margin-bottom: 1rem;
       }
@@ -201,13 +364,46 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
         padding: 0;
         margin: 0 0 1rem;
       }
-      .agent-list li {
+      .agent-list > li {
+        padding: 0.65rem 0;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .agent-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.5rem 0;
-        border-bottom: 1px solid #e2e8f0;
+      }
+      .printer-report {
+        list-style: none;
+        margin: 0.4rem 0 0;
+        padding: 0 0 0 0.25rem;
+        font-size: 0.85rem;
+      }
+      .printer-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.35rem 0;
+      }
+      .printer-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem 0.5rem;
+        min-width: 0;
+        flex: 1 1 14rem;
+      }
+      .printer-report .role {
+        display: inline-block;
+        min-width: 4.5rem;
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+      .test-row-actions {
+        margin-top: 0.5rem;
       }
       .btn-sm {
         padding: 0.25rem 0.5rem;
@@ -219,8 +415,9 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
       .docs {
         margin-top: 1.5rem;
       }
-      .disclaimer-mode {
-        max-width: 28rem;
+      .disclaimer-mode,
+      .test-print {
+        max-width: 36rem;
         margin: 1rem 0 1.25rem;
         display: flex;
         flex-direction: column;
@@ -230,11 +427,28 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
         padding: 0.5rem 0.65rem;
         border: 1px solid #cbd5e1;
         border-radius: 6px;
-        max-width: 20rem;
+        max-width: 22rem;
       }
-      .disclaimer-mode .saved {
+      .disclaimer-mode .saved,
+      .test-print .saved {
         color: #15803d;
         margin: 0;
+      }
+      .disclaimer-mode .warn,
+      .hint.warn {
+        color: #b45309;
+        margin: 0;
+      }
+      .update-banner {
+        max-width: 40rem;
+        margin: 0.75rem 0 1.25rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid #f59e0b;
+        background: #fffbeb;
+        border-radius: 8px;
+      }
+      .update-banner p {
+        margin: 0 0 0.35rem;
       }
     `,
   ],
@@ -250,13 +464,58 @@ export class PrintSettingsComponent implements OnInit {
   readonly error = signal<string | null>(null);
   readonly savingDisclaimer = signal(false);
   readonly disclaimerSaved = signal(false);
+  readonly savingPaper = signal(false);
+  readonly paperSaved = signal(false);
+  readonly savingProtocol = signal(false);
+  readonly protocolSaved = signal(false);
+  readonly testing = signal<'kitchen' | 'bar' | 'receipt' | null>(null);
+  readonly testMessage = signal<string | null>(null);
 
   deviceId = '';
   displayName = 'Print agent';
   disclaimerMode: 'auto' | 'on' | 'off' = 'auto';
+  paperMm: 58 | 80 = 58;
+  printProtocol: 'escpos' | 'plain' = 'escpos';
+  readonly defaultUpdateUrl =
+    'https://github.com/satisfecho/pos/blob/development/scripts/print-agent/print_agent.py';
 
   ngOnInit(): void {
     this.reload();
+  }
+
+  printerRows(a: PrintAgent): PrintAgentPrinterReport[] {
+    const rows = a.last_report?.printers;
+    return Array.isArray(rows) ? rows : [];
+  }
+
+  canTestPrint(): boolean {
+    if (this.status()?.agent_online) return true;
+    return this.agents().some((a) => a.online && !a.revoked_at);
+  }
+
+  isTestableRole(role: string | undefined): boolean {
+    const r = (role || '').trim().toLowerCase();
+    return r === 'kitchen' || r === 'bar' || r === 'receipt';
+  }
+
+  asTestRole(role: string): 'kitchen' | 'bar' | 'receipt' {
+    const r = role.trim().toLowerCase();
+    if (r === 'bar') return 'bar';
+    if (r === 'receipt') return 'receipt';
+    return 'kitchen';
+  }
+
+  /** Hide raw probe-off env text in the UI; keep real model strings. */
+  modelLabel(p: PrintAgentPrinterReport): string | null {
+    const raw = (p.model || '').trim();
+    if (!raw) return null;
+    if (raw.toLowerCase().includes('probe off')) {
+      return null;
+    }
+    if (raw.toLowerCase().startsWith('dry-run')) {
+      return raw;
+    }
+    return raw;
   }
 
   reload(): void {
@@ -280,9 +539,53 @@ export class PrintSettingsComponent implements OnInit {
       next: (s) => {
         const m = (s.precuenta_print_disclaimer_mode || 'auto').toString().trim().toLowerCase();
         this.disclaimerMode = m === 'on' || m === 'off' ? m : 'auto';
+        const mm = Number(s.thermal_paper_mm ?? 58);
+        this.paperMm = mm === 80 ? 80 : 58;
+        const proto = (s.thermal_print_protocol || 'escpos').toString().trim().toLowerCase();
+        this.printProtocol = proto === 'plain' ? 'plain' : 'escpos';
       },
       error: () => {
         this.disclaimerMode = 'auto';
+        this.paperMm = 58;
+        this.printProtocol = 'escpos';
+      },
+    });
+  }
+
+  savePrintProtocol(): void {
+    const protocol = this.printProtocol === 'plain' ? 'plain' : 'escpos';
+    this.savingProtocol.set(true);
+    this.protocolSaved.set(false);
+    this.api.updateTenantSettings({ thermal_print_protocol: protocol }).subscribe({
+      next: (s) => {
+        const proto = (s.thermal_print_protocol || 'escpos').toString().trim().toLowerCase();
+        this.printProtocol = proto === 'plain' ? 'plain' : 'escpos';
+        this.savingProtocol.set(false);
+        this.protocolSaved.set(true);
+        setTimeout(() => this.protocolSaved.set(false), 2000);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.detail ?? 'Failed to save print protocol');
+        this.savingProtocol.set(false);
+      },
+    });
+  }
+
+  savePaperMm(): void {
+    const mm = this.paperMm === 80 ? 80 : 58;
+    this.savingPaper.set(true);
+    this.paperSaved.set(false);
+    this.api.updateTenantSettings({ thermal_paper_mm: mm }).subscribe({
+      next: (s) => {
+        const next = Number(s.thermal_paper_mm ?? 58);
+        this.paperMm = next === 80 ? 80 : 58;
+        this.savingPaper.set(false);
+        this.paperSaved.set(true);
+        setTimeout(() => this.paperSaved.set(false), 2000);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.detail ?? 'Failed to save paper size');
+        this.savingPaper.set(false);
       },
     });
   }
@@ -302,6 +605,24 @@ export class PrintSettingsComponent implements OnInit {
       error: (err) => {
         this.error.set(err?.error?.detail ?? 'Failed to save disclaimer setting');
         this.savingDisclaimer.set(false);
+      },
+    });
+  }
+
+  testPrint(role: 'kitchen' | 'bar' | 'receipt'): void {
+    this.testing.set(role);
+    this.testMessage.set(null);
+    this.error.set(null);
+    this.api.createTestPrintJob(role).subscribe({
+      next: (res) => {
+        this.testing.set(null);
+        this.status.set(res.bridge);
+        this.testMessage.set(`Job #${res.job.id} → ${role} (${res.job.status})`);
+        setTimeout(() => this.testMessage.set(null), 4000);
+      },
+      error: (err) => {
+        this.testing.set(null);
+        this.error.set(err?.error?.detail ?? 'Test print failed');
       },
     });
   }
