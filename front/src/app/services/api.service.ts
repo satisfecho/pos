@@ -4392,6 +4392,15 @@ export class ApiService {
     );
   }
 
+  /** Settings → Email: send one SMTP test message to the current user. */
+  sendTenantSmtpTestEmail(toEmail?: string | null): Observable<{ ok: boolean; to_email: string }> {
+    const body = toEmail?.trim() ? { to_email: toEmail.trim() } : {};
+    return this.http.post<{ ok: boolean; to_email: string }>(
+      `${this.apiUrl}/tenant/settings/test-email`,
+      body
+    );
+  }
+
   getKitchenDisplaySettings(): Observable<KitchenDisplaySettings> {
     return this.http.get<KitchenDisplaySettings>(`${this.apiUrl}/tenant/kitchen-display-settings`);
   }

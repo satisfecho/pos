@@ -2516,6 +2516,22 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     />
                     <p class="hint">{{ 'SETTINGS.EMAIL_FROM_NAME_HINT' | translate }}</p>
                   </div>
+                  <div class="form-group smtp-test-row">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="smtp-test-send"
+                      [disabled]="smtpTestSending() || saving()"
+                      (click)="sendSmtpTestEmail()"
+                    >
+                      {{
+                        smtpTestSending()
+                          ? ('SETTINGS.SMTP_TEST_SENDING' | translate)
+                          : ('SETTINGS.SMTP_TEST_SEND' | translate)
+                      }}
+                    </button>
+                    <p class="hint">{{ 'SETTINGS.SMTP_TEST_SEND_HINT' | translate }}</p>
+                  </div>
                   <div class="section-header" style="margin-top: 1.5rem;">
                     <h3>{{ 'SETTINGS.RESERVATION_CONFIRMATION_EMAIL_TITLE' | translate }}</h3>
                     <p>{{ 'SETTINGS.RESERVATION_CONFIRMATION_EMAIL_DESC' | translate }}</p>
@@ -3008,6 +3024,14 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       gap: var(--space-3);
       align-items: center;
       margin-top: var(--space-3);
+    }
+
+    .smtp-test-row {
+      margin-top: var(--space-2);
+    }
+
+    .smtp-test-row .btn {
+      align-self: flex-start;
     }
 
     /* ==========================================
@@ -4135,6 +4159,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   ];
   loading = signal<boolean>(false);
   saving = signal<boolean>(false);
+  smtpTestSending = signal<boolean>(false);
   error = signal<string | null>(null);
   success = signal<string | null>(null);
   /** Auto-hide save success toast; manual dismiss still works. */
@@ -4321,7 +4346,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     country_code: null,
     smtp_host: null,
     smtp_port: null,
-    smtp_use_tls: null,
+    smtp_use_tls: true,
     smtp_user: null,
     smtp_password: null,
     email_from: null,
@@ -4614,7 +4639,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           country_code: settings.country_code ?? null,
           smtp_host: settings.smtp_host ?? null,
           smtp_port: settings.smtp_port ?? null,
-          smtp_use_tls: settings.smtp_use_tls ?? null,
+          smtp_use_tls: settings.smtp_use_tls ?? true,
           smtp_user: settings.smtp_user ?? null,
           smtp_password: null,
           email_from: settings.email_from ?? null,
@@ -5787,6 +5812,34 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.error.set(null);
   }
 
+  sendSmtpTestEmail(): void {
+    if (this.smtpTestSending() || this.saving()) return;
+    this.smtpTestSending.set(true);
+    this.clearErrorDismissTimer();
+    this.error.set(null);
+    this.clearSuccessDismissTimer();
+    this.success.set(null);
+    this.api.sendTenantSmtpTestEmail().subscribe({
+      next: (r) => {
+        this.smtpTestSending.set(false);
+        this.success.set(
+          this.translate.instant('SETTINGS.SMTP_TEST_OK', { email: r.to_email })
+        );
+        this.scheduleSuccessDismiss();
+      },
+      error: (err) => {
+        this.smtpTestSending.set(false);
+        const detail = err?.error?.detail;
+        this.error.set(
+          typeof detail === 'string' && detail.trim()
+            ? detail
+            : this.translate.instant('SETTINGS.SMTP_TEST_FAIL')
+        );
+        this.scheduleErrorDismiss();
+      },
+    });
+  }
+
   saveSettings() {
     this.saving.set(true);
     this.clearErrorDismissTimer();
@@ -5887,6 +5940,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     delete (updateData as Record<string, unknown>)['tse_live_unlock'];
     delete (updateData as Record<string, unknown>)['tse_provider_credentials_ready'];
     delete (updateData as Record<string, unknown>)['tse_live_platform_ready'];
+    updateData.smtp_use_tls = this.formData.smtp_use_tls ?? true;
     updateData.post_visit_thank_you_email_enabled =
       this.formData.post_visit_thank_you_email_enabled ?? false;
     updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;

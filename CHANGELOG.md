@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Settings → Email test send:** **Send test email** button posts `POST /tenant/settings/test-email` and delivers a short message to the signed-in user (optional `to_email`). See `docs/0056-gmail-setup.md`.
+
 ### Fixed
 
 - **Settings save toast:** Success (and save-error) toasts auto-hide after 4 seconds instead of lingering for 60 seconds.
@@ -15,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **SMTP TLS default:** Settings → Email **Use TLS** defaults to on when unset (`smtp_use_tls ?? true`).
 - **Company location copy:** About body and open-source footer tagline say Barcelona (no El Masnou); Los Mochis stays.
 
 ## [2.2.0] - 2026-12-01

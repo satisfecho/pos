@@ -5623,6 +5623,66 @@ def update_tenant_settings(
     return tenant_dict
 
 
+class TenantSmtpTestEmailBody(_BaseModel):
+    """Optional override recipient for Settings → Email test send."""
+
+    to_email: str | None = None
+
+
+@app.post("/tenant/settings/test-email")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+async def tenant_settings_test_email(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.SETTINGS_UPDATE))],
+    session: Session = Depends(get_session),
+    body: TenantSmtpTestEmailBody = Body(default_factory=TenantSmtpTestEmailBody),
+) -> dict:
+    """Send one short SMTP test message to the current user (or optional to_email)."""
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    if not email_svc.smtp_credentials_configured(tenant):
+        raise HTTPException(
+            status_code=400,
+            detail="SMTP is not configured. Set credentials under Settings → Email, or configure server SMTP.",
+        )
+    to_raw = (body.to_email or current_user.email or "").strip()
+    to_email = normalize_email_address(to_raw) if to_raw else None
+    if not to_email:
+        raise HTTPException(status_code=400, detail="Valid to_email required")
+    from html import escape as _html_escape
+
+    business = (tenant.name or "Satisfecho").strip() or "Satisfecho"
+    subject = f"{business}: SMTP test"
+    text = (
+        f"This is a test email from {business} Settings → Email.\n"
+        "If you received this, SMTP is working.\n"
+    )
+    html = (
+        f"<p>This is a test email from <strong>{_html_escape(business)}</strong> "
+        "Settings → Email.</p><p>If you received this, SMTP is working.</p>"
+    )
+    ok = await email_svc.send_email(
+        to_email,
+        subject,
+        html,
+        text_content=text,
+        tenant=tenant,
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to send test email. Check SMTP host, port, TLS, and credentials.",
+        )
+    return {"ok": True, "to_email": to_email}
+
+
 @app.post("/tenant/settings/clock-qr/regenerate")
 def regenerate_tenant_clock_qr(
     current_user: Annotated[models.User, Depends(require_permission(Permission.SETTINGS_UPDATE))],
