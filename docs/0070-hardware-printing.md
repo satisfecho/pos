@@ -60,6 +60,8 @@ export PRINT_AGENT_API_BASE=https://satisfecho.de/api
 # or: export PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api
 export PRINT_AGENT_TOKEN=YOUR_TOKEN_HERE
 export KITCHEN_PRINTER_HOST=192.168.1.50
+# optional bar station (falls back to kitchen host when unset):
+# export BAR_PRINTER_HOST=192.168.1.52
 export RECEIPT_PRINTER_HOST=192.168.1.51
 # optional dry-run (writes tmp/print-agent-last.bin):
 export PRINT_AGENT_DRY_RUN=1
@@ -73,6 +75,7 @@ $env:PRINT_AGENT_API_BASE = 'https://satisfecho.de/api'
 # or: $env:PRINT_AGENT_API_BASE = 'http://127.0.0.1:4202/api'
 $env:PRINT_AGENT_TOKEN = 'YOUR_TOKEN_HERE'
 $env:KITCHEN_PRINTER_HOST = '192.168.1.50'
+# optional: $env:BAR_PRINTER_HOST = '192.168.1.52'
 $env:RECEIPT_PRINTER_HOST = '192.168.1.51'
 $env:PRINT_AGENT_DRY_RUN = '1'
 python scripts\print-agent\print_agent.py
@@ -89,10 +92,11 @@ set PRINT_AGENT_DRY_RUN=1
 python scripts\print-agent\print_agent.py
 ```
 
-3. On start, the agent prints the resolved **kitchen** and **receipt** targets (host:port and which env var was used). Confirm those match your LAN printers.
-4. Confirm **online** in Settings → Printing (`last_seen` within ~60s).
-5. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
-6. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
+3. On start, the agent prints the resolved **kitchen**, **bar**, and **receipt** targets (host:port and which env var was used). Confirm those match your LAN printers.
+4. Confirm **online** in Settings → Printing (`last_seen` within ~60s). The agent heartbeat also reports hosts / model probe into the agent list.
+5. In Settings → Printing, set **thermal paper width** (58 mm = 32 columns, 80 mm = 48 columns). Use **Test kitchen / bar / receipt** to enqueue sample jobs (`POST /print-jobs/test`).
+6. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
+7. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
 
 ### Why printer IPs are env on the agent (not the cloud DB)
 

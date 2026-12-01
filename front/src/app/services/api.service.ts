@@ -1031,6 +1031,21 @@ export interface PrintJobCreateResponse {
   bridge: PrintBridgeStatus;
 }
 
+export interface PrintAgentPrinterReport {
+  role?: string;
+  host?: string;
+  port?: number;
+  model?: string;
+  source?: string;
+}
+
+export interface PrintAgentLastReport {
+  reported_at?: string;
+  dry_run?: boolean;
+  agent_version?: string;
+  printers?: PrintAgentPrinterReport[];
+}
+
 export interface PrintAgent {
   id: number;
   tenant_id: number;
@@ -1040,6 +1055,8 @@ export interface PrintAgent {
   revoked_at: string | null;
   created_at?: string | null;
   online: boolean;
+  /** Hosts / model probe from the last agent heartbeat */
+  last_report?: PrintAgentLastReport | null;
   /** Present only on create response */
   token?: string;
 }
@@ -2174,6 +2191,8 @@ export interface TenantSettings {
    * auto = on when country_code or fiscal_country is ES; on = always; off = never.
    */
   precuenta_print_disclaimer_mode?: 'auto' | 'on' | 'off' | string | null;
+  /** Thermal ESC/POS paper width in mm for LAN agent (58 or 80). */
+  thermal_paper_mm?: 58 | 80 | number | null;
   /** Fiscal regime hint (e.g. DE, ES); independent of VeriFactu/TSE mode switches */
   fiscal_country?: string | null;
   /** Germany TSE / KassenSichV: off | test | live */
@@ -4795,6 +4814,12 @@ export class ApiService {
     payload?: Record<string, unknown> | null;
   }): Observable<PrintJobCreateResponse> {
     return this.http.post<PrintJobCreateResponse>(`${this.apiUrl}/print-jobs`, body);
+  }
+
+  createTestPrintJob(printerRole: 'kitchen' | 'bar' | 'receipt'): Observable<PrintJobCreateResponse> {
+    return this.http.post<PrintJobCreateResponse>(`${this.apiUrl}/print-jobs/test`, {
+      printer_role: printerRole,
+    });
   }
 
   listPrintJobs(limit = 50, status?: string): Observable<PrintJob[]> {

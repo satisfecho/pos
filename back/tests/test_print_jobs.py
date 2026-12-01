@@ -125,9 +125,29 @@ class TestPrintJobs(PgClientTestCase):
         hb = self.client.post(
             "/print-agent/heartbeat",
             headers={"Authorization": f"Bearer {token}"},
+            json={
+                "dry_run": True,
+                "agent_version": "1.1",
+                "printers": [
+                    {
+                        "role": "kitchen",
+                        "host": "192.168.1.50",
+                        "port": 9100,
+                        "model": "TM-T20",
+                        "source": "KITCHEN_PRINTER_HOST",
+                    }
+                ],
+            },
         )
         self.assertEqual(hb.status_code, 200, hb.text)
-        self.assertTrue(hb.json()["online"])
+        hb_body = hb.json()
+        self.assertTrue(hb_body["online"])
+        self.assertEqual(hb_body.get("thermal_paper_mm"), 58)
+        self.assertEqual(hb_body.get("thermal_paper_columns"), 32)
+        self.assertTrue(hb_body.get("last_report", {}).get("dry_run"))
+        self.assertEqual(
+            hb_body["last_report"]["printers"][0]["host"], "192.168.1.50"
+        )
 
         status2 = self.client.get("/print-jobs/status", headers=h)
         self.assertTrue(status2.json()["agent_online"])
@@ -288,6 +308,49 @@ class TestPrintJobs(PgClientTestCase):
             json={"precuenta_print_disclaimer_mode": "maybe"},
         )
         self.assertEqual(bad.status_code, 400)
+
+    def test_thermal_paper_mm_and_test_print(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        r = self.client.put(
+            "/tenant/settings",
+            headers=h,
+            json={"thermal_paper_mm": 80},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json().get("thermal_paper_mm"), 80)
+
+        agent = self.client.post(
+            "/tenant/print-agents",
+            headers=h,
+            json={"device_id": "pi-test-print"},
+        )
+        self.assertEqual(agent.status_code, 200, agent.text)
+        token = agent.json()["token"]
+        self.client.post(
+            "/print-agent/heartbeat",
+            headers={"Authorization": f"Bearer {token}"},
+            json={},
+        )
+
+        for role in ("kitchen", "bar", "receipt"):
+            tr = self.client.post(
+                "/print-jobs/test",
+                headers=h,
+                json={"printer_role": role},
+            )
+            self.assertEqual(tr.status_code, 200, tr.text)
+            job = tr.json()["job"]
+            self.assertEqual(job["printer_role"], role)
+            self.assertEqual(job["payload"].get("paper_mm"), 80)
+            self.assertEqual(job["payload"].get("paper_columns"), 48)
+            self.assertTrue(job["payload"].get("is_test_print"))
+
+        bad_role = self.client.post(
+            "/print-jobs/test",
+            headers=h,
+            json={"printer_role": "patio"},
+        )
+        self.assertEqual(bad_role.status_code, 400)
 
 
 if __name__ == "__main__":

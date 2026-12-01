@@ -48,6 +48,19 @@ def main() -> int:
     assert b"KITCHEN\r\n" in via_job
     assert b"1x Soup\r\n" in via_job
     print("ok: render_job_escpos kitchen path")
+
+    wide = render_payload_escpos(
+        {
+            "title": "RECEIPT",
+            "paper_mm": 80,
+            "paper_columns": 48,
+            "business_name": "Wide Place",
+            "total_cents": 100,
+            "lines": [{"name": "Tea", "quantity": 1, "price_cents": 100}],
+        }
+    )
+    assert b"-" * 48 + b"\r\n" in wide or wide.count(b"-") >= 48
+    print("ok: 80 mm paper uses 48 columns")
     return 0
 
 

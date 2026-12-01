@@ -5151,6 +5151,12 @@ def update_tenant_settings(
                 status_code=400,
                 detail="precuenta_print_disclaimer_mode must be auto, on, or off",
             )
+    if tenant_update.thermal_paper_mm is not None:
+        from .print_service import normalize_thermal_paper_mm
+
+        tenant.thermal_paper_mm = normalize_thermal_paper_mm(
+            tenant_update.thermal_paper_mm
+        )
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()

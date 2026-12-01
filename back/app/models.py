@@ -322,6 +322,9 @@ class Tenant(SQLModel, table=True):
     # auto = show when country_code or fiscal_country is ES
     precuenta_print_disclaimer_mode: str = Field(default="auto", max_length=8)
 
+    # Thermal ESC/POS paper width for LAN print agent (58 → 32 cols, 80 → 48 cols)
+    thermal_paper_mm: int = Field(default=58)
+
     # Germany TSE / KassenSichV (separate from VeriFactu — see docs/0072-tse-fiscal-compliance.md)
     fiscal_country: str | None = Field(default=None, max_length=2)  # e.g. DE, ES (UI hint)
     tse_mode: str = Field(default="off", max_length=16)  # off | test | live
@@ -2249,6 +2252,9 @@ class TenantUpdate(SQLModel):
     # Pre-cuenta / guest bill disclaimer (#475): auto | on | off
     precuenta_print_disclaimer_mode: str | None = Field(default=None, max_length=8)
 
+    # Thermal paper mm for LAN agent layout: 58 or 80
+    thermal_paper_mm: int | None = None
+
     # Germany TSE (separate from VeriFactu)
     fiscal_country: str | None = Field(default=None, max_length=2)
     tse_mode: str | None = Field(default=None, max_length=16)
@@ -2857,6 +2863,8 @@ class PrintAgent(TenantMixin, table=True):
     revoked_at: datetime | None = Field(
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
+    # Heartbeat payload from LAN agent (hosts, model probe, dry_run); not editable in cloud.
+    last_report: dict | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column=Column(DateTime(timezone=True), nullable=False),
@@ -2903,6 +2911,20 @@ class PrintAgentCreate(SQLModel):
 
     device_id: str = Field(min_length=1, max_length=64)
     display_name: str = Field(default="Print agent", max_length=120)
+
+
+class PrintAgentHeartbeat(SQLModel):
+    """Optional LAN status from the print agent (hosts + model probe)."""
+
+    dry_run: bool | None = None
+    printers: list[dict[str, Any]] | None = None
+    agent_version: str | None = Field(default=None, max_length=32)
+
+
+class PrintTestJobCreate(SQLModel):
+    """Enqueue a sample ticket for kitchen, bar, or receipt."""
+
+    printer_role: str = Field(max_length=32)  # kitchen | bar | receipt
 
 
 class PrintJobComplete(SQLModel):
