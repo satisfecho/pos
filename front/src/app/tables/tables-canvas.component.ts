@@ -1840,6 +1840,8 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     confirmBtnClass: string;
     action: 'deleteFloor' | 'deleteTable' | 'joinTables' | null;
     joinPairIds?: number[];
+    /** Staff confirmed joining multiple live parties (orders stay per table). */
+    allowMultipleOccupied?: boolean;
   }>({
     show: false,
     title: '',
@@ -1850,6 +1852,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     confirmBtnClass: 'btn-primary',
     action: null,
     joinPairIds: undefined,
+    allowMultipleOccupied: false,
   });
 
   reassignTableModal = signal<CanvasTable | null>(null);
@@ -2502,6 +2505,50 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     this.selectedTableSeats = table.seat_count || 4;
   }
 
+  /** Approximate backend _table_has_live_party for pre-confirm UX. */
+  private tableHasLiveParty(table: CanvasTable): boolean {
+    if (table.is_active) return true;
+    if (table.active_order_id != null && table.active_order_id > 0) return true;
+    const op = (table.operational_status || '').toLowerCase();
+    return op === 'occupied' || op === 'seated';
+  }
+
+  /** Tables that count as busy for the join result (includes full existing group when expanding). */
+  private busyTablesForJoin(ids: number[]): CanvasTable[] {
+    const resultIds = new Set(ids);
+    for (const id of ids) {
+      const t = this.tables().find(x => x.id === id);
+      if (t?.group_member_ids?.length) {
+        for (const mid of t.group_member_ids) resultIds.add(mid);
+      }
+    }
+    const busy: CanvasTable[] = [];
+    for (const id of resultIds) {
+      const t = this.tables().find(x => x.id === id);
+      if (t && this.tableHasLiveParty(t)) busy.push(t);
+    }
+    return busy;
+  }
+
+  private openJoinAnywayConfirm(ids: number[], busy: CanvasTable[]): void {
+    const names = busy
+      .map(t => (t.name || '').trim() || `#${t.id}`)
+      .filter(Boolean)
+      .join(', ');
+    this.confirmationModal.set({
+      show: true,
+      title: 'TABLES.JOIN_ANYWAY_TITLE',
+      message: 'TABLES.JOIN_ANYWAY_MESSAGE',
+      messageParams: { names },
+      confirmText: 'TABLES.JOIN_ANYWAY',
+      cancelText: 'COMMON.CANCEL',
+      confirmBtnClass: 'btn-primary',
+      action: 'joinTables',
+      joinPairIds: [...ids].sort((a, b) => a - b),
+      allowMultipleOccupied: true,
+    });
+  }
+
   canUnjoinFromSelection(): boolean {
     return !!this.selectedTable()?.table_group_id;
   }
@@ -2509,9 +2556,18 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   joinSelectedTables(): void {
     const ids = [...this.joinSelectionIds()].sort((a, b) => a - b);
     if (ids.length < 2) return;
+    const busy = this.busyTablesForJoin(ids);
+    if (busy.length > 1) {
+      this.openJoinAnywayConfirm(ids, busy);
+      return;
+    }
+    this.runCreateTableGroup(ids, false);
+  }
+
+  private runCreateTableGroup(ids: number[], allowMultipleOccupied: boolean): void {
     const proceed = () => {
       this.error.set('');
-      this.api.createTableGroup(ids).subscribe({
+      this.api.createTableGroup(ids, { allowMultipleOccupied }).subscribe({
         next: () => {
           this.joinSelectionIds.set([]);
           this.joinPickMode.set(false);
@@ -2663,6 +2719,12 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
 
   private openJoinTablesModal(a: CanvasTable, b: CanvasTable): void {
     if (a.id == null || b.id == null) return;
+    const ids = [a.id, b.id].sort((x, y) => x - y);
+    const busy = this.busyTablesForJoin(ids);
+    if (busy.length > 1) {
+      this.openJoinAnywayConfirm(ids, busy);
+      return;
+    }
     this.confirmationModal.set({
       show: true,
       title: 'TABLES.JOIN_TABLES_CONFIRM_TITLE',
@@ -2672,7 +2734,8 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       cancelText: 'COMMON.CANCEL',
       confirmBtnClass: 'btn-primary',
       action: 'joinTables',
-      joinPairIds: [a.id, b.id].sort((x, y) => x - y),
+      joinPairIds: ids,
+      allowMultipleOccupied: false,
     });
   }
 
@@ -3383,10 +3446,11 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       this.confirmDeleteTable();
     } else if (action === 'joinTables' && m.joinPairIds && m.joinPairIds.length >= 2) {
       const ids = m.joinPairIds;
+      const allowMultipleOccupied = !!m.allowMultipleOccupied;
       const proceed = () => {
         this.error.set('');
         this.preparePostJoinDockLayout(ids);
-        this.api.createTableGroup(ids).subscribe({
+        this.api.createTableGroup(ids, { allowMultipleOccupied }).subscribe({
           next: () => {
             this.joinSelectionIds.set([]);
             this.joinPickMode.set(false);

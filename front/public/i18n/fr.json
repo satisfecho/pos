@@ -1512,7 +1512,10 @@
     "JOIN_PICK_MODE": "Sélectionner pour joindre",
     "JOIN_PICK_DONE": "Fin de sélection",
     "JOIN_PICK_COUNT": "{{count}} sélectionnées",
-    "JOIN_PICK_HINT": "Touchez les tables (sans Ctrl). Puis Fusionner les tables. Fin de sélection quitte le mode."
+    "JOIN_PICK_HINT": "Touchez les tables (sans Ctrl). Puis Fusionner les tables. Fin de sélection quitte le mode.",
+    "JOIN_ANYWAY": "Joindre quand même",
+    "JOIN_ANYWAY_TITLE": "Joindre des tables occupées ?",
+    "JOIN_ANYWAY_MESSAGE": "Ces tables ont déjà des clients ou des commandes ouvertes : {{names}}. Les joindre en un groupe ? Les commandes restent par table (pas de transfert ni fusion). Le personnel voit toutes les commandes du groupe."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

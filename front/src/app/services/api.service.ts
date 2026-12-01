@@ -3334,10 +3334,16 @@ export class ApiService {
     return this.http.put<Table>(`${this.apiUrl}/tables/${id}`, data);
   }
 
-  createTableGroup(tableIds: number[]): Observable<{ id: number; table_ids: number[]; tenant_id: number }> {
+  createTableGroup(
+    tableIds: number[],
+    options?: { allowMultipleOccupied?: boolean },
+  ): Observable<{ id: number; table_ids: number[]; tenant_id: number }> {
     return this.http.post<{ id: number; table_ids: number[]; tenant_id: number }>(
       `${this.apiUrl}/table-groups`,
-      { table_ids: tableIds }
+      {
+        table_ids: tableIds,
+        allow_multiple_occupied: !!options?.allowMultipleOccupied,
+      },
     );
   }
 

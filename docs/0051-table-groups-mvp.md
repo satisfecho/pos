@@ -12,7 +12,7 @@
 - **Joined visuals on the canvas:** purple stroke, dashed hull around the set, and a link line between members; combined seat count stays on each caption. Side panel still shows **Joined group: A + B**.
 - **Layout stability (#480):** Join/overlap status hints live in a **fixed-height** strip above the floor tabs. The overlap warning is **hidden while dragging** a table and overlays in-place when shown, so insert/remove does not shift the canvas under the pointer (which previously caused join flicker).
 - **Unjoin** clears the group; each table keeps its own name and QR token. On the canvas: select any member of the joined set, then click **Unjoin** in the top actions or in the side panel under **Joined group**.
-- Join requires: same floor; **at most one** live party (active session, open kitchen order, or seated reservation) across the resulting set. Extra free tables can join that party (common case: four guests get three more friends and staff docks free neighbors, including expanding an existing group). Still blocked: joining **two** occupied tables, merging **two** existing groups, or any table with a **booked** reservation. There is **no hard cap** on group size (e.g. 6 tables is fine).
+- Join requires: same floor. By default **at most one** live party (active session, open kitchen order, or seated reservation) across the resulting set. Extra free tables can join that party. If several occupied tables must sit together (friends already seated), staff confirm **Join anyway**. That creates one seating group only. **Open orders stay on each table** (not transferred or merged). Staff can see all open orders under the joined set (`/staff/orders?table=…`). Still blocked: merging **two** existing groups without unjoin, or any table with a **booked** reservation. There is **no hard cap** on group size (e.g. 6 tables is fine).
 - **Reservations:** seating uses **combined seat counts** for the group. A party can be seated at any member table; the group is one logical unit for conflicts (another booking cannot use a sibling table for the same overlap rules as today).
 - **Reservation pool capacity** (`_reservable_capacity_for_tenant`): a joined set counts as **one** table unit with **sum(seat_count)**; if any member is busy for the slot, the **whole** group is excluded from the pool.
 
@@ -23,6 +23,6 @@
 
 ## Customer menu / QR (`/menu/...`)
 
-- Each physical table still has its **own** `table_token` and `table_id`. Joining does **not** merge customer sessions or orders across tokens.
-- Prefer directing guests to a **single** table’s QR for ordering. If guests use two different table links, they get **separate** `(table_id, session_id)` orders per `docs/0008-order-management-logic.md` - staff see both under the same party only by context, not by automatic merging. (No automatic cross-token order merge - by design, not a gap.)
+- Each physical table still has its **own** `table_token` and `table_id`. Joining does **not** merge customer sessions or orders across tokens. **Join anyway** (multiple occupied tables) also does **not** transfer pending items onto one order.
+- Prefer directing guests to a **single** table’s QR for ordering after friends combine. If guests keep using different table links, they get **separate** `(table_id, session_id)` orders per `docs/0008-order-management-logic.md` - staff see both under the joined set by scope, not by automatic merging. (No automatic cross-token order merge - by design for now.)
 

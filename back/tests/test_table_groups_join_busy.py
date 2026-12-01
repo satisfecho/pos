@@ -114,6 +114,25 @@ class TestTableGroupsJoinBusy(PgClientTestCase):
         self.assertEqual(r.status_code, 400, r.text)
         self.assertIn("occupied", r.json()["detail"].lower())
 
+    def test_join_anyway_two_active_tables(self) -> None:
+        r = self.client.post(
+            "/table-groups",
+            headers=self.headers,
+            json={
+                "table_ids": [self.busy.id, self.other_busy.id],
+                "allow_multiple_occupied": True,
+            },
+        )
+        self.assertEqual(r.status_code, 201, r.text)
+        gid = r.json()["id"]
+        self.session.refresh(self.busy)
+        self.session.refresh(self.other_busy)
+        self.assertEqual(self.busy.table_group_id, gid)
+        self.assertEqual(self.other_busy.table_group_id, gid)
+        # Orders / sessions are not merged by join; both tables stay active parties.
+        self.assertTrue(self.busy.is_active)
+        self.assertTrue(self.other_busy.is_active)
+
     def test_expand_existing_group_with_free_tables(self) -> None:
         r1 = self.client.post(
             "/table-groups",

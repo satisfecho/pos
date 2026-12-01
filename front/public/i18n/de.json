@@ -1291,7 +1291,10 @@
     "JOIN_PICK_MODE": "Auswählen zum Verbinden",
     "JOIN_PICK_DONE": "Auswahl beenden",
     "JOIN_PICK_COUNT": "{{count}} ausgewählt",
-    "JOIN_PICK_HINT": "Tippen Sie Tische an (ohne Strg). Danach Tische verbinden. Auswahl beenden schließt den Modus."
+    "JOIN_PICK_HINT": "Tippen Sie Tische an (ohne Strg). Danach Tische verbinden. Auswahl beenden schließt den Modus.",
+    "JOIN_ANYWAY": "Trotzdem verbinden",
+    "JOIN_ANYWAY_TITLE": "Besetzte Tische verbinden?",
+    "JOIN_ANYWAY_MESSAGE": "Diese Tische haben schon Gäste oder offene Bestellungen: {{names}}. Als eine Sitzgruppe verbinden? Offene Bestellungen bleiben je Tisch (kein Transfer/Zusammenführen). Personal sieht alle Bestellungen in der verbundenen Gruppe."
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",

@@ -1655,7 +1655,10 @@
     "JOIN_PICK_MODE": "Seleccionar per unir",
     "JOIN_PICK_DONE": "Acabar selecció",
     "JOIN_PICK_COUNT": "{{count}} seleccionades",
-    "JOIN_PICK_HINT": "Toca taules per seleccionar (sense Ctrl). Després Uneix taules. Acabar selecció surt del mode."
+    "JOIN_PICK_HINT": "Toca taules per seleccionar (sense Ctrl). Després Uneix taules. Acabar selecció surt del mode.",
+    "JOIN_ANYWAY": "Uneix igualment",
+    "JOIN_ANYWAY_TITLE": "Unir taules ocupades?",
+    "JOIN_ANYWAY_MESSAGE": "Aquestes taules ja tenen comensals o comandes obertes: {{names}}. Unir-les com a grup? Les comandes obertes queden a cada taula (sense transferir ni fusionar). El personal veu totes les comandes del grup unit."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

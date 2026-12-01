@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 
 - **Tablet join many tables:** Floor canvas **Select to join** mode lets staff tap tables (no Ctrl/Cmd) then **Join tables** - for large parties on tablet. Free tables can also expand an existing joined group (drag or multi-select). See `docs/0051-table-groups-mvp.md`.
+- **Join anyway (occupied tables):** Staff can confirm joining several live parties into one seating group. Open orders stay per table (not transferred). See `docs/0051-table-groups-mvp.md`.
 - **Print agent help:** Missing `PRINT_AGENT_TOKEN` (and `-h` / `--help`) shows Linux, PowerShell, and cmd examples plus a link to `docs/0070-hardware-printing.md`.
 - **Print agent startup:** Logs resolved kitchen/receipt printer host:port (from local env) when the token is set; docs note why IPs stay on the LAN agent, not the cloud DB.
 - **SMTP TLS default:** Settings → Email **Use TLS** defaults to on when unset (`smtp_use_tls ?? true`).

@@ -1662,6 +1662,8 @@ class TableUpdate(SQLModel):
 
 class TableGroupCreate(SQLModel):
     table_ids: list[int]
+    # Staff confirm: allow joining multiple live parties (orders stay per table; not merged).
+    allow_multiple_occupied: bool = False
 
 
 class ReservationCreate(SQLModel):

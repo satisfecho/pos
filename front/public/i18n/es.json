@@ -1512,7 +1512,10 @@
     "JOIN_PICK_MODE": "Seleccionar para unir",
     "JOIN_PICK_DONE": "Terminar selección",
     "JOIN_PICK_COUNT": "{{count}} seleccionadas",
-    "JOIN_PICK_HINT": "Toca mesas para seleccionar (sin Ctrl). Luego Unir mesas. Terminar selección cierra el modo."
+    "JOIN_PICK_HINT": "Toca mesas para seleccionar (sin Ctrl). Luego Unir mesas. Terminar selección cierra el modo.",
+    "JOIN_ANYWAY": "Unir de todos modos",
+    "JOIN_ANYWAY_TITLE": "¿Unir mesas ocupadas?",
+    "JOIN_ANYWAY_MESSAGE": "Estas mesas ya tienen comensales o pedidos abiertos: {{names}}. ¿Unirlas como un grupo? Los pedidos abiertos siguen en cada mesa (no se transfieren ni se fusionan). El personal ve todos los pedidos del grupo unido."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

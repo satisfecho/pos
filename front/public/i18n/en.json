@@ -1689,7 +1689,10 @@
     "JOIN_PICK_MODE": "Select to join",
     "JOIN_PICK_DONE": "Done selecting",
     "JOIN_PICK_COUNT": "{{count}} selected",
-    "JOIN_PICK_HINT": "Tap tables to select (no Ctrl needed). Tap Join tables when ready. Tap Done selecting to exit."
+    "JOIN_PICK_HINT": "Tap tables to select (no Ctrl needed). Tap Join tables when ready. Tap Done selecting to exit.",
+    "JOIN_ANYWAY": "Join anyway",
+    "JOIN_ANYWAY_TITLE": "Join occupied tables?",
+    "JOIN_ANYWAY_MESSAGE": "These tables already have guests or open orders: {{names}}. Join them as one seating group? Open orders stay on each table (not transferred or merged). Staff can see all orders under the joined set."
   },
   "TABLE_STATUS": {
     "available": "Available",

@@ -10611,9 +10611,10 @@ def create_table_group(
     Join N tables into one logical group (same floor).
 
     Creates a new group from ungrouped tables, or expands one existing group by adding
-    free (ungrouped) tables. Allows one live party (active session / open order / seated)
-    across the resulting set. Blocks merging two groups, two occupied parties, or any
-    table with a booked reservation.
+    free (ungrouped) tables. By default allows one live party across the resulting set.
+    With allow_multiple_occupied=true (staff confirm), multiple live parties may share one
+    seating group; open orders stay on each table (not transferred or merged). Blocks
+    merging two existing groups, or any table with a booked reservation.
     """
     ids = sorted({int(x) for x in body.table_ids})
     if len(ids) < 2:
@@ -10662,12 +10663,13 @@ def create_table_group(
         if _table_has_live_party(session, t):
             busy_names.append((t.name or "").strip() or f"#{t.id}")
 
-    if len(busy_names) > 1:
+    if len(busy_names) > 1 and not body.allow_multiple_occupied:
         raise HTTPException(
             status_code=400,
             detail=(
                 "Cannot join two occupied tables. Keep one live party and join free tables "
-                f"onto it (busy: {', '.join(busy_names)})."
+                f"onto it, or confirm Join anyway (orders stay per table; busy: "
+                f"{', '.join(busy_names)})."
             ),
         )
 
