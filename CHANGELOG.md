@@ -32,6 +32,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Start order on closed table:** Staff menu with `staff_access` can load and submit when the table session is inactive (joined free tables / Start order). Guests still get the closed screen.
 - **Staff Start order name prompt:** Staff menu links skip the guest name modal and use the signed-in waiter's name on the order.
 - **Staff menu chrome:** Staff Start order / Open menu hides the guest marketing hero and shows a compact bar with **Back to back-office** (scoped `/staff/orders`).
+- **Edit order modal width:** Staff **Edit order** dialog uses more horizontal space (~920px) so item name, qty, status, and modifiers fit better.
 
 ### Fixed
 

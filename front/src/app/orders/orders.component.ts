@@ -2459,7 +2459,10 @@ ModuleRegistry.registerModules([
     }
     .payment-tip-preview { margin-top: var(--space-2); margin-bottom: 0; }
 
-    .modal-order-edit { max-width: 520px; }
+    .modal-order-edit {
+      width: min(920px, 96vw);
+      max-width: min(920px, 96vw);
+    }
     .modal-order-edit .modal-body { max-height: 70vh; overflow-y: auto; }
     .fiscal-anulacion-block {
       margin-top: var(--space-3, 12px);
@@ -2484,18 +2487,23 @@ ModuleRegistry.registerModules([
     .edit-order-items { margin-bottom: var(--space-4); }
     .edit-order-label { font-size: 0.75rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; margin-bottom: var(--space-2); }
     .edit-order-row {
-      display: flex; align-items: center; gap: var(--space-2);
+      display: flex; align-items: center; gap: var(--space-3);
       padding: var(--space-2) 0;
+      flex-wrap: wrap;
     }
     .modal-order-edit .edit-order-row { border-bottom: none; }
-    .edit-order-row .edit-item-name { flex: 1; min-width: 0; font-size: 0.9375rem; }
-    .edit-order-row .quantity-input { width: 56px; }
-    .edit-order-row .edit-item-status { width: 120px; }
+    .edit-order-row .edit-item-name {
+      flex: 1 1 12rem;
+      min-width: 10rem;
+      font-size: 0.9375rem;
+    }
+    .edit-order-row .quantity-input { width: 64px; flex-shrink: 0; }
+    .edit-order-row .edit-item-status { width: 140px; flex: 0 0 140px; }
     .edit-order-row .btn-remove-item { flex-shrink: 0; padding: var(--space-2); color: var(--color-text-muted); border: none; background: none; cursor: pointer; border-radius: 6px; }
     .edit-order-row .btn-remove-item:hover { color: var(--color-error, #dc2626); background: rgba(0,0,0,0.05); }
-    .add-items-section .add-items-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-    .add-items-section .add-items-row .form-select { flex: 1; min-width: 160px; }
-    .add-items-section .add-items-row .quantity-input { width: 56px; }
+    .add-items-section .add-items-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+    .add-items-section .add-items-row .form-select { flex: 1 1 16rem; min-width: 12rem; }
+    .add-items-section .add-items-row .quantity-input { width: 64px; flex-shrink: 0; }
     .edit-order-item-block { border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-2); margin-bottom: var(--space-1); }
     .edit-order-item-block:last-child { border-bottom: none; }
     .modifier-edit-fields, .add-modifiers-fields {
