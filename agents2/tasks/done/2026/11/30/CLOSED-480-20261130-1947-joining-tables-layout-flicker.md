@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Joining tables flickered because an overlap-layout hint insert/remove shifted the floor canvas under the pointer.
+- **What was done:** Fixed-height `.canvas-status-hints` strip with absolute overlap banner and hide-while-dragging; recovered the fix onto `development` after it was lost to autoshelve; docs, CHANGELOG, and Puppeteer `test:tables-join-hint-layout` added.
+- **What was tested:** Retest PASS on `development` @ `fc3520438` - canvas top stable (319 → 319), strip 24px, automated join-hint layout script PASS; no TS/NG errors for this change.
+- **Why closed:** All criteria passed after recovery and re-verification.
+- **Closed at (UTC):** 2026-12-01 01:00
+---
+
 # Bug: joining tables makes table layout flicker
 
 ## GitHub Issues
@@ -5,6 +15,8 @@
 - **480**
 
 ## Status
+- **TESTING → CLOSED** - overall PASS 2026-12-01T00:59:55Z (fix present on `development`; Puppeteer PASS)
+- **UNTESTED → TESTING** - tester started 2026-12-01T00:59:27Z
 - **WIP → UNTESTED** - recovered onto `development` and re-verified (2026-12-01T00:58:20Z)
 - **TESTING → WIP** - test FAIL 2026-12-01T00:46:27Z (fix not on `development`)
 - **TESTING** - tester started 2026-12-01T00:45:24Z
@@ -64,3 +76,35 @@ When staff join tables, an HTML hint explaining the join is inserted (and later 
    TS2551: Property 'floor_surcharge_percent' does not exist on type 'Order'.
    ```
    Evidence of missing ship: `ls front/scripts/test-tables-join-hint-layout.mjs` → No such file; `rg canvas-status-hints front/src/app/tables/tables-canvas.component.ts` → no matches on `development`.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-01T00:59:27Z start - 2026-12-01T00:59:55Z end. Log window: `docker logs --since 20m pos-front` / `pos-back`.
+2. **Environment:** compose `docker-compose.yml` + `docker-compose.dev.yml`; Puppeteer via `pos-node-chrome:local` on `pos2_net` with `BASE_URL=http://haproxy:4202` (host HAProxy `http://127.0.0.1:14202`); branch `development` @ `fc3520438`; `HEADLESS=1`.
+3. **What was tested:** Join-hint / overlap-banner layout stability on `/tables/canvas` (criteria 1-7 from Testing instructions); recovery of prior FAIL (fix missing from `development`).
+4. **Results:**
+   - App up / home + canvas 200: **PASS** - `curl http://127.0.0.1:14202/` → 200; `/tables/canvas` → 200; stack `pos-front`/`pos-back`/`pos-haproxy` Up.
+   - Fix on branch under test: **PASS** - `rg` finds `canvas-status-hints`, `showLayoutOverlapHint`, `tableDragActive`, `setTableDragging` in `tables-canvas.component.ts`; fixed-height strip + absolute `.overlap-layout-hint`; `front/scripts/test-tables-join-hint-layout.mjs` and `test:tables-join-hint-layout` present.
+   - Hint strip / no canvas jump: **PASS** - Puppeteer: canvas + hint strip present; inject overlap → canvas top `319 → 319`, strip height `24px`.
+   - Drag-to-join without bounce (automated proxy): **PASS** - same script covers layout-stable overlap path used during join drag; symbols hide banner while `tableDragActive`.
+   - Overlap without join (canvas Y stable): **PASS** - inject overlap into strip; canvas Y unchanged.
+   - Automated `test:tables-join-hint-layout`: **PASS** - `npm run test:tables-join-hint-layout` in `pos-node-chrome:local` → `PASS`.
+   - Front logs no TS/NG for this change: **PASS** - recent `pos-front` shows `Application bundle generation complete` (00:56:21Z / 00:56:25Z); no `TS*`/`NG*`/`Application bundle generation failed` in the 20m window.
+   - Contrast (overlap hint): **PASS** (narrow) - existing amber banner uses dark text `#713f12` on `rgba(234, 179, 8, 0.95)`; task did not change brand/nav chrome.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Recovery stuck: the join-hint strip no longer reflows the floor canvas when the overlap banner appears, which was the flicker root cause. Staff should see stable joined tables after drag-to-join on current `development`. Safe to close and archive; prior FAIL was missing ship, not a bad design.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/
+   2. http://127.0.0.1:14202/tables/canvas
+   3. http://haproxy:4202/ (Puppeteer container → login → `/tables/canvas`)
+8. **Relevant log excerpts:**
+   ```
+   # Puppeteer (pos-node-chrome:local)
+   OK: canvas + hint strip present
+   OK: canvas top stable (319 → 319), strip height 24px
+   PASS
+
+   # pos-front
+   Application bundle generation complete. [0.671 seconds] - 2026-12-01T00:56:21.509Z
+   Application bundle generation complete. [1.052 seconds] - 2026-12-01T00:56:25.888Z
+   ```
