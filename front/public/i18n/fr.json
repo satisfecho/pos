@@ -1400,7 +1400,7 @@
     "SAVE_LAYOUT": "Enregistrer le plan",
     "JOIN_TABLES": "Fusionner les tables",
     "UNJOIN_TABLES": "Séparer",
-    "JOIN_HINT": "Faites glisser une table sur une autre jusqu'à la surbrillance; maintenez un instant, relâchez et confirmez. La table déplacée s'accole. Pour séparer: sélectionnez une table jointe, puis Séparer (barre du haut ou panneau). Bureau: Ctrl+clic (Cmd+clic) pour multi-sélection, puis Joindre les tables. Vous pouvez agrandir une table occupée avec une table libre.",
+    "JOIN_HINT": "Faites glisser une table sur une autre jusqu'à la surbrillance; maintenez, relâchez et confirmez. Ou appuyez sur Sélectionner pour joindre, touchez les tables (tablette OK), puis Fusionner. Pour séparer: sélectionnez une table jointe, puis Séparer. Vous pouvez agrandir une table occupée avec des tables libres (plusieurs sur le même étage).",
     "LAYOUT_OVERLAP_HINT": "Tables qui se chevauchent sur cet étage : {{names}}. Séparez-les pour que chaque table soit visible.",
     "JOIN_TABLES_CONFIRM_TITLE": "Fusionner les tables ?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "Joindre {{tableA}} et {{tableB}} ? Elles forment un groupe jusqu'à la séparation. Vous pouvez agrandir une table occupée avec une table libre.",
@@ -1508,7 +1508,11 @@
     "IMPORT_CSV_HINT": "Required: name. Optional: seats (default 4), floor. Idempotent by table name.",
     "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
     "FLOOR_SURCHARGE_PERCENT": "Supplément étage %",
-    "FLOOR_SURCHARGE_HINT": "Pourcentage optionnel ajouté aux commandes de tables de cet étage (0 = désactivé). Utile pour la terrasse."
+    "FLOOR_SURCHARGE_HINT": "Pourcentage optionnel ajouté aux commandes de tables de cet étage (0 = désactivé). Utile pour la terrasse.",
+    "JOIN_PICK_MODE": "Sélectionner pour joindre",
+    "JOIN_PICK_DONE": "Fin de sélection",
+    "JOIN_PICK_COUNT": "{{count}} sélectionnées",
+    "JOIN_PICK_HINT": "Touchez les tables (sans Ctrl). Puis Fusionner les tables. Fin de sélection quitte le mode."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

@@ -110,12 +110,29 @@ const STAFF_ORDERS_ROLES = new Set([
               </svg>
               {{ 'TABLES.SAVE_LAYOUT' | translate }}
             </button>
+            @if (floors().length > 0) {
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [class.active]="joinPickMode()"
+                (click)="toggleJoinPickMode()"
+                data-testid="tables-join-pick-mode"
+                [attr.aria-pressed]="joinPickMode()"
+              >
+                {{ (joinPickMode() ? 'TABLES.JOIN_PICK_DONE' : 'TABLES.JOIN_PICK_MODE') | translate }}
+              </button>
+            }
+            @if (joinPickMode() && joinSelectionIds().length > 0) {
+              <span class="join-pick-count" data-testid="tables-join-pick-count">
+                {{ 'TABLES.JOIN_PICK_COUNT' | translate: { count: joinSelectionIds().length } }}
+              </span>
+            }
             @if (canJoinSelection()) {
-              <button type="button" class="btn btn-secondary" (click)="joinSelectedTables()" data-testid="tables-join-btn">
+              <button type="button" class="btn btn-primary" (click)="joinSelectedTables()" data-testid="tables-join-btn">
                 {{ 'TABLES.JOIN_TABLES' | translate }}
               </button>
             }
-            @if (canUnjoinFromSelection()) {
+            @if (canUnjoinFromSelection() && !joinPickMode()) {
               <button type="button" class="btn btn-secondary" (click)="unjoinSelectedGroup()" [disabled]="unjoinInFlight()" data-testid="tables-unjoin-btn">
                 {{ 'TABLES.UNJOIN_TABLES' | translate }}
               </button>
@@ -126,7 +143,9 @@ const STAFF_ORDERS_ROLES = new Set([
         <!-- Fixed-height strip: show/hide must not move the canvas (join drag uses getBoundingClientRect). -->
         <div class="canvas-status-hints" aria-live="polite">
           @if (floors().length > 0) {
-            <p class="join-hint muted">{{ 'TABLES.JOIN_HINT' | translate }}</p>
+            <p class="join-hint muted" [class.join-hint--pick]="joinPickMode()">
+              {{ (joinPickMode() ? 'TABLES.JOIN_PICK_HINT' : 'TABLES.JOIN_HINT') | translate }}
+            </p>
           }
           @if (showLayoutOverlapHint()) {
             <p class="overlap-layout-hint" role="status" data-testid="tables-layout-overlap-hint">
@@ -762,6 +781,23 @@ const STAFF_ORDERS_ROLES = new Set([
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .join-hint--pick {
+      opacity: 1;
+      color: var(--color-primary, #4f46e5);
+      font-weight: 600;
+    }
+    .join-pick-count {
+      align-self: center;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted, #64748b);
+      padding: 0 4px;
+    }
+    .btn.active[data-testid='tables-join-pick-mode'],
+    button.btn.active[aria-pressed='true'] {
+      outline: 2px solid var(--color-primary, #4f46e5);
+      outline-offset: 1px;
+    }
     .overlap-layout-hint {
       position: absolute;
       left: 0;
@@ -1208,6 +1244,11 @@ const STAFF_ORDERS_ROLES = new Set([
     .table-group.join-proximity-hint :is(ellipse, rect) {
       stroke: #c084fc !important;
       stroke-width: 3px;
+    }
+    .table-group.join-picked :is(ellipse, rect) {
+      stroke: #4f46e5 !important;
+      stroke-width: 3.5px;
+      filter: drop-shadow(0 0 4px rgba(79, 70, 229, 0.55));
     }
     .table-group.joined :is(ellipse, rect) {
       stroke: #a855f7 !important;
@@ -1716,8 +1757,13 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   /** Ticks so live active-session duration refreshes without a full reload. */
   private nowTick = signal(Date.now());
   private activeDurationTimer: ReturnType<typeof setInterval> | null = null;
-  /** Ctrl/Cmd+click table ids for Join (same floor, not already grouped). */
+  /**
+   * Multi-select for Join: Ctrl/Cmd+click on desktop, or tap while Join pick mode is on
+   * (tablet-friendly; no modifier keys).
+   */
   joinSelectionIds = signal<number[]>([]);
+  /** Tap-to-pick mode for joining many tables on tablet / touch. */
+  joinPickMode = signal(false);
   /** Prevents duplicate DELETE /table-group calls (stale id → 404 / error banner). */
   unjoinInFlight = signal(false);
 
@@ -2073,6 +2119,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       this.selectedFloorId.set(id);
       this.selectedTable.set(null);
       this.joinSelectionIds.set([]);
+      this.joinPickMode.set(false);
       this.fitViewToCurrentFloorTables();
     };
     if (!this.hasUnsavedChanges()) {
@@ -2422,11 +2469,37 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const floorId = this.selectedFloorId();
     const picked = ids.map(i => this.tables().find(t => t.id === i)).filter((t): t is CanvasTable => !!t);
     if (picked.length !== ids.length) return false;
-    if (picked.some(t => t.table_group_id)) return false;
     const floors = new Set(picked.map(t => t.floor_id));
     if (floors.size !== 1) return false;
     if (floors.values().next().value !== floorId) return false;
+    const groupIds = new Set(
+      picked.map(t => t.table_group_id).filter((g): g is number => g != null && g > 0),
+    );
+    if (groupIds.size > 1) return false;
+    if (groupIds.size === 1 && !picked.some(t => !t.table_group_id)) return false;
     return true;
+  }
+
+  toggleJoinPickMode(): void {
+    const next = !this.joinPickMode();
+    this.joinPickMode.set(next);
+    this.joinSelectionIds.set([]);
+    if (!next) return;
+    this.error.set('');
+  }
+
+  private toggleTableInJoinSelection(table: CanvasTable): void {
+    const id = table.id;
+    if (id == null) return;
+    this.joinSelectionIds.update(ids => {
+      const set = new Set(ids);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      return Array.from(set).sort((a, b) => a - b);
+    });
+    this.selectedTable.set(table);
+    this.selectedTableName = table.name;
+    this.selectedTableSeats = table.seat_count || 4;
   }
 
   canUnjoinFromSelection(): boolean {
@@ -2441,6 +2514,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       this.api.createTableGroup(ids).subscribe({
         next: () => {
           this.joinSelectionIds.set([]);
+          this.joinPickMode.set(false);
           this.loadData();
         },
         error: (err: { error?: { detail?: string } }) =>
@@ -2513,12 +2587,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
    * overlaps the dragged table (canvas coordinates only).
    */
   private findJoinProximityTarget(dragged: CanvasTable): CanvasTable | null {
-    if (dragged.id == null || dragged.table_group_id) return null;
+    if (dragged.id == null) return null;
     const da = tableCanvasBounds(dragged);
     let best: CanvasTable | null = null;
     let bestDist = Infinity;
     for (const t of this.tablesOnCurrentFloor()) {
-      if (t.id == null || t.id === dragged.id || t.table_group_id) continue;
+      if (t.id == null || t.id === dragged.id) continue;
+      // Expand: free ↔ one existing group. Never merge two different groups.
+      if (dragged.table_group_id && t.table_group_id) continue;
       if (!tablesFootprintsOverlap(dragged, t)) continue;
       const db = tableCanvasBounds(t);
       const dist = Math.hypot(da.cx - db.cx, da.cy - db.cy);
@@ -2532,7 +2608,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
 
   private canJoinPair(a: CanvasTable, b: CanvasTable): boolean {
     if (a.id == null || b.id == null || a.id === b.id) return false;
-    if (a.table_group_id || b.table_group_id) return false;
+    if (a.table_group_id && b.table_group_id) return false;
     const floorId = this.selectedFloorId();
     if ((a.floor_id ?? null) !== (floorId ?? null) || (b.floor_id ?? null) !== (floorId ?? null)) return false;
     return true;
@@ -2954,18 +3030,8 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     event.preventDefault(); // Prevent text selection
     event.stopPropagation();
 
-    if (event.ctrlKey || event.metaKey) {
-      const id = table.id;
-      if (id == null) return;
-      this.joinSelectionIds.update(ids => {
-        const set = new Set(ids);
-        if (set.has(id)) set.delete(id);
-        else set.add(id);
-        return Array.from(set).sort((a, b) => a - b);
-      });
-      this.selectedTable.set(table);
-      this.selectedTableName = table.name;
-      this.selectedTableSeats = table.seat_count || 4;
+    if (this.joinPickMode() || event.ctrlKey || event.metaKey) {
+      this.toggleTableInJoinSelection(table);
       this.setTableDragging(false);
       return;
     }
@@ -2998,6 +3064,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const touch = event.touches[0];
     event.preventDefault(); // Prevent scrolling while dragging
 
+    if (this.joinPickMode()) {
+      this.toggleTableInJoinSelection(table);
+      this.propertiesPanelExpanded = false;
+      this.setTableDragging(false);
+      return;
+    }
+
+    this.joinSelectionIds.set([]);
     this.selectedTable.set(table);
     this.selectedTableName = table.name;
     this.selectedTableSeats = table.seat_count || 4;
@@ -3315,6 +3389,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
         this.api.createTableGroup(ids).subscribe({
           next: () => {
             this.joinSelectionIds.set([]);
+            this.joinPickMode.set(false);
             this.loadData();
           },
           error: (err: { error?: { detail?: string } }) => {

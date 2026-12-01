@@ -10610,9 +10610,10 @@ def create_table_group(
     """
     Join N tables into one logical group (same floor).
 
-    Allows expanding one live party onto free tables (active session / open order / seated
-    on at most one member). Still blocks joining two occupied parties, or any table with a
-    booked reservation.
+    Creates a new group from ungrouped tables, or expands one existing group by adding
+    free (ungrouped) tables. Allows one live party (active session / open order / seated)
+    across the resulting set. Blocks merging two groups, two occupied parties, or any
+    table with a booked reservation.
     """
     ids = sorted({int(x) for x in body.table_ids})
     if len(ids) < 2:
@@ -10625,18 +10626,35 @@ def create_table_group(
     ).all()
     if len(tables) != len(ids):
         raise HTTPException(status_code=404, detail="One or more tables not found")
-    if any(t.table_group_id for t in tables):
-        raise HTTPException(
-            status_code=400,
-            detail="A selected table is already in a group; unjoin it first",
-        )
     floor_ids = {t.floor_id for t in tables}
     if len(floor_ids) != 1:
         raise HTTPException(status_code=400, detail="Tables must be on the same floor to join")
 
+    existing_group_ids = {t.table_group_id for t in tables if t.table_group_id}
+    if len(existing_group_ids) > 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot merge two table groups; unjoin one first",
+        )
+
+    to_add = [t for t in tables if not t.table_group_id]
+    expand_gid = next(iter(existing_group_ids)) if existing_group_ids else None
+    if expand_gid is not None:
+        if not to_add:
+            raise HTTPException(
+                status_code=400,
+                detail="Selected tables are already in the same group",
+            )
+        result_members = list(_tables_in_group(session, current_user.tenant_id, expand_gid)) + to_add
+    else:
+        to_add = list(tables)
+        result_members = list(tables)
+
     busy_names: list[str] = []
-    for t in tables:
-        if _table_has_reservation_status(session, t.id, models.ReservationStatus.booked):
+    for t in result_members:
+        if t.id is not None and _table_has_reservation_status(
+            session, t.id, models.ReservationStatus.booked
+        ):
             raise HTTPException(
                 status_code=400,
                 detail="Resolve booked reservations on all selected tables before joining",
@@ -10653,19 +10671,31 @@ def create_table_group(
             ),
         )
 
-    g = models.TableGroup(tenant_id=current_user.tenant_id)
-    session.add(g)
-    session.commit()
-    session.refresh(g)
-    for t in tables:
-        t.table_group_id = g.id
+    if expand_gid is not None:
+        g_id = expand_gid
+    else:
+        g = models.TableGroup(tenant_id=current_user.tenant_id)
+        session.add(g)
+        session.commit()
+        session.refresh(g)
+        g_id = g.id
+
+    for t in to_add:
+        t.table_group_id = g_id
         session.add(t)
     session.commit()
+    member_ids = sorted(
+        {
+            m.id
+            for m in _tables_in_group(session, current_user.tenant_id, g_id)
+            if m.id is not None
+        }
+    )
     # JSONResponse so slowapi can inject rate-limit headers (requires a Response instance)
     return JSONResponse(
         content={
-            "id": g.id,
-            "table_ids": ids,
+            "id": g_id,
+            "table_ids": member_ids,
             "tenant_id": current_user.tenant_id,
         },
         status_code=status.HTTP_201_CREATED,

@@ -1543,7 +1543,7 @@
     "SAVE_LAYOUT": "Desar disseny",
     "JOIN_TABLES": "Unir taules",
     "UNJOIN_TABLES": "Separar",
-    "JOIN_HINT": "Arrossega una taula sobre una altra fins que es ressalti; mantén un moment, deixa anar i confirma. La taula moguda s'acobla al costat. Per desunir: selecciona una taula unida i prem Desunir (barra superior o panell). Escriptori: Ctrl+clic (Cmd+clic) per multiseleccio, després Uneix taules. Podeu ampliar una taula ocupada amb una taula lliure.",
+    "JOIN_HINT": "Arrossega una taula sobre una altra fins que es ressalti; mantén un moment, deixa anar i confirma. O toca Seleccionar per unir, toca taules (també a la tablet) i després Uneix taules. Per desunir: selecciona una taula unida i prem Desunir. Podeu ampliar una taula ocupada amb taules lliures (diverses al mateix pis).",
     "LAYOUT_OVERLAP_HINT": "Taules superposades en aquesta planta: {{names}}. Arrossegueu-les per separar-les i que cada taula sigui visible.",
     "JOIN_TABLES_CONFIRM_TITLE": "Unir taules?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "Unir {{tableA}} i {{tableB}}? Formen un grup per a seients fins a desunir. Podeu ampliar una taula ocupada amb una taula lliure.",
@@ -1651,7 +1651,11 @@
     "IMPORT_CSV_HINT": "Required: name. Optional: seats (default 4), floor. Idempotent by table name.",
     "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
     "FLOOR_SURCHARGE_PERCENT": "Recàrrec de planta %",
-    "FLOOR_SURCHARGE_HINT": "Percentatge opcional afegit a comandes de taules d’aquesta planta (0 = off). Útil per a terrassa."
+    "FLOOR_SURCHARGE_HINT": "Percentatge opcional afegit a comandes de taules d’aquesta planta (0 = off). Útil per a terrassa.",
+    "JOIN_PICK_MODE": "Seleccionar per unir",
+    "JOIN_PICK_DONE": "Acabar selecció",
+    "JOIN_PICK_COUNT": "{{count}} seleccionades",
+    "JOIN_PICK_HINT": "Toca taules per seleccionar (sense Ctrl). Després Uneix taules. Acabar selecció surt del mode."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

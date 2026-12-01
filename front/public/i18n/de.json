@@ -1188,7 +1188,7 @@
     "SAVE_LAYOUT": "Layout speichern",
     "JOIN_TABLES": "Tische verbinden",
     "UNJOIN_TABLES": "Trennen",
-    "JOIN_HINT": "Ziehen Sie einen Tisch auf einen anderen, bis er hervorgehoben wird; kurz halten, loslassen und bestätigen. Der verschobene Tisch dockt daneben an. Zum Trennen: verbundenen Tisch auswählen, dann Trennen (oben oder Seitenleiste). Desktop: Strg+Klick (Cmd+Klick) Mehrfachauswahl, dann Tische verbinden. Eine laufende Party darf mit einem freien Tisch erweitert werden.",
+    "JOIN_HINT": "Ziehen Sie einen Tisch auf einen anderen, bis er hervorgehoben wird; kurz halten, loslassen und bestätigen. Oder Tippen Sie auf Auswählen zum Verbinden, tippen Sie Tische an (auch Tablet), dann Tische verbinden. Zum Trennen: verbundenen Tisch wählen, dann Trennen. Eine laufende Party darf mit freien Tischen erweitert werden (mehrere Tische auf derselben Etage).",
     "LAYOUT_OVERLAP_HINT": "Überlappende Tische auf dieser Etage: {{names}}. Ziehen Sie sie auseinander, damit jeder Tisch sichtbar ist.",
     "JOIN_TABLES_CONFIRM_TITLE": "Tische verbinden?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "{{tableA}} und {{tableB}} verbinden? Sie bilden eine Gruppe für die Platzierung bis zum Trennen. Eine laufende Party darf mit einem freien Tisch erweitert werden.",
@@ -1287,7 +1287,11 @@
     "IMPORT_CSV_HINT": "Pflicht: name. Optional: seats (Standard 4), floor. Idempotent nach Tischname.",
     "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
     "FLOOR_SURCHARGE_PERCENT": "Etagen-Zuschlag %",
-    "FLOOR_SURCHARGE_HINT": "Optionaler Prozentsatz für Tischbestellungen auf dieser Etage (0 = aus). Nützlich für Terrasse."
+    "FLOOR_SURCHARGE_HINT": "Optionaler Prozentsatz für Tischbestellungen auf dieser Etage (0 = aus). Nützlich für Terrasse.",
+    "JOIN_PICK_MODE": "Auswählen zum Verbinden",
+    "JOIN_PICK_DONE": "Auswahl beenden",
+    "JOIN_PICK_COUNT": "{{count}} ausgewählt",
+    "JOIN_PICK_HINT": "Tippen Sie Tische an (ohne Strg). Danach Tische verbinden. Auswahl beenden schließt den Modus."
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",

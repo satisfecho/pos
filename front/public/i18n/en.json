@@ -1577,7 +1577,7 @@
     "SAVE_LAYOUT": "Save Layout",
     "JOIN_TABLES": "Join tables",
     "UNJOIN_TABLES": "Unjoin",
-    "JOIN_HINT": "Drag onto another table until it highlights; hold briefly, then release and confirm to join. The moved table docks beside its partner. To unjoin: select a joined table, then Unjoin (top bar or side panel). Desktop: Ctrl+click (Cmd+click) to multi-select, then Join tables. You can expand one live party onto a free table.",
+    "JOIN_HINT": "Drag onto another table until it highlights; hold briefly, then release and confirm. Or tap Select to join, tap tables (works on tablet), then Join tables. To unjoin: select a joined table, then Unjoin. You can expand one live party onto free tables (up to many tables on the same floor).",
     "LAYOUT_OVERLAP_HINT": "Overlapping tables on this floor: {{names}}. Drag them apart so each table is visible.",
     "JOIN_TABLES_CONFIRM_TITLE": "Join tables?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "Join {{tableA}} and {{tableB}}? They become one group for seating until unjoined. You can expand a live party onto a free table.",
@@ -1685,7 +1685,11 @@
     "IMPORT_CSV_HINT": "Required: name. Optional: seats (default 4), floor. Idempotent by table name.",
     "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
     "FLOOR_SURCHARGE_PERCENT": "Floor surcharge %",
-    "FLOOR_SURCHARGE_HINT": "Optional percent added to table orders on this floor (0 = off). Useful for terrace."
+    "FLOOR_SURCHARGE_HINT": "Optional percent added to table orders on this floor (0 = off). Useful for terrace.",
+    "JOIN_PICK_MODE": "Select to join",
+    "JOIN_PICK_DONE": "Done selecting",
+    "JOIN_PICK_COUNT": "{{count}} selected",
+    "JOIN_PICK_HINT": "Tap tables to select (no Ctrl needed). Tap Join tables when ready. Tap Done selecting to exit."
   },
   "TABLE_STATUS": {
     "available": "Available",

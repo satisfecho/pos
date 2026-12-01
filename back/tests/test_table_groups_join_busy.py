@@ -114,6 +114,54 @@ class TestTableGroupsJoinBusy(PgClientTestCase):
         self.assertEqual(r.status_code, 400, r.text)
         self.assertIn("occupied", r.json()["detail"].lower())
 
+    def test_expand_existing_group_with_free_tables(self) -> None:
+        r1 = self.client.post(
+            "/table-groups",
+            headers=self.headers,
+            json={"table_ids": [self.busy.id, self.free.id]},
+        )
+        self.assertEqual(r1.status_code, 201, r1.text)
+        gid = r1.json()["id"]
+        free3 = self._make_table("Free3", is_active=False)
+        free4 = self._make_table("Free4", is_active=False)
+        r2 = self.client.post(
+            "/table-groups",
+            headers=self.headers,
+            json={"table_ids": [self.busy.id, free3.id, free4.id]},
+        )
+        self.assertEqual(r2.status_code, 201, r2.text)
+        self.assertEqual(r2.json()["id"], gid)
+        self.session.refresh(free3)
+        self.session.refresh(free4)
+        self.assertEqual(free3.table_group_id, gid)
+        self.assertEqual(free4.table_group_id, gid)
+        self.assertEqual(sorted(r2.json()["table_ids"]), sorted([self.busy.id, self.free.id, free3.id, free4.id]))
+
+    def test_reject_merge_two_groups(self) -> None:
+        free_a = self._make_table("FreeA", is_active=False)
+        free_b = self._make_table("FreeB", is_active=False)
+        free_c = self._make_table("FreeC", is_active=False)
+        free_d = self._make_table("FreeD", is_active=False)
+        r1 = self.client.post(
+            "/table-groups",
+            headers=self.headers,
+            json={"table_ids": [free_a.id, free_b.id]},
+        )
+        r2 = self.client.post(
+            "/table-groups",
+            headers=self.headers,
+            json={"table_ids": [free_c.id, free_d.id]},
+        )
+        self.assertEqual(r1.status_code, 201, r1.text)
+        self.assertEqual(r2.status_code, 201, r2.text)
+        r3 = self.client.post(
+            "/table-groups",
+            headers=self.headers,
+            json={"table_ids": [free_a.id, free_c.id]},
+        )
+        self.assertEqual(r3.status_code, 400, r3.text)
+        self.assertIn("merge", r3.json()["detail"].lower())
+
     def test_reject_booked_free_partner(self) -> None:
         self.session.add(
             models.Reservation(

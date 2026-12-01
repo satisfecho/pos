@@ -1543,7 +1543,7 @@
     "SAVE_LAYOUT": "保存布局",
     "JOIN_TABLES": "合并桌位",
     "UNJOIN_TABLES": "拆分",
-    "JOIN_HINT": "将一张桌子拖到另一张上直至高亮；稍停后松开并确认。移动的桌子会靠在旁边。取消合并：选中已合并的桌子，然后点“取消合并”（顶栏或侧栏）。桌面：Ctrl+点击（Cmd+点击）多选，再点“合并桌台”。 可用空桌扩展已有客人的桌子。",
+    "JOIN_HINT": "将一张桌子拖到另一张上直至高亮；稍停后松开并确认。或点“选择合并”，点选桌子（平板可用），再点合并桌台。取消合并：选中已合并的桌子，然后点取消合并。可用空桌扩展已有客人的桌子（同楼层多张）。",
     "LAYOUT_OVERLAP_HINT": "本楼层重叠的桌位：{{names}}。请拖动分开，使每张桌都可见。",
     "JOIN_TABLES_CONFIRM_TITLE": "合并桌位？",
     "JOIN_TABLES_CONFIRM_MESSAGE": "合并 {{tableA}} 与 {{tableB}}？取消合并前作为一组入座。可用空桌扩展已有客人的桌子。",
@@ -1651,7 +1651,11 @@
     "IMPORT_CSV_HINT": "Required: name. Optional: seats (default 4), floor. Idempotent by table name.",
     "IMPORT_CSV_PLACEHOLDER": "name,seats,floor\nT01,4,Main",
     "FLOOR_SURCHARGE_PERCENT": "楼层附加费 %",
-    "FLOOR_SURCHARGE_HINT": "可选百分比，加到该楼层桌台订单（0 = 关闭）。适用于露台。"
+    "FLOOR_SURCHARGE_HINT": "可选百分比，加到该楼层桌台订单（0 = 关闭）。适用于露台。",
+    "JOIN_PICK_MODE": "选择合并",
+    "JOIN_PICK_DONE": "完成选择",
+    "JOIN_PICK_COUNT": "已选 {{count}}",
+    "JOIN_PICK_HINT": "点选桌子（无需 Ctrl）。然后点合并桌台。完成选择退出该模式。"
   },
   "TABLE_STATUS": {
     "available": "空闲",
