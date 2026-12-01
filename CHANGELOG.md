@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **SMTP TLS default:** Settings → Email **Use TLS** defaults to on when unset (`smtp_use_tls ?? true`).
 - **Company location copy:** About body and open-source footer tagline say Barcelona (no El Masnou); Los Mochis stays.
+- **Agent loop git-sync block (#487):** Parked for human recovery on the agent host (`unmerged-before-pull`); amvara3 local sync stays healthy. No product change until the stamp clears.
 
 ## [2.2.0] - 2026-12-01
 
