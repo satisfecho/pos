@@ -14,6 +14,7 @@ Append-only tenant-scoped audit for material order changes. Complements cash-con
 | `item_cancel` | Staff cancels an item |
 | `item_remove` | Staff removes an item (or qty 0) |
 | `item_edit` | Significant edit after kitchen start (preparing/ready) |
+| `combine_orders` | Staff combined several unpaid table orders into one for payment |
 
 Each row stores: `tenant_id`, `order_id`, `actor_user_id`, `action`, short `summary`, optional JSON `payload` (no secrets / minimal PII), `created_at`.
 

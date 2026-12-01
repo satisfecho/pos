@@ -20,6 +20,7 @@
 
 - `?table=` scopes the list to that table **and** any **joined group members** (so a free table joined onto a live party still shows the party’s open order).
 - When the scoped set has no order yet, staff use **Start order** (opens the staff menu link for that table). Valid `staff_access` can load the menu and place the first items even when that physical table session is still closed; the order POST re-activates the table. Staff links skip the guest name prompt and use the signed-in waiter's name; the guest marketing hero is hidden and a **Back to back-office** link returns to `/staff/orders`. Floor-plan **Open order** prefers a sibling's `active_order_id` when the selected joined table has none.
+- **Several open orders on one table / group** (common when guests used separate phone sessions): banner **Combine N for payment** runs `POST /tables/{id}/combine-open-orders`. Line items move onto one target order; the others are soft-deleted. Staff then use normal **Pay now** / print Factura on the combined order (one payment, one bill). Refuses orders that already have payment legs or fiscal invoices. Prefer PIN / shared `active_order_id` going forward so new lines stay on one order.
 
 ## Customer menu / QR (`/menu/...`)
 

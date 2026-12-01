@@ -1130,7 +1130,11 @@
     "FAILED_TO_ADD_ORDER_ITEM": "No se pudo añadir el artículo al pedido.",
     "STAFF_MENU_TOKEN_REQUIRED": "Falta el acceso de menú del personal. Cierre y vuelva a abrir Editar pedido.",
     "START_ORDER": "Iniciar pedido",
-    "NO_ORDERS_TABLE_DESC": "No hay pedido activo para esta mesa. Abre el menú para añadir productos."
+    "NO_ORDERS_TABLE_DESC": "No hay pedido activo para esta mesa. Abre el menú para añadir productos.",
+    "COMBINE_FOR_PAYMENT": "Unir {{count}} para pagar",
+    "COMBINE_CONFIRM_MESSAGE": "¿Unir {{count}} pedidos abiertos de esta mesa en una sola cuenta (total {{total}})? Las líneas pasan a un pedido. Luego puede imprimir una pre-cuenta / Factura y cobrar una vez. No se pueden unir pedidos con pagos parciales.",
+    "COMBINE_SUCCESS": "Unido en el pedido #{{id}}. Abra Pagar ahora para cobrar.",
+    "COMBINE_FAILED": "No se pudieron unir los pedidos de la mesa"
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",

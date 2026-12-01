@@ -3347,6 +3347,21 @@ export class ApiService {
     );
   }
 
+  /** Merge unpaid open orders for a table (and joined members) into one order for payment. */
+  combineTableOpenOrders(tableId: number): Observable<{
+    order_id: number;
+    merged_from_order_ids: number[];
+    table_ids: number[];
+    customer_name?: string | null;
+  }> {
+    return this.http.post<{
+      order_id: number;
+      merged_from_order_ids: number[];
+      table_ids: number[];
+      customer_name?: string | null;
+    }>(`${this.apiUrl}/tables/${tableId}/combine-open-orders`, {});
+  }
+
   deleteTableGroup(groupId: number): Observable<{ dissolved: boolean; id: number; table_ids: number[] }> {
     return this.http.delete<{ dissolved: boolean; id: number; table_ids: number[] }>(
       `${this.apiUrl}/table-groups/${groupId}`

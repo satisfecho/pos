@@ -87,6 +87,16 @@ ModuleRegistry.registerModules([
               <div class="orders-table-scope-banner" role="status">
                 <span>{{ 'ORDERS.TABLE_SCOPE_LABEL' | translate: { name: tableScopeLabel() } }}</span>
                 <div class="orders-table-scope-actions">
+                  @if (canMarkPaid() && unpaidOpenOrdersInScope().length >= 2) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      (click)="requestCombineScopedOpenOrders()"
+                      [disabled]="combineInFlight()"
+                      data-testid="orders-table-combine-open">
+                      {{ 'ORDERS.COMBINE_FOR_PAYMENT' | translate: { count: unpaidOpenOrdersInScope().length } }}
+                    </button>
+                  }
                   <button
                     type="button"
                     class="btn btn-sm btn-primary"
@@ -2963,6 +2973,25 @@ export class OrdersComponent implements OnInit, OnDestroy {
     return (o?.table_name && String(o.table_name).trim()) ? String(o.table_name) : `#${tid}`;
   });
 
+  /** Unpaid open table orders in current `?table=` scope (combine-for-payment). */
+  unpaidOpenOrdersInScope = computed(() => {
+    const tid = this.tableScopeId();
+    if (tid == null) return [];
+    return this.orders().filter(
+      o =>
+        this.orderInTableScope(o, tid) &&
+        !o.paid_at &&
+        o.status !== 'cancelled' &&
+        (o.order_channel == null || o.order_channel === 'table'),
+    );
+  });
+
+  unpaidOpenOrdersInScopeTotalCents = computed(() =>
+    this.unpaidOpenOrdersInScope().reduce((sum, o) => sum + (o.total_cents || 0), 0),
+  );
+
+  combineInFlight = signal(false);
+
   // Paid orders stay active until all items are delivered; then only History (#345).
   /** True when the order still has kitchen/service work (not fully delivered). */
   private orderHasUndeliveredActiveItems(order: Order): boolean {
@@ -4020,6 +4049,53 @@ export class OrdersComponent implements OnInit, OnDestroy {
       onConfirm,
       confirmText: options?.confirmText,
       requireReason: options?.requireReason
+    });
+  }
+
+  requestCombineScopedOpenOrders(): void {
+    const tid = this.tableScopeId();
+    const open = this.unpaidOpenOrdersInScope();
+    if (tid == null || open.length < 2 || this.combineInFlight()) return;
+    const total = this.formatPrice(this.unpaidOpenOrdersInScopeTotalCents());
+    this.openConfirmModal(
+      this.translate.instant('ORDERS.COMBINE_CONFIRM_MESSAGE', { count: open.length, total }),
+      () => this.confirmCombineScopedOpenOrders(),
+      { confirmText: this.translate.instant('ORDERS.COMBINE_FOR_PAYMENT', { count: open.length }) },
+    );
+  }
+
+  confirmCombineScopedOpenOrders(): void {
+    const tid = this.tableScopeId();
+    if (tid == null || this.combineInFlight()) return;
+    this.combineInFlight.set(true);
+    this.api.combineTableOpenOrders(tid).subscribe({
+      next: (res) => {
+        this.combineInFlight.set(false);
+        this.showToast(
+          this.translate.instant('ORDERS.COMBINE_SUCCESS', { id: res.order_id }),
+          'success',
+        );
+        this.api.getOrders(this.showRemovedItems).subscribe({
+          next: (orders) => {
+            this.orders.set(orders);
+            const combined = orders.find(o => o.id === res.order_id);
+            if (combined && this.canMarkPaid()) {
+              this.markAsPaid(combined);
+            }
+          },
+          error: () => this.loadOrders(),
+        });
+      },
+      error: (err: { error?: { detail?: string } }) => {
+        this.combineInFlight.set(false);
+        const detail = err?.error?.detail;
+        this.showToast(
+          typeof detail === 'string' && detail.trim()
+            ? detail
+            : this.translate.instant('ORDERS.COMBINE_FAILED'),
+          'error',
+        );
+      },
     });
   }
 

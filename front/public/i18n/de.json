@@ -1130,7 +1130,11 @@
     "FAILED_TO_ADD_ORDER_ITEM": "Artikel konnte nicht zur Bestellung hinzugefügt werden.",
     "STAFF_MENU_TOKEN_REQUIRED": "Mitarbeiter-Menüzugriff fehlt. Bestellung schließen und erneut bearbeiten.",
     "START_ORDER": "Bestellung starten",
-    "NO_ORDERS_TABLE_DESC": "Keine aktive Bestellung für diesen Tisch. Öffnen Sie das Menü, um Artikel hinzuzufügen."
+    "NO_ORDERS_TABLE_DESC": "Keine aktive Bestellung für diesen Tisch. Öffnen Sie das Menü, um Artikel hinzuzufügen.",
+    "COMBINE_FOR_PAYMENT": "{{count}} zur Zahlung verbinden",
+    "COMBINE_CONFIRM_MESSAGE": "{{count}} offene Bestellungen an diesem Tisch zu einer Rechnung verbinden (Summe {{total}})? Positionen landen auf einer Bestellung. Danach eine Vorrechnung / Factura und eine Zahlung. Bestellungen mit Teilzahlungen können nicht verbunden werden.",
+    "COMBINE_SUCCESS": "Verbunden zu Bestellung #{{id}}. Mit Jetzt zahlen abschließen.",
+    "COMBINE_FAILED": "Tischbestellungen konnten nicht verbunden werden"
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",

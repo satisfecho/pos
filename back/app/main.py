@@ -10704,6 +10704,142 @@ def create_table_group(
     )
 
 
+@app.post("/tables/{table_id}/combine-open-orders")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def combine_table_open_orders(
+    request: Request,
+    table_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_MARK_PAID))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """
+    Merge unpaid open table orders for this table (and joined group members) into one order.
+
+    Moves line items onto a target order, soft-deletes the others, and points active_order_id
+    at the target. Does not transfer money: staff then mark the combined order paid once and
+    print one pre-cuenta / Factura. Refuses orders with payment legs or fiscal invoices.
+    """
+    table = session.exec(
+        select(models.Table).where(
+            models.Table.id == table_id,
+            models.Table.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not table:
+        raise HTTPException(status_code=404, detail="Table not found")
+
+    member_ids = _group_member_table_ids(session, current_user.tenant_id, table)
+    if not member_ids:
+        member_ids = [table_id]
+
+    open_orders = session.exec(
+        select(models.Order).where(
+            models.Order.tenant_id == current_user.tenant_id,
+            models.Order.table_id.in_(member_ids),
+            models.Order.deleted_at.is_(None),
+            models.Order.paid_at.is_(None),
+            models.Order.status != models.OrderStatus.cancelled,
+            models.Order.order_channel == models.OrderChannel.table,
+        )
+    ).all()
+    if len(open_orders) < 2:
+        raise HTTPException(
+            status_code=400,
+            detail="Need at least two unpaid open orders on this table or joined group to combine",
+        )
+
+    for o in open_orders:
+        assert_order_fiscally_mutable(session, current_user.tenant_id, o.id)
+        if order_pay_svc.list_active_payments(session, o.id):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Order #{o.id} already has payments; finish or void them before combining",
+            )
+
+    target: models.Order | None = None
+    if table.active_order_id:
+        target = next((o for o in open_orders if o.id == table.active_order_id), None)
+    if target is None:
+        target = sorted(open_orders, key=lambda o: o.id or 0)[0]
+    sources = [o for o in open_orders if o.id != target.id]
+    source_ids = [o.id for o in sources if o.id is not None]
+
+    names: list[str] = []
+    for o in [target, *sources]:
+        n = (o.customer_name or "").strip()
+        if n and n not in names:
+            names.append(n)
+    tip_extra = sum(int(o.tip_amount_cents or 0) for o in sources)
+    note_bits = [f"Combined from orders {', '.join(f'#{i}' for i in source_ids)}"]
+    if (target.notes or "").strip():
+        note_bits.insert(0, target.notes.strip())
+
+    for src in sources:
+        items = session.exec(
+            select(models.OrderItem).where(models.OrderItem.order_id == src.id)
+        ).all()
+        for it in items:
+            it.order_id = target.id
+            session.add(it)
+        src.deleted_at = datetime.now(timezone.utc)
+        src.deleted_by_user_id = current_user.id
+        prev_table_id = src.table_id
+        src.table_id = None
+        session.add(src)
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=src.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_SOFT_DELETE,
+            summary=f"Soft-deleted after combine into order #{target.id}",
+            payload={
+                "combined_into_order_id": target.id,
+                "previous_table_id": prev_table_id,
+            },
+        )
+
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=target.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_COMBINE_ORDERS,
+        summary=f"Combined open table orders into #{target.id}",
+        payload={"merged_from_order_ids": source_ids, "table_ids": member_ids},
+    )
+
+    if tip_extra:
+        target.tip_amount_cents = int(target.tip_amount_cents or 0) + tip_extra
+    if names:
+        target.customer_name = " + ".join(names)[:200]
+    target.notes = " | ".join(note_bits)[:2000]
+    session.add(target)
+
+    for mid in member_ids:
+        trow = session.get(models.Table, mid)
+        if not trow or trow.tenant_id != current_user.tenant_id:
+            continue
+        if trow.active_order_id in source_ids or trow.active_order_id is None:
+            trow.active_order_id = target.id
+            session.add(trow)
+    if table.active_order_id in source_ids or table.active_order_id is None:
+        table.active_order_id = target.id
+        session.add(table)
+
+    session.commit()
+    session.refresh(target)
+    return {
+        "order_id": target.id,
+        "merged_from_order_ids": source_ids,
+        "table_ids": member_ids,
+        "customer_name": target.customer_name,
+    }
+
+
 @app.delete("/table-groups/{group_id}")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",

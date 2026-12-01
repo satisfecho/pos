@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Combine table orders for payment:** On `/staff/orders?table=…` with 2+ unpaid open orders, **Combine N for payment** merges lines into one order so staff can print one bill and take one payment (`POST /tables/{id}/combine-open-orders`). See `docs/0051-table-groups-mvp.md`.
 - **Settings → Printing controls:** Thermal paper width (58/80 mm), agent-reported printer hosts/models from heartbeat, and **Test kitchen / bar / receipt** (`POST /print-jobs/test`). Agent supports optional `BAR_PRINTER_HOST`. Pending-job cap + test endpoint 10/min rate limit; security notes in `docs/0070-hardware-printing.md`.
 - **Thermal layout research:** `docs/0071-thermal-receipt-layout-research.md` - how other POS systems get nicer thermal tickets (ESC/POS graphics vs full raster); linked from `docs/0070-hardware-printing.md`.
 - **Settings → Email test send:** **Send test email** button posts `POST /tenant/settings/test-email` and delivers a short message to the signed-in user (optional `to_email`). See `docs/0056-gmail-setup.md`.

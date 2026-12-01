@@ -1130,7 +1130,11 @@
     "FAILED_TO_ADD_ORDER_ITEM": "Impossible d'ajouter l'article à la commande.",
     "STAFF_MENU_TOKEN_REQUIRED": "Accès menu staff manquant. Fermez puis rouvrez Modifier la commande.",
     "START_ORDER": "Démarrer la commande",
-    "NO_ORDERS_TABLE_DESC": "Aucune commande active pour cette table. Ouvrez le menu pour ajouter des articles."
+    "NO_ORDERS_TABLE_DESC": "Aucune commande active pour cette table. Ouvrez le menu pour ajouter des articles.",
+    "COMBINE_FOR_PAYMENT": "Fusionner {{count}} pour payer",
+    "COMBINE_CONFIRM_MESSAGE": "Fusionner {{count}} commandes ouvertes de cette table en une addition (total {{total}}) ? Les lignes passent sur une commande. Ensuite une pré-addition / Factura et un paiement. Impossible si paiements partiels.",
+    "COMBINE_SUCCESS": "Fusionné dans la commande #{{id}}. Ouvrez Payer maintenant.",
+    "COMBINE_FAILED": "Impossible de fusionner les commandes de la table"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",

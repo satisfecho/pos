@@ -1307,7 +1307,11 @@
     "FAILED_TO_ADD_ORDER_ITEM": "Could not add the item to the order.",
     "STAFF_MENU_TOKEN_REQUIRED": "Staff menu access is missing. Close and open Edit order again.",
     "START_ORDER": "Start order",
-    "NO_ORDERS_TABLE_DESC": "No active order for this table. Open the menu to add items."
+    "NO_ORDERS_TABLE_DESC": "No active order for this table. Open the menu to add items.",
+    "COMBINE_FOR_PAYMENT": "Combine {{count}} for payment",
+    "COMBINE_CONFIRM_MESSAGE": "Merge {{count}} open orders on this table into one bill (total {{total}})? Lines move onto one order. Then you can print one pre-cuenta / Factura and take one payment. Orders with partial payments cannot be merged.",
+    "COMBINE_SUCCESS": "Combined into order #{{id}}. Open Pay now to settle.",
+    "COMBINE_FAILED": "Could not combine table orders"
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",
