@@ -34,6 +34,7 @@ Docs: docs/0070-hardware-printing.md
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import socket
@@ -46,10 +47,24 @@ from pathlib import Path
 ESC = b"\x1b"
 GS = b"\x1d"
 
+# Keep in sync with back/app/print_agent_version.py EXPECTED_PRINT_AGENT_VERSION.
+AGENT_VERSION = "1.3.0"
+
 DOCS_URL = (
-    "https://github.com/satisfecho/pos/blob/master/docs/0070-hardware-printing.md"
+    "https://github.com/satisfecho/pos/blob/development/docs/0070-hardware-printing.md"
 )
 DOCS_LOCAL = "docs/0070-hardware-printing.md"
+UPDATE_URL = (
+    "https://github.com/satisfecho/pos/blob/development/scripts/print-agent/print_agent.py"
+)
+
+
+def _script_sha256() -> str:
+    try:
+        data = Path(__file__).resolve().read_bytes()
+    except OSError:
+        return ""
+    return hashlib.sha256(data).hexdigest()[:16]
 
 
 def _env(name: str, default: str = "") -> str:
@@ -503,7 +518,8 @@ def build_printer_report(*, dry_run: bool, probe: bool = False) -> dict:
         )
     return {
         "dry_run": dry_run,
-        "agent_version": "1.2",
+        "agent_version": AGENT_VERSION,
+        "script_sha256": _script_sha256(),
         "printers": printers,
     }
 
@@ -658,13 +674,15 @@ def main(argv: list[str] | None = None) -> int:
     probe = _truthy(_env("PRINT_AGENT_PROBE", "0"))
     poll = float(_env("PRINT_AGENT_POLL_SEC", "2") or "2")
     print(
-        f"print-agent starting base={base} dry_run={dry_run} probe={probe} poll={poll}s",
+        f"print-agent starting version={AGENT_VERSION} "
+        f"sha={_script_sha256()} base={base} dry_run={dry_run} probe={probe} poll={poll}s",
         flush=True,
     )
     startup_report = log_printer_config(dry_run=dry_run, probe=probe)
     # Refresh host list every heartbeat; never auto-probe unless PRINT_AGENT_PROBE=1.
     heartbeat_n = 0
     last_paper_log: object = None
+    update_warned = False
     try:
         while True:
             try:
@@ -678,16 +696,29 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 )
                 hb = _request("POST", f"{base}/print-agent/heartbeat", token, report)
-                if isinstance(hb, dict) and hb.get("thermal_paper_mm") is not None:
-                    paper_key = (
-                        hb.get("thermal_paper_mm"),
-                        hb.get("thermal_paper_columns"),
-                    )
-                    if paper_key != last_paper_log:
-                        last_paper_log = paper_key
+                if isinstance(hb, dict):
+                    if hb.get("thermal_paper_mm") is not None:
+                        paper_key = (
+                            hb.get("thermal_paper_mm"),
+                            hb.get("thermal_paper_columns"),
+                            hb.get("thermal_print_protocol"),
+                        )
+                        if paper_key != last_paper_log:
+                            last_paper_log = paper_key
+                            print(
+                                f"[config] tenant paper={hb.get('thermal_paper_mm')} mm "
+                                f"({hb.get('thermal_paper_columns')} cols) "
+                                f"protocol={hb.get('thermal_print_protocol') or 'escpos'}",
+                                flush=True,
+                            )
+                    if hb.get("update_available") and not update_warned:
+                        update_warned = True
+                        url = hb.get("update_url") or UPDATE_URL
+                        expected = hb.get("expected_agent_version") or "?"
                         print(
-                            f"[config] tenant paper={hb.get('thermal_paper_mm')} mm "
-                            f"({hb.get('thermal_paper_columns')} cols)",
+                            "[update] Please update your printing agent — "
+                            f"a new version is available (running {AGENT_VERSION}, "
+                            f"expected {expected}): {url}",
                             flush=True,
                         )
                 jobs = _request("GET", f"{base}/print-agent/jobs?limit=10", token)

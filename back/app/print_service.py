@@ -11,6 +11,7 @@ from fastapi import HTTPException
 from sqlmodel import Session, select
 
 from . import models
+from .print_agent_version import agent_version_info
 
 # Agent considered online if heartbeat within this window.
 AGENT_ONLINE_SECONDS = 60
@@ -111,6 +112,12 @@ def agent_to_dict(agent: models.PrintAgent, *, include_online: bool = True) -> d
     report = getattr(agent, "last_report", None)
     if report is not None and not isinstance(report, dict):
         report = None
+    reported_ver = None
+    if isinstance(report, dict):
+        raw_ver = report.get("agent_version")
+        if isinstance(raw_ver, str) and raw_ver.strip():
+            reported_ver = raw_ver.strip()
+    ver = agent_version_info(reported_ver)
     return {
         "id": agent.id,
         "tenant_id": agent.tenant_id,
@@ -121,6 +128,10 @@ def agent_to_dict(agent: models.PrintAgent, *, include_online: bool = True) -> d
         "created_at": agent.created_at.isoformat() if agent.created_at else None,
         "online": online,
         "last_report": report,
+        "agent_version": ver["reported_version"],
+        "expected_agent_version": ver["expected_version"],
+        "update_available": ver["update_available"],
+        "update_url": ver["update_url"],
     }
 
 
@@ -246,6 +257,9 @@ def _sanitize_agent_report(raw: dict[str, Any] | None) -> dict[str, Any] | None:
     ver = raw.get("agent_version")
     if isinstance(ver, str) and ver.strip():
         out["agent_version"] = ver.strip()[:32]
+    sha = raw.get("script_sha256")
+    if isinstance(sha, str) and sha.strip():
+        out["script_sha256"] = sha.strip()[:64]
     return out
 
 
@@ -268,20 +282,35 @@ def touch_agent(
 def tenant_bridge_status(session: Session, tenant_id: int) -> dict[str, Any]:
     agents = [a for a in list_agents(session, tenant_id) if a.revoked_at is None]
     online_agents = []
+    update_available = False
+    reported_versions: list[str] = []
     for a in agents:
         d = agent_to_dict(a)
         if d["online"]:
             online_agents.append(d)
+            if d.get("update_available"):
+                update_available = True
+            if d.get("agent_version"):
+                reported_versions.append(str(d["agent_version"]))
     latest = None
     for a in agents:
         if a.last_seen_at and (latest is None or a.last_seen_at > latest):
             latest = a.last_seen_at
+    ver = agent_version_info(reported_versions[0] if reported_versions else None)
+    # Any online outdated agent triggers the Settings banner.
+    if update_available:
+        ver = {**ver, "update_available": True}
     return {
         "agent_online": len(online_agents) > 0,
         "online_count": len(online_agents),
         "agent_count": len(agents),
         "last_seen_at": latest.isoformat() if latest else None,
         "online_window_seconds": AGENT_ONLINE_SECONDS,
+        "expected_agent_version": ver["expected_version"],
+        "reported_agent_version": ver["reported_version"],
+        "update_available": bool(ver["update_available"]),
+        "update_url": ver["update_url"],
+        "docs_url": ver["docs_url"],
     }
 
 

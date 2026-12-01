@@ -2561,7 +2561,9 @@
     "PRINTING_PROTOCOL_ESCPOS": "Thermo ESC/POS (Küche / Beleg)",
     "PRINTING_PROTOCOL_PLAIN": "Klartext (Bürodrucker, z. B. HP ENVY)",
     "PRINTING_PROTOCOL_HINT": "ESC/POS gilt für Thermobon-Drucker. Bürodrucker zeigen ESC-Bytes als Smileys und teilen Seiten — dort Klartext wählen.",
-    "PRINTING_PROTOCOL_PLAIN_WARN": "Klartext ist zum Testen an Bürodruckern. Produktiv braucht die Küche einen echten ESC/POS-Thermodrucker."
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Klartext ist zum Testen an Bürodruckern. Produktiv braucht die Küche einen echten ESC/POS-Thermodrucker.",
+    "PRINTING_AGENT_UPDATE": "Bitte aktualisieren Sie den Druckagenten — eine neue Version ist verfügbar unter:",
+    "PRINTING_AGENT_UPDATE_VERSIONS": "Installiert → erwartet:"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

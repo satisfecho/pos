@@ -2610,7 +2610,9 @@
     "PRINTING_PROTOCOL_ESCPOS": "Термален ESC/POS (кухня / бележка)",
     "PRINTING_PROTOCOL_PLAIN": "Обикновен текст (офис, напр. HP ENVY)",
     "PRINTING_PROTOCOL_HINT": "ESC/POS е за термопринтери. Офис принтерите печатат ESC байтове като емотикони и разделят страници — изберете обикновен текст.",
-    "PRINTING_PROTOCOL_PLAIN_WARN": "Обикновеният текст е за тестове на офис принтер. За кухнята трябва истински ESC/POS термопринтер."
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Обикновеният текст е за тестове на офис принтер. За кухнята трябва истински ESC/POS термопринтер.",
+    "PRINTING_AGENT_UPDATE": "Моля, актуализирайте печатния агент — нова версия е налична на:",
+    "PRINTING_AGENT_UPDATE_VERSIONS": "Инсталирана → очаквана:"
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

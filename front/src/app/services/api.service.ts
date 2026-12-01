@@ -1008,6 +1008,11 @@ export interface PrintBridgeStatus {
   agent_count: number;
   last_seen_at: string | null;
   online_window_seconds: number;
+  expected_agent_version?: string | null;
+  reported_agent_version?: string | null;
+  update_available?: boolean;
+  update_url?: string | null;
+  docs_url?: string | null;
 }
 
 export interface PrintJob {
@@ -1043,6 +1048,7 @@ export interface PrintAgentLastReport {
   reported_at?: string;
   dry_run?: boolean;
   agent_version?: string;
+  script_sha256?: string;
   printers?: PrintAgentPrinterReport[];
 }
 
@@ -1057,6 +1063,10 @@ export interface PrintAgent {
   online: boolean;
   /** Hosts / model probe from the last agent heartbeat */
   last_report?: PrintAgentLastReport | null;
+  agent_version?: string | null;
+  expected_agent_version?: string | null;
+  update_available?: boolean;
+  update_url?: string | null;
   /** Present only on create response */
   token?: string;
 }

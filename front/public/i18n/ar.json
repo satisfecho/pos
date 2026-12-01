@@ -2919,7 +2919,9 @@
     "PRINTING_PROTOCOL_ESCPOS": "حرارية ESC/POS (مطبخ / إيصال)",
     "PRINTING_PROTOCOL_PLAIN": "نص عادي (مكتبية مثل HP ENVY)",
     "PRINTING_PROTOCOL_HINT": "ESC/POS للطابعات الحرارية. طابعات المكتب تطبع بايتات ESC كوجوه مبتسمة وتقسم الصفحات — استخدم النص العادي.",
-    "PRINTING_PROTOCOL_PLAIN_WARN": "النص العادي للاختبار على طابعة مكتبية. للإنتاج تحتاج طابعة حرارية ESC/POS."
+    "PRINTING_PROTOCOL_PLAIN_WARN": "النص العادي للاختبار على طابعة مكتبية. للإنتاج تحتاج طابعة حرارية ESC/POS.",
+    "PRINTING_AGENT_UPDATE": "يرجى تحديث وكيل الطباعة — يتوفر إصدار جديد على:",
+    "PRINTING_AGENT_UPDATE_VERSIONS": "المثبت → المتوقع:"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

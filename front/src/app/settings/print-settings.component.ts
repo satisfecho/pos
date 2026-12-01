@@ -33,9 +33,31 @@ import {
               : ('SETTINGS.PRINTING_BRIDGE_OFFLINE' | translate)
           }}
           @if (status()!.last_seen_at) {
-            <span class="hint"> · {{ status()!.last_seen_at }}</span>
+            <span class="hint"> · {{ status()!.last_seen_at | date: 'medium' }}</span>
+          }
+          @if (status()!.reported_agent_version) {
+            <span class="hint"> · v{{ status()!.reported_agent_version }}</span>
           }
         </p>
+      }
+
+      @if (status()?.update_available) {
+        <div class="update-banner" data-testid="print-agent-update-banner">
+          <p>{{ 'SETTINGS.PRINTING_AGENT_UPDATE' | translate }}</p>
+          <p class="hint">
+            {{ 'SETTINGS.PRINTING_AGENT_UPDATE_VERSIONS' | translate }}
+            {{ status()!.reported_agent_version || '?' }}
+            → {{ status()!.expected_agent_version }}
+          </p>
+          <a
+            class="docs-link"
+            [href]="status()!.update_url || defaultUpdateUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="print-agent-update-link"
+            >{{ status()!.update_url || defaultUpdateUrl }}</a
+          >
+        </div>
       }
 
       <div class="form-group disclaimer-mode" data-testid="thermal-protocol-settings">
@@ -161,6 +183,9 @@ import {
               <div class="agent-row">
                 <strong>{{ a.display_name }}</strong>
                 <span class="hint"> ({{ a.device_id }})</span>
+                @if (a.agent_version) {
+                  <span class="hint">v{{ a.agent_version }}</span>
+                }
                 <span
                   [class.online]="a.online && !a.revoked_at"
                   [class.offline]="!a.online || !!a.revoked_at"
@@ -173,12 +198,23 @@ import {
                         : ('SETTINGS.PRINTING_OFFLINE' | translate)
                   }}
                 </span>
+                @if (a.last_seen_at) {
+                  <span class="hint">{{ a.last_seen_at | date: 'medium' }}</span>
+                }
                 @if (!a.revoked_at) {
                   <button type="button" class="btn btn-secondary btn-sm" (click)="revoke(a)">
                     {{ 'SETTINGS.PRINTING_REVOKE' | translate }}
                   </button>
                 }
               </div>
+              @if (a.update_available && a.update_url) {
+                <p class="hint warn" [attr.data-testid]="'print-agent-outdated-' + a.id">
+                  {{ 'SETTINGS.PRINTING_AGENT_UPDATE' | translate }}
+                  <a class="docs-link" [href]="a.update_url" target="_blank" rel="noopener noreferrer">{{
+                    a.update_url
+                  }}</a>
+                </p>
+              }
               @if (printerRows(a).length) {
                 <ul class="printer-report" [attr.data-testid]="'print-agent-report-' + a.id">
                   @for (p of printerRows(a); track p.role) {
@@ -398,9 +434,21 @@ import {
         color: #15803d;
         margin: 0;
       }
-      .disclaimer-mode .warn {
+      .disclaimer-mode .warn,
+      .hint.warn {
         color: #b45309;
         margin: 0;
+      }
+      .update-banner {
+        max-width: 40rem;
+        margin: 0.75rem 0 1.25rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid #f59e0b;
+        background: #fffbeb;
+        border-radius: 8px;
+      }
+      .update-banner p {
+        margin: 0 0 0.35rem;
       }
     `,
   ],
@@ -428,6 +476,8 @@ export class PrintSettingsComponent implements OnInit {
   disclaimerMode: 'auto' | 'on' | 'off' = 'auto';
   paperMm: 58 | 80 = 58;
   printProtocol: 'escpos' | 'plain' = 'escpos';
+  readonly defaultUpdateUrl =
+    'https://github.com/satisfecho/pos/blob/development/scripts/print-agent/print_agent.py';
 
   ngOnInit(): void {
     this.reload();

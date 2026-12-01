@@ -197,6 +197,16 @@ def agent_heartbeat(
     out["thermal_paper_mm"] = paper_mm
     out["thermal_paper_columns"] = print_svc.thermal_paper_columns(paper_mm)
     out["thermal_print_protocol"] = protocol
+    from .print_agent_version import agent_version_info
+
+    reported = None
+    if isinstance(out.get("last_report"), dict):
+        reported = out["last_report"].get("agent_version")
+    ver = agent_version_info(reported if isinstance(reported, str) else None)
+    out["expected_agent_version"] = ver["expected_version"]
+    out["update_available"] = ver["update_available"]
+    out["update_url"] = ver["update_url"]
+    out["docs_url"] = ver["docs_url"]
     return out
 
 

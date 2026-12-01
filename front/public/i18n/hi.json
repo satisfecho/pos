@@ -2753,7 +2753,9 @@
     "PRINTING_PROTOCOL_ESCPOS": "थर्मल ESC/POS (किचन / रसीद)",
     "PRINTING_PROTOCOL_PLAIN": "सादा पाठ (ऑफिस प्रिंटर, जैसे HP ENVY)",
     "PRINTING_PROTOCOL_HINT": "ESC/POS थर्मल रोल प्रिंटर के लिए है। ऑफिस प्रिंटर ESC बाइट्स को स्माइली दिखाते हैं और पेज तोड़ते हैं — Plain चुनें।",
-    "PRINTING_PROTOCOL_PLAIN_WARN": "Plain text ऑफिस प्रिंटर पर टेस्ट के लिए है। प्रोडक्शन किचन के लिए असली ESC/POS थर्मल चाहिए।"
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Plain text ऑफिस प्रिंटर पर टेस्ट के लिए है। प्रोडक्शन किचन के लिए असली ESC/POS थर्मल चाहिए।",
+    "PRINTING_AGENT_UPDATE": "कृपया प्रिंट एजेंट अपडेट करें — नया संस्करण यहाँ उपलब्ध है:",
+    "PRINTING_AGENT_UPDATE_VERSIONS": "इंस्टॉल → अपेक्षित:"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

@@ -354,6 +354,44 @@ class TestPrintJobs(PgClientTestCase):
         )
         self.assertEqual(bad_role.status_code, 400)
 
+    def test_print_agent_version_constant_matches_script(self) -> None:
+        from pathlib import Path
+        import re
+
+        from app.print_agent_version import EXPECTED_PRINT_AGENT_VERSION
+
+        script = Path(__file__).resolve().parents[2] / "scripts" / "print-agent" / "print_agent.py"
+        if not script.is_file():
+            # Docker image may not mount scripts/; skip then.
+            self.skipTest("print_agent.py not mounted")
+        text = script.read_text(encoding="utf-8")
+        m = re.search(r'^AGENT_VERSION\s*=\s*"([^"]+)"', text, re.M)
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group(1), EXPECTED_PRINT_AGENT_VERSION)
+
+    def test_bridge_status_includes_agent_version_fields(self) -> None:
+        h = _bearer_headers(self.owner_a)
+        agent = self.client.post(
+            "/tenant/print-agents",
+            headers=h,
+            json={"device_id": "pi-ver"},
+        ).json()
+        token = agent["token"]
+        hb = self.client.post(
+            "/print-agent/heartbeat",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"agent_version": "0.0.1", "dry_run": True, "printers": []},
+        )
+        self.assertEqual(hb.status_code, 200, hb.text)
+        self.assertTrue(hb.json().get("update_available"))
+        self.assertIn("update_url", hb.json())
+        st = self.client.get("/print-jobs/status", headers=h)
+        self.assertEqual(st.status_code, 200, st.text)
+        body = st.json()
+        self.assertTrue(body.get("update_available"))
+        self.assertEqual(body.get("reported_agent_version"), "0.0.1")
+        self.assertTrue(body.get("expected_agent_version"))
+
     def test_thermal_print_protocol_plain_on_jobs(self) -> None:
         h = _bearer_headers(self.owner_a)
         r = self.client.put(

@@ -2557,7 +2557,9 @@
     "PRINTING_PROTOCOL_ESCPOS": "Thermique ESC/POS (cuisine / ticket)",
     "PRINTING_PROTOCOL_PLAIN": "Texte brut (bureau, ex. HP ENVY)",
     "PRINTING_PROTOCOL_HINT": "ESC/POS pour imprimantes thermiques. Les jet d’encre de bureau affichent des smileys et coupent les pages — choisissez Texte brut.",
-    "PRINTING_PROTOCOL_PLAIN_WARN": "Texte brut pour tests sur imprimante de bureau. En production, il faut une thermique ESC/POS."
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Texte brut pour tests sur imprimante de bureau. En production, il faut une thermique ESC/POS.",
+    "PRINTING_AGENT_UPDATE": "Veuillez mettre à jour l’agent d’impression — une nouvelle version est disponible ici :",
+    "PRINTING_AGENT_UPDATE_VERSIONS": "Installée → attendue :"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

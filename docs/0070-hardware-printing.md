@@ -124,6 +124,12 @@ Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser pr
 
 Every agent ticket includes a **`Printed: YYYY-MM-DD HH:MM`** line (tenant timezone when configured). Kitchen and bar staff can see when the slip was made under rush.
 
+### Agent version check
+
+The agent reports `AGENT_VERSION` (and a short script SHA) on each heartbeat. The API compares it to `EXPECTED_PRINT_AGENT_VERSION` in `back/app/print_agent_version.py` (must match `scripts/print-agent/print_agent.py`).
+
+If they differ, Settings → Printing shows an update banner with the GitHub script URL, and the agent logs the same hint once. Bump **both** constants when you change the agent.
+
 ### Office printers (HP ENVY, etc.) vs thermal
 
 The LAN agent defaults to **ESC/POS** for kitchen/receipt **thermal** printers. An office inkjet (e.g. HP ENVY 5000) on raw `:9100` will:

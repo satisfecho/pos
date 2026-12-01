@@ -2753,7 +2753,9 @@
     "PRINTING_PROTOCOL_ESCPOS": "Tèrmica ESC/POS (cuina / tiquet)",
     "PRINTING_PROTOCOL_PLAIN": "Text pla (oficina, p. ex. HP ENVY)",
     "PRINTING_PROTOCOL_HINT": "ESC/POS és per a impressores tèrmiques. Les d’oficina imprimeixen bytes ESC com a smileys i parteixen pàgines — useu Text pla.",
-    "PRINTING_PROTOCOL_PLAIN_WARN": "Text pla és per proves en impressores d’oficina. En producció cal una tèrmica ESC/POS."
+    "PRINTING_PROTOCOL_PLAIN_WARN": "Text pla és per proves en impressores d’oficina. En producció cal una tèrmica ESC/POS.",
+    "PRINTING_AGENT_UPDATE": "Actualitzeu l’agent d’impressió: hi ha una versió nova a:",
+    "PRINTING_AGENT_UPDATE_VERSIONS": "Instal·lada → esperada:"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
