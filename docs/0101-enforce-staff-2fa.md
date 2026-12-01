@@ -25,6 +25,33 @@ After they confirm TOTP (and save recovery codes), they can use the app again.
 | Disable 2FA (password) | Allowed | Blocked (`otp_disable_blocked_enforced`) |
 | Reset authenticator (password) | Allowed | Allowed - replaces secret; confirm code again |
 
+## Lockout recovery (ops)
+
+If the authenticator was overwritten and recovery codes are lost, an operator with host DB access can clear OTP for that user (password login works again; user re-enrolls in Settings → Security):
+
+1. Prefer a saved **recovery code** at `POST /token/otp` first (`XXXX-XXXX`).
+2. Otherwise clear on the host (example email only; do not paste secrets into tasks/commits):
+
+```bash
+docker compose exec -T back python - <<'PY'
+from sqlmodel import Session, select
+from app.db import engine
+from app import models, otp_recovery
+email = "user@domain.example"
+with Session(engine) as s:
+    u = s.exec(select(models.User).where(models.User.email == email)).first()
+    assert u, "user not found"
+    otp_recovery.delete_recovery_codes_for_user(s, u.id)
+    u.otp_secret = None
+    u.otp_enabled = False
+    s.add(u)
+    s.commit()
+    print("otp_cleared", u.id, u.email)
+PY
+```
+
+3. User signs in with password only, then enables 2FA again and **saves the new recovery codes**.
+
 ## API / schema
 
 - Column: `tenant.require_staff_otp` (boolean, default false). Migration `20261130192400_tenant_require_staff_otp.sql`.
