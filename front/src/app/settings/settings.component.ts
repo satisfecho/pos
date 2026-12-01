@@ -2392,12 +2392,15 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                   </div>
                   <h3 class="subsection-title">{{ 'SETTINGS.CAREERS' | translate }}</h3>
                   <p class="subsection-desc">{{ 'SETTINGS.CAREERS_DESC' | translate }}</p>
-                  <div class="form-group check-row">
-                    <label class="check-label-wrap">
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
                       <input type="checkbox" [(ngModel)]="formData.careers_enabled" name="careers_enabled" />
-                      <span class="check-label">{{ 'SETTINGS.CAREERS_ENABLED' | translate }}</span>
+                      <span class="slider round"></span>
                     </label>
-                    <p class="hint">{{ 'SETTINGS.CAREERS_ENABLED_HINT' | translate }}</p>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.CAREERS_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.CAREERS_ENABLED_HINT' | translate }}</p>
+                    </div>
                   </div>
                   @if (formData.careers_enabled) {
                     <div class="form-group">
