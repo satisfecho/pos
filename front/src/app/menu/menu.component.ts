@@ -1246,8 +1246,9 @@ export class MenuComponent implements OnInit, OnDestroy {
   // ORDER SUBMISSION
   // ============================================
   submitOrder() {
-    // Check if table is active
-    if (!this.tableIsActive()) {
+    // Guests need an active table session. Staff menu links may start an order
+    // on a closed table; POST /menu/.../order re-activates with staff_access.
+    if (!this.tableIsActive() && !this.staffAccess) {
       alert('This table is not accepting orders. Please ask staff for assistance.');
       return;
     }

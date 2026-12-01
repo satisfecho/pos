@@ -138,3 +138,21 @@ class TestMenuOrderStaffInactiveTable(PgClientTestCase):
         )
         self.assertEqual(r.status_code, 200, r.text)
         self.assertTrue((r.json().get("token") or "").strip())
+
+    def test_guest_get_menu_blocked_when_inactive(self) -> None:
+        r = self.client.get(f"/menu/{self.table.token}")
+        self.assertEqual(r.status_code, 403, r.text)
+        detail = r.json().get("detail") or {}
+        self.assertEqual(detail.get("code"), "TABLE_CLOSED")
+
+    def test_staff_get_menu_allowed_when_inactive(self) -> None:
+        staff_token = _sign_staff_menu_token(self.table.token)
+        r = self.client.get(
+            f"/menu/{self.table.token}",
+            params={"staff_access": staff_token},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertFalse(body.get("table_is_active"))
+        self.assertFalse(body.get("table_requires_pin"))
+        self.assertGreaterEqual(len(body.get("products") or []), 1)

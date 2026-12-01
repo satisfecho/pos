@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Tables canvas Unjoin:** Unjoin is also in the side panel when a joined table is selected (still in the top bar).
 - **Tables join with open party:** Staff can join a free table onto one that already has an active session, open order, or seated reservation (expand a party). Joining two occupied tables, or any booked table, is still blocked (`docs/0051-table-groups-mvp.md`).
 - **Staff orders empty joined table:** `?table=` includes joined group members so the party order appears; empty scope shows **Start order** (staff menu). Staff toasts auto-dismiss after 4s. Canvas **Open order** uses a sibling `active_order_id` when the selected joined table has none.
+- **Start order on closed table:** Staff menu with `staff_access` can load and submit when the table session is inactive (joined free tables / Start order). Guests still get the closed screen.
 
 ### Fixed
 

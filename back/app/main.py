@@ -13402,7 +13402,12 @@ def get_menu(
         table_row[6],
     )
 
-    if not table.is_active:
+    # Guests see "table closed" when the session is inactive. Valid staff_access
+    # (Start order / Open menu) may load the menu anyway; POST /order re-activates.
+    staff_menu_ok = bool(
+        staff_access and _verify_staff_menu_token(table_token, staff_access)
+    )
+    if not table.is_active and not staff_menu_ok:
         # Return tenant/table info so the frontend can show a branded "table closed" page
         tenant = session.exec(
             select(models.Tenant).where(models.Tenant.id == table.tenant_id)
