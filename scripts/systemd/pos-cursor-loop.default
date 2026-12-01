@@ -10,3 +10,7 @@
 # AGENT_CURSOR_TIMEOUT_MINUTES=25
 # OLLAMA_MODEL=Gemma4:latest
 # OLLAMA_HOST=http://127.0.0.1:11434
+
+# amvara9 (production checkout /development/pos): keep master; logs + alerting only.
+# Coding + promote live on amvara3 (development). Deploy is GitHub Actions on push to master.
+# AGENT_LOOP_MODE=prod-ops

@@ -3,7 +3,7 @@
 Date: 2026-10-03  
 Updated: 2026-11-30
 
-**amvara3 is the POS development / agent-loop host.** Production is **amvara9** (deploy from `master`). Do not treat tunix, machtnix, or garnix as the live POS lab stack unless that changes here.
+**amvara3 is the POS development / full agent-loop host** (`development`). Production is **amvara9** (deploy from `master`; loop mode **`AGENT_LOOP_MODE=prod-ops`** = logs + alerting only). Do not treat tunix, machtnix, or garnix as the live POS lab stack unless that changes here.
 
 ## Browser
 

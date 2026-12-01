@@ -138,6 +138,15 @@ Same idea as **mac-stats-reviewer** `agents/run.sh`, but named for clarity: one 
 | **`./agents2/pos-cursor-loop.sh promote`** (or **`009`**, **`deploy`**) | Run **009** daily promote: merge **`development` → `master`** via **`scripts/promote-development-to-master.sh`** when cadence allows (default ≥24h since last master tip and development is ahead). No **`cursor-agent`**. Disable with **`AGENT_PROMOTE=0`**. |
 | **`./agents2/pos-cursor-loop.sh help`** | Usage. |
 
+**Host roles:**
+
+| Host | Checkout | Loop mode | Role |
+|------|----------|-----------|------|
+| **amvara3** | `development` | `AGENT_LOOP_MODE=full` (default) | Coding agents, FEAT intake, committer, **009 promote** (`development` → `master`) |
+| **amvara9** | `master` (`/development/pos`) | `AGENT_LOOP_MODE=prod-ops` | Docker log preflight + severe-log GitHub alerts only. **No** `git-sync-development`, coding, or promote. Deploy is **GitHub Actions** on push to `master` (SSH reset to `master`). |
+
+Set prod-ops in `/etc/default/pos-cursor-loop` on amvara9 (`AGENT_LOOP_MODE=prod-ops`), then `systemctl restart pos-cursor-loop`.
+
 **Keep the loop running (reboot-safe):** on the host (e.g. amvara9 / amvara3), install once as root:
 
 ```bash
