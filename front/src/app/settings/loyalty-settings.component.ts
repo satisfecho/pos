@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -288,11 +288,9 @@ import { ApiService, LoyaltyMembership, LoyaltyProgram } from '../services/api.s
               </button>
             </span>
           </label>
-          @if (walletDetail()) {
-            <p class="hint wallet-note">{{ walletDetail() }}</p>
-          } @else {
-            <p class="hint wallet-note">{{ 'SETTINGS.LOYALTY_WALLET_NOTE' | translate }}</p>
-          }
+          <p class="hint wallet-note" data-testid="loyalty-wallet-status-hint">
+            {{ walletStatusKey() | translate }}
+          </p>
         </section>
 
         <div class="actions">
@@ -410,6 +408,7 @@ import { ApiService, LoyaltyMembership, LoyaltyProgram } from '../services/api.s
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .section-header h2 {
@@ -611,7 +610,7 @@ export class LoyaltySettingsComponent implements OnInit {
   program = signal<LoyaltyProgram | null>(null);
   members = signal<LoyaltyMembership[]>([]);
   joinUrl = signal('');
-  walletDetail = signal('');
+  walletStatusKey = signal('SETTINGS.LOYALTY_WALLET_NOTE');
   memberSearch = '';
   copiedToken = signal<string | null>(null);
   deletingId = signal<number | null>(null);
@@ -632,6 +631,32 @@ export class LoyaltySettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.reload();
+  }
+
+  /** Map platform Wallet readiness to an i18n Settings key (#468). */
+  private resolveWalletStatusKey(p: LoyaltyProgram): string {
+    const w = p.wallet;
+    if (!w) return 'SETTINGS.LOYALTY_WALLET_NOTE';
+    const appleAvail = !!w.apple_wallet_available;
+    const googleAvail = !!w.google_wallet_available;
+    const appleCfg = !!w.apple_wallet_configured;
+    const googleCfg = !!w.google_wallet_configured;
+    if (appleAvail && googleAvail) return 'SETTINGS.LOYALTY_WALLET_READY';
+    if (p.wallet_passes_enabled === false && (appleCfg || googleCfg)) {
+      return 'SETTINGS.LOYALTY_WALLET_TENANT_DISABLED';
+    }
+    if (appleAvail) {
+      return googleCfg
+        ? 'SETTINGS.LOYALTY_WALLET_GOOGLE_FILES_MISSING'
+        : 'SETTINGS.LOYALTY_WALLET_APPLE_ONLY';
+    }
+    if (googleAvail) {
+      return appleCfg
+        ? 'SETTINGS.LOYALTY_WALLET_APPLE_FILES_MISSING'
+        : 'SETTINGS.LOYALTY_WALLET_GOOGLE_ONLY';
+    }
+    if (appleCfg || googleCfg) return 'SETTINGS.LOYALTY_WALLET_PLATFORM_PARTIAL';
+    return 'SETTINGS.LOYALTY_WALLET_NOT_CONFIGURED';
   }
 
   tierLabel(tier: string | null | undefined): string {
@@ -714,7 +739,7 @@ export class LoyaltySettingsComponent implements OnInit {
             ? `${window.location.origin}${p.join_path}`
             : p.join_path || '',
         );
-        this.walletDetail.set(p.wallet?.detail || '');
+        this.walletStatusKey.set(this.resolveWalletStatusKey(p));
         this.dirty.set(false);
         this.loading.set(false);
       },

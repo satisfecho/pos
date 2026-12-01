@@ -1,8 +1,9 @@
-"""LiveKit reservation agent helpers (token mint + tenant allowlist).
+"""LiveKit reservation agent helpers (token mint + tenant enablement).
 
 Secrets stay in config.env. The optional LiveKit Agents worker lives under
 ``back/livekit_reservation_agent/`` and calls existing public reservation APIs;
-this module only supports guest room join when LiveKit is configured.
+this module only supports guest room join when LiveKit is configured and the
+tenant has enabled the feature in Settings (#466).
 """
 
 from __future__ import annotations
@@ -17,7 +18,12 @@ from .settings import settings
 
 
 def parse_tenant_id_allowlist(raw: str | None) -> set[int]:
-    """Parse comma-separated tenant ids. Empty / whitespace → empty set (feature off)."""
+    """Parse comma-separated tenant ids. Empty / whitespace → empty set.
+
+    Empty allowlist means: any tenant may use the feature when their Settings
+    toggle is on (platform kill-switch off). Non-empty = staged rollout / kill-switch:
+    tenant must be listed **and** have the toggle on.
+    """
     if not raw or not str(raw).strip():
         return set()
     out: set[int] = set()
@@ -41,12 +47,47 @@ def livekit_reservation_agent_configured() -> bool:
     )
 
 
-def livekit_reservation_agent_enabled_for_tenant(tenant_id: int) -> bool:
-    """Pilot allowlist: tenant must be listed and LiveKit credentials present."""
+def livekit_reservation_agent_allowlist_allows(tenant_id: int) -> bool:
+    """Platform allowlist gate: empty allowlist = all tenants; else must be listed."""
+    allowed = parse_tenant_id_allowlist(settings.livekit_reservation_agent_tenant_ids)
+    if not allowed:
+        return True
+    return tenant_id in allowed
+
+
+def livekit_reservation_agent_enabled_for_tenant(
+    tenant_id: int,
+    *,
+    tenant_toggle: bool = False,
+) -> bool:
+    """Guest session mint allowed when platform LiveKit OK + allowlist + tenant toggle.
+
+    Decision (#466): LiveKit platform creds required; if allowlist non-empty, tenant
+    must be listed **and** ``reservation_agent_enabled``; if allowlist empty, tenant
+    toggle alone is enough. Master tenant toggle defaults **off**.
+    """
     if not livekit_reservation_agent_configured():
         return False
-    allowed = parse_tenant_id_allowlist(settings.livekit_reservation_agent_tenant_ids)
-    return tenant_id in allowed
+    if not tenant_toggle:
+        return False
+    return livekit_reservation_agent_allowlist_allows(tenant_id)
+
+
+def reservation_agent_channels(
+    *,
+    enabled: bool,
+    chat_enabled: bool = True,
+    voice_enabled: bool = True,
+) -> list[str]:
+    """Channels advertised when the agent is effectively enabled for the tenant."""
+    if not enabled:
+        return []
+    channels: list[str] = []
+    if voice_enabled:
+        channels.append("voice")
+    if chat_enabled:
+        channels.append("chat")
+    return channels
 
 
 def mint_livekit_guest_token(

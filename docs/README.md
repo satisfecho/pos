@@ -15,10 +15,11 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Multi-agent task loop + GitHub Issues handoff | [agent-loop.md](agent-loop.md) |
 | Deploy to a server | [0004-deployment.md](0004-deployment.md) |
 | Set up CI/CD (amvara9) | [0001-ci-cd-amvara9.md](0001-ci-cd-amvara9.md) |
+| POS **development** host (amvara3, agent loop, sslip.io) | [pos-dev-amvara3.md](pos-dev-amvara3.md) |
 | Configure Gmail for email | [0056-gmail-setup.md](0056-gmail-setup.md) |
 | Troubleshoot missing reservation confirmation email | [0030-reservation-confirmation-email-troubleshooting.md](0030-reservation-confirmation-email-troubleshooting.md) |
 | Understand reservations / waiting list (staff + public) | [0011-table-reservation-user-guide.md](0011-table-reservation-user-guide.md) |
-| LiveKit voice/chat reservation agent pilot | [0093-livekit-reservation-agents.md](0093-livekit-reservation-agents.md) |
+| LiveKit voice/chat reservation agent (Settings toggle) | [0093-livekit-reservation-agents.md](0093-livekit-reservation-agents.md) |
 | Tax-inclusive vs exclusive menu price labels | [0094-price-display-mode.md](0094-price-display-mode.md) |
 | Guest / staff Satisfecho Delivery (checkout, courier, track) | [0053-satisfecho-delivery-order-channel.md](0053-satisfecho-delivery-order-channel.md) |
 | Enable or understand SaaS signup paywall (keep off until runbook) | [0052-saas-signup-paywall.md](0052-saas-signup-paywall.md) |
@@ -44,6 +45,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Doc | Description |
 |-----|-------------|
 | [0001-ci-cd-amvara9.md](0001-ci-cd-amvara9.md) | CI/CD: deploy to amvara9 on push to master (GitHub Actions, SSH key, secrets); daily demo data reset cron for tenant 1; hourly unpaid public Satisfecho Delivery cleanup cron (all tenants). |
+| [pos-dev-amvara3.md](pos-dev-amvara3.md) | **POS development machine:** amvara3 checkout, compose overlay, `127.0.0.1:14202`, public `pos-dev.*.sslip.io`, agent loop. Production stays on amvara9. |
 | [0073-google-analytics.md](0073-google-analytics.md) | GA4 gtag: measurement ID via gitignored `.secrets`, injected at front container start (never commit the ID). |
 | [0004-deployment.md](0004-deployment.md) | Deployment guide: configuration (API_URL, WS_URL, CORS), deploy steps (git pull, compose, migrations, seeds, optional demo reset). See also [0027](0027-amvara9-menu-images-troubleshooting.md) for uploads 404. |
 | [0057-deploy-css-fix-amvara9.md](0057-deploy-css-fix-amvara9.md) | **Shipped:** stale front build on deploy - `deploy-amvara9.sh` `--no-cache` front + `index.html` no-cache headers; historical incident notes. |
@@ -59,7 +61,12 @@ This folder contains deployment guides, feature documentation, implementation pl
 |-----|-------------|
 | [0005-email-sending-options.md](0005-email-sending-options.md) | **Research only** - provider comparison (Proton, SendGrid, Resend, Gmail); not a shipping checklist. Ops: [0056](0056-gmail-setup.md), [0030](0030-reservation-confirmation-email-troubleshooting.md). |
 | [0056-gmail-setup.md](0056-gmail-setup.md) | Gmail setup: create account, 2FA, App Password, POS Settings → Email (SMTP). |
+| [0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md) | Global SMTP primary + optional `SMTP_FALLBACK_*`; symlink `.env` → `config.env`; km0digital 587 vs 465. |
+| [0099-prod-log-review-gap-password-reset.md](0099-prod-log-review-gap-password-reset.md) | Why password-reset confirm 500 was latent; 001 local log reviewer skips filing prod ASGI incidents. |
+| [0102-pre-commit-secret-scan.md](0102-pre-commit-secret-scan.md) | Pre-commit hook blocks staged passwords / API keys / `config.env`; install via `scripts/install-git-hooks.sh`. |
+| [0103-secret-leak-autoshelve-config-env-bak.md](0103-secret-leak-autoshelve-config-env-bak.md) | Autoshelve leaked `config.env.bak`; do not follow GitGuardian amend/force-push advice; purge via rotation + support. |
 | [0079-newsletter.md](0079-newsletter.md) | Newsletter campaigns (#435): Settings → Newsletter over the same tenant SMTP path; audience from billing/reservations. |
+| [0095-daily-owner-digest.md](0095-daily-owner-digest.md) | Daily owner operational digest (#464): Settings → Email; default off; tenant SMTP. |
 | [0080-stripe-crypto-stablecoin-payments.md](0080-stripe-crypto-stablecoin-payments.md) | Guest Pay with crypto (#439): Stripe stablecoin / Crypto PaymentIntent; Settings toggle; menu + delivery. |
 | [0030-reservation-confirmation-email-troubleshooting.md](0030-reservation-confirmation-email-troubleshooting.md) | **Ops:** booking has email but no confirmation - diagnose script, log strings, tenant vs global SMTP. |
 
@@ -70,19 +77,24 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Doc | Description |
 |-----|-------------|
 | [0011-table-reservation-user-guide.md](0011-table-reservation-user-guide.md) | Table reservations: staff flows, public booking at `/book/:tenantId`, view/cancel at `/reservation?token=...`; public waiting list at `/waitlist/:tenantId` and staff Waiting list tab. Guest feedback trends/CSV: [0064](0064-guest-feedback-analytics.md). |
-| [0093-livekit-reservation-agents.md](0093-livekit-reservation-agents.md) | Optional LiveKit Agents voice/chat pilot for reservations (#456): allowlisted tenants, session mint, worker calling public book/cancel APIs. |
+| [0093-livekit-reservation-agents.md](0093-livekit-reservation-agents.md) | LiveKit Agents voice/chat for reservations (#456/#457/#466): tenant Settings toggle (default off), optional env allowlist, session mint, worker, guest join `/reservation-agent-pilot.html`, CTA on `/book`. |
 | [0094-price-display-mode.md](0094-price-display-mode.md) | Tenant `price_display_mode` (#455): inclusive (default) vs exclusive menu unit labels; payable totals stay server-authoritative. |
 | [0014-provider-portal.md](0014-provider-portal.md) | Provider (supplier) portal at `/provider` - not the courier portal (`/courier`; see [0053](0053-satisfecho-delivery-order-channel.md)). |
 | [0015-kitchen-display.md](0015-kitchen-display.md) | Kitchen display: full-screen at `/kitchen` (and `/bar`); as many prep stations as needed, each product on one station so that display shows only what it must prepare; auto-refresh, WebSocket, optional sound; Satisfecho Delivery cards use table label “Satisfecho Delivery” (not shown once `out_for_delivery`); highlighted order/item comments (#284). |
 | [0078-customer-facing-display.md](0078-customer-facing-display.md) | Customer-facing order display (#434): public `/display/{table_token}` second screen for counter/coffee-shop; staff opens from `/staff/orders` (Customer display). Smoke: `npm run test:customer-display --prefix front` ([testing.md](testing.md)). |
 | [0079-newsletter.md](0079-newsletter.md) | Tenant newsletter (#435): Settings → Newsletter; audience from billing customers and/or reservations; consent gate; SMTP send + open/click tracking. Smoke: `npm run test:newsletter-settings --prefix front` ([testing.md](testing.md)). |
-| [0016-reports.md](0016-reports.md) | Reports (Sales & Revenue): date range, summary (incl. overbooking slots when &gt; 0), by product/category/table/waiter, CSV/Excel export. |
+| [0016-reports.md](0016-reports.md) | Reports (Sales & Revenue): date range, summary (incl. overbooking slots when &gt; 0), by product/category/table/waiter, CSV/Excel export. Roles: owner, admin, accountant (`report:read`). |
 | [0017-billing-customers-factura.md](0017-billing-customers-factura.md) | Billing customers (Factura): register company details, search, print invoice with “Bill to”. See also VeriFactu [0018](0018-verifactu-fiscal-invoicing.md). Club loyalty builds on customer identity: [0066](0066-club-loyalty.md). |
 | [0018-verifactu-fiscal-invoicing.md](0018-verifactu-fiscal-invoicing.md) | VeriFactu-oriented fiscal invoicing: tenant `fiscal_mode` (off/test/live), hash chain, ValidarQR URL, sandbox submit, immutability + anulación; **no invented production AEAT SOAP**. See also [0065](0065-verifactu-production.md). |
 | [0028-tenant-public-branding.md](0028-tenant-public-branding.md) | Tenant public branding (shipped): background colour and header image for book, menu, reservation-view, waitlist, and guest feedback. |
 | [0059-platform-operator-portal.md](0059-platform-operator-portal.md) | Platform operator portal: SaaS metrics and tenant oversight. |
 | [0092-platform-operator-insights.md](0092-platform-operator-insights.md) | Platform operator insights: Top 10 active clients, sort notes, no Angular Material. |
 | [0093-platform-feature-digest.md](0093-platform-feature-digest.md) | Platform monthly feature digest to verified owners (#453): SMTP settings, consent, unsubscribe. |
+| [0095-daily-owner-digest.md](0095-daily-owner-digest.md) | Per-tenant daily owner digest email (#464): sales + unpaid + low stock; Settings → Email; default off. |
+| [0097-strict-must-pay-to-close.md](0097-strict-must-pay-to-close.md) | Optional strict must-pay-to-close (#465): block unpaid close/finish/soft-delete by channel; owner/admin password override. |
+| [0101-enforce-staff-2fa.md](0101-enforce-staff-2fa.md) | Tenant enforce staff 2FA (#481): Settings → Security toggle; enrollment gate; reset vs disable. |
+| [0103-owner-onboarding-checklist.md](0103-owner-onboarding-checklist.md) | Owner/admin setup checklist (#463): staff home + Settings → Setup; SMTP, products, payments / cash-only ack; per-user dismiss. |
+| [0104-floor-surcharge.md](0104-floor-surcharge.md) | Per-floor terrace/floor surcharge % (#482): default off; live on unpaid table orders; snapshotted at mark-paid; staff Tables UI + order/fiscal surfaces. |
 | [0051-table-groups-mvp.md](0051-table-groups-mvp.md) | Floor-plan table join/unjoin (**shipped** reference): combined seats and reservation pool for joined tables - not restaurant multi-location groups ([0054](0054-restaurant-groups.md)). |
 | [0052-saas-signup-paywall.md](0052-saas-signup-paywall.md) | Hard paywall for restaurant signups: trial/subscribe before staff app (issue #296). Includes guided `/register`/`/signup` wizard steps and 402-exempt priming paths. Keep off until ready; production enablement checklist in the doc (see also amvara9 § SaaS paywall in 0001). |
 | [0088-owner-signup-email-verify-inactive-tenants.md](0088-owner-signup-email-verify-inactive-tenants.md) | Owner signup 6-digit email verify, platform notify, and inactive tenant soft/hard delete (#442). |
@@ -112,7 +124,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0032-github-issues-roadmap.md](0032-github-issues-roadmap.md) | GitHub **#52-#54**: umbrella theme table (keep aligned with root [ROADMAP.md](../ROADMAP.md)). |
 | [0061-multi-warehouse-inventory.md](0061-multi-warehouse-inventory.md) | Multi-warehouse inventory MVP (#320): warehouses, receive/adjust attribution, stock filter. |
 | [0069-branch-hub-fulfillment.md](0069-branch-hub-fulfillment.md) | Central kitchen → branches (#323): ADR (linked tenants + hub) + hub fulfillment / prepared-at-HQ MVP. |
-| [0062-pos-migration-import.md](0062-pos-migration-import.md) | Import from existing POS (#321): products/categories CSV CLI, dry-run/apply, cutover runbook. |
+| [0062-pos-migration-import.md](0062-pos-migration-import.md) | Import from existing POS: products (#321), tables + billing customers CSV (#467); dry-run/apply + staff UI. |
 | [0063-offline-capable-client.md](0063-offline-capable-client.md) | Offline POS client (#319/#333): ADR + threat model; staff cash + deferred card intent queue; fiscal online-only. |
 | [0064-guest-feedback-analytics.md](0064-guest-feedback-analytics.md) | Guest feedback staff trends + CSV export; receipt QR link format (#325). |
 | [0065-verifactu-production.md](0065-verifactu-production.md) | VeriFactu production path: Phase 0 build-vs-buy ADR (prefer certified middleware), certification status, live-mode gate, QR/hash/sandbox notes (#326). |

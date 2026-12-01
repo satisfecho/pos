@@ -1,10 +1,11 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import {
   ApiService,
+  OnboardingChecklist,
   PersonalProviderPatch,
   Provider,
   ProviderCreate,
@@ -35,7 +36,9 @@ import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upl
 
 type SettingsSectionId =
   | 'general'
+  | 'setup'
   | 'navigation'
+  | 'access-rights'
   | 'contact'
   | 'hours'
   | 'payments'
@@ -69,7 +72,9 @@ const SETTINGS_SECTION_ALIASES: Record<string, SettingsSectionId> = {
 /** Public hash slug per section (e.g. `/settings#openinghours`). */
 const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
   general: 'general',
+  setup: 'setup',
   navigation: 'navigation',
+  'access-rights': 'access-rights',
   contact: 'contact',
   hours: 'openinghours',
   payments: 'payments',
@@ -138,6 +143,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           <button
             type="button"
             class="settings-nav-item"
+            data-testid="settings-setup-tab"
+            [class.active]="activeSection() === 'setup'"
+            (click)="selectSection('setup')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+            <span>{{ 'SETTINGS.SETUP_TAB' | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="settings-nav-item"
             data-testid="settings-navigation-tab"
             [class.active]="activeSection() === 'navigation'"
             (click)="selectSection('navigation')">
@@ -145,6 +163,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               <path d="M4 6h16M4 12h16M4 18h10"/>
             </svg>
             <span>{{ 'SETTINGS.NAVIGATION_UI_TAB' | translate }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="settings-nav-item"
+            data-testid="settings-access-rights-tab"
+            [class.active]="activeSection() === 'access-rights'"
+            (click)="selectSection('access-rights')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span>{{ 'SETTINGS.ACCESS_RIGHTS_TAB' | translate }}</span>
           </button>
           
           <button 
@@ -438,6 +469,78 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               }
             </form>
           </div>
+        } @else if (activeSection() === 'access-rights') {
+          <div class="section" data-testid="settings-access-rights-section">
+            <div class="section-header">
+              <h2>{{ 'SETTINGS.ACCESS_RIGHTS_TITLE' | translate }}</h2>
+              <p>{{ 'SETTINGS.ACCESS_RIGHTS_HINT' | translate }}</p>
+            </div>
+            <form (ngSubmit)="saveSettings()" class="settings-form">
+              <h3 class="subsection-title">{{ 'SETTINGS.ACCESS_UNMARK_PAID_TITLE' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.ACCESS_UNMARK_PAID_HINT' | translate }}</p>
+              @for (role of unmarkPaidRoleOptions; track role) {
+                <div class="form-group checkbox-row">
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      [id]="'unmark_role_' + role"
+                      [checked]="isUnmarkPaidRoleEnabled(role)"
+                      [disabled]="role === 'owner'"
+                      (change)="toggleUnmarkPaidRole(role, $event)"
+                      [attr.data-testid]="'settings-unmark-role-' + role"
+                    />
+                    <span class="slider round"></span>
+                  </label>
+                  <div>
+                    <label class="check-label" [attr.for]="'unmark_role_' + role">
+                      {{ ('USERS.ROLES.' + role.toUpperCase()) | translate }}
+                      @if (role === 'owner') {
+                        <span class="optional">({{ 'SETTINGS.ACCESS_ROLE_ALWAYS' | translate }})</span>
+                      }
+                    </label>
+                  </div>
+                </div>
+              }
+
+              <div class="divider"></div>
+
+              <h3 class="subsection-title">{{ 'SETTINGS.ACCESS_DELETE_PAID_TITLE' | translate }}</h3>
+              <div class="form-group checkbox-row">
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="formData.delete_paid_orders_owner_only"
+                    name="delete_paid_orders_owner_only"
+                    data-testid="settings-delete-paid-orders-owner-only"
+                  />
+                  <span class="slider round"></span>
+                </label>
+                <div>
+                  <label class="check-label">{{ 'SETTINGS.DELETE_PAID_ORDERS_OWNER_ONLY' | translate }}</label>
+                  <p class="hint">{{ 'SETTINGS.DELETE_PAID_ORDERS_OWNER_ONLY_HINT' | translate }}</p>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" (click)="cancel()">{{ 'SETTINGS.CANCEL' | translate }}</button>
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                  {{ saving() ? ('SETTINGS.SAVING' | translate) : ('SETTINGS.SAVE_CHANGES' | translate) }}
+                </button>
+              </div>
+              @if (error()) {
+                <div class="toast error">
+                  <span>{{ error() }}</span>
+                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                </div>
+              }
+              @if (success()) {
+                <div class="toast success">
+                  <span>{{ success() }}</span>
+                  <button type="button" class="toast-close" (click)="dismissSuccessToast()" aria-label="Dismiss">×</button>
+                </div>
+              }
+            </form>
+          </div>
         } @else if (activeSection() === 'taxes') {
           <!-- Taxes (IVA) Section -->
           <div class="section" data-testid="settings-taxes-section">
@@ -474,6 +577,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <option value="exclusive">{{ 'SETTINGS.PRICE_DISPLAY_EXCLUSIVE' | translate }}</option>
                   </select>
                   <small class="field-hint">{{ 'SETTINGS.PRICE_DISPLAY_HINT' | translate }}</small>
+                </div>
+                <div class="form-group" style="margin-top: 1rem;">
+                  <label for="billing_customer_import_match">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_MATCH' | translate }}</label>
+                  <select
+                    id="billing_customer_import_match"
+                    data-testid="settings-billing-customer-import-match"
+                    [(ngModel)]="formData.billing_customer_import_match"
+                    name="billing_customer_import_match"
+                  >
+                    <option value="email_then_tax_id">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_EMAIL_THEN_TAX' | translate }}</option>
+                    <option value="tax_id_then_email">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_TAX_THEN_EMAIL' | translate }}</option>
+                  </select>
+                  <small class="field-hint">{{ 'SETTINGS.BILLING_CUSTOMER_IMPORT_MATCH_HINT' | translate }}</small>
                 </div>
                 <div class="form-actions" style="margin-top: 0.75rem;">
                   <button
@@ -749,6 +865,23 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               <h2>{{ 'SETTINGS.SECURITY' | translate }}</h2>
               <p>{{ 'SETTINGS.SECURITY_SUBTITLE' | translate }}</p>
             </div>
+            @if (isTenantOwnerOrAdmin()) {
+            <div class="form-card" style="margin-bottom: 1rem;" data-testid="settings-require-staff-otp">
+              <h3>{{ 'SETTINGS.OTP_ENFORCE_TITLE' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.OTP_ENFORCE_HINT' | translate }}</p>
+              <label class="switch">
+                <input
+                  type="checkbox"
+                  [ngModel]="!!settings()?.require_staff_otp"
+                  (ngModelChange)="onRequireStaffOtpChange($event)"
+                  [disabled]="requireStaffOtpSaving()"
+                  name="requireStaffOtp"
+                  data-testid="require-staff-otp-toggle"
+                />
+                <span class="slider"></span>
+              </label>
+            </div>
+            }
             @if (otpStatusLoading()) {
               <div class="loading-state"><div class="spinner"></div><p>{{ 'SETTINGS.LOADING_SETTINGS' | translate }}</p></div>
             } @else if (otpRecoveryCodes()?.length) {
@@ -861,27 +994,52 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     }}
                   </button>
                 </div>
-                <div class="form-group" style="margin-top: 1.25rem;">
-                  <label for="otp-disable-password">{{ 'SETTINGS.OTP_DISABLE_ENTER_PASSWORD' | translate }}</label>
-                  <input
-                    id="otp-disable-password"
-                    type="password"
-                    autocomplete="current-password"
-                    [(ngModel)]="otpDisablePassword"
-                    name="otpDisablePassword"
-                    data-testid="otp-disable-password"
-                    [placeholder]="'AUTH.PASSWORD' | translate"
-                  />
-                  <button
-                    type="button"
-                    class="btn btn-secondary"
-                    data-testid="otp-disable-submit"
-                    (click)="disableOtp()"
-                    [disabled]="!otpDisablePassword.trim() || otpDisabling()"
-                  >
-                    {{ otpDisabling() ? ('SETTINGS.OTP_DISABLING' | translate) : ('SETTINGS.OTP_DISABLE' | translate) }}
-                  </button>
-                </div>
+                @if (otpStatus()?.can_disable_otp !== false && !otpStatus()?.require_staff_otp) {
+                  <div class="form-group" style="margin-top: 1.25rem;">
+                    <label for="otp-disable-password">{{ 'SETTINGS.OTP_DISABLE_ENTER_PASSWORD' | translate }}</label>
+                    <input
+                      id="otp-disable-password"
+                      type="password"
+                      autocomplete="current-password"
+                      [(ngModel)]="otpDisablePassword"
+                      name="otpDisablePassword"
+                      data-testid="otp-disable-password"
+                      [placeholder]="'AUTH.PASSWORD' | translate"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="otp-disable-submit"
+                      (click)="disableOtp()"
+                      [disabled]="!otpDisablePassword.trim() || otpDisabling()"
+                    >
+                      {{ otpDisabling() ? ('SETTINGS.OTP_DISABLING' | translate) : ('SETTINGS.OTP_DISABLE' | translate) }}
+                    </button>
+                  </div>
+                } @else {
+                  <p class="hint" style="margin-top: 1rem;">{{ 'SETTINGS.OTP_ENFORCE_ON_HINT' | translate }}</p>
+                  <div class="form-group" style="margin-top: 0.75rem;">
+                    <label for="otp-reset-password">{{ 'SETTINGS.OTP_RESET_ENTER_PASSWORD' | translate }}</label>
+                    <input
+                      id="otp-reset-password"
+                      type="password"
+                      autocomplete="current-password"
+                      [(ngModel)]="otpDisablePassword"
+                      name="otpResetPassword"
+                      data-testid="otp-reset-password"
+                      [placeholder]="'AUTH.PASSWORD' | translate"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-testid="otp-reset-submit"
+                      (click)="resetOtp()"
+                      [disabled]="!otpDisablePassword.trim() || otpDisabling()"
+                    >
+                      {{ otpDisabling() ? ('SETTINGS.OTP_RESETTING' | translate) : ('SETTINGS.OTP_RESET' | translate) }}
+                    </button>
+                  </div>
+                }
                 @if (otpError()) {
                   <p class="field-error">{{ otpError() }}</p>
                 }
@@ -1003,6 +1161,57 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           } @else {
             <!-- Tenant Settings Sections (Shared Form) -->
             <form (ngSubmit)="saveSettings()" class="settings-form">
+
+              <!-- Setup / onboarding checklist (#463) -->
+              @if (activeSection() === 'setup') {
+                <div class="section" data-testid="settings-setup-section">
+                  <div class="section-header">
+                    <h2>{{ 'SETTINGS.SETUP_TITLE' | translate }}</h2>
+                    <p>{{ 'SETTINGS.SETUP_SUBTITLE' | translate }}</p>
+                  </div>
+                  @if (onboardingChecklist(); as cl) {
+                    <ul class="setup-checklist" data-testid="settings-setup-checklist">
+                      @for (item of cl.items; track item.id) {
+                        <li [class.done]="item.done">
+                          <span class="setup-status" aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
+                          <a [href]="item.link" (click)="onSetupItemClick($event, item.link)">
+                            {{ setupItemLabel(item.id) | translate }}
+                            @if (!item.critical) {
+                              <span class="optional-tag">{{ 'ONBOARDING_CHECKLIST.OPTIONAL' | translate }}</span>
+                            }
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                    <div class="form-group checkbox-group">
+                      <label>
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.cash_only_payments_ack"
+                          name="cash_only_payments_ack_setup"
+                          data-testid="cash-only-ack-setup"
+                        />
+                        {{ 'SETTINGS.CASH_ONLY_ACK' | translate }}
+                      </label>
+                      <p class="hint">{{ 'SETTINGS.CASH_ONLY_ACK_HINT' | translate }}</p>
+                    </div>
+                    <div class="setup-actions">
+                      @if (cl.dismissed) {
+                        <button type="button" class="btn-secondary" data-testid="checklist-undismiss" (click)="undismissChecklist()">
+                          {{ 'SETTINGS.SETUP_SHOW_ON_HOME' | translate }}
+                        </button>
+                      } @else {
+                        <p class="hint">{{ 'SETTINGS.SETUP_VISIBLE_ON_HOME' | translate }}</p>
+                        <button type="button" class="btn-secondary" data-testid="checklist-dismiss-setup" (click)="dismissChecklistFromSetup()">
+                          {{ 'ONBOARDING_CHECKLIST.DISMISS' | translate }}
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <p class="hint">{{ 'SETTINGS.SETUP_LOADING' | translate }}</p>
+                  }
+                </div>
+              }
 
               <!-- General Section -->
               @if (activeSection() === 'general') {
@@ -1478,13 +1687,13 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                               <div class="split-shifts">
                                 <div class="shift">
                                   <span class="shift-label">{{ 'SETTINGS.MORNING_SHIFT' | translate }}</span>
-                                  <select [ngModel]="openingHours[day.key]?.morningOpen" (ngModelChange)="setOpeningHourValue(day.key, 'morningOpen', $event)" [name]="'mo-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.morningOpen)" (ngModelChange)="setOpeningHourValue(day.key, 'morningOpen', $event)" [name]="'mo-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
                                   </select>
                                   <span>–</span>
-                                  <select [ngModel]="openingHours[day.key]?.morningClose" (ngModelChange)="setOpeningHourValue(day.key, 'morningClose', $event)" [name]="'mc-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.morningClose)" (ngModelChange)="setOpeningHourValue(day.key, 'morningClose', $event)" [name]="'mc-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
@@ -1502,13 +1711,13 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                                 </div>
                                 <div class="shift">
                                   <span class="shift-label">{{ 'SETTINGS.EVENING_SHIFT' | translate }}</span>
-                                  <select [ngModel]="openingHours[day.key]?.eveningOpen" (ngModelChange)="setOpeningHourValue(day.key, 'eveningOpen', $event)" [name]="'eo-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.eveningOpen)" (ngModelChange)="setOpeningHourValue(day.key, 'eveningOpen', $event)" [name]="'eo-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
                                   </select>
                                   <span>–</span>
-                                  <select [ngModel]="openingHours[day.key]?.eveningClose" (ngModelChange)="setOpeningHourValue(day.key, 'eveningClose', $event)" [name]="'ec-' + day.key">
+                                  <select [ngModel]="$safeNavigationMigration(openingHours[day.key]?.eveningClose)" (ngModelChange)="setOpeningHourValue(day.key, 'eveningClose', $event)" [name]="'ec-' + day.key">
                                     @for (t of timeOptions; track t) {
                                       <option [value]="t">{{ t }}</option>
                                     }
@@ -1528,7 +1737,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                             }
                             <div class="break-option">
                               <label class="checkbox-small">
-                                <input type="checkbox" [checked]="openingHours[day.key]?.hasBreak" (change)="toggleBreak(day.key, $event)">
+                                <input type="checkbox" [checked]="$safeNavigationMigration(openingHours[day.key]?.hasBreak)" (change)="toggleBreak(day.key, $event)">
                                 {{ 'SETTINGS.HAS_BREAK' | translate }}
                               </label>
                             </div>
@@ -1724,13 +1933,33 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <p class="hint">{{ 'SETTINGS.REVOLUT_MERCHANT_SECRET_HINT' | translate }}</p>
                   </div>
 
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="formData.cash_only_payments_ack"
+                        name="cash_only_payments_ack"
+                        data-testid="cash-only-ack-payments"
+                      />
+                      {{ 'SETTINGS.CASH_ONLY_ACK' | translate }}
+                    </label>
+                    <p class="hint">{{ 'SETTINGS.CASH_ONLY_ACK_HINT' | translate }}</p>
+                  </div>
+
                   @if (showVeriFactuFiscalPrep()) {
                     <div class="divider"></div>
                     <h3>{{ 'SETTINGS.FISCAL_INVOICING_TITLE' | translate }}</h3>
                     <p class="hint">{{ 'SETTINGS.FISCAL_INVOICING_DESC' | translate }}</p>
+                    @if (formData.fiscal_live_platform_ready) {
+                      <p class="hint" data-testid="fiscal-live-ready-hint">{{ 'SETTINGS.FISCAL_LIVE_READY_HINT' | translate }}</p>
+                    } @else if (!formData.fiscal_live_unlock) {
+                      <p class="hint" data-testid="fiscal-live-locked-hint">{{ 'SETTINGS.FISCAL_LIVE_LOCKED_HINT' | translate }}</p>
+                    } @else {
+                      <p class="hint" data-testid="fiscal-live-creds-hint">{{ 'SETTINGS.FISCAL_LIVE_CREDS_MISSING_HINT' | translate }}</p>
+                    }
                     <div class="form-group">
                       <label for="fiscal_mode">{{ 'SETTINGS.FISCAL_MODE' | translate }}</label>
-                      <select id="fiscal_mode" class="form-select" [(ngModel)]="formData.fiscal_mode" name="fiscal_mode">
+                      <select id="fiscal_mode" class="form-select" [(ngModel)]="formData.fiscal_mode" name="fiscal_mode" data-testid="fiscal-mode-select">
                         <option value="off">{{ 'SETTINGS.FISCAL_MODE_OFF' | translate }}</option>
                         <option value="test">{{ 'SETTINGS.FISCAL_MODE_TEST' | translate }}</option>
                         <option value="live">{{ 'SETTINGS.FISCAL_MODE_LIVE' | translate }}</option>
@@ -1766,6 +1995,13 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <div class="divider"></div>
                     <h3>{{ 'SETTINGS.TSE_TITLE' | translate }}</h3>
                     <p class="hint">{{ 'SETTINGS.TSE_DESC' | translate }}</p>
+                    @if (formData.tse_live_platform_ready) {
+                      <p class="hint" data-testid="tse-live-ready-hint">{{ 'SETTINGS.TSE_LIVE_READY_HINT' | translate }}</p>
+                    } @else if (!formData.tse_live_unlock) {
+                      <p class="hint" data-testid="tse-live-locked-hint">{{ 'SETTINGS.TSE_LIVE_LOCKED_HINT' | translate }}</p>
+                    } @else {
+                      <p class="hint" data-testid="tse-live-creds-hint">{{ 'SETTINGS.TSE_LIVE_CREDS_MISSING_HINT' | translate }}</p>
+                    }
                     <div class="form-group">
                       <label for="fiscal_country">{{ 'SETTINGS.FISCAL_COUNTRY' | translate }}</label>
                       <input
@@ -1824,6 +2060,64 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                       <p class="hint">{{ 'SETTINGS.IMMEDIATE_PAYMENT_HINT' | translate }}</p>
                     </div>
                   </div>
+
+                  <div class="form-group checkbox-row" data-testid="settings-strict-must-pay">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.strict_must_pay_to_close" name="strict_must_pay_to_close">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.STRICT_MUST_PAY_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.strict_must_pay_to_close) {
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_dine_in" name="strict_must_pay_dine_in">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_DINE_IN' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_takeaway" name="strict_must_pay_takeaway">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_TAKEAWAY' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_delivery" name="strict_must_pay_delivery">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_DELIVERY' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.STRICT_MUST_PAY_DELIVERY_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row" style="margin-left: 1.5rem;">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.strict_must_pay_allow_override" name="strict_must_pay_allow_override">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.STRICT_MUST_PAY_OVERRIDE' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.STRICT_MUST_PAY_OVERRIDE_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                  }
+
+                  <p class="hint" data-testid="settings-access-rights-payments-hint">
+                    {{ 'SETTINGS.ACCESS_RIGHTS_PAYMENTS_HINT' | translate }}
+                    <button type="button" class="link-btn" (click)="selectSection('access-rights')">
+                      {{ 'SETTINGS.ACCESS_RIGHTS_TAB' | translate }}
+                    </button>
+                  </p>
 
                   <div class="divider"></div>
 
@@ -2044,6 +2338,58 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                       <p class="hint">{{ 'SETTINGS.RESERVATION_REMINDER_2H_HINT' | translate }}</p>
                     </div>
                   </div>
+                  <h3 class="subsection-title">{{ 'SETTINGS.RESERVATION_AGENT_TITLE' | translate }}</h3>
+                  <p class="subsection-desc">{{ 'SETTINGS.RESERVATION_AGENT_DESC' | translate }}</p>
+                  @if (!formData.reservation_agent_platform_configured) {
+                    <p class="hint" data-testid="reservation-agent-platform-hint">{{ 'SETTINGS.RESERVATION_AGENT_PLATFORM_HINT' | translate }}</p>
+                  } @else if (formData.reservation_agent_platform_allowlisted === false) {
+                    <p class="hint" data-testid="reservation-agent-allowlist-hint">{{ 'SETTINGS.RESERVATION_AGENT_ALLOWLIST_HINT' | translate }}</p>
+                  }
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.reservation_agent_enabled" name="reservation_agent_enabled" data-testid="reservation-agent-enabled">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.RESERVATION_AGENT_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.RESERVATION_AGENT_ENABLED_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.reservation_agent_enabled) {
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.reservation_agent_voice_enabled" name="reservation_agent_voice_enabled">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.RESERVATION_AGENT_VOICE' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.RESERVATION_AGENT_VOICE_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.reservation_agent_chat_enabled" name="reservation_agent_chat_enabled">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.RESERVATION_AGENT_CHAT' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.RESERVATION_AGENT_CHAT_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <p class="hint">
+                      <a [href]="reservationAgentJoinUrl()" target="_blank" rel="noopener noreferrer">{{ 'SETTINGS.RESERVATION_AGENT_TEST_LINK' | translate }}</a>
+                    </p>
+                  }
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.post_visit_thank_you_email_enabled" name="post_visit_thank_you_email_enabled">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.POST_VISIT_THANK_YOU_EMAIL' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.POST_VISIT_THANK_YOU_EMAIL_HINT' | translate }}</p>
+                    </div>
+                  </div>
                   <h3 class="subsection-title">{{ 'SETTINGS.CAREERS' | translate }}</h3>
                   <p class="subsection-desc">{{ 'SETTINGS.CAREERS_DESC' | translate }}</p>
                   <div class="form-group check-row">
@@ -2183,6 +2529,61 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                     <textarea id="reservation_confirmation_email_body" [(ngModel)]="formData.reservation_confirmation_email_body" name="reservation_confirmation_email_body" rows="14"></textarea>
                     <p class="hint">{{ 'SETTINGS.RESERVATION_CONFIRMATION_BODY_HINT' | translate }}</p>
                   </div>
+                  <div class="section-header" style="margin-top: 1.5rem;">
+                    <h3>{{ 'SETTINGS.DAILY_OWNER_DIGEST_TITLE' | translate }}</h3>
+                    <p>{{ 'SETTINGS.DAILY_OWNER_DIGEST_DESC' | translate }}</p>
+                  </div>
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input type="checkbox" [(ngModel)]="formData.daily_owner_digest_enabled" name="daily_owner_digest_enabled">
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.DAILY_OWNER_DIGEST_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.DAILY_OWNER_DIGEST_ENABLED_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.daily_owner_digest_enabled) {
+                    <div class="form-group">
+                      <label for="daily_owner_digest_send_time">{{ 'SETTINGS.DAILY_OWNER_DIGEST_SEND_TIME' | translate }}</label>
+                      <input
+                        type="time"
+                        id="daily_owner_digest_send_time"
+                        [(ngModel)]="formData.daily_owner_digest_send_time"
+                        name="daily_owner_digest_send_time"
+                      />
+                      <p class="hint">{{ 'SETTINGS.DAILY_OWNER_DIGEST_SEND_TIME_HINT' | translate }}</p>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.daily_owner_digest_include_unpaid" name="daily_owner_digest_include_unpaid">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.DAILY_OWNER_DIGEST_INCLUDE_UNPAID' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input type="checkbox" [(ngModel)]="formData.daily_owner_digest_include_low_stock" name="daily_owner_digest_include_low_stock">
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.DAILY_OWNER_DIGEST_INCLUDE_LOW_STOCK' | translate }}</label>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="daily_owner_digest_extra_emails">{{ 'SETTINGS.DAILY_OWNER_DIGEST_EXTRA_EMAILS' | translate }}</label>
+                      <input
+                        type="text"
+                        id="daily_owner_digest_extra_emails"
+                        [(ngModel)]="formData.daily_owner_digest_extra_emails"
+                        name="daily_owner_digest_extra_emails"
+                        [placeholder]="'SETTINGS.DAILY_OWNER_DIGEST_EXTRA_EMAILS_PLACEHOLDER' | translate"
+                      />
+                      <p class="hint">{{ 'SETTINGS.DAILY_OWNER_DIGEST_EXTRA_EMAILS_HINT' | translate }}</p>
+                    </div>
+                  }
                 </div>
               }
 
@@ -2213,6 +2614,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     /* ==========================================
        MOBILE-FIRST RESPONSIVE SETTINGS STYLES
@@ -2231,6 +2633,18 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         color: var(--color-text);
         margin: 0;
       }
+    }
+
+    button.link-btn {
+      display: inline;
+      padding: 0;
+      margin: 0 0 0 0.25rem;
+      border: none;
+      background: none;
+      color: var(--color-primary, #0d9488);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
     }
     
     @media (min-width: 640px) {
@@ -2507,6 +2921,61 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       .hint {
         font-size: 0.8125rem;
       }
+    }
+
+    .setup-checklist {
+      list-style: none;
+      margin: 0 0 var(--space-4);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .setup-checklist li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .setup-status {
+      width: 1.25rem;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .setup-checklist li.done .setup-status {
+      color: var(--color-success, #15803d);
+    }
+
+    .setup-checklist a {
+      color: var(--color-text);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .setup-checklist a:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
+    }
+
+    .setup-checklist .optional-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+    }
+
+    .setup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+      margin-top: var(--space-3);
     }
 
     /* ==========================================
@@ -3545,7 +4014,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   private static readonly SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
     'general',
+    'setup',
     'navigation',
+    'access-rights',
     'contact',
     'hours',
     'payments',
@@ -3566,6 +4037,43 @@ export class SettingsComponent implements OnInit, OnDestroy {
     'security',
     'data-privacy',
   ];
+
+  onboardingChecklist = signal<OnboardingChecklist | null>(null);
+
+  /** Roles that can have order:mark_paid and appear in Access rights (#471). */
+  readonly unmarkPaidRoleOptions: string[] = ['owner', 'admin', 'waiter'];
+
+  normalizeUnmarkPaidRoles(
+    raw: string[] | null | undefined,
+    managersOnlyFallback: boolean,
+  ): string[] {
+    const allowed = new Set(this.unmarkPaidRoleOptions);
+    let roles = (raw || [])
+      .map((r) => String(r || '').trim().toLowerCase())
+      .filter((r) => allowed.has(r));
+    if (!roles.length) {
+      roles = managersOnlyFallback ? ['owner', 'admin'] : [...this.unmarkPaidRoleOptions];
+    }
+    if (!roles.includes('owner')) roles = ['owner', ...roles];
+    return [...new Set(roles)];
+  }
+
+  isUnmarkPaidRoleEnabled(role: string): boolean {
+    const roles = this.formData.unmark_paid_roles || [];
+    return roles.map((r) => String(r).toLowerCase()).includes(role);
+  }
+
+  toggleUnmarkPaidRole(role: string, event: Event): void {
+    if (role === 'owner') return;
+    const checked = (event.target as HTMLInputElement | null)?.checked === true;
+    const set = new Set(
+      (this.formData.unmark_paid_roles || []).map((r) => String(r).toLowerCase()),
+    );
+    set.add('owner');
+    if (checked) set.add(role);
+    else set.delete(role);
+    this.formData.unmark_paid_roles = this.normalizeUnmarkPaidRoles([...set], true);
+  }
 
   readonly uiModuleRows: { key: TenantUiModuleKey; labelKey: string; descKey: string }[] = [
     { key: 'tables', labelKey: 'SETTINGS.UI_MODULE_TABLES', descKey: 'SETTINGS.UI_MODULE_TABLES_DESC' },
@@ -3637,8 +4145,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
   newProductOnSale = true;
   providerProductError = signal('');
 
-  otpStatus = signal<{ otp_enabled: boolean; recovery_codes_remaining: number } | null>(null);
+  otpStatus = signal<{
+    otp_enabled: boolean;
+    recovery_codes_remaining: number;
+    require_staff_otp?: boolean;
+    otp_enrollment_required?: boolean;
+    can_disable_otp?: boolean;
+  } | null>(null);
   otpStatusLoading = signal(false);
+  requireStaffOtpSaving = signal(false);
   otpSetupResult = signal<{ secret: string; provisioning_uri: string } | null>(null);
   otpConfirmCode = '';
   otpError = signal<string | null>(null);
@@ -3752,13 +4267,23 @@ export class SettingsComponent implements OnInit, OnDestroy {
     ccc: null,
     default_tax_id: null,
     price_display_mode: 'inclusive' as 'inclusive' | 'exclusive',
+    billing_customer_import_match: 'email_then_tax_id' as 'email_then_tax_id' | 'tax_id_then_email',
     opening_hours: null,
     currency_code: 'EUR',
     stripe_secret_key: null,
     stripe_publishable_key: null,
     stripe_crypto_enabled: false,
     revolut_merchant_secret: null,
+    cash_only_payments_ack: false,
     immediate_payment_required: false,
+    strict_must_pay_to_close: false,
+    strict_must_pay_dine_in: true,
+    strict_must_pay_takeaway: true,
+    strict_must_pay_delivery: false,
+    strict_must_pay_allow_override: true,
+    unmark_paid_managers_only: true,
+    unmark_paid_roles: ['owner', 'admin'] as string[],
+    delete_paid_orders_owner_only: true,
     timezone: null,
     country_code: null,
     smtp_host: null,
@@ -3783,6 +4308,23 @@ export class SettingsComponent implements OnInit, OnDestroy {
     reservation_dress_code: null,
     reservation_reminder_24h_enabled: false,
     reservation_reminder_2h_enabled: false,
+    reservation_agent_enabled: false,
+    reservation_agent_chat_enabled: true,
+    reservation_agent_voice_enabled: true,
+    reservation_agent_platform_configured: false,
+    reservation_agent_platform_allowlisted: true,
+    fiscal_live_unlock: false,
+    fiscal_middleware_credentials_ready: false,
+    fiscal_live_platform_ready: false,
+    tse_live_unlock: false,
+    tse_provider_credentials_ready: false,
+    tse_live_platform_ready: false,
+    post_visit_thank_you_email_enabled: false,
+    daily_owner_digest_enabled: false,
+    daily_owner_digest_send_time: '07:00',
+    daily_owner_digest_include_unpaid: true,
+    daily_owner_digest_include_low_stock: true,
+    daily_owner_digest_extra_emails: null as string | null,
     guest_birthday_capture_enabled: true,
     guest_birthday_marketing_enabled: false,
     guest_birthday_consent_text: null,
@@ -3853,6 +4395,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.applySectionFromUrl(params['section'], false);
     });
     this.loadSettings();
+    this.loadOnboardingChecklist();
   }
 
   /** Open a settings section; sync `?section=` and `#hash` for deep links / refresh. */
@@ -3864,6 +4407,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.loadProviders();
     } else if (section === 'security') {
       this.loadOtpStatus();
+    } else if (section === 'setup') {
+      this.loadOnboardingChecklist();
     }
     if (updateUrl) {
       const hash = SETTINGS_SECTION_HASH[section];
@@ -4009,13 +4554,29 @@ export class SettingsComponent implements OnInit, OnDestroy {
           default_tax_id: settings.default_tax_id ?? null,
           price_display_mode:
             settings.price_display_mode === 'exclusive' ? 'exclusive' : 'inclusive',
+          billing_customer_import_match:
+            settings.billing_customer_import_match === 'tax_id_then_email'
+              ? 'tax_id_then_email'
+              : 'email_then_tax_id',
           opening_hours: settings.opening_hours || null,
           currency_code: settings.currency_code || 'EUR',
           stripe_secret_key: null,
           stripe_publishable_key: settings.stripe_publishable_key || null,
           stripe_crypto_enabled: !!settings.stripe_crypto_enabled,
           revolut_merchant_secret: null,
+          cash_only_payments_ack: !!settings.cash_only_payments_ack,
           immediate_payment_required: settings.immediate_payment_required || false,
+          strict_must_pay_to_close: settings.strict_must_pay_to_close || false,
+          strict_must_pay_dine_in: settings.strict_must_pay_dine_in ?? true,
+          strict_must_pay_takeaway: settings.strict_must_pay_takeaway ?? true,
+          strict_must_pay_delivery: settings.strict_must_pay_delivery || false,
+          strict_must_pay_allow_override: settings.strict_must_pay_allow_override ?? true,
+          unmark_paid_managers_only: settings.unmark_paid_managers_only ?? true,
+          unmark_paid_roles: this.normalizeUnmarkPaidRoles(
+            settings.unmark_paid_roles,
+            settings.unmark_paid_managers_only ?? true,
+          ),
+          delete_paid_orders_owner_only: settings.delete_paid_orders_owner_only ?? true,
           timezone: settings.timezone || null,
           country_code: settings.country_code ?? null,
           smtp_host: settings.smtp_host ?? null,
@@ -4040,6 +4601,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
           reservation_dress_code: settings.reservation_dress_code ?? null,
           reservation_reminder_24h_enabled: settings.reservation_reminder_24h_enabled ?? false,
           reservation_reminder_2h_enabled: settings.reservation_reminder_2h_enabled ?? false,
+          reservation_agent_enabled: settings.reservation_agent_enabled ?? false,
+          reservation_agent_chat_enabled: settings.reservation_agent_chat_enabled ?? true,
+          reservation_agent_voice_enabled: settings.reservation_agent_voice_enabled ?? true,
+          reservation_agent_platform_configured: settings.reservation_agent_platform_configured ?? false,
+          reservation_agent_platform_allowlisted: settings.reservation_agent_platform_allowlisted ?? true,
+          post_visit_thank_you_email_enabled: settings.post_visit_thank_you_email_enabled ?? false,
+          daily_owner_digest_enabled: settings.daily_owner_digest_enabled ?? false,
+          daily_owner_digest_send_time: settings.daily_owner_digest_send_time || '07:00',
+          daily_owner_digest_include_unpaid: settings.daily_owner_digest_include_unpaid ?? true,
+          daily_owner_digest_include_low_stock: settings.daily_owner_digest_include_low_stock ?? true,
+          daily_owner_digest_extra_emails: settings.daily_owner_digest_extra_emails ?? null,
           guest_birthday_capture_enabled: settings.guest_birthday_capture_enabled ?? true,
           guest_birthday_marketing_enabled: settings.guest_birthday_marketing_enabled ?? false,
           guest_birthday_consent_text: settings.guest_birthday_consent_text ?? null,
@@ -4074,10 +4646,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
           fiscal_invoice_series: settings.fiscal_invoice_series?.trim() || 'VF',
           fiscal_aeat_api_secret: null,
           fiscal_country: settings.fiscal_country?.trim()?.toUpperCase() || null,
+          fiscal_live_unlock: settings.fiscal_live_unlock ?? false,
+          fiscal_middleware_credentials_ready: settings.fiscal_middleware_credentials_ready ?? false,
+          fiscal_live_platform_ready: settings.fiscal_live_platform_ready ?? false,
           tse_mode:
             settings.tse_mode === 'test' || settings.tse_mode === 'live' ? settings.tse_mode : 'off',
           tse_client_id: settings.tse_client_id?.trim() || null,
           tse_api_secret: null,
+          tse_live_unlock: settings.tse_live_unlock ?? false,
+          tse_provider_credentials_ready: settings.tse_provider_credentials_ready ?? false,
+          tse_live_platform_ready: settings.tse_live_platform_ready ?? false,
         };
         this.publicBackgroundColorPickerFallback =
           this.normalizeHex6(settings.public_background_color) ?? '#f5f5f5';
@@ -4679,6 +5257,60 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  resetOtp() {
+    const password = (this.otpDisablePassword || '').trim();
+    if (!password) return;
+    this.otpError.set(null);
+    this.otpDisabling.set(true);
+    this.api.resetOtp(password).subscribe({
+      next: (result) => {
+        this.otpSetupResult.set({
+          secret: result.secret,
+          provisioning_uri: result.provisioning_uri,
+        });
+        this.otpDisablePassword = '';
+        this.otpDisabling.set(false);
+        this.otpStatus.set({
+          otp_enabled: false,
+          recovery_codes_remaining: 0,
+          require_staff_otp: true,
+          can_disable_otp: false,
+        });
+      },
+      error: (err) => {
+        const detail = err?.error?.detail;
+        this.otpError.set(
+          typeof detail === 'string'
+            ? detail
+            : detail?.message || this.translate.instant('SETTINGS.OTP_RESET_FAILED'),
+        );
+        this.otpDisabling.set(false);
+      },
+    });
+  }
+
+  onRequireStaffOtpChange(checked: boolean) {
+    this.requireStaffOtpSaving.set(true);
+    this.otpError.set(null);
+    this.api.updateTenantSettings({ require_staff_otp: !!checked }).subscribe({
+      next: (s) => {
+        this.settings.set(s);
+        this.requireStaffOtpSaving.set(false);
+        this.loadOtpStatus();
+      },
+      error: (err) => {
+        this.requireStaffOtpSaving.set(false);
+        const detail = err?.error?.detail;
+        this.otpError.set(
+          typeof detail === 'string'
+            ? detail
+            : detail?.message || this.translate.instant('SETTINGS.OTP_ENFORCE_SAVE_FAILED'),
+        );
+        this.loadSettings();
+      },
+    });
+  }
+
   isTenantOwner(): boolean {
     return this.api.getCurrentUser()?.role === 'owner';
   }
@@ -5187,6 +5819,29 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // Always send reminder options so they are persisted (default false if unset)
     updateData.reservation_reminder_24h_enabled = this.formData.reservation_reminder_24h_enabled ?? false;
     updateData.reservation_reminder_2h_enabled = this.formData.reservation_reminder_2h_enabled ?? false;
+    updateData.reservation_agent_enabled = this.formData.reservation_agent_enabled ?? false;
+    updateData.reservation_agent_chat_enabled = this.formData.reservation_agent_chat_enabled ?? true;
+    updateData.reservation_agent_voice_enabled = this.formData.reservation_agent_voice_enabled ?? true;
+    delete (updateData as Record<string, unknown>)['reservation_agent_platform_configured'];
+    delete (updateData as Record<string, unknown>)['reservation_agent_platform_allowlisted'];
+    delete (updateData as Record<string, unknown>)['fiscal_live_unlock'];
+    delete (updateData as Record<string, unknown>)['fiscal_middleware_credentials_ready'];
+    delete (updateData as Record<string, unknown>)['fiscal_live_platform_ready'];
+    delete (updateData as Record<string, unknown>)['tse_live_unlock'];
+    delete (updateData as Record<string, unknown>)['tse_provider_credentials_ready'];
+    delete (updateData as Record<string, unknown>)['tse_live_platform_ready'];
+    updateData.post_visit_thank_you_email_enabled =
+      this.formData.post_visit_thank_you_email_enabled ?? false;
+    updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;
+    updateData.daily_owner_digest_send_time =
+      (this.formData.daily_owner_digest_send_time || '07:00').trim() || '07:00';
+    updateData.daily_owner_digest_include_unpaid =
+      this.formData.daily_owner_digest_include_unpaid ?? true;
+    updateData.daily_owner_digest_include_low_stock =
+      this.formData.daily_owner_digest_include_low_stock ?? true;
+    updateData.daily_owner_digest_extra_emails =
+      (this.formData.daily_owner_digest_extra_emails || '').trim() || null;
+    delete (updateData as Record<string, unknown>)['daily_owner_digest_last_sent_on'];
     updateData.guest_birthday_capture_enabled = this.formData.guest_birthday_capture_enabled ?? true;
     updateData.guest_birthday_marketing_enabled = this.formData.guest_birthday_marketing_enabled ?? false;
     updateData.guest_birthday_consent_text = (this.formData.guest_birthday_consent_text || '').trim() || null;
@@ -5213,6 +5868,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
     );
     updateData.tip_entry_mode =
       this.formData.tip_entry_mode === 'overpayment' ? 'overpayment' : 'preset';
+    const unmarkRoles = this.normalizeUnmarkPaidRoles(
+      this.formData.unmark_paid_roles,
+      this.formData.unmark_paid_managers_only ?? true,
+    );
+    updateData.unmark_paid_roles = unmarkRoles;
+    updateData.unmark_paid_managers_only =
+      unmarkRoles.includes('admin') && !unmarkRoles.includes('waiter');
+    updateData.delete_paid_orders_owner_only =
+      this.formData.delete_paid_orders_owner_only ?? true;
 
     updateData.ui_modules = {
       ...DEFAULT_TENANT_UI_MODULES,
@@ -5248,7 +5912,21 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.longitude = updatedSettings.longitude ?? null;
         this.formData.location_radius_meters = updatedSettings.location_radius_meters ?? 100;
         this.formData.location_check_enabled = updatedSettings.location_check_enabled ?? false;
+        this.formData.fiscal_live_unlock = updatedSettings.fiscal_live_unlock ?? false;
+        this.formData.fiscal_middleware_credentials_ready =
+          updatedSettings.fiscal_middleware_credentials_ready ?? false;
+        this.formData.fiscal_live_platform_ready =
+          updatedSettings.fiscal_live_platform_ready ?? false;
+        this.formData.tse_live_unlock = updatedSettings.tse_live_unlock ?? false;
+        this.formData.tse_provider_credentials_ready =
+          updatedSettings.tse_provider_credentials_ready ?? false;
+        this.formData.tse_live_platform_ready = updatedSettings.tse_live_platform_ready ?? false;
+        this.formData.reservation_agent_platform_configured =
+          updatedSettings.reservation_agent_platform_configured ?? false;
+        this.formData.reservation_agent_platform_allowlisted =
+          updatedSettings.reservation_agent_platform_allowlisted ?? true;
         this.api.applyTenantUiModulesFromSettings(updatedSettings);
+        this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();
         this.saving.set(false);
@@ -5261,7 +5939,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Persist default tax (IVA) and price display mode from the Taxes section. */
+  /** Persist default tax (IVA), price display, and customer CSV match from Taxes. */
   saveDefaultTax(): void {
     this.saving.set(true);
     this.error.set(null);
@@ -5269,10 +5947,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.success.set(null);
     const mode =
       this.formData.price_display_mode === 'exclusive' ? 'exclusive' : 'inclusive';
+    const match =
+      this.formData.billing_customer_import_match === 'tax_id_then_email'
+        ? 'tax_id_then_email'
+        : 'email_then_tax_id';
     this.api
       .updateTenantSettings({
         default_tax_id: this.formData.default_tax_id ?? null,
         price_display_mode: mode,
+        billing_customer_import_match: match,
       })
       .subscribe({
       next: (updatedSettings) => {
@@ -5280,6 +5963,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.default_tax_id = updatedSettings.default_tax_id ?? null;
         this.formData.price_display_mode =
           updatedSettings.price_display_mode === 'exclusive' ? 'exclusive' : 'inclusive';
+        this.formData.billing_customer_import_match =
+          updatedSettings.billing_customer_import_match === 'tax_id_then_email'
+            ? 'tax_id_then_email'
+            : 'email_then_tax_id';
         this.success.set(this.translate.instant('SETTINGS.SAVE_CHANGES'));
         this.scheduleSuccessDismiss();
         this.saving.set(false);
@@ -5411,6 +6098,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
     navigator.clipboard.writeText(t).catch(() => {});
   }
 
+  /** Guest join URL for reservation agent testing (#466). */
+  reservationAgentJoinUrl(): string {
+    const tid = this.settings()?.id ?? this.formData.id;
+    const q = tid != null ? `?tenantId=${tid}` : '';
+    return `/reservation-agent-pilot.html${q}`;
+  }
+
   /** Full app URL encoded in the printable QR (same pattern as SETTINGS.CLOCK_QR_URL_HINT). */
   private clockInQrPrintPayloadUrl(): string | null {
     const token = this.clockQrLastToken();
@@ -5449,5 +6143,39 @@ export class SettingsComponent implements OnInit, OnDestroy {
     } finally {
       this.clockQrDownloadBusy.set(false);
     }
+  }
+
+  loadOnboardingChecklist(): void {
+    this.api.getOnboardingChecklist().subscribe({
+      next: (c) => this.onboardingChecklist.set(c),
+      error: () => this.onboardingChecklist.set(null),
+    });
+  }
+
+  setupItemLabel(id: string): string {
+    return `ONBOARDING_CHECKLIST.ITEM_${id.replace(/-/g, '_').toUpperCase()}`;
+  }
+
+  onSetupItemClick(event: Event, link: string): void {
+    event.preventDefault();
+    const [path, hash] = (link || '').split('#');
+    if (path === '/settings' || path === '' || !path) {
+      const section = this.resolveSectionId(hash) ?? 'general';
+      this.selectSection(section, true);
+      return;
+    }
+    void this.router.navigateByUrl(link.startsWith('/') ? link : `/${link}`);
+  }
+
+  dismissChecklistFromSetup(): void {
+    this.api.dismissOnboardingChecklist().subscribe({
+      next: () => this.loadOnboardingChecklist(),
+    });
+  }
+
+  undismissChecklist(): void {
+    this.api.undismissOnboardingChecklist().subscribe({
+      next: () => this.loadOnboardingChecklist(),
+    });
   }
 }

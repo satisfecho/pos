@@ -2,7 +2,7 @@
   class="book-page delivery-checkout-page"
   [style.--color-bg]="tenant()?.public_background_color ?? null"
   [style.--hero-header-bg]="tenant()?.public_background_color ?? null"
-  [style.--color-primary]="resolvePublicPrimaryColor(tenant()?.public_primary_color)"
+  [style.--color-primary]="resolvePublicPrimaryColor($safeNavigationMigration(tenant()?.public_primary_color))"
 >
   <app-public-guest-header
     [tenantId]="tenantId()"
@@ -361,8 +361,8 @@
           data-testid="delivery-back-home"
         >{{ 'DELIVERY_CHECKOUT.BACK_HOME' | translate }}</a>
         <app-legal-links
-          [termsUrl]="tenant()?.terms_of_service_url"
-          [privacyUrl]="tenant()?.privacy_policy_url"
+          [termsUrl]="$safeNavigationMigration(tenant()?.terms_of_service_url)"
+          [privacyUrl]="$safeNavigationMigration(tenant()?.privacy_policy_url)"
         />
       </div>
     </main>

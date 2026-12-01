@@ -1,21 +1,28 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
+import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { FEATURE_CATEGORIES } from './feature-landings';
 
 @Component({
   selector: 'app-features',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent, LandingSiteFooterComponent],
+  imports: [
+    RouterLink,
+    TranslateModule,
+    LanguagePickerComponent,
+    LandingSiteFooterComponent,
+    SatisfechoBrandMarkComponent,
+  ],
   template: `
     <div class="features-page">
       <div class="features-page__bg" aria-hidden="true"></div>
 
       <nav class="features-nav" aria-label="Main">
         <a routerLink="/" class="features-nav__brand">
-          <span class="features-nav__mark" aria-hidden="true"></span>
+          <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="features-nav__links">
@@ -61,6 +68,7 @@ import { FEATURE_CATEGORIES } from './feature-landings';
       <app-landing-site-footer></app-landing-site-footer>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .features-page {
       --fp-bg: #050506;
@@ -106,13 +114,6 @@ import { FEATURE_CATEGORIES } from './feature-landings';
       font-weight: 700;
       font-size: 1.125rem;
       text-decoration: none;
-    }
-
-    .features-nav__mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #ff8a65 0%, #d35233 55%, #9333ea 100%);
     }
 
     .features-nav__links {

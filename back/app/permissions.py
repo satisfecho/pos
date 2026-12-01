@@ -7,7 +7,7 @@ Use require_permission() as a FastAPI dependency to protect endpoints.
 
 from enum import Enum
 from fastapi import HTTPException, status, Depends
-from .models import User, UserRole
+from .models import Order, OrderStatus, User, UserRole
 from .security import get_current_user
 
 
@@ -223,6 +223,11 @@ ROLE_PERMISSIONS: dict[UserRole, set[Permission]] = {
         Permission.STAFF_CONTRACT_READ,
     },
 
+    # Back-office reports viewer: sales reports + export only (#474).
+    UserRole.accountant: {
+        Permission.REPORT_READ,
+    },
+
     # Courier portal uses dedicated endpoints; no staff RBAC permissions in Phase 1.
     UserRole.courier: set(),
 
@@ -239,6 +244,71 @@ def has_permission(user: User, permission: Permission) -> bool:
 
 def can_manage_all_schedules(user: User) -> bool:
     """Owner/admin may manage any tenant member's shifts; other roles only their own."""
+    return user.role in (UserRole.owner, UserRole.admin)
+
+
+# Roles that have order:mark_paid in the default matrix (candidates for Access rights UI).
+UNMARK_PAID_CANDIDATE_ROLES: tuple[str, ...] = ("owner", "admin", "waiter")
+DEFAULT_UNMARK_PAID_ROLES: frozenset[str] = frozenset({"owner", "admin"})
+
+
+def normalize_unmark_paid_roles(raw: object | None, *, managers_only: bool = True) -> set[str]:
+    """Resolve allowed unmark roles from tenant JSON or legacy boolean (#471)."""
+    if isinstance(raw, list) and raw:
+        roles = {str(r).strip().lower() for r in raw if str(r).strip()}
+        roles &= set(UNMARK_PAID_CANDIDATE_ROLES)
+        roles.add("owner")
+        return roles
+    if managers_only:
+        return set(DEFAULT_UNMARK_PAID_ROLES)
+    return set(UNMARK_PAID_CANDIDATE_ROLES)
+
+
+def unmark_roles_are_managers_only(roles: set[str]) -> bool:
+    """True when allow-list is owner/admin only (legacy toggle semantics)."""
+    return roles <= DEFAULT_UNMARK_PAID_ROLES and "admin" in roles
+
+
+def can_unmark_order_paid(
+    user: User,
+    *,
+    managers_only: bool = True,
+    allowed_roles: set[str] | None = None,
+) -> bool:
+    """Who may clear a paid mark (#471). Prefer allowed_roles from Access rights."""
+    if not has_permission(user, Permission.ORDER_MARK_PAID):
+        return False
+    if user.role == UserRole.owner:
+        return True
+    roles = allowed_roles
+    if roles is None:
+        roles = set(DEFAULT_UNMARK_PAID_ROLES) if managers_only else set(UNMARK_PAID_CANDIDATE_ROLES)
+    return user.role.value in roles
+
+
+def order_affects_sales_reports(order: Order) -> bool:
+    """Paid or completed orders appear in sales reports (see docs/0016-reports.md)."""
+    status = order.status
+    if status in (OrderStatus.paid, OrderStatus.completed):
+        return True
+    if getattr(order, "paid_at", None) is not None:
+        return True
+    return False
+
+
+def can_soft_delete_order(
+    user: User,
+    order: Order,
+    *,
+    delete_paid_owner_only: bool = True,
+) -> bool:
+    """Soft-delete permission (#472). Paid/completed default to owner-only."""
+    if not has_permission(user, Permission.ORDER_DELETE):
+        return False
+    if not order_affects_sales_reports(order):
+        return True
+    if delete_paid_owner_only:
+        return user.role == UserRole.owner
     return user.role in (UserRole.owner, UserRole.admin)
 
 

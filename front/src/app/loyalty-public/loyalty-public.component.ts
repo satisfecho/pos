@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, afterNextRender, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, afterNextRender, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -27,6 +27,7 @@ import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
     RouterLink,
   ],
   templateUrl: './loyalty-public.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './loyalty-public.component.scss'],
 })
 export class LoyaltyPublicComponent implements OnInit {

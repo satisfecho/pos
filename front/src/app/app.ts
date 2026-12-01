@@ -1,14 +1,16 @@
-import { Component, signal, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { LanguageService } from './services/language.service';
 import { SeoService } from './services/seo.service';
+import { OfflineServiceWorkerService } from './services/offline-service-worker.service';
 import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss'
 })
 export class App implements OnInit, OnDestroy {
@@ -19,9 +21,12 @@ export class App implements OnInit, OnDestroy {
   /** Inject so LanguageService initializes at bootstrap and applies browser default language everywhere from first load. */
   private languageService = inject(LanguageService);
   private seo = inject(SeoService);
+  private offlineSw = inject(OfflineServiceWorkerService);
 
   ngOnInit() {
     this.seo.start();
+    // Staff offline shell (#461): network-first SW; IndexedDB menu cache lives in OfflineOrderQueueService.
+    this.offlineSw.register();
 
     // Set initial favicon based on current route
     this.updateFavicon(this.router.url);

@@ -37,7 +37,7 @@
           <div class="hero-top-row">
             @if (logoUrl()) {
               <div class="logo-container">
-                <img [src]="getLogoSafeUrl(logoUrl())" [alt]="tenant()?.name" class="tenant-logo" />
+                <img [src]="getLogoSafeUrl(logoUrl())" [alt]="$safeNavigationMigration(tenant()?.name)" class="tenant-logo" />
               </div>
             }
           </div>
@@ -109,10 +109,10 @@
               }
             </div>
           }
-          @if (formatOpeningHours(tenant()?.opening_hours)) {
+          @if (formatOpeningHours($safeNavigationMigration(tenant()?.opening_hours))) {
             <div class="opening-hours-display">
               <span class="oh-label">{{ 'BOOK.OPENING_HOURS' | translate }}:</span>
-              <span class="oh-text">{{ formatOpeningHours(tenant()?.opening_hours) }}</span>
+              <span class="oh-text">{{ formatOpeningHours($safeNavigationMigration(tenant()?.opening_hours)) }}</span>
             </div>
           }
           @if (tenant()?.address?.trim() || googleMapsUrl() || openstreetmapUrl()) {
@@ -174,7 +174,7 @@
             @if (tenant()?.reservation_arrival_tolerance_minutes != null && (tenant()?.reservation_arrival_tolerance_minutes ?? 0) > 0) {
               <div class="guideline-item">
                 <span class="guideline-label">{{ 'BOOK.ARRIVAL_TOLERANCE' | translate }}:</span>
-                <span class="guideline-text">{{ 'BOOK.ARRIVAL_TOLERANCE_MINUTES' | translate: { minutes: tenant()?.reservation_arrival_tolerance_minutes } }}</span>
+                <span class="guideline-text">{{ 'BOOK.ARRIVAL_TOLERANCE_MINUTES' | translate: { minutes: $safeNavigationMigration(tenant()?.reservation_arrival_tolerance_minutes) } }}</span>
               </div>
             }
             @if (tenant()?.reservation_dress_code) {
@@ -319,6 +319,14 @@
             <p class="book-waitlist-link">
               <a [routerLink]="['/waitlist', tenantId()]">{{ 'BOOK.LINK_WAITLIST' | translate }}</a>
             </p>
+            @if (reservationAgentEnabled()) {
+              <p class="book-agent-link">
+                <a
+                  [href]="reservationAgentJoinHref()"
+                  data-testid="book-reservation-agent-cta"
+                >{{ 'BOOK.LINK_RESERVATION_AGENT' | translate }}</a>
+              </p>
+            }
           </form>
         </div>
       } @else {

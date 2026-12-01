@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService, PublicDeliveryTrackStatus } from '../services/api.service';
@@ -17,6 +17,7 @@ const STATUS_STEPS = [
   standalone: true,
   imports: [RouterLink, TranslateModule],
   templateUrl: './delivery-track.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./delivery-track.component.scss'],
 })
 export class DeliveryTrackComponent implements OnInit, OnDestroy {

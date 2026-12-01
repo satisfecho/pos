@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy, ElementRef, ViewChild, HostListener } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, ElementRef, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import {
   FLOOR_CANVAS_HEIGHT,
   FLOOR_CANVAS_WIDTH,
@@ -122,14 +122,17 @@ const STAFF_ORDERS_ROLES = new Set([
           </div>
           </div>
         </div>
-        @if (floors().length > 0) {
-          <p class="join-hint muted">{{ 'TABLES.JOIN_HINT' | translate }}</p>
-        }
-        @if (layoutOverlapPairs().length > 0) {
-          <p class="overlap-layout-hint" role="status" data-testid="tables-layout-overlap-hint">
-            {{ 'TABLES.LAYOUT_OVERLAP_HINT' | translate: { names: layoutOverlapNames() } }}
-          </p>
-        }
+        <!-- Fixed-height strip: show/hide must not move the canvas (join drag uses getBoundingClientRect). -->
+        <div class="canvas-status-hints" aria-live="polite">
+          @if (floors().length > 0) {
+            <p class="join-hint muted">{{ 'TABLES.JOIN_HINT' | translate }}</p>
+          }
+          @if (showLayoutOverlapHint()) {
+            <p class="overlap-layout-hint" role="status" data-testid="tables-layout-overlap-hint">
+              {{ 'TABLES.LAYOUT_OVERLAP_HINT' | translate: { names: layoutOverlapNames() } }}
+            </p>
+          }
+        </div>
 
         @if (error()) {
           <div class="error-banner">{{ error() }}</div>
@@ -699,20 +702,40 @@ const STAFF_ORDERS_ROLES = new Set([
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
+    /* Fixed-height strip: overlap banner overlays in-place so it never reflows the canvas. */
+    .canvas-status-hints {
+      position: relative;
+      height: 1.5rem;
+      margin: 0 0 0 12px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
     .join-hint {
       font-size: 12px;
-      margin: -4px 0 8px 12px;
+      margin: 0;
+      line-height: 1.5rem;
       opacity: 0.75;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .overlap-layout-hint {
+      position: absolute;
+      left: 0;
+      right: 12px;
+      top: 0;
+      z-index: 5;
       font-size: 12px;
-      margin: -4px 0 8px 12px;
-      padding: 6px 10px;
+      margin: 0;
+      padding: 4px 10px;
+      line-height: 1.25;
       border-radius: var(--radius-sm);
-      background: rgba(234, 179, 8, 0.15);
+      background: rgba(234, 179, 8, 0.95);
       border: 1px solid rgba(234, 179, 8, 0.45);
-      color: #ca8a04;
+      color: #713f12;
+      box-shadow: var(--shadow-sm);
     }
     .table-group.layout-overlap :is(ellipse, rect) {
       stroke: #eab308 !important;
@@ -1683,6 +1706,15 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     }
     return ids;
   });
+
+  /**
+   * Overlap banner while dragging for join would insert/remove DOM and shift the canvas under the
+   * pointer (flicker / false unjoin). Hide during drag; reserved strip still keeps layout stable.
+   */
+  showLayoutOverlapHint = computed(() => {
+    if (this.tableDragActive()) return false;
+    return this.layoutOverlapPairs().length > 0;
+  });
   editingFloorId = signal<number | null>(null);
   editingFloorName = '';
   hasUnsavedChanges = signal(false);
@@ -1741,6 +1773,8 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   // Mobile UI state
   propertiesPanelExpanded = false;
   isDragging = false;
+  /** Signal mirror of `isDragging` so overlap-hint computed can hide during join drag. */
+  tableDragActive = signal(false);
   draggedTable: CanvasTable | null = null;
   private dragOffset = { x: 0, y: 0 };
 
@@ -2318,6 +2352,13 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     this.joinProximityTargetId.set(null);
   }
 
+  /** Keep boolean + signal in sync (overlap hint must react while dragging). */
+  private setTableDragging(active: boolean, table: CanvasTable | null = null): void {
+    this.isDragging = active;
+    this.tableDragActive.set(active);
+    this.draggedTable = active ? table : null;
+  }
+
   /**
    * While dragging `dragged`, find the closest other table on the same floor whose footprint
    * overlaps the dragged table (canvas coordinates only).
@@ -2379,8 +2420,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     document.body.style.userSelect = '';
     document.body.style.cursor = '';
 
-    this.isDragging = false;
-    this.draggedTable = null;
+    this.setTableDragging(false);
 
     this.resetJoinProximityGesture();
 
@@ -2727,8 +2767,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   onTableDoubleClick(event: MouseEvent, table: CanvasTable) {
     event.preventDefault();
     event.stopPropagation();
-    this.isDragging = false;
-    this.draggedTable = null;
+    this.setTableDragging(false);
     this.resetJoinProximityGesture();
     this.isPanning = false;
     document.body.style.cursor = '';
@@ -2755,8 +2794,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       this.selectedTable.set(table);
       this.selectedTableName = table.name;
       this.selectedTableSeats = table.seat_count || 4;
-      this.isDragging = false;
-      this.draggedTable = null;
+      this.setTableDragging(false);
       return;
     }
 
@@ -2765,8 +2803,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     this.selectedTableName = table.name;
     this.selectedTableSeats = table.seat_count || 4;
 
-    this.isDragging = true;
-    this.draggedTable = table;
+    this.setTableDragging(true, table);
     this.capturePreJoinGestureLayout();
     this.resetJoinProximityGesture();
     document.body.style.userSelect = 'none'; // Prevent text selection globally
@@ -2794,8 +2831,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     this.selectedTableSeats = table.seat_count || 4;
     this.propertiesPanelExpanded = false; // Start collapsed on mobile
 
-    this.isDragging = true;
-    this.draggedTable = table;
+    this.setTableDragging(true, table);
     this.capturePreJoinGestureLayout();
     this.resetJoinProximityGesture();
 
@@ -2890,8 +2926,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isDragging = false;
-    this.draggedTable = null;
+    this.setTableDragging(false);
   };
 
   // Touch move handler for mobile dragging and pinch-to-zoom
@@ -2946,8 +2981,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     if (this.isDragging && this.draggedTable) {
       this.finishTableDragInteraction();
     } else {
-      this.isDragging = false;
-      this.draggedTable = null;
+      this.setTableDragging(false);
       this.resetJoinProximityGesture();
     }
     this.lastPinchDistance = 0; // Reset pinch tracking

@@ -53,12 +53,10 @@ def _active_order_items(session: Session, order_id: int) -> list[models.OrderIte
 
 
 def order_fiscal_amount_cents(session: Session, order: models.Order) -> int:
-    active = _active_order_items(session, order.id)
-    subtotal = sum(i.price_cents * i.quantity for i in active)
-    tip = int(order.tip_amount_cents or 0)
-    fee = int(getattr(order, "delivery_fee_cents", 0) or 0)
-    discount = order_level_discount_cents(order)
-    return max(0, subtotal - discount + tip + fee)
+    from app.order_payment_service import order_due_cents
+
+    # Align fiscal amount with server-authoritative payable (delivery + floor surcharge + tip) (#482)
+    return order_due_cents(session, order, include_tip=True)
 
 
 def build_fiscal_line_items(
@@ -117,6 +115,20 @@ def build_fiscal_line_items(
                 "quantity": "1",
                 "unit_amount_cents": fee,
                 "full_amount_cents": fee,
+                "vat_rate_percent": 21,
+            }
+        )
+
+    from app.order_payment_service import order_floor_surcharge_for_display
+
+    surcharge = int(order_floor_surcharge_for_display(session, order) or 0)
+    if surcharge > 0:
+        lines.append(
+            {
+                "text": "Floor surcharge",
+                "quantity": "1",
+                "unit_amount_cents": surcharge,
+                "full_amount_cents": surcharge,
                 "vat_rate_percent": 21,
             }
         )
@@ -247,12 +259,31 @@ def build_verification_qr_url(
 
 def _verification_text(mode: str, submission_status: str) -> str:
     if mode == "live":
+        if submission_status in LIVE_OK_STATUSES:
+            return (
+                "VeriFactu — live mode. Certified middleware accepted this record. "
+                "Confirm cotejo on AEAT ValidarQR. "
+                "This application does not by itself satisfy all legal filing obligations."
+            )
         return (
             "VeriFactu — live mode unlocked only with certified middleware. "
             "Confirm remisión status with your fiscal provider and AEAT cotejo. "
             "This application does not by itself satisfy legal filing obligations."
         )
-    if submission_status in ("sandbox_recorded", "middleware_accepted", "middleware_queued"):
+    # test mode
+    if submission_status in (
+        "provider_accepted",
+        "middleware_accepted",
+        "mock_accepted",
+        "sandbox_recorded",
+        "middleware_queued",
+    ):
+        if submission_status in ("provider_accepted", "middleware_accepted", "mock_accepted"):
+            return (
+                "VeriFactu — test / sandbox mode. "
+                "Certified middleware (Fiskaly SIGN ES TEST) accepted this invoice. "
+                "Not a production AEAT filing; use AEAT pretest ValidarQR for checks."
+            )
         return (
             "VeriFactu — test / sandbox mode. "
             "Record chained and sandbox-submitted locally (or via middleware hook). "

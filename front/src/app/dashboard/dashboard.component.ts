@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, computed, signal, viewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, computed, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent } from '../shared/sidebar.component';
@@ -6,6 +6,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { PermissionService } from '../services/permission.service';
 import {
   ApiService,
+  OnboardingChecklist,
+  OnboardingChecklistItem,
   TenantUiModuleKey,
   WorkSession,
   workSessionOpenExceedsContract,
@@ -25,6 +27,34 @@ import {
           <h2>{{ 'DASHBOARD.WELCOME_BACK' | translate }}</h2>
           <p class="welcome-text">{{ 'DASHBOARD.WELCOME_TEXT' | translate }}</p>
         </div>
+
+        @if (showOnboardingChecklist()) {
+          <section class="onboarding-checklist" data-testid="onboarding-checklist-home">
+            <div class="onboarding-checklist-header">
+              <h2>{{ 'ONBOARDING_CHECKLIST.TITLE' | translate }}</h2>
+              <p>{{ 'ONBOARDING_CHECKLIST.SUBTITLE' | translate }}</p>
+            </div>
+            <ul class="onboarding-checklist-items">
+              @for (item of checklistItems(); track item.id) {
+                <li [class.done]="item.done" [class.critical]="item.critical" [attr.data-testid]="'checklist-item-' + item.id">
+                  <span class="checklist-status" aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
+                  <a [routerLink]="checklistRouterLink(item)" [fragment]="checklistFragment(item)" class="checklist-link">
+                    {{ checklistItemLabel(item) | translate }}
+                    @if (!item.critical) {
+                      <span class="optional-tag">{{ 'ONBOARDING_CHECKLIST.OPTIONAL' | translate }}</span>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+            <div class="onboarding-checklist-actions">
+              <a routerLink="/settings" fragment="setup" class="checklist-setup-link">{{ 'ONBOARDING_CHECKLIST.OPEN_SETUP' | translate }}</a>
+              <button type="button" class="btn-dismiss" data-testid="checklist-dismiss" (click)="dismissChecklist()">
+                {{ 'ONBOARDING_CHECKLIST.DISMISS' | translate }}
+              </button>
+            </div>
+          </section>
+        }
 
         <div class="quick-actions">
           <button type="button" class="action-card action-card-whats-new" (click)="openChangelog()" data-testid="dashboard-whats-new">
@@ -61,6 +91,7 @@ import {
               }
             </a>
           }
+          @if (canViewOrders()) {
           <a routerLink="/staff/orders" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -71,6 +102,7 @@ import {
             <span class="action-label">{{ 'DASHBOARD.ORDERS_TITLE' | translate }}</span>
             <span class="action-desc">{{ 'DASHBOARD.ORDERS_DESC' | translate }}</span>
           </a>
+          }
           @if (canViewReservations() && moduleEnabled('reservations')) {
           <a routerLink="/reservations" class="action-card">
             <div class="action-icon">
@@ -97,7 +129,7 @@ import {
             <span class="action-desc">{{ 'DASHBOARD.TABLES_DESC' | translate }}</span>
           </a>
           }
-          @if (moduleEnabled('kitchen_bar')) {
+          @if (canViewKitchenBar() && moduleEnabled('kitchen_bar')) {
           <a routerLink="/kitchen" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -119,6 +151,7 @@ import {
             <span class="action-desc">{{ 'DASHBOARD.BEVERAGES_DESC' | translate }}</span>
           </a>
           }
+          @if (canViewProducts()) {
           <a routerLink="/products" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -128,7 +161,8 @@ import {
             <span class="action-label">{{ 'DASHBOARD.PRODUCTS_TITLE' | translate }}</span>
             <span class="action-desc">{{ 'DASHBOARD.PRODUCTS_DESC' | translate }}</span>
           </a>
-          @if (moduleEnabled('providers')) {
+          }
+          @if (canViewProducts() && moduleEnabled('providers')) {
           <a routerLink="/catalog" class="action-card">
             <div class="action-icon">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -178,15 +212,6 @@ import {
               <span class="action-desc">{{ 'DASHBOARD.INVENTORY_DESC' | translate }}</span>
             </a>
             }
-            <a routerLink="/reports" class="action-card">
-              <div class="action-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
-                </svg>
-              </div>
-              <span class="action-label">{{ 'DASHBOARD.REPORTS_TITLE' | translate }}</span>
-              <span class="action-desc">{{ 'DASHBOARD.REPORTS_DESC' | translate }}</span>
-            </a>
             @if (moduleEnabled('users')) {
             <a routerLink="/users" class="action-card">
               <div class="action-icon">
@@ -211,6 +236,17 @@ import {
               <span class="action-desc">{{ 'DASHBOARD.SETTINGS_DESC' | translate }}</span>
             </a>
           }
+          @if (canViewReports()) {
+            <a routerLink="/reports" class="action-card" data-testid="dashboard-reports">
+              <div class="action-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+              </div>
+              <span class="action-label">{{ 'DASHBOARD.REPORTS_TITLE' | translate }}</span>
+              <span class="action-desc">{{ 'DASHBOARD.REPORTS_DESC' | translate }}</span>
+            </a>
+          }
         </div>
 
         <div class="help-section">
@@ -228,6 +264,7 @@ import {
         </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .page-header {
       margin-bottom: var(--space-6);
@@ -261,6 +298,112 @@ import {
       .welcome-text {
         color: var(--color-text-muted);
       }
+    }
+
+    .onboarding-checklist {
+      margin-bottom: var(--space-6);
+      padding: var(--space-5);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .onboarding-checklist-header {
+      margin-bottom: var(--space-4);
+
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--color-text);
+        margin: 0 0 var(--space-1);
+      }
+
+      p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: 0.9375rem;
+      }
+    }
+
+    .onboarding-checklist-items {
+      list-style: none;
+      margin: 0 0 var(--space-4);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .onboarding-checklist-items li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) 0;
+    }
+
+    .checklist-status {
+      width: 1.25rem;
+      text-align: center;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .onboarding-checklist-items li.done .checklist-status {
+      color: var(--color-success, #15803d);
+    }
+
+    .checklist-link {
+      color: var(--color-text);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .checklist-link:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
+    }
+
+    .optional-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .onboarding-checklist-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    .checklist-setup-link {
+      color: var(--color-primary);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .checklist-setup-link:hover {
+      text-decoration: underline;
+    }
+
+    .btn-dismiss {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      border-radius: var(--radius-md);
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .btn-dismiss:hover {
+      border-color: var(--color-primary);
+      color: var(--color-text);
     }
 
     .quick-actions {
@@ -403,12 +546,24 @@ export class DashboardComponent implements OnInit, OnDestroy {
   canViewMyShift = computed(() => this.permissions.canAccessRoute(this.user(), '/my-shift'));
   canViewReservations = computed(() => this.permissions.hasPermission(this.user(), 'reservation:read'));
   canViewTables = computed(() => this.permissions.canAccessRoute(this.user(), '/tables'));
+  canViewOrders = computed(() => this.permissions.canAccessRoute(this.user(), '/staff/orders'));
+  canViewKitchenBar = computed(() => this.permissions.canAccessRoute(this.user(), '/kitchen'));
+  canViewProducts = computed(() => this.permissions.canAccessRoute(this.user(), '/products'));
+  canViewReports = computed(() => this.permissions.hasPermission(this.user(), 'report:read'));
 
   /** Open work session when clocked in; null when not; only loaded when `canViewMyShift`. */
   shiftOpen = signal<WorkSession | null>(null);
   shiftStatusLoading = signal(false);
   private shiftUiTick = signal(0);
   private shiftTicker: ReturnType<typeof setInterval> | null = null;
+
+  checklist = signal<OnboardingChecklist | null>(null);
+  showOnboardingChecklist = computed(() => {
+    if (!this.canShowAdminSections()) return false;
+    const c = this.checklist();
+    return !!c && c.show_on_home;
+  });
+  checklistItems = computed(() => this.checklist()?.items ?? []);
 
   shiftExceedsContract = computed(() => {
     this.shiftUiTick();
@@ -419,6 +574,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.api.ensureTenantUiModulesLoaded().subscribe();
     const u = this.api.getCurrentUser();
     this.user.set(u);
+    if (this.permissions.isAdmin(u)) {
+      this.api.getOnboardingChecklist().subscribe({
+        next: (c) => this.checklist.set(c),
+        error: () => this.checklist.set(null),
+      });
+    }
     if (this.permissions.canAccessRoute(u, '/my-shift')) {
       this.shiftStatusLoading.set(true);
       this.api.getMyOpenWorkSession().subscribe({
@@ -458,5 +619,31 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   openChangelog() {
     this.sidebar().openChangelog();
+  }
+
+  checklistItemLabel(item: OnboardingChecklistItem): string {
+    const key = item.id.replace(/-/g, '_').toUpperCase();
+    return `ONBOARDING_CHECKLIST.ITEM_${key}`;
+  }
+
+  checklistRouterLink(item: OnboardingChecklistItem): string {
+    const path = (item.link || '').split('#')[0] || '/settings';
+    return path;
+  }
+
+  checklistFragment(item: OnboardingChecklistItem): string | undefined {
+    const parts = (item.link || '').split('#');
+    return parts.length > 1 ? parts[1] : undefined;
+  }
+
+  dismissChecklist(): void {
+    this.api.dismissOnboardingChecklist().subscribe({
+      next: () => {
+        const cur = this.checklist();
+        if (cur) {
+          this.checklist.set({ ...cur, dismissed: true, show_on_home: false });
+        }
+      },
+    });
   }
 }

@@ -16,7 +16,7 @@ import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
 
 // Interfaces
-export type UserRole = 'owner' | 'admin' | 'kitchen' | 'bartender' | 'waiter' | 'receptionist' | 'courier' | 'provider' | 'platform_operator';
+export type UserRole = 'owner' | 'admin' | 'kitchen' | 'bartender' | 'waiter' | 'receptionist' | 'accountant' | 'courier' | 'provider' | 'platform_operator';
 
 /** Staff sidebar/dashboard/route modules (tenant owner toggles in Settings). */
 export type TenantUiModuleKey =
@@ -1296,6 +1296,50 @@ export interface ProductBulkImportConfirmResult {
   product_ids: number[];
 }
 
+/** Tables / billing-customers CSV migration import (#467). */
+export interface MigrationCsvPreviewRow {
+  row_index: number;
+  name: string;
+  valid: boolean;
+  errors: string[];
+  action: string;
+  seat_count?: number | null;
+  floor_name?: string | null;
+  floor_will_create?: boolean;
+  existing_table_id?: number | null;
+  company_name?: string | null;
+  tax_id?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  birth_date?: string | null;
+  match_key?: string | null;
+  existing_customer_id?: number | null;
+  floor_id?: number | null;
+}
+
+export interface MigrationCsvPreviewResponse {
+  items: MigrationCsvPreviewRow[];
+  summary: {
+    total: number;
+    valid: number;
+    invalid: number;
+    create: number;
+    update: number;
+    floors_to_create?: number;
+    match_mode?: string;
+  };
+}
+
+export interface MigrationCsvConfirmResult {
+  created: number;
+  updated: number;
+  skipped: number;
+  floors_created?: number;
+  table_ids?: number[];
+  customer_ids?: number[];
+}
+
 /** Choice option: plain label, or label + per-option price delta in cents (#451). */
 export type ProductChoiceOption =
   | string
@@ -1362,6 +1406,8 @@ export interface Floor {
   is_active?: boolean;
   /** indoor | outdoor | any */
   seating_zone?: string;
+  /** Optional terrace/floor surcharge % (0 = off) (#482) */
+  surcharge_percent?: number;
 }
 
 export interface Table {
@@ -1731,6 +1777,18 @@ export interface OrderPaymentLeg {
   order_item_ids?: number[];
 }
 
+/** Append-only order change audit row (#473). */
+export interface OrderChangeEvent {
+  id: number;
+  order_id: number;
+  actor_user_id: number | null;
+  actor_name?: string | null;
+  action: string;
+  summary: string;
+  payload?: Record<string, unknown> | null;
+  created_at: string | null;
+}
+
 export interface Order {
   id: number;
   table_name: string;
@@ -1751,6 +1809,10 @@ export interface Order {
   subtotal_cents?: number;
   /** Satisfecho Delivery fee snapshot included in total_cents / amount_due (#455) */
   delivery_fee_cents?: number | null;
+  /** Floor/terrace surcharge included in total_cents / amount_due (#482) */
+  floor_surcharge_cents?: number | null;
+  /** Floor surcharge percent snapshotted at mark-paid; live floor % while unpaid (#482) */
+  floor_surcharge_percent?: number | null;
   loyalty_membership_id?: number | null;
   loyalty_discount_cents?: number;
   loyalty_units_redeemed?: number;
@@ -1941,6 +2003,24 @@ export interface Tax {
   created_at?: string;
 }
 
+/** Owner/admin setup checklist (#463). */
+export interface OnboardingChecklistItem {
+  id: string;
+  critical: boolean;
+  done: boolean;
+  link: string;
+  meta?: Record<string, unknown>;
+}
+
+export interface OnboardingChecklist {
+  dismissed: boolean;
+  dismissed_at?: string | null;
+  all_critical_done: boolean;
+  show_on_home: boolean;
+  cash_only_payments_ack?: boolean;
+  items: OnboardingChecklistItem[];
+}
+
 export interface TenantSettings {
   id?: number;
   name: string;
@@ -1960,10 +2040,20 @@ export interface TenantSettings {
   default_tax_id?: number | null;
   /** inclusive (default) | exclusive — how unit prices are shown; billing stays inclusive (#455) */
   price_display_mode?: 'inclusive' | 'exclusive' | string | null;
+  /** Billing customer CSV upsert key order (#467). Default email_then_tax_id. */
+  billing_customer_import_match?: 'email_then_tax_id' | 'tax_id_then_email' | string | null;
   logo_filename?: string | null;
   header_background_filename?: string | null;
   opening_hours?: string | null;
   immediate_payment_required?: boolean;
+  /** When true, all tenant staff must enable TOTP (#481). Default false. */
+  require_staff_otp?: boolean;
+  /** Block unpaid close / soft-delete / complete when on (#465). Default false. */
+  strict_must_pay_to_close?: boolean;
+  strict_must_pay_dine_in?: boolean;
+  strict_must_pay_takeaway?: boolean;
+  strict_must_pay_delivery?: boolean;
+  strict_must_pay_allow_override?: boolean;
   currency?: string | null;
   currency_code?: string | null;
   default_language?: string | null;
@@ -1975,6 +2065,8 @@ export interface TenantSettings {
   /** When true, guest menu/delivery may offer Stripe stablecoin (crypto) pay (#439). */
   stripe_crypto_enabled?: boolean;
   revolut_merchant_secret?: string | null;
+  /** Owner checklist (#463): cash-only OK without Stripe/Revolut. */
+  cash_only_payments_ack?: boolean;
   logo_size_bytes?: number | null;
   logo_size_formatted?: string | null;
   /** Staff clock QR is configured (no secret exposed). */
@@ -2025,6 +2117,26 @@ export interface TenantSettings {
   reservation_dress_code?: string | null;
   reservation_reminder_24h_enabled?: boolean | null;
   reservation_reminder_2h_enabled?: boolean | null;
+  /** LiveKit reservation voice/chat agent master toggle (#466); default off. */
+  reservation_agent_enabled?: boolean | null;
+  reservation_agent_chat_enabled?: boolean | null;
+  reservation_agent_voice_enabled?: boolean | null;
+  /** Read-only: platform LiveKit credentials present (no secrets). */
+  reservation_agent_platform_configured?: boolean | null;
+  /** Read-only: env allowlist empty or includes this tenant. */
+  reservation_agent_platform_allowlisted?: boolean | null;
+  /** Post-visit thank-you email with feedback/Google review link (#462); default off. */
+  post_visit_thank_you_email_enabled?: boolean | null;
+  /** Daily owner digest email (#464); default off. */
+  daily_owner_digest_enabled?: boolean | null;
+  /** Local send time HH:MM (default 07:00). */
+  daily_owner_digest_send_time?: string | null;
+  daily_owner_digest_include_unpaid?: boolean | null;
+  daily_owner_digest_include_low_stock?: boolean | null;
+  /** Comma-separated extra recipient addresses. */
+  daily_owner_digest_extra_emails?: string | null;
+  /** Worker-managed last send calendar day (ISO date); read-only. */
+  daily_owner_digest_last_sent_on?: string | null;
   /** Guest birthday on reservations: show field on public book (default true). */
   guest_birthday_capture_enabled?: boolean | null;
   /** Allow marketing use of birthday data (default false = capture-only). */
@@ -2045,12 +2157,23 @@ export interface TenantSettings {
   tip_tax_rate_percent?: number | null;
   /** POS checkout: preset % buttons vs card overpayment difference */
   tip_entry_mode?: 'preset' | 'overpayment' | string | null;
+  /** Cash control (#471): when true (default), only owner/admin may unmark paid (legacy mirror). */
+  unmark_paid_managers_only?: boolean | null;
+  /** Roles allowed to unmark paid (#471 Access rights), e.g. owner, admin, waiter. */
+  unmark_paid_roles?: string[] | null;
+  /** Report integrity (#472): when true (default), only owner may soft-delete paid/completed orders. */
+  delete_paid_orders_owner_only?: boolean | null;
   /** Resolved flags for staff UI modules (GET always expands defaults). */
   ui_modules?: Partial<Record<TenantUiModuleKey, boolean>> | null;
   /** Spain-oriented fiscal invoicing (VeriFactu preparation): off | test | live */
   fiscal_mode?: 'off' | 'test' | 'live' | string | null;
   fiscal_invoice_series?: string | null;
   fiscal_aeat_api_secret?: string | null;
+  /**
+   * Pre-cuenta / guest bill (non-fiscal) print disclaimer (#475).
+   * auto = on when country_code or fiscal_country is ES; on = always; off = never.
+   */
+  precuenta_print_disclaimer_mode?: 'auto' | 'on' | 'off' | string | null;
   /** Fiscal regime hint (e.g. DE, ES); independent of VeriFactu/TSE mode switches */
   fiscal_country?: string | null;
   /** Germany TSE / KassenSichV: off | test | live */
@@ -2058,6 +2181,14 @@ export interface TenantSettings {
   tse_client_id?: string | null;
   tse_api_secret?: string | null;
   tse_serial_number?: string | null;
+  /** Platform readiness for fiscal_mode=live (#468); no secrets. */
+  fiscal_live_unlock?: boolean | null;
+  fiscal_middleware_credentials_ready?: boolean | null;
+  fiscal_live_platform_ready?: boolean | null;
+  /** Platform readiness for tse_mode=live (#468); no secrets. */
+  tse_live_unlock?: boolean | null;
+  tse_provider_credentials_ready?: boolean | null;
+  tse_live_platform_ready?: boolean | null;
 }
 
 export interface OrderItemCreate {
@@ -2120,6 +2251,28 @@ export interface SalesReport {
     profit_cents?: number;
     tips_cents?: number;
     order_count: number;
+  }[];
+  /** Paid amounts by payment method from order_payment legs (#470). */
+  by_payment_method?: {
+    payment_method: string;
+    amount_cents: number;
+    tips_cents?: number;
+    order_count: number;
+  }[];
+  by_payment_method_daily?: {
+    date: string;
+    payment_method: string;
+    amount_cents: number;
+  }[];
+  by_payment_method_and_category?: {
+    payment_method: string;
+    category: string;
+    amount_cents: number;
+  }[];
+  by_payment_method_and_table?: {
+    payment_method: string;
+    table_name: string;
+    amount_cents: number;
   }[];
   reservations?: {
     total: number;
@@ -2343,6 +2496,24 @@ export class ApiService {
     );
   }
 
+  getOnboardingChecklist(): Observable<OnboardingChecklist> {
+    return this.http.get<OnboardingChecklist>(`${this.apiUrl}/tenant/onboarding-checklist`);
+  }
+
+  dismissOnboardingChecklist(): Observable<{ dismissed: boolean; dismissed_at: string | null }> {
+    return this.http.post<{ dismissed: boolean; dismissed_at: string | null }>(
+      `${this.apiUrl}/users/me/onboarding-checklist/dismiss`,
+      {},
+    );
+  }
+
+  undismissOnboardingChecklist(): Observable<{ dismissed: boolean; dismissed_at: string | null }> {
+    return this.http.post<{ dismissed: boolean; dismissed_at: string | null }>(
+      `${this.apiUrl}/users/me/onboarding-checklist/undismiss`,
+      {},
+    );
+  }
+
   getSaasConfig(): Observable<SaasSubscription> {
     return this.http.get<SaasSubscription>(`${this.apiUrl}/saas/config`);
   }
@@ -2444,10 +2615,20 @@ export class ApiService {
     );
   }
 
-  getOtpStatus(): Observable<{ otp_enabled: boolean; recovery_codes_remaining: number }> {
-    return this.http.get<{ otp_enabled: boolean; recovery_codes_remaining: number }>(
-      `${this.apiUrl}/users/me/otp/status`,
-    );
+  getOtpStatus(): Observable<{
+    otp_enabled: boolean;
+    recovery_codes_remaining: number;
+    require_staff_otp?: boolean;
+    otp_enrollment_required?: boolean;
+    can_disable_otp?: boolean;
+  }> {
+    return this.http.get<{
+      otp_enabled: boolean;
+      recovery_codes_remaining: number;
+      require_staff_otp?: boolean;
+      otp_enrollment_required?: boolean;
+      can_disable_otp?: boolean;
+    }>(`${this.apiUrl}/users/me/otp/status`);
   }
 
   setupOtp(): Observable<{ secret: string; provisioning_uri: string }> {
@@ -2483,6 +2664,21 @@ export class ApiService {
     return this.http.post<{ status: string; otp_enabled: boolean }>(`${this.apiUrl}/users/me/otp/disable`, {
       password,
     });
+  }
+
+  /** Reset/replace OTP secret after password (#481). Confirm again to re-enable. */
+  resetOtp(password: string): Observable<{
+    status: string;
+    secret: string;
+    provisioning_uri: string;
+    otp_enabled: boolean;
+  }> {
+    return this.http.post<{
+      status: string;
+      secret: string;
+      provisioning_uri: string;
+      otp_enabled: boolean;
+    }>(`${this.apiUrl}/users/me/otp/reset`, { password });
   }
 
   registerProvider(data: ProviderRegisterData): Observable<RegisterResponse> {
@@ -2758,6 +2954,30 @@ export class ApiService {
     return this.http.post<ProductBulkImportConfirmResult>(`${this.apiUrl}/products/bulk-import/confirm`, {
       items,
     });
+  }
+
+  previewTablesBulkImportCsv(csv: string): Observable<MigrationCsvPreviewResponse> {
+    return this.http.post<MigrationCsvPreviewResponse>(`${this.apiUrl}/tables/bulk-import/preview-csv`, {
+      csv,
+    });
+  }
+
+  confirmTablesBulkImport(items: MigrationCsvPreviewRow[]): Observable<MigrationCsvConfirmResult> {
+    return this.http.post<MigrationCsvConfirmResult>(`${this.apiUrl}/tables/bulk-import/confirm`, { items });
+  }
+
+  previewBillingCustomersBulkImportCsv(csv: string): Observable<MigrationCsvPreviewResponse> {
+    return this.http.post<MigrationCsvPreviewResponse>(
+      `${this.apiUrl}/billing-customers/bulk-import/preview-csv`,
+      { csv }
+    );
+  }
+
+  confirmBillingCustomersBulkImport(items: MigrationCsvPreviewRow[]): Observable<MigrationCsvConfirmResult> {
+    return this.http.post<MigrationCsvConfirmResult>(
+      `${this.apiUrl}/billing-customers/bulk-import/confirm`,
+      { items }
+    );
   }
 
   getProductQuestions(productId: number): Observable<ProductQuestionStaff[]> {
@@ -3105,8 +3325,15 @@ export class ApiService {
     return this.http.post<TableActivateResponse>(`${this.apiUrl}/tables/${tableId}/activate`, {});
   }
 
-  closeTable(tableId: number): Observable<TableCloseResponse> {
-    return this.http.post<TableCloseResponse>(`${this.apiUrl}/tables/${tableId}/close`, {});
+  closeTable(
+    tableId: number,
+    opts?: { override_password?: string },
+  ): Observable<TableCloseResponse> {
+    const body =
+      opts?.override_password != null && opts.override_password !== ''
+        ? { override_password: opts.override_password }
+        : {};
+    return this.http.post<TableCloseResponse>(`${this.apiUrl}/tables/${tableId}/close`, body);
   }
 
   regenerateTablePin(tableId: number): Observable<TableActivateResponse> {
@@ -3395,8 +3622,84 @@ export class ApiService {
     );
   }
 
-  deleteOrder(orderId: number): Observable<{ status: string; order_id: number }> {
-    return this.http.delete<{ status: string; order_id: number }>(`${this.apiUrl}/orders/${orderId}`);
+  /** Staff-readable cash-control flags for Orders UI (#471 / #472 / #465). */
+  getOrderPaymentPolicy(): Observable<{
+    unmark_paid_managers_only: boolean;
+    unmark_paid_roles: string[];
+    unmark_paid_candidate_roles: string[];
+    can_unmark_paid: boolean;
+    delete_paid_orders_owner_only: boolean;
+    can_delete_unpaid_orders: boolean;
+    can_delete_paid_orders: boolean;
+    strict_must_pay_to_close?: boolean;
+    strict_must_pay_dine_in?: boolean;
+    strict_must_pay_takeaway?: boolean;
+    strict_must_pay_delivery?: boolean;
+    strict_must_pay_allow_override?: boolean;
+    can_strict_must_pay_override?: boolean;
+  }> {
+    return this.http.get<{
+      unmark_paid_managers_only: boolean;
+      unmark_paid_roles: string[];
+      unmark_paid_candidate_roles: string[];
+      can_unmark_paid: boolean;
+      delete_paid_orders_owner_only: boolean;
+      can_delete_unpaid_orders: boolean;
+      can_delete_paid_orders: boolean;
+      strict_must_pay_to_close?: boolean;
+      strict_must_pay_dine_in?: boolean;
+      strict_must_pay_takeaway?: boolean;
+      strict_must_pay_delivery?: boolean;
+      strict_must_pay_allow_override?: boolean;
+      can_strict_must_pay_override?: boolean;
+    }>(`${this.apiUrl}/tenant/order-payment-policy`);
+  }
+
+  deleteOrder(
+    orderId: number,
+    opts?: { override_password?: string },
+  ): Observable<{ status: string; order_id: number }> {
+    const body =
+      opts?.override_password != null && opts.override_password !== ''
+        ? { override_password: opts.override_password }
+        : undefined;
+    return this.http.delete<{ status: string; order_id: number }>(
+      `${this.apiUrl}/orders/${orderId}`,
+      body ? { body } : {},
+    );
+  }
+
+  /** Owner/admin: audit trail for one order (#473). */
+  getOrderChangeEvents(orderId: number): Observable<{
+    order_id: number;
+    deleted_at: string | null;
+    events: OrderChangeEvent[];
+    count: number;
+  }> {
+    return this.http.get<{
+      order_id: number;
+      deleted_at: string | null;
+      events: OrderChangeEvent[];
+      count: number;
+    }>(`${this.apiUrl}/orders/${orderId}/change-events`);
+  }
+
+  /** Owner/admin: tenant audit list with optional date / order filter (#473). */
+  listOrderChangeEvents(opts?: {
+    fromDate?: string;
+    toDate?: string;
+    orderId?: number;
+    limit?: number;
+  }): Observable<{ events: OrderChangeEvent[]; count: number }> {
+    let params = new HttpParams();
+    if (opts?.fromDate) params = params.set('from_date', opts.fromDate);
+    if (opts?.toDate) params = params.set('to_date', opts.toDate);
+    if (opts?.orderId != null) params = params.set('order_id', String(opts.orderId));
+    if (opts?.limit != null) params = params.set('limit', String(opts.limit));
+    return this.http.get<{ events: OrderChangeEvent[]; count: number }>(
+      `${this.apiUrl}/orders/change-events`,
+      { params },
+    );
   }
 
   setOrderBillingCustomer(orderId: number, billingCustomerId: number | null): Observable<{ order_id: number; billing_customer_id: number | null }> {
@@ -4170,6 +4473,17 @@ export class ApiService {
   getReservationBookZones(tenantId: number): Observable<ReservationBookZonesResponse> {
     return this.http.get<ReservationBookZonesResponse>(
       `${this.apiUrl}/public/tenants/${tenantId}/reservation-book-zones`
+    );
+  }
+
+  /** Public: LiveKit reservation agent availability for book CTA (#466). */
+  getPublicReservationAgentStatus(tenantId: number): Observable<{
+    enabled: boolean;
+    channels: string[];
+    actions: string[];
+  }> {
+    return this.http.get<{ enabled: boolean; channels: string[]; actions: string[] }>(
+      `${this.apiUrl}/public/tenants/${tenantId}/reservation-agent`
     );
   }
 

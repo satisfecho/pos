@@ -397,7 +397,7 @@ def reservation_email_document(
 ) -> str:
     """
     Shared transactional layout: muted outer background, white card, optional logo, footer strip.
-    `footer_kind` is \"confirmation\" or \"reminder\".
+    `footer_kind` is \"confirmation\", \"reminder\", or \"thank_you\".
     `footer_restaurant_name` overrides the name used in the footer (e.g. when tenant is None in tests).
     """
     logo_html = tenant_logo_block_html(tenant, public_app_base_url, lang)
@@ -406,6 +406,12 @@ def reservation_email_document(
     if footer_kind == "reminder":
         footer_line = get_message(
             "email_reservation_reminder_footer",
+            lang,
+            restaurant_name=brand_plain,
+        )
+    elif footer_kind == "thank_you":
+        footer_line = get_message(
+            "email_post_visit_thank_you_footer",
             lang,
             restaurant_name=brand_plain,
         )
@@ -571,4 +577,91 @@ def render_reminder_email(
     )
     text_content = "\n".join(text_lines)
 
+    return subject, text_content, html_content
+
+
+def _cta_link_html(url: str, label: str) -> str:
+    safe_href = html.escape(url, quote=True)
+    safe_label = html.escape(label, quote=False)
+    return (
+        f'<p style="margin:16px 0 12px 0;text-align:center;">'
+        f'<a href="{safe_href}" style="display:inline-block;padding:12px 22px;background-color:#1d4ed8;'
+        f"color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;font-size:15px;"
+        f'font-family:Arial,Helvetica,sans-serif;">{safe_label}</a></p>'
+    )
+
+
+def render_post_visit_thank_you_email(
+    *,
+    customer_name: str,
+    tenant_name: str,
+    feedback_url: str,
+    google_review_url: str | None,
+    tenant: Tenant | None,
+    public_app_base_url: str | None,
+    lang: str = "en",
+) -> tuple[str, str, str]:
+    """Subject, plain text, and full HTML for post-visit thank-you emails (#462)."""
+    subject = get_message(
+        "email_post_visit_thank_you_subject",
+        lang,
+        restaurant_name=tenant_name or "",
+    )
+    heading = get_message("email_post_visit_thank_you_heading", lang)
+    greeting = get_message(
+        "email_post_visit_thank_you_greeting", lang, customer_name=customer_name or ""
+    )
+    intro = get_message(
+        "email_post_visit_thank_you_intro", lang, restaurant_name=tenant_name or ""
+    )
+    feedback_cta = get_message("email_post_visit_thank_you_feedback_cta", lang)
+    review_cta = get_message("email_post_visit_thank_you_review_cta", lang)
+    closing = get_message("email_post_visit_thank_you_closing", lang)
+
+    review_url = (google_review_url or "").strip() or None
+
+    html_parts = [
+        f'<p style="margin:0 0 8px 0;font-size:20px;font-weight:700;color:#111827;">'
+        f"{html.escape(heading, quote=False)}</p>",
+        f"<p>{html.escape(greeting, quote=False)}</p>",
+        f"<p>{html.escape(intro, quote=False)}</p>",
+        _cta_link_html(feedback_url, feedback_cta),
+    ]
+    if review_url:
+        html_parts.append(_cta_link_html(review_url, review_cta))
+    html_parts.append(f"<p>{html.escape(closing, quote=False)}</p>")
+    inner = "\n".join(html_parts)
+    html_content = reservation_email_document(
+        inner,
+        tenant=tenant,
+        public_app_base_url=public_app_base_url,
+        lang=lang,
+        footer_kind="thank_you",
+        footer_restaurant_name=tenant_name or None,
+    )
+
+    text_lines = [
+        heading,
+        "",
+        greeting,
+        "",
+        intro,
+        "",
+        f"{feedback_cta}: {feedback_url}",
+    ]
+    if review_url:
+        text_lines.append(f"{review_cta}: {review_url}")
+    text_lines.extend(
+        [
+            "",
+            closing,
+            "",
+            get_message(
+                "email_post_visit_thank_you_footer",
+                lang,
+                restaurant_name=tenant_name or "",
+            ),
+        ]
+    )
+    text_content = "\n".join(text_lines)
     return subject, text_content, html_content

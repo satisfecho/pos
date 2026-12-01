@@ -5,7 +5,7 @@
  * Follows app design patterns.
  */
 
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -159,6 +159,7 @@ import { TranslateModule } from '@ngx-translate/core';
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './stock-dashboard.component.scss'
 })
 export class StockDashboardComponent implements OnInit {

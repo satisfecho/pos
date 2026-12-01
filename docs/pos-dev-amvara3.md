@@ -1,7 +1,9 @@
 # POS development on amvara3
 
 Date: 2026-10-03  
-Updated: 2026-11-21
+Updated: 2026-11-30
+
+**amvara3 is the POS development / agent-loop host.** Production is **amvara9** (deploy from `master`). Do not treat tunix, machtnix, or garnix as the live POS lab stack unless that changes here.
 
 ## Browser
 
@@ -13,24 +15,30 @@ The host HAProxy on amvara3 sends that name to the POS dev proxy. HTTP redirects
 
 `pos-dev.amvara.de` is not in DNS. The Joker API key in use cannot write the zone. `sslip.io` resolves to the amvara3 address, so no DNS change was required.
 
+On the host itself: `http://127.0.0.1:14202/` (HAProxy container publish).
+
 ## Where it runs
 
 | Item | Value |
 | --- | --- |
-| Host | amvara3 |
+| Host | **amvara3** (`157.90.66.148`) - **dev machine** |
+| Production host | amvara9 / satisfecho.de (`master`) |
 | Code | `/home/amvara/projects/pos` |
 | Branch | `development` |
 | Compose | `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml` |
 | POS proxy | `127.0.0.1:14202` (not published on the public interface) |
 | Host route | HAProxy backend `pos_dev` |
+| Containers | `pos-front`, `pos-back`, `pos-haproxy`, `pos-postgres`, `pos-redis`, `pos-ws-bridge` |
 
 `docker-compose.amvara3.yml` is only on the server. It is listed in `.git/info/exclude`. It publishes the POS HAProxy on `127.0.0.1:14202` and does not bind host ports 80 or 443.
 
 `config.env` and `.secrets` are copies on the server. `API_URL` is `/api`. `WS_URL` is empty, so the browser uses the same host.
 
+**Env file:** Use one file. `config.env` holds secrets (including `SMTP_*` and optional `SMTP_FALLBACK_*`). `.env` is a symlink to `config.env` (do not keep a separate conflicting `.env`, and do not leave an empty `.env` directory). See `docs/0098-smtp-fallback-and-env.md`.
+
 ## Demo data
 
-Tenant 1 is **Demo Restaurant**. It has tables T01–T10 and the demo products. Register on the site to join that tenant.
+Tenant 1 is **Demo Restaurant**. It has tables T01-T10 and the demo products. Register on the site to join that tenant.
 
 ## Agent loop
 
@@ -44,6 +52,40 @@ The loop is running on amvara3 with `AGENT_PROMOTE=0`. This host does not merge 
 | Preflight digests | `/tmp/pos-agent-loop/` (e.g. `001-latest-context.txt`) |
 
 **Not on the Mac laptop.** The local `tmp/pos-cursor-loop.log` on a developer notebook can be months stale. Treat amvara3 as the live agent host.
+
+### Incident 2026-11-30 (afternoon) - CHANGELOG UU again (#476)
+
+Symptom: Watchdog opened [#476](https://github.com/satisfecho/pos/issues/476) (`agent-loop-blocker: git-sync`). Stamp age ~6h; only `CHANGELOG.md` was `UU` again (upstream git-sync stamp Unreleased note vs local Angular 22 #459 line after autostash).
+
+Fix: kept both Unreleased bullets, `git add CHANGELOG.md`, `./scripts/git-sync-development.sh` exit 0, cleared stale autostashes, stamp removed. Watchdog `git_sync_block=no`. Local Angular 22 / #459–#461 WIP still uncommitted on the host.
+
+### Incident 2026-11-30 - CHANGELOG stash conflict blocked sync
+
+Symptom: `git-sync-development.sh` wrote `tmp/agent-git-sync-blocked.txt` (`unmerged-before-pull`); only `CHANGELOG.md` was `UU` after a stash apply during pull (Angular 22 WIP on #459 vs upstream #458 note).
+
+Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 decision), `git add CHANGELOG.md`, `git pull --rebase --autostash origin development` to `21c44aeec`, removed the block stamp. Local Angular 22 WIP remains uncommitted on the host (expected until #459 finishes).
+
+### Health check 2026-11-30 (~08:35 CET)
+
+| Check | Result |
+|-------|--------|
+| Loop process | **Alive** (`bash agents2/pos-cursor-loop.sh`, pid ~57 days, legacy not systemd) |
+| Git sync | **OK** after conflict fix (`git_sync_block=no`) |
+| Dev app | Containers up; `http://127.0.0.1:14202` → 200 |
+| Why issues looked idle | Sync was blocked for hours (CHANGELOG `UU`). Open issues already had `agent:planned` + `FEAT-*`, so **001** correctly reported zero *untracked* issues. Feature coding and tester steps were skipping on sync failure. |
+| After fix | **010** running again; `#460` moved to `WIP-`; `#459` is `UNTESTED-`; FEAT queue still holds `#461`-`#468`. |
+| Risk | ~100+ uncommitted Angular 22 files on the host can cause stash/CHANGELOG conflicts again until #459 is committed. |
+
+**Hard rule - keep the agent worktree clean:** Do not leave multi-day uncommitted feature WIP on `/home/amvara/projects/pos`. That caused repeated `CHANGELOG.md` `UU` blocks (#476). Finish via committer, or shelve to a `wip/*` branch. On 2026-11-30 the Angular 22 / logo / offline cache WIP was committed to `development` (`8225d93d0`) so the tree is clean again.
+
+**Conflict handling (in the loop):** `git-sync-development.sh` refuses pull when unmerged (non-CHANGELOG) and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog escalates after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30). Mitigations:
+
+- `CHANGELOG.md`-only Unreleased conflicts: auto-park / auto-union (`scripts/git-sync-merge-changelog.py`; `AGENT_GIT_SYNC_CHANGELOG_AUTO=0` disables).
+- Large dirty trees (≥40 non-stamp paths, or CHANGELOG dirty with ≥20 other paths): **auto-shelve** to `wip/agent-host-autoshelve-*`, push, hard-reset `development` to `origin/development` (`AGENT_GIT_SYNC_AUTOSHELVE=0` disables).
+
+Do **not** auto-resolve arbitrary code conflicts beyond those rules.
+
+**2026-11-30 fix:** The stamp used to rewrite `ts=` / mtime every failed sync, so the watchdog age never reached 30 minutes. Stamps now keep stable `first_ts=`; the watchdog ages from that.
 
 ### Incident 2026-11-21 - why GitHub issues were not picked up
 

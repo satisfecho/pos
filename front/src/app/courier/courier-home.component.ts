@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, CourierInfo, CourierOrderSummary } from '../services/api.service';
@@ -115,6 +115,7 @@ const COMPLETED_STATUSES = new Set(['paid', 'completed', 'cancelled']);
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .courier-page {
       min-height: 100vh;

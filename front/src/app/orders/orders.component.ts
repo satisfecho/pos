@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../environments/environment';
@@ -17,6 +17,7 @@ import {
   Product,
   User,
   OrderDeliveryUpdate,
+  OrderChangeEvent,
 } from '../services/api.service';
 import { AudioService } from '../services/audio.service';
 import { WaiterAlertService, WaiterAlertItem } from '../services/waiter-alert.service';
@@ -414,7 +415,7 @@ ModuleRegistry.registerModules([
                                   </button>
                                 </div>
                               }
-                              @if (order.status === 'paid' && canMarkPaid()) {
+                              @if (order.status === 'paid' && canUnmarkPaid()) {
                                 <div class="dropdown-section">
                                   <button
                                     class="dropdown-item backward"
@@ -429,13 +430,18 @@ ModuleRegistry.registerModules([
                             </div>
                           }
                         </div>
-                        @if (canDeleteOrder()) {
+                        @if (canDeleteThisOrder(order)) {
                           <button type="button" class="btn btn-delete-order" (click)="deleteOrder(order)" [title]="'ORDERS.DELETE_ORDER' | translate">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                               <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
                               <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
                             </svg>
                             {{ 'ORDERS.DELETE_ORDER' | translate }}
+                          </button>
+                        }
+                        @if (canViewOrderAudit()) {
+                          <button type="button" class="btn btn-secondary" (click)="openOrderAudit(order)" [title]="'ORDERS.AUDIT_LOG' | translate">
+                            {{ 'ORDERS.AUDIT_LOG' | translate }}
                           </button>
                         }
                         @if (order.table_id != null && order.table_token) {
@@ -744,7 +750,7 @@ ModuleRegistry.registerModules([
                                     </button>
                                   </div>
                                 }
-                                @if (order.status === 'paid' && canMarkPaid()) {
+                                @if (order.status === 'paid' && canUnmarkPaid()) {
                                   <div class="dropdown-section">
                                     <button
                                       class="dropdown-item backward"
@@ -759,13 +765,18 @@ ModuleRegistry.registerModules([
                               </div>
                             }
                           </div>
-                          @if (canDeleteOrder()) {
+                          @if (canDeleteThisOrder(order)) {
                             <button type="button" class="btn btn-delete-order" (click)="deleteOrder(order)" [title]="'ORDERS.DELETE_ORDER' | translate">
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
                                 <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
                               </svg>
                               {{ 'ORDERS.DELETE_ORDER' | translate }}
+                            </button>
+                          }
+                          @if (canViewOrderAudit()) {
+                            <button type="button" class="btn btn-secondary" (click)="openOrderAudit(order)" [title]="'ORDERS.AUDIT_LOG' | translate">
+                              {{ 'ORDERS.AUDIT_LOG' | translate }}
                             </button>
                           }
                           @if (order.table_id != null && order.table_token) {
@@ -1264,6 +1275,21 @@ ModuleRegistry.registerModules([
                     {{ formatPrice(orderToMarkPaid()!.delivery_fee_cents || 0) }}
                   </p>
                 }
+                @if ((orderToMarkPaid()!.floor_surcharge_cents || 0) > 0) {
+                  <p class="payment-amount-line" data-testid="floor-surcharge-line">
+                    {{
+                      'ORDERS.FLOOR_SURCHARGE'
+                        | translate
+                          : {
+                              percent:
+                                orderToMarkPaid()!.floor_surcharge_percent != null
+                                  ? orderToMarkPaid()!.floor_surcharge_percent
+                                  : ''
+                            }
+                    }}:
+                    {{ formatPrice(orderToMarkPaid()!.floor_surcharge_cents || 0) }}
+                  </p>
+                }
                 @if ((orderToMarkPaid()!.loyalty_discount_cents || 0) > 0) {
                   <p class="payment-amount-line" data-testid="loyalty-discount-line">
                     {{ 'ORDERS.LOYALTY_DISCOUNT' | translate }}:
@@ -1499,6 +1525,45 @@ ModuleRegistry.registerModules([
           </div>
         }
 
+        <!-- Order change audit (#473) -->
+        @if (orderAuditOpen()) {
+          <div class="modal-overlay" (click)="closeOrderAudit()">
+            <div class="modal" (click)="$event.stopPropagation()" appFocusFirstInput>
+              <div class="modal-header">
+                <h3>{{ 'ORDERS.AUDIT_LOG_TITLE' | translate:{ id: orderAuditOrderId() } }}</h3>
+                <button class="icon-btn" (click)="closeOrderAudit()">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="modal-body">
+                @if (orderAuditLoading()) {
+                  <p>{{ 'COMMON.LOADING' | translate }}</p>
+                } @else if (orderAuditError()) {
+                  <p class="error-text">{{ orderAuditError() }}</p>
+                } @else if (orderAuditEvents().length === 0) {
+                  <p>{{ 'ORDERS.AUDIT_LOG_EMPTY' | translate }}</p>
+                } @else {
+                  <ul class="order-audit-list">
+                    @for (ev of orderAuditEvents(); track ev.id) {
+                      <li>
+                        <strong>{{ formatOrderAuditTime(ev.created_at) }}</strong>
+                        - {{ formatOrderAuditAction(ev.action) }}
+                        ({{ ev.actor_name || ('ORDERS.AUDIT_ACTOR_UNKNOWN' | translate) }})
+                        <div class="muted">{{ ev.summary }}</div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+              <div class="modal-actions">
+                <button class="btn btn-secondary" (click)="closeOrderAudit()">{{ 'COMMON.CLOSE' | translate }}</button>
+              </div>
+            </div>
+          </div>
+        }
+
         <!-- Confirmation Modal (replaces native confirm/prompt) -->
         @if (confirmAction()) {
           <div class="modal-overlay" (click)="closeConfirmModal()">
@@ -1578,6 +1643,7 @@ ModuleRegistry.registerModules([
         }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
     .page-header.page-header--staff-flow {
@@ -2622,6 +2688,16 @@ export class OrdersComponent implements OnInit, OnDestroy {
   canUpdateStatus = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:update_status'));
   canUpdateItemStatus = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:item_status'));
   canMarkPaid = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:mark_paid'));
+  /** Server policy for unmark-paid (#471); null until loaded. Waiters stay hidden until allowed. */
+  private orderPaymentCanUnmark = signal<boolean | null>(null);
+  canUnmarkPaid = computed(() => {
+    if (!this.canMarkPaid()) return false;
+    // Owner always; other roles follow Access rights policy (#471).
+    if (this.permissions.isOwner(this.api.getCurrentUser())) return true;
+    return this.orderPaymentCanUnmark() === true;
+  });
+  /** Soft-delete paid/completed (#472); null until policy loaded. */
+  private canDeletePaidOrdersPolicy = signal<boolean | null>(null);
   canRedeemLoyalty = computed(() =>
     this.permissions.hasPermission(this.api.getCurrentUser(), 'loyalty:redeem'),
   );
@@ -2633,6 +2709,27 @@ export class OrdersComponent implements OnInit, OnDestroy {
   canCancelOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:cancel'));
   canRemoveItem = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:remove_item'));
   canDeleteOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:delete'));
+
+  /** Paid/completed orders affect Reports; unpaid cleanup still uses canDeleteOrder. */
+  orderAffectsReports(order: Order): boolean {
+    const s = String(order.status || '').toLowerCase();
+    return s === 'paid' || s === 'completed' || !!order.paid_at;
+  }
+
+  canDeleteThisOrder(order: Order): boolean {
+    if (!this.canDeleteOrder()) return false;
+    if (!this.orderAffectsReports(order)) return true;
+    if (this.permissions.isOwner(this.api.getCurrentUser())) return true;
+    return this.canDeletePaidOrdersPolicy() === true;
+  }
+
+  /** Owner/admin order change audit (#473). */
+  canViewOrderAudit = computed(() => this.permissions.isAdmin(this.api.getCurrentUser()));
+  orderAuditOpen = signal(false);
+  orderAuditOrderId = signal<number | null>(null);
+  orderAuditEvents = signal<OrderChangeEvent[]>([]);
+  orderAuditLoading = signal(false);
+  orderAuditError = signal<string | null>(null);
 
   // Get browser's timezone automatically
   private getBrowserTimezone(): string {
@@ -2956,8 +3053,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
         sortable: false,
         filter: false,
         cellRenderer: (params: ICellRendererParams) => {
-          const id = params.data?.id;
-          if (id == null) return '';
+          const order = params.data as Order | undefined;
+          const id = order?.id;
+          if (id == null || !order || !this.canDeleteThisOrder(order)) return '';
           const deleteTitle = this.translate.instant('ORDERS.DELETE_ORDER');
           const safeDeleteTitle = (deleteTitle || 'Delete').replace(/"/g, '&quot;');
           const deleteIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
@@ -3762,6 +3860,26 @@ export class OrdersComponent implements OnInit, OnDestroy {
         console.error('Failed to load tenant settings:', err);
       }
     });
+    this.loadOrderPaymentPolicy();
+  }
+
+  /** Cash-control flags for Unmark paid / soft-delete (#471 / #472). */
+  loadOrderPaymentPolicy() {
+    if (!this.canMarkPaid() && !this.canDeleteOrder()) {
+      this.orderPaymentCanUnmark.set(false);
+      this.canDeletePaidOrdersPolicy.set(false);
+      return;
+    }
+    this.api.getOrderPaymentPolicy().subscribe({
+      next: (p) => {
+        this.orderPaymentCanUnmark.set(!!p.can_unmark_paid);
+        this.canDeletePaidOrdersPolicy.set(!!p.can_delete_paid_orders);
+      },
+      error: () => {
+        this.orderPaymentCanUnmark.set(false);
+        this.canDeletePaidOrdersPolicy.set(false);
+      },
+    });
   }
 
   openMenuForOrder(order: Order) {
@@ -4081,6 +4199,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
     );
     const tipAmt = order.tip_amount_cents || 0;
     const tipPct = order.tip_percent_applied;
+    const surchargeAmt = order.floor_surcharge_cents || 0;
+    const surchargePct = order.floor_surcharge_percent;
     const tipTaxRate = Math.min(
       100,
       Math.max(0, Math.floor(Number(settings?.tip_tax_rate_percent) || 0))
@@ -4094,17 +4214,35 @@ export class OrdersComponent implements OnInit, OnDestroy {
       tipPct != null && tipPct > 0
         ? this.translate.instant('ORDERS.INVOICE_TIP_LINE', { percent: tipPct })
         : this.translate.instant('ORDERS.TIP');
+    const surchargeLabel = this.translate.instant('ORDERS.FLOOR_SURCHARGE', {
+      percent: surchargePct != null ? surchargePct : '',
+    });
+    const surchargeTaxPart =
+      surchargeAmt > 0 ? Math.floor((surchargeAmt * 21 + 121 / 2) / 121) : 0;
+    const surchargeRowHtml =
+      surchargeAmt > 0
+        ? `<tr>
+        <td colspan="3">${this.escapeHtml(surchargeLabel)}</td>
+        <td style="text-align:right">${this.formatPrice(surchargeTaxPart)}</td>
+        <td style="text-align:right">${this.formatPrice(surchargeAmt)}</td>
+      </tr>`
+        : '';
     const tipRowsHtml =
-      tipAmt > 0
+      tipAmt > 0 || surchargeAmt > 0
         ? `<tr>
         <td colspan="4" style="text-align:right;font-size:12px;color:#555;">${this.escapeHtml(this.translate.instant('ORDERS.INVOICE_SUBTOTAL'))}</td>
         <td style="text-align:right">${this.formatPrice(subtotalCents)}</td>
       </tr>
-      <tr>
+      ${surchargeRowHtml}
+      ${
+        tipAmt > 0
+          ? `<tr>
         <td colspan="3">${this.escapeHtml(tipLabel)}</td>
         <td style="text-align:right">${tipTaxPart > 0 ? this.formatPrice(tipTaxPart) : '—'}</td>
         <td style="text-align:right">${this.formatPrice(tipAmt)}</td>
       </tr>`
+          : ''
+      }`
         : '';
 
     // Totals by tax rate for invoice breakdown
@@ -4118,6 +4256,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
     });
     if (tipTaxPart > 0) {
       taxByRate[tipTaxRate] = (taxByRate[tipTaxRate] ?? 0) + tipTaxPart;
+    }
+    if (surchargeTaxPart > 0) {
+      taxByRate[21] = (taxByRate[21] ?? 0) + surchargeTaxPart;
     }
     const totalTaxCents = Object.values(taxByRate).reduce((a, b) => a + b, 0);
     const taxSummaryRows = Object.entries(taxByRate)
@@ -4159,6 +4300,17 @@ export class OrdersComponent implements OnInit, OnDestroy {
     <p style="margin: 0 0 12px; font-size: 14px;">${fiscalNumberLine}</p>
     ${qrDataUrl ? `<div style="text-align:center;margin:8px 0;"><img src="${qrDataUrl}" alt="" width="180" height="180" /></div>` : ''}
     <p style="margin: 8px 0 0; font-size: 10px; color: #475569; line-height: 1.45; white-space: pre-wrap;">${this.escapeHtml(fiscalMeta.verification_text)}</p>
+  </div>`
+        : '';
+
+    // Non-fiscal pre-cuenta / guest bill only (#475) — never with VeriFactu fiscal block.
+    const precuentaDisclaimerBlock =
+      fiscalMeta == null && this.shouldShowPrecuentaDisclaimer(settings)
+        ? `
+  <div class="precuenta-disclaimer" data-testid="precuenta-print-disclaimer" style="margin-top: 16px; padding: 12px; border: 1px dashed #64748b; border-radius: 6px; text-align: center;">
+    <p style="margin: 0; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: #334155;">
+      ${this.escapeHtml(this.translate.instant('ORDERS.PRECUENTA_DISCLAIMER'))}
+    </p>
   </div>`
         : '';
 
@@ -4244,6 +4396,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
     </tr>
   </table>
   ${fiscalBlock}
+  ${precuentaDisclaimerBlock}
   ${tseBlock}
   <div class="footer">${this.translate.instant('ORDERS.INVOICE_FOOTER')}</div>
   <div class="invoice-oss">${this.getInvoiceOssLine()}</div>
@@ -4256,6 +4409,15 @@ export class OrdersComponent implements OnInit, OnDestroy {
       w.document.write(html);
       w.document.close();
     }
+  }
+
+  /** Non-fiscal guest bill disclaimer (#475): auto follows ES country, on/off overrides. */
+  private shouldShowPrecuentaDisclaimer(settings: TenantSettings | null | undefined): boolean {
+    const mode = (settings?.precuenta_print_disclaimer_mode || 'auto').toString().trim().toLowerCase();
+    if (mode === 'on') return true;
+    if (mode === 'off') return false;
+    const cc = (settings?.country_code || settings?.fiscal_country || '').toString().trim().toUpperCase();
+    return cc === 'ES';
   }
 
   private getInvoiceOssLine(): string {
@@ -4506,6 +4668,44 @@ export class OrdersComponent implements OnInit, OnDestroy {
     });
   }
 
+  openOrderAudit(order: Order): void {
+    if (!this.canViewOrderAudit()) return;
+    this.orderAuditOrderId.set(order.id);
+    this.orderAuditEvents.set([]);
+    this.orderAuditError.set(null);
+    this.orderAuditOpen.set(true);
+    this.orderAuditLoading.set(true);
+    this.api.getOrderChangeEvents(order.id).subscribe({
+      next: (body) => {
+        this.orderAuditEvents.set(body.events || []);
+        this.orderAuditLoading.set(false);
+      },
+      error: () => {
+        this.orderAuditLoading.set(false);
+        this.orderAuditError.set(this.translate.instant('ORDERS.AUDIT_LOG_LOAD_ERROR'));
+      },
+    });
+  }
+
+  closeOrderAudit(): void {
+    this.orderAuditOpen.set(false);
+    this.orderAuditOrderId.set(null);
+    this.orderAuditEvents.set([]);
+    this.orderAuditError.set(null);
+  }
+
+  formatOrderAuditTime(iso: string | null): string {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? iso : d.toLocaleString();
+  }
+
+  formatOrderAuditAction(action: string): string {
+    const key = `ORDERS.AUDIT_ACTION_${(action || '').toUpperCase()}`;
+    const translated = this.translate.instant(key);
+    return translated !== key ? translated : action;
+  }
+
   unmarkPaid(order: Order) {
     this.statusDropdownOpen.set(null);
     this.api.unmarkOrderPaid(order.id).subscribe({
@@ -4521,13 +4721,21 @@ export class OrdersComponent implements OnInit, OnDestroy {
             };
           })
         );
-      }
+      },
+      error: (err: { status?: number }) => {
+        if (err?.status === 403) {
+          this.showToast(this.translate.instant('ORDERS.UNMARK_PAID_FORBIDDEN'), 'error');
+        }
+      },
     });
   }
 
   deleteOrder(order: Order) {
+    const confirmKey = this.orderAffectsReports(order)
+      ? 'ORDERS.DELETE_ORDER_CONFIRM_REPORTS'
+      : 'ORDERS.DELETE_ORDER_CONFIRM';
     this.openConfirmModal(
-      this.translate.instant('ORDERS.DELETE_ORDER_CONFIRM'),
+      this.translate.instant(confirmKey),
       () => {
         this.api.deleteOrder(order.id).subscribe({
           next: () => {
@@ -4536,7 +4744,18 @@ export class OrdersComponent implements OnInit, OnDestroy {
           },
           error: (err: { error?: { detail?: unknown }; status?: number }) => {
             const detail = err?.error?.detail;
-            // Surface fiscal immutability (409) so staff know to run anulación first.
+            const code =
+              detail && typeof detail === 'object' && !Array.isArray(detail)
+                ? (detail as { code?: string }).code
+                : undefined;
+            if (err?.status === 409 && code === 'strict_must_pay_required') {
+              this.showToast(
+                this.translate.instant('ORDERS.STRICT_MUST_PAY_BLOCKED'),
+                'error',
+              );
+              return;
+            }
+            // Surface fiscal immutability (409) / cash-control 403 so staff know why.
             const msg =
               typeof detail === 'string' && detail.trim()
                 ? detail

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -146,6 +146,7 @@ import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .auth-page {
       min-height: 100vh;
@@ -482,17 +483,17 @@ export class LoginComponent implements OnInit {
                 if (sub.enabled && !sub.has_access) {
                   void this.router.navigate(['/paywall']);
                 } else {
-                  void this.router.navigate(['/dashboard']);
+                  void this.router.navigate([this.homePathForRole(user?.role)]);
                 }
               },
               error: () => {
                 this.loading.set(false);
-                void this.router.navigate(['/dashboard']);
+                void this.router.navigate([this.homePathForRole(user?.role)]);
               },
             });
           } else {
             this.loading.set(false);
-            void this.router.navigate(['/dashboard']);
+            void this.router.navigate([this.homePathForRole(user?.role)]);
           }
         });
       },
@@ -512,6 +513,11 @@ export class LoginComponent implements OnInit {
         }
       },
     });
+  }
+
+  /** Accountant lands on Reports; other staff on dashboard. */
+  private homePathForRole(role: string | undefined | null): string {
+    return String(role || '').toLowerCase() === 'accountant' ? '/reports' : '/dashboard';
   }
 
   refreshCaptcha(): void {
@@ -561,17 +567,17 @@ export class LoginComponent implements OnInit {
                 if (sub.enabled && !sub.has_access) {
                   void this.router.navigate(['/paywall']);
                 } else {
-                  void this.router.navigate(['/dashboard']);
+                  void this.router.navigate([this.homePathForRole(user?.role)]);
                 }
               },
               error: () => {
                 this.loading.set(false);
-                void this.router.navigate(['/dashboard']);
+                void this.router.navigate([this.homePathForRole(user?.role)]);
               },
             });
           } else {
             this.loading.set(false);
-            void this.router.navigate(['/dashboard']);
+            void this.router.navigate([this.homePathForRole(user?.role)]);
           }
         });
       },

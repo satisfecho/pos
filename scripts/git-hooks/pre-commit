@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""
+Block commits that stage secrets (passwords, API keys, private keys, env secret files).
+
+Installed via ./scripts/install-git-hooks.sh
+When core.hooksPath is ~/.config/git/hooks, the global pre-commit dispatcher runs this file.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+# Never stage these paths (basename or exact relative path).
+BLOCKED_PATH_SUFFIXES = (
+    "/config.env",
+    "/.env",
+    "/.secrets",
+    "\\config.env",
+    "\\.env",
+    "\\.secrets",
+)
+BLOCKED_BASENAMES = {
+    "config.env",
+    ".env",
+    ".secrets",
+    "id_rsa",
+    "id_ed25519",
+    "id_ecdsa",
+}
+
+# Assignment keys that must not carry real secret values when staged.
+# Match env/shell-style KEY=value only (UPPERCASE keys). Skip Python locals like secret = ...
+SECRET_KEY_RE = re.compile(
+    r"^\s*(?:export\s+)?"
+    r"("
+    r"[A-Z][A-Z0-9_]*(?:PASSWORD|SECRET|TOKEN|API_KEY|PRIVATE_KEY|ACCESS_KEY)"
+    r"|SMTP_PASSWORD|SMTP_FALLBACK_PASSWORD"
+    r"|SECRET_KEY|REFRESH_SECRET_KEY"
+    r"|REVOLUT_MERCHANT_SECRET|STRIPE_SECRET_KEY|STRIPE_PUBLISHABLE_KEY"
+    r"|TWILIO_AUTH_TOKEN|AWS_SECRET_ACCESS_KEY|GITHUB_TOKEN|GH_TOKEN"
+    r"|MARKETING_ARTIFACT_TOKEN|LIVEKIT_API_SECRET|PRODUCT_VISION_API_KEY"
+    r"|passwd"
+    r")\s*=\s*(.+?)\s*$"
+)
+
+# High-confidence secret material anywhere in a staged line.
+RAW_SECRET_RE = re.compile(
+    r"(?:"
+    r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"
+    r"|AKIA[0-9A-Z]{16}"
+    r"|sk_live_[0-9a-zA-Z]{20,}"
+    r"|rk_live_[0-9a-zA-Z]{20,}"
+    r"|sk_test_[0-9a-zA-Z]{20,}"
+    r"|ghp_[0-9a-zA-Z]{36}"
+    r"|github_pat_[0-9a-zA-Z_]{20,}"
+    r")"
+)
+
+PLACEHOLDER_RE = re.compile(
+    r"(?i)^("
+    r"|change_this.*"
+    r"|your[-_ ].*"
+    r"|your[-_]?[a-z0-9._-]*"
+    r"|<.*>"
+    r"|\[.*\]"
+    r"|xxx+"
+    r"|todo"
+    r"|placeholder.*"
+    r"|example.*"
+    r"|dummy.*"
+    r"|password"
+    r"|secret"
+    r"|true|false|null|none"
+    r"|\$\{?[A-Z0-9_]+\}?"
+    r")$"
+)
+
+# Docs / examples often show fake assignment forms; still scan but allow short placeholders.
+ALLOW_BASENAME_SUFFIXES = (
+    ".example",
+    ".sample",
+    ".template",
+)
+
+
+def git_staged_names() -> list[str]:
+    out = subprocess.check_output(
+        ["git", "diff", "--cached", "--name-only", "-z"],
+        stderr=subprocess.DEVNULL,
+    )
+    if not out:
+        return []
+    return [p for p in out.decode("utf-8", errors="replace").split("\0") if p]
+
+
+def git_staged_blob(path: str) -> bytes:
+    return subprocess.check_output(
+        ["git", "show", f":{path}"],
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def is_blocked_path(path: str) -> bool:
+    name = Path(path).name
+    if name in BLOCKED_BASENAMES:
+        return True
+    # Backups of env files (autoshelve leak vector: config.env.bak-smtp-…)
+    if name.startswith("config.env.bak") or name.startswith(".env.bak"):
+        return True
+    if name.startswith(".secrets"):
+        return True
+    norm = "/" + path.replace("\\", "/").lstrip("./")
+    return any(norm.endswith(suf.replace("\\", "/")) or path == suf.lstrip("/\\") for suf in BLOCKED_PATH_SUFFIXES)
+
+
+def strip_value(raw: str) -> str:
+    v = raw.strip()
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+        v = v[1:-1]
+    # drop inline comments for unquoted simple values
+    if " #" in v and not (v.startswith("'") or v.startswith('"')):
+        v = v.split(" #", 1)[0].strip()
+    return v.strip()
+
+
+def looks_like_placeholder(value: str) -> bool:
+    if not value:
+        return True
+    if PLACEHOLDER_RE.match(value):
+        return True
+    if value.upper().startswith("CHANGE_THIS"):
+        return True
+    # Shell / compose expansions are not literal secrets
+    if value.startswith("${") or value.startswith("$"):
+        return True
+    # Python / test code false positives (typed Field defaults, locals)
+    if re.match(r"(?i)^(str|bytes|int|bool|float)\s*=\s*Field\b", value):
+        return True
+    if value in {"Field(", "None", '""', "''"}:
+        return True
+    # Very short non-secret demo DB passwords used in examples (e.g. pos)
+    if len(value) <= 3 and value.isalnum():
+        return True
+    return False
+
+
+def scan_text(path: str, text: str) -> list[str]:
+    hits: list[str] = []
+    norm = path.replace("\\", "/")
+    allow_soft = (
+        path.endswith(ALLOW_BASENAME_SUFFIXES)
+        or "/docs/" in norm
+        or "/tests/" in norm
+        or norm.startswith("back/tests/")
+    )
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("#"):
+            continue
+        if RAW_SECRET_RE.search(line):
+            hits.append(f"{path}:{i}: raw secret pattern")
+            continue
+        m = SECRET_KEY_RE.match(line)
+        if not m:
+            continue
+        key, raw_val = m.group(1), m.group(2)
+        val = strip_value(raw_val)
+        if looks_like_placeholder(val):
+            continue
+        if allow_soft and len(val) < 12:
+            continue
+        hits.append(f"{path}:{i}: {key}= (non-placeholder value, length {len(val)})")
+    return hits
+
+
+def main() -> int:
+    staged = git_staged_names()
+    if not staged:
+        return 0
+
+    problems: list[str] = []
+    for path in staged:
+        if is_blocked_path(path):
+            problems.append(f"{path}: blocked secret/env file (do not commit)")
+            continue
+        # Skip binary-ish / large by extension
+        if Path(path).suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".zip", ".gz", ".woff", ".woff2"}:
+            continue
+        try:
+            blob = git_staged_blob(path)
+        except subprocess.CalledProcessError:
+            continue
+        if b"\0" in blob[:2048]:
+            continue
+        try:
+            text = blob.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        problems.extend(scan_text(path, text))
+
+    if not problems:
+        return 0
+
+    sys.stderr.write("pre-commit: blocked possible secrets in staged files:\n")
+    for p in problems[:40]:
+        sys.stderr.write(f"  - {p}\n")
+    if len(problems) > 40:
+        sys.stderr.write(f"  ... and {len(problems) - 40} more\n")
+    sys.stderr.write(
+        "\nRemove secrets from the commit. Keep them in config.env / .secrets (gitignored).\n"
+        "If this is a false positive, shorten/placeholder the value or unstage the file.\n"
+    )
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

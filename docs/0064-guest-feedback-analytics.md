@@ -36,5 +36,19 @@ Printing bridge may embed a QR later; the URL format is already stable:
 ## Out of scope (follow-ups)
 
 - NPS / multi-question survey templates
-- Post-reservation email/SMS with the feedback link
 - Automated Google review posting (not allowed by Google; keep deep-link only)
+- SMS / win-back series / segmentation UI
+
+## Related: post-visit thank-you email (#462)
+
+**Shipped:** optional tenant setting `post_visit_thank_you_email_enabled` (default **off**).
+
+| Piece | Behaviour |
+|-------|-----------|
+| Settings | Reservations → toggle “Send thank-you email after visit” |
+| Trigger (path A) | Reservation marked **finished** (`PUT …/status`, `PUT …/finish`, or close table with a seated reservation) |
+| Content | Thank-you + feedback URL (`/feedback/{tenantId}` or with `?token=`); Google review CTA only when `public_google_review_url` is set |
+| Idempotency | `reservation.thank_you_email_sent_at` set only after a successful send |
+| Fail-soft | Missing SMTP / mail errors are logged; finish/pay paths do not fail |
+
+No guest signup. Manual newsletter ([0079](0079-newsletter.md)) stays separate. Order-paid trigger (path B) is a follow-up.

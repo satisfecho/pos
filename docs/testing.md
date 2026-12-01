@@ -105,7 +105,15 @@ node front/scripts/debug-reservations.mjs
 | `front/scripts/debug-reservations-public.mjs` | Public booking flow; no credentials. |
 | `front/scripts/debug-reservations.mjs` | Staff reservations flow; needs `LOGIN_EMAIL` / `LOGIN_PASSWORD`. |
 | `front/scripts/test-reservation-create.mjs` | Create one public reservation **with email** (for deploy/amvara9). Use after deploy to trigger confirmation email; check backend logs for "Reservation confirmation email sent" or "skipped". |
+| `front/scripts/test-reservation-agent-pilot.mjs` | LiveKit reservation-agent pilot (#457): status API + `/reservation-agent-pilot.html` screenshot. Gated off without `LIVEKIT_*`; set credentials for full join. |
 | `scripts/run-reservation-tests.sh` | Runs public (and optionally staff) reservation tests on each URL in `BASE_URLS`. |
+
+**LiveKit reservation agent pilot** (status API + join page; see `docs/0093-livekit-reservation-agents.md`):
+
+```bash
+BASE_URL=http://127.0.0.1:14202 npm run test:reservation-agent-pilot --prefix front
+# Full pilot only (fail if disabled): REQUIRE_ENABLED=1 BASE_URL=… npm run test:reservation-agent-pilot --prefix front
+```
 
 **Create test reservation (e.g. after deploy to amvara9):**
 
@@ -381,10 +389,13 @@ npm run test:tables-canvas-view-options --prefix front
 # Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-tables-canvas-view-options.mjs
 npm run test:tables-canvas-open-orders --prefix front
 # Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-tables-canvas-open-orders.mjs
+npm run test:tables-join-hint-layout --prefix front
+# Or: BASE_URL=http://127.0.0.1:14202 HEADLESS=1 node front/scripts/test-tables-join-hint-layout.mjs
 ```
 
 - **Env:** `BASE_URL`, `LOGIN_EMAIL`/`LOGIN_PASSWORD` or `DEMO_LOGIN_EMAIL`/`DEMO_LOGIN_PASSWORD` (from `.env`). `TENANT_ID` (default `1`). Demo tables must be seeded for tenant 1. `HEADLESS`.
 - **Asserts:** Login (tenant=1), open `/tables/canvas`; three view options visible; click “Add table”, options stay visible; switch to **Tiles** (click Tiles link → `/tables`, tiles view `.table-grid`); switch to **Table** (click Table button → `.tables-data-table`); switch back to **Floor plan** (click Floor plan link → `/tables/canvas`); switch to Table list again (click Table link from canvas → `/tables` with table view).
+- **Join hint layout (#480):** `test:tables-join-hint-layout` asserts `.canvas-status-hints` exists and injecting an overlap banner does not move `.canvas-area` top Y.
 
 ---
 
@@ -814,6 +825,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-page` | `scripts/test-tables-page.mjs` |
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
+| `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
 | `record-promo-video` | `scripts/record-promo-video.mjs` (marketing walkthrough screencast → 1080p MP4 + copyleft bed; see `docs/0075-promo-videos.md`; outputs under `tmp/promo/`) |
@@ -851,6 +863,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:settings-otp-copy` | `scripts/test-settings-otp-copy.mjs` (Settings → Security OTP secret Copy; starts setup, checks clipboard, cancels; #377) |
 | `test:settings-otp-disable-password` | `scripts/test-settings-otp-disable-password.mjs` (Settings → Security disable OTP with account password while logged in; #401) |
 | `test:otp-recovery-codes` | `scripts/test-otp-recovery-codes.mjs` (enable OTP → save recovery codes → login with one code → reuse fails; #400) |
+| (pytest) require staff OTP | `docker compose exec back python3 -m pytest tests/test_require_staff_otp.py -q` (tenant `require_staff_otp` enroll gate + disable blocked; #481) |
 | `test:support-access` | `scripts/test-support-access.mjs` (Users → Add Satisfecho support pre-fills `support@satisfecho.de`; admin/owner) |
 | `test:kitchen-timer` | `scripts/test-kitchen-timer.mjs` (Kitchen `/kitchen`: Timer settings + Waiting timer when orders exist) |
 | `test:book-whatsapp` | `scripts/test-book-whatsapp-puppeteer.mjs` (public `/book/1` WhatsApp CTA; optional `API_BASE`; no login) |
@@ -884,6 +897,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 - **Seed tables:** `docker compose exec back python -m app.seeds.seed_demo_tables` (idempotent).
 - **Seed demo products:** `docker compose exec back python -m app.seeds.seed_demo_products` (idempotent; fills missing DEMO_PRODUCTS names on partial tenants).
 - **Import products CSV (migration #321):** dry-run then apply - see [0062-pos-migration-import.md](0062-pos-migration-import.md). Example: `docker compose exec back python -m app.seeds.import_products_csv --tenant-id 1 --csv /app/fixtures/migration/sample_products.csv --dry-run`. Tests: `docker compose exec back python3 -m pytest tests/test_import_products_csv.py -q`.
+- **Import tables / billing customers CSV (#467):** `docker compose exec back python -m app.seeds.import_tables_csv --tenant-id 1 --csv /app/fixtures/migration/sample_tables.csv --dry-run` and `import_billing_customers_csv` similarly. Tests: `docker compose exec back python3 -m pytest tests/test_import_tables_csv.py tests/test_import_billing_customers_csv.py -q`.
 - **Demo products check:** `docker compose exec back python -m app.seeds.check_demo_products` (exit 0 = tenant 1 has all DEMO_PRODUCTS names; extra catalog rows OK).
 - **Link demo products to catalog (images on /products):** `docker compose exec back python -m app.seeds.link_demo_products_to_catalog` - links products without images to provider products that have images; deploy runs this after catalog imports.
 - **Clear orphan provider product images:** `docker compose exec back python -m app.seeds.clear_orphan_provider_product_images` - sets `ProviderProduct.image_filename` (and Product `providers/...` refs) to null when the file is missing under `uploads/providers/`, so catalog stops requesting 404 URLs.

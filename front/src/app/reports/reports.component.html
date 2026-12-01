@@ -301,6 +301,138 @@
         </div>
       </section>
 
+      <!-- By payment method (#470) -->
+      @if ((r.by_payment_method?.length ?? 0) > 0) {
+        <section class="report-section" data-testid="reports-by-payment-method">
+          <h2>{{ 'REPORTS.BY_PAYMENT_METHOD' | translate }}</h2>
+          <p class="muted section-hint">{{ 'REPORTS.BY_PAYMENT_METHOD_HINT' | translate }}</p>
+          <div class="chart-block">
+            <div class="bar-chart">
+              @for (row of r.by_payment_method!; track row.payment_method) {
+                <div class="bar-row">
+                  <span class="bar-label">{{ getPaymentMethodLabel(row.payment_method) }}</span>
+                  <div class="bar-track">
+                    <div
+                      class="bar-fill payment-method"
+                      [style.width.%]="(row.amount_cents / maxPaymentMethodAmount()) * 100"
+                    ></div>
+                  </div>
+                  <span class="bar-value">{{ formatCurrency(row.amount_cents) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'REPORTS.PAYMENT_METHOD' | translate }}</th>
+                  <th>{{ 'REPORTS.TOTAL_ORDERS' | translate }}</th>
+                  <th class="num">{{ 'REPORTS.AMOUNT' | translate }}</th>
+                  <th class="num">{{ 'REPORTS.TIPS' | translate }}</th>
+                  <th class="num">{{ 'REPORTS.SHARE' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of r.by_payment_method!; track row.payment_method) {
+                  <tr>
+                    <td>{{ getPaymentMethodLabel(row.payment_method) }}</td>
+                    <td>{{ row.order_count }}</td>
+                    <td class="num">{{ formatCurrency(row.amount_cents) }}</td>
+                    <td class="num">{{ formatCurrency(row.tips_cents ?? 0) }}</td>
+                    <td class="num">{{ formatPct(row.amount_cents, totalPaymentMethodAmount()) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if ((r.by_payment_method_daily?.length ?? 0) > 0) {
+            <div class="chart-block" data-testid="reports-payment-method-daily">
+              <h3>{{ 'REPORTS.PAYMENT_METHOD_DAILY' | translate }}</h3>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>{{ 'REPORTS.DATE' | translate }}</th>
+                      <th>{{ 'REPORTS.PAYMENT_METHOD' | translate }}</th>
+                      <th class="num">{{ 'REPORTS.AMOUNT' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of r.by_payment_method_daily!; track row.date + row.payment_method) {
+                      <tr>
+                        <td>{{ formatShortDate(row.date) }}</td>
+                        <td>{{ getPaymentMethodLabel(row.payment_method) }}</td>
+                        <td class="num">{{ formatCurrency(row.amount_cents) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+
+          @if ((r.by_payment_method_and_category?.length ?? 0) > 0) {
+            <div class="chart-block" data-testid="reports-payment-method-category">
+              <h3>{{ 'REPORTS.PAYMENT_METHOD_BY_CATEGORY' | translate }}</h3>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>{{ 'REPORTS.PAYMENT_METHOD' | translate }}</th>
+                      <th>{{ 'REPORTS.CATEGORY' | translate }}</th>
+                      <th class="num">{{ 'REPORTS.AMOUNT' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (
+                      row of r.by_payment_method_and_category!;
+                      track row.payment_method + row.category
+                    ) {
+                      <tr>
+                        <td>{{ getPaymentMethodLabel(row.payment_method) }}</td>
+                        <td>{{ row.category }}</td>
+                        <td class="num">{{ formatCurrency(row.amount_cents) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+
+          @if ((r.by_payment_method_and_table?.length ?? 0) > 0) {
+            <div class="chart-block" data-testid="reports-payment-method-table">
+              <h3>{{ 'REPORTS.PAYMENT_METHOD_BY_TABLE' | translate }}</h3>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>{{ 'REPORTS.PAYMENT_METHOD' | translate }}</th>
+                      <th>{{ 'REPORTS.TABLE' | translate }}</th>
+                      <th class="num">{{ 'REPORTS.AMOUNT' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (
+                      row of r.by_payment_method_and_table!;
+                      track row.payment_method + row.table_name
+                    ) {
+                      <tr>
+                        <td>{{ getPaymentMethodLabel(row.payment_method) }}</td>
+                        <td>{{ row.table_name }}</td>
+                        <td class="num">{{ formatCurrency(row.amount_cents) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        </section>
+      }
+
       <!-- By waiter -->
       <section class="report-section">
         <h2>{{ 'REPORTS.BY_WAITER' | translate }}</h2>
@@ -467,6 +599,60 @@
     }
 
     @if (canViewAttendance()) {
+      @if (canViewOrderAudit()) {
+        <section class="report-section" data-testid="reports-order-audit">
+          <h2>{{ 'REPORTS.ORDER_AUDIT_TITLE' | translate }}</h2>
+          <p class="muted work-sessions-hint">{{ 'REPORTS.ORDER_AUDIT_HINT' | translate }}</p>
+          <div class="date-range" style="margin-bottom: 0.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;">
+            <div>
+              <label for="order-audit-order-id">{{ 'REPORTS.ORDER_AUDIT_ORDER_ID' | translate }}</label>
+              <input
+                id="order-audit-order-id"
+                type="number"
+                min="1"
+                [ngModel]="orderChangeFilterOrderId()"
+                (ngModelChange)="orderChangeFilterOrderId.set($event)"
+                [placeholder]="'REPORTS.ORDER_AUDIT_ORDER_ID_PLACEHOLDER' | translate"
+              />
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadOrderChangeEvents()" [disabled]="orderChangeEventsLoading()">
+              {{ orderChangeEventsLoading() ? ('REPORTS.LOADING' | translate) : ('REPORTS.ORDER_AUDIT_REFRESH' | translate) }}
+            </button>
+          </div>
+          @if (orderChangeEventsError()) {
+            <p class="error-banner">{{ orderChangeEventsError() }}</p>
+          }
+          @if (orderChangeEventsLoading()) {
+            <p class="muted">{{ 'REPORTS.LOADING' | translate }}</p>
+          } @else if (orderChangeEvents().length === 0) {
+            <p class="muted">{{ 'REPORTS.ORDER_AUDIT_EMPTY' | translate }}</p>
+          } @else {
+            <table class="data-table work-sessions-attendance-table">
+              <thead>
+                <tr>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_WHEN' | translate }}</th>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_ORDER' | translate }}</th>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_ACTION' | translate }}</th>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_ACTOR' | translate }}</th>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_SUMMARY' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ev of orderChangeEvents(); track ev.id) {
+                  <tr>
+                    <td>{{ formatOrderAuditTime(ev.created_at) }}</td>
+                    <td>#{{ ev.order_id }}</td>
+                    <td>{{ formatOrderAuditAction(ev.action) }}</td>
+                    <td>{{ ev.actor_name || ('REPORTS.ORDER_AUDIT_ACTOR_UNKNOWN' | translate) }}</td>
+                    <td>{{ ev.summary }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+      }
+
       <section class="report-section" data-testid="reports-work-sessions-live">
         <h2>{{ 'REPORTS.WORK_SESSIONS_LIVE_TITLE' | translate }}</h2>
         <p class="muted work-sessions-hint">{{ 'REPORTS.WORK_SESSIONS_LIVE_HINT' | translate }}</p>

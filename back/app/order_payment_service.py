@@ -68,11 +68,74 @@ def _channel_value(order: models.Order) -> str:
     return raw.value if hasattr(raw, "value") else str(raw)
 
 
+def floor_surcharge_percent_for_order(session: Session, order: models.Order) -> int:
+    """Live floor surcharge percent for a table order (0 when no table/floor or delivery)."""
+    if _channel_value(order) == models.OrderChannel.satisfecho_delivery.value:
+        return 0
+    if not order.table_id:
+        return 0
+    table = session.get(models.Table, order.table_id)
+    if not table or not table.floor_id:
+        return 0
+    floor = session.get(models.Floor, table.floor_id)
+    if not floor:
+        return 0
+    try:
+        pct = int(getattr(floor, "surcharge_percent", 0) or 0)
+    except (TypeError, ValueError):
+        return 0
+    return max(0, min(100, pct))
+
+
+def compute_floor_surcharge_cents(session: Session, order: models.Order, base_cents: int) -> int:
+    """Percent of ``base_cents`` from the order's floor (integer math; 0 when off)."""
+    pct = floor_surcharge_percent_for_order(session, order)
+    if pct <= 0 or base_cents <= 0:
+        return 0
+    return (int(base_cents) * pct) // 100
+
+
+def order_floor_surcharge_cents(session: Session, order: models.Order, *, base_cents: int | None = None) -> int:
+    """Floor/terrace surcharge for payable totals (#482).
+
+    While unpaid: compute live from the table's floor percent.
+    After settlement: use the snapshotted ``order.floor_surcharge_cents``.
+    """
+    if order.paid_at is not None or order.status == models.OrderStatus.paid:
+        return max(0, int(getattr(order, "floor_surcharge_cents", 0) or 0))
+    if base_cents is None:
+        subtotal = order_subtotal_cents(session, order)
+        if _channel_value(order) == models.OrderChannel.satisfecho_delivery.value:
+            from .delivery_order_service import order_delivery_fee_cents
+
+            subtotal = subtotal + order_delivery_fee_cents(order)
+        discount = order_level_discount_cents(order)
+        base_cents = max(0, subtotal - discount)
+    return compute_floor_surcharge_cents(session, order, int(base_cents))
+
+
+def snapshot_floor_surcharge_on_settle(session: Session, order: models.Order) -> int:
+    """Persist live surcharge onto the order when marking paid; returns snapshotted cents."""
+    pct = floor_surcharge_percent_for_order(session, order)
+    amount = order_floor_surcharge_cents(session, order)
+    order.floor_surcharge_percent = int(pct)
+    order.floor_surcharge_cents = int(amount)
+    session.add(order)
+    return int(amount)
+
+
+def clear_floor_surcharge_snapshot(order: models.Order) -> None:
+    """Clear surcharge snapshot on unmark-paid so totals return to live floor %."""
+    order.floor_surcharge_cents = 0
+    order.floor_surcharge_percent = 0
+
+
 def order_due_cents(session: Session, order: models.Order, *, include_tip: bool = True) -> int:
     """Amount still owed before payments: lines − discounts (+ tip when include_tip).
 
     This is the single server-authoritative payable total for guest/staff surfaces
-    (#455): includes delivery fee on Satisfecho Delivery and loyalty discounts.
+    (#455): includes delivery fee on Satisfecho Delivery, floor/terrace surcharge (#482),
+    and loyalty discounts.
     """
     subtotal = order_subtotal_cents(session, order)
     if _channel_value(order) == models.OrderChannel.satisfecho_delivery.value:
@@ -80,8 +143,10 @@ def order_due_cents(session: Session, order: models.Order, *, include_tip: bool 
 
         subtotal = subtotal + order_delivery_fee_cents(order)
     discount = order_level_discount_cents(order)
+    base = max(0, subtotal - discount)
+    surcharge = order_floor_surcharge_cents(session, order, base_cents=base)
     tip = int(order.tip_amount_cents or 0) if include_tip else 0
-    return max(0, subtotal - discount) + tip
+    return base + surcharge + tip
 
 
 def order_delivery_fee_for_display(order: models.Order) -> int:
@@ -91,6 +156,21 @@ def order_delivery_fee_for_display(order: models.Order) -> int:
     from .delivery_order_service import order_delivery_fee_cents
 
     return int(order_delivery_fee_cents(order) or 0)
+
+
+def order_floor_surcharge_for_display(session: Session, order: models.Order) -> int:
+    """Surcharge cents for staff/guest display (0 when none)."""
+    return int(order_floor_surcharge_cents(session, order) or 0)
+
+
+def order_floor_surcharge_percent_for_display(session: Session, order: models.Order) -> int:
+    """Percent to show with the surcharge line (snapshot when paid, else live floor %)."""
+    if order.paid_at is not None or order.status == models.OrderStatus.paid:
+        try:
+            return max(0, min(100, int(getattr(order, "floor_surcharge_percent", 0) or 0)))
+        except (TypeError, ValueError):
+            return 0
+    return floor_surcharge_percent_for_order(session, order)
 
 
 def list_active_payments(session: Session, order_id: int) -> list[models.OrderPayment]:
@@ -413,6 +493,7 @@ def record_payment(
     remaining_after = max(0, due_after - paid_total)
 
     if settle_if_covered and remaining_after == 0:
+        snapshot_floor_surcharge_on_settle(session, order)
         order.paid_at = now
         order.paid_by_user_id = paid_by_user_id
         order.payment_method = settlement_payment_method(payments)

@@ -184,6 +184,7 @@ async def get_current_user_optional(
 
 
 async def get_current_user(
+    request: Request,
     token: Annotated[str, Depends(get_token_from_cookie)],
     session: Annotated[Session, Depends(get_session)],
 ) -> User:
@@ -196,6 +197,21 @@ async def get_current_user(
         user = _user_from_payload(session, payload)
         if user is None:
             raise credentials_exception
+        # Tenant enforce 2FA (#481): block non-OTP paths until enrolled
+        from . import staff_otp_policy as staff_otp_policy_svc
+        from .api_errors import api_error_payload
+
+        tenant = (
+            session.get(Tenant, user.tenant_id) if user.tenant_id is not None else None
+        )
+        if staff_otp_policy_svc.request_needs_otp_enrollment_block(
+            request, user, tenant
+        ):
+            lang = (request.headers.get("accept-language") or "en").split(",")[0][:5] or "en"
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=api_error_payload("otp_enrollment_required", lang),
+            )
         return user
     except JWTError:
         raise credentials_exception

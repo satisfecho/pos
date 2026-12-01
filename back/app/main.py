@@ -47,6 +47,8 @@ from .settings import settings
 from .inventory_routes import router as inventory_router
 from .pricing_routes import router as pricing_router
 from .product_bulk_import_routes import router as product_bulk_import_router
+from .tables_csv_import_routes import router as tables_csv_import_router
+from .billing_customers_csv_import_routes import router as billing_customers_csv_import_router
 from .tenant_subcategory_routes import router as tenant_subcategory_router
 from .reports_routes import router as reports_router
 from .platform_routes import router as platform_router
@@ -107,7 +109,19 @@ from .svg_sanitize import SvgSanitizeError, sanitize_svg
 
 # Minimum advance booking for public (unauthenticated) reservations
 RESERVATION_PUBLIC_MIN_LEAD_MINUTES = 10
-from .permissions import Permission, require_permission, require_role, has_permission, can_manage_all_schedules
+from .permissions import (
+    Permission,
+    require_permission,
+    require_role,
+    has_permission,
+    can_manage_all_schedules,
+    can_unmark_order_paid,
+    can_soft_delete_order,
+    order_affects_sales_reports,
+    normalize_unmark_paid_roles,
+    unmark_roles_are_managers_only,
+    UNMARK_PAID_CANDIDATE_ROLES,
+)
 from . import email_service as email_svc
 from . import owner_signup as owner_signup_svc
 from . import inactive_tenant_housekeeping as inactive_tenant_svc
@@ -126,6 +140,9 @@ from . import loyalty_service as loyalty_svc
 from . import loyalty_wallet
 from . import promo_service as promo_svc
 from . import order_payment_service as order_pay_svc
+from . import order_audit as order_audit_svc
+from . import staff_otp_policy as staff_otp_policy_svc
+from . import strict_must_pay as strict_must_pay_svc
 from .order_discounts import order_level_discount_cents
 from .tenant_ui_modules import (
     merge_tenant_ui_modules_patch,
@@ -369,7 +386,29 @@ async def _app_lifespan(app: FastAPI):
     app.state.feature_digest_task = feature_digest_task
     logger.info("Platform feature digest worker started (~30/min)")
 
+    from .owner_digest_worker import owner_digest_worker_loop
+
+    stop_owner_digest = asyncio.Event()
+    owner_digest_task = asyncio.create_task(
+        owner_digest_worker_loop(stop=stop_owner_digest)
+    )
+    app.state.owner_digest_stop = stop_owner_digest
+    app.state.owner_digest_task = owner_digest_task
+    logger.info("Owner digest worker started (runs every 5 minutes)")
+
     yield
+
+    stop_od = getattr(app.state, "owner_digest_stop", None)
+    task_od = getattr(app.state, "owner_digest_task", None)
+    if stop_od:
+        stop_od.set()
+    if task_od and not task_od.done():
+        task_od.cancel()
+        try:
+            await task_od
+        except asyncio.CancelledError:
+            pass
+    logger.info("Owner digest worker stopped")
 
     stop_fd = getattr(app.state, "feature_digest_stop", None)
     task_fd = getattr(app.state, "feature_digest_task", None)
@@ -445,6 +484,16 @@ app.add_middleware(
 )
 
 
+def _bearer_or_cookie_access_token(request: Request) -> str | None:
+    token = request.cookies.get("access_token")
+    if token:
+        return token
+    auth = request.headers.get("authorization") or ""
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return None
+
+
 @app.middleware("http")
 async def saas_paywall_middleware(request: Request, call_next):
     """Block staff APIs for tenants without trial/subscription when SAAS_PAYWALL_ENABLED."""
@@ -459,16 +508,12 @@ async def saas_paywall_middleware(request: Request, call_next):
     if path_is_saas_exempt(request.url.path):
         return await call_next(request)
 
-    token = request.cookies.get("access_token")
-    if not token:
-        auth = request.headers.get("authorization") or ""
-        if auth.lower().startswith("bearer "):
-            token = auth[7:].strip()
+    token = _bearer_or_cookie_access_token(request)
     if not token:
         return await call_next(request)
 
     try:
-        from jose import JWTError, jwt
+        from jose import jwt
 
         payload = jwt.decode(
             token, settings.secret_key, algorithms=[settings.algorithm]
@@ -488,6 +533,60 @@ async def saas_paywall_middleware(request: Request, call_next):
     except HTTPException as exc:
         detail = exc.detail
         return JSONResponse(status_code=exc.status_code, content={"detail": detail})
+
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def staff_otp_enrollment_middleware(request: Request, call_next):
+    """When tenant.require_staff_otp, block APIs until the user enables TOTP (#481)."""
+    if request.method == "OPTIONS":
+        return await call_next(request)
+    if staff_otp_policy_svc.path_allowed_during_otp_enrollment(request.url.path):
+        return await call_next(request)
+
+    token = _bearer_or_cookie_access_token(request)
+    if not token:
+        return await call_next(request)
+
+    try:
+        from jose import jwt
+
+        payload = jwt.decode(
+            token, settings.secret_key, algorithms=[settings.algorithm]
+        )
+    except Exception:
+        return await call_next(request)
+
+    if payload.get("is_platform_operator") or payload.get("provider_id") is not None:
+        return await call_next(request)
+    tenant_id = payload.get("tenant_id")
+    sub = payload.get("sub")
+    if tenant_id is None or not sub:
+        return await call_next(request)
+
+    try:
+        with Session(engine) as session:
+            user = session.exec(
+                select(models.User).where(models.User.email == sub)
+            ).first()
+            if not user or user.tenant_id != int(tenant_id):
+                return await call_next(request)
+            tenant = session.get(models.Tenant, int(tenant_id))
+            if staff_otp_policy_svc.request_needs_otp_enrollment_block(
+                request, user, tenant
+            ):
+                lang = request.headers.get("accept-language", "en")[:5] or "en"
+                return JSONResponse(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    content={
+                        "detail": api_error_payload("otp_enrollment_required", lang),
+                        "otp_enrollment_required": True,
+                    },
+                )
+    except Exception:
+        logging.getLogger(__name__).exception("staff_otp_enrollment_middleware failed")
+        return await call_next(request)
 
     return await call_next(request)
 
@@ -670,6 +769,16 @@ app.include_router(
     product_bulk_import_router,
     prefix="/products/bulk-import",
     tags=["Products"],
+)
+app.include_router(
+    tables_csv_import_router,
+    prefix="/tables/bulk-import",
+    tags=["Tables"],
+)
+app.include_router(
+    billing_customers_csv_import_router,
+    prefix="/billing-customers/bulk-import",
+    tags=["Billing customers"],
 )
 app.include_router(
     tenant_subcategory_router,
@@ -1128,17 +1237,8 @@ def _resolve_guest_payment_order(
 
 
 def _guest_order_payable_total_cents(session: Session, order: models.Order) -> int:
-    """Line items + delivery fee for Satisfecho Delivery guest checkout totals."""
-    items = session.exec(
-        select(models.OrderItem).where(models.OrderItem.order_id == order.id)
-    ).all()
-    subtotal = sum((item.price_cents or 0) * item.quantity for item in items)
-    if _order_channel_value(order) == models.OrderChannel.satisfecho_delivery.value:
-        from app.delivery_order_service import order_delivery_fee_cents
-
-        subtotal = subtotal + order_delivery_fee_cents(order)
-    discount = order_level_discount_cents(order)
-    return max(0, subtotal - discount)
+    """Guest payable (no tip): lines + delivery fee + floor surcharge − loyalty (#482)."""
+    return order_pay_svc.order_due_cents(session, order, include_tip=False)
 
 
 def _stripe_metadata_get(metadata: Any, key: str, default: Any = None) -> Any:
@@ -1657,10 +1757,21 @@ def get_public_reservation_agent_status(
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail=api_error_payload("tenant_not_found", lang))
-    enabled = lk_res.livekit_reservation_agent_enabled_for_tenant(tenant_id)
+    tenant_toggle = bool(getattr(tenant, "reservation_agent_enabled", False))
+    enabled = lk_res.livekit_reservation_agent_enabled_for_tenant(
+        tenant_id, tenant_toggle=tenant_toggle
+    )
+    channels = lk_res.reservation_agent_channels(
+        enabled=enabled,
+        chat_enabled=bool(getattr(tenant, "reservation_agent_chat_enabled", True)),
+        voice_enabled=bool(getattr(tenant, "reservation_agent_voice_enabled", True)),
+    )
+    # Master on but both channels off → treat as unavailable for guests
+    if enabled and not channels:
+        enabled = False
     return {
         "enabled": enabled,
-        "channels": ["voice", "chat"] if enabled else [],
+        "channels": channels if enabled else [],
         "actions": ["availability", "create", "cancel_by_token"] if enabled else [],
     }
 
@@ -1674,8 +1785,10 @@ def create_public_reservation_agent_session(
     session: Session = Depends(get_session),
     lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Public: mint a LiveKit guest token for the reservation agent room (pilot tenants only).
+    """Public: mint a LiveKit guest token for the reservation agent room.
 
+    Allowed when platform LiveKit is configured, env allowlist permits the tenant
+    (empty allowlist = all), and the tenant Settings toggle is on (#466).
     The optional LiveKit Agents worker joins the same room and calls existing public
     reservation APIs (availability / create / cancel-by-token). No second booking store.
     """
@@ -1684,7 +1797,16 @@ def create_public_reservation_agent_session(
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail=api_error_payload("tenant_not_found", lang))
-    if not lk_res.livekit_reservation_agent_enabled_for_tenant(tenant_id):
+    tenant_toggle = bool(getattr(tenant, "reservation_agent_enabled", False))
+    enabled = lk_res.livekit_reservation_agent_enabled_for_tenant(
+        tenant_id, tenant_toggle=tenant_toggle
+    )
+    channels = lk_res.reservation_agent_channels(
+        enabled=enabled,
+        chat_enabled=bool(getattr(tenant, "reservation_agent_chat_enabled", True)),
+        voice_enabled=bool(getattr(tenant, "reservation_agent_voice_enabled", True)),
+    )
+    if not enabled or not channels:
         raise HTTPException(
             status_code=404,
             detail={
@@ -1712,7 +1834,7 @@ def create_public_reservation_agent_session(
         "room_name": room_name,
         "identity": identity,
         "tenant_id": tenant_id,
-        "channels": ["voice", "chat"],
+        "channels": channels,
         "actions": ["availability", "create", "cancel_by_token"],
     }
 
@@ -3111,6 +3233,83 @@ def onboarding_starter_products(
     )
 
 
+# ============ OWNER ONBOARDING CHECKLIST (#463) ============
+
+
+@app.get("/tenant/onboarding-checklist")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def get_onboarding_checklist(
+    request: Request,
+    response: Response,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Computed setup checklist for owner/admin (tenant-scoped readiness)."""
+    from .onboarding_checklist import build_onboarding_checklist
+
+    if current_user.tenant_id is None:
+        raise HTTPException(status_code=400, detail="No tenant")
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    return build_onboarding_checklist(session, tenant, current_user)
+
+
+@app.post("/users/me/onboarding-checklist/dismiss")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def dismiss_onboarding_checklist_endpoint(
+    request: Request,
+    response: Response,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Per-user dismiss of the home checklist (re-open from Settings → Setup)."""
+    from .onboarding_checklist import dismiss_onboarding_checklist
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    dismissed_at = dismiss_onboarding_checklist(user)
+    session.add(user)
+    session.commit()
+    return {"dismissed": True, "dismissed_at": dismissed_at.isoformat()}
+
+
+@app.post("/users/me/onboarding-checklist/undismiss")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def undismiss_onboarding_checklist_endpoint(
+    request: Request,
+    response: Response,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Clear per-user dismiss so the checklist can show on staff home again."""
+    from .onboarding_checklist import undismiss_onboarding_checklist
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    undismiss_onboarding_checklist(user)
+    session.add(user)
+    session.commit()
+    return {"dismissed": False, "dismissed_at": None}
+
+
 @app.post("/register/provider")
 @limiter.limit(f"{getattr(settings, 'rate_limit_register_per_hour', 3)}/hour")
 def register_provider(
@@ -3508,6 +3707,7 @@ class PasswordResetConfirmBody(_BaseModel):
 @limiter.limit(f"{getattr(settings, 'rate_limit_password_reset_per_hour', 5)}/hour")
 async def password_reset_request(
     request: Request,
+    response: Response,
     body: PasswordResetRequestBody,
     lang: str = Depends(_get_requested_language),
     session: Session = Depends(get_session),
@@ -3569,6 +3769,7 @@ async def password_reset_request(
 @limiter.limit(f"{getattr(settings, 'rate_limit_password_reset_per_hour', 5)}/hour")
 def password_reset_confirm(
     request: Request,
+    response: Response,
     body: PasswordResetConfirmBody,
     lang: str = Depends(_get_requested_language),
     session: Session = Depends(get_session),
@@ -3670,14 +3871,24 @@ def get_otp_status(
     current_user: Annotated[models.User, Depends(security.get_current_user)],
     session: Session = Depends(get_session),
 ) -> dict:
-    """Return whether OTP is enabled and how many unused recovery codes remain (#400)."""
+    """Return OTP status, tenant enforce flag, and enrollment need (#400 / #481)."""
     enabled = getattr(current_user, "otp_enabled", False)
     remaining = 0
     if enabled and current_user.id is not None:
         remaining = otp_recovery.unused_recovery_code_count(session, current_user.id)
+    tenant = (
+        session.get(models.Tenant, current_user.tenant_id)
+        if current_user.tenant_id is not None
+        else None
+    )
+    require_staff = staff_otp_policy_svc.tenant_requires_staff_otp(tenant)
+    enrollment = staff_otp_policy_svc.user_needs_otp_enrollment(current_user, tenant)
     return {
         "otp_enabled": enabled,
         "recovery_codes_remaining": remaining,
+        "require_staff_otp": require_staff,
+        "otp_enrollment_required": enrollment,
+        "can_disable_otp": bool(enabled) and not require_staff,
     }
 
 
@@ -3785,11 +3996,19 @@ def otp_disable(
     """Disable OTP for the current user after password re-entry (logged-in session; #401).
 
     Does not require a working authenticator code so lost-device lockout does not block disable.
-    Unauthenticated callers still cannot reach this endpoint (get_current_user).
+    When tenant.require_staff_otp is on, disable is blocked - use reset instead (#481).
     """
     user = session.get(models.User, current_user.id)
     if not user or not getattr(user, "otp_secret", None):
         return {"status": "ok", "otp_enabled": False}
+    tenant = (
+        session.get(models.Tenant, user.tenant_id) if user.tenant_id is not None else None
+    )
+    if staff_otp_policy_svc.tenant_requires_staff_otp(tenant):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=api_error_payload("otp_disable_blocked_enforced", lang),
+        )
     if not security.verify_password(body.password.strip(), user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -3801,6 +4020,42 @@ def otp_disable(
     session.add(user)
     session.commit()
     return {"status": "ok", "otp_enabled": False}
+
+
+@app.post("/users/me/otp/reset")
+def otp_reset(
+    body: OTPDisableBody,
+    current_user: Annotated[models.User, Depends(security.get_current_user)],
+    session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
+) -> dict:
+    """Replace OTP secret after password re-entry (enforce-2FA friendly reset; #481)."""
+    import pyotp
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if not security.verify_password(body.password.strip(), user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error_payload("incorrect_actor_password", lang),
+        )
+    secret = pyotp.random_base32()
+    totp = pyotp.TOTP(secret)
+    issuer = "POS"
+    label = user.email or "user"
+    provisioning_uri = totp.provisioning_uri(name=label, issuer_name=issuer)
+    otp_recovery.delete_recovery_codes_for_user(session, user.id)
+    user.otp_secret = secret
+    user.otp_enabled = False
+    session.add(user)
+    session.commit()
+    return {
+        "status": "ok",
+        "secret": secret,
+        "provisioning_uri": provisioning_uri,
+        "otp_enabled": False,
+    }
 
 
 # ============ STAFF WORK SESSION (clock in / out) ============
@@ -4500,6 +4755,36 @@ def update_translations_for_entity(
 # ============ TENANT SETTINGS ============
 
 
+def _attach_platform_readiness_to_tenant_dict(
+    tenant_dict: dict, tenant: models.Tenant
+) -> None:
+    """Add non-secret platform readiness flags for Settings UX (#466, #468)."""
+    from . import fiscal_invoice_service as fiscal_svc
+    from . import livekit_reservation as lk_res
+    from . import tse_service as tse_svc
+    from .fiscal_providers import live_credentials_ready as fiscal_creds_ready
+    from .tse_providers import live_credentials_ready as tse_creds_ready
+
+    tenant_dict["reservation_agent_platform_configured"] = (
+        lk_res.livekit_reservation_agent_configured()
+    )
+    tenant_dict["reservation_agent_platform_allowlisted"] = (
+        lk_res.livekit_reservation_agent_allowlist_allows(tenant.id)
+    )
+
+    fiscal_unlock = bool(getattr(settings, "fiscal_live_unlock", False))
+    fiscal_creds = bool(fiscal_creds_ready())
+    tenant_dict["fiscal_live_unlock"] = fiscal_unlock
+    tenant_dict["fiscal_middleware_credentials_ready"] = fiscal_creds
+    tenant_dict["fiscal_live_platform_ready"] = bool(fiscal_svc.live_mode_allowed())
+
+    tse_unlock = bool(getattr(settings, "tse_live_unlock", False))
+    tse_creds = bool(tse_creds_ready())
+    tenant_dict["tse_live_unlock"] = tse_unlock
+    tenant_dict["tse_provider_credentials_ready"] = tse_creds
+    tenant_dict["tse_live_platform_ready"] = bool(tse_svc.live_mode_allowed())
+
+
 @app.get("/tenant/settings")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
@@ -4569,6 +4854,8 @@ def get_tenant_settings(
     tenant_dict["clock_qr_downloadable"] = bool(
         tenant.clock_qr_token_hash and (tenant.clock_qr_token_encrypted or "").strip()
     )
+
+    _attach_platform_readiness_to_tenant_dict(tenant_dict, tenant)
 
     return tenant_dict
 
@@ -4676,6 +4963,48 @@ def update_tenant_settings(
         )
     if tenant_update.immediate_payment_required is not None:
         tenant.immediate_payment_required = tenant_update.immediate_payment_required
+    if tenant_update.strict_must_pay_to_close is not None:
+        tenant.strict_must_pay_to_close = bool(tenant_update.strict_must_pay_to_close)
+    if tenant_update.strict_must_pay_dine_in is not None:
+        tenant.strict_must_pay_dine_in = bool(tenant_update.strict_must_pay_dine_in)
+    if tenant_update.strict_must_pay_takeaway is not None:
+        tenant.strict_must_pay_takeaway = bool(tenant_update.strict_must_pay_takeaway)
+    if tenant_update.strict_must_pay_delivery is not None:
+        tenant.strict_must_pay_delivery = bool(tenant_update.strict_must_pay_delivery)
+    if tenant_update.strict_must_pay_allow_override is not None:
+        tenant.strict_must_pay_allow_override = bool(
+            tenant_update.strict_must_pay_allow_override
+        )
+    if tenant_update.unmark_paid_roles is not None:
+        roles = normalize_unmark_paid_roles(tenant_update.unmark_paid_roles, managers_only=True)
+        # Reject unknown roles outside the candidate set (already filtered); require owner.
+        tenant.unmark_paid_roles = sorted(roles)
+        tenant.unmark_paid_managers_only = unmark_roles_are_managers_only(roles)
+    elif tenant_update.unmark_paid_managers_only is not None:
+        # Legacy boolean: map to role list.
+        managers_only = bool(tenant_update.unmark_paid_managers_only)
+        tenant.unmark_paid_managers_only = managers_only
+        tenant.unmark_paid_roles = sorted(
+            normalize_unmark_paid_roles(None, managers_only=managers_only)
+        )
+    if tenant_update.delete_paid_orders_owner_only is not None:
+        tenant.delete_paid_orders_owner_only = bool(
+            tenant_update.delete_paid_orders_owner_only
+        )
+    if tenant_update.require_staff_otp is not None:
+        want = bool(tenant_update.require_staff_otp)
+        if want and not (
+            getattr(current_user, "otp_enabled", False)
+            and getattr(current_user, "otp_secret", None)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error_payload(
+                    "otp_enforce_requires_own_otp",
+                    request.headers.get("accept-language", "en")[:5] or "en",
+                ),
+            )
+        tenant.require_staff_otp = want
     # Use model_fields_set so explicit null clears the default (None alone is the unset default).
     if "default_tax_id" in tenant_update.model_fields_set:
         if tenant_update.default_tax_id:
@@ -4782,6 +5111,8 @@ def update_tenant_settings(
         # Empty = don't change (same as Stripe secret)
     if tenant_update.stripe_crypto_enabled is not None:
         tenant.stripe_crypto_enabled = bool(tenant_update.stripe_crypto_enabled)
+    if tenant_update.cash_only_payments_ack is not None:
+        tenant.cash_only_payments_ack = bool(tenant_update.cash_only_payments_ack)
 
     if tenant_update.fiscal_mode is not None:
         fm = tenant_update.fiscal_mode.strip().lower() if isinstance(tenant_update.fiscal_mode, str) else ""
@@ -4805,6 +5136,21 @@ def update_tenant_settings(
             tenant.fiscal_aeat_api_secret = tenant_update.fiscal_aeat_api_secret.strip()[:512]
         # Empty = keep existing
 
+    if tenant_update.precuenta_print_disclaimer_mode is not None:
+        pdm = (
+            tenant_update.precuenta_print_disclaimer_mode.strip().lower()
+            if isinstance(tenant_update.precuenta_print_disclaimer_mode, str)
+            else ""
+        )
+        if pdm in ("auto", "on", "off"):
+            tenant.precuenta_print_disclaimer_mode = pdm
+        elif pdm == "":
+            tenant.precuenta_print_disclaimer_mode = "auto"
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="precuenta_print_disclaimer_mode must be auto, on, or off",
+            )
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()
@@ -5012,6 +5358,43 @@ def update_tenant_settings(
         tenant.reservation_reminder_24h_enabled = tenant_update.reservation_reminder_24h_enabled
     if tenant_update.reservation_reminder_2h_enabled is not None:
         tenant.reservation_reminder_2h_enabled = tenant_update.reservation_reminder_2h_enabled
+    if tenant_update.reservation_agent_enabled is not None:
+        tenant.reservation_agent_enabled = bool(tenant_update.reservation_agent_enabled)
+    if tenant_update.reservation_agent_chat_enabled is not None:
+        tenant.reservation_agent_chat_enabled = bool(
+            tenant_update.reservation_agent_chat_enabled
+        )
+    if tenant_update.reservation_agent_voice_enabled is not None:
+        tenant.reservation_agent_voice_enabled = bool(
+            tenant_update.reservation_agent_voice_enabled
+        )
+    if tenant_update.post_visit_thank_you_email_enabled is not None:
+        tenant.post_visit_thank_you_email_enabled = bool(
+            tenant_update.post_visit_thank_you_email_enabled
+        )
+    if tenant_update.daily_owner_digest_enabled is not None:
+        tenant.daily_owner_digest_enabled = bool(tenant_update.daily_owner_digest_enabled)
+    if tenant_update.daily_owner_digest_send_time is not None:
+        from .owner_digest import normalize_send_time
+
+        tenant.daily_owner_digest_send_time = normalize_send_time(
+            tenant_update.daily_owner_digest_send_time
+        )
+    if tenant_update.daily_owner_digest_include_unpaid is not None:
+        tenant.daily_owner_digest_include_unpaid = bool(
+            tenant_update.daily_owner_digest_include_unpaid
+        )
+    if tenant_update.daily_owner_digest_include_low_stock is not None:
+        tenant.daily_owner_digest_include_low_stock = bool(
+            tenant_update.daily_owner_digest_include_low_stock
+        )
+    if tenant_update.daily_owner_digest_extra_emails is not None:
+        raw_extra = tenant_update.daily_owner_digest_extra_emails
+        if isinstance(raw_extra, str):
+            stripped = raw_extra.replace("\x00", "").strip()
+            tenant.daily_owner_digest_extra_emails = stripped[:2000] if stripped else None
+        else:
+            tenant.daily_owner_digest_extra_emails = None
     if tenant_update.guest_birthday_capture_enabled is not None:
         tenant.guest_birthday_capture_enabled = bool(
             tenant_update.guest_birthday_capture_enabled
@@ -5115,6 +5498,20 @@ def update_tenant_settings(
                 detail="price_display_mode must be inclusive or exclusive",
             )
         tenant.price_display_mode = normalize_price_display_mode(raw_mode)
+
+    if tenant_update.billing_customer_import_match is not None:
+        from .billing_customers_csv_import import (
+            VALID_MATCH_MODES,
+            normalize_match_mode,
+        )
+
+        raw_match = (tenant_update.billing_customer_import_match or "").strip().lower()
+        if raw_match not in VALID_MATCH_MODES:
+            raise HTTPException(
+                status_code=400,
+                detail="billing_customer_import_match must be email_then_tax_id or tax_id_then_email",
+            )
+        tenant.billing_customer_import_match = normalize_match_mode(raw_match)
 
     # Kitchen/Bar display timer thresholds (minutes)
     if tenant_update.kitchen_display_timer_yellow_minutes is not None:
@@ -5220,6 +5617,8 @@ def update_tenant_settings(
     tenant_dict["clock_qr_downloadable"] = bool(
         tenant.clock_qr_token_hash and (tenant.clock_qr_token_encrypted or "").strip()
     )
+
+    _attach_platform_readiness_to_tenant_dict(tenant_dict, tenant)
 
     return tenant_dict
 
@@ -8565,12 +8964,21 @@ def create_floor(
         if floor_data.seating_zone is not None
         else "any"
     )
+    surcharge_pct = 0
+    if floor_data.surcharge_percent is not None:
+        try:
+            surcharge_pct = int(floor_data.surcharge_percent)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="surcharge_percent must be an integer 0-100")
+        if surcharge_pct < 0 or surcharge_pct > 100:
+            raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
     floor = models.Floor(
         name=floor_data.name,
         sort_order=sort_order,
         tenant_id=current_user.tenant_id,
         is_active=floor_data.is_active if floor_data.is_active is not None else True,
         seating_zone=sz,
+        surcharge_percent=surcharge_pct,
     )
     session.add(floor)
     session.commit()
@@ -8618,6 +9026,14 @@ def update_floor(
         floor.is_active = floor_update.is_active
     if floor_update.seating_zone is not None:
         floor.seating_zone = _parse_floor_seating_zone_for_write(floor_update.seating_zone)
+    if floor_update.surcharge_percent is not None:
+        try:
+            surcharge_pct = int(floor_update.surcharge_percent)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="surcharge_percent must be an integer 0-100")
+        if surcharge_pct < 0 or surcharge_pct > 100:
+            raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
+        floor.surcharge_percent = surcharge_pct
 
     session.add(floor)
     session.commit()
@@ -11070,6 +11486,105 @@ def _send_reservation_confirmation_background(tenant_id: int, reservation_id: in
             logger.exception("Reservation confirmation email failed for reservation_id=%s: %s", reservation_id, e)
 
 
+def _send_post_visit_thank_you_background(tenant_id: int, reservation_id: int) -> None:
+    """Background: optional thank-you after reservation finished (#462). Never raises to callers."""
+    with Session(engine) as session:
+        tenant = session.get(models.Tenant, tenant_id)
+        reservation = session.get(models.Reservation, reservation_id)
+        if not tenant or not reservation:
+            logger.warning(
+                "Post-visit thank-you skipped: tenant_id=%s reservation_id=%s not found",
+                tenant_id,
+                reservation_id,
+            )
+            return
+        if not getattr(tenant, "post_visit_thank_you_email_enabled", False):
+            logger.info(
+                "Post-visit thank-you skipped: tenant_id=%s setting off",
+                tenant_id,
+            )
+            return
+        if reservation.thank_you_email_sent_at is not None:
+            logger.info(
+                "Post-visit thank-you skipped: reservation_id=%s already sent at %s",
+                reservation_id,
+                reservation.thank_you_email_sent_at,
+            )
+            return
+        email = (reservation.customer_email or "").strip()
+        if not email:
+            logger.info(
+                "Post-visit thank-you skipped: reservation_id=%s has no customer_email",
+                reservation_id,
+            )
+            return
+        has_tenant_smtp = bool(tenant.smtp_user and tenant.smtp_password)
+        has_global_smtp = bool(settings.smtp_user and settings.smtp_password)
+        if not has_tenant_smtp and not has_global_smtp:
+            logger.warning(
+                "Post-visit thank-you skipped: tenant_id=%s (name=%s) has no SMTP and global SMTP not set.",
+                tenant_id,
+                tenant.name,
+            )
+            return
+        smtp_tenant = tenant if has_tenant_smtp else None
+        base = (settings.public_app_base_url or "").rstrip("/")
+        if not base:
+            logger.warning(
+                "Post-visit thank-you skipped: PUBLIC_APP_BASE_URL not set (tenant_id=%s)",
+                tenant_id,
+            )
+            return
+        feedback_url = f"{base}/feedback/{tenant_id}"
+        if reservation.token:
+            feedback_url = f"{feedback_url}?token={reservation.token}"
+        review_url = (tenant.public_google_review_url or "").strip() or None
+        try:
+            ok = asyncio.run(
+                email_svc.send_post_visit_thank_you(
+                    to_email=email,
+                    customer_name=reservation.customer_name or "",
+                    tenant=tenant,
+                    feedback_url=feedback_url,
+                    google_review_url=review_url,
+                    smtp_tenant=smtp_tenant,
+                    reservation=reservation,
+                )
+            )
+            if ok:
+                reservation.thank_you_email_sent_at = datetime.now(timezone.utc)
+                reservation.updated_at = datetime.now(timezone.utc)
+                session.add(reservation)
+                session.commit()
+                logger.info(
+                    "Post-visit thank-you email sent for reservation_id=%s to %s",
+                    reservation_id,
+                    email,
+                )
+            else:
+                logger.warning(
+                    "Post-visit thank-you email returned False for reservation_id=%s",
+                    reservation_id,
+                )
+        except Exception as e:
+            logger.exception(
+                "Post-visit thank-you email failed for reservation_id=%s: %s",
+                reservation_id,
+                e,
+            )
+
+
+def _schedule_post_visit_thank_you(
+    background_tasks: BackgroundTasks | None,
+    tenant_id: int,
+    reservation_id: int | None,
+) -> None:
+    """Queue thank-you send after finish; safe no-op when BackgroundTasks missing."""
+    if background_tasks is None or reservation_id is None:
+        return
+    background_tasks.add_task(_send_post_visit_thank_you_background, tenant_id, reservation_id)
+
+
 @app.post("/reservations")
 def create_reservation(
     request: Request,
@@ -12034,6 +12549,7 @@ def update_reservation_status(
     reservation_id: int,
     body: models.ReservationStatusUpdate,
     current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
 ) -> dict:
     """Update reservation status (e.g. cancel, seat, finish). Staff only."""
@@ -12045,6 +12561,7 @@ def update_reservation_status(
     ).first()
     if not reservation:
         raise HTTPException(status_code=404, detail="Reservation not found")
+    became_finished = False
     if body.status == models.ReservationStatus.cancelled:
         reservation.status = models.ReservationStatus.cancelled
         reservation.table_id = None
@@ -12055,12 +12572,15 @@ def update_reservation_status(
         reservation.seated_at = None
     elif body.status == models.ReservationStatus.finished:
         _mark_reservation_finished(reservation)
+        became_finished = True
     else:
         reservation.status = body.status
     reservation.updated_at = datetime.now(timezone.utc)
     session.add(reservation)
     session.commit()
     session.refresh(reservation)
+    if became_finished:
+        _schedule_post_visit_thank_you(background_tasks, current_user.tenant_id, reservation.id)
     out = _reservation_to_dict(reservation, session, include_client_tech=True)
     publish_reservation_update(current_user.tenant_id, {"type": "reservation_status", "reservation": out})
     return out
@@ -12156,6 +12676,7 @@ def _mark_reservation_finished(reservation: models.Reservation) -> None:
 def finish_reservation(
     reservation_id: int,
     current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
 ) -> dict:
     """Clear table assignment and mark reservation finished. Staff only."""
@@ -12171,6 +12692,7 @@ def finish_reservation(
     session.add(reservation)
     session.commit()
     session.refresh(reservation)
+    _schedule_post_visit_thank_you(background_tasks, current_user.tenant_id, reservation.id)
     out = _reservation_to_dict(reservation, session, include_client_tech=True)
     publish_reservation_update(current_user.tenant_id, {"type": "reservation_finished", "reservation": out})
     return out
@@ -12410,12 +12932,15 @@ def close_table(
     request: Request,
     table_id: int,
     current_user: Annotated[models.User, Depends(require_permission(Permission.TABLE_ACTIVATE))],
+    background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
+    body: models.StrictMustPayOverrideBody | None = Body(default=None),
 ) -> dict:
     """
     Close a table session.
     Clears the PIN and deactivates the table. Deletes the active order if it has no items.
     Finishes any seated reservation on this table so floor status matches staff closing the session.
+    When strict must-pay-to-close is on, unpaid billable active orders block close (#465).
     """
     table = session.exec(
         select(models.Table).where(
@@ -12426,6 +12951,8 @@ def close_table(
 
     if not table:
         raise HTTPException(status_code=404, detail="Table not found")
+
+    override_pw = body.override_password if body else None
 
     # If there is an active order with no (active) items, delete it so we don't keep empty orders
     if table.active_order_id:
@@ -12442,6 +12969,16 @@ def close_table(
                 for it in all_items:
                     session.delete(it)
                 session.delete(order)
+            else:
+                tenant = session.get(models.Tenant, current_user.tenant_id)
+                strict_must_pay_svc.enforce_or_override(
+                    session=session,
+                    tenant=tenant,
+                    current_user=current_user,
+                    order=order,
+                    override_password=override_pw,
+                    action="table_close",
+                )
 
     # Clear session data
     table.order_pin = None
@@ -12472,6 +13009,7 @@ def close_table(
             publish_reservation_update(
                 current_user.tenant_id, {"type": "reservation_finished", "reservation": out}
             )
+            _schedule_post_visit_thank_you(background_tasks, current_user.tenant_id, rid)
 
     # Drop ephemeral shared draft cart for this table
     table_cart_svc.clear_cart(get_redis(), table_id)
@@ -13529,7 +14067,9 @@ def _public_order_summary_dict(
     subtotal_cents = sum(item.price_cents * item.quantity for item in items)
     loyalty_discount = order_level_discount_cents(order)
     tip_amt = int(getattr(order, "tip_amount_cents", 0) or 0)
-    total_cents = max(0, subtotal_cents - loyalty_discount) + tip_amt
+    floor_surcharge_cents = order_pay_svc.order_floor_surcharge_for_display(session, order)
+    floor_surcharge_percent = order_pay_svc.order_floor_surcharge_percent_for_display(session, order)
+    total_cents = order_pay_svc.order_due_cents(session, order, include_tip=True)
     return {
         "id": order.id,
         "status": status_value,
@@ -13560,6 +14100,8 @@ def _public_order_summary_dict(
         ],
         "subtotal_cents": subtotal_cents,
         "loyalty_discount_cents": loyalty_discount,
+        "floor_surcharge_cents": floor_surcharge_cents,
+        "floor_surcharge_percent": floor_surcharge_percent if floor_surcharge_cents else None,
         "tip_amount_cents": tip_amt if tip_amt else None,
         "total_cents": total_cents,
         "payment_options": _public_menu_payment_options(tenant),
@@ -15005,9 +15547,13 @@ def list_orders(
         subtotal_cents = sum(item.price_cents * item.quantity for item in active_items)
         tip_amt = int(order.tip_amount_cents or 0)
         loyalty_discount = order_level_discount_cents(order)
-        # Server-authoritative payable (#455): include delivery fee + loyalty + tip
+        # Server-authoritative payable (#455/#482): delivery fee + floor surcharge + loyalty + tip
         total_cents = order_pay_svc.order_due_cents(session, order, include_tip=True)
         delivery_fee_cents = order_pay_svc.order_delivery_fee_for_display(order)
+        floor_surcharge_cents = order_pay_svc.order_floor_surcharge_for_display(session, order)
+        floor_surcharge_percent = order_pay_svc.order_floor_surcharge_percent_for_display(
+            session, order
+        )
 
         # Product categories for kitchen/bar display filtering (one query per order)
         product_ids = list({i.product_id for i in items})
@@ -15117,6 +15663,8 @@ def list_orders(
             "items": order_items_json,
             "subtotal_cents": subtotal_cents,
             "delivery_fee_cents": delivery_fee_cents,
+            "floor_surcharge_cents": floor_surcharge_cents,
+            "floor_surcharge_percent": floor_surcharge_percent if floor_surcharge_cents else None,
             "loyalty_membership_id": getattr(order, "loyalty_membership_id", None),
             "loyalty_discount_cents": loyalty_discount,
             "loyalty_units_redeemed": int(getattr(order, "loyalty_units_redeemed", 0) or 0),
@@ -15164,6 +15712,17 @@ def update_order_status(
 
     if status_update.status == models.OrderStatus.cancelled:
         assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
+
+    if status_update.status == models.OrderStatus.completed:
+        tenant = session.get(models.Tenant, current_user.tenant_id)
+        strict_must_pay_svc.enforce_or_override(
+            session=session,
+            tenant=tenant,
+            current_user=current_user,
+            order=order,
+            override_password=status_update.override_password,
+            action="status_completed",
+        )
 
     # Update order status
     order.status = status_update.status
@@ -15249,6 +15808,9 @@ def mark_order_paid(
     order.tip_attributed_user_id = _effective_waiter_for_tip(session, order)
     session.add(order)
     session.flush()
+    # Snapshot floor/terrace surcharge before computing due (#482)
+    order_pay_svc.snapshot_floor_surcharge_on_settle(session, order)
+    session.flush()
 
     due = order_pay_svc.order_due_cents(session, order, include_tip=True)
     already = order_pay_svc.amount_paid_cents(session, order.id)
@@ -15266,6 +15828,21 @@ def mark_order_paid(
             note="Full settlement (mark-paid)",
             settle_if_covered=True,
         )
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_MARK_PAID,
+            summary=f"Marked paid ({method}, {remaining} cents)",
+            payload={
+                "payment_method": method,
+                "amount_cents": remaining,
+                "tip_percent_applied": tip_pct,
+                "tip_amount_cents": tip_amt,
+            },
+        )
+        session.commit()
     else:
         now = datetime.now(timezone.utc)
         order.paid_at = now
@@ -15275,6 +15852,20 @@ def mark_order_paid(
         ) or method
         order.status = order_pay_svc.status_after_full_payment(session, order)
         session.add(order)
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_MARK_PAID,
+            summary=f"Marked paid ({method}, already covered)",
+            payload={
+                "payment_method": method,
+                "amount_cents": 0,
+                "tip_percent_applied": tip_pct,
+                "tip_amount_cents": tip_amt,
+            },
+        )
         session.commit()
         session.refresh(order)
         recon = order_pay_svc.reconciliation_dict(session, order)
@@ -15337,6 +15928,102 @@ def get_order_payments(
     return {"order_id": order.id, "paid_at": order.paid_at.isoformat() if order.paid_at else None, **recon}
 
 
+def _order_change_actor_names(
+    session: Session, events: list[models.OrderChangeEvent]
+) -> dict[int, str]:
+    ids = {e.actor_user_id for e in events if e.actor_user_id}
+    if not ids:
+        return {}
+    users = session.exec(select(models.User).where(models.User.id.in_(ids))).all()
+    out: dict[int, str] = {}
+    for u in users:
+        if u.id is None:
+            continue
+        name = (u.full_name or "").strip() or (u.email or "").strip() or f"user:{u.id}"
+        out[u.id] = name
+    return out
+
+
+@app.get("/orders/change-events")
+def list_order_change_events(
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+    from_date: date | None = Query(None, description="Inclusive start date (tenant-local calendar day UTC)"),
+    to_date: date | None = Query(None, description="Inclusive end date"),
+    order_id: int | None = Query(None, description="Optional order filter"),
+    limit: int = Query(200, ge=1, le=500),
+) -> dict:
+    """Owner/admin: tenant order change audit, optional date / order filter (#473)."""
+    stmt = select(models.OrderChangeEvent).where(
+        models.OrderChangeEvent.tenant_id == current_user.tenant_id
+    )
+    if order_id is not None:
+        stmt = stmt.where(models.OrderChangeEvent.order_id == order_id)
+    if from_date is not None:
+        start = datetime.combine(from_date, time.min, tzinfo=timezone.utc)
+        stmt = stmt.where(models.OrderChangeEvent.created_at >= start)
+    if to_date is not None:
+        end = datetime.combine(to_date, time.max, tzinfo=timezone.utc)
+        stmt = stmt.where(models.OrderChangeEvent.created_at <= end)
+    stmt = stmt.order_by(models.OrderChangeEvent.created_at.desc()).limit(limit)
+    events = list(session.exec(stmt).all())
+    names = _order_change_actor_names(session, events)
+    return {
+        "events": [
+            order_audit_svc.event_to_dict(
+                e, actor_name=names.get(e.actor_user_id) if e.actor_user_id else None
+            )
+            for e in events
+        ],
+        "count": len(events),
+    }
+
+
+@app.get("/orders/{order_id}/change-events")
+def get_order_change_events(
+    order_id: int,
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+    limit: int = Query(100, ge=1, le=500),
+) -> dict:
+    """Owner/admin: audit trail for one order (#473). Includes soft-deleted orders."""
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    events = list(
+        session.exec(
+            select(models.OrderChangeEvent)
+            .where(
+                models.OrderChangeEvent.tenant_id == current_user.tenant_id,
+                models.OrderChangeEvent.order_id == order_id,
+            )
+            .order_by(models.OrderChangeEvent.created_at.desc())
+            .limit(limit)
+        ).all()
+    )
+    names = _order_change_actor_names(session, events)
+    return {
+        "order_id": order.id,
+        "deleted_at": order.deleted_at.isoformat() if order.deleted_at else None,
+        "events": [
+            order_audit_svc.event_to_dict(
+                e, actor_name=names.get(e.actor_user_id) if e.actor_user_id else None
+            )
+            for e in events
+        ],
+        "count": len(events),
+    }
+
+
 @app.post("/orders/{order_id}/payments")
 def post_order_payment(
     order_id: int,
@@ -15367,6 +16054,35 @@ def post_order_payment(
         guest_session_id=body.guest_session_id,
         settle_if_covered=True,
     )
+    settled = bool(order.paid_at)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_PAYMENT_ADD,
+        summary=(
+            f"Payment {payment.amount_cents} cents via {payment.payment_method}"
+            + (" (settled)" if settled else "")
+        ),
+        payload={
+            "payment_id": payment.id,
+            "amount_cents": payment.amount_cents,
+            "payment_method": payment.payment_method,
+            "settled": settled,
+        },
+    )
+    if settled:
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_MARK_PAID,
+            summary=f"Settled via payment leg ({payment.payment_method})",
+            payload={"payment_id": payment.id, "payment_method": payment.payment_method},
+        )
+    session.commit()
 
     if order.paid_at:
         try:
@@ -15428,6 +16144,20 @@ def delete_order_payment(
     if not order or order.deleted_at is not None:
         raise HTTPException(status_code=404, detail="Order not found")
     row = order_pay_svc.void_payment(session, order=order, payment_id=payment_id)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_PAYMENT_VOID,
+        summary=f"Voided payment {row.amount_cents} cents ({row.payment_method})",
+        payload={
+            "payment_id": row.id,
+            "amount_cents": row.amount_cents,
+            "payment_method": row.payment_method,
+        },
+    )
+    session.commit()
     recon = order_pay_svc.reconciliation_dict(session, order)
     return {
         "status": "voided",
@@ -15553,6 +16283,54 @@ def finish_order(
     }
 
 
+@app.get("/tenant/order-payment-policy")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def get_order_payment_policy(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_MARK_PAID))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Staff-readable cash-control flags for Orders UI (#471 / #472). No secrets."""
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    unmark_roles = normalize_unmark_paid_roles(
+        getattr(tenant, "unmark_paid_roles", None),
+        managers_only=bool(getattr(tenant, "unmark_paid_managers_only", True)),
+    )
+    managers_only = unmark_roles_are_managers_only(unmark_roles)
+    delete_paid_owner_only = bool(getattr(tenant, "delete_paid_orders_owner_only", True))
+    has_delete = has_permission(current_user, Permission.ORDER_DELETE)
+    if not has_delete:
+        can_delete_paid = False
+    elif delete_paid_owner_only:
+        can_delete_paid = current_user.role == models.UserRole.owner
+    else:
+        can_delete_paid = current_user.role in (models.UserRole.owner, models.UserRole.admin)
+    out = {
+        "unmark_paid_managers_only": managers_only,
+        "unmark_paid_roles": sorted(unmark_roles),
+        "unmark_paid_candidate_roles": list(UNMARK_PAID_CANDIDATE_ROLES),
+        "can_unmark_paid": can_unmark_order_paid(
+            current_user, managers_only=managers_only, allowed_roles=unmark_roles
+        ),
+        "delete_paid_orders_owner_only": delete_paid_owner_only,
+        "can_delete_unpaid_orders": has_delete,
+        "can_delete_paid_orders": can_delete_paid,
+    }
+    out.update(strict_must_pay_svc.settings_dict(tenant))
+    out["can_strict_must_pay_override"] = bool(
+        getattr(tenant, "strict_must_pay_allow_override", True)
+    ) and current_user.role in (models.UserRole.owner, models.UserRole.admin)
+    return out
+
+
 @app.put("/orders/{order_id}/unmark-paid")
 def unmark_order_paid(
     order_id: int,
@@ -15576,10 +16354,27 @@ def unmark_order_paid(
     if order.status != models.OrderStatus.paid and order.paid_at is None:
         raise HTTPException(status_code=400, detail="Order is not paid.")
 
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    unmark_roles = normalize_unmark_paid_roles(
+        getattr(tenant, "unmark_paid_roles", None) if tenant else None,
+        managers_only=bool(getattr(tenant, "unmark_paid_managers_only", True)) if tenant else True,
+    )
+    if not can_unmark_order_paid(
+        current_user,
+        managers_only=unmark_roles_are_managers_only(unmark_roles),
+        allowed_roles=unmark_roles,
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Your role may not unmark paid orders (cash control / Access rights).",
+        )
+
     # TSE storno before clearing paid mark (#316)
     maybe_sign_storno_after_unmark(session, order)
     session.refresh(order)
 
+    previous_method = order.payment_method
+    previous_status = order.status.value if order.status else None
     # Clear the paid mark only
     order.paid_at = None
     order.paid_by_user_id = None
@@ -15587,12 +16382,26 @@ def unmark_order_paid(
     order.tip_percent_applied = None
     order.tip_amount_cents = None
     order.tip_attributed_user_id = None
+    order_pay_svc.clear_floor_surcharge_snapshot(order)
     # Restore workflow status from items (do not leave status as 'paid')
     items = session.exec(select(models.OrderItem).where(models.OrderItem.order_id == order_id)).all()
     order.status = compute_order_status_from_items(list(items))
     order_pay_svc.void_all_payments(session, order_id)
 
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_UNMARK_PAID,
+        summary=f"Unmarked paid → {order.status.value}",
+        payload={
+            "previous_status": previous_status,
+            "previous_payment_method": previous_method,
+            "new_status": order.status.value,
+        },
+    )
     session.commit()
 
     table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
@@ -15610,7 +16419,8 @@ def unmark_order_paid(
 def delete_order(
     order_id: int,
     current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_DELETE))],
-    session: Session = Depends(get_session)
+    session: Session = Depends(get_session),
+    body: models.StrictMustPayOverrideBody | None = Body(default=None),
 ) -> dict:
     """Soft-delete an order: remove from orders list and from book-keeping (reports). For test/cleanup."""
     order = session.exec(
@@ -15625,6 +16435,34 @@ def delete_order(
         raise HTTPException(status_code=400, detail="Order is already deleted")
     assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
 
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    delete_paid_owner_only = (
+        bool(getattr(tenant, "delete_paid_orders_owner_only", True)) if tenant else True
+    )
+    if not can_soft_delete_order(
+        current_user, order, delete_paid_owner_only=delete_paid_owner_only
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Only the owner may delete paid or completed orders (reports integrity)."
+                if delete_paid_owner_only
+                else "Only owner or admin may delete paid or completed orders."
+            ),
+        )
+
+    strict_must_pay_svc.enforce_or_override(
+        session=session,
+        tenant=tenant,
+        current_user=current_user,
+        order=order,
+        override_password=body.override_password if body else None,
+        action="soft_delete",
+    )
+
+    previous_status = order.status.value if order.status else None
+    previous_table_id = order.table_id
+    affects_reports = order_affects_sales_reports(order)
     order.deleted_at = datetime.now(timezone.utc)
     order.deleted_by_user_id = current_user.id
     order.table_id = None
@@ -15639,7 +16477,27 @@ def delete_order(
         table.active_order_id = None
         session.add(table)
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_SOFT_DELETE,
+        summary="Soft-deleted order",
+        payload={
+            "previous_status": previous_status,
+            "previous_table_id": previous_table_id,
+            "affects_reports": affects_reports,
+        },
+    )
     session.commit()
+    logging.getLogger(__name__).info(
+        "order soft-deleted order_id=%s tenant_id=%s by_user_id=%s affects_reports=%s",
+        order.id,
+        current_user.tenant_id,
+        current_user.id,
+        affects_reports,
+    )
     return {"status": "deleted", "order_id": order.id}
 
 
@@ -16398,6 +17256,7 @@ def cancel_order_item_staff(
             detail="Reason is required when cancelling ready items (required for tax reporting)"
         )
     
+    previous_item_status = item.status.value if item.status else None
     # Cancel item (soft delete)
     item.removed_by_customer = False  # Removed by staff, not customer
     item.removed_by_user_id = current_user.id
@@ -16413,6 +17272,20 @@ def cancel_order_item_staff(
     recompute_order_status_preserving_payment(order, list(all_items))
     
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_ITEM_CANCEL,
+        summary=f"Cancelled item #{item.id}",
+        payload={
+            "item_id": item.id,
+            "product_id": item.product_id,
+            "previous_status": previous_item_status,
+            "reason": (cancel_data.reason or "")[:200] or None,
+        },
+    )
     session.commit()
     
     # Calculate new total
@@ -16471,6 +17344,14 @@ def update_order_item_staff(
     # Validation: Cannot modify delivered items
     if item.status == models.OrderItemStatus.delivered:
         raise HTTPException(status_code=400, detail="Cannot modify delivered items")
+
+    previous_qty = item.quantity
+    previous_status = item.status.value if item.status else None
+    post_kitchen = item.status in (
+        models.OrderItemStatus.preparing,
+        models.OrderItemStatus.ready,
+    )
+    removed_via_qty = False
     
     # Update item
     if item_update.quantity is not None:
@@ -16480,6 +17361,7 @@ def update_order_item_staff(
             item.removed_by_user_id = current_user.id
             item.removed_at = datetime.now(timezone.utc)
             item.status = models.OrderItemStatus.cancelled
+            removed_via_qty = True
         else:
             item.quantity = item_update.quantity
             item.modified_by_user_id = current_user.id
@@ -16504,6 +17386,41 @@ def update_order_item_staff(
     recompute_order_status_preserving_payment(order, list(all_items))
     
     session.add(order)
+    if removed_via_qty:
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_ITEM_REMOVE,
+            summary=f"Removed item #{item.id} (qty 0)",
+            payload={
+                "item_id": item.id,
+                "product_id": item.product_id,
+                "previous_quantity": previous_qty,
+                "previous_status": previous_status,
+            },
+        )
+    elif post_kitchen and (
+        item_update.quantity is not None
+        or item_update.notes is not None
+        or item_update.line_modifiers is not None
+    ):
+        order_audit_svc.record_order_change(
+            session,
+            tenant_id=current_user.tenant_id,
+            order_id=order.id,
+            actor_user_id=current_user.id,
+            action=order_audit_svc.ACTION_ITEM_EDIT,
+            summary=f"Edited item #{item.id} after kitchen start",
+            payload={
+                "item_id": item.id,
+                "product_id": item.product_id,
+                "previous_quantity": previous_qty,
+                "new_quantity": item.quantity,
+                "previous_status": previous_status,
+            },
+        )
     session.commit()
     
     # Calculate new total
@@ -16568,6 +17485,7 @@ def remove_order_item_staff(
                 detail="Reason is required when removing ready or delivered items (for audit and tax reporting)"
             )
     
+    previous_item_status = item.status.value if item.status else None
     # Soft delete
     item.removed_by_customer = False
     item.removed_by_user_id = current_user.id
@@ -16583,6 +17501,20 @@ def remove_order_item_staff(
     recompute_order_status_preserving_payment(order, list(all_items))
     
     session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=current_user.tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_ITEM_REMOVE,
+        summary=f"Removed item #{item.id}",
+        payload={
+            "item_id": item.id,
+            "product_id": item.product_id,
+            "previous_status": previous_item_status,
+            "reason": (reason or "").strip()[:200] or None,
+        },
+    )
     session.commit()
     
     # Calculate new total

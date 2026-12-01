@@ -1,20 +1,29 @@
 # Reports (Sales & Revenue)
 
-Reports give restaurant owners and admins revenue analysis from paid orders: date range, summary, breakdown by product, category, table, and waiter, with simple charts and CSV/Excel export.
+Reports give restaurant owners and admins revenue analysis from paid orders: date range, summary, breakdown by product, category, table, waiter, and payment method (cash / TPV / card), with simple charts and CSV/Excel export.
 
-![Reports - date range, summary, by product/category/table](screenshots/reports.png)
+![Reports - date range, summary, by product/category/table/waiter and payment method](screenshots/reports.png)
+
+![Reports - by payment method (cash, card terminal, Stripe, daily and category breakdown)](screenshots/reports-payment-method.png)
 
 ## Access
 
 - **Route:** `/reports`
-- **Permission:** `report:read` (owner and admin only)
-- **Sidebar:** "Reports" link with chart icon (visible to owner/admin)
+- **Permission:** `report:read` (owner, admin, and **accountant**)
+- **Sidebar:** "Reports" link with chart icon (visible to anyone with `report:read`)
+- **Accountant role (#474):** Reports-only staff - can open Reports and export CSV/Excel; no order edits, mark-paid, settings, products, or user management. Assign under Users. Login lands on `/reports`.
 
 ## Data source
 
-- **Orders:** Only **paid** or **completed** orders in the selected date range.
+- **Orders:** Only **paid** or **completed** orders in the selected date range (and not soft-deleted).
 - **Revenue date:** `paid_at` if set, otherwise `created_at`.
 - **Items:** Excludes items that are removed by customer or cancelled.
+
+### Soft-delete and report integrity (#472)
+
+- Soft-delete (`DELETE /orders/{id}`) sets `deleted_at` / `deleted_by_user_id` and removes the order from lists and from these reports.
+- Tenant setting **`delete_paid_orders_owner_only`** (default **true**): only the **owner** may soft-delete **paid** or **completed** orders. Admins may still delete unpaid/test orders. Settings → Payments can allow **owner+admin** for paid/completed when the toggle is off.
+- See also [0071-split-bill.md](0071-split-bill.md) cash-control notes.
 
 ## Features
 
@@ -28,18 +37,26 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | **By category** | Category, quantity, revenue. Table + bar chart. |
 | **By table** | Table name, revenue, order count. Table + bar chart. |
 | **By waiter** | Waiter name (table’s assigned waiter or floor default), revenue, order count. Table + bar chart. |
-| **Export CSV** | Downloads the summary daily data as CSV. |
-| **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter. |
+| **By payment method (#470)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Includes daily series plus optional breakdowns by category and by table. See screenshot above (`reports-payment-method.png`). |
+| **Export CSV** | Downloads the summary daily data as CSV (or choose `report=payment_method` / `payment_method_daily` / `payment_method_category` / `payment_method_table`). |
+| **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter, By payment method, Payment method daily, Payment method by category, Payment method by table. |
 
 Charts are CSS-only (no extra JS libs). Currency comes from tenant settings (same as Orders).
 
 ## API
 
 - **GET `/reports/sales?from_date=YYYY-MM-DD&to_date=YYYY-MM-DD`**  
-  Returns combined report: `summary` (includes `average_revenue_per_order_cents`), `reservations` (total, by_source, **`overbooking_slots_count`**), `by_product`, `by_category`, `by_table`, `by_waiter`. Requires auth and `report:read`.
+  Returns combined report: `summary` (includes `average_revenue_per_order_cents`), `reservations` (total, by_source, **`overbooking_slots_count`**), `by_product`, `by_category`, `by_table`, `by_waiter`, **`by_payment_method`**, **`by_payment_method_daily`**, **`by_payment_method_and_category`**, **`by_payment_method_and_table`**. Requires auth and `report:read`.
 
-- **GET `/reports/export?from_date=...&to_date=...&format=csv|xlsx&report=summary|products|category|table|waiter`**  
+- **GET `/reports/export?from_date=...&to_date=...&format=csv|xlsx&report=summary|products|category|table|waiter|payment_method|payment_method_daily|payment_method_category|payment_method_table`**  
   Returns file download. For `format=xlsx`, all report types are included in one workbook; `report` is ignored. For CSV, `report` selects which dataset to export.
+
+### Payment method attribution (#470)
+
+- Prefer non-voided **`order_payment`** rows (amount + method per leg). See [0071-split-bill.md](0071-split-bill.md).
+- When a leg has **`order_payment_item`** allocations, category totals use those line amounts.
+- Amount-only legs allocate the non-tip portion across the order’s item categories by revenue share.
+- Paid orders with **no** payment legs fall back to `Order.payment_method` and item revenue (+ tip).
 
 ## Testing
 

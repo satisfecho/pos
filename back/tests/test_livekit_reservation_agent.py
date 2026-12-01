@@ -1,4 +1,4 @@
-"""LiveKit reservation agent helpers + public session endpoints (#456)."""
+"""LiveKit reservation agent helpers + public session endpoints (#456 / #466)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,46 @@ class TestLivekitReservationHelpers(unittest.TestCase):
         self.assertEqual(lk.parse_tenant_id_allowlist("  "), set())
         self.assertEqual(lk.parse_tenant_id_allowlist("1, 2, x, 3"), {1, 2, 3})
         self.assertEqual(lk.parse_tenant_id_allowlist("1"), {1})
+
+    def test_enabled_requires_toggle_and_respects_empty_allowlist(self):
+        with (
+            patch.object(settings, "livekit_url", "wss://lk.example"),
+            patch.object(settings, "livekit_api_key", "k"),
+            patch.object(settings, "livekit_api_secret", "s" * 20),
+            patch.object(settings, "livekit_reservation_agent_tenant_ids", ""),
+        ):
+            self.assertFalse(
+                lk.livekit_reservation_agent_enabled_for_tenant(1, tenant_toggle=False)
+            )
+            self.assertTrue(
+                lk.livekit_reservation_agent_enabled_for_tenant(1, tenant_toggle=True)
+            )
+
+    def test_enabled_requires_allowlist_when_set(self):
+        with (
+            patch.object(settings, "livekit_url", "wss://lk.example"),
+            patch.object(settings, "livekit_api_key", "k"),
+            patch.object(settings, "livekit_api_secret", "s" * 20),
+            patch.object(settings, "livekit_reservation_agent_tenant_ids", "9"),
+        ):
+            self.assertFalse(
+                lk.livekit_reservation_agent_enabled_for_tenant(1, tenant_toggle=True)
+            )
+            self.assertTrue(
+                lk.livekit_reservation_agent_enabled_for_tenant(9, tenant_toggle=True)
+            )
+
+    def test_channels(self):
+        self.assertEqual(
+            lk.reservation_agent_channels(
+                enabled=True, chat_enabled=True, voice_enabled=False
+            ),
+            ["chat"],
+        )
+        self.assertEqual(
+            lk.reservation_agent_channels(enabled=False, chat_enabled=True, voice_enabled=True),
+            [],
+        )
 
     def test_mint_livekit_guest_token_roundtrip(self):
         with patch.object(settings, "livekit_api_key", "devkey"), patch.object(
@@ -139,7 +179,12 @@ class TestPublicReservationAgentEndpoints(PgClientTestCase):
         )
         self.assertEqual(r.status_code, 404, r.text)
 
-    def test_session_ok_when_configured(self):
+    def test_session_ok_when_configured_and_toggle_on(self):
+        from app import models
+
+        self.tenant.reservation_agent_enabled = True
+        self.session.add(self.tenant)
+        self.session.commit()
         tid = str(self.tenant.id)
         with (
             patch.object(settings, "livekit_url", "wss://lk.example"),
@@ -157,6 +202,57 @@ class TestPublicReservationAgentEndpoints(PgClientTestCase):
         self.assertTrue(body["room_name"].startswith(f"res-agent-{self.tenant.id}-"))
         self.assertEqual(body["channels"], ["voice", "chat"])
         self.assertIn("create", body["actions"])
+
+    def test_session_ok_with_empty_allowlist_when_toggle_on(self):
+        self.tenant.reservation_agent_enabled = True
+        self.session.add(self.tenant)
+        self.session.commit()
+        with (
+            patch.object(settings, "livekit_url", "wss://lk.example"),
+            patch.object(settings, "livekit_api_key", "k"),
+            patch.object(settings, "livekit_api_secret", "s" * 20),
+            patch.object(settings, "livekit_reservation_agent_tenant_ids", ""),
+        ):
+            status = self.client.get(
+                f"/public/tenants/{self.tenant.id}/reservation-agent"
+            )
+            self.assertEqual(status.status_code, 200, status.text)
+            self.assertTrue(status.json()["enabled"])
+            r = self.client.post(
+                f"/public/tenants/{self.tenant.id}/reservation-agent/session"
+            )
+        self.assertEqual(r.status_code, 200, r.text)
+
+    def test_session_404_when_allowlisted_but_toggle_off(self):
+        tid = str(self.tenant.id)
+        with (
+            patch.object(settings, "livekit_url", "wss://lk.example"),
+            patch.object(settings, "livekit_api_key", "k"),
+            patch.object(settings, "livekit_api_secret", "s" * 20),
+            patch.object(settings, "livekit_reservation_agent_tenant_ids", tid),
+        ):
+            r = self.client.post(
+                f"/public/tenants/{self.tenant.id}/reservation-agent/session"
+            )
+        self.assertEqual(r.status_code, 404, r.text)
+
+    def test_chat_only_channels(self):
+        self.tenant.reservation_agent_enabled = True
+        self.tenant.reservation_agent_chat_enabled = True
+        self.tenant.reservation_agent_voice_enabled = False
+        self.session.add(self.tenant)
+        self.session.commit()
+        with (
+            patch.object(settings, "livekit_url", "wss://lk.example"),
+            patch.object(settings, "livekit_api_key", "k"),
+            patch.object(settings, "livekit_api_secret", "s" * 20),
+            patch.object(settings, "livekit_reservation_agent_tenant_ids", ""),
+        ):
+            r = self.client.get(f"/public/tenants/{self.tenant.id}/reservation-agent")
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertTrue(body["enabled"])
+        self.assertEqual(body["channels"], ["chat"])
 
     def test_unknown_tenant(self):
         r = self.client.get("/public/tenants/999999999/reservation-agent")

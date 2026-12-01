@@ -113,7 +113,7 @@ class Settings(BaseSettings):
         ),
     )
     
-    # Email configuration
+    # Email configuration (primary SMTP; ops default is domain mailbox / km0digital).
     smtp_host: str = Field(default="smtp.gmail.com", validation_alias="SMTP_HOST")
     smtp_port: int = Field(default=587, validation_alias="SMTP_PORT")
     smtp_user: str = Field(default="", validation_alias="SMTP_USER")
@@ -125,6 +125,18 @@ class Settings(BaseSettings):
         description="From address when tenant has none; use a domain you control (not example.com).",
     )
     email_from_name: str = Field(default="POS2 System", validation_alias="EMAIL_FROM_NAME")
+    # Optional second SMTP host used only when primary global send/connect fails.
+    # Ops example: Gmail App Password as fallback when km0digital primary fails.
+    smtp_fallback_host: str = Field(default="", validation_alias="SMTP_FALLBACK_HOST")
+    smtp_fallback_port: int = Field(default=587, validation_alias="SMTP_FALLBACK_PORT")
+    smtp_fallback_user: str = Field(default="", validation_alias="SMTP_FALLBACK_USER")
+    smtp_fallback_password: str = Field(default="", validation_alias="SMTP_FALLBACK_PASSWORD")
+    smtp_fallback_use_tls: bool = Field(default=True, validation_alias="SMTP_FALLBACK_USE_TLS")
+    email_fallback_from: str = Field(
+        default="",
+        validation_alias="EMAIL_FALLBACK_FROM",
+        description="From address when sending via SMTP fallback; defaults to SMTP_FALLBACK_USER.",
+    )
 
     # WhatsApp (Twilio) – optional; when set, reminders can be sent via WhatsApp when customer_phone is present
     twilio_account_sid: str = Field(default="", validation_alias="TWILIO_ACCOUNT_SID")
@@ -382,17 +394,47 @@ class Settings(BaseSettings):
     fiscal_middleware_api_key: str = Field(
         default="",
         validation_alias="FISCAL_MIDDLEWARE_API_KEY",
-        description="API key / bearer for fiscal middleware (never commit real values)",
+        description="Legacy shared API key (fallback if TEST/LIVE-specific unset)",
     )
     fiscal_middleware_api_secret: str = Field(
         default="",
         validation_alias="FISCAL_MIDDLEWARE_API_SECRET",
-        description="API secret for Fiskaly SIGN ES auth (never commit real values)",
+        description="Legacy shared API secret (fallback if TEST/LIVE-specific unset)",
+    )
+    fiscal_middleware_test_api_key: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_TEST_API_KEY",
+        description="Fiskaly SIGN ES sandbox/TEST API key (never commit real values)",
+    )
+    fiscal_middleware_test_api_secret: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_TEST_API_SECRET",
+        description="Fiskaly SIGN ES sandbox/TEST API secret (never commit real values)",
+    )
+    fiscal_middleware_live_api_key: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_LIVE_API_KEY",
+        description="Fiskaly SIGN ES production/LIVE API key (never commit real values)",
+    )
+    fiscal_middleware_live_api_secret: str = Field(
+        default="",
+        validation_alias="FISCAL_MIDDLEWARE_LIVE_API_SECRET",
+        description="Fiskaly SIGN ES production/LIVE API secret (never commit real values)",
     )
     fiscal_fiskaly_client_id: str = Field(
         default="",
         validation_alias="FISCAL_FISKALY_CLIENT_ID",
-        description="Default Fiskaly SIGN ES client UUID when tenant credential unset",
+        description="Legacy default SIGN ES client UUID (fallback if TEST/LIVE-specific unset)",
+    )
+    fiscal_fiskaly_test_client_id: str = Field(
+        default="",
+        validation_alias="FISCAL_FISKALY_TEST_CLIENT_ID",
+        description="Default Fiskaly SIGN ES client UUID for TEST/sandbox",
+    )
+    fiscal_fiskaly_live_client_id: str = Field(
+        default="",
+        validation_alias="FISCAL_FISKALY_LIVE_CLIENT_ID",
+        description="Default Fiskaly SIGN ES client UUID for LIVE",
     )
     fiscal_live_unlock: bool = Field(
         default=False,

@@ -18,9 +18,11 @@ Full-screen view for the kitchen. Used in the [main README](../../README.md) scr
 
 ### Reports (Informes)
 
-Date range, summary cards, by product/category/table/waiter. See [docs/0016-reports.md](../0016-reports.md).
+Date range, summary cards, by product/category/table/waiter, and by payment method (cash / TPV). See [docs/0016-reports.md](../0016-reports.md).
 
 ![Reports at /reports](reports.png)
+
+![Reports by payment method (#470)](reports-payment-method.png)
 
 ### Reservations
 
@@ -79,6 +81,7 @@ Operator dashboard at `/platform`. See [docs/0059-platform-operator-portal.md](.
 | `orders.png` | - |
 | `kitchen.png` | Main README (screenshot collage); docs/0015-kitchen-display.md |
 | `reports.png` | docs/0016-reports.md |
+| `reports-payment-method.png` | docs/0016-reports.md (cash / TPV overview #470) |
 | `reservations.png` | docs/0011-table-reservation-user-guide.md |
 | `tables.png` | - |
 | `menu.png` | Main README (screenshot collage) |

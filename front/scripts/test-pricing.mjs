@@ -106,6 +106,7 @@ async function main() {
     const shell = await page.evaluate((expected) => {
       const title = (document.querySelector('.pricing-hero__title')?.textContent || '').trim();
       const priceText = (document.querySelector('[data-testid="pricing-price"]')?.textContent || '').trim();
+      const plusTaxText = (document.querySelector('[data-testid="pricing-plus-tax"]')?.textContent || '').trim();
       const trialText = (document.querySelector('[data-testid="pricing-trial"]')?.textContent || '').trim();
       const qrCallout = (document.querySelector('[data-testid="pricing-qr-callout"]')?.textContent || '').trim();
       const qrPriceText = (document.querySelector('[data-testid="pricing-qr-price"]')?.textContent || '').trim();
@@ -130,6 +131,7 @@ async function main() {
       return {
         title,
         priceText,
+        plusTaxText,
         trialText,
         qrCallout,
         qrPriceText,
@@ -164,6 +166,13 @@ async function main() {
       process.exit(1);
     }
     console.log('   Price:', shell.priceText);
+
+    // Locale may use IVA / MwSt. / tax — require a non-empty +tax label.
+    if (!shell.plusTaxText || shell.plusTaxText.length < 2) {
+      console.error('FAIL: Hosted price should show + tax label. Got:', JSON.stringify(shell.plusTaxText));
+      process.exit(1);
+    }
+    console.log('   Plus tax:', shell.plusTaxText);
 
     if (!shell.trialMentionsDays) {
       console.error(

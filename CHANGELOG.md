@@ -8,11 +8,79 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+
+Production catch-up release: everything verified on `development` since **2.1.207** (amvara9 was still on that build). This cut brings owners stronger daily ops, Spain fiscal TEST readiness, safer money controls, and a fresher staff client.
+
+### Highlights
+
+- **Spain fiscal TEST path (VeriFactu / Fiskaly SIGN ES):** Separate TEST vs LIVE credentials, fixed SIGN ES bearer parsing, Factura copy for middleware-accepted TEST invoices, and docs for managed Organization Units plus DPA/hosting notes. LIVE remisión stays locked until ops unlock.
+- **Owner day-one and morning loop:** Onboarding checklist, optional daily sales digest, post-visit thank-you mail, and clearer Setup / Email settings.
+- **Money and access controls:** Enforce staff 2FA, strict must-pay-to-close, owner-gated paid-order delete, configurable unmark-paid roles, reports-only accountant, and payment-method totals in Reports.
+- **Floor / terrace surcharge:** Optional percent per floor, baked into server `order_due_cents` and shown on pay / pre-cuenta / fiscal when active.
+- **Staff client:** Angular **22**, offline menu + shell cache (IndexedDB + SW), LiveKit reservation agent Settings + pilot UI, CSV import for tables and billing customers.
+- **Hardening:** Pre-commit secret scan (blocks `config.env` / bak leaks), password-reset rate-limit fix, join-tables canvas flicker fix, delivery status i18n.
+
 ### Added
+
+- **Floor / terrace surcharge (#482):** Optional per-floor `surcharge_percent` (0-100, default **off** / 0%). Included in server-authoritative `order_due_cents` for table orders on that floor; snapshotted at mark-paid. Configure on Tables tiles; shown on mark-paid / pre-cuenta / fiscal when > 0. See `docs/0104-floor-surcharge.md`.
+- **Enforce staff 2FA (#481):** Settings → Security toggle `require_staff_otp` (default off). Owner/admin must enable their own authenticator first. Staff without OTP are sent to `/account/security` and blocked from other APIs until they enroll. See `docs/0101-enforce-staff-2fa.md`.
+- **Order change audit log (#473):** Append-only tenant audit for mark paid, unmark paid, payment legs, soft-delete, and staff item cancel/remove/edit. Owner/admin APIs and UI on Orders and Reports. See `docs/0096-order-change-audit.md`.
+- **LiveKit reservation agent pilot UI (#457):** Guest join page `/reservation-agent-pilot.html`, Puppeteer harness, and gated docs without Cloud credentials. See `docs/0093-livekit-reservation-agents.md`.
+- **Pre-commit secret scan:** Blocks staging `config.env` / `.env` / `.secrets` / `config.env.bak*` and non-placeholder password/API-key assignments; matches env-style `KEY=value` only (not Python `Field(...)`). See `docs/0102-pre-commit-secret-scan.md`.
+- **Fiscal / Wallet / TSE Settings readiness (#468):** Non-secret live unlock and credentials-ready flags in Settings; ops unlock runbook (VeriFactu → Wallet → TSE). Secrets stay ops-only. See `docs/0074`.
+- **Migration tables + billing customers CSV (#467):** CLI + staff Tables/Customers **Import CSV** (preview → confirm); match setting for billing customers. See `docs/0062`.
+- **Strict must-pay-to-close (#465):** Optional Settings → Payments toggle (default **off**). Blocks close / soft-delete / complete while unpaid (delivery opt-in); owner/admin password override with audit. See `docs/0097-strict-must-pay-to-close.md`.
+- **Reservation voice/chat agent Settings (#466):** Tenant master / chat / voice toggles; public mint needs LiveKit + allowlist + tenant on. See `docs/0093-livekit-reservation-agents.md`.
+- **Daily owner digest email (#464):** Optional morning email of yesterday's paid sales, channel mix, unpaid/deferred-card, low-stock. See `docs/0095-daily-owner-digest.md`.
+- **Soft-delete paid orders owner-only (#472)** and **restrict unmark-paid (#471):** Defaults keep money corrections with owner/admin; Settings → Access rights configures roles.
+- **Reports payment method totals (#470):** Cash vs card (and other methods) from payment legs in reports and Excel/CSV.
+- **Reports-only accountant role (#474):** `accountant` with `report:read` only; login lands on `/reports`.
+- **Pre-cuenta print disclaimer (#475):** «Documento no válido como factura» for non-fiscal guest bills (`auto` / `on` / `off`; `auto` defaults on for ES).
+- **Post-visit thank-you email (#462):** Optional mail after reservation finish with feedback link and Google review CTA.
+- **Owner onboarding checklist (#463):** Staff home + Settings → Setup for SMTP, products, payment path, and optional public/review items. See `docs/0103-owner-onboarding-checklist.md`.
+- **Owner help chat options:** Docs for safe help-chat paths without wiring IDE agents to tenants (`docs/0100-owner-help-chat-options.md`).
 
 ### Changed
 
+- **Angular 22 upgrade (#459):** Front on Angular / CLI / build **22.3.0**, TypeScript **6.0.3**; exact pins via `npm ci --ignore-scripts`.
+- **Offline menu cache + shell SW (#461):** IndexedDB `pos_offline_v1` + network-first `/sw-offline-cache.js` for app shell (never `/api/`). Cash + deferred-card only; no offline fiscal. See `docs/0063-offline-capable-client.md`.
+- **Offline card / fiscal policy (#458):** True offline card capture and offline fiscal numbering stay rejected.
+- **VeriFactu / Fiskaly SIGN ES:** Separate TEST vs LIVE env vars; nested bearer token parse; Factura TEST accepted copy; managed Unit + signer `{}` docs; EU hosting / DPA notes; TEST remisión proven for tenant 1 locally. LIVE still gated. See `docs/0065`, `docs/0074`.
+- **SMTP primary + fallback:** km0digital primary with optional Gmail `SMTP_FALLBACK_*`. Prefer `.env` → `config.env` symlink. See `docs/0098-smtp-fallback-and-env.md`.
+- **Public marketing logo (#460):** Real Satisfecho four-square mark on landing surfaces.
+- **Public pricing + tax:** Hosted plan / paywall show net + clear **+ tax** / **+ IVA**.
+- **Platform operator password:** Changing `PLATFORM_OPERATOR_PASSWORD` needs `ensure_platform_operator` (DB hash); login rate limit noted (`docs/0059`).
+- **Agent loop reliability:** CHANGELOG park/union on sync (#476), autoshelve for runaway dirty trees, severe ASGI log escalate to GitHub (#477), amvara3 shared-dev docs.
+
 ### Fixed
+
+- **Join tables layout flicker (#480):** Fixed-height join/overlap hint strip; hidden while dragging so the canvas no longer jumps under the pointer.
+- **Orders out-for-delivery label (#479):** Translated status in all shipped locales (no raw i18n key).
+- **Password reset confirm 500:** SlowAPI `response: Response` on `/password-reset/confirm` so rate limiting no longer breaks valid reset links.
+- **Agent git-sync CHANGELOG loop (#476):** Park/union Unreleased so agent-host WIP no longer blocks every cycle on `CHANGELOG.md` alone.
+
+## [2.1.210] - 2026-11-30
+
+### Added
+
+- **Enforce staff 2FA (#481):** Settings → Security toggle `require_staff_otp` (default off). Owner/admin must enable their own authenticator first. Staff without OTP are sent to `/account/security` and blocked from other APIs until they enroll. Disable is blocked while enforced; password reset replaces the secret. See `docs/0101-enforce-staff-2fa.md`.
+
+## [2.1.209] - 2026-11-30
+
+### Added
+
+- **Order change audit log (#473):** Append-only tenant audit for mark paid, unmark paid, payment legs, soft-delete, and staff item cancel/remove/edit. Owner/admin APIs and UI on Orders (per order) and Reports (date filter). See `docs/0096-order-change-audit.md`.
+
+### Changed
+
+- **Reports screenshots (#470):** Refreshed `docs/screenshots/reports.png` and added `reports-payment-method.png` (cash / TPV overview) in `docs/0016-reports.md`.
+
+## [2.1.208] - 2026-11-27
+
+### Added
+
+- **LiveKit reservation agent pilot UI (#457):** Human-testable guest join page at `/reservation-agent-pilot.html` (session mint + LiveKit CDN client), Puppeteer harness `npm run test:reservation-agent-pilot`, and step-by-step docs including gated checks without Cloud credentials. See `docs/0093-livekit-reservation-agents.md`.
 
 ## [2.1.207] - 2026-11-27
 

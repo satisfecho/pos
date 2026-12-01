@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeStyle } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
   standalone: true,
   imports: [FormsModule, TranslateModule, RouterLink, ConfirmationModalComponent, PublicGuestHeaderComponent],
   templateUrl: './reservation-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reservation-view.component.scss',
 })
 export class ReservationViewComponent implements OnInit {

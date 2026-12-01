@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SidebarComponent } from '../shared/sidebar.component';
@@ -233,7 +233,7 @@ export const SUPPORT_USER_EMAIL = 'support@satisfecho.de';
         @if (showDeleteConfirm()) {
           <app-confirmation-modal
             [title]="'USERS.DELETE_CONFIRM_TITLE' | translate"
-            [message]="'USERS.DELETE_CONFIRM_MESSAGE' | translate: { name: userToDelete()?.email }"
+            [message]="'USERS.DELETE_CONFIRM_MESSAGE' | translate: { name: $safeNavigationMigration(userToDelete()?.email) }"
             [confirmText]="'COMMON.DELETE' | translate"
             [cancelText]="'COMMON.CANCEL' | translate"
             [confirmBtnClass]="'btn-danger'"
@@ -244,6 +244,7 @@ export const SUPPORT_USER_EMAIL = 'support@satisfecho.de';
       </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .users-page {
       max-width: 1200px;
@@ -679,9 +680,9 @@ export class UsersComponent implements OnInit {
 
     if (user.role === 'owner') {
       // New accounts cannot be created as owner (virgin-tenant registration is separate).
-      this.availableRoles.set(['admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'courier']);
+      this.availableRoles.set(['admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'accountant', 'courier']);
     } else if (user.role === 'admin') {
-      this.availableRoles.set(['admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'courier']);
+      this.availableRoles.set(['admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'accountant', 'courier']);
     }
   }
 
@@ -690,7 +691,7 @@ export class UsersComponent implements OnInit {
     const cur = this.currentUser();
     const ed = this.editingUser();
     if (cur?.role === 'owner' && ed && ed.id !== cur.id) {
-      return ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'courier'];
+      return ['owner', 'admin', 'kitchen', 'bartender', 'waiter', 'receptionist', 'accountant', 'courier'];
     }
     return this.availableRoles();
   }

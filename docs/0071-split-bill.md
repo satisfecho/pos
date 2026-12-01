@@ -28,8 +28,29 @@ Staff records one or more **payment legs** against a single `Order`. Each leg ha
 | **DELETE** | `/orders/{id}/payments/{payment_id}` | Void a leg (only while order is not fiscally locked / not fully paid, or via unmark flow). |
 | **PUT** | `/orders/{id}/mark-paid` | Pays **remaining** balance in one leg (creates `order_payment`), then marks paid. Same permission as today. |
 | **PUT** | `/orders/{id}/unmark-paid` | Clears paid mark and **voids all** payment legs for that order. |
+| **GET** | `/tenant/order-payment-policy` | Staff-readable cash-control flags (`unmark_paid_managers_only`, `can_unmark_paid`). |
 
-Permission: existing **`order:mark_paid`**.
+Permission: existing **`order:mark_paid`** for mark/unmark and the policy endpoint.
+
+### Unmark paid cash control (#471)
+
+- Tenant setting **`unmark_paid_roles`** (JSON list, default `["owner","admin"]`): roles that may call unmark-paid. **Owner** is always allowed. Candidates: owner, admin, waiter (roles with `order:mark_paid`).
+- Legacy **`unmark_paid_managers_only`** stays in sync (true when the list is owner+admin only).
+- Settings → **Access rights**: checkboxes per role. Payments tab links to this panel.
+- Orders UI hides **Unmark paid** when `can_unmark_paid` is false.
+
+### Soft-delete paid orders (#472)
+
+- Soft-delete removes the order from sales reports. Setting **`delete_paid_orders_owner_only`** (default **true**): only **owner** may delete **paid** / **completed** orders; admins keep `order:delete` for unpaid cleanup.
+- Settings → Payments: toggle **Only owner may delete paid/completed orders**. Turn **off** to allow owner+admin.
+- `GET /tenant/order-payment-policy` also returns `delete_paid_orders_owner_only`, `can_delete_paid_orders`, `can_delete_unpaid_orders`.
+- Who deleted is stored on `order.deleted_by_user_id` (and logged).
+
+### Order change audit (#473)
+
+- Append-only `order_change_event` rows for mark paid, unmark paid, payment legs, soft-delete, and staff item cancel/remove/edit (after kitchen).
+- Owner/admin APIs: `GET /orders/{id}/change-events`, `GET /orders/change-events?from_date=&to_date=`.
+- UI: Orders audit modal; Reports date-filtered audit table. See `docs/0096-order-change-audit.md`.
 
 ## Stripe
 

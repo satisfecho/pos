@@ -7,6 +7,7 @@ import {
   computed,
   DestroyRef,
   afterNextRender,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
@@ -25,6 +26,7 @@ import { merge, Subscription } from 'rxjs';
   standalone: true,
   imports: [FormsModule, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
   templateUrl: './feedback-public.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './feedback-public.component.scss'],
 })
 export class FeedbackPublicComponent implements OnInit, OnDestroy {

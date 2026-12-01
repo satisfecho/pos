@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -649,7 +649,7 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
              <div class="modal-overlay" (click)="productToDelete.set(null)">
                <div class="modal" (click)="$event.stopPropagation()">
                  <h3>{{ 'PRODUCTS.DELETE_PRODUCT_TITLE' | translate }}</h3>
-                 <p>{{ 'PRODUCTS.DELETE_PRODUCT_CONFIRM' | translate:{name: productToDelete()?.name} }}</p>
+                 <p>{{ 'PRODUCTS.DELETE_PRODUCT_CONFIRM' | translate:{name: $safeNavigationMigration(productToDelete()?.name)} }}</p>
                  <div class="modal-actions">
                    <button class="btn btn-secondary" (click)="productToDelete.set(null)">{{ 'PRODUCTS.CANCEL' | translate }}</button>
                    <button class="btn btn-danger" (click)="deleteProduct()">{{ 'PRODUCTS.DELETE_PRODUCT' | translate }}</button>
@@ -689,6 +689,7 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
         </div>
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './products.component.scss'
 })
 export class ProductsComponent implements OnInit {

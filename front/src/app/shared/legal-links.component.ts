@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 /** External links to terms of service and privacy policy (optional; hidden if both unset). */
@@ -28,6 +28,7 @@ import { TranslateModule } from '@ngx-translate/core';
       </nav>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     :host {
       display: block;

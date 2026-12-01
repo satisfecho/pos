@@ -159,6 +159,14 @@ export const routes: Routes = [
   { path: 'kitchen', canActivate: [authGuard, uiModuleGuard('kitchen_bar'), orderAccessGuard], loadComponent: () => import('./kitchen-display/kitchen-display.component').then(m => m.KitchenDisplayComponent), data: { view: 'kitchen' } },
   { path: 'bar', canActivate: [authGuard, uiModuleGuard('kitchen_bar'), orderAccessGuard], loadComponent: () => import('./kitchen-display/kitchen-display.component').then(m => m.KitchenDisplayComponent), data: { view: 'bar' } },
 
+  // Staff 2FA enrollment / reset (all authenticated staff; #481)
+  {
+    path: 'account/security',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./account/account-security.component').then((m) => m.AccountSecurityComponent),
+  },
+
   // Admin-only routes
   { path: 'translations', redirectTo: 'settings', pathMatch: 'full' },
   { path: 'settings', canActivate: [authGuard, adminGuard], loadComponent: () => import('./settings/settings.component').then(m => m.SettingsComponent) },
@@ -172,8 +180,8 @@ export const routes: Routes = [
   // Inventory module (lazy loaded) - admin only
   { path: 'inventory', canActivate: [authGuard, adminGuard, uiModuleGuard('inventory')], loadChildren: () => import('./inventory/inventory.routes').then(m => m.INVENTORY_ROUTES) },
 
-  // Reports (sales / revenue) - owner & admin
-  { path: 'reports', canActivate: [authGuard, adminGuard], loadComponent: () => import('./reports/reports.component').then(m => m.ReportsComponent) },
+  // Reports (sales / revenue) - owner, admin, accountant (report:read)
+  { path: 'reports', canActivate: [authGuard, permissionGuard('report:read')], loadComponent: () => import('./reports/reports.component').then(m => m.ReportsComponent) },
 
   // Working plan (shift schedule) - all staff can add/edit; owner sees '*' when updated by others
   // pathMatch full + guard: redirect to /working-plan/week or /working-plan/calendar (guard runs first; loadComponent satisfies route config)

@@ -1,7 +1,7 @@
 # Import / migration from an existing POS (CSV cutover)
 
-**Status:** MVP shipped (#321) - products + categories via CSV CLI; staff UI CSV (#336).  
-**Related:** umbrella [#52](https://github.com/satisfecho/pos/issues/52), `docs/0050-github-issue-52-split-plan.md` Issue 5, `docs/0032-github-issues-roadmap.md`, [#336](https://github.com/satisfecho/pos/issues/336).
+**Status:** Products + categories (#321 / #336); **tables + billing customers** (#467).  
+**Related:** umbrella [#52](https://github.com/satisfecho/pos/issues/52), `docs/0050-github-issue-52-split-plan.md` Issue 5, `docs/0032-github-issues-roadmap.md`, [#336](https://github.com/satisfecho/pos/issues/336), [#467](https://github.com/satisfecho/pos/issues/467).
 
 ## Approach (how others ingest menus → Satisfecho)
 
@@ -13,17 +13,17 @@ Common POS / menu tools usually pick one of:
 | **AI / fuzzy column mapping** | Handles messy headers | Needs API key; must still preview before write |
 | **Vision from photos/PDFs** | Works when there is no spreadsheet | OCR/layout errors; privacy notice |
 
-**Satisfecho recommendation:** one pipeline - **parse → preview → explicit confirm** (create/update-by-name). Staff **Products → bulk import** accepts **JSON**, **CSV/TSV** (aliases + optional AI header map), and **menu-photo vision**. The CLI (`import_products_csv`) reuses the same parse/preview/confirm for large cutovers. Never auto-write without confirm. Excel `.xlsx` stays out of scope (export CSV first).
+**Satisfecho recommendation:** one pipeline - **parse → preview → explicit confirm**. Staff **Products → bulk import** accepts **JSON**, **CSV/TSV** (aliases + optional AI header map), and **menu-photo vision**. Tables and Factura customers use the same preview/confirm pattern (CLI + staff **Import CSV**). Never auto-write without confirm. Excel `.xlsx` stays out of scope (export CSV first).
 
 ## What it does
 
-Restaurants switching from another system can load a **menu catalog** (product name, price, category, optional subcategory/description/ingredients/cost) with:
+Restaurants switching from another system can load:
 
-1. A documented **sample CSV** and column map.
-2. An **idempotent CLI** (`--dry-run` then `--apply`) that validates every row before any write.
-3. The same create/update-by-name rules as staff **Products → bulk import** (JSON / CSV / vision).
+1. **Menu catalog** - product name, price, category, optional fields (#321).
+2. **Tables** - name, seats, floor (creates floor if missing) (#467).
+3. **Billing customers (Factura)** - name plus email and/or tax id, optional company/address/phone (#467).
 
-Tables, customers, and historical orders are **out of scope** for this MVP (follow-up).
+Historical **orders** remain out of scope.
 
 ## Column map (CSV ↔ `Product`)
 
@@ -105,10 +105,64 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec back \
 
 Operators can use **Products → bulk import** with JSON or CSV/TSV through the same preview + confirm flow (no CLI required). Same validation and idempotency.
 
-## Non-goals (MVP)
+## Tables CSV (#467)
 
-- Tables, floors, customers, historical orders
+| CSV column | Required | Maps to | Notes |
+|------------|----------|---------|--------|
+| `name` | yes | `Table.name` | Match key (case-insensitive, trimmed). |
+| `seats` / `seat_count` | no | `Table.seat_count` | Default **4**; must be 1-99. |
+| `floor` / `floor_name` | no | `Floor.name` | Creates floor if missing for the tenant. |
+
+Sample: `back/fixtures/migration/sample_tables.csv`.
+
+```bash
+docker compose exec back python -m app.seeds.import_tables_csv \
+  --tenant-id 1 --csv /app/fixtures/migration/sample_tables.csv --dry-run
+
+docker compose exec back python -m app.seeds.import_tables_csv \
+  --tenant-id 1 --csv /app/fixtures/migration/sample_tables.csv --apply
+```
+
+Staff: **Tables → Import CSV** (preview → confirm). API: `POST /tables/bulk-import/preview-csv`, `POST /tables/bulk-import/confirm`.
+
+## Billing customers CSV (#467)
+
+| CSV column | Required | Maps to | Notes |
+|------------|----------|---------|--------|
+| `name` | yes | `BillingCustomer.name` | Contact / display name. |
+| `email` | one of email / tax_id | `email` | Match key (see setting below). |
+| `tax_id` | one of email / tax_id | `tax_id` | CIF / NIF / VAT. |
+| `company_name` | no | `company_name` | |
+| `address` | no | `address` | |
+| `phone` | no | `phone` | |
+| `birth_date` | no | `birth_date` | `YYYY-MM-DD` or `DD/MM/YYYY`. |
+
+**Match precedence** (tenant setting `billing_customer_import_match`, Settings → Taxes):
+
+| Value | Behaviour |
+|-------|-----------|
+| `email_then_tax_id` (default) | Match existing by email first, else tax id. |
+| `tax_id_then_email` | Match by tax id first, else email. |
+
+Rows need at least one of email or tax id. Sample: `back/fixtures/migration/sample_billing_customers.csv`.
+
+```bash
+docker compose exec back python -m app.seeds.import_billing_customers_csv \
+  --tenant-id 1 --csv /app/fixtures/migration/sample_billing_customers.csv --dry-run
+
+docker compose exec back python -m app.seeds.import_billing_customers_csv \
+  --tenant-id 1 --csv /app/fixtures/migration/sample_billing_customers.csv --apply
+```
+
+Staff: **Customers → Import CSV**. API: `POST /billing-customers/bulk-import/preview-csv`, `POST /billing-customers/bulk-import/confirm`.
+
+Tests: `python3 -m pytest tests/test_import_tables_csv.py tests/test_import_billing_customers_csv.py -q` inside `back`.
+
+## Non-goals
+
+- Historical order migration
 - Multi-file / multi-tenant batch in one command
 - Full Excel / `.xlsx` parser (export CSV first)
-- Images / SKU barcodes / stock quantities as first-class import columns (SKU may be dropped only via explicit/AI map)
+- Images / SKU barcodes / stock quantities as first-class product import columns (SKU may be dropped only via explicit/AI map)
 - Provider catalog import
+- Separate floors-only CSV (floor column on tables CSV is enough for MVP)

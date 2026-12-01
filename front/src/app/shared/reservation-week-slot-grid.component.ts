@@ -1,4 +1,4 @@
-import { Component, inject, input, model, signal, effect, untracked } from '@angular/core';
+import { Component, inject, input, model, signal, effect, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -15,6 +15,7 @@ import { resolveBookingServiceLabel } from './booking-meal-split';
   standalone: true,
   imports: [FormsModule, NgClass, TranslateModule],
   templateUrl: './reservation-week-slot-grid.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reservation-week-slot-grid.component.scss',
 })
 export class ReservationWeekSlotGridComponent {

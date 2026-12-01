@@ -264,6 +264,42 @@ class TestFiscalInvoiceApi(PgClientTestCase):
         )
         self.assertEqual(r.status_code, 400, r.text)
 
+    def test_settings_exposes_fiscal_live_platform_readiness(self) -> None:
+        """GET /tenant/settings includes non-secret live readiness flags (#468)."""
+        h = _bearer_headers(self.owner)
+        with mock.patch("app.main.settings") as s, mock.patch(
+            "app.fiscal_providers.live_credentials_ready", return_value=False
+        ), mock.patch(
+            "app.tse_providers.live_credentials_ready", return_value=False
+        ), mock.patch(
+            "app.fiscal_invoice_service.live_mode_allowed", return_value=False
+        ), mock.patch(
+            "app.tse_service.live_mode_allowed", return_value=False
+        ):
+            s.fiscal_live_unlock = False
+            s.tse_live_unlock = False
+            r = self.client.get("/tenant/settings", headers=h)
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertIn("fiscal_live_unlock", body)
+        self.assertIn("fiscal_middleware_credentials_ready", body)
+        self.assertIn("fiscal_live_platform_ready", body)
+        self.assertIn("tse_live_unlock", body)
+        self.assertIn("tse_provider_credentials_ready", body)
+        self.assertIn("tse_live_platform_ready", body)
+        self.assertFalse(body["fiscal_live_platform_ready"])
+        self.assertFalse(body["tse_live_platform_ready"])
+        # Readiness flags are booleans only (no credential material)
+        for key in (
+            "fiscal_live_unlock",
+            "fiscal_middleware_credentials_ready",
+            "fiscal_live_platform_ready",
+            "tse_live_unlock",
+            "tse_provider_credentials_ready",
+            "tse_live_platform_ready",
+        ):
+            self.assertIsInstance(body[key], bool)
+
     def test_live_issue_with_mock_middleware(self) -> None:
         """Vertical slice: live + mock provider accepts issue (non-prod)."""
         h = _bearer_headers(self.owner)
@@ -334,6 +370,68 @@ class TestFiscalInvoiceApi(PgClientTestCase):
         rates = sorted(int(x["vat_rate_percent"]) for x in lines)
         self.assertEqual(rates, [10, 21])
         self.assertEqual(sum(int(x["full_amount_cents"]) for x in lines), 1500)
+
+    def test_verification_text_provider_accepted_test_mode(self) -> None:
+        from app.fiscal_invoice_service import _verification_text
+
+        text = _verification_text("test", "provider_accepted")
+        self.assertIn("Fiskaly SIGN ES TEST", text)
+        self.assertNotIn("Internal hash chain only", text)
+        draft = _verification_text("test", "local_only")
+        self.assertIn("Internal hash chain only", draft)
+
+    def test_fiskaly_extract_bearer_token_nested(self) -> None:
+        from app.fiscal_providers import _extract_bearer_token
+
+        self.assertEqual(
+            _extract_bearer_token({"bearer": "eyJabc", "expires_in": 3600}),
+            "eyJabc",
+        )
+        self.assertEqual(_extract_bearer_token("Bearer eyJxyz"), "eyJxyz")
+        self.assertEqual(_extract_bearer_token("eyJplain"), "eyJplain")
+        self.assertIsNone(_extract_bearer_token({"expires_in": 1}))
+
+    def test_fiskaly_test_vs_live_credential_selection(self) -> None:
+        from app import fiscal_providers as fp
+        from app.settings import settings as ps
+
+        with (
+            mock.patch.object(ps, "fiscal_middleware_provider", "fiskaly_sign_es"),
+            mock.patch.object(ps, "fiscal_middleware_test_api_key", "test-key"),
+            mock.patch.object(ps, "fiscal_middleware_test_api_secret", "test-secret"),
+            mock.patch.object(ps, "fiscal_middleware_live_api_key", "live-key"),
+            mock.patch.object(ps, "fiscal_middleware_live_api_secret", "live-secret"),
+            mock.patch.object(ps, "fiscal_middleware_api_key", "legacy-key"),
+            mock.patch.object(ps, "fiscal_middleware_api_secret", "legacy-secret"),
+            mock.patch.object(ps, "fiscal_fiskaly_test_client_id", "test-client"),
+            mock.patch.object(ps, "fiscal_fiskaly_live_client_id", "live-client"),
+            mock.patch.object(ps, "fiscal_fiskaly_client_id", "legacy-client"),
+        ):
+            self.assertEqual(fp._api_key(live=False), "test-key")
+            self.assertEqual(fp._api_secret(live=False), "test-secret")
+            self.assertEqual(fp._api_key(live=True), "live-key")
+            self.assertEqual(fp._api_secret(live=True), "live-secret")
+            self.assertEqual(fp._fiskaly_default_client_id(live=False), "test-client")
+            self.assertEqual(fp._fiskaly_default_client_id(live=True), "live-client")
+            self.assertTrue(fp.test_credentials_ready())
+            self.assertTrue(fp.live_credentials_ready())
+
+        with (
+            mock.patch.object(ps, "fiscal_middleware_provider", "fiskaly_sign_es"),
+            mock.patch.object(ps, "fiscal_middleware_test_api_key", ""),
+            mock.patch.object(ps, "fiscal_middleware_test_api_secret", ""),
+            mock.patch.object(ps, "fiscal_middleware_live_api_key", ""),
+            mock.patch.object(ps, "fiscal_middleware_live_api_secret", ""),
+            mock.patch.object(ps, "fiscal_middleware_api_key", "legacy-key"),
+            mock.patch.object(ps, "fiscal_middleware_api_secret", "legacy-secret"),
+            mock.patch.object(ps, "fiscal_fiskaly_test_client_id", ""),
+            mock.patch.object(ps, "fiscal_fiskaly_live_client_id", ""),
+            mock.patch.object(ps, "fiscal_fiskaly_client_id", "legacy-client"),
+        ):
+            self.assertEqual(fp._api_key(live=False), "legacy-key")
+            self.assertEqual(fp._api_key(live=True), "legacy-key")
+            self.assertEqual(fp._fiskaly_default_client_id(live=True), "legacy-client")
+            self.assertTrue(fp.live_credentials_ready())
 
     def test_fiskaly_items_from_line_items_multi_rate(self) -> None:
         from app.fiscal_providers import fiskaly_items_from_line_items

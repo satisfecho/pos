@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, CourierOrderAction, CourierOrderDetail } from '../services/api.service';
@@ -126,6 +126,7 @@ import { ApiService, CourierOrderAction, CourierOrderDetail } from '../services/
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .courier-page {
       min-height: 100vh;

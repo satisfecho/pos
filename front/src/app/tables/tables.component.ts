@@ -1,4 +1,4 @@
-import { afterNextRender, Component, DestroyRef, effect, inject, signal, computed, OnInit } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, effect, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -13,6 +13,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
+import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
 import { findNonOverlappingDefaultPosition } from './table-floor-layout.util';
 import { formatActivatedAtTime, formatElapsedActiveDuration } from './table-active-duration.util';
 
@@ -37,7 +38,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 @Component({
   selector: 'app-tables',
   standalone: true,
-  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective],
+  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <div class="page-header page-header--staff-flow">
@@ -73,13 +74,20 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
               </div>
             }
           </div>
-          @if (!showForm() && floors().length > 0) {
-            <button class="btn btn-primary" (click)="showForm.set(true)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              {{ 'TABLES.ADD_TABLE' | translate }}
-            </button>
+          @if (!showForm()) {
+            <div class="header-actions">
+              <button type="button" class="btn btn-ghost" (click)="csvImportOpen.set(true)" data-testid="tables-import-csv">
+                {{ 'TABLES.IMPORT_CSV' | translate }}
+              </button>
+              @if (floors().length > 0) {
+                <button class="btn btn-primary" (click)="showForm.set(true)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  {{ 'TABLES.ADD_TABLE' | translate }}
+                </button>
+              }
+            </div>
           }
           </div>
         </div>
@@ -318,6 +326,21 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                             <option value="indoor">{{ 'TABLES.SEATING_ZONE_INDOOR' | translate }}</option>
                             <option value="outdoor">{{ 'TABLES.SEATING_ZONE_OUTDOOR' | translate }}</option>
                           </select>
+                        </label>
+                        <label class="floor-surcharge-label">
+                          <span class="floor-waiter-label">{{ 'TABLES.FLOOR_SURCHARGE_PERCENT' | translate }}</span>
+                          <input
+                            type="number"
+                            class="waiter-select waiter-select-sm floor-surcharge-input"
+                            min="0"
+                            max="100"
+                            step="1"
+                            [value]="floor.surcharge_percent ?? 0"
+                            (change)="onFloorSurchargePercentChange(floor, $event)"
+                            [attr.aria-label]="'TABLES.FLOOR_SURCHARGE_PERCENT' | translate"
+                            [title]="'TABLES.FLOOR_SURCHARGE_HINT' | translate"
+                          />
+                          <span class="floor-surcharge-suffix">%</span>
                         </label>
                         <button
                           type="button"
@@ -710,6 +733,37 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
           </div>
         }
 
+        @if (strictMustPayOverrideModal(); as ov) {
+          <div class="modal-overlay" data-testid="tables-strict-must-pay-override">
+            <div class="modal-content reassign-modal" (click)="$event.stopPropagation()" appFocusFirstInput>
+              <div class="modal-header">
+                <h3>{{ 'TABLES.STRICT_MUST_PAY_TITLE' | translate }}</h3>
+                <button type="button" class="close-btn" (click)="cancelStrictMustPayOverride()" aria-label="Close">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="modal-body">
+                <p class="reassign-message">{{ 'TABLES.STRICT_MUST_PAY_MESSAGE' | translate }}</p>
+                <label class="reassign-label" for="strict-must-pay-pw">{{ 'TABLES.STRICT_MUST_PAY_PASSWORD' | translate }}</label>
+                <input
+                  id="strict-must-pay-pw"
+                  type="password"
+                  class="reassign-select"
+                  [(ngModel)]="strictMustPayPassword"
+                  name="strict_must_pay_password"
+                  autocomplete="current-password"
+                />
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" (click)="cancelStrictMustPayOverride()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button type="button" class="btn btn-warning" (click)="confirmStrictMustPayOverride()" [disabled]="!strictMustPayPassword.trim()">
+                  {{ 'TABLES.STRICT_MUST_PAY_OVERRIDE' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+
         <!-- Toast (e.g. after close table) -->
         @if (toast()) {
           <div class="toast" [class]="toast()!.type">
@@ -719,9 +773,23 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
             </button>
           </div>
         }
+
+        @if (csvImportOpen()) {
+          <app-migration-csv-import
+            kind="tables"
+            titleKey="TABLES.IMPORT_CSV_TITLE"
+            ledeKey="TABLES.IMPORT_CSV_LEDE"
+            hintKey="TABLES.IMPORT_CSV_HINT"
+            placeholderKey="TABLES.IMPORT_CSV_PLACEHOLDER"
+            (closed)="csvImportOpen.set(false)"
+            (imported)="onCsvImported()"
+          />
+        }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
     .page-header.page-header--staff-flow {
       flex-direction: column;
@@ -813,10 +881,19 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
       cursor: pointer;
     }
     .floor-active-toggle input { cursor: pointer; }
-    .floor-seating-zone-label {
+    .floor-seating-zone-label,
+    .floor-surcharge-label {
       display: flex;
       align-items: center;
       gap: var(--space-1);
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+    .floor-surcharge-input {
+      width: 4.5rem;
+      min-width: 4.5rem;
+    }
+    .floor-surcharge-suffix {
       font-size: 0.75rem;
       color: var(--color-text-muted);
     }
@@ -1198,6 +1275,7 @@ export class TablesComponent implements OnInit {
   loading = signal(true);
   error = signal('');
   showForm = signal(false);
+  csvImportOpen = signal(false);
   viewMode = signal<'tiles' | 'table'>(getInitialTablesViewMode());
   newTableName = '';
   selectedFloorId: number | null = null;
@@ -1241,6 +1319,10 @@ export class TablesComponent implements OnInit {
   /** When set, show modal to reassign this table's orders to another table before delete. */
   reassignTableModal = signal<Table | null>(null);
   reassignTargetTableId = signal<number | null>(null);
+
+  /** Owner/admin password override when strict must-pay blocks close (#465). */
+  strictMustPayOverrideModal = signal<Table | null>(null);
+  strictMustPayPassword = '';
 
   otherTablesForReassign = computed(() => {
     const table = this.reassignTableModal();
@@ -1389,6 +1471,19 @@ export class TablesComponent implements OnInit {
     });
   }
 
+  onFloorSurchargePercentChange(floor: Floor, event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (!floor.id) return;
+    let pct = Math.floor(Number(input.value));
+    if (!Number.isFinite(pct)) pct = 0;
+    pct = Math.max(0, Math.min(100, pct));
+    input.value = String(pct);
+    this.api.updateFloor(floor.id, { surcharge_percent: pct }).subscribe({
+      next: (u) => this.floors.update((fs) => fs.map((f) => (f.id === u.id ? u : f))),
+      error: (err: any) => this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED')),
+    });
+  }
+
   moveFloorSort(floor: Floor, delta: number) {
     const sorted = this.floorsSorted();
     const i = sorted.findIndex(f => f.id === floor.id);
@@ -1436,6 +1531,11 @@ export class TablesComponent implements OnInit {
       },
       error: err => { this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED')); this.loading.set(false); }
     });
+  }
+
+  onCsvImported() {
+    this.csvImportOpen.set(false);
+    this.loadData();
   }
 
   getTablesByFloor(floorId: number): Table[] {
@@ -1702,6 +1802,55 @@ export class TablesComponent implements OnInit {
     });
   }
 
+  private isStrictMustPayBlocked(err: { status?: number; error?: { detail?: unknown } }): boolean {
+    if (err?.status !== 409) return false;
+    const d = err?.error?.detail;
+    return !!d && typeof d === 'object' && !Array.isArray(d) && (d as { code?: string }).code === 'strict_must_pay_required';
+  }
+
+  private applyTableClosedLocally(tableId: number) {
+    this.tables.update(tables => tables.map(t =>
+      t.id === tableId
+        ? { ...t, is_active: false, order_pin: null, active_order_id: null }
+        : t
+    ));
+  }
+
+  private handleCloseTableError(err: { status?: number; error?: { detail?: unknown } }, table: Table) {
+    this.activatingTableId.set(null);
+    if (this.isStrictMustPayBlocked(err) && this.permissions.isAdmin(this.api.getCurrentUser())) {
+      this.strictMustPayPassword = '';
+      this.strictMustPayOverrideModal.set(table);
+      return;
+    }
+    this.error.set(this.apiErr.fromHttpError(err as any, 'TABLES.STRICT_MUST_PAY_BLOCKED'));
+  }
+
+  cancelStrictMustPayOverride() {
+    this.strictMustPayOverrideModal.set(null);
+    this.strictMustPayPassword = '';
+  }
+
+  confirmStrictMustPayOverride() {
+    const table = this.strictMustPayOverrideModal();
+    const pw = this.strictMustPayPassword.trim();
+    if (!table?.id || !pw) return;
+    const tableId = table.id;
+    this.activatingTableId.set(tableId);
+    this.api.closeTable(tableId, { override_password: pw }).subscribe({
+      next: () => {
+        this.applyTableClosedLocally(tableId);
+        this.activatingTableId.set(null);
+        this.cancelStrictMustPayOverride();
+        this.showToast('TABLES.TABLE_CLOSED', 'success');
+      },
+      error: err => {
+        this.activatingTableId.set(null);
+        this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
+      },
+    });
+  }
+
   onConfirmationConfirm() {
     const modal = this.confirmationModal();
     if (modal.tableToClose?.id != null) {
@@ -1710,19 +1859,14 @@ export class TablesComponent implements OnInit {
       this.activatingTableId.set(tableId);
       this.api.closeTable(tableId).subscribe({
         next: () => {
-          this.tables.update(tables => tables.map(t =>
-            t.id === tableId
-              ? { ...t, is_active: false, order_pin: null, active_order_id: null }
-              : t
-          ));
+          this.applyTableClosedLocally(tableId);
           this.activatingTableId.set(null);
           this.showToast('TABLES.TABLE_CLOSED', 'success');
           this.onConfirmationCancel();
         },
         error: err => {
-          this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
-          this.activatingTableId.set(null);
           this.onConfirmationCancel();
+          this.handleCloseTableError(err, table);
         }
       });
       return;
@@ -1954,16 +2098,11 @@ export class TablesComponent implements OnInit {
     this.activatingTableId.set(table.id);
     this.api.closeTable(table.id).subscribe({
       next: () => {
-        this.tables.update(tables => tables.map(t =>
-          t.id === table.id
-            ? { ...t, is_active: false, order_pin: null, active_order_id: null }
-            : t
-        ));
+        this.applyTableClosedLocally(table.id as number);
         this.activatingTableId.set(null);
       },
       error: err => {
-        this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
-        this.activatingTableId.set(null);
+        this.handleCloseTableError(err, table);
       }
     });
   }

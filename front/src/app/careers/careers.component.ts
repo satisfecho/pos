@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -12,6 +12,7 @@ import { PermissionService } from '../services/permission.service';
   standalone: true,
   imports: [SidebarComponent, TranslateModule, RouterLink, FormsModule, DatePipe],
   templateUrl: './careers.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './careers.component.scss',
 })
 export class CareersComponent implements OnInit {

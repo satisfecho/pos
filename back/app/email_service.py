@@ -1,7 +1,8 @@
 """
 Email service for sending transactional emails.
 Supports SMTP (Gmail, Proton Mail, etc.) and can be extended for API-based services.
-Uses per-tenant SMTP config when set; falls back to global config.env otherwise.
+Uses per-tenant SMTP config when set; else global config.env primary SMTP.
+When global primary fails and SMTP_FALLBACK_* is set, retries on the fallback host.
 """
 
 import html
@@ -16,6 +17,7 @@ from .messages import get_message, reservation_transactional_lang
 from .reservation_email_template import (
     normalize_confirmation_html_fragment,
     render_confirmation_email,
+    render_post_visit_thank_you_email,
     render_reminder_email,
     wrap_html_email,
 )
@@ -45,16 +47,16 @@ def _effective_from_name(tenant: Optional["Tenant"] = None) -> str:
     return settings.email_from_name
 
 
+def _uses_tenant_smtp(tenant: Optional["Tenant"] = None) -> bool:
+    return bool(tenant and tenant.smtp_user and tenant.smtp_password)
+
+
 def _effective_smtp_config(tenant: Optional["Tenant"] = None) -> dict[str, Any]:
     """
     Build SMTP config: tenant values when tenant has credentials set, else global.
     From name always prefers tenant identity (saved From name, then Business Name).
     """
-    use_tenant = (
-        tenant
-        and tenant.smtp_user
-        and tenant.smtp_password
-    )
+    use_tenant = _uses_tenant_smtp(tenant)
     return {
         "host": (tenant.smtp_host or settings.smtp_host) if use_tenant else settings.smtp_host,
         "port": (tenant.smtp_port if tenant and tenant.smtp_port is not None else settings.smtp_port)
@@ -68,6 +70,43 @@ def _effective_smtp_config(tenant: Optional["Tenant"] = None) -> dict[str, Any]:
         "from_email": (tenant.email_from or settings.email_from) if use_tenant else settings.email_from,
         "from_name": _effective_from_name(tenant),
     }
+
+
+def _global_smtp_fallback_config(from_name: Optional[str] = None) -> Optional[dict[str, Any]]:
+    """Second global SMTP host from SMTP_FALLBACK_*; None when not fully configured."""
+    host = (settings.smtp_fallback_host or "").strip()
+    user = (settings.smtp_fallback_user or "").strip()
+    password = settings.smtp_fallback_password or ""
+    if not host or not user or not password:
+        return None
+    from_email = (settings.email_fallback_from or "").strip() or user
+    return {
+        "host": host,
+        "port": settings.smtp_fallback_port,
+        "use_tls": settings.smtp_fallback_use_tls,
+        "user": user,
+        "password": password,
+        "from_email": from_email,
+        "from_name": from_name if from_name is not None else settings.email_from_name,
+    }
+
+
+async def _aiosmtp_send(message: MIMEMultipart | MIMEText, cfg: dict[str, Any]) -> None:
+    """Send one message with aiosmtplib using port conventions (587 STARTTLS, 465 SSL)."""
+    port = int(cfg["port"])
+    kwargs: dict[str, Any] = {
+        "hostname": cfg["host"],
+        "port": port,
+        "username": cfg["user"],
+        "password": cfg["password"],
+    }
+    if port == 587:
+        kwargs["start_tls"] = True
+    elif port == 465:
+        kwargs["use_tls"] = True
+    else:
+        kwargs["start_tls"] = bool(cfg.get("use_tls"))
+    await aiosmtplib.send(message, **kwargs)
 
 
 def smtp_credentials_configured(tenant: Optional["Tenant"] = None) -> bool:
@@ -134,6 +173,7 @@ async def send_email(
     Returns:
         True if email sent successfully, False otherwise
     """
+    use_tenant = _uses_tenant_smtp(tenant) if smtp_cfg is None else False
     cfg = smtp_cfg if smtp_cfg is not None else _effective_smtp_config(tenant)
     if not cfg["user"] or not cfg["password"]:
         logger.error("SMTP credentials not configured (tenant or global)")
@@ -142,49 +182,46 @@ async def send_email(
     from_addr = from_email or cfg["from_email"]
     from_n = from_name or cfg["from_name"]
 
-    message = MIMEMultipart("alternative")
-    message["Subject"] = subject
-    message["From"] = f"{from_n} <{from_addr}>" if from_n else from_addr
-    message["To"] = to_email
-
-    if text_content:
-        message.attach(MIMEText(text_content, "plain"))
-    message.attach(MIMEText(html_content, "html"))
+    def _build_message(from_addr_eff: str, from_n_eff: str) -> MIMEMultipart:
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = subject
+        msg["From"] = f"{from_n_eff} <{from_addr_eff}>" if from_n_eff else from_addr_eff
+        msg["To"] = to_email
+        if text_content:
+            msg.attach(MIMEText(text_content, "plain"))
+        msg.attach(MIMEText(html_content, "html"))
+        return msg
 
     try:
-        port = cfg["port"]
-        if port == 587:
-            await aiosmtplib.send(
-                message,
-                hostname=cfg["host"],
-                port=port,
-                username=cfg["user"],
-                password=cfg["password"],
-                start_tls=True,
-            )
-        elif port == 465:
-            await aiosmtplib.send(
-                message,
-                hostname=cfg["host"],
-                port=port,
-                username=cfg["user"],
-                password=cfg["password"],
-                use_tls=True,
-            )
-        else:
-            await aiosmtplib.send(
-                message,
-                hostname=cfg["host"],
-                port=port,
-                username=cfg["user"],
-                password=cfg["password"],
-                start_tls=cfg["use_tls"],
-            )
-        logger.info(f"Email sent successfully to {to_email}")
+        await _aiosmtp_send(_build_message(from_addr, from_n), cfg)
+        logger.info("Email sent successfully to %s via %s:%s", to_email, cfg["host"], cfg["port"])
         return True
     except Exception as e:
-        logger.error(f"Failed to send email to {to_email}: {e}")
-        return False
+        logger.error("Failed to send email to %s via %s:%s: %s", to_email, cfg["host"], cfg["port"], e)
+        # Global primary only: retry on SMTP_FALLBACK_* (not tenant or explicit smtp_cfg).
+        allow_fallback = smtp_cfg is None and not use_tenant
+        fb = _global_smtp_fallback_config(from_name=from_n) if allow_fallback else None
+        if not fb:
+            return False
+        fb_from = from_email or fb["from_email"]
+        try:
+            await _aiosmtp_send(_build_message(fb_from, from_n), fb)
+            logger.info(
+                "Email sent successfully to %s via fallback %s:%s",
+                to_email,
+                fb["host"],
+                fb["port"],
+            )
+            return True
+        except Exception as e2:
+            logger.error(
+                "Fallback SMTP also failed for %s via %s:%s: %s",
+                to_email,
+                fb["host"],
+                fb["port"],
+                e2,
+            )
+            return False
 
 
 async def send_verification_email(
@@ -594,10 +631,75 @@ async def send_reservation_reminder(
     return await send_email(to_email, subject, html_content, text_content, tenant=tenant)
 
 
+async def send_post_visit_thank_you(
+    to_email: str,
+    customer_name: str,
+    tenant: "Tenant",
+    feedback_url: str,
+    google_review_url: Optional[str] = None,
+    smtp_tenant: Optional["Tenant"] = None,
+    reservation: Optional[object] = None,
+) -> bool:
+    """Send post-visit thank-you with feedback link and optional Google review CTA (#462)."""
+    mail_tenant = smtp_tenant if smtp_tenant is not None else tenant
+    lang = reservation_transactional_lang(tenant, reservation)
+    subject, text_content, html_content = render_post_visit_thank_you_email(
+        customer_name=customer_name,
+        tenant_name=tenant.name or "",
+        feedback_url=feedback_url,
+        google_review_url=google_review_url,
+        tenant=tenant,
+        public_app_base_url=settings.public_app_base_url,
+        lang=lang,
+    )
+    return await send_email(to_email, subject, html_content, text_content, tenant=mail_tenant)
+
+
+async def _test_one_smtp(cfg: dict[str, Any], label: str) -> dict[str, Any]:
+    """Probe one SMTP config; return success/message (no secrets)."""
+    if not cfg.get("user") or not cfg.get("password"):
+        return {
+            "success": False,
+            "message": f"{label}: SMTP credentials not configured",
+            "host": cfg.get("host"),
+            "port": cfg.get("port"),
+        }
+    try:
+        test_message = MIMEText("SMTP connection test")
+        test_message["From"] = cfg["from_email"]
+        test_message["To"] = cfg["user"]
+        test_message["Subject"] = "SMTP Test"
+        await _aiosmtp_send(test_message, cfg)
+        return {
+            "success": True,
+            "message": f"Successfully connected and sent test email to {cfg['host']}:{cfg['port']} ({label})",
+            "host": cfg["host"],
+            "port": cfg["port"],
+            "via": label,
+        }
+    except aiosmtplib.SMTPAuthenticationError as e:
+        return {
+            "success": False,
+            "message": f"{label} authentication failed ({cfg['host']}:{cfg['port']}): {e}",
+            "host": cfg["host"],
+            "port": cfg["port"],
+            "via": label,
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "message": f"{label} connection failed ({cfg['host']}:{cfg['port']}): {e}",
+            "host": cfg["host"],
+            "port": cfg["port"],
+            "via": label,
+        }
+
+
 async def test_smtp_connection(tenant: Optional["Tenant"] = None) -> dict:
     """
     Test SMTP connection and authentication.
-    Uses tenant SMTP when tenant has credentials; else global config.
+    Uses tenant SMTP when tenant has credentials; else global primary.
+    When global primary fails and SMTP_FALLBACK_* is set, tries the fallback host.
 
     Returns:
         dict with 'success' (bool) and 'message' (str)
@@ -609,52 +711,28 @@ async def test_smtp_connection(tenant: Optional["Tenant"] = None) -> dict:
             "message": "SMTP credentials not configured (configure in Settings → Email or in config.env)",
         }
 
-    try:
-        test_message = MIMEText("SMTP connection test")
-        test_message["From"] = cfg["from_email"]
-        test_message["To"] = cfg["user"]
-        test_message["Subject"] = "SMTP Test"
+    primary = await _test_one_smtp(cfg, "primary")
+    if primary["success"]:
+        return primary
 
-        port = cfg["port"]
-        if port == 587:
-            await aiosmtplib.send(
-                test_message,
-                hostname=cfg["host"],
-                port=port,
-                username=cfg["user"],
-                password=cfg["password"],
-                start_tls=True,
-            )
-        elif port == 465:
-            await aiosmtplib.send(
-                test_message,
-                hostname=cfg["host"],
-                port=port,
-                username=cfg["user"],
-                password=cfg["password"],
-                use_tls=True,
-            )
-        else:
-            await aiosmtplib.send(
-                test_message,
-                hostname=cfg["host"],
-                port=port,
-                username=cfg["user"],
-                password=cfg["password"],
-                start_tls=cfg["use_tls"],
-            )
+    if _uses_tenant_smtp(tenant):
+        return primary
 
-        return {
-            "success": True,
-            "message": f"Successfully connected and sent test email to {cfg['host']}:{port}",
-        }
-    except aiosmtplib.SMTPAuthenticationError as e:
-        return {
-            "success": False,
-            "message": f"Authentication failed. For Gmail, use an App Password. Error: {e}",
-        }
-    except Exception as e:
-        return {
-            "success": False,
-            "message": f"Connection failed: {e}",
-        }
+    fb = _global_smtp_fallback_config(from_name=cfg.get("from_name"))
+    if not fb:
+        return primary
+
+    fallback = await _test_one_smtp(fb, "fallback")
+    if fallback["success"]:
+        fallback["message"] = (
+            f"Primary failed ({primary['message']}); fallback OK: {fallback['message']}"
+        )
+        fallback["primary_error"] = primary["message"]
+        return fallback
+
+    return {
+        "success": False,
+        "message": f"Primary failed: {primary['message']}. Fallback failed: {fallback['message']}",
+        "primary_error": primary["message"],
+        "fallback_error": fallback["message"],
+    }

@@ -80,6 +80,7 @@ class UserRole(str, Enum):
     bartender = "bartender"  # Prepares drinks and beverages
     waiter = "waiter"
     receptionist = "receptionist"
+    accountant = "accountant"  # Reports viewer: report:read only (no order/settings writes)
     courier = "courier"  # Delivery driver – tenant-scoped, dedicated courier portal
     provider = "provider"  # Product provider (supplier) – no tenant, has provider_id
     platform_operator = "platform_operator"  # SaaS platform admin – no tenant, no provider
@@ -118,6 +119,13 @@ class Tenant(SQLModel, table=True):
         default=False
     )  # Require immediate payment for orders
 
+    # Strict must-pay-to-close (#465): block unpaid close/finish/soft-delete (default off)
+    strict_must_pay_to_close: bool = Field(default=False)
+    strict_must_pay_dine_in: bool = Field(default=True)
+    strict_must_pay_takeaway: bool = Field(default=True)
+    strict_must_pay_delivery: bool = Field(default=False)
+    strict_must_pay_allow_override: bool = Field(default=True)
+
     # Currency: store ISO 4217 code internally; frontend derives symbol via Intl.
     # Keep `currency` (symbol) for backward compatibility.
     currency_code: str | None = Field(
@@ -146,6 +154,9 @@ class Tenant(SQLModel, table=True):
     revolut_merchant_secret: str | None = Field(
         default=None
     )  # Revolut Merchant API secret for this tenant (online payments via Revolut)
+
+    # Owner onboarding checklist (#463): explicit cash-only path (no Stripe/Revolut)
+    cash_only_payments_ack: bool = Field(default=False)
 
     # Inventory Management (commented out - migration not applied)
     # inventory_tracking_enabled: bool = Field(
@@ -193,6 +204,22 @@ class Tenant(SQLModel, table=True):
     reservation_dress_code: str | None = Field(default=None)
     reservation_reminder_24h_enabled: bool = Field(default=False)
     reservation_reminder_2h_enabled: bool = Field(default=False)
+    # LiveKit reservation voice/chat agent (#466); master default off
+    reservation_agent_enabled: bool = Field(default=False)
+    reservation_agent_chat_enabled: bool = Field(default=True)
+    reservation_agent_voice_enabled: bool = Field(default=True)
+    # Post-visit thank-you + feedback/Google review email (#462); default off
+    post_visit_thank_you_email_enabled: bool = Field(default=False)
+
+    # Daily owner digest email (#464); default off
+    daily_owner_digest_enabled: bool = Field(default=False)
+    daily_owner_digest_send_time: str = Field(default="07:00", max_length=5)
+    daily_owner_digest_include_unpaid: bool = Field(default=True)
+    daily_owner_digest_include_low_stock: bool = Field(default=True)
+    daily_owner_digest_extra_emails: str | None = Field(default=None)
+    daily_owner_digest_last_sent_on: date | None = Field(
+        default=None, sa_column=Column(Date, nullable=True)
+    )
 
     # Guest birthday capture (reservations): default capture-only, no marketing outbound
     guest_birthday_capture_enabled: bool = Field(default=True)
@@ -242,11 +269,25 @@ class Tenant(SQLModel, table=True):
     # POS: "preset" = tip from tip_preset_percents; "overpayment" = staff enters amount paid, tip = difference (see OrderMarkPaid)
     tip_entry_mode: str = Field(default="preset", max_length=32)
 
+    # Cash control (#471): when True (default), only owner/admin may PUT /orders/{id}/unmark-paid
+    # Kept in sync with unmark_paid_roles for older clients.
+    unmark_paid_managers_only: bool = Field(default=True)
+    # Roles allowed to unmark paid (#471 Access rights); JSON list e.g. ["owner","admin"]. Owner always implied.
+    unmark_paid_roles: list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
+
+    # Report integrity (#472): when True (default), only owner may soft-delete paid/completed orders
+    delete_paid_orders_owner_only: bool = Field(default=True)
+
+    # Security (#481 / #401 follow-up): when True, tenant staff must enable TOTP
+    require_staff_otp: bool = Field(default=False)
+
     # Default tax (IVA) applied system-wide when product has no tax override
     default_tax_id: int | None = Field(default=None, foreign_key="tax.id", index=True)
     # How guest/staff surfaces show unit prices (#455): inclusive (default) | exclusive.
     # Stored/billed amounts remain tax-inclusive; payable totals stay server-authoritative.
     price_display_mode: str = Field(default="inclusive", max_length=16)
+    # Billing customer CSV import match precedence (#467): email_then_tax_id (default) | tax_id_then_email
+    billing_customer_import_match: str = Field(default="email_then_tax_id", max_length=32)
 
     # KDS: unmapped products fall back to these prep stations (by category route)
     default_kitchen_station_id: int | None = Field(
@@ -276,6 +317,10 @@ class Tenant(SQLModel, table=True):
     fiscal_invoice_series: str = Field(default="VF", max_length=32)
     fiscal_invoice_next_number: int = Field(default=1)
     fiscal_aeat_api_secret: str | None = Field(default=None, max_length=512)
+
+    # Pre-cuenta / guest bill (non-fiscal) print disclaimer (#475): auto | on | off
+    # auto = show when country_code or fiscal_country is ES
+    precuenta_print_disclaimer_mode: str = Field(default="auto", max_length=8)
 
     # Germany TSE / KassenSichV (separate from VeriFactu — see docs/0072-tse-fiscal-compliance.md)
     fiscal_country: str | None = Field(default=None, max_length=2)  # e.g. DE, ES (UI hint)
@@ -352,6 +397,11 @@ class User(SQLModel, table=True):
     # Platform monthly feature digest (#453). Default subscribed; honor unsubscribe token.
     feature_digest_subscribed: bool = Field(default=True)
     feature_digest_unsub_token: str | None = Field(default=None, max_length=64, index=True)
+
+    # Owner onboarding checklist (#463): per-user dismiss (re-open from Settings → Setup)
+    onboarding_checklist_dismissed_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
 
 
 class OwnerSignupVerifyBody(SQLModel):
@@ -820,6 +870,8 @@ class Floor(TenantMixin, table=True):
     is_active: bool = Field(default=True, index=True)  # False = hidden from public booking zones
     # indoor | outdoor | any — used with reservation seating_preference (terrace ↔ outdoor)
     seating_zone: str = Field(default="any", max_length=16)
+    # Optional terrace/floor surcharge % (0 = off). Applied to table orders on this floor (#482).
+    surcharge_percent: int = Field(default=0, ge=0, le=100)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     # Default waiter for tables on this floor (fallback when table has no explicit assignment)
@@ -949,6 +1001,8 @@ class Reservation(TenantMixin, table=True):
     # When each reminder was sent (by staff or by heartbeat); null = not sent yet
     reminder_24h_sent_at: datetime | None = Field(default=None)
     reminder_2h_sent_at: datetime | None = Field(default=None)
+    # Post-visit thank-you email (#462); set only after a successful send
+    thank_you_email_sent_at: datetime | None = Field(default=None)
     # Booking preferences (public / staff): lunch vs dinner when opening hours have a break; seating; allergies
     service_type: str | None = Field(default=None, max_length=16)  # lunch | dinner
     seating_preference: str | None = Field(default=None, max_length=32)  # indoor | terrace | no_preference
@@ -1391,6 +1445,9 @@ class Order(TenantMixin, table=True):
     customer_phone: str | None = Field(default=None, max_length=40)
     courier_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
     delivery_fee_cents: int = Field(default=0)  # Snapshot of tenant delivery fee at create
+    # Floor/terrace surcharge snapshotted when paid; while unpaid, payable uses live floor % (#482)
+    floor_surcharge_cents: int = Field(default=0)
+    floor_surcharge_percent: int = Field(default=0)
 
     # Club loyalty (#327): order-level discount via order_discounts.order_level_discount_cents (#322)
     loyalty_membership_id: int | None = Field(
@@ -1431,6 +1488,23 @@ class OrderPaymentItem(TenantMixin, table=True):
     order_payment_id: int = Field(foreign_key="order_payment.id", index=True)
     order_item_id: int = Field(foreign_key="orderitem.id", index=True)
     amount_cents: int = Field(ge=1)
+
+
+class OrderChangeEvent(TenantMixin, table=True):
+    """Append-only audit row for material order changes (#473)."""
+
+    __tablename__ = "order_change_event"
+
+    id: int | None = Field(default=None, primary_key=True)
+    order_id: int = Field(foreign_key="order.id", index=True)
+    actor_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
+    action: str = Field(max_length=64, index=True)
+    summary: str = Field(default="", max_length=500)
+    payload: dict | list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False, index=True),
+    )
 
 
 class OfflineOrderIdempotency(TenantMixin, table=True):
@@ -1785,6 +1859,7 @@ class FloorCreate(SQLModel):
     sort_order: int | None = None
     is_active: bool | None = None
     seating_zone: str | None = None  # indoor | outdoor | any
+    surcharge_percent: int | None = None  # 0-100; default 0 = off (#482)
 
 
 class FloorUpdate(SQLModel):
@@ -1793,6 +1868,7 @@ class FloorUpdate(SQLModel):
     default_waiter_id: int | None = None
     is_active: bool | None = None
     seating_zone: str | None = None
+    surcharge_percent: int | None = None  # 0-100; 0 = off (#482)
 
 
 class ShiftCreate(SQLModel):
@@ -1891,6 +1967,14 @@ class OrderDeliveryUpdate(SQLModel):
 
 class OrderStatusUpdate(SQLModel):
     status: OrderStatus
+    # Owner/admin password when strict must-pay blocks unpaid → completed (#465)
+    override_password: str | None = None
+
+
+class StrictMustPayOverrideBody(SQLModel):
+    """Optional password for strict must-pay-to-close emergency override (#465)."""
+
+    override_password: str | None = None
 
 
 class CourierOrderActionType(str, Enum):
@@ -2031,6 +2115,11 @@ class TenantUpdate(SQLModel):
     ccc: str | None = None
     opening_hours: str | None = None  # JSON string
     immediate_payment_required: bool | None = None
+    strict_must_pay_to_close: bool | None = None
+    strict_must_pay_dine_in: bool | None = None
+    strict_must_pay_takeaway: bool | None = None
+    strict_must_pay_delivery: bool | None = None
+    strict_must_pay_allow_override: bool | None = None
 
     # Preferred configuration: ISO 4217 currency code.
     currency_code: str | None = None
@@ -2045,11 +2134,14 @@ class TenantUpdate(SQLModel):
     default_tax_id: int | None = None  # FK to tax.id; system-wide default IVA
     # inclusive (default) | exclusive — display only; billing stays tax-inclusive (#455)
     price_display_mode: str | None = None
+    # email_then_tax_id (default) | tax_id_then_email — billing customer CSV upsert (#467)
+    billing_customer_import_match: str | None = None
 
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_crypto_enabled: bool | None = None
     revolut_merchant_secret: str | None = None
+    cash_only_payments_ack: bool | None = None
     # inventory_tracking_enabled: bool | None = None  # Commented out - migration not applied
 
     # Location verification settings
@@ -2089,6 +2181,17 @@ class TenantUpdate(SQLModel):
     reservation_dress_code: str | None = None
     reservation_reminder_24h_enabled: bool | None = None
     reservation_reminder_2h_enabled: bool | None = None
+    reservation_agent_enabled: bool | None = None
+    reservation_agent_chat_enabled: bool | None = None
+    reservation_agent_voice_enabled: bool | None = None
+    post_visit_thank_you_email_enabled: bool | None = None
+
+    daily_owner_digest_enabled: bool | None = None
+    daily_owner_digest_send_time: str | None = None
+    daily_owner_digest_include_unpaid: bool | None = None
+    daily_owner_digest_include_low_stock: bool | None = None
+    daily_owner_digest_extra_emails: str | None = None
+    # last_sent_on is worker-managed; not exposed on TenantUpdate
 
     guest_birthday_capture_enabled: bool | None = None
     guest_birthday_marketing_enabled: bool | None = None
@@ -2130,11 +2233,21 @@ class TenantUpdate(SQLModel):
     tip_preset_percents: list | None = None
     tip_tax_rate_percent: int | None = Field(default=None, ge=0, le=100)
     tip_entry_mode: str | None = None  # "preset" | "overpayment"
+    # Cash control (#471): True = only owner/admin may unmark paid (legacy mirror of roles)
+    unmark_paid_managers_only: bool | None = None
+    unmark_paid_roles: list | None = None  # e.g. ["owner","admin","waiter"]
+    # Report integrity (#472): True = only owner may soft-delete paid/completed orders
+    delete_paid_orders_owner_only: bool | None = None
+    # Security (#481): True = all tenant staff must use 2FA
+    require_staff_otp: bool | None = None
 
     # VeriFactu / fiscal invoicing (Spain-oriented)
     fiscal_mode: str | None = Field(default=None, max_length=16)
     fiscal_invoice_series: str | None = Field(default=None, max_length=32)
     fiscal_aeat_api_secret: str | None = Field(default=None, max_length=512)
+
+    # Pre-cuenta / guest bill disclaimer (#475): auto | on | off
+    precuenta_print_disclaimer_mode: str | None = Field(default=None, max_length=8)
 
     # Germany TSE (separate from VeriFactu)
     fiscal_country: str | None = Field(default=None, max_length=2)

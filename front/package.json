@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.1.207",
+  "version": "2.2.0",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js",
@@ -18,6 +18,7 @@
     "test:tables-waiter-assignment": "node scripts/test-tables-waiter-assignment.mjs",
     "test:tables-canvas-view-options": "node scripts/test-tables-canvas-view-options.mjs",
     "test:tables-canvas-open-orders": "node scripts/test-tables-canvas-open-orders.mjs",
+    "test:tables-join-hint-layout": "node scripts/test-tables-join-hint-layout.mjs",
     "test:landing-version": "node scripts/test-landing-version.mjs",
     "test:landing-provider-links": "node scripts/test-landing-provider-links.mjs",
     "test:features": "node scripts/test-features.mjs",
@@ -65,6 +66,7 @@
     "test:public-menu-slug": "node scripts/test-public-menu-slug.mjs",
     "test:public-book-slug": "node scripts/test-public-book-slug.mjs",
     "test:reservation-create": "node scripts/test-reservation-create.mjs",
+    "test:reservation-agent-pilot": "node scripts/test-reservation-agent-pilot.mjs",
     "test:feedback-public-i18n": "node scripts/test-feedback-public-i18n.mjs",
     "test:guest-feedback-staff": "node scripts/test-guest-feedback-staff.mjs",
     "test:my-shift-clock-qr": "node scripts/test-my-shift-clock-qr.mjs",
@@ -84,6 +86,7 @@
     "test:settings-contact-tax": "node scripts/test-settings-contact-tax-dropdown.mjs",
     "test:staff-menu-link": "node scripts/test-staff-menu-link-puppeteer.mjs",
     "capture-screenshots": "node scripts/capture-screenshots.mjs",
+    "capture-reports-payment": "node scripts/capture-reports-payment-screenshots.mjs",
     "record-promo-video": "node scripts/record-promo-video.mjs"
   },
   "prettier": {
@@ -100,19 +103,19 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/common": "21.0.8",
-    "@angular/compiler": "21.0.8",
-    "@angular/core": "21.0.8",
-    "@angular/forms": "21.0.8",
-    "@angular/platform-browser": "21.0.8",
-    "@angular/platform-server": "21.0.8",
-    "@angular/router": "21.0.8",
-    "@angular/ssr": "21.0.6",
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/platform-server": "22.3.0",
+    "@angular/router": "22.3.0",
+    "@angular/ssr": "22.3.0",
     "@ngx-translate/core": "16.0.4",
     "@ngx-translate/http-loader": "16.0.1",
     "ag-grid-angular": "35.0.0",
     "ag-grid-community": "35.0.0",
-    "angularx-qrcode": "21.0.4",
+    "angularx-qrcode": "22.0.1",
     "express": "5.2.1",
     "html5-qrcode": "2.3.8",
     "qrcode": "1.5.4",
@@ -121,13 +124,14 @@
     "zone.js": "0.15.1"
   },
   "devDependencies": {
-    "@angular/build": "21.0.6",
-    "@angular/cli": "21.0.6",
-    "@angular/compiler-cli": "21.0.8",
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
     "@types/express": "5.0.6",
     "@types/jasmine": "5.1.13",
-    "@types/node": "20.19.27",
+    "@types/node": "22.20.7",
     "@types/qrcode": "1.5.6",
+    "istanbul-lib-instrument": "6.0.3",
     "jasmine-core": "5.9.0",
     "karma": "6.4.4",
     "karma-chrome-launcher": "3.2.0",
@@ -135,6 +139,6 @@
     "karma-jasmine": "5.1.0",
     "karma-jasmine-html-reporter": "2.1.0",
     "puppeteer-core": "23.11.1",
-    "typescript": "5.9.3"
+    "typescript": "6.0.3"
   }
 }

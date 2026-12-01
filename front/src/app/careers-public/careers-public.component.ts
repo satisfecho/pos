@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -26,6 +27,7 @@ type ApplyStep = 'form' | 'code' | 'done';
   standalone: true,
   imports: [FormsModule, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
   templateUrl: './careers-public.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './careers-public.component.scss'],
 })
 export class CareersPublicComponent implements OnInit {

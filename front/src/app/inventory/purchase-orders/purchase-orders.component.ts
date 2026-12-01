@@ -5,7 +5,7 @@
  * Follows app design patterns.
  */
 
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -308,6 +308,7 @@ import {
       }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './purchase-orders.component.scss'
 })
 export class PurchaseOrdersComponent implements OnInit {

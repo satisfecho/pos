@@ -66,6 +66,18 @@ python3 scripts/print-agent/print_agent.py
 4. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
 5. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
 
+## Pre-cuenta / guest bill disclaimer (#475)
+
+Non-fiscal guest bills (browser invoice print **without** a VeriFactu fiscal alta, and ESC/POS **receipt** jobs) can show a clear non-invoice disclaimer (Spanish: «Documento no válido como factura»).
+
+| Setting | Behaviour |
+|---------|-----------|
+| `precuenta_print_disclaimer_mode=auto` (default) | Show when tenant `country_code` or `fiscal_country` is `ES` |
+| `on` | Always show on non-fiscal guest / receipt prints |
+| `off` | Never show |
+
+Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser prints keep their own verification block and do **not** use this disclaimer. Kitchen tickets never include it. See also `docs/0017-billing-customers-factura.md`.
+
 ### Troubleshooting
 
 | Symptom | Check |

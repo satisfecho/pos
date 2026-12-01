@@ -76,10 +76,10 @@ Honest product status as of the #431 audit (not a certification claim):
 | **Fiskaly invoice payload fidelity** | Done in product (#431) | SIGN ES adapter maps order **line_items** with per-line IVA (`tax_rate_percent`); falls back to single 21% only when lines are missing |
 | **Issuer NIF quality** | Merchant data | Missing `tax_id`/`cif` falls back to placeholder `PENDING00` - QR/cotejo will be wrong until set |
 | **Staff UI for anulación** | Done in product (#431) | Orders Factura + edit-order show cancel (anulación) when an active alta exists; wired to `POST …/fiscal-invoice/cancel` |
-| **`declaración responsable` / legal SIF registration** | Legal / ops | Out of code; not claimed by Satisfecho alone |
+| **`declaración responsable` / legal SIF registration** | Legal / ops | Out of code; not claimed by Satisfecho alone. Full VeriFactu ops checklist: **Redmine #8539**. Client driver (Anahita): **Redmine #8536**. Platform unlock after credentials: GitHub **#468**. |
 | **Marketing honesty** | Done for now | `/features` + Settings describe preparation/test; do not claim “AEAT certified live” until LIVE verified |
 
-Recommended next issues: (1) ops sandbox with real Fiskaly TEST keys, (2) per-merchant taxpayer / SIGN ES client onboarding, (3) legal `declaración responsable` follow-up.
+**Status (2026-11-30):** Localhost TEST remisión via Fiskaly SIGN ES reached `provider_accepted` (tenant 1). Pause before LIVE. Remaining checklist: Redmine **#8539** (LIVE credentials, declaración responsable, amvara9 unlock, per-merchant Units, DPA/subprocessor). Hosting/contract notes: **`docs/0074`**. (2) GitHub **#468** amvara9 unlock after LIVE sign-off - **first** in ops priority (VeriFactu → Wallet → TSE); start Live on **tenant 1** only. (3) Redmine **#8536** Anahita (TPV fiscal for day one; hosted VeriFactu later via #8539).
 
 ## Configuration
 
@@ -87,9 +87,12 @@ Recommended next issues: (1) ops sandbox with real Fiskaly TEST keys, (2) per-me
 |----------|---------|
 | `FISCAL_MIDDLEWARE_PROVIDER` | `fiskaly_sign_es` (chosen) \| `generic` \| `mock` |
 | `FISCAL_MIDDLEWARE_BASE_URL` | Optional HTTPS base override. Empty → Fiskaly TEST/LIVE defaults when provider is SIGN ES. |
-| `FISCAL_MIDDLEWARE_API_KEY` / `FISCAL_MIDDLEWARE_API_SECRET` | Fiskaly (or generic) credentials (never commit). |
-| `FISCAL_FISKALY_CLIENT_ID` | Default SIGN ES client UUID if tenant credential unset. |
-| `FISCAL_LIVE_UNLOCK` | Must be `true` **and** provider credentials ready before tenants may select `fiscal_mode: live`. |
+| `FISCAL_MIDDLEWARE_TEST_API_KEY` / `_SECRET` | Fiskaly SIGN ES **sandbox/TEST** credentials (used when `fiscal_mode=test`). |
+| `FISCAL_FISKALY_TEST_CLIENT_ID` | Default SIGN ES client UUID for TEST if tenant credential unset. |
+| `FISCAL_MIDDLEWARE_LIVE_API_KEY` / `_SECRET` | Fiskaly SIGN ES **production/LIVE** credentials (used when `fiscal_mode=live`). |
+| `FISCAL_FISKALY_LIVE_CLIENT_ID` | Default SIGN ES client UUID for LIVE if tenant credential unset. |
+| `FISCAL_MIDDLEWARE_API_KEY` / `_SECRET` / `FISCAL_FISKALY_CLIENT_ID` | Legacy shared fallback when the matching TEST/LIVE var is empty. |
+| `FISCAL_LIVE_UNLOCK` | Must be `true` **and** LIVE provider credentials ready before tenants may select `fiscal_mode: live`. |
 
 Per-tenant `fiscal_aeat_api_secret` may hold the Fiskaly **client UUID** (or other issuer credential the adapter needs). See **`docs/0074-fiscal-certified-middleware.md`** for renewal cadence.
 

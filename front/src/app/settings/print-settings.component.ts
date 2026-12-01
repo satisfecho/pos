@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -32,6 +32,28 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
           }
         </p>
       }
+
+      <div class="form-group disclaimer-mode" data-testid="precuenta-disclaimer-settings">
+        <label for="precuenta_print_disclaimer_mode">
+          {{ 'SETTINGS.PRECUENTA_DISCLAIMER_MODE' | translate }}
+        </label>
+        <select
+          id="precuenta_print_disclaimer_mode"
+          name="precuenta_print_disclaimer_mode"
+          [(ngModel)]="disclaimerMode"
+          (ngModelChange)="saveDisclaimerMode()"
+          [disabled]="savingDisclaimer()"
+          data-testid="precuenta-disclaimer-mode"
+        >
+          <option value="auto">{{ 'SETTINGS.PRECUENTA_DISCLAIMER_AUTO' | translate }}</option>
+          <option value="on">{{ 'SETTINGS.PRECUENTA_DISCLAIMER_ON' | translate }}</option>
+          <option value="off">{{ 'SETTINGS.PRECUENTA_DISCLAIMER_OFF' | translate }}</option>
+        </select>
+        <small class="hint">{{ 'SETTINGS.PRECUENTA_DISCLAIMER_HINT' | translate }}</small>
+        @if (disclaimerSaved()) {
+          <p class="hint saved">{{ 'COMMON.SUCCESS' | translate }}</p>
+        }
+      </div>
 
       <div class="form-grid">
         <label>
@@ -117,6 +139,7 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
       </p>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .section-header h2 {
@@ -196,6 +219,23 @@ import { ApiService, PrintAgent, PrintBridgeStatus } from '../services/api.servi
       .docs {
         margin-top: 1.5rem;
       }
+      .disclaimer-mode {
+        max-width: 28rem;
+        margin: 1rem 0 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .disclaimer-mode select {
+        padding: 0.5rem 0.65rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        max-width: 20rem;
+      }
+      .disclaimer-mode .saved {
+        color: #15803d;
+        margin: 0;
+      }
     `,
   ],
 })
@@ -208,9 +248,12 @@ export class PrintSettingsComponent implements OnInit {
   readonly status = signal<PrintBridgeStatus | null>(null);
   readonly newToken = signal<string | null>(null);
   readonly error = signal<string | null>(null);
+  readonly savingDisclaimer = signal(false);
+  readonly disclaimerSaved = signal(false);
 
   deviceId = '';
   displayName = 'Print agent';
+  disclaimerMode: 'auto' | 'on' | 'off' = 'auto';
 
   ngOnInit(): void {
     this.reload();
@@ -232,6 +275,34 @@ export class PrintSettingsComponent implements OnInit {
     this.api.getPrintBridgeStatus().subscribe({
       next: (s) => this.status.set(s),
       error: () => this.status.set(null),
+    });
+    this.api.getTenantSettings().subscribe({
+      next: (s) => {
+        const m = (s.precuenta_print_disclaimer_mode || 'auto').toString().trim().toLowerCase();
+        this.disclaimerMode = m === 'on' || m === 'off' ? m : 'auto';
+      },
+      error: () => {
+        this.disclaimerMode = 'auto';
+      },
+    });
+  }
+
+  saveDisclaimerMode(): void {
+    const mode = this.disclaimerMode;
+    this.savingDisclaimer.set(true);
+    this.disclaimerSaved.set(false);
+    this.api.updateTenantSettings({ precuenta_print_disclaimer_mode: mode }).subscribe({
+      next: (s) => {
+        const m = (s.precuenta_print_disclaimer_mode || 'auto').toString().trim().toLowerCase();
+        this.disclaimerMode = m === 'on' || m === 'off' ? m : 'auto';
+        this.savingDisclaimer.set(false);
+        this.disclaimerSaved.set(true);
+        setTimeout(() => this.disclaimerSaved.set(false), 2000);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.detail ?? 'Failed to save disclaimer setting');
+        this.savingDisclaimer.set(false);
+      },
     });
   }
 

@@ -170,7 +170,50 @@ async function main() {
     await capture(page, baseUrl, '/reports', 'reports.png', {
       waitSelector: '[data-testid="reports-page"]',
       delayMs: 1500,
+      fullPage: true,
     });
+    // Prefer year-wide range + payment-method crop when demo sales are older than 30 days (#470)
+    try {
+      const today = new Date();
+      const from = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
+      const fmt = (d) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      await page.$$eval(
+        '.date-range input[type="date"]',
+        (inputs, fromVal, toVal) => {
+          const setDate = (el, val) => {
+            if (!el) return;
+            const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+            proto?.set?.call(el, val);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          };
+          setDate(inputs[0], fromVal);
+          setDate(inputs[1], toVal);
+        },
+        fmt(from),
+        fmt(today),
+      );
+      const refreshBtn = await page.$('.header-actions .btn-primary, .page-header .btn-primary');
+      if (refreshBtn) await refreshBtn.click();
+      await page
+        .waitForSelector('[data-testid="reports-by-payment-method"]', { timeout: 20000 })
+        .catch(() => null);
+      await new Promise((r) => setTimeout(r, 1000));
+      await page.screenshot({ path: join(outDir, 'reports.png'), fullPage: true });
+      console.log('  saved:', 'reports.png (year range)');
+      const paySection = await page.$('[data-testid="reports-by-payment-method"]');
+      if (paySection) {
+        await paySection.scrollIntoViewIfNeeded();
+        await new Promise((r) => setTimeout(r, 400));
+        await paySection.screenshot({ path: join(outDir, 'reports-payment-method.png') });
+        console.log('  saved:', 'reports-payment-method.png');
+      } else {
+        console.log('  (skipping reports-payment-method.png: section not present)');
+      }
+    } catch (err) {
+      console.log('  (skipping reports payment crop:', err.message + ')');
+    }
     await capture(page, baseUrl, '/reservations', 'reservations.png', {
       waitSelector: '.reservations, app-reservations, main',
       delayMs: 1000,

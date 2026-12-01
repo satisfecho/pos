@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeStyle } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
   standalone: true,
   imports: [FormsModule, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent, RouterLink],
   templateUrl: './waitlist-public.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './waitlist-public.component.scss'],
 })
 export class WaitlistPublicComponent implements OnInit {

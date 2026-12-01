@@ -2,29 +2,35 @@
  * Billing customers (Factura) – register company details for tax invoicing.
  * Staff can add/search customers and use them when printing invoices from orders.
  */
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, BillingCustomer } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { TranslateModule } from '@ngx-translate/core';
+import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
 
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [FormsModule, SidebarComponent, FocusFirstInputDirective, TranslateModule],
+  imports: [FormsModule, SidebarComponent, FocusFirstInputDirective, TranslateModule, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
       <div class="page-header">
         <h1>{{ 'CUSTOMERS.TITLE' | translate }}</h1>
         @if (canWrite()) {
-          <button class="btn btn-primary" (click)="openModal(null)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            {{ 'CUSTOMERS.ADD' | translate }}
-          </button>
+          <div class="header-actions">
+            <button type="button" class="btn btn-ghost" (click)="csvImportOpen.set(true)" data-testid="customers-import-csv">
+              {{ 'CUSTOMERS.IMPORT_CSV' | translate }}
+            </button>
+            <button class="btn btn-primary" (click)="openModal(null)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              {{ 'CUSTOMERS.ADD' | translate }}
+            </button>
+          </div>
         }
       </div>
 
@@ -175,7 +181,7 @@ import { TranslateModule } from '@ngx-translate/core';
         <div class="modal-overlay" (click)="deleting.set(null)">
           <div class="modal modal-sm" (click)="$event.stopPropagation()">
             <h3>{{ 'CUSTOMERS.DELETE_TITLE' | translate }}</h3>
-            <p>{{ 'CUSTOMERS.DELETE_CONFIRM' | translate:{ name: deleting()?.name } }}</p>
+            <p>{{ 'CUSTOMERS.DELETE_CONFIRM' | translate:{ name: $safeNavigationMigration(deleting()?.name) } }}</p>
             <div class="modal-actions">
               <button class="btn btn-secondary" (click)="deleting.set(null)">{{ 'COMMON.CANCEL' | translate }}</button>
               <button class="btn btn-danger" (click)="deleteCustomer()" [disabled]="saving()">
@@ -185,9 +191,23 @@ import { TranslateModule } from '@ngx-translate/core';
           </div>
         </div>
       }
+
+      @if (csvImportOpen()) {
+        <app-migration-csv-import
+          kind="billing-customers"
+          titleKey="CUSTOMERS.IMPORT_CSV_TITLE"
+          ledeKey="CUSTOMERS.IMPORT_CSV_LEDE"
+          hintKey="CUSTOMERS.IMPORT_CSV_HINT"
+          placeholderKey="CUSTOMERS.IMPORT_CSV_PLACEHOLDER"
+          (closed)="csvImportOpen.set(false)"
+          (imported)="onCsvImported()"
+        />
+      }
     </app-sidebar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     .filters { display: flex; gap: 0.75rem; margin-bottom: 1rem; align-items: center; }
     .filter-input { flex: 1; max-width: 320px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 6px; }
     .table-card { background: var(--color-surface); border-radius: 8px; overflow: hidden; }
@@ -214,6 +234,7 @@ export class CustomersComponent implements OnInit {
   showModal = signal(false);
   editing = signal<BillingCustomer | null>(null);
   deleting = signal<BillingCustomer | null>(null);
+  csvImportOpen = signal(false);
   searchTerm = '';
 
   form: {
@@ -279,6 +300,11 @@ export class CustomersComponent implements OnInit {
   closeModal() {
     this.showModal.set(false);
     this.editing.set(null);
+  }
+
+  onCsvImported() {
+    this.csvImportOpen.set(false);
+    this.load();
   }
 
   save() {
