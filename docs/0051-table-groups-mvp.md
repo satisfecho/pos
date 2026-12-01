@@ -10,7 +10,7 @@
 - **After a successful drag-to-join:** the moved table is **docked beside** its partner (small gap, no stacked overlap) and that layout is saved. Cancel or API failure still restores the pre-drag positions.
 - **Joined visuals on the canvas:** purple stroke, dashed hull around the set, and a link line between members; combined seat count stays on each caption. Side panel still shows **Joined group: A + B**.
 - **Layout stability (#480):** Join/overlap status hints live in a **fixed-height** strip above the floor tabs. The overlap warning is **hidden while dragging** a table and overlays in-place when shown, so insert/remove does not shift the canvas under the pointer (which previously caused join flicker).
-- **Unjoin** clears the group; each table keeps its own name and QR token.
+- **Unjoin** clears the group; each table keeps its own name and QR token. On the canvas: select any member of the joined set, then click **Unjoin** in the top actions or in the side panel under **Joined group**.
 - Join requires: same floor, no open orders, no active table session, no booked or seated reservation on any selected table.
 - **Reservations:** seating uses **combined seat counts** for the group. A party can be seated at any member table; the group is one logical unit for conflicts (another booking cannot use a sibling table for the same overlap rules as today).
 - **Reservation pool capacity** (`_reservable_capacity_for_tenant`): a joined set counts as **one** table unit with **sum(seat_count)**; if any member is busy for the slot, the **whole** group is excluded from the pool.

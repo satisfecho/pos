@@ -575,6 +575,15 @@ const STAFF_ORDERS_ROLES = new Set([
                 }
                 @if (selectedTable()?.table_group_id) {
                   <p class="panel-group-line">{{ 'TABLES.GROUP_MEMBERS' | translate }}: {{ groupLineForSelected() }}</p>
+                  <button
+                    type="button"
+                    class="btn btn-secondary panel-order-btn"
+                    (click)="unjoinSelectedGroup()"
+                    [disabled]="unjoinInFlight()"
+                    data-testid="tables-unjoin-panel-btn"
+                  >
+                    {{ 'TABLES.UNJOIN_TABLES' | translate }}
+                  </button>
                 }
                 <div class="form-row">
                   <div class="form-group">

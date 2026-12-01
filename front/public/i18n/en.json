@@ -1572,7 +1572,7 @@
     "SAVE_LAYOUT": "Save Layout",
     "JOIN_TABLES": "Join tables",
     "UNJOIN_TABLES": "Unjoin",
-    "JOIN_HINT": "Drag onto another table until it highlights; hold ~1s overlap, then release to join (tables snap back if you cancel). Desktop: Ctrl+click (⌘+click) to multi-select.",
+    "JOIN_HINT": "Drag onto another table until it highlights; hold briefly, then release and confirm to join. The moved table docks beside its partner. To unjoin: select a joined table, then Unjoin (top bar or side panel). Desktop: Ctrl+click (Cmd+click) to multi-select, then Join tables.",
     "LAYOUT_OVERLAP_HINT": "Overlapping tables on this floor: {{names}}. Drag them apart so each table is visible.",
     "JOIN_TABLES_CONFIRM_TITLE": "Join tables?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "Join {{tableA}} and {{tableB}}? They will share one group for reservations until unjoined.",

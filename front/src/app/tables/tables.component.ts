@@ -288,7 +288,19 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                       <button type="button" class="btn btn-secondary btn-sm" (click)="openStaffMenu(table)"
                         [disabled]="staffMenuOpeningTableId() === table.id"
                         [title]="'TABLES.OPEN_MENU' | translate">↗</button>
-                      <button type="button" class="icon-btn" (click)="copyLink(table)" [title]="'COMMON.COPY' | translate">⎘</button>
+                      <button
+                        type="button"
+                        class="icon-btn icon-btn-lg"
+                        (click)="copyLink(table)"
+                        [title]="'COMMON.COPY' | translate"
+                        [attr.aria-label]="'COMMON.COPY' | translate"
+                        data-testid="tables-list-copy-link"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                        </svg>
+                      </button>
                       <button type="button" class="icon-btn icon-btn-danger" (click)="deleteTable(table)" [title]="'COMMON.DELETE' | translate">🗑</button>
                     }
                   </td>
@@ -1045,6 +1057,25 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
     .icon-btn { background: none; border: none; padding: var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-muted); cursor: pointer; transition: all 0.15s ease; }
     .icon-btn:hover { background: var(--color-bg); color: var(--color-text); }
     .icon-btn-danger:hover { background: rgba(220, 38, 38, 0.1); color: var(--color-error); }
+    .tables-data-table .td-actions .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      min-height: 2rem;
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+    .tables-data-table .td-actions .icon-btn-lg {
+      min-width: 2.25rem;
+      min-height: 2.25rem;
+      padding: 0.35rem;
+    }
+    .tables-data-table .td-actions .icon-btn svg {
+      display: block;
+      width: 1.125rem;
+      height: 1.125rem;
+    }
 
     /* Status and PIN Section */
     .pin-display {

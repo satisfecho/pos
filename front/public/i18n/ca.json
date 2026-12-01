@@ -1538,7 +1538,7 @@
     "SAVE_LAYOUT": "Desar disseny",
     "JOIN_TABLES": "Unir taules",
     "UNJOIN_TABLES": "Separar",
-    "JOIN_HINT": "Arrossegueu sobre una altra taula fins que es ressalti; manteniu ~1 s de superposició i deixeu anar per unir (tornen enrere si cancel·leu). Escriptori: Ctrl+clic (⌘+clic) per multiselecció.",
+    "JOIN_HINT": "Arrossega una taula sobre una altra fins que es ressalti; mantén un moment, deixa anar i confirma. La taula moguda s'acobla al costat. Per desunir: selecciona una taula unida i prem Desunir (barra superior o panell). Escriptori: Ctrl+clic (Cmd+clic) per multiseleccio, després Uneix taules.",
     "LAYOUT_OVERLAP_HINT": "Taules superposades en aquesta planta: {{names}}. Arrossegueu-les per separar-les i que cada taula sigui visible.",
     "JOIN_TABLES_CONFIRM_TITLE": "Unir taules?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "Unir {{tableA}} i {{tableB}}? Compartiran un grup per a reserves fins que es separin.",

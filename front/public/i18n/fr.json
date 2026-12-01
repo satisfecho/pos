@@ -1395,7 +1395,7 @@
     "SAVE_LAYOUT": "Enregistrer le plan",
     "JOIN_TABLES": "Fusionner les tables",
     "UNJOIN_TABLES": "Séparer",
-    "JOIN_HINT": "Glissez sur une autre table jusqu’à la surbrillance ; gardez ~1 s de chevauchement puis relâchez pour fusionner (retour si annulé). Bureau : Ctrl+clic (⌘+clic) pour multi-sélection.",
+    "JOIN_HINT": "Faites glisser une table sur une autre jusqu'à la surbrillance; maintenez un instant, relâchez et confirmez. La table déplacée s'accole. Pour séparer: sélectionnez une table jointe, puis Séparer (barre du haut ou panneau). Bureau: Ctrl+clic (Cmd+clic) pour multi-sélection, puis Joindre les tables.",
     "LAYOUT_OVERLAP_HINT": "Tables qui se chevauchent sur cet étage : {{names}}. Séparez-les pour que chaque table soit visible.",
     "JOIN_TABLES_CONFIRM_TITLE": "Fusionner les tables ?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "Fusionner {{tableA}} et {{tableB}} ? Elles formeront un seul groupe pour les réservations jusqu’à séparation.",

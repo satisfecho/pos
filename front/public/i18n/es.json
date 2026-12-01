@@ -1395,7 +1395,7 @@
     "SAVE_LAYOUT": "Guardar Diseño",
     "JOIN_TABLES": "Unir mesas",
     "UNJOIN_TABLES": "Separar",
-    "JOIN_HINT": "Arrastra sobre otra mesa hasta que se resalte; mantén ~1 s de solapamiento y suelta para unir (vuelven si cancelas). Escritorio: Ctrl+clic (⌘+clic) para multiselección.",
+    "JOIN_HINT": "Arrastra una mesa sobre otra hasta que se resalte; mantén un momento, suelta y confirma. La mesa movida se acopla al lado. Para desunir: selecciona una mesa unida y pulsa Desunir (barra superior o panel). Escritorio: Ctrl+clic (Cmd+clic) para multiselección, luego Unir mesas.",
     "LAYOUT_OVERLAP_HINT": "Mesas superpuestas en esta planta: {{names}}. Arrástralas para separarlas y que cada mesa sea visible.",
     "JOIN_TABLES_CONFIRM_TITLE": "¿Unir mesas?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "¿Unir {{tableA}} y {{tableB}}? Compartirán un grupo para reservas hasta separarlas.",

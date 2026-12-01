@@ -1183,7 +1183,7 @@
     "SAVE_LAYOUT": "Layout speichern",
     "JOIN_TABLES": "Tische verbinden",
     "UNJOIN_TABLES": "Trennen",
-    "JOIN_HINT": "Auf einen anderen Tisch ziehen, bis er hervorgehoben wird; ~1 s Überlappung halten, dann loslassen (bei Abbruch springen die Tische zurück). Desktop: Strg+Klick (⌘+Klick) für Mehrfachauswahl.",
+    "JOIN_HINT": "Ziehen Sie einen Tisch auf einen anderen, bis er hervorgehoben wird; kurz halten, loslassen und bestätigen. Der verschobene Tisch dockt daneben an. Zum Trennen: verbundenen Tisch auswählen, dann Trennen (oben oder Seitenleiste). Desktop: Strg+Klick (Cmd+Klick) Mehrfachauswahl, dann Tische verbinden.",
     "LAYOUT_OVERLAP_HINT": "Überlappende Tische auf dieser Etage: {{names}}. Ziehen Sie sie auseinander, damit jeder Tisch sichtbar ist.",
     "JOIN_TABLES_CONFIRM_TITLE": "Tische verbinden?",
     "JOIN_TABLES_CONFIRM_MESSAGE": "{{tableA}} und {{tableB}} verbinden? Für Reservierungen gelten sie bis zum Trennen als eine Gruppe.",
