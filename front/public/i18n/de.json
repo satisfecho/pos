@@ -2555,7 +2555,8 @@
     "SETUP_SHOW_ON_HOME": "Liste wieder auf der Startseite anzeigen",
     "SETUP_VISIBLE_ON_HOME": "Die Liste erscheint auf der Startseite, bis Sie sie ausblenden oder kritische Punkte erledigt sind.",
     "CASH_ONLY_ACK": "Nur Barzahlung ist OK (vorerst keine Online-Karte)",
-    "CASH_ONLY_ACK_HINT": "Markiert den Zahlungspunkt ohne Stripe/Revolut als erledigt. POS-Barzahlung funktioniert weiterhin."
+    "CASH_ONLY_ACK_HINT": "Markiert den Zahlungspunkt ohne Stripe/Revolut als erledigt. POS-Barzahlung funktioniert weiterhin.",
+    "PRINTING_TEST_BUTTON": "Testdruck"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

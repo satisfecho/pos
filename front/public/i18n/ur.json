@@ -2604,7 +2604,8 @@
     "SETUP_SHOW_ON_HOME": "Show checklist on staff home again",
     "SETUP_VISIBLE_ON_HOME": "Checklist is visible on staff home for you until dismissed or critical items are done.",
     "CASH_ONLY_ACK": "Cash-only is OK (no online card for now)",
-    "CASH_ONLY_ACK_HINT": "Marks the payment checklist item complete without Stripe or Revolut. POS cash payments still work either way."
+    "CASH_ONLY_ACK_HINT": "Marks the payment checklist item complete without Stripe or Revolut. POS cash payments still work either way.",
+    "PRINTING_TEST_BUTTON": "ٹیسٹ پرنٹ"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

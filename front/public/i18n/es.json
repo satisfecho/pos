@@ -2604,7 +2604,8 @@
     "SETUP_SHOW_ON_HOME": "Mostrar de nuevo en el inicio del personal",
     "SETUP_VISIBLE_ON_HOME": "La lista se muestra en el inicio hasta que la oculte o complete los puntos críticos.",
     "CASH_ONLY_ACK": "Solo efectivo está bien (sin tarjeta online por ahora)",
-    "CASH_ONLY_ACK_HINT": "Marca el punto de pagos como completo sin Stripe ni Revolut. El cobro en efectivo del TPV sigue funcionando."
+    "CASH_ONLY_ACK_HINT": "Marca el punto de pagos como completo sin Stripe ni Revolut. El cobro en efectivo del TPV sigue funcionando.",
+    "PRINTING_TEST_BUTTON": "Imprimir prueba"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

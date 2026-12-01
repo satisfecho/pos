@@ -69,9 +69,7 @@ def main() -> int:
 
     report = build_printer_report(dry_run=False, probe=False)
     assert report["printers"]
-    assert all(
-        "probe off" in (p.get("model") or "") for p in report["printers"]
-    ), report
+    assert all((p.get("model") or "") == "" for p in report["printers"]), report
     print("ok: default report does not probe printers")
     return 0
 

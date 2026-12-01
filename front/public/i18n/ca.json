@@ -2747,7 +2747,8 @@
     "SETUP_SHOW_ON_HOME": "Tornar a mostrar a l’inici del personal",
     "SETUP_VISIBLE_ON_HOME": "La llista es mostra a l’inici fins que l’amagueu o completeu els punts crítics.",
     "CASH_ONLY_ACK": "Només efectiu està bé (sense targeta en línia de moment)",
-    "CASH_ONLY_ACK_HINT": "Marca el punt de pagaments com a complet sense Stripe ni Revolut. El cobrament en efectiu del TPV continua funcionant."
+    "CASH_ONLY_ACK_HINT": "Marca el punt de pagaments com a complet sense Stripe ni Revolut. El cobrament en efectiu del TPV continua funcionant.",
+    "PRINTING_TEST_BUTTON": "Impressió de prova"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

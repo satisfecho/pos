@@ -398,7 +398,7 @@ def build_printer_report(*, dry_run: bool, probe: bool = False) -> dict:
                 probed[key] = probe_printer_model(host, port)
             model = probed[key]
         else:
-            model = "probe off (set PRINT_AGENT_PROBE=1 to enable)"
+            model = ""
         printers.append(
             {
                 "role": role,

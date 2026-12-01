@@ -81,43 +81,6 @@ import {
         }
       </div>
 
-      <div class="test-print" data-testid="print-test-actions">
-        <h3>{{ 'SETTINGS.PRINTING_TEST_TITLE' | translate }}</h3>
-        <p class="hint">{{ 'SETTINGS.PRINTING_TEST_HINT' | translate }}</p>
-        <div class="actions">
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="testing() !== null || !status()?.agent_online"
-            (click)="testPrint('kitchen')"
-            data-testid="print-test-kitchen"
-          >
-            {{ 'SETTINGS.PRINTING_TEST_KITCHEN' | translate }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="testing() !== null || !status()?.agent_online"
-            (click)="testPrint('bar')"
-            data-testid="print-test-bar"
-          >
-            {{ 'SETTINGS.PRINTING_TEST_BAR' | translate }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="testing() !== null || !status()?.agent_online"
-            (click)="testPrint('receipt')"
-            data-testid="print-test-receipt"
-          >
-            {{ 'SETTINGS.PRINTING_TEST_RECEIPT' | translate }}
-          </button>
-        </div>
-        @if (testMessage()) {
-          <p class="hint saved" data-testid="print-test-message">{{ testMessage() }}</p>
-        }
-      </div>
-
       <div class="form-grid">
         <label>
           <span>{{ 'SETTINGS.PRINTING_DEVICE_ID' | translate }}</span>
@@ -193,25 +156,70 @@ import {
               @if (printerRows(a).length) {
                 <ul class="printer-report" [attr.data-testid]="'print-agent-report-' + a.id">
                   @for (p of printerRows(a); track p.role) {
-                    <li>
-                      <span class="role">{{ p.role }}</span>
-                      <span class="hint"
-                        >{{ p.host }}:{{ p.port }}
-                        @if (p.model) {
-                          · {{ p.model }}
-                        }
-                        @if (p.source) {
-                          · {{ p.source }}
-                        }
-                      </span>
+                    <li class="printer-row">
+                      <div class="printer-meta">
+                        <span class="role">{{ p.role }}</span>
+                        <span class="hint"
+                          >{{ p.host }}:{{ p.port }}
+                          @if (modelLabel(p)) {
+                            · {{ modelLabel(p) }}
+                          }
+                          @if (p.source) {
+                            · {{ p.source }}
+                          }
+                        </span>
+                      </div>
+                      @if (!a.revoked_at && isTestableRole(p.role)) {
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          [disabled]="testing() !== null || !canTestPrint()"
+                          (click)="testPrint(asTestRole(p.role || 'kitchen'))"
+                          [attr.data-testid]="'print-test-' + p.role"
+                        >
+                          {{ 'SETTINGS.PRINTING_TEST_BUTTON' | translate }}
+                        </button>
+                      }
                     </li>
                   }
                 </ul>
                 @if (a.last_report?.dry_run) {
                   <p class="hint">{{ 'SETTINGS.PRINTING_AGENT_DRY_RUN' | translate }}</p>
                 }
+                @if (testMessage()) {
+                  <p class="hint saved" data-testid="print-test-message">{{ testMessage() }}</p>
+                }
               } @else if (a.online && !a.revoked_at) {
                 <p class="hint">{{ 'SETTINGS.PRINTING_NO_REPORT_YET' | translate }}</p>
+                <div class="actions test-row-actions" data-testid="print-test-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="testing() !== null || !canTestPrint()"
+                    (click)="testPrint('kitchen')"
+                    data-testid="print-test-kitchen"
+                  >
+                    {{ 'SETTINGS.PRINTING_TEST_KITCHEN' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="testing() !== null || !canTestPrint()"
+                    (click)="testPrint('bar')"
+                    data-testid="print-test-bar"
+                  >
+                    {{ 'SETTINGS.PRINTING_TEST_BAR' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="testing() !== null || !canTestPrint()"
+                    (click)="testPrint('receipt')"
+                    data-testid="print-test-receipt"
+                  >
+                    {{ 'SETTINGS.PRINTING_TEST_RECEIPT' | translate }}
+                  </button>
+                </div>
               }
             </li>
           }
@@ -231,7 +239,7 @@ import {
       </p>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Default,
   styles: [
     `
       .section-header h2 {
@@ -310,11 +318,30 @@ import {
         padding: 0 0 0 0.25rem;
         font-size: 0.85rem;
       }
+      .printer-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.35rem 0;
+      }
+      .printer-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem 0.5rem;
+        min-width: 0;
+        flex: 1 1 14rem;
+      }
       .printer-report .role {
         display: inline-block;
         min-width: 4.5rem;
         font-weight: 600;
         text-transform: capitalize;
+      }
+      .test-row-actions {
+        margin-top: 0.5rem;
       }
       .btn-sm {
         padding: 0.25rem 0.5rem;
@@ -376,6 +403,36 @@ export class PrintSettingsComponent implements OnInit {
   printerRows(a: PrintAgent): PrintAgentPrinterReport[] {
     const rows = a.last_report?.printers;
     return Array.isArray(rows) ? rows : [];
+  }
+
+  canTestPrint(): boolean {
+    if (this.status()?.agent_online) return true;
+    return this.agents().some((a) => a.online && !a.revoked_at);
+  }
+
+  isTestableRole(role: string | undefined): boolean {
+    const r = (role || '').trim().toLowerCase();
+    return r === 'kitchen' || r === 'bar' || r === 'receipt';
+  }
+
+  asTestRole(role: string): 'kitchen' | 'bar' | 'receipt' {
+    const r = role.trim().toLowerCase();
+    if (r === 'bar') return 'bar';
+    if (r === 'receipt') return 'receipt';
+    return 'kitchen';
+  }
+
+  /** Hide raw probe-off env text in the UI; keep real model strings. */
+  modelLabel(p: PrintAgentPrinterReport): string | null {
+    const raw = (p.model || '').trim();
+    if (!raw) return null;
+    if (raw.toLowerCase().includes('probe off')) {
+      return null;
+    }
+    if (raw.toLowerCase().startsWith('dry-run')) {
+      return raw;
+    }
+    return raw;
   }
 
   reload(): void {
