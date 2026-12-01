@@ -1127,7 +1127,9 @@
     "STRICT_MUST_PAY_BLOCKED": "Suppression impossible : commande non payée (paiement obligatoire). Encaissez ou désactivez l'option dans Paramètres → Paiements.",
     "FLOOR_SURCHARGE": "Supplément étage ({{percent}}%)",
     "FAILED_TO_ADD_ORDER_ITEM": "Impossible d'ajouter l'article à la commande.",
-    "STAFF_MENU_TOKEN_REQUIRED": "Accès menu staff manquant. Fermez puis rouvrez Modifier la commande."
+    "STAFF_MENU_TOKEN_REQUIRED": "Accès menu staff manquant. Fermez puis rouvrez Modifier la commande.",
+    "START_ORDER": "Démarrer la commande",
+    "NO_ORDERS_TABLE_DESC": "Aucune commande active pour cette table. Ouvrez le menu pour ajouter des articles."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",

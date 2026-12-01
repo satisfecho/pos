@@ -1127,7 +1127,9 @@
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
     "FLOOR_SURCHARGE": "Надбавка за етаж ({{percent}}%)",
     "FAILED_TO_ADD_ORDER_ITEM": "Артикулът не можа да бъде добавен към поръчката.",
-    "STAFF_MENU_TOKEN_REQUIRED": "Липсва достъп до менюто за персонал. Затворете и отворете отново редакцията."
+    "STAFF_MENU_TOKEN_REQUIRED": "Липсва достъп до менюто за персонал. Затворете и отворете отново редакцията.",
+    "START_ORDER": "Започни поръчка",
+    "NO_ORDERS_TABLE_DESC": "Няма активна поръчка за тази маса. Отворете менюто, за да добавите артикули."
   },
   "CUSTOMERS": {
     "TITLE": "Клиенти (фактура)",

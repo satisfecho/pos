@@ -626,11 +626,11 @@ const STAFF_ORDERS_ROLES = new Set([
                 </div>
                 @if (canOpenStaffOrders() && selectedTable()?.id != null) {
                   <div class="panel-order-link">
-                    @if (selectedTable()!.active_order_id) {
+                    @if (panelStaffOrderTarget(); as orderTarget) {
                       <a
                         class="btn btn-primary panel-order-btn"
                         routerLink="/staff/orders"
-                        [queryParams]="{ focusOrder: selectedTable()!.active_order_id, table: selectedTable()!.id }"
+                        [queryParams]="{ focusOrder: orderTarget.orderId, table: selectedTable()!.id }"
                         data-testid="canvas-open-order-btn">
                         {{ 'TABLES.OPEN_STAFF_ORDER' | translate }}
                       </a>
@@ -2613,6 +2613,29 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const role = this.api.getCurrentUser()?.role;
     return role != null && STAFF_ORDERS_ROLES.has(role);
   }
+
+  /**
+   * Active order for the selected table, or a joined sibling's active order
+   * (free joined tables often have no active_order_id of their own).
+   */
+  panelStaffOrderTarget = computed((): { orderId: number; tableId: number } | null => {
+    const selected = this.selectedTable();
+    if (selected?.id == null) return null;
+    const selectedOrderId = selected.active_order_id;
+    if (selectedOrderId != null && selectedOrderId > 0) {
+      return { orderId: selectedOrderId, tableId: selected.id };
+    }
+    const memberIds = selected.group_member_ids ?? [];
+    for (const id of memberIds) {
+      if (id == null || id === selected.id) continue;
+      const sib = this.tables().find(t => t.id === id);
+      const sibOrderId = sib?.active_order_id;
+      if (sib?.id != null && sibOrderId != null && sibOrderId > 0) {
+        return { orderId: sibOrderId, tableId: sib.id };
+      }
+    }
+    return null;
+  });
 
   getWaiterInitials(table: CanvasTable): string | null {
     const name = table.effective_waiter_name || table.assigned_waiter_name;

@@ -556,7 +556,9 @@
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
     "FLOOR_SURCHARGE": "رسوم الطابق ({{percent}}%)",
     "FAILED_TO_ADD_ORDER_ITEM": "تعذر إضافة الصنف إلى الطلب.",
-    "STAFF_MENU_TOKEN_REQUIRED": "وصول قائمة الموظفين غير متوفر. أغلق ثم أعد فتح تعديل الطلب."
+    "STAFF_MENU_TOKEN_REQUIRED": "وصول قائمة الموظفين غير متوفر. أغلق ثم أعد فتح تعديل الطلب.",
+    "START_ORDER": "بدء الطلب",
+    "NO_ORDERS_TABLE_DESC": "لا يوجد طلب نشط لهذه الطاولة. افتح القائمة لإضافة أصناف."
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",

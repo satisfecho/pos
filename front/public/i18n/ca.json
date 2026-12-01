@@ -1270,7 +1270,9 @@
     "STRICT_MUST_PAY_BLOCKED": "No es pot eliminar: comanda sense pagar (pagament obligatori). Cobra el pagament o desactiva l'opció a Configuració → Pagaments.",
     "FLOOR_SURCHARGE": "Recàrrec de planta ({{percent}}%)",
     "FAILED_TO_ADD_ORDER_ITEM": "No s'ha pogut afegir l'article a la comanda.",
-    "STAFF_MENU_TOKEN_REQUIRED": "Falta l'accés de menú del personal. Tanqueu i torneu a obrir Editar comanda."
+    "STAFF_MENU_TOKEN_REQUIRED": "Falta l'accés de menú del personal. Tanqueu i torneu a obrir Editar comanda.",
+    "START_ORDER": "Iniciar comanda",
+    "NO_ORDERS_TABLE_DESC": "No hi ha comanda activa per a aquesta taula. Obriu el menú per afegir productes."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",

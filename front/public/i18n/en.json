@@ -1304,7 +1304,9 @@
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
     "FLOOR_SURCHARGE": "Floor surcharge ({{percent}}%)",
     "FAILED_TO_ADD_ORDER_ITEM": "Could not add the item to the order.",
-    "STAFF_MENU_TOKEN_REQUIRED": "Staff menu access is missing. Close and open Edit order again."
+    "STAFF_MENU_TOKEN_REQUIRED": "Staff menu access is missing. Close and open Edit order again.",
+    "START_ORDER": "Start order",
+    "NO_ORDERS_TABLE_DESC": "No active order for this table. Open the menu to add items."
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",

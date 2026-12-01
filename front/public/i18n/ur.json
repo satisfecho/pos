@@ -1127,7 +1127,9 @@
     "STRICT_MUST_PAY_BLOCKED": "Cannot delete: unpaid order (strict must-pay). Collect payment or turn the setting off in Settings → Payments.",
     "FLOOR_SURCHARGE": "فلور سرچارج ({{percent}}%)",
     "FAILED_TO_ADD_ORDER_ITEM": "آئٹم آرڈر میں شامل نہیں ہو سکا.",
-    "STAFF_MENU_TOKEN_REQUIRED": "اسٹاف مینو رسائی نہیں ملی. ایڈٹ آرڈر بند کر کے دوبارہ کھولیں."
+    "STAFF_MENU_TOKEN_REQUIRED": "اسٹاف مینو رسائی نہیں ملی. ایڈٹ آرڈر بند کر کے دوبارہ کھولیں.",
+    "START_ORDER": "آرڈر شروع کریں",
+    "NO_ORDERS_TABLE_DESC": "اس میز کے لیے کوئی فعال آرڈر نہیں۔ آئٹمز شامل کرنے کے لیے مینو کھولیں۔"
   },
   "CUSTOMERS": {
     "TITLE": "گاہک (انوائس)",

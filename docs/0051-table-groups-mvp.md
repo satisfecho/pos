@@ -15,7 +15,13 @@
 - **Reservations:** seating uses **combined seat counts** for the group. A party can be seated at any member table; the group is one logical unit for conflicts (another booking cannot use a sibling table for the same overlap rules as today).
 - **Reservation pool capacity** (`_reservable_capacity_for_tenant`): a joined set counts as **one** table unit with **sum(seat_count)**; if any member is busy for the slot, the **whole** group is excluded from the pool.
 
+## Staff orders (`/staff/orders?table=...`)
+
+- `?table=` scopes the list to that table **and** any **joined group members** (so a free table joined onto a live party still shows the party’s open order).
+- When the scoped set has no order yet, staff use **Start order** (opens the staff menu link for that table). Floor-plan **Open order** prefers a sibling’s `active_order_id` when the selected joined table has none.
+
 ## Customer menu / QR (`/menu/...`)
 
 - Each physical table still has its **own** `table_token` and `table_id`. Joining does **not** merge customer sessions or orders across tokens.
 - Prefer directing guests to a **single** table’s QR for ordering. If guests use two different table links, they get **separate** `(table_id, session_id)` orders per `docs/0008-order-management-logic.md` - staff see both under the same party only by context, not by automatic merging. (No automatic cross-token order merge - by design, not a gap.)
+
