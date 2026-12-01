@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **Docs email options (#489):** `docs/0005-email-sending-options.md` now lists km0digital domain mailbox SMTP as the current ops primary (with pointer to `0098`), and the docs README Email & SMTP index matches.
 - **GitHub branch housekeeping:** Removed 41 stale remote branches (closed superseded i18n/RBAC tips + old `wip/agent-host-autoshelve-*`). Kept `master`, `development`, `gilberto-dev`, and the two newest autoshelve backups. Policy note in `docs/agent-loop.md`.
 - **amvara9 prod-ops agent loop:** Production host runs `AGENT_LOOP_MODE=prod-ops` (Docker log preflight + severe-log alerts only). No development sync, coding, or promote on `/development/pos`; those stay on amvara3. Deploy remains GitHub Actions on push to `master`.
 - **Joined-table Open Menu is party-first:** Open Menu adds to the party’s live ticket instead of a blocking “continue anyway” path that left an empty cart. Multi-ticket groups go to staff orders; **⋯** keeps “this table only”. Optional device preference under Tables header **⋯**. See `docs/0051-table-groups-mvp.md`.

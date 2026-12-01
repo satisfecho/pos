@@ -1,6 +1,6 @@
 # Email Sending Options for POS2 System
 
-> **Research / options comparison - not an implementation backlog.** Day-to-day Gmail/SMTP setup: **[0056-gmail-setup.md](0056-gmail-setup.md)**. Missing reservation confirmation emails: **[0030-reservation-confirmation-email-troubleshooting.md](0030-reservation-confirmation-email-troubleshooting.md)**. Do not treat provider shopping below as open product work.
+> **Research / options comparison - not an implementation backlog.** Current ops (km0digital primary + optional Gmail fallback): **[0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md)**. Day-to-day Gmail/SMTP setup: **[0056-gmail-setup.md](0056-gmail-setup.md)**. Missing reservation confirmation emails: **[0030-reservation-confirmation-email-troubleshooting.md](0030-reservation-confirmation-email-troubleshooting.md)**. Do not treat provider shopping below as open product work.
 
 ## Proton Mail Analysis
 
@@ -117,7 +117,42 @@ If using Proton Mail SMTP:
   - Good developer experience
 - **Best for:** Modern apps, React-based
 
-### Option 2: SMTP with Gmail/Outlook
+### Option 2: Domain mailbox SMTP (km0digital) - **current ops primary**
+
+**Best for:** Production when you already have a domain mailbox (e.g. `hello@yourdomain.com`) and want plain SMTP without a third-party transactional API.
+
+**km0digital** hosts domain mail for Satisfecho. The panel exposes:
+
+| Service | Encryption | Host | Port |
+| --- | --- | --- | --- |
+| SMTP | STARTTLS | `mail.km0digital.com` | **587** (preferred) |
+| SMTPS | SSL | `mail.km0digital.com` | 465 |
+
+Prefer **587**. Outbound **465** may be blocked on some networks.
+
+```env
+SMTP_HOST=mail.km0digital.com
+SMTP_PORT=587
+SMTP_USER=hello@yourdomain.com
+SMTP_PASSWORD=<mailbox_app_password>
+SMTP_USE_TLS=true
+EMAIL_FROM=hello@yourdomain.com
+EMAIL_FROM_NAME=Your Restaurant
+```
+
+Optional Gmail (or other) failover uses `SMTP_FALLBACK_*` / `EMAIL_FALLBACK_FROM` - see **[0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md)**. Do not commit live passwords; use placeholders in docs and `config.env.example`.
+
+**Pros:**
+- Uses the real domain From address (better brand alignment than a free Gmail From)
+- No per-message API vendor lock-in; same `SMTP_*` keys the app already uses
+- Documented primary + fallback layout in ops
+
+**Limitations:**
+- Mailbox/provider sending limits apply (not a dedicated high-volume transactional API)
+- Deliverability depends on domain DNS (SPF, DKIM, DMARC) and provider reputation
+- No built-in SendGrid-style analytics/webhooks unless the panel adds them
+
+### Option 3: SMTP with Gmail/Outlook
 
 **Gmail SMTP:**
 ```env
@@ -132,7 +167,7 @@ SMTP_USE_TLS=true
 - ⚠️ Gmail: 500 emails/day limit
 - ⚠️ Requires app password (2FA needed)
 - ⚠️ Can be marked as spam
-- ⚠️ Not ideal for production
+- ⚠️ Not ideal as sole production primary (fine as optional `SMTP_FALLBACK_*`)
 
 **Outlook SMTP:**
 ```env
@@ -143,7 +178,7 @@ SMTP_PASSWORD=<password>
 SMTP_USE_TLS=true
 ```
 
-### Option 3: Self-Hosted SMTP (Postfix/Sendmail)
+### Option 4: Self-Hosted SMTP (Postfix/Sendmail)
 
 **Pros:**
 - ✅ Full control
@@ -172,8 +207,11 @@ SMTP_PASSWORD=<app_password>
 EMAIL_FROM=your-email@gmail.com
 ```
 
-### **For Production:**
-Use **SendGrid** or **Resend** (best balance of features/price):
+### **For Production (current Satisfecho ops):**
+Use **km0digital** domain mailbox SMTP as primary (`mail.km0digital.com:587`), with optional Gmail `SMTP_FALLBACK_*`. Details: **[0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md)**.
+
+### **For Production (API vendors - research alternatives):**
+Use **SendGrid** or **Resend** if you want analytics, webhooks, and higher volume without a domain mailbox panel:
 
 **SendGrid:**
 - Free tier: 100 emails/day
@@ -248,12 +286,13 @@ resend.emails.send({
 
 | Service | Free Tier | Paid (50k emails) | Best For |
 |---------|-----------|-------------------|----------|
+| **km0digital** | Included with domain mailbox | Mailbox plan | Current ops primary (domain From) |
 | **SendGrid** | 100/day | $19.95/mo | Production, analytics |
 | **Resend** | 3,000/mo | $20/mo | Modern apps |
 | **Mailgun** | 1,000/mo | $35/mo | Developer-friendly |
 | **AWS SES** | 62k/mo* | $5/mo | AWS users, scale |
 | **Proton Mail** | None | €4-8/mo | Privacy-focused |
-| **Gmail** | 500/day | Free | Development only |
+| **Gmail** | 500/day | Free | Dev / optional fallback |
 
 *If running on EC2
 
@@ -261,11 +300,17 @@ resend.emails.send({
 
 ## Decision Matrix
 
+### Choose **km0digital** if:
+- ✅ You already have a domain mailbox on km0digital (or similar)
+- ✅ You want `EMAIL_FROM` on your own domain via SMTP
+- ✅ You are fine with SMTP only (no vendor analytics API)
+- ✅ You want the layout documented in **[0098](0098-smtp-fallback-and-env.md)** (primary + optional fallback)
+
 ### Choose **SendGrid/Resend** if:
 - ✅ You want easy setup
 - ✅ You need analytics
-- ✅ You want reliable delivery
-- ✅ You're building for production
+- ✅ You want reliable delivery at higher volume
+- ✅ You prefer an API over a mailbox panel
 
 ### Choose **Proton Mail** if:
 - ✅ Privacy is top priority
@@ -277,6 +322,7 @@ resend.emails.send({
 - ✅ Just for development/testing
 - ✅ Low volume (< 500/day)
 - ✅ Quick setup needed
+- ✅ Or as optional `SMTP_FALLBACK_*` behind a domain primary
 
 ---
 
@@ -294,20 +340,37 @@ EMAIL_FROM=your-dev-email@gmail.com
 
 ### Phase 2: Production (Choose One)
 
-**Option A: SendGrid (Recommended)**
+**Option A: km0digital domain mailbox (current ops)**
+```env
+SMTP_HOST=mail.km0digital.com
+SMTP_PORT=587
+SMTP_USER=hello@yourdomain.com
+SMTP_PASSWORD=<mailbox_app_password>
+SMTP_USE_TLS=true
+EMAIL_FROM=hello@yourdomain.com
+EMAIL_FROM_NAME=POS2 System
+# Optional failover - see 0098-smtp-fallback-and-env.md
+# SMTP_FALLBACK_HOST=smtp.gmail.com
+# SMTP_FALLBACK_PORT=587
+# SMTP_FALLBACK_USER=your-fallback@gmail.com
+# SMTP_FALLBACK_PASSWORD=<gmail_app_password>
+# SMTP_FALLBACK_USE_TLS=true
+```
+
+**Option B: SendGrid**
 ```env
 SENDGRID_API_KEY=SG.xxxxx
 EMAIL_FROM=noreply@yourdomain.com
 EMAIL_FROM_NAME=POS2 System
 ```
 
-**Option B: Resend**
+**Option C: Resend**
 ```env
 RESEND_API_KEY=re_xxxxx
 EMAIL_FROM=noreply@yourdomain.com
 ```
 
-**Option C: Proton Mail**
+**Option D: Proton Mail**
 ```env
 SMTP_HOST=smtp.protonmail.ch
 SMTP_PORT=587
@@ -321,39 +384,40 @@ EMAIL_FROM=noreply@yourdomain.com
 ## Questions for You
 
 1. **Priority:**
+   - [ ] Domain mailbox / current ops (choose km0digital + optional Gmail fallback)
    - [ ] Privacy (choose Proton Mail)
-   - [ ] Ease of use (choose SendGrid/Resend)
+   - [ ] Ease of use / analytics (choose SendGrid/Resend)
    - [ ] Cost (choose AWS SES or Gmail for dev)
 
 2. **Volume:**
    - [ ] Low (< 1,000/month) - Any service works
-   - [ ] Medium (1,000-10,000/month) - SendGrid/Resend
-   - [ ] High (> 10,000/month) - AWS SES
+   - [ ] Medium (1,000-10,000/month) - km0digital or SendGrid/Resend
+   - [ ] High (> 10,000/month) - AWS SES or a transactional API
 
 3. **Custom Domain:**
-   - [ ] Yes, have domain ready - Can use Proton Mail
+   - [ ] Yes, have domain + mailbox - Prefer km0digital (or Proton)
    - [ ] No, need to set up - Use SendGrid/Resend first
 
 4. **Analytics Needed:**
    - [ ] Yes - SendGrid/Resend
-   - [ ] No - Proton Mail OK
+   - [ ] No - km0digital / Proton Mail OK
 
 ---
 
 ## Final Recommendation
 
-**For POS2 System:**
+**For POS2 System (aligned with current ops):**
 
-1. **Start with SendGrid** (free tier, easy setup)
-2. **Migrate to Proton Mail later** if privacy becomes critical
-3. **Use Gmail SMTP for local development**
+1. **Production:** **km0digital** SMTP (`mail.km0digital.com:587`) as primary; optional Gmail `SMTP_FALLBACK_*` - see **[0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md)**
+2. **Local development:** Gmail SMTP or the same km0digital credentials in private `config.env` (never commit secrets)
+3. **If you need vendor analytics / very high volume:** evaluate SendGrid or Resend as an alternative primary (research options above; not a required migration)
 
 This gives you:
-- ✅ Easy start (SendGrid free tier)
-- ✅ Good deliverability
-- ✅ Analytics
-- ✅ Option to switch to Proton Mail later if needed
+- ✅ Domain-aligned From address
+- ✅ Documented primary + fallback env layout
+- ✅ Gmail still available for dev or failover
+- ✅ Clear comparison if you later shop API vendors
 
 ---
 
-**Which email service would you like to use?**
+Research options above are for comparison only. Day-to-day setup stays in **[0098](0098-smtp-fallback-and-env.md)** and **[0056](0056-gmail-setup.md)**.

@@ -59,7 +59,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 
 | Doc | Description |
 |-----|-------------|
-| [0005-email-sending-options.md](0005-email-sending-options.md) | **Research only** - provider comparison (Proton, SendGrid, Resend, Gmail); not a shipping checklist. Ops: [0056](0056-gmail-setup.md), [0030](0030-reservation-confirmation-email-troubleshooting.md). |
+| [0005-email-sending-options.md](0005-email-sending-options.md) | **Research only** - provider comparison (km0digital, Proton, SendGrid, Resend, Gmail); not a shipping checklist. Ops: [0098](0098-smtp-fallback-and-env.md), [0056](0056-gmail-setup.md), [0030](0030-reservation-confirmation-email-troubleshooting.md). |
 | [0056-gmail-setup.md](0056-gmail-setup.md) | Gmail setup: create account, 2FA, App Password, POS Settings → Email (SMTP). |
 | [0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md) | Global SMTP primary + optional `SMTP_FALLBACK_*`; symlink `.env` → `config.env`; km0digital 587 vs 465. |
 | [0099-prod-log-review-gap-password-reset.md](0099-prod-log-review-gap-password-reset.md) | Why password-reset confirm 500 was latent; 001 local log reviewer skips filing prod ASGI incidents. |
