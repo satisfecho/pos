@@ -572,35 +572,49 @@ def main(argv: list[str] | None = None) -> int:
     # Refresh host list every heartbeat; never auto-probe unless PRINT_AGENT_PROBE=1.
     heartbeat_n = 0
     last_paper_log: object = None
-    while True:
-        try:
-            heartbeat_n += 1
-            report = (
-                startup_report
-                if heartbeat_n == 1
-                else build_printer_report(
-                    dry_run=dry_run,
-                    probe=probe and (heartbeat_n % 30 == 0),
-                )
-            )
-            hb = _request("POST", f"{base}/print-agent/heartbeat", token, report)
-            if isinstance(hb, dict) and hb.get("thermal_paper_mm") is not None:
-                paper_key = (hb.get("thermal_paper_mm"), hb.get("thermal_paper_columns"))
-                if paper_key != last_paper_log:
-                    last_paper_log = paper_key
-                    print(
-                        f"[config] tenant paper={hb.get('thermal_paper_mm')} mm "
-                        f"({hb.get('thermal_paper_columns')} cols)",
-                        flush=True,
+    try:
+        while True:
+            try:
+                heartbeat_n += 1
+                report = (
+                    startup_report
+                    if heartbeat_n == 1
+                    else build_printer_report(
+                        dry_run=dry_run,
+                        probe=probe and (heartbeat_n % 30 == 0),
                     )
-            jobs = _request("GET", f"{base}/print-agent/jobs?limit=10", token)
-            if isinstance(jobs, list):
-                for job in jobs:
-                    process_job(token, base, job, dry_run=dry_run)
-        except Exception as exc:
-            print(f"[poll-error] {exc}", flush=True)
-        time.sleep(max(0.5, poll))
+                )
+                hb = _request("POST", f"{base}/print-agent/heartbeat", token, report)
+                if isinstance(hb, dict) and hb.get("thermal_paper_mm") is not None:
+                    paper_key = (
+                        hb.get("thermal_paper_mm"),
+                        hb.get("thermal_paper_columns"),
+                    )
+                    if paper_key != last_paper_log:
+                        last_paper_log = paper_key
+                        print(
+                            f"[config] tenant paper={hb.get('thermal_paper_mm')} mm "
+                            f"({hb.get('thermal_paper_columns')} cols)",
+                            flush=True,
+                        )
+                jobs = _request("GET", f"{base}/print-agent/jobs?limit=10", token)
+                if isinstance(jobs, list):
+                    for job in jobs:
+                        process_job(token, base, job, dry_run=dry_run)
+            except KeyboardInterrupt:
+                raise
+            except Exception as exc:
+                print(f"[poll-error] {exc}", flush=True)
+            time.sleep(max(0.5, poll))
+    except KeyboardInterrupt:
+        print("\n[stop] interrupted — exiting", flush=True)
+        return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        # Ctrl+C during startup / help path — no traceback.
+        print("\n[stop] interrupted — exiting", flush=True)
+        raise SystemExit(0)
