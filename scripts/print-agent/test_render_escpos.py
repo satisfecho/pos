@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host-side checks for ESC/POS CR+LF (run: python3 scripts/print-agent/test_render_escpos.py)."""
+"""Host-side checks for ESC/POS CR+LF and structured payload render."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from print_agent import render_escpos  # noqa: E402
+from print_agent import render_escpos, render_job_escpos, render_payload_escpos  # noqa: E402
 
 
 def main() -> int:
@@ -19,6 +19,35 @@ def main() -> int:
     assert b"\x1ba\x01" in data
     assert b"RECEIPT\r\n" in data
     print("ok: CR+LF and title emphasis present")
+
+    rich = render_payload_escpos(
+        {
+            "title": "RECEIPT",
+            "business_name": "Demo Bistro",
+            "business_address": "Main St 1",
+            "order_id": 42,
+            "table_name": "T01",
+            "customer_name": "Ada",
+            "total_cents": 1250,
+            "lines": [{"name": "Burger", "quantity": 2, "price_cents": 500}],
+        }
+    )
+    assert b"Demo Bistro\r\n" in rich
+    assert b"TOTAL" in rich
+    assert b"10.00" in rich  # 2x 5.00
+    assert b"12.50" in rich
+    print("ok: structured payload has business header and line totals")
+
+    via_job = render_job_escpos(
+        {
+            "title": "KITCHEN",
+            "order_id": 7,
+            "lines": [{"name": "Soup", "quantity": 1, "price_cents": 0}],
+        }
+    )
+    assert b"KITCHEN\r\n" in via_job
+    assert b"1x Soup\r\n" in via_job
+    print("ok: render_job_escpos kitchen path")
     return 0
 
 

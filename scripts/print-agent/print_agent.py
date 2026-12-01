@@ -121,37 +121,188 @@ def _request(method: str, url: str, token: str, body: dict | None = None) -> obj
         raise RuntimeError(f"HTTP {e.code} {url}: {detail}") from e
 
 
+WIDTH = 32
+
+
+def _cp437(text: str) -> bytes:
+    return (text or "").encode("cp437", errors="replace")
+
+
+def _pad_columns(left: str, right: str, width: int = WIDTH) -> str:
+    left = (left or "").replace("\n", " ").strip()
+    right = (right or "").strip()
+    if len(left) + len(right) + 1 > width:
+        left = left[: max(0, width - len(right) - 1)]
+    space = width - len(left) - len(right)
+    if space < 1:
+        return (left + " " + right)[:width]
+    return left + (" " * space) + right
+
+
+def _fmt_money(cents: int) -> str:
+    return f"{(cents or 0) / 100:.2f}"
+
+
+def _escpos_init(out: bytearray) -> None:
+    out.extend(ESC + b"@")
+
+
+def _escpos_align(out: bytearray, mode: str) -> None:
+    # 0 left, 1 center, 2 right
+    code = {"left": 0, "center": 1, "right": 2}.get(mode, 0)
+    out.extend(ESC + b"a" + bytes([code]))
+
+
+def _escpos_emphasis(out: bytearray, on: bool) -> None:
+    out.extend(ESC + b"E" + (b"\x01" if on else b"\x00"))
+
+
+def _escpos_size(out: bytearray, *, double: bool) -> None:
+    # bit0-3 height, bit4-7 width; 0x30 = double width+height
+    out.extend(ESC + b"!" + (b"\x30" if double else b"\x00"))
+
+
+def _escpos_line(out: bytearray, text: str) -> None:
+    out.extend(_cp437(text))
+    out.extend(b"\r\n")
+
+
+def _escpos_cut(out: bytearray) -> None:
+    out.extend(b"\r\n\r\n\r\n")
+    out.extend(GS + b"V\x00")
+
+
 def render_escpos(plain_text: str) -> bytes:
     """
-    Minimal ESC/POS: init, text, feed, cut.
+    Minimal ESC/POS from plain text: init, CR+LF lines, feed, cut.
 
-    Use CR+LF per line. Many thermal printers treat bare LF as
-    "paper advance only" and keep the column, which prints a staircase.
+    Many thermal printers treat bare LF as feed-only (staircase). Always CR+LF.
+    First non-empty line is centered/bold/double (legacy fallback).
     """
     text = (plain_text or "").replace("\r\n", "\n").replace("\r", "\n")
     lines = text.split("\n")
     out = bytearray()
-    out.extend(ESC + b"@")  # init
+    _escpos_init(out)
     title_done = False
     for line in lines:
-        encoded = line.encode("cp437", errors="replace")
         if not title_done and line.strip():
-            # First content line: centered, bold, double size (RECEIPT / KITCHEN).
-            out.extend(ESC + b"a\x01")  # center
-            out.extend(ESC + b"!\x30")  # double width + height
-            out.extend(ESC + b"E\x01")  # emphasize / bold
-            out.extend(encoded)
-            out.extend(b"\r\n")
-            out.extend(ESC + b"E\x00")
-            out.extend(ESC + b"!\x00")
-            out.extend(ESC + b"a\x00")  # left for the rest
+            _escpos_align(out, "center")
+            _escpos_size(out, double=True)
+            _escpos_emphasis(out, True)
+            _escpos_line(out, line.strip())
+            _escpos_emphasis(out, False)
+            _escpos_size(out, double=False)
+            _escpos_align(out, "left")
             title_done = True
             continue
-        out.extend(encoded)
-        out.extend(b"\r\n")
-    out.extend(b"\r\n\r\n\r\n")
-    out.extend(GS + b"V\x00")  # full cut (many printers ignore if unsupported)
+        _escpos_line(out, line)
+    _escpos_cut(out)
     return bytes(out)
+
+
+def render_payload_escpos(payload: dict) -> bytes:
+    """
+    Richer ESC/POS from structured job payload (business header, items, bold total).
+
+    Still monospace thermal text - not HTML/CSS. Prefer this over plain_text when
+    business_name / lines are present.
+    """
+    title = (payload.get("title") or "RECEIPT").strip() or "RECEIPT"
+    business = (payload.get("business_name") or "").strip()
+    address = (payload.get("business_address") or "").strip()
+    tax_line = (payload.get("tax_line") or "").strip()
+    order_id = payload.get("order_id")
+    table_name = payload.get("table_name") or "-"
+    customer = payload.get("customer_name") or "-"
+    lines = payload.get("lines") if isinstance(payload.get("lines"), list) else []
+    total_cents = int(payload.get("total_cents") or 0)
+    disclaimer = (payload.get("precuenta_disclaimer") or "").strip()
+    sep = "-" * WIDTH
+
+    out = bytearray()
+    _escpos_init(out)
+
+    if business:
+        _escpos_align(out, "center")
+        _escpos_emphasis(out, True)
+        _escpos_size(out, double=True)
+        _escpos_line(out, business[:WIDTH])
+        _escpos_size(out, double=False)
+        _escpos_emphasis(out, False)
+        if address:
+            for part in address.replace(",", "\n").split("\n"):
+                part = part.strip()
+                if part:
+                    _escpos_line(out, part[:WIDTH])
+        if tax_line:
+            _escpos_line(out, tax_line[:WIDTH])
+        _escpos_line(out, sep)
+        _escpos_align(out, "left")
+
+    _escpos_align(out, "center")
+    _escpos_emphasis(out, True)
+    _escpos_size(out, double=True)
+    _escpos_line(out, title[:WIDTH])
+    _escpos_size(out, double=False)
+    _escpos_emphasis(out, False)
+    _escpos_align(out, "left")
+
+    if order_id is not None:
+        _escpos_line(out, f"Order #{order_id}")
+    _escpos_line(out, f"Table: {table_name}")
+    _escpos_line(out, f"Customer: {customer}")
+    _escpos_line(out, sep)
+
+    is_receipt = title.upper() == "RECEIPT"
+    for ln in lines:
+        if not isinstance(ln, dict):
+            continue
+        qty = int(ln.get("quantity") or 1)
+        name = str(ln.get("name") or "Item")
+        unit = int(ln.get("price_cents") or 0)
+        label = f"{qty}x {name}"
+        if is_receipt:
+            _escpos_line(out, _pad_columns(label, _fmt_money(qty * unit)))
+        else:
+            _escpos_line(out, label[:WIDTH])
+        notes = (ln.get("notes") or "").strip()
+        if notes:
+            _escpos_line(out, f"  {notes}"[:WIDTH])
+
+    if is_receipt:
+        _escpos_line(out, sep)
+        _escpos_emphasis(out, True)
+        _escpos_size(out, double=True)
+        _escpos_line(out, _pad_columns("TOTAL", _fmt_money(total_cents)))
+        _escpos_size(out, double=False)
+        _escpos_emphasis(out, False)
+        tse = payload.get("tse") if isinstance(payload.get("tse"), dict) else None
+        if tse:
+            _escpos_line(out, sep)
+            _escpos_line(out, "TSE (KassenSichV)")
+            _escpos_line(out, f"Serial: {tse.get('tse_serial') or '-'}"[:WIDTH])
+            _escpos_line(out, f"SigCounter: {tse.get('signature_counter')}"[:WIDTH])
+            _escpos_line(out, f"Time: {tse.get('time_start') or '-'}"[:WIDTH])
+        if disclaimer:
+            _escpos_line(out, sep)
+            for part in disclaimer.split("\n"):
+                _escpos_line(out, part[:WIDTH])
+
+    _escpos_cut(out)
+    return bytes(out)
+
+
+def render_job_escpos(payload: dict) -> bytes:
+    """Prefer structured payload; fall back to plain_text ESC/POS."""
+    if not isinstance(payload, dict):
+        return render_escpos("")
+    if payload.get("business_name") or payload.get("lines") or payload.get("order_id") is not None:
+        return render_payload_escpos(payload)
+    plain = payload.get("plain_text") or ""
+    if not plain and payload.get("lines"):
+        lines = [f"{ln.get('quantity', 1)}x {ln.get('name', '')}" for ln in payload["lines"]]
+        plain = "\n".join(lines) + "\n"
+    return render_escpos(plain)
 
 
 def resolve_printer(role: str) -> tuple[str, int]:
@@ -181,6 +332,40 @@ def _printer_source(role: str) -> str:
     return "default 127.0.0.1"
 
 
+def probe_printer_model(host: str, port: int) -> str:
+    """
+    Best-effort model probe over raw TCP :9100 (Epson-style GS I).
+
+    Many printers ignore this or do not reply on JetDirect. Returns a short
+    label; never raises.
+    """
+    try:
+        with socket.create_connection((host, port), timeout=2.0) as sock:
+            sock.settimeout(1.2)
+            # GS I 1 = printer model ID (Epson ESC/POS family)
+            sock.sendall(GS + b"I\x01")
+            chunks: list[bytes] = []
+            try:
+                while True:
+                    block = sock.recv(128)
+                    if not block:
+                        break
+                    chunks.append(block)
+                    if len(b"".join(chunks)) > 256:
+                        break
+            except socket.timeout:
+                pass
+            raw = b"".join(chunks)
+            if not raw:
+                return "no-reply (common on raw :9100)"
+            text = raw.split(b"\x00")[0].decode("ascii", errors="replace").strip()
+            if text:
+                return text[:80]
+            return f"raw:{raw[:24]!r}"
+    except OSError as exc:
+        return f"unreachable ({exc})"
+
+
 def log_printer_config(*, dry_run: bool) -> None:
     """Print resolved kitchen/receipt targets at startup (LAN env, not cloud DB)."""
     kitchen_host, kitchen_port = resolve_printer("kitchen")
@@ -201,12 +386,28 @@ def log_printer_config(*, dry_run: bool) -> None:
             "(TCP to the hosts above is skipped)",
             flush=True,
         )
+        print(
+            "[printers] model probe skipped in dry-run "
+            "(raw :9100 has no reliable auto-detect on all brands)",
+            flush=True,
+        )
     else:
         print(
             "[printers] IPs come from this machine's env "
             "(KITCHEN_PRINTER_HOST / RECEIPT_PRINTER_HOST), not from the cloud DB.",
             flush=True,
         )
+        seen: set[tuple[str, int]] = set()
+        for role, host, port in (
+            ("kitchen", kitchen_host, kitchen_port),
+            ("receipt", receipt_host, receipt_port),
+        ):
+            key = (host, port)
+            if key in seen:
+                continue
+            seen.add(key)
+            model = probe_printer_model(host, port)
+            print(f"[printers] probe {role} {host}:{port} -> {model}", flush=True)
 
 
 def send_to_printer(role: str, data: bytes, *, dry_run: bool) -> None:
@@ -231,11 +432,9 @@ def process_job(token: str, base: str, job: dict, *, dry_run: bool) -> None:
     job_id = job["id"]
     role = job.get("printer_role") or job.get("job_type") or "receipt"
     payload = job.get("payload") or {}
-    plain = payload.get("plain_text") or ""
-    if not plain and payload.get("lines"):
-        lines = [f"{ln.get('quantity', 1)}x {ln.get('name', '')}" for ln in payload["lines"]]
-        plain = "\n".join(lines) + "\n"
-    data = render_escpos(plain)
+    if not isinstance(payload, dict):
+        payload = {}
+    data = render_job_escpos(payload)
     try:
         send_to_printer(role, data, dry_run=dry_run)
         _request(

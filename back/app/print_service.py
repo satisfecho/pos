@@ -299,22 +299,42 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
     total_cents = _order_total_cents(session, items, order)
     title = "KITCHEN" if job_type == "kitchen" else "RECEIPT"
     sep = "-" * RECEIPT_WIDTH
-    plain_lines = [
-        title,
-        f"Order #{order.id}",
-        f"Table: {table_name or '-'}",
-        f"Customer: {order.customer_name or '-'}",
-        sep,
-    ]
+    tenant = session.get(models.Tenant, order.tenant_id) if order.tenant_id else None
+    business_name = (tenant.name or "").strip() if tenant else ""
+    business_address = (tenant.address or "").strip() if tenant else ""
+    tax_bits: list[str] = []
+    if tenant and (tenant.tax_id or "").strip():
+        tax_bits.append(f"Tax ID: {tenant.tax_id.strip()}")
+    if tenant and (getattr(tenant, "cif", None) or "").strip():
+        tax_bits.append(f"CIF: {str(tenant.cif).strip()}")
+    plain_lines: list[str] = []
+    if business_name:
+        plain_lines.append(business_name)
+    if business_address:
+        plain_lines.append(business_address)
+    if tax_bits:
+        plain_lines.append(" | ".join(tax_bits))
+    if plain_lines:
+        plain_lines.append(sep)
+    plain_lines.extend(
+        [
+            title,
+            f"Order #{order.id}",
+            f"Table: {table_name or '-'}",
+            f"Customer: {order.customer_name or '-'}",
+            sep,
+        ]
+    )
     for line in lines:
-        qty_name = f"{line['quantity']}x {line['name']}"
+        qty = int(line.get("quantity") or 1)
+        unit = int(line.get("price_cents") or 0)
+        qty_name = f"{qty}x {line['name']}"
         if job_type == "receipt":
-            plain_lines.append(_pad_columns(qty_name, _fmt_money(int(line.get("price_cents") or 0))))
+            plain_lines.append(_pad_columns(qty_name, _fmt_money(qty * unit)))
         else:
             plain_lines.append(qty_name)
         if line.get("notes"):
             plain_lines.append(f"  {line['notes']}")
-    tenant = session.get(models.Tenant, order.tenant_id) if order.tenant_id else None
     if job_type == "receipt":
         plain_lines.append(sep)
         plain_lines.append(_pad_columns("TOTAL", _fmt_money(total_cents)))
@@ -346,6 +366,9 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
         "order_id": order.id,
         "table_name": table_name,
         "customer_name": order.customer_name,
+        "business_name": business_name or None,
+        "business_address": business_address or None,
+        "tax_line": " | ".join(tax_bits) if tax_bits else None,
         "total_cents": total_cents,
         "lines": lines,
         "plain_text": "\n".join(plain_lines),

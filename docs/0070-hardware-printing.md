@@ -118,9 +118,24 @@ Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser pr
 
 ### Browser preview vs agent print
 
-Staff UI can show a **browser HTML** preview (CSS layout). The LAN agent does **not** print that HTML. It sends **ESC/POS** text built from the job `plain_text` (monospace thermal layout). That will never match the browser preview pixel-for-pixel; it should still be a readable left-aligned ticket with a bold title and price columns.
+Staff UI can show a **browser HTML** preview (logo, CSS tables, proportional fonts). That looks “modern” because Chrome/Edge lay out HTML.
 
-If the paper shows a **staircase** (each line starts further right), the printer treated bare LF as “feed only”. The agent script uses **CR+LF** per line to reset the column (`scripts/print-agent/print_agent.py` → `render_escpos`). Restart the agent after updating the script.
+The LAN agent talks to a **thermal receipt printer** on TCP `:9100` with **ESC/POS** (monospace columns, bold/double-size, cut). That is the same class of output restaurants have used for decades. It cannot replay the browser CSS page.
+
+| | Browser / preview | Print agent |
+|---|-------------------|-------------|
+| Engine | HTML + CSS | ESC/POS bytes |
+| Logo / colors | Yes | Not yet (raster logo is a later option) |
+| Layout | Flexible | ~32 character columns |
+| Target | A4 / system dialog | 58/80 mm kitchen roll |
+
+The agent still improves the ticket when possible: business name header, CR+LF (no staircase), centered title, price columns, bold TOTAL. Restart `print_agent.py` after updates.
+
+### Printer model detection
+
+**Not reliable as auto-config.** Raw JetDirect `:9100` is usually write-only. On start the agent may send Epson-style `GS I` and log a probe result (`[printers] probe …`). Many brands return nothing; that is normal. Keep setting `KITCHEN_PRINTER_HOST` / `RECEIPT_PRINTER_HOST` yourself.
+
+Future options (not MVP): SNMP / mDNS discovery, CUPS queues, or optional Settings fields for model hints.
 
 ### Troubleshooting
 
