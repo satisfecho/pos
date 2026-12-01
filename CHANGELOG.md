@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **About company location:** Amvara Consulting S.L. copy now says based in Barcelona, Spain (no El Masnou).
+
 ## [2.2.0] - 2026-12-01
 
 Production catch-up release: everything verified on `development` since **2.1.207** (amvara9 was still on that build). This cut brings owners stronger daily ops, Spain fiscal TEST readiness, safer money controls, and a fresher staff client.
