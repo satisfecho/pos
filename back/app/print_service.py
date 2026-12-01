@@ -217,6 +217,26 @@ def _default_role(job_type: str) -> str:
     return "kitchen" if job_type == "kitchen" else "receipt"
 
 
+# Typical 58mm ESC/POS width in columns (CP437 / monospace).
+RECEIPT_WIDTH = 32
+
+
+def _fmt_money(cents: int) -> str:
+    return f"{(cents or 0) / 100:.2f}"
+
+
+def _pad_columns(left: str, right: str, width: int = RECEIPT_WIDTH) -> str:
+    """Left + right-aligned price on one thermal line."""
+    left = (left or "").replace("\n", " ").strip()
+    right = (right or "").strip()
+    if len(left) + len(right) + 1 > width:
+        left = left[: max(0, width - len(right) - 1)]
+    space = width - len(left) - len(right)
+    if space < 1:
+        return (left + " " + right)[:width]
+    return left + (" " * space) + right
+
+
 def _order_table_name(session: Session, order: models.Order) -> str | None:
     if order.table_id is None:
         if getattr(order, "order_channel", None) == models.OrderChannel.satisfecho_delivery:
@@ -278,40 +298,45 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
     table_name = _order_table_name(session, order)
     total_cents = _order_total_cents(session, items, order)
     title = "KITCHEN" if job_type == "kitchen" else "RECEIPT"
+    sep = "-" * RECEIPT_WIDTH
     plain_lines = [
         title,
         f"Order #{order.id}",
-        f"Table: {table_name or '—'}",
-        f"Customer: {order.customer_name or '—'}",
-        "-" * 32,
+        f"Table: {table_name or '-'}",
+        f"Customer: {order.customer_name or '-'}",
+        sep,
     ]
     for line in lines:
-        plain_lines.append(f"{line['quantity']}x {line['name']}")
+        qty_name = f"{line['quantity']}x {line['name']}"
+        if job_type == "receipt":
+            plain_lines.append(_pad_columns(qty_name, _fmt_money(int(line.get("price_cents") or 0))))
+        else:
+            plain_lines.append(qty_name)
         if line.get("notes"):
             plain_lines.append(f"  {line['notes']}")
     tenant = session.get(models.Tenant, order.tenant_id) if order.tenant_id else None
     if job_type == "receipt":
-        plain_lines.append("-" * 32)
-        plain_lines.append(f"TOTAL: {total_cents / 100:.2f}")
+        plain_lines.append(sep)
+        plain_lines.append(_pad_columns("TOTAL", _fmt_money(total_cents)))
         try:
             from app.tse_service import get_sale_tse, receipt_fields_dict
 
             tse_row = get_sale_tse(session, order.tenant_id, order.id)  # type: ignore[arg-type]
             tse_fields = receipt_fields_dict(tse_row)
             if tse_fields:
-                plain_lines.append("-" * 32)
+                plain_lines.append(sep)
                 plain_lines.append("TSE (KassenSichV)")
-                plain_lines.append(f"Serial: {tse_fields.get('tse_serial') or '—'}")
+                plain_lines.append(f"Serial: {tse_fields.get('tse_serial') or '-'}")
                 plain_lines.append(f"SigCounter: {tse_fields.get('signature_counter')}")
-                plain_lines.append(f"Time: {tse_fields.get('time_start') or '—'}")
+                plain_lines.append(f"Time: {tse_fields.get('time_start') or '-'}")
                 sig = (tse_fields.get("signature_value") or "")[:32]
                 if sig:
-                    plain_lines.append(f"Sig: {sig}…")
+                    plain_lines.append(f"Sig: {sig}...")
         except Exception:
             tse_fields = None
         # Non-fiscal guest bill / pre-cuenta disclaimer (#475); never on kitchen tickets.
         if precuenta_disclaimer_enabled(tenant):
-            plain_lines.append("-" * 32)
+            plain_lines.append(sep)
             plain_lines.append(precuenta_disclaimer_text(tenant))
     else:
         tse_fields = None

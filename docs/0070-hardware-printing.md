@@ -116,6 +116,12 @@ Non-fiscal guest bills (browser invoice print **without** a VeriFactu fiscal alt
 
 Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser prints keep their own verification block and do **not** use this disclaimer. Kitchen tickets never include it. See also `docs/0017-billing-customers-factura.md`.
 
+### Browser preview vs agent print
+
+Staff UI can show a **browser HTML** preview (CSS layout). The LAN agent does **not** print that HTML. It sends **ESC/POS** text built from the job `plain_text` (monospace thermal layout). That will never match the browser preview pixel-for-pixel; it should still be a readable left-aligned ticket with a bold title and price columns.
+
+If the paper shows a **staircase** (each line starts further right), the printer treated bare LF as “feed only”. The agent script uses **CR+LF** per line to reset the column (`scripts/print-agent/print_agent.py` → `render_escpos`). Restart the agent after updating the script.
+
 ### Troubleshooting
 
 | Symptom | Check |
@@ -124,5 +130,6 @@ Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser pr
 | Jobs stay `pending` | Agent process running? Heartbeat succeeding? |
 | TCP print fails | Printer IP/port `:9100`, same LAN as agent; try `PRINT_AGENT_DRY_RUN=1` first |
 | Browser dialog still appears | Expected when `agent_online` is false |
+| Staircase / skewed text | Old agent binary still running? Update/restart `print_agent.py` (CR+LF fix). Confirm dry-run file uses `\r\n` |
 
 See also `docs/PRINTING.md` (design background) and `docs/0015-kitchen-display.md` / `docs/0017-billing-customers-factura.md`.

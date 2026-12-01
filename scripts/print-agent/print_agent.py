@@ -122,17 +122,34 @@ def _request(method: str, url: str, token: str, body: dict | None = None) -> obj
 
 
 def render_escpos(plain_text: str) -> bytes:
-    """Minimal ESC/POS: init, text, feed, partial cut."""
+    """
+    Minimal ESC/POS: init, text, feed, cut.
+
+    Use CR+LF per line. Many thermal printers treat bare LF as
+    "paper advance only" and keep the column, which prints a staircase.
+    """
     text = (plain_text or "").replace("\r\n", "\n").replace("\r", "\n")
-    # Prefer CP437-safe ASCII; drop unsupported chars.
-    payload = text.encode("cp437", errors="replace")
+    lines = text.split("\n")
     out = bytearray()
-    out.extend(ESC + b"@" )  # init
-    out.extend(ESC + b"a\x00")  # left align
-    out.extend(payload)
-    if not payload.endswith(b"\n"):
-        out.extend(b"\n")
-    out.extend(b"\n\n\n")
+    out.extend(ESC + b"@")  # init
+    title_done = False
+    for line in lines:
+        encoded = line.encode("cp437", errors="replace")
+        if not title_done and line.strip():
+            # First content line: centered, bold, double size (RECEIPT / KITCHEN).
+            out.extend(ESC + b"a\x01")  # center
+            out.extend(ESC + b"!\x30")  # double width + height
+            out.extend(ESC + b"E\x01")  # emphasize / bold
+            out.extend(encoded)
+            out.extend(b"\r\n")
+            out.extend(ESC + b"E\x00")
+            out.extend(ESC + b"!\x00")
+            out.extend(ESC + b"a\x00")  # left for the rest
+            title_done = True
+            continue
+        out.extend(encoded)
+        out.extend(b"\r\n")
+    out.extend(b"\r\n\r\n\r\n")
     out.extend(GS + b"V\x00")  # full cut (many printers ignore if unsupported)
     return bytes(out)
 

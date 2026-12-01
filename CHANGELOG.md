@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Print agent staircase receipts:** ESC/POS output uses CR+LF per line (many printers treat bare LF as feed-only and skew text). Title is centered/bold; receipt `plain_text` aligns item prices on 32 columns. Docs clarify browser HTML preview vs thermal agent print (`docs/0070-hardware-printing.md`).
 - **Settings careers toggle spacing:** Reservations → Careers uses the same switch + label layout as neighboring toggles so the label is not tight against the control.
 - **Loyalty save toast:** Settings → Loyalty save feedback uses a top toast (auto-hide) instead of inline “Success” next to the button.
 - **Settings save toast:** Success (and save-error) toasts auto-hide after 4 seconds instead of lingering for 60 seconds.
