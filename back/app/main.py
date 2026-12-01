@@ -141,6 +141,7 @@ from . import loyalty_wallet
 from . import promo_service as promo_svc
 from . import order_payment_service as order_pay_svc
 from . import order_audit as order_audit_svc
+from . import tenant_activity as tenant_activity_svc
 from . import staff_otp_policy as staff_otp_policy_svc
 from . import strict_must_pay as strict_must_pay_svc
 from .order_discounts import order_level_discount_cents
@@ -492,6 +493,51 @@ def _bearer_or_cookie_access_token(request: Request) -> str | None:
     if auth.lower().startswith("bearer "):
         return auth[7:].strip()
     return None
+
+
+@app.middleware("http")
+async def request_context_middleware(request: Request, call_next):
+    """Attach X-Request-ID and emit a compact access log line for devops."""
+    incoming = (request.headers.get("x-request-id") or "").strip()
+    request_id = incoming[:128] if incoming else str(uuid4())
+    request.state.request_id = request_id
+    started = _time.perf_counter()
+    tenant_id: int | None = None
+    user_sub: str | None = None
+    token = _bearer_or_cookie_access_token(request)
+    if token:
+        try:
+            from jose import jwt
+
+            payload = jwt.decode(
+                token, settings.secret_key, algorithms=[settings.algorithm]
+            )
+            raw_tid = payload.get("tenant_id")
+            if raw_tid is not None:
+                tenant_id = int(raw_tid)
+            sub = payload.get("sub")
+            if isinstance(sub, str) and sub.strip():
+                user_sub = sub.strip()[:120]
+        except Exception:
+            pass
+    request.state.tenant_id = tenant_id
+    request.state.user_sub = user_sub
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    path = request.url.path or ""
+    if path not in ("/health", "/healthz", "/ready") and not path.startswith("/assets"):
+        duration_ms = int((_time.perf_counter() - started) * 1000)
+        logging.getLogger("pos.access").info(
+            "request_id=%s method=%s path=%s status=%s duration_ms=%s tenant_id=%s user=%s",
+            request_id,
+            request.method,
+            path,
+            getattr(response, "status_code", "?"),
+            duration_ms,
+            tenant_id if tenant_id is not None else "-",
+            user_sub or "-",
+        )
+    return response
 
 
 @app.middleware("http")
@@ -3457,8 +3503,58 @@ def _record_login_event(session: Session, user: models.User, scope: str | None) 
         login_scope=_login_scope_label(user, scope),
     )
     session.add(event)
+    if user.tenant_id is not None:
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=user.tenant_id,
+            actor_user_id=user.id,
+            action=tenant_activity_svc.ACTION_LOGIN_OK,
+            summary=f"Login OK ({_login_scope_label(user, scope)})",
+            payload={
+                "scope": _login_scope_label(user, scope),
+                "role": user.role.value if user.role else None,
+                "email_hint": tenant_activity_svc.mask_email(user.email),
+            },
+        )
     session.commit()
     inactive_tenant_svc.clear_inactivity_warning_on_login(session, user)
+
+
+def _record_login_failure(
+    session: Session,
+    *,
+    email: str,
+    user: models.User | None,
+    tenant_id_hint: int | None,
+    scope: str | None,
+) -> None:
+    """Owner-visible failed login when we can attribute a tenant. No password stored."""
+    tid = user.tenant_id if user is not None else tenant_id_hint
+    if tid is None:
+        logging.getLogger("pos.access").warning(
+            "login_fail scope=%s email_hint=%s tenant=-",
+            scope or "-",
+            tenant_activity_svc.mask_email(email),
+        )
+        return
+    tenant_activity_svc.record_activity(
+        session,
+        tenant_id=int(tid),
+        actor_user_id=user.id if user is not None else None,
+        action=tenant_activity_svc.ACTION_LOGIN_FAIL,
+        summary=f"Failed login ({scope or 'tenant'}) for {tenant_activity_svc.mask_email(email)}",
+        payload={
+            "scope": scope or "tenant",
+            "email_hint": tenant_activity_svc.mask_email(email),
+            "user_found": user is not None,
+            "role": user.role.value if user is not None and user.role else None,
+        },
+    )
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        logging.getLogger(__name__).exception("login_fail activity commit failed")
 
 
 @app.get("/captcha/challenge")
@@ -3520,6 +3616,13 @@ def login_for_access_token(
         form_data.password, user.hashed_password
     ):
         login_captcha.record_failure(client_key)
+        _record_login_failure(
+            session,
+            email=form_data.username,
+            user=user,
+            tenant_id_hint=tenant_id,
+            scope=scope,
+        )
         content: dict[str, Any] = {
             "detail": api_error_payload("incorrect_username_or_password", lang),
         }
@@ -4524,6 +4627,20 @@ def create_user(
         tenant_id=current_user.tenant_id,
     )
     session.add(new_user)
+    session.flush()
+    if current_user.tenant_id is not None and new_user.id is not None:
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_USER_CREATE,
+            summary=f"Created user {tenant_activity_svc.mask_email(new_user.email)} ({new_user.role.value})",
+            payload={
+                "target_user_id": new_user.id,
+                "role": new_user.role.value,
+                "email_hint": tenant_activity_svc.mask_email(new_user.email),
+            },
+        )
     session.commit()
     session.refresh(new_user)
     
@@ -4567,6 +4684,8 @@ def update_user(
         )
     
     # Check if trying to change role
+    role_changed_from: str | None = None
+    role_changed_to: str | None = None
     if user_data.role is not None and user_data.role != target_user.role:
         # Verify can assign this role
         if not can_manage_user(current_user, user_data.role):
@@ -4582,6 +4701,8 @@ def update_user(
                 detail="Cannot demote yourself from owner role"
             )
         
+        role_changed_from = target_user.role.value if target_user.role else None
+        role_changed_to = user_data.role.value
         target_user.role = user_data.role
     
     # Update other fields
@@ -4634,6 +4755,27 @@ def update_user(
         target_user.token_version += 1
     
     session.add(target_user)
+    if (
+        role_changed_from is not None
+        and role_changed_to is not None
+        and current_user.tenant_id is not None
+    ):
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_USER_ROLE_CHANGE,
+            summary=(
+                f"Role change {tenant_activity_svc.mask_email(target_user.email)}: "
+                f"{role_changed_from} -> {role_changed_to}"
+            ),
+            payload={
+                "target_user_id": target_user.id,
+                "from_role": role_changed_from,
+                "to_role": role_changed_to,
+                "email_hint": tenant_activity_svc.mask_email(target_user.email),
+            },
+        )
     session.commit()
     session.refresh(target_user)
     
@@ -4677,6 +4819,23 @@ def delete_user(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Cannot delete an owner"
+        )
+
+    if current_user.tenant_id is not None:
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_USER_DELETE,
+            summary=(
+                f"Deleted user {tenant_activity_svc.mask_email(target_user.email)} "
+                f"({target_user.role.value if target_user.role else '?'})"
+            ),
+            payload={
+                "target_user_id": target_user.id,
+                "role": target_user.role.value if target_user.role else None,
+                "email_hint": tenant_activity_svc.mask_email(target_user.email),
+            },
         )
     
     session.delete(target_user)
@@ -4922,6 +5081,8 @@ def update_tenant_settings(
 
     if not tenant:
         raise HTTPException(status_code=404, detail="Tenant not found")
+
+    cash_before = tenant_activity_svc.snapshot_cash_settings(tenant)
 
     # Update fields if provided (convert empty strings to None)
     if tenant_update.name is not None:
@@ -5627,6 +5788,19 @@ def update_tenant_settings(
     from .tenant_public_slug import ensure_tenant_public_slug
 
     ensure_tenant_public_slug(session, tenant)
+
+    cash_after = tenant_activity_svc.snapshot_cash_settings(tenant)
+    cash_changed = tenant_activity_svc.diff_cash_settings(cash_before, cash_after)
+    if cash_changed and current_user.tenant_id is not None:
+        keys = ", ".join(sorted(cash_changed.keys()))
+        tenant_activity_svc.record_activity(
+            session,
+            tenant_id=current_user.tenant_id,
+            actor_user_id=current_user.id,
+            action=tenant_activity_svc.ACTION_CASH_SETTINGS_CHANGE,
+            summary=f"Cash/security settings changed: {keys}",
+            payload={"changes": cash_changed},
+        )
 
     session.add(tenant)
     session.commit()
@@ -10685,7 +10859,6 @@ def create_table_group(
     for t in to_add:
         t.table_group_id = g_id
         session.add(t)
-    session.commit()
     member_ids = sorted(
         {
             m.id
@@ -10693,6 +10866,29 @@ def create_table_group(
             if m.id is not None
         }
     )
+    names = [
+        ((m.name or "").strip() or f"#{m.id}")
+        for m in _tables_in_group(session, current_user.tenant_id, g_id)
+    ]
+    join_kind = "expand" if expand_gid is not None else "create"
+    if len(busy_names) > 1 and body.allow_multiple_occupied:
+        join_kind = "join_anyway"
+    tenant_activity_svc.record_activity(
+        session,
+        tenant_id=current_user.tenant_id,
+        actor_user_id=current_user.id,
+        action=tenant_activity_svc.ACTION_TABLE_JOIN,
+        summary=f"Joined tables ({join_kind}): {', '.join(names)}",
+        payload={
+            "group_id": g_id,
+            "table_ids": member_ids,
+            "table_names": names,
+            "join_kind": join_kind,
+            "allow_multiple_occupied": bool(body.allow_multiple_occupied),
+            "busy_tables": busy_names,
+        },
+    )
+    session.commit()
     # JSONResponse so slowapi can inject rate-limit headers (requires a Response instance)
     return JSONResponse(
         content={
@@ -10862,10 +11058,23 @@ def delete_table_group(
         raise HTTPException(status_code=404, detail="Table group not found")
     members = _tables_in_group(session, current_user.tenant_id, group_id)
     member_ids = [m.id for m in members if m.id is not None]
+    names = [((m.name or "").strip() or f"#{m.id}") for m in members]
     for t in members:
         t.table_group_id = None
         session.add(t)
     session.delete(g)
+    tenant_activity_svc.record_activity(
+        session,
+        tenant_id=current_user.tenant_id,
+        actor_user_id=current_user.id,
+        action=tenant_activity_svc.ACTION_TABLE_UNJOIN,
+        summary=f"Unjoined tables: {', '.join(names)}",
+        payload={
+            "group_id": group_id,
+            "table_ids": member_ids,
+            "table_names": names,
+        },
+    )
     session.commit()
     return JSONResponse(
         content={"dissolved": True, "id": group_id, "table_ids": member_ids},
@@ -16483,6 +16692,99 @@ def get_order_change_events(
         ],
         "count": len(events),
     }
+
+
+def _activity_actor_names(
+    session: Session, events: list[models.TenantActivityEvent]
+) -> dict[int, str]:
+    ids = {e.actor_user_id for e in events if e.actor_user_id}
+    if not ids:
+        return {}
+    users = session.exec(select(models.User).where(models.User.id.in_(ids))).all()
+    out: dict[int, str] = {}
+    for u in users:
+        if u.id is None:
+            continue
+        name = (u.full_name or "").strip() or (u.email or "").strip() or f"user:{u.id}"
+        out[u.id] = name
+    return out
+
+
+@app.get("/tenant/activity-events")
+def list_tenant_activity_events(
+    current_user: Annotated[
+        models.User, Depends(require_role(models.UserRole.owner, models.UserRole.admin))
+    ],
+    session: Session = Depends(get_session),
+    from_date: date | None = Query(None, description="Inclusive start date (UTC calendar day)"),
+    to_date: date | None = Query(None, description="Inclusive end date"),
+    category: str | None = Query(
+        None, description="Optional group: login, staff, floor, cash"
+    ),
+    action: str | None = Query(None, description="Optional exact action filter"),
+    limit: int = Query(200, ge=1, le=500),
+) -> dict:
+    """Owner/admin: security and floor activity (failed logins, roles, joins, cash settings)."""
+    stmt = select(models.TenantActivityEvent).where(
+        models.TenantActivityEvent.tenant_id == current_user.tenant_id
+    )
+    cat = (category or "").strip().lower()
+    if cat and cat in tenant_activity_svc.CATEGORY_ACTIONS:
+        stmt = stmt.where(
+            models.TenantActivityEvent.action.in_(
+                tenant_activity_svc.CATEGORY_ACTIONS[cat]
+            )
+        )
+    if action:
+        stmt = stmt.where(models.TenantActivityEvent.action == action.strip()[:64])
+    if from_date is not None:
+        start = datetime.combine(from_date, time.min, tzinfo=timezone.utc)
+        stmt = stmt.where(models.TenantActivityEvent.created_at >= start)
+    if to_date is not None:
+        end = datetime.combine(to_date, time.max, tzinfo=timezone.utc)
+        stmt = stmt.where(models.TenantActivityEvent.created_at <= end)
+    stmt = stmt.order_by(models.TenantActivityEvent.created_at.desc()).limit(limit)
+    events = list(session.exec(stmt).all())
+    names = _activity_actor_names(session, events)
+    return {
+        "events": [
+            tenant_activity_svc.event_to_dict(
+                e, actor_name=names.get(e.actor_user_id) if e.actor_user_id else None
+            )
+            for e in events
+        ],
+        "count": len(events),
+    }
+
+
+class ClientErrorBody(_BaseModel):
+    message: str = Field(default="", max_length=500)
+    source: str | None = Field(default=None, max_length=64)
+    path: str | None = Field(default=None, max_length=300)
+    request_id: str | None = Field(default=None, max_length=128)
+    stack: str | None = Field(default=None, max_length=2000)
+
+
+@app.post("/client-errors")
+@limiter.limit("30/minute")
+def post_client_error(
+    request: Request,
+    body: ClientErrorBody,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_READ))],
+) -> dict:
+    """Staff UI error report for devops logs (not shown in owner audit)."""
+    rid = (body.request_id or getattr(request.state, "request_id", None) or "").strip()
+    logging.getLogger("pos.client").warning(
+        "client_error request_id=%s tenant_id=%s user_id=%s source=%s path=%s message=%s stack=%s",
+        rid or "-",
+        current_user.tenant_id if current_user.tenant_id is not None else "-",
+        current_user.id if current_user.id is not None else "-",
+        (body.source or "ui")[:64],
+        (body.path or "")[:300],
+        (body.message or "")[:500],
+        (body.stack or "")[:2000],
+    )
+    return {"ok": True, "request_id": rid or None}
 
 
 @app.post("/orders/{order_id}/payments")

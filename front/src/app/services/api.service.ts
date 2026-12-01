@@ -1816,6 +1816,17 @@ export interface OrderChangeEvent {
   created_at: string | null;
 }
 
+/** Owner/admin security & floor activity row. */
+export interface TenantActivityEvent {
+  id: number;
+  actor_user_id: number | null;
+  actor_name?: string | null;
+  action: string;
+  summary: string;
+  payload?: Record<string, unknown> | null;
+  created_at: string | null;
+}
+
 export interface Order {
   id: number;
   table_name: string;
@@ -3765,6 +3776,38 @@ export class ApiService {
     return this.http.get<{ events: OrderChangeEvent[]; count: number }>(
       `${this.apiUrl}/orders/change-events`,
       { params },
+    );
+  }
+
+  listTenantActivityEvents(opts?: {
+    fromDate?: string;
+    toDate?: string;
+    category?: string;
+    action?: string;
+    limit?: number;
+  }): Observable<{ events: TenantActivityEvent[]; count: number }> {
+    let params = new HttpParams();
+    if (opts?.fromDate) params = params.set('from_date', opts.fromDate);
+    if (opts?.toDate) params = params.set('to_date', opts.toDate);
+    if (opts?.category) params = params.set('category', opts.category);
+    if (opts?.action) params = params.set('action', opts.action);
+    if (opts?.limit != null) params = params.set('limit', String(opts.limit));
+    return this.http.get<{ events: TenantActivityEvent[]; count: number }>(
+      `${this.apiUrl}/tenant/activity-events`,
+      { params },
+    );
+  }
+
+  reportClientError(body: {
+    message: string;
+    source?: string;
+    path?: string;
+    request_id?: string | null;
+    stack?: string;
+  }): Observable<{ ok: boolean; request_id?: string | null }> {
+    return this.http.post<{ ok: boolean; request_id?: string | null }>(
+      `${this.apiUrl}/client-errors`,
+      body,
     );
   }
 

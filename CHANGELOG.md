@@ -60,6 +60,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings cash-only checkbox:** Stop applying full-width text-input styles to checkboxes so Setup / Payments “Cash-only” control stays compact.
 - **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
 
+
+## [2.2.1] - 2026-12-01
+
+### Added
+
+- **Security & activity audit:** Owner/admin Reports section for failed/OK logins, staff create/delete/role changes, table join/unjoin, and cash/security settings (`tenant_activity_event`). Devops: `X-Request-ID` on API responses, access logs, and staff UI error reports (`POST /client-errors`). See `docs/0105-tenant-activity-audit.md`.
+
 ## [2.2.0] - 2026-12-01
 
 Production catch-up release: everything verified on `development` since **2.1.207** (amvara9 was still on that build). This cut brings owners stronger daily ops, Spain fiscal TEST readiness, safer money controls, and a fresher staff client.

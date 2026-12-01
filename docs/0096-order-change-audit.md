@@ -1,6 +1,6 @@
 # Order change audit log (#473)
 
-Append-only tenant-scoped audit for material order changes. Complements cash-control settings (#471 / #472).
+Append-only tenant-scoped audit for material order changes. Complements cash-control settings (#471 / #472). For logins, staff roles, table join/unjoin, and cash settings, see [0105-tenant-activity-audit.md](0105-tenant-activity-audit.md).
 
 ## What is recorded
 

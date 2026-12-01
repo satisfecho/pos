@@ -599,6 +599,55 @@
     }
 
     @if (canViewAttendance()) {
+      @if (canViewActivityAudit()) {
+        <section class="report-section" data-testid="reports-activity-audit">
+          <h2>{{ 'REPORTS.ACTIVITY_AUDIT_TITLE' | translate }}</h2>
+          <p class="muted work-sessions-hint">{{ 'REPORTS.ACTIVITY_AUDIT_HINT' | translate }}</p>
+          <div class="date-range" style="margin-bottom: 0.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;">
+            <div>
+              <label for="activity-audit-category">{{ 'REPORTS.ACTIVITY_AUDIT_CATEGORY' | translate }}</label>
+              <select id="activity-audit-category" [ngModel]="activityFilterCategory()" (ngModelChange)="activityFilterCategory.set($event); loadActivityEvents()">
+                <option value="">{{ 'REPORTS.ACTIVITY_CAT_ALL' | translate }}</option>
+                <option value="login">{{ 'REPORTS.ACTIVITY_CAT_LOGIN' | translate }}</option>
+                <option value="staff">{{ 'REPORTS.ACTIVITY_CAT_STAFF' | translate }}</option>
+                <option value="floor">{{ 'REPORTS.ACTIVITY_CAT_FLOOR' | translate }}</option>
+                <option value="cash">{{ 'REPORTS.ACTIVITY_CAT_CASH' | translate }}</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadActivityEvents()" [disabled]="activityEventsLoading()">
+              {{ activityEventsLoading() ? ('REPORTS.LOADING' | translate) : ('REPORTS.ACTIVITY_AUDIT_REFRESH' | translate) }}
+            </button>
+          </div>
+          @if (activityEventsError()) { <p class="error-banner">{{ activityEventsError() }}</p> }
+          @if (activityEventsLoading()) {
+            <p class="muted">{{ 'REPORTS.LOADING' | translate }}</p>
+          } @else if (activityEvents().length === 0) {
+            <p class="muted">{{ 'REPORTS.ACTIVITY_AUDIT_EMPTY' | translate }}</p>
+          } @else {
+            <table class="data-table work-sessions-attendance-table">
+              <thead>
+                <tr>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_WHEN' | translate }}</th>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_ACTION' | translate }}</th>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_ACTOR' | translate }}</th>
+                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_SUMMARY' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ev of activityEvents(); track ev.id) {
+                  <tr>
+                    <td>{{ formatOrderAuditTime(ev.created_at) }}</td>
+                    <td>{{ formatActivityAction(ev.action) }}</td>
+                    <td>{{ ev.actor_name || ('REPORTS.ORDER_AUDIT_ACTOR_UNKNOWN' | translate) }}</td>
+                    <td>{{ ev.summary }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+      }
+
       @if (canViewOrderAudit()) {
         <section class="report-section" data-testid="reports-order-audit">
           <h2>{{ 'REPORTS.ORDER_AUDIT_TITLE' | translate }}</h2>
