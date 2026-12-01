@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **Joined-table Open Menu is party-first:** Open Menu adds to the party’s live ticket instead of a blocking “continue anyway” path that left an empty cart. Multi-ticket groups go to staff orders; **⋯** keeps “this table only”. Optional device preference under Tables header **⋯**. See `docs/0051-table-groups-mvp.md`.
 - **Tablet join many tables:** Floor canvas **Select to join** mode lets staff tap tables (no Ctrl/Cmd) then **Join tables** - for large parties on tablet. Free tables can also expand an existing joined group (drag or multi-select). See `docs/0051-table-groups-mvp.md`.
 - **Join anyway (occupied tables):** Staff can confirm joining several live parties into one seating group. Open orders stay per table (not transferred). See `docs/0051-table-groups-mvp.md`.
 - **Print agent help:** Missing `PRINT_AGENT_TOKEN` (and `-h` / `--help`) shows Linux, PowerShell, and cmd examples plus a link to `docs/0070-hardware-printing.md`.

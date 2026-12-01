@@ -1662,7 +1662,16 @@
     "JOIN_PICK_HINT": "Toca taules per seleccionar (sense Ctrl). Després Uneix taules. Acabar selecció surt del mode.",
     "JOIN_ANYWAY": "Uneix igualment",
     "JOIN_ANYWAY_TITLE": "Unir taules ocupades?",
-    "JOIN_ANYWAY_MESSAGE": "Aquestes taules ja tenen comensals o comandes obertes: {{names}}. Unir-les com a grup? Les comandes obertes queden a cada taula (sense transferir ni fusionar). El personal veu totes les comandes del grup unit."
+    "JOIN_ANYWAY_MESSAGE": "Aquestes taules ja tenen comensals o comandes obertes: {{names}}. Unir-les com a grup? Les comandes obertes queden a cada taula (sense transferir ni fusionar). El personal veu totes les comandes del grup unit.",
+    "MORE_ACTIONS": "Més accions",
+    "OPEN_PARTY_MENU": "Menú del grup",
+    "OPEN_THIS_TABLE_MENU": "Obrir només el menú d'aquesta taula",
+    "OPEN_GROUP_ORDERS": "Obrir comandes del grup",
+    "PARTY_MENU_REDIRECT": "Obrint la comanda del grup a {{name}}",
+    "PARTY_MULTI_TICKET_HINT": "Aquest grup té diversos tiquets oberts. Uneix o cobra a Comandes.",
+    "JOINED_MENU_MODE_PARTY_ON": "Obrir menú: comanda del grup (recomanat)",
+    "JOINED_MENU_MODE_PHYSICAL_ON": "Obrir menú: només aquesta taula",
+    "JOINED_MENU_MODE_HINT": "Per defecte segueix el tiquet del grup. Canvia només si cal un compte per taula física."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

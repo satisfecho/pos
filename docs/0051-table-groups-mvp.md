@@ -4,6 +4,7 @@
 
 ## Staff
 
+- **Staff Open Menu (party-first):** Like most POS systems, a joined set is one party. **Open Menu** / **Party menu** opens the live party ticket (the member that holds `active_order_id`). If several different open tickets exist, staff land on `/staff/orders?table=…` to combine or pay. Rare actions sit under **⋯**: open this physical table’s menu only, open group orders, copy guest QR. Staff preference (device-local): header **⋯** toggles party vs this-table Open Menu; default is party.
 - Tables can be **joined** on the floor plan (`/tables/canvas`):
   - **Touch / drag (tablet primary):** Drag one table onto another until their footprints **actually overlap** in **floor canvas coordinates** (strict axis-aligned intersection for rectangle / booth / bar; circle / oval pairs use the same ellipse geometry as on the canvas-zoom/pan only change the view transform, not stored positions). Adjacent tables that are close but not overlapping do **not** open the dialog. Hold overlap briefly (~160 ms) so accidental joins while swiping past are unlikely; on release, confirm **Join** in the dialog. Backend errors (orders, reservations) surface in the banner as for the Join button. Dragging a **free** table onto a **joined** member expands that group.
   - **Select to join (tablet multi-table):** Tap **Select to join**, then tap each table (no Ctrl/Cmd). The count shows in the toolbar. Tap **Join tables** when two or more are selected. Tap **Done selecting** to exit. Use this for large parties (e.g. 6 tables) on a tablet.

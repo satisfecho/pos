@@ -1662,7 +1662,16 @@
     "JOIN_PICK_HINT": "点选桌子（无需 Ctrl）。然后点合并桌台。完成选择退出该模式。",
     "JOIN_ANYWAY": "仍然合并",
     "JOIN_ANYWAY_TITLE": "合并已占用桌台？",
-    "JOIN_ANYWAY_MESSAGE": "这些桌子已有客人或未结订单：{{names}}。合并为一个就座组？未结订单仍留在各桌（不转移、不合并）。员工可在合并组中看到所有订单。"
+    "JOIN_ANYWAY_MESSAGE": "这些桌子已有客人或未结订单：{{names}}。合并为一个就座组？未结订单仍留在各桌（不转移、不合并）。员工可在合并组中看到所有订单。",
+    "MORE_ACTIONS": "更多操作",
+    "OPEN_PARTY_MENU": "拼桌菜单",
+    "OPEN_THIS_TABLE_MENU": "仅打开此桌菜单",
+    "OPEN_GROUP_ORDERS": "打开拼桌订单",
+    "PARTY_MENU_REDIRECT": "正在打开 {{name}} 上的拼桌订单",
+    "PARTY_MULTI_TICKET_HINT": "该拼桌有多张未结账单。请合并或在订单中收款。",
+    "JOINED_MENU_MODE_PARTY_ON": "打开菜单：拼桌订单（推荐）",
+    "JOINED_MENU_MODE_PHYSICAL_ON": "打开菜单：仅此桌",
+    "JOINED_MENU_MODE_HINT": "默认跟随拼桌账单（多数收银机做法）。仅在需要分桌结账时切换。"
   },
   "TABLE_STATUS": {
     "available": "空闲",

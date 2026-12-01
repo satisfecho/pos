@@ -1519,7 +1519,16 @@
     "JOIN_PICK_HINT": "Toca mesas para seleccionar (sin Ctrl). Luego Unir mesas. Terminar selección cierra el modo.",
     "JOIN_ANYWAY": "Unir de todos modos",
     "JOIN_ANYWAY_TITLE": "¿Unir mesas ocupadas?",
-    "JOIN_ANYWAY_MESSAGE": "Estas mesas ya tienen comensales o pedidos abiertos: {{names}}. ¿Unirlas como un grupo? Los pedidos abiertos siguen en cada mesa (no se transfieren ni se fusionan). El personal ve todos los pedidos del grupo unido."
+    "JOIN_ANYWAY_MESSAGE": "Estas mesas ya tienen comensales o pedidos abiertos: {{names}}. ¿Unirlas como un grupo? Los pedidos abiertos siguen en cada mesa (no se transfieren ni se fusionan). El personal ve todos los pedidos del grupo unido.",
+    "MORE_ACTIONS": "Más acciones",
+    "OPEN_PARTY_MENU": "Menú del grupo",
+    "OPEN_THIS_TABLE_MENU": "Abrir solo el menú de esta mesa",
+    "OPEN_GROUP_ORDERS": "Abrir pedidos del grupo",
+    "PARTY_MENU_REDIRECT": "Abriendo el pedido del grupo en {{name}}",
+    "PARTY_MULTI_TICKET_HINT": "Este grupo tiene varios tickets abiertos. Unifique o cobre en Pedidos.",
+    "JOINED_MENU_MODE_PARTY_ON": "Abrir menú: pedido del grupo (recomendado)",
+    "JOINED_MENU_MODE_PHYSICAL_ON": "Abrir menú: solo esta mesa",
+    "JOINED_MENU_MODE_HINT": "Por defecto sigue el ticket del grupo (como la mayoría de TPV). Cambie solo si necesita cuentas separadas por mesa."
   },
   "TABLE_STATUS": {
     "available": "Disponible",

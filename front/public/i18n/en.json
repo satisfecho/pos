@@ -1696,7 +1696,16 @@
     "JOIN_PICK_HINT": "Tap tables to select (no Ctrl needed). Tap Join tables when ready. Tap Done selecting to exit.",
     "JOIN_ANYWAY": "Join anyway",
     "JOIN_ANYWAY_TITLE": "Join occupied tables?",
-    "JOIN_ANYWAY_MESSAGE": "These tables already have guests or open orders: {{names}}. Join them as one seating group? Open orders stay on each table (not transferred or merged). Staff can see all orders under the joined set."
+    "JOIN_ANYWAY_MESSAGE": "These tables already have guests or open orders: {{names}}. Join them as one seating group? Open orders stay on each table (not transferred or merged). Staff can see all orders under the joined set.",
+    "MORE_ACTIONS": "More actions",
+    "OPEN_PARTY_MENU": "Party menu",
+    "OPEN_THIS_TABLE_MENU": "Open this table menu only",
+    "OPEN_GROUP_ORDERS": "Open group orders",
+    "PARTY_MENU_REDIRECT": "Opening party order on {{name}}",
+    "PARTY_MULTI_TICKET_HINT": "This group has several open tickets. Combine or pay from staff orders.",
+    "JOINED_MENU_MODE_PARTY_ON": "Open Menu: party order (recommended)",
+    "JOINED_MENU_MODE_PHYSICAL_ON": "Open Menu: this table only",
+    "JOINED_MENU_MODE_HINT": "Default follows the party ticket (like most POS). Switch only if you need a separate check per physical table."
   },
   "TABLE_STATUS": {
     "available": "Available",

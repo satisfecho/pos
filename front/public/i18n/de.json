@@ -1298,7 +1298,16 @@
     "JOIN_PICK_HINT": "Tippen Sie Tische an (ohne Strg). Danach Tische verbinden. Auswahl beenden schließt den Modus.",
     "JOIN_ANYWAY": "Trotzdem verbinden",
     "JOIN_ANYWAY_TITLE": "Besetzte Tische verbinden?",
-    "JOIN_ANYWAY_MESSAGE": "Diese Tische haben schon Gäste oder offene Bestellungen: {{names}}. Als eine Sitzgruppe verbinden? Offene Bestellungen bleiben je Tisch (kein Transfer/Zusammenführen). Personal sieht alle Bestellungen in der verbundenen Gruppe."
+    "JOIN_ANYWAY_MESSAGE": "Diese Tische haben schon Gäste oder offene Bestellungen: {{names}}. Als eine Sitzgruppe verbinden? Offene Bestellungen bleiben je Tisch (kein Transfer/Zusammenführen). Personal sieht alle Bestellungen in der verbundenen Gruppe.",
+    "MORE_ACTIONS": "Weitere Aktionen",
+    "OPEN_PARTY_MENU": "Party-Menü",
+    "OPEN_THIS_TABLE_MENU": "Nur diese Tisch-Karte öffnen",
+    "OPEN_GROUP_ORDERS": "Gruppenbestellungen öffnen",
+    "PARTY_MENU_REDIRECT": "Öffne Party-Bestellung auf {{name}}",
+    "PARTY_MULTI_TICKET_HINT": "Diese Gruppe hat mehrere offene Tickets. Verbinden oder in Bestellungen zahlen.",
+    "JOINED_MENU_MODE_PARTY_ON": "Menü öffnen: Party-Bestellung (empfohlen)",
+    "JOINED_MENU_MODE_PHYSICAL_ON": "Menü öffnen: nur dieser Tisch",
+    "JOINED_MENU_MODE_HINT": "Standard folgt dem Party-Ticket (wie die meisten POS). Nur wechseln, wenn Sie getrennte Checks brauchen."
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",
