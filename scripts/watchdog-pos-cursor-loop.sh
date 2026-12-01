@@ -23,6 +23,10 @@ WATCH_LOG="${POS_CURSOR_LOOP_WATCHDOG_LOG:-/var/log/pos-cursor-loop-watchdog.log
 BLOCK_FILE="${AGENT_GIT_SYNC_BLOCK_FILE:-$REPO_ROOT/tmp/agent-git-sync-blocked.txt}"
 # Minutes before a sync-block stamp opens / refreshes a GitHub alert issue.
 BLOCK_ALERT_MINUTES="${AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES:-30}"
+# Try scripts/recover-agent-git-sync-block.sh once before opening a GitHub issue.
+# Set AGENT_GIT_SYNC_AUTO_RECOVER=0 to keep alert-only behaviour.
+AUTO_RECOVER="${AGENT_GIT_SYNC_AUTO_RECOVER:-1}"
+RECOVER_SCRIPT="$REPO_ROOT/scripts/recover-agent-git-sync-block.sh"
 GH_REPO="${AGENT_GH_REPO:-satisfecho/pos}"
 STATUS_ONLY=0
 
@@ -99,6 +103,24 @@ block_age_seconds() {
   echo $((now - mtime))
 }
 
+try_auto_recover_git_sync_block() {
+  if [[ "${AUTO_RECOVER}" == "0" ]]; then
+    return 1
+  fi
+  if [[ ! -x "$RECOVER_SCRIPT" ]]; then
+    log_msg "auto-recover: skip (missing $RECOVER_SCRIPT)"
+    return 1
+  fi
+  log_msg "auto-recover: running $RECOVER_SCRIPT"
+  if AGENT_GIT_SYNC_RETURN_BRANCH="${AGENT_GIT_SYNC_RETURN_BRANCH:-}" \
+    "$RECOVER_SCRIPT"; then
+    log_msg "auto-recover: cleared git-sync block"
+    return 0
+  fi
+  log_msg "auto-recover: failed (will escalate)"
+  return 1
+}
+
 # Open at most one open issue with body key agent-loop-blocker: git-sync.
 escalate_git_sync_block() {
   local age_s reason body existing
@@ -106,8 +128,12 @@ escalate_git_sync_block() {
   reason="$(grep -E '^reason=' "$BLOCK_FILE" 2>/dev/null | head -1 | cut -d= -f2- || echo unknown)"
   log_msg "CRITICAL: git sync blocked for ${age_s}s (threshold ${BLOCK_ALERT_MINUTES}m) file=$BLOCK_FILE reason=$reason"
 
+  if try_auto_recover_git_sync_block; then
+    return 0
+  fi
+
   if ! command -v gh >/dev/null 2>&1; then
-    log_msg "escalate: gh not on PATH — fix unmerged paths on the agent host manually"
+    log_msg "escalate: gh not on PATH — run ./scripts/recover-agent-git-sync-block.sh on the host (or AGENT_GIT_SYNC_REMOTE_HOST=amvara9 from a laptop with SSH)"
     return 0
   fi
 
@@ -134,9 +160,12 @@ The agent host worktree cannot \`git pull\` / sync \`development\`.
 
 The loop process may still be running. Every step that needs git sync skips work (including **001** GitHub → FEAT).
 
-**Operator:** SSH to the agent host, \`cd\` to the repo, \`git status\`, resolve unmerged paths, drop conflicted stashes, then \`./scripts/git-sync-development.sh\`. See \`docs/pos-dev-amvara3.md\` and \`docs/agent-loop.md\`.
+**Operator / SSH-capable agent (do not park forever):**
+1. On the host: \`cd\` to the repo and run \`./scripts/recover-agent-git-sync-block.sh\`.
+2. From a laptop with SSH (amvara9 production path): \`AGENT_GIT_SYNC_REMOTE_HOST=amvara9 AGENT_GIT_SYNC_REMOTE_PATH=/development/pos AGENT_GIT_SYNC_RETURN_BRANCH=master ./scripts/recover-agent-git-sync-block.sh\`.
+3. Coding loop host is **amvara3** (\`/home/amvara/projects/pos\`); \`/development/pos\` is **amvara9**.
 
-Do not paste tokens or \`.env\` into this issue.
+See \`docs/pos-dev-amvara3.md\` and \`docs/agent-loop.md\`. Do not paste tokens or \`.env\` into this issue.
 EOF
 )"
   if gh issue create --repo "$GH_REPO" \

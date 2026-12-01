@@ -78,12 +78,13 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 
 **Hard rule - keep the agent worktree clean:** Do not leave multi-day uncommitted feature WIP on `/home/amvara/projects/pos`. That caused repeated `CHANGELOG.md` `UU` blocks (#476). Finish via committer, or shelve to a `wip/*` branch. On 2026-11-30 the Angular 22 / logo / offline cache WIP was committed to `development` (`8225d93d0`) so the tree is clean again.
 
-**Conflict handling (in the loop):** `git-sync-development.sh` refuses pull when unmerged (non-CHANGELOG) and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog escalates after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30). Mitigations:
+**Conflict handling (in the loop):** `git-sync-development.sh` refuses pull when unmerged (non-CHANGELOG) and writes `tmp/agent-git-sync-blocked.txt`. The 5-minute watchdog (after `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES`, default 30) runs **`scripts/recover-agent-git-sync-block.sh`** first, then opens a GitHub issue only if recovery fails. Mitigations:
 
 - `CHANGELOG.md`-only Unreleased conflicts: auto-park / auto-union (`scripts/git-sync-merge-changelog.py`; `AGENT_GIT_SYNC_CHANGELOG_AUTO=0` disables).
 - Large dirty trees (≥40 non-stamp paths, or CHANGELOG dirty with ≥20 other paths): **auto-shelve** to `wip/agent-host-autoshelve-*`, push, hard-reset `development` to `origin/development` (`AGENT_GIT_SYNC_AUTOSHELVE=0` disables).
+- Stale unmerged index: **`./scripts/recover-agent-git-sync-block.sh`** (abort merge/rebase, hard-reset tracked files, re-sync). Remote: `AGENT_GIT_SYNC_REMOTE_HOST=amvara9 AGENT_GIT_SYNC_REMOTE_PATH=/development/pos AGENT_GIT_SYNC_RETURN_BRANCH=master ./scripts/recover-agent-git-sync-block.sh`. Disable watchdog auto-recover with `AGENT_GIT_SYNC_AUTO_RECOVER=0`.
 
-Do **not** auto-resolve arbitrary code conflicts beyond those rules.
+Do **not** invent new merge heuristics for arbitrary code conflicts beyond those rules. Path **`/development/pos`** is **amvara9** (production); coding agents live on **amvara3**.
 
 **2026-11-30 fix:** The stamp used to rewrite `ts=` / mtime every failed sync, so the watchdog age never reached 30 minutes. Stamps now keep stable `first_ts=`; the watchdog ages from that.
 
@@ -109,7 +110,8 @@ Fix applied 2026-11-21: resolve conflicts (keep upstream hunks), drop conflicted
 | Guard | What it does |
 | --- | --- |
 | `scripts/git-sync-development.sh` | Drops stamp-only local dirt before pull; on unmerged paths exits 2 and writes `tmp/agent-git-sync-blocked.txt` |
-| `scripts/watchdog-pos-cursor-loop.sh` | If the block stamp is older than `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30), logs CRITICAL and opens one GitHub issue (`agent-loop-blocker: git-sync`) |
+| `scripts/recover-agent-git-sync-block.sh` | Clears unmerged state and re-runs sync; supports `AGENT_GIT_SYNC_REMOTE_HOST` for amvara9 |
+| `scripts/watchdog-pos-cursor-loop.sh` | If the block stamp is older than `AGENT_GIT_SYNC_BLOCK_ALERT_MINUTES` (default 30), auto-recovers then opens one GitHub issue only if still blocked (`agent-loop-blocker: git-sync`) |
 | Cron / systemd install | Keep the 5-minute watchdog on the agent host so a live pid alone is not "healthy" |
 
 On amvara3 (2026-11-21): root crontab runs the watchdog every 5 minutes:
