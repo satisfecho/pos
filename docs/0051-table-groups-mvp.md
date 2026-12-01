@@ -7,6 +7,8 @@
 - Tables can be **joined** on the floor plan (`/tables/canvas`):
   - **Touch / drag (tablet primary):** Drag one table onto another until their footprints **actually overlap** in **floor canvas coordinates** (strict axis-aligned intersection for rectangle / booth / bar; circle / oval pairs use the same ellipse geometry as on the canvas-zoom/pan only change the view transform, not stored positions). Adjacent tables that are close but not overlapping do **not** open the dialog. Hold overlap briefly (~160 ms) so accidental joins while swiping past are unlikely; on release, confirm **Join** in the dialog. Backend errors (orders, reservations) surface in the banner as for the Join button.
   - **Desktop / accessibility:** **Ctrl+click** (⌘+click on Mac) to multi-select tables on the same floor, then **Join tables**.
+- **After a successful drag-to-join:** the moved table is **docked beside** its partner (small gap, no stacked overlap) and that layout is saved. Cancel or API failure still restores the pre-drag positions.
+- **Joined visuals on the canvas:** purple stroke, dashed hull around the set, and a link line between members; combined seat count stays on each caption. Side panel still shows **Joined group: A + B**.
 - **Layout stability (#480):** Join/overlap status hints live in a **fixed-height** strip above the floor tabs. The overlap warning is **hidden while dragging** a table and overlays in-place when shown, so insert/remove does not shift the canvas under the pointer (which previously caused join flicker).
 - **Unjoin** clears the group; each table keeps its own name and QR token.
 - Join requires: same floor, no open orders, no active table session, no booked or seated reservation on any selected table.

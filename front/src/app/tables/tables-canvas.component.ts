@@ -2,6 +2,7 @@ import { Component, inject, signal, computed, OnInit, OnDestroy, ElementRef, Vie
 import {
   FLOOR_CANVAS_HEIGHT,
   FLOOR_CANVAS_WIDTH,
+  dockTableBesideTarget,
   findNonOverlappingDefaultPosition,
   tableCanvasBounds,
   tableCenter,
@@ -306,6 +307,36 @@ const STAFF_ORDERS_ROLES = new Set([
                   </filter>
                 </defs>
 
+                <!-- Joined groups: hull + link lines (behind table shapes) -->
+                @for (overlay of joinedGroupOverlays(); track overlay.groupId) {
+                  <g class="joined-group-overlay" pointer-events="none">
+                    <title>{{ 'TABLES.GROUP_MEMBERS' | translate }}: {{ overlay.label }}</title>
+                    <rect
+                      [attr.x]="overlay.x"
+                      [attr.y]="overlay.y"
+                      [attr.width]="overlay.width"
+                      [attr.height]="overlay.height"
+                      rx="10"
+                      fill="rgba(168, 85, 247, 0.08)"
+                      stroke="#a855f7"
+                      stroke-width="2"
+                      stroke-dasharray="7 5"
+                    />
+                    @for (link of overlay.links; track $index) {
+                      <line
+                        [attr.x1]="link.x1"
+                        [attr.y1]="link.y1"
+                        [attr.x2]="link.x2"
+                        [attr.y2]="link.y2"
+                        stroke="#a855f7"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        opacity="0.75"
+                      />
+                    }
+                  </g>
+                }
+
                 <!-- Tables (compact name + capacity; tablet floor — no per-chair icons) -->
                 @for (table of tablesOnCurrentFloor(); track table.id) {
                   <g
@@ -313,6 +344,7 @@ const STAFF_ORDERS_ROLES = new Set([
                     [class.selected]="isTableVisualSelected(table)"
                     [class.join-picked]="isTableJoinPicked(table)"
                     [class.join-proximity-hint]="joinProximityTargetId() === table.id"
+                    [class.joined]="!!table.table_group_id"
                     [class.layout-overlap]="isTableInLayoutOverlap(table)"
                     [class.dragging]="isDragging && draggedTable?.id === table.id"
                     [attr.transform]="tableGroupTransform(table)"
@@ -329,7 +361,7 @@ const STAFF_ORDERS_ROLES = new Set([
                           [attr.ry]="(table.height || 80) / 2"
                           [attr.fill]="tableSurfaceFill(table)"
                           [attr.stroke]="tableSurfaceStroke(table)"
-                          stroke-width="2"
+                          [attr.stroke-width]="tableSurfaceStrokeWidth(table)"
                         />
                       } @else if (table.shape === 'oval') {
                         <ellipse
@@ -338,7 +370,7 @@ const STAFF_ORDERS_ROLES = new Set([
                           [attr.ry]="(table.height || 70) / 2"
                           [attr.fill]="tableSurfaceFill(table)"
                           [attr.stroke]="tableSurfaceStroke(table)"
-                          stroke-width="2"
+                          [attr.stroke-width]="tableSurfaceStrokeWidth(table)"
                         />
                       } @else if (table.shape === 'booth') {
                         <rect
@@ -349,7 +381,7 @@ const STAFF_ORDERS_ROLES = new Set([
                           rx="4"
                           [attr.fill]="tableSurfaceFill(table)"
                           [attr.stroke]="tableSurfaceStroke(table)"
-                          stroke-width="2"
+                          [attr.stroke-width]="tableSurfaceStrokeWidth(table)"
                         />
                         <line
                           [attr.x1]="-((table.width || 100) / 2) + 5"
@@ -378,7 +410,7 @@ const STAFF_ORDERS_ROLES = new Set([
                           rx="4"
                           [attr.fill]="tableSurfaceFill(table)"
                           [attr.stroke]="tableSurfaceStroke(table)"
-                          stroke-width="2"
+                          [attr.stroke-width]="tableSurfaceStrokeWidth(table)"
                         />
                         <line
                           [attr.x1]="-((table.width || 160) / 2) + 4"
@@ -399,7 +431,7 @@ const STAFF_ORDERS_ROLES = new Set([
                           rx="4"
                           [attr.fill]="tableSurfaceFill(table)"
                           [attr.stroke]="tableSurfaceStroke(table)"
-                          stroke-width="2"
+                          [attr.stroke-width]="tableSurfaceStrokeWidth(table)"
                         />
                       }
                     </g>
@@ -1168,6 +1200,12 @@ const STAFF_ORDERS_ROLES = new Set([
       stroke: #c084fc !important;
       stroke-width: 3px;
     }
+    .table-group.joined :is(ellipse, rect) {
+      stroke: #a855f7 !important;
+    }
+    .joined-group-overlay {
+      pointer-events: none;
+    }
 
     /* Properties Panel - Mobile-first (Bottom Sheet) */
     .properties-panel-backdrop {
@@ -1802,11 +1840,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
 
   /**
    * Positions of all tables on the current floor when a table drag starts.
-   * After a successful drag-to-join, we restore these so the canvas does not keep overlap from the gesture.
+   * Used to restore layout if the join dialog is cancelled or the join API fails.
    */
   private preJoinGesturePositions: Map<number, { x: number; y: number }> | null = null;
-  /** Set before `loadData()` after join API success so the next tables load applies `preJoinGesturePositions`. */
-  private pendingPostJoinLayoutRestore: number[] | null = null;
+  /**
+   * After a successful drag-to-join, dock the moved table beside its partner (no snap-back to
+   * the pre-drag spot) and persist that layout on the next `loadData()` apply.
+   */
+  private pendingPostJoinLayoutApply: Map<number, { x: number; y: number }> | null = null;
 
   tableShapes: TableShape[] = [
     { id: 'square4', nameKey: 'TABLES.SHAPE_SQUARE_4', shape: 'rectangle', width: 80, height: 80, seats: 4 },
@@ -1908,7 +1949,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       next: tables => {
         this.tablesSnapshotReceived = true;
         this.tables.set(tables);
-        this.applyPendingJoinGestureLayoutRestore();
+        this.applyPendingJoinGestureLayout();
         this.syncSelectedTableAfterTablesLoad(this.tables());
         this.tryInitialViewFit();
       },
@@ -1916,32 +1957,62 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
         this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
         this.tablesSnapshotReceived = true;
         this.tables.set([]);
-        this.pendingPostJoinLayoutRestore = null;
+        this.pendingPostJoinLayoutApply = null;
         this.preJoinGesturePositions = null;
       }
     });
   }
 
-  /** After drag-to-join succeeds, snap tables back to pre-overlap positions and auto-save layout. */
-  private applyPendingJoinGestureLayoutRestore(): void {
-    const ids = this.pendingPostJoinLayoutRestore;
-    this.pendingPostJoinLayoutRestore = null;
-    if (!ids?.length) return;
-    const snap = this.preJoinGesturePositions;
+  /**
+   * After drag-to-join succeeds, place the moved table beside its partner and auto-save layout
+   * so the join stays visible on the floor plan.
+   */
+  private applyPendingJoinGestureLayout(): void {
+    const apply = this.pendingPostJoinLayoutApply;
+    this.pendingPostJoinLayoutApply = null;
     this.preJoinGesturePositions = null;
-    if (!snap?.size) return;
+    if (!apply?.size) return;
     this.tables.update(ts =>
       ts.map(t => {
-        if (t.id == null || !ids.includes(t.id)) return t;
-        const p = snap.get(t.id);
-        if (!p) return t;
-        return { ...t, x_position: p.x, y_position: p.y };
+        if (t.id == null) return t;
+        const p = apply.get(t.id);
+        return p ? { ...t, x_position: p.x, y_position: p.y } : t;
       })
     );
     this.markLayoutDirty();
   }
 
-  /** Snapshot floor positions when the user starts moving a table (for post-join snap-back). */
+  /** Build docked positions for a successful join pair (before `loadData` reloads server coords). */
+  private preparePostJoinDockLayout(ids: number[]): void {
+    const members = ids
+      .map(id => this.tables().find(t => t.id === id))
+      .filter((t): t is CanvasTable => !!t && t.id != null);
+    if (members.length < 2) {
+      this.pendingPostJoinLayoutApply = null;
+      return;
+    }
+    const snap = this.preJoinGesturePositions;
+    let moved = members[0];
+    let maxDelta = -1;
+    for (const m of members) {
+      const p = snap?.get(m.id!);
+      const dx = (m.x_position ?? 0) - (p?.x ?? m.x_position ?? 0);
+      const dy = (m.y_position ?? 0) - (p?.y ?? m.y_position ?? 0);
+      const d = Math.hypot(dx, dy);
+      if (d > maxDelta) {
+        maxDelta = d;
+        moved = m;
+      }
+    }
+    const target = members.find(m => m.id !== moved.id) ?? members[1];
+    const docked = dockTableBesideTarget(moved, target, undefined, this.canvasWidth, this.canvasHeight);
+    const apply = new Map<number, { x: number; y: number }>();
+    apply.set(moved.id!, docked);
+    apply.set(target.id!, { x: target.x_position ?? 0, y: target.y_position ?? 0 });
+    this.pendingPostJoinLayoutApply = apply;
+  }
+
+  /** Snapshot floor positions when the user starts moving a table (for cancel/error restore). */
   private capturePreJoinGestureLayout(): void {
     const floorId = this.selectedFloorId();
     const m = new Map<number, { x: number; y: number }>();
@@ -2217,6 +2288,75 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       return '#a855f7';
     }
     return this.opColors(this.operationalKey(table)).stroke;
+  }
+
+  tableSurfaceStrokeWidth(table: CanvasTable): number {
+    return table.table_group_id ? 3.5 : 2;
+  }
+
+  /** Dashed hull + link lines for each joined set on the current floor. */
+  joinedGroupOverlays(): Array<{
+    groupId: number;
+    label: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    links: Array<{ x1: number; y1: number; x2: number; y2: number }>;
+  }> {
+    const byGroup = new Map<number, CanvasTable[]>();
+    for (const t of this.tablesOnCurrentFloor()) {
+      if (t.table_group_id == null || t.id == null) continue;
+      const list = byGroup.get(t.table_group_id) ?? [];
+      list.push(t);
+      byGroup.set(t.table_group_id, list);
+    }
+    const pad = 14;
+    const out: Array<{
+      groupId: number;
+      label: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      links: Array<{ x1: number; y1: number; x2: number; y2: number }>;
+    }> = [];
+    for (const [groupId, members] of byGroup) {
+      if (members.length < 2) continue;
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      for (const m of members) {
+        const b = tableCanvasBounds(m);
+        left = Math.min(left, b.left);
+        right = Math.max(right, b.right);
+        top = Math.min(top, b.top);
+        bottom = Math.max(bottom, b.bottom);
+      }
+      const sorted = [...members].sort((a, b) => {
+        const ax = a.x_position ?? 0;
+        const bx = b.x_position ?? 0;
+        if (ax !== bx) return ax - bx;
+        return (a.y_position ?? 0) - (b.y_position ?? 0);
+      });
+      const links: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+      for (let i = 0; i < sorted.length - 1; i++) {
+        const ca = tableCenter(sorted[i]);
+        const cb = tableCenter(sorted[i + 1]);
+        links.push({ x1: ca.x, y1: ca.y, x2: cb.x, y2: cb.y });
+      }
+      out.push({
+        groupId,
+        label: sorted.map(t => t.name || '?').join(' + '),
+        x: left - pad,
+        y: top - pad,
+        width: Math.max(0, right - left + pad * 2),
+        height: Math.max(0, bottom - top + pad * 2),
+        links,
+      });
+    }
+    return out;
   }
 
   tableCaptionFill(table: CanvasTable): string {
@@ -3139,14 +3279,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       const ids = m.joinPairIds;
       const proceed = () => {
         this.error.set('');
-        this.pendingPostJoinLayoutRestore = [...ids];
+        this.preparePostJoinDockLayout(ids);
         this.api.createTableGroup(ids).subscribe({
           next: () => {
             this.joinSelectionIds.set([]);
             this.loadData();
           },
           error: (err: { error?: { detail?: string } }) => {
-            this.pendingPostJoinLayoutRestore = null;
+            this.pendingPostJoinLayoutApply = null;
             this.restorePreJoinGestureLayoutFromSnapshot();
             this.preJoinGesturePositions = null;
             this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
@@ -3159,14 +3299,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
         void this.flushLayoutSave().then(ok => {
           if (ok) proceed();
           else {
-            this.pendingPostJoinLayoutRestore = null;
+            this.pendingPostJoinLayoutApply = null;
             this.restorePreJoinGestureLayoutFromSnapshot();
             this.preJoinGesturePositions = null;
           }
         });
       }
-      // Do not call `onConfirmationCancel()` here — it would clear `pendingPostJoinLayoutRestore` /
-      // `preJoinGesturePositions` before `loadData()` applies the post-join snap.
+      // Do not call `onConfirmationCancel()` here — it would clear dock apply / snapshot
+      // before `loadData()` places the joined pair.
       this.confirmationModal.update(modal => ({
         ...modal,
         show: false,
@@ -3185,7 +3325,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       this.restorePreJoinGestureLayoutFromSnapshot();
     }
     this.preJoinGesturePositions = null;
-    this.pendingPostJoinLayoutRestore = null;
+    this.pendingPostJoinLayoutApply = null;
     this.confirmationModal.update(modal => ({
       ...modal,
       show: false,

@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Company location copy:** About body and open-source footer tagline say Barcelona (no El Masnou); Los Mochis stays.
 - **Agent loop git-sync block (#487):** Parked for human recovery on the agent host (`unmerged-before-pull`); amvara3 local sync stays healthy. No product change until the stamp clears.
 - **Settings → Promotions edit:** Edit existing promos (name, %, category, channel, start/end time); list shows start + end time columns.
+- **Staff sidebar submenus:** Open nav groups (Operations, Planning, Catalog, Admin, Inventory) are remembered in `localStorage` per tenant/user so a full page reload keeps them open.
+- **Tables canvas join layout:** After confirming a drag-to-join, the moved table docks beside its partner instead of snapping back; joined sets show a purple dashed hull and link line (`docs/0051-table-groups-mvp.md`).
 
 ### Fixed
 
