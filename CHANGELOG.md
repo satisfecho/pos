@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Settings save toast:** Success (and save-error) toasts auto-hide after 4 seconds instead of lingering for 60 seconds.
 - **Settings cash-only checkbox:** Stop applying full-width text-input styles to checkboxes so Setup / Payments “Cash-only” control stays compact.
 
 ### Changed

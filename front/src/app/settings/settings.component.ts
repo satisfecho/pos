@@ -458,7 +458,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -530,7 +530,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -605,7 +605,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -2598,7 +2598,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               @if (error()) {
                 <div class="toast error">
                   <span>{{ error() }}</span>
-                  <button type="button" class="toast-close" (click)="error.set(null)" aria-label="Dismiss">×</button>
+                  <button type="button" class="toast-close" (click)="dismissErrorToast()" aria-label="Dismiss">×</button>
                 </div>
               }
               @if (success()) {
@@ -4137,9 +4137,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
   saving = signal<boolean>(false);
   error = signal<string | null>(null);
   success = signal<string | null>(null);
-  /** Auto-hide save success toast (GitHub #80); manual dismiss still works. */
-  private static readonly SETTINGS_SUCCESS_TOAST_MS = 60_000;
+  /** Auto-hide save success toast; manual dismiss still works. */
+  private static readonly SETTINGS_SUCCESS_TOAST_MS = 4_000;
   private successDismissTimer?: ReturnType<typeof setTimeout>;
+  private errorDismissTimer?: ReturnType<typeof setTimeout>;
   logoPreview = signal<string | null>(null);
   logoFile: File | null = null;
   headerBackgroundPreview = signal<string | null>(null);
@@ -5743,12 +5744,20 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearSuccessDismissTimer();
+    this.clearErrorDismissTimer();
   }
 
   private clearSuccessDismissTimer(): void {
     if (this.successDismissTimer !== undefined) {
       clearTimeout(this.successDismissTimer);
       this.successDismissTimer = undefined;
+    }
+  }
+
+  private clearErrorDismissTimer(): void {
+    if (this.errorDismissTimer !== undefined) {
+      clearTimeout(this.errorDismissTimer);
+      this.errorDismissTimer = undefined;
     }
   }
 
@@ -5760,13 +5769,27 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }, SettingsComponent.SETTINGS_SUCCESS_TOAST_MS);
   }
 
+  private scheduleErrorDismiss(): void {
+    this.clearErrorDismissTimer();
+    this.errorDismissTimer = setTimeout(() => {
+      this.errorDismissTimer = undefined;
+      this.error.set(null);
+    }, SettingsComponent.SETTINGS_SUCCESS_TOAST_MS);
+  }
+
   dismissSuccessToast(): void {
     this.clearSuccessDismissTimer();
     this.success.set(null);
   }
 
+  dismissErrorToast(): void {
+    this.clearErrorDismissTimer();
+    this.error.set(null);
+  }
+
   saveSettings() {
     this.saving.set(true);
+    this.clearErrorDismissTimer();
     this.error.set(null);
     this.clearSuccessDismissTimer();
     this.success.set(null);
@@ -5782,6 +5805,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           },
           error: (err) => {
             this.error.set('Failed to upload logo. Please try again.');
+            this.scheduleErrorDismiss();
             this.saving.set(false);
             console.error('Error uploading logo:', err);
           }
@@ -5801,6 +5825,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.error.set('Failed to upload header background. Please try again.');
+          this.scheduleErrorDismiss();
           this.saving.set(false);
           console.error('Error uploading header background:', err);
         }
@@ -5965,6 +5990,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.error.set('Failed to save settings. Please try again.');
+        this.scheduleErrorDismiss();
         this.saving.set(false);
         console.error('Error updating settings:', err);
       }
@@ -5974,6 +6000,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   /** Persist default tax (IVA), price display, and customer CSV match from Taxes. */
   saveDefaultTax(): void {
     this.saving.set(true);
+    this.clearErrorDismissTimer();
     this.error.set(null);
     this.clearSuccessDismissTimer();
     this.success.set(null);
@@ -6005,6 +6032,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.error.set('Failed to save settings. Please try again.');
+        this.scheduleErrorDismiss();
         this.saving.set(false);
         console.error('Error updating default tax:', err);
       },
