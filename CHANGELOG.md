@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Tables canvas join layout:** After confirming a drag-to-join, the moved table docks beside its partner instead of snapping back; joined sets show a purple dashed hull and link line (`docs/0051-table-groups-mvp.md`).
 - **Tables list copy control:** Larger copy-link button (SVG) in the table list actions column.
 - **Tables canvas Unjoin:** Unjoin is also in the side panel when a joined table is selected (still in the top bar).
+- **Tables join with open party:** Staff can join a free table onto one that already has an active session, open order, or seated reservation (expand a party). Joining two occupied tables, or any booked table, is still blocked (`docs/0051-table-groups-mvp.md`).
 
 ### Fixed
 

@@ -10504,6 +10504,55 @@ def update_table(
     )
 
 
+def _table_has_open_kitchen_order(session: Session, table_id: int | None) -> bool:
+    if table_id is None:
+        return False
+    return (
+        session.exec(
+            select(models.Order).where(
+                models.Order.table_id == table_id,
+                models.Order.deleted_at.is_(None),
+                models.Order.status.in_(
+                    [
+                        models.OrderStatus.pending,
+                        models.OrderStatus.preparing,
+                        models.OrderStatus.ready,
+                        models.OrderStatus.partially_delivered,
+                    ]
+                ),
+            )
+        ).first()
+        is not None
+    )
+
+
+def _table_has_reservation_status(
+    session: Session, table_id: int | None, status: models.ReservationStatus
+) -> bool:
+    if table_id is None:
+        return False
+    return (
+        session.exec(
+            select(models.Reservation).where(
+                models.Reservation.table_id == table_id,
+                models.Reservation.status == status,
+            )
+        ).first()
+        is not None
+    )
+
+
+def _table_has_live_party(session: Session, table: models.Table) -> bool:
+    """True when the table already hosts a party (session, open order, or seated reservation)."""
+    if table.is_active:
+        return True
+    if _table_has_open_kitchen_order(session, table.id):
+        return True
+    if _table_has_reservation_status(session, table.id, models.ReservationStatus.seated):
+        return True
+    return False
+
+
 @app.post("/table-groups")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
@@ -10515,7 +10564,13 @@ def create_table_group(
     current_user: Annotated[models.User, Depends(require_permission(Permission.TABLE_WRITE))],
     session: Session = Depends(get_session),
 ) -> JSONResponse:
-    """Join N tables into one logical group (same floor, no open orders or blocking reservations)."""
+    """
+    Join N tables into one logical group (same floor).
+
+    Allows expanding one live party onto free tables (active session / open order / seated
+    on at most one member). Still blocks joining two occupied parties, or any table with a
+    booked reservation.
+    """
     ids = sorted({int(x) for x in body.table_ids})
     if len(ids) < 2:
         raise HTTPException(status_code=400, detail="At least two tables are required")
@@ -10535,53 +10590,25 @@ def create_table_group(
     floor_ids = {t.floor_id for t in tables}
     if len(floor_ids) != 1:
         raise HTTPException(status_code=400, detail="Tables must be on the same floor to join")
+
+    busy_names: list[str] = []
     for t in tables:
-        if t.is_active:
-            raise HTTPException(
-                status_code=400,
-                detail="Close active table sessions before joining",
-            )
-        ao = session.exec(
-            select(models.Order).where(
-                models.Order.table_id == t.id,
-                models.Order.deleted_at.is_(None),
-                models.Order.status.in_(
-                    [
-                        models.OrderStatus.pending,
-                        models.OrderStatus.preparing,
-                        models.OrderStatus.ready,
-                        models.OrderStatus.partially_delivered,
-                    ]
-                ),
-            )
-        ).first()
-        if ao:
-            raise HTTPException(
-                status_code=400,
-                detail="Finish or clear open orders on all selected tables before joining",
-            )
-        seated = session.exec(
-            select(models.Reservation).where(
-                models.Reservation.table_id == t.id,
-                models.Reservation.status == models.ReservationStatus.seated,
-            )
-        ).first()
-        if seated:
-            raise HTTPException(
-                status_code=400,
-                detail="Finish seated reservations on all selected tables before joining",
-            )
-        booked = session.exec(
-            select(models.Reservation).where(
-                models.Reservation.table_id == t.id,
-                models.Reservation.status == models.ReservationStatus.booked,
-            )
-        ).first()
-        if booked:
+        if _table_has_reservation_status(session, t.id, models.ReservationStatus.booked):
             raise HTTPException(
                 status_code=400,
                 detail="Resolve booked reservations on all selected tables before joining",
             )
+        if _table_has_live_party(session, t):
+            busy_names.append((t.name or "").strip() or f"#{t.id}")
+
+    if len(busy_names) > 1:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Cannot join two occupied tables. Keep one live party and join free tables "
+                f"onto it (busy: {', '.join(busy_names)})."
+            ),
+        )
 
     g = models.TableGroup(tenant_id=current_user.tenant_id)
     session.add(g)
