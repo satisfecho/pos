@@ -148,6 +148,50 @@ def resolve_printer(role: str) -> tuple[str, int]:
     return host, port
 
 
+def _printer_source(role: str) -> str:
+    """Where the host for this role came from (env name or default)."""
+    role = (role or "receipt").lower()
+    if role == "kitchen":
+        if _env("KITCHEN_PRINTER_HOST"):
+            return "KITCHEN_PRINTER_HOST"
+        if _env("RECEIPT_PRINTER_HOST"):
+            return "RECEIPT_PRINTER_HOST (fallback)"
+        return "default 127.0.0.1"
+    if _env("RECEIPT_PRINTER_HOST"):
+        return "RECEIPT_PRINTER_HOST"
+    if _env("KITCHEN_PRINTER_HOST"):
+        return "KITCHEN_PRINTER_HOST (fallback)"
+    return "default 127.0.0.1"
+
+
+def log_printer_config(*, dry_run: bool) -> None:
+    """Print resolved kitchen/receipt targets at startup (LAN env, not cloud DB)."""
+    kitchen_host, kitchen_port = resolve_printer("kitchen")
+    receipt_host, receipt_port = resolve_printer("receipt")
+    print(
+        "[printers] kitchen="
+        f"{kitchen_host}:{kitchen_port} ({_printer_source('kitchen')})",
+        flush=True,
+    )
+    print(
+        "[printers] receipt="
+        f"{receipt_host}:{receipt_port} ({_printer_source('receipt')})",
+        flush=True,
+    )
+    if dry_run:
+        print(
+            "[printers] PRINT_AGENT_DRY_RUN=1 — jobs write tmp/print-agent-last.bin "
+            "(TCP to the hosts above is skipped)",
+            flush=True,
+        )
+    else:
+        print(
+            "[printers] IPs come from this machine's env "
+            "(KITCHEN_PRINTER_HOST / RECEIPT_PRINTER_HOST), not from the cloud DB.",
+            flush=True,
+        )
+
+
 def send_to_printer(role: str, data: bytes, *, dry_run: bool) -> None:
     if dry_run:
         out_dir = Path(__file__).resolve().parents[2] / "tmp"
@@ -217,6 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     dry_run = _truthy(_env("PRINT_AGENT_DRY_RUN", "0"))
     poll = float(_env("PRINT_AGENT_POLL_SEC", "2") or "2")
     print(f"print-agent starting base={base} dry_run={dry_run} poll={poll}s", flush=True)
+    log_printer_config(dry_run=dry_run)
     while True:
         try:
             _request("POST", f"{base}/print-agent/heartbeat", token, {})

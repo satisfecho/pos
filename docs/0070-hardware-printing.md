@@ -89,9 +89,20 @@ set PRINT_AGENT_DRY_RUN=1
 python scripts\print-agent\print_agent.py
 ```
 
-3. Confirm **online** in Settings → Printing (`last_seen` within ~60s).
-4. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
-5. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
+3. On start, the agent prints the resolved **kitchen** and **receipt** targets (host:port and which env var was used). Confirm those match your LAN printers.
+4. Confirm **online** in Settings → Printing (`last_seen` within ~60s).
+5. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
+6. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
+
+### Why printer IPs are env on the agent (not the cloud DB)
+
+Private LAN addresses (`192.168.x.x`) belong on the machine that can reach the printers. The cloud only stores the agent token and job queue. Keeping hosts in `KITCHEN_PRINTER_HOST` / `RECEIPT_PRINTER_HOST` means:
+
+- Each site / Pi can use different IPs without cloud edits
+- DHCP or router changes stay local
+- The agent still only needs outbound HTTPS to Satisfecho
+
+A later option can push optional printer targets from Settings into the agent (config on heartbeat). That is not required for MVP and must not replace local overrides.
 
 ## Pre-cuenta / guest bill disclaimer (#475)
 
