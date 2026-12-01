@@ -45,6 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Combine-open-orders SlowAPI regression (#486):** Added a pytest that re-enables rate limits so a plain-dict return cannot regress to ASGI 500 after a successful merge.
 - **Menu pay sheet Total banner:** Payment options sheet no longer paints Total / option icons with the dark tenant wash (`--color-bg`); sheets reset to light chrome so labels and icons stay readable.
 - **Menu order page contrast on dark tenant wash:** Category chips use light chrome (not the page wash fill); wash headings use `--color-on-bg` / muted ink from `pickContrastingForeground`. See `docs/0028-tenant-public-branding.md`.
 - **Kitchen SLA select width:** Timer settings dropdowns (SLA mode / ticket aggregation) grow with the modal so long labels are not clipped (e.g. Spanish «Absoluto (vencido…)»).

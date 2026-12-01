@@ -133,6 +133,40 @@ class TestCombineTableOpenOrders(PgClientTestCase):
         ).all()
         self.assertEqual(len(rows), 2)
 
+    def test_combine_returns_response_under_slowapi_headers(self) -> None:
+        """PgClientTestCase disables rate limits; re-enable so SlowAPI injects headers.
+
+        A plain dict return raises: parameter `response` must be an instance of
+        starlette.responses.Response (ASGI 500 after a successful merge). #486
+        """
+        from app.rate_limits import limiter
+
+        a = self._make_order(name="Alice")
+        b = self._make_order(name="Bob")
+        self.table.active_order_id = a.id
+        self.session.add(self.table)
+        self.session.commit()
+
+        if not hasattr(limiter, "enabled"):
+            self.skipTest("SlowAPI limiter unavailable")
+
+        previous = limiter.enabled
+        limiter.enabled = True
+        try:
+            r = self.client.post(
+                f"/tables/{self.table.id}/combine-open-orders",
+                headers=self.headers,
+            )
+            self.assertEqual(r.status_code, 200, r.text)
+            self.assertNotEqual(r.status_code, 500)
+            hdrs = {k.lower(): v for k, v in r.headers.items()}
+            self.assertIn("x-ratelimit-limit", hdrs)
+            body = r.json()
+            self.assertEqual(body["order_id"], a.id)
+            self.assertEqual(body["merged_from_order_ids"], [b.id])
+        finally:
+            limiter.enabled = previous
+
     def test_reject_single_order(self) -> None:
         self._make_order(name="Solo")
         r = self.client.post(
