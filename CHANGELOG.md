@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Thermal layout research:** `docs/0071-thermal-receipt-layout-research.md` - how other POS systems get nicer thermal tickets (ESC/POS graphics vs full raster); linked from `docs/0070-hardware-printing.md`.
 - **Settings → Email test send:** **Send test email** button posts `POST /tenant/settings/test-email` and delivers a short message to the signed-in user (optional `to_email`). See `docs/0056-gmail-setup.md`.
 - **Staff Edit order add item:** Adding products from **Edit order** works when the table session is inactive (common after join/expand). Staff `staff_access` re-activates the table, attaches lines to the edited order (`target_order_id`), and the UI shows the API error reason instead of a vague failure toast. Edit control/title are larger and shorter.
+- **Menu pay sheet Pay later:** Guests can choose **Pay later** / **Pagar más tarde** when Settings → Immediate payment is off. Closes the sheet and keeps the unpaid table bill. Hidden when Immediate payment is on.
 
 ### Changed
 

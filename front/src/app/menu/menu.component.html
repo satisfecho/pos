@@ -1090,6 +1090,28 @@
             </svg>
           </button>
 
+          @if (!immediatePaymentRequired()) {
+          <button
+            class="payment-option-btn"
+            (click)="selectPayLater()"
+            data-testid="pay-later"
+          >
+            <div class="payment-option-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12,7 12,12 15,14" />
+              </svg>
+            </div>
+            <div class="payment-option-text">
+              <span class="payment-option-title">{{ 'PAYMENTS.PAY_LATER' | translate }}</span>
+              <span class="payment-option-desc">{{ 'PAYMENTS.PAY_LATER_DESC' | translate }}</span>
+            </div>
+            <svg class="payment-option-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9,18 15,12 9,6" />
+            </svg>
+          </button>
+          }
+
           <div class="payment-options-divider"></div>
 
           <button class="payment-option-btn call-waiter-btn" (click)="selectCallWaiter()" [disabled]="waiterCallCooldown()">

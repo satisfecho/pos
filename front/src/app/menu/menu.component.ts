@@ -1835,6 +1835,11 @@ export class MenuComponent implements OnInit, OnDestroy {
     this.paymentOptionsStep.set('message');
   }
 
+  /** Keep the unpaid table bill; shown only when Immediate payment is off. */
+  selectPayLater() {
+    this.closePaymentOptions();
+  }
+
   submitPaymentRequest() {
     const target = this.paymentMessageTarget();
     const message = this.paymentMessage().trim() || undefined;
