@@ -24,7 +24,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Guest / staff Satisfecho Delivery (checkout, courier, track) | [0053-satisfecho-delivery-order-channel.md](0053-satisfecho-delivery-order-channel.md) |
 | Enable or understand SaaS signup paywall (keep off until runbook) | [0052-saas-signup-paywall.md](0052-saas-signup-paywall.md) |
 | Owner signup email verify + inactive tenant cleanup (#442) | [0088-owner-signup-email-verify-inactive-tenants.md](0088-owner-signup-email-verify-inactive-tenants.md) |
-| Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md) |
+| Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md), support WhatsApp [0106](0106-platform-support-whatsapp-contacts.md) |
 | Manage multi-location restaurant groups | [0054-restaurant-groups.md](0054-restaurant-groups.md) |
 | Rate limits (production) | [0020-rate-limiting-production.md](0020-rate-limiting-production.md) |
 | Capture screenshots | [screenshots/how-to-capture-screenshots-automatically.md](screenshots/how-to-capture-screenshots-automatically.md) |
@@ -94,6 +94,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0097-strict-must-pay-to-close.md](0097-strict-must-pay-to-close.md) | Optional strict must-pay-to-close (#465): block unpaid close/finish/soft-delete by channel; owner/admin password override. |
 | [0096-order-change-audit.md](0096-order-change-audit.md) | Order cash-control audit (#473): mark/unmark paid, payments, item cancel/edit; Orders + Reports UI. |
 | [0105-tenant-activity-audit.md](0105-tenant-activity-audit.md) | Security & floor activity for owners; request-id access logs + client error reports for devops. |
+| [0106-platform-support-whatsapp-contacts.md](0106-platform-support-whatsapp-contacts.md) | Multiple named platform WhatsApp contacts on staff Need help?. |
 | [0101-enforce-staff-2fa.md](0101-enforce-staff-2fa.md) | Tenant enforce staff 2FA (#481): Settings → Security toggle; enrollment gate; reset vs disable. |
 | [0103-owner-onboarding-checklist.md](0103-owner-onboarding-checklist.md) | Owner/admin setup checklist (#463): staff home + Settings → Setup; SMTP, products, payments / cash-only ack; per-user dismiss. |
 | [0104-floor-surcharge.md](0104-floor-surcharge.md) | Per-floor terrace/floor surcharge % (#482): default off; live on unpaid table orders; snapshotted at mark-paid; staff Tables UI + order/fiscal surfaces. |

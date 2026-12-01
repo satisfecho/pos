@@ -254,6 +254,17 @@ import {
           <p class="help-desc">{{ 'DASHBOARD.HELP_DESC' | translate }}</p>
           <p class="help-invite">{{ 'DASHBOARD.HELP_INVITE' | translate }}</p>
           <div class="help-links">
+            @for (contact of supportContacts(); track contact.display_name + contact.whatsapp) {
+              <a
+                class="help-link"
+                [href]="whatsAppUrl(contact.whatsapp)"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.data-testid]="'help-whatsapp-' + contact.display_name"
+              >
+                {{ 'DASHBOARD.HELP_WHATSAPP' | translate: { name: contact.display_name } }}
+              </a>
+            }
             <a href="https://github.com/satisfecho/pos/issues" target="_blank" rel="noopener noreferrer" class="help-link">
               {{ 'DASHBOARD.HELP_ISSUES' | translate }}
             </a>
@@ -541,6 +552,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private sidebar = viewChild.required(SidebarComponent);
 
   user = signal(this.api.getCurrentUser());
+  supportContacts = signal<{ display_name: string; whatsapp: string }[]>([]);
   canShowAdminSections = computed(() => this.permissions.isAdmin(this.user()));
   canViewCustomers = computed(() => this.permissions.canAccessRoute(this.user(), '/customers'));
   canViewMyShift = computed(() => this.permissions.canAccessRoute(this.user(), '/my-shift'));
@@ -572,6 +584,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.api.ensureTenantUiModulesLoaded().subscribe();
+    this.api.getPublicPlatformSupportContacts().subscribe({
+      next: (rows) =>
+        this.supportContacts.set(
+          (rows || [])
+            .filter((r) => r.enabled !== false && r.display_name && r.whatsapp)
+            .map((r) => ({ display_name: r.display_name, whatsapp: r.whatsapp }))
+        ),
+      error: () => this.supportContacts.set([]),
+    });
     const u = this.api.getCurrentUser();
     this.user.set(u);
     if (this.permissions.isAdmin(u)) {
@@ -619,6 +640,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   openChangelog() {
     this.sidebar().openChangelog();
+  }
+
+  whatsAppUrl(phone: string): string {
+    const digits = (phone || '').replace(/\D/g, '');
+    return digits ? `https://wa.me/${digits}` : '#';
   }
 
   checklistItemLabel(item: OnboardingChecklistItem): string {

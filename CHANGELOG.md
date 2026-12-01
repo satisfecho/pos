@@ -64,6 +64,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
 
 
+## [2.2.3] - 2026-12-01
+
+### Added
+
+- **Platform support WhatsApp contacts:** Operators manage multiple named numbers (e.g. Yoel and Ralf) under `/platform/settings`. Staff dashboard **Need help?** shows a WhatsApp button per enabled contact. See `docs/0106-platform-support-whatsapp-contacts.md`.
+
 ## [2.2.2] - 2026-12-01
 
 ### Fixed

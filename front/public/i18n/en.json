@@ -498,6 +498,7 @@
     "HELP_TITLE": "Need help?",
     "HELP_DESC": "We're here for you. Report a bug, ask a question, or share an idea.",
     "HELP_INVITE": "Start a discussion for enhancements or open an issue — we'd love to hear from you.",
+    "HELP_WHATSAPP": "WhatsApp: {{name}}",
     "HELP_ISSUES": "Report an issue (GitHub)",
     "HELP_DISCUSSIONS": "Start a discussion (GitHub)",
     "WHATS_NEW_TITLE": "What's new",
@@ -3873,6 +3874,24 @@
     "CODE_SEND_ERROR": "Could not send the verification code. Try again.",
     "CODE_INVALID": "Invalid or expired code. Request a new one.",
     "DEV_CODE_HINT": "Dev code (SMTP not configured): {{code}}"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "Settings",
+    "BACK": "Back to overview",
+    "TITLE": "Platform settings",
+    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "WHATSAPP_TITLE": "WhatsApp support contacts",
+    "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
+    "DISPLAY_NAME": "Name",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "WhatsApp number",
+    "WHATSAPP_PLACEHOLDER": "+34 600 000 000",
+    "ENABLED": "Show on dashboard",
+    "ADD_CONTACT": "Add contact",
+    "VALIDATION": "Each contact needs a name and WhatsApp number.",
+    "SAVED": "Support contacts saved.",
+    "SAVE_FAILED": "Could not save support contacts.",
+    "LOAD_FAILED": "Could not load platform settings. Please sign in again."
   },
   "PLATFORM_DIGEST": {
     "NAV": "Feature digest",

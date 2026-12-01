@@ -3062,3 +3062,17 @@ class PlatformFeatureDigestRecipient(SQLModel, table=True):
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PlatformSupportContact(SQLModel, table=True):
+    """Named platform support WhatsApp contact (e.g. Yoel, Ralf) for staff Need help?."""
+
+    __tablename__ = "platform_support_contact"
+
+    id: int | None = Field(default=None, primary_key=True)
+    display_name: str = Field(max_length=80)
+    whatsapp: str = Field(max_length=32)
+    sort_order: int = Field(default=0)
+    enabled: bool = Field(default=True)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

@@ -378,7 +378,8 @@
     "MY_SHIFT_DESC_ON": "Sie sind eingecheckt — öffnen zum Auschecken oder für die Historie",
     "MY_SHIFT_OVERTIME": "Länger als üblich — „Meine Schicht“ öffnen",
     "CHANGELOG_TITLE": "Changelog",
-    "CHANGELOG_LOADING": "Wird geladen…"
+    "CHANGELOG_LOADING": "Wird geladen…",
+    "HELP_WHATSAPP": "WhatsApp: {{name}}"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "Noch kein Anbieterkonto?",
@@ -3939,5 +3940,23 @@
     "ITEM_PAYMENTS": "Zahlungsweg (Stripe, Revolut oder nur Bar)",
     "ITEM_GOOGLE_REVIEW": "Google-Bewertungslink",
     "ITEM_PUBLIC_SLUG": "Öffentlicher Menü- / Buchungs-Slug"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "Einstellungen",
+    "BACK": "Zurück zur Übersicht",
+    "TITLE": "Plattform-Einstellungen",
+    "SUBTITLE": "Support-Kontakte im Need help?-Bereich des Staff-Dashboards.",
+    "WHATSAPP_TITLE": "WhatsApp-Supportkontakte",
+    "WHATSAPP_HINT": "Eine oder mehrere Personen hinzufügen (z. B. Yoel und Ralf). Jeder aktive Kontakt wird zur WhatsApp-Schaltfläche für das Personal.",
+    "DISPLAY_NAME": "Name",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "WhatsApp-Nummer",
+    "WHATSAPP_PLACEHOLDER": "+49 170 0000000",
+    "ENABLED": "Im Dashboard anzeigen",
+    "ADD_CONTACT": "Kontakt hinzufügen",
+    "VALIDATION": "Jeder Kontakt braucht Namen und WhatsApp-Nummer.",
+    "SAVED": "Support-Kontakte gespeichert.",
+    "SAVE_FAILED": "Support-Kontakte konnten nicht gespeichert werden.",
+    "LOAD_FAILED": "Einstellungen konnten nicht geladen werden. Bitte erneut anmelden."
   }
 }

@@ -77,6 +77,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./platform/platform-feature-digest.component').then((m) => m.PlatformFeatureDigestComponent),
   },
+  {
+    path: 'platform/settings',
+    canActivate: [platformGuard],
+    loadComponent: () =>
+      import('./platform/platform-settings.component').then((m) => m.PlatformSettingsComponent),
+  },
   { path: 'platform', canActivate: [platformGuard], loadComponent: () => import('./platform/platform-dashboard.component').then(m => m.PlatformDashboardComponent) },
   { path: 'menu/:token', loadComponent: () => import('./menu/menu.component').then(m => m.MenuComponent) },
   // Customer-facing counter / coffee-shop display (second screen; table token pairing) — #434

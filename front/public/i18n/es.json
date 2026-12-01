@@ -378,7 +378,8 @@
     "MY_SHIFT_DESC_ON": "Estás en jornada — abre para marcar salida o ver el historial",
     "MY_SHIFT_OVERTIME": "Turno más largo de lo habitual — abre Mi turno",
     "CHANGELOG_TITLE": "Registro de cambios",
-    "CHANGELOG_LOADING": "Cargando…"
+    "CHANGELOG_LOADING": "Cargando…",
+    "HELP_WHATSAPP": "WhatsApp: {{name}}"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "¿No tiene cuenta de proveedor?",
@@ -3939,5 +3940,23 @@
     "ITEM_PAYMENTS": "Método de pago (Stripe, Revolut o solo efectivo)",
     "ITEM_GOOGLE_REVIEW": "Enlace de reseñas de Google",
     "ITEM_PUBLIC_SLUG": "Slug del menú / reservas públicas"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "Ajustes",
+    "BACK": "Volver al resumen",
+    "TITLE": "Ajustes de plataforma",
+    "SUBTITLE": "Contactos de soporte en la seccion Necesitas ayuda? del panel del personal.",
+    "WHATSAPP_TITLE": "Contactos de soporte por WhatsApp",
+    "WHATSAPP_HINT": "Anade una o mas personas (por ejemplo Yoel y Ralf). Cada contacto activo se muestra como boton de WhatsApp para el personal.",
+    "DISPLAY_NAME": "Nombre",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "Numero de WhatsApp",
+    "WHATSAPP_PLACEHOLDER": "+34 600 000 000",
+    "ENABLED": "Mostrar en el panel",
+    "ADD_CONTACT": "Anadir contacto",
+    "VALIDATION": "Cada contacto necesita nombre y numero de WhatsApp.",
+    "SAVED": "Contactos de soporte guardados.",
+    "SAVE_FAILED": "No se pudieron guardar los contactos de soporte.",
+    "LOAD_FAILED": "No se pudieron cargar los ajustes. Vuelve a iniciar sesion."
   }
 }

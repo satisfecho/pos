@@ -356,7 +356,8 @@
     "MY_SHIFT_DESC_ON": "أنت مسجّل حضور حاليًا — افتح لتسجيل الانصراف أو عرض السجل",
     "MY_SHIFT_OVERTIME": "شيفت أطول من المعتاد — افتح الشيفت الخاص بي",
     "CHANGELOG_TITLE": "سجل التحديثات",
-    "CHANGELOG_LOADING": "جاري التحميل…"
+    "CHANGELOG_LOADING": "جاري التحميل…",
+    "HELP_WHATSAPP": "واتساب: {{name}}"
   },
   "ORDERS": {
     "TITLE": "الطلبات",
@@ -3908,5 +3909,23 @@
     "ITEM_PAYMENTS": "Payment path (Stripe, Revolut, or cash-only)",
     "ITEM_GOOGLE_REVIEW": "Google review link",
     "ITEM_PUBLIC_SLUG": "Public menu / book slug"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "الإعدادات",
+    "BACK": "العودة إلى النظرة العامة",
+    "TITLE": "إعدادات المنصة",
+    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "WHATSAPP_TITLE": "جهات اتصال واتساب للدعم",
+    "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
+    "DISPLAY_NAME": "الاسم",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "رقم واتساب",
+    "WHATSAPP_PLACEHOLDER": "+34 600 000 000",
+    "ENABLED": "إظهار في لوحة التحكم",
+    "ADD_CONTACT": "إضافة جهة اتصال",
+    "VALIDATION": "كل جهة اتصال تحتاج إلى اسم ورقم واتساب.",
+    "SAVED": "تم حفظ جهات اتصال الدعم.",
+    "SAVE_FAILED": "تعذر حفظ جهات اتصال الدعم.",
+    "LOAD_FAILED": "تعذر تحميل إعدادات المنصة. يرجى تسجيل الدخول مرة أخرى."
   }
 }

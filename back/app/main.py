@@ -52,6 +52,7 @@ from .billing_customers_csv_import_routes import router as billing_customers_csv
 from .tenant_subcategory_routes import router as tenant_subcategory_router
 from .reports_routes import router as reports_router
 from .platform_routes import router as platform_router
+from .platform_routes import public_router as platform_public_router
 from .saas_routes import router as saas_router
 from .attendance_routes import router as attendance_router
 from .tenant_lifecycle_routes import router as tenant_lifecycle_router
@@ -835,6 +836,7 @@ app.include_router(
 app.include_router(reports_router, prefix="/reports", tags=["Reports"])
 app.include_router(attendance_router, prefix="/reports", tags=["Reports"])
 app.include_router(platform_router, prefix="/platform", tags=["Platform"])
+app.include_router(platform_public_router, tags=["Platform"])
 app.include_router(
     feature_digest_router, prefix="/platform", tags=["Platform - feature digest"]
 )

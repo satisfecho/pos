@@ -378,7 +378,8 @@
     "MY_SHIFT_DESC_ON": "Vous êtes pointé(e) — ouvrez pour pointer le départ ou voir l’historique",
     "MY_SHIFT_OVERTIME": "Service plus long que d’habitude — ouvrez Mon service",
     "CHANGELOG_TITLE": "Journal des modifications",
-    "CHANGELOG_LOADING": "Chargement…"
+    "CHANGELOG_LOADING": "Chargement…",
+    "HELP_WHATSAPP": "WhatsApp: {{name}}"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "Pas encore de compte fournisseur ?",
@@ -3939,5 +3940,23 @@
     "ITEM_PAYMENTS": "Paiement (Stripe, Revolut ou espèces uniquement)",
     "ITEM_GOOGLE_REVIEW": "Lien d’avis Google",
     "ITEM_PUBLIC_SLUG": "Slug du menu / réservation public"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "Parametres",
+    "BACK": "Retour a l'apercu",
+    "TITLE": "Parametres plateforme",
+    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "WHATSAPP_TITLE": "Contacts WhatsApp support",
+    "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
+    "DISPLAY_NAME": "Nom",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "Numero WhatsApp",
+    "WHATSAPP_PLACEHOLDER": "+34 600 000 000",
+    "ENABLED": "Afficher sur le tableau de bord",
+    "ADD_CONTACT": "Ajouter un contact",
+    "VALIDATION": "Chaque contact doit avoir un nom et un numero WhatsApp.",
+    "SAVED": "Contacts support enregistres.",
+    "SAVE_FAILED": "Impossible d'enregistrer les contacts.",
+    "LOAD_FAILED": "Impossible de charger les parametres. Reconnectez-vous."
   }
 }

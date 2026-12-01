@@ -508,7 +508,8 @@
     "MY_SHIFT_DESC_ON": "Estàs en jornada — obre per marcar la sortida o veure l'historial",
     "MY_SHIFT_OVERTIME": "Torn més llarg del habitual — obre El meu torn",
     "CHANGELOG_TITLE": "Registre de canvis",
-    "CHANGELOG_LOADING": "Carregant…"
+    "CHANGELOG_LOADING": "Carregant…",
+    "HELP_WHATSAPP": "WhatsApp: {{name}}"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "Encara no teniu compte de proveïdor?",
@@ -3939,5 +3940,23 @@
     "ITEM_PAYMENTS": "Via de pagament (Stripe, Revolut o només efectiu)",
     "ITEM_GOOGLE_REVIEW": "Enllaç de ressenyes de Google",
     "ITEM_PUBLIC_SLUG": "Slug del menú / reserves públiques"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "Configuracio",
+    "BACK": "Tornar al resum",
+    "TITLE": "Configuracio de plataforma",
+    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "WHATSAPP_TITLE": "Contactes de suport WhatsApp",
+    "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
+    "DISPLAY_NAME": "Nom",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "Numero de WhatsApp",
+    "WHATSAPP_PLACEHOLDER": "+34 600 000 000",
+    "ENABLED": "Mostrar al panell",
+    "ADD_CONTACT": "Afegir contacte",
+    "VALIDATION": "Cada contacte necessita nom i numero de WhatsApp.",
+    "SAVED": "Contactes de suport desats.",
+    "SAVE_FAILED": "No s'han pogut desar els contactes.",
+    "LOAD_FAILED": "No s'ha pogut carregar la configuracio. Torna a iniciar sessio."
   }
 }

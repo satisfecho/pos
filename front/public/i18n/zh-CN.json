@@ -508,7 +508,8 @@
     "MY_SHIFT_DESC_ON": "您已打卡上班 — 打开以下班打卡或查看记录",
     "MY_SHIFT_OVERTIME": "已超过通常班次时长 — 请打开「我的班次」",
     "CHANGELOG_TITLE": "更新日志",
-    "CHANGELOG_LOADING": "加载中…"
+    "CHANGELOG_LOADING": "加载中…",
+    "HELP_WHATSAPP": "WhatsApp：{{name}}"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "还没有供应商账户？",
@@ -3939,5 +3940,23 @@
     "ITEM_PAYMENTS": "Payment path (Stripe, Revolut, or cash-only)",
     "ITEM_GOOGLE_REVIEW": "Google review link",
     "ITEM_PUBLIC_SLUG": "Public menu / book slug"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "设置",
+    "BACK": "返回总览",
+    "TITLE": "平台设置",
+    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "WHATSAPP_TITLE": "WhatsApp 支持联系人",
+    "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
+    "DISPLAY_NAME": "姓名",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "WhatsApp 号码",
+    "WHATSAPP_PLACEHOLDER": "+34 600 000 000",
+    "ENABLED": "在仪表盘显示",
+    "ADD_CONTACT": "添加联系人",
+    "VALIDATION": "每个联系人都需要姓名和 WhatsApp 号码。",
+    "SAVED": "支持联系人已保存。",
+    "SAVE_FAILED": "无法保存支持联系人。",
+    "LOAD_FAILED": "无法加载平台设置。请重新登录。"
   }
 }

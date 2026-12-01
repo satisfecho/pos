@@ -378,7 +378,8 @@
     "MY_SHIFT_DESC_ON": "آپ ہیں کلاک شدہ میں — کھولیں کو کلاک باہر یا ویو تاریخ",
     "MY_SHIFT_OVERTIME": "Longer سے عام شفٹ — کھولیں میرا شفٹ",
     "CHANGELOG_TITLE": "تبدیلیوں کا لاگ",
-    "CHANGELOG_LOADING": "لوڈ ہو رہا ہے…"
+    "CHANGELOG_LOADING": "لوڈ ہو رہا ہے…",
+    "HELP_WHATSAPP": "WhatsApp: {{name}}"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "Don't ہے فراہم کنندہ اکاؤنٹ?",
@@ -3939,5 +3940,23 @@
     "ITEM_PAYMENTS": "Payment path (Stripe, Revolut, or cash-only)",
     "ITEM_GOOGLE_REVIEW": "Google review link",
     "ITEM_PUBLIC_SLUG": "Public menu / book slug"
+  },
+  "PLATFORM_SETTINGS": {
+    "NAV": "Settings",
+    "BACK": "Back to overview",
+    "TITLE": "Platform settings",
+    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "WHATSAPP_TITLE": "WhatsApp support contacts",
+    "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
+    "DISPLAY_NAME": "Name",
+    "DISPLAY_NAME_PLACEHOLDER": "Yoel",
+    "WHATSAPP": "WhatsApp number",
+    "WHATSAPP_PLACEHOLDER": "+34 600 000 000",
+    "ENABLED": "Show on dashboard",
+    "ADD_CONTACT": "Add contact",
+    "VALIDATION": "Each contact needs a name and WhatsApp number.",
+    "SAVED": "Support contacts saved.",
+    "SAVE_FAILED": "Could not save support contacts.",
+    "LOAD_FAILED": "Could not load platform settings. Please sign in again."
   }
 }

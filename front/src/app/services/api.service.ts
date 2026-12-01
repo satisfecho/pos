@@ -419,6 +419,14 @@ export interface PlatformMailSettings {
   updated_at?: string | null;
 }
 
+export interface PlatformSupportContact {
+  id?: number | null;
+  display_name: string;
+  whatsapp: string;
+  sort_order?: number;
+  enabled?: boolean;
+}
+
 export interface PlatformFeatureDigestAudience {
   subscribed_owners: number;
   sample_emails: string[];
@@ -2855,6 +2863,24 @@ export class ApiService {
 
   getPlatformTenant(tenantId: number): Observable<PlatformTenantDetail> {
     return this.http.get<PlatformTenantDetail>(`${this.apiUrl}/platform/tenants/${tenantId}`);
+  }
+
+  getPlatformSupportContacts(): Observable<PlatformSupportContact[]> {
+    return this.http.get<PlatformSupportContact[]>(`${this.apiUrl}/platform/support-contacts`);
+  }
+
+  replacePlatformSupportContacts(
+    contacts: PlatformSupportContact[]
+  ): Observable<PlatformSupportContact[]> {
+    return this.http.put<PlatformSupportContact[]>(`${this.apiUrl}/platform/support-contacts`, {
+      contacts,
+    });
+  }
+
+  getPublicPlatformSupportContacts(): Observable<PlatformSupportContact[]> {
+    return this.http.get<PlatformSupportContact[]>(
+      `${this.apiUrl}/public/platform-support-contacts`
+    );
   }
 
   getPlatformFeatureDigestSettings(): Observable<PlatformMailSettings> {
