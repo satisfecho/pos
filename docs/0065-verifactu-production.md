@@ -10,7 +10,16 @@ Related: GitHub **#326** (complete VeriFactu), **#203** (initial stub).
 
 ### Context
 
-Spanish anti-fraud rules (RD 1007/2023, Orden HAC/1177/2024, developer FAQs) require invoicing systems (SIF) to provide integrity, unalterability, hash chaining, a verification QR, and (in VERI\*FACTU mode) remisión of registros to AEAT. Software vendors already face adaptation obligations; end-user mandatory dates were deferred into **2027**, but Satisfecho must not market a false “live AEAT” capability.
+Spanish anti-fraud rules (RD 1007/2023, Orden HAC/1177/2024, developer FAQs) require invoicing systems (SIF) to provide integrity, unalterability, hash chaining, a verification QR, and (in VERI\*FACTU mode) remisión of registros to AEAT. Software vendors already face adaptation obligations. End-user mandatory adaptation is again deferred: **Real Decreto-ley 43/2026** (BOE 25 Nov 2026) sets the user deadline at **6 October 2028** (aligned with B2B e-invoice for most SMEs). Earlier 2027 dates (RD-ley 15/2025) no longer apply for users. Satisfecho must not market a false "live AEAT" capability.
+
+### Regulatory calendar (users vs vendors)
+
+| Collective | Current deadline (as of 2026-12-02) | Notes |
+|------------|-------------------------------------|--------|
+| **Entrepreneurs / professionals** (SIF users in scope) | **Before 6 October 2028** | AEAT note on RDL 43/2026; same date as B2B e-invoice for firms with operations ≤ 8M EUR |
+| **SIF producers / marketers** | Earlier vendor offer deadline (Orden HAC path; nine months from 29 Jul 2025) | RDL 43/2026 does **not** reopen that vendor window; plurianual maintenance contracts must still be adapted by the user date |
+
+Sources (public): [AEAT informative note - plazo ampliación](https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html); AEAT FAQ *Entrada en vigor* (updated Nov 2026). Re-check AEAT before any legal claim.
 
 Inventing SOAP/XML payloads or hash “huella” fields without the official AEAT technical packs is high risk (wrong cotejo, silent non-compliance, vendor fines).
 
