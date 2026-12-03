@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Auto-filed severe `asgi-exception` fingerprint on amvara9 (`pos-back`) was a stale Dec-1 combine-open-orders hit re-escalated by a 001 lookback bug, not a standing production regression.
+- **What was done:** Confirmed only ASGI hit was the already-fixed #486 path; fixed `last_review_iso_utc` to use the latest stamp (`tail -1`), added rotate helper + docs, and a lookback regression script.
+- **What was tested:** Stamp lookback and combine SlowAPI regressions PASS; 0 ASGI in 6h; health/landing 200 on `:14202`.
+- **Why closed:** All tester criteria passed; false re-file with tooling hardened against repeats.
+- **Closed at (UTC):** 2026-12-03 17:23
+---
+
 # Production log incident: asgi-exception (pos-back)
 
 ## GitHub Issues
@@ -54,3 +64,26 @@ Related prior work (do not blindly re-implement): archived `CLOSED-486-20261201-
    Expect `200` / `200` (amvara3 HAProxy; local often `4202`).
 
 5. **Optional:** Confirm `agents2/pos-cursor-loop.sh` `last_review_iso_utc` uses `tail -1` (not `head -1`) and that `scripts/rotate-001-time-of-last-review.sh` exists.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-03 17:22:45Z start - 17:22:52Z end. Log window: `pos-back --since 6h` (ASGI scan) and `--since 10m` (smoke evidence).
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3); `BASE_URL=http://127.0.0.1:14202`; branch `development` (synced).
+3. **What was tested:** 001 stamp lookback regression; combine SlowAPI pytest; no fresh ASGI in 6h; health/landing smoke; optional `tail -1` + rotate script presence.
+4. **Results:**
+   - Stamp lookback regression: **PASS** - `./scripts/test-001-last-review-iso.sh` → `PASS: 001 last-review ISO uses latest stamp; rotate archives older lines` (exit 0).
+   - Combine SlowAPI regression: **PASS** - `pytest tests/test_combine_table_open_orders.py -q` → `4 passed` in 2.32s (exit 0).
+   - No fresh ASGI (6h): **PASS** - `docker logs pos-back --since 6h | grep -c 'Exception in ASGI'` → `0`.
+   - Smoke health/landing: **PASS** - `GET /api/health` → 200; `GET /` → 200 on `:14202`.
+   - Optional lookback wiring: **PASS** - `last_review_iso_utc` pipes through `tail -1` (not `head -1`); `scripts/rotate-001-time-of-last-review.sh` exists and is executable.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** This was a stale Dec-1 ASGI fingerprint re-escalated by a lookback bug, not a standing production regression. The stamp fix and SlowAPI combine regression both hold; safe to close #491 as a false re-file with tooling hardened against repeats.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/api/health
+   2. http://127.0.0.1:14202/
+8. **Relevant log excerpts (last section):**
+   ```
+   ASGI_COUNT=0 (pos-back --since 6h, Exception in ASGI)
+   INFO: ... "GET /health HTTP/1.1" 200 OK
+   (pos-back --since 10m: access logs only; no Exception in ASGI / Internal Server Error)
+   ```
