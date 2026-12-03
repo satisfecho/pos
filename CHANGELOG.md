@@ -44,6 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Edit order modal width:** Staff **Edit order** dialog uses more horizontal space (~920px) so item name, qty, status, and modifiers fit better.
 - **Order history action icons:** Edit, print, and delete buttons in the past-orders grid share the same 40px size.
 - **Reopen finished order:** Moving a completed order back to **Ready** also remaps delivered lines, so the ticket returns to Active instead of snapping back to completed.
+- **Agent 001 severe escalate false re-file (#493):** Confirmed another immediate re-open after #492 closed (cooldown not yet live on escalate host); no standing ASGI/500. Documented in `docs/0099-prod-log-review-gap-password-reset.md`; lookback/cooldown regressions remain the guard.
 
 ### Fixed
 
