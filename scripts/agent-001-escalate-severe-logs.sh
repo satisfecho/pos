@@ -5,10 +5,15 @@
 #
 # Usage: scripts/agent-001-escalate-severe-logs.sh /path/to/001-latest-context.txt
 # Env:
-#   AGENT_GH_REPO                  Default satisfecho/pos
-#   AGENT_001_SEVERE_LOG_ESCALATE  If 0, no-op exit 0 (caller may still invoke cursor-agent)
+#   AGENT_GH_REPO                     Default satisfecho/pos
+#   AGENT_001_SEVERE_LOG_ESCALATE     If 0, no-op exit 0 (caller may still invoke cursor-agent)
+#   AGENT_001_SEVERE_COOLDOWN_HOURS   After a matching fingerprint issue is closed, skip
+#                                     re-create for this many hours (default 48; 0 = off).
+#                                     Prevents false re-file when Docker still holds a fixed
+#                                     Exception in ASGI line (#492 after #491).
 #
-# Exit: 0 always (non-fatal for the loop). Prints ISSUE_CREATED=<n>, ISSUE_EXISTS=<n>, or SKIP=...
+# Exit: 0 always (non-fatal for the loop). Prints ISSUE_CREATED=<n>, ISSUE_EXISTS=<n>,
+# ISSUE_COOLDOWN=<n>, or SKIP=...
 # Does not paste raw Docker log blobs (may contain PII) into the issue body.
 
 set -euo pipefail
@@ -76,7 +81,7 @@ existing="$(
   gh issue list --repo "$GH_REPO" --state open --limit 40 \
     --json number,body \
     --jq ".[] | select((.body // \"\") | contains(\"agent-log-incident: severe\")) | select((.body // \"\") | contains(\"fingerprint: ${fingerprint}\")) | .number" \
-    2>/dev/null | head -1 || true
+  2>/dev/null | head -1 || true
 )"
 if [[ -n "${existing:-}" ]]; then
   echo "ISSUE_EXISTS=${existing}"
@@ -86,6 +91,35 @@ if [[ -n "${existing:-}" ]]; then
     echo "Open issue already exists #${existing} for fingerprint=${fingerprint}"
   } >>"$ctx"
   exit 0
+fi
+
+# Cooldown: do not re-open the same fingerprint immediately after close (#492).
+cooldown_h="${AGENT_001_SEVERE_COOLDOWN_HOURS:-48}"
+if [[ "$cooldown_h" =~ ^[0-9]+$ ]] && (( cooldown_h > 0 )); then
+  cooldown_cutoff=$(date -u -d "${cooldown_h} hours ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+    || date -u -v-"${cooldown_h}"H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+    || true)
+  if [[ -n "${cooldown_cutoff:-}" ]]; then
+    recent_closed="$(
+      gh issue list --repo "$GH_REPO" --state closed --limit 40 \
+        --json number,body,closedAt \
+        --jq ".[]
+          | select((.body // \"\") | contains(\"agent-log-incident: severe\"))
+          | select((.body // \"\") | contains(\"fingerprint: ${fingerprint}\"))
+          | select((.closedAt // \"\") >= \"${cooldown_cutoff}\")
+          | .number" \
+        2>/dev/null | head -1 || true
+    )"
+    if [[ -n "${recent_closed:-}" ]]; then
+      echo "ISSUE_COOLDOWN=${recent_closed}"
+      {
+        echo ""
+        echo "=== 001 severe log escalate (deterministic) ==="
+        echo "Cooldown: closed #${recent_closed} for fingerprint=${fingerprint} within ${cooldown_h}h; skip re-create"
+      } >>"$ctx"
+      exit 0
+    fi
+  fi
 fi
 
 title="Production log incident: ${fingerprint} (${container_list})"

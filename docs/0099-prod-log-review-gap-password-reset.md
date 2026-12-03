@@ -36,3 +36,14 @@ Ordinary noise (TS/NG, scanner 404s) still uses the stamp-only local reviewer pa
 `agents2/001-gh-reviewer/time-of-last-review.txt` is append-only. Preflight used to take **`docker logs --since`** from the **first** stamp line, so a months-old ISO (e.g. 2026-10-03) kept matching the already-fixed **`combine-open-orders`** ASGI 500 from **#486** and re-opened severe incidents (`asgi-exception`).
 
 **Fix:** `last_review_iso_utc` in **`agents2/pos-cursor-loop.sh`** now uses the **latest** stamp ISO; **`scripts/rotate-001-time-of-last-review.sh`** caps the active stamp (archive older lines), same idea as 008.
+
+## False re-file after close (#492)
+
+Closing a severe fingerprint issue clears open-issue dedupe. If Docker still holds an old **`Exception in ASGI`** line (or prod-ops still had a long lookback), escalate could open a new issue minutes later (e.g. **#492** right after **#491**).
+
+**Additional guards:**
+
+1. **`AGENT_001_LOG_LOOKBACK_MAX_HOURS`** (default **24**): clamp `docker logs --since` so a stale stamp cannot scan months of buffer.
+2. **`AGENT_001_SEVERE_COOLDOWN_HOURS`** (default **48**): escalate skips re-create when a matching `agent-log-incident: severe` fingerprint was **closed** within that window (`ISSUE_COOLDOWN=<n>`).
+
+Ordinary **`Traceback`** from WatchFiles reload races (import-time, recovered on next reload) is **not** a severe signal unless the digest also contains **`Exception in ASGI`** / **`Internal Server`**.

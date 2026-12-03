@@ -331,6 +331,18 @@ prepare_001_preflight_context() {
 
   local last_iso
   last_iso=$(last_review_iso_utc)
+  # Hard cap lookback so a stale stamp (or long Docker buffer) cannot keep matching
+  # already-fixed Exception in ASGI lines after a severe issue was closed (#492 / #491).
+  local max_h="${AGENT_001_LOG_LOOKBACK_MAX_HOURS:-24}"
+  if [[ -n "$last_iso" ]] && [[ "$max_h" =~ ^[0-9]+$ ]] && (( max_h > 0 )); then
+    local cutoff
+    cutoff=$(date -u -d "${max_h} hours ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+      || date -u -v-"${max_h}"H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+      || true)
+    if [[ -n "$cutoff" ]] && [[ "$last_iso" < "$cutoff" ]]; then
+      last_iso="$cutoff"
+    fi
+  fi
   local log_args=()
   if [[ -n "$last_iso" ]]; then
     log_args=(--since "$last_iso")
@@ -1254,6 +1266,8 @@ Environment:
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes. Set to 0 to disable cursor committer (manual commits only).
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only non-severe Docker log heuristics fired and GitHub preflight succeeded with zero untracked issues and zero untracked security advisories (fully local digest + optional Ollama triage). Standing ASGI / Internal Server hits set G001_SEVERE_LOG_SIGNALS=1 and always bypass this skip (#477). Set to 0 to allow cursor-agent for ordinary log-only noise too.
   AGENT_001_SEVERE_LOG_ESCALATE  If not 0 (default 1), when G001_SEVERE_LOG_SIGNALS=1 run scripts/agent-001-escalate-severe-logs.sh to open a deduped tracking GitHub issue (no raw log blobs). Set to 0 to skip deterministic create (cursor-agent still runs for severe).
+  AGENT_001_LOG_LOOKBACK_MAX_HOURS  Cap docker logs --since for 001 heuristics (default 24). Older stamp ISOs are clamped so stale ASGI lines cannot re-fire forever (#492).
+  AGENT_001_SEVERE_COOLDOWN_HOURS  After a matching severe fingerprint issue is closed, do not re-open for this many hours (default 48; 0 disables). See escalate script (#492).
   AGENT_001_OLLAMA_LOG_TRIAGE  If 0, never run local LLM triage. Otherwise (default) triage runs when llama.cpp OpenAI API responds (GET \$LLAMA_CPP_BASE_URL/models, default http://127.0.0.1:8080/v1) and python3 exists, or when ollama list shows ≥1 model at OLLAMA_HOST (default http://127.0.0.1:11434) — only for log-only 001 signals. Severe ASGI/Internal Server is never cleared by local triage. LLAMA_CPP_MODEL (default Bonsai-8B.gguf); OLLAMA_MODEL (default Gemma4:latest). Default triage order is Ollama first, then llama.cpp; AGENT_001_LLAMA_CPP_FIRST=1 restores llama-first. AGENT_001_SKIP_LLAMA_CPP=1 forces Ollama only.   AGENT_001_LOG_TRIAGE_DEBUG=1 prints triage script stderr (llama.cpp / ollama errors).
   AGENT_MARKETING_REVIEWER_ALWAYS  If 1, always invoke 005 cursor-agent.
   AGENT_005_SKIP_PREFLIGHT         If 1, always invoke 005 (legacy always-run).
