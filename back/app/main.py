@@ -32,7 +32,13 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel as _BaseModel, Field
 from sqlalchemy import event, exists, or_
-from sqlalchemy.exc import IntegrityError, InvalidRequestError, OperationalError, StatementError
+from sqlalchemy.exc import (
+    IntegrityError,
+    InvalidRequestError,
+    OperationalError,
+    StatementError,
+    TimeoutError as SATimeoutError,
+)
 from sqlmodel import Session, select
 
 from . import models, security
@@ -612,29 +618,33 @@ async def staff_otp_enrollment_middleware(request: Request, call_next):
     if tenant_id is None or not sub:
         return await call_next(request)
 
+    # Never await call_next while a Session is open (idle-in-transaction / pool leak #490).
+    block_enrollment = False
+    lang = "en"
     try:
         with Session(engine) as session:
             user = session.exec(
                 select(models.User).where(models.User.email == sub)
             ).first()
-            if not user or user.tenant_id != int(tenant_id):
-                return await call_next(request)
-            tenant = session.get(models.Tenant, int(tenant_id))
-            if staff_otp_policy_svc.request_needs_otp_enrollment_block(
-                request, user, tenant
-            ):
-                lang = request.headers.get("accept-language", "en")[:5] or "en"
-                return JSONResponse(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    content={
-                        "detail": api_error_payload("otp_enrollment_required", lang),
-                        "otp_enrollment_required": True,
-                    },
-                )
+            if user and user.tenant_id == int(tenant_id):
+                tenant = session.get(models.Tenant, int(tenant_id))
+                if staff_otp_policy_svc.request_needs_otp_enrollment_block(
+                    request, user, tenant
+                ):
+                    block_enrollment = True
+                    lang = request.headers.get("accept-language", "en")[:5] or "en"
     except Exception:
         logging.getLogger(__name__).exception("staff_otp_enrollment_middleware failed")
         return await call_next(request)
 
+    if block_enrollment:
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={
+                "detail": api_error_payload("otp_enrollment_required", lang),
+                "otp_enrollment_required": True,
+            },
+        )
     return await call_next(request)
 
 
@@ -660,6 +670,21 @@ def _is_connection_or_pool_operational_failure(exc: BaseException) -> bool:
 @app.exception_handler(OperationalError)
 async def database_operational_error_handler(request: Request, exc: OperationalError):
     logger.error("Database operational error on %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "Database temporarily unavailable. Try again shortly."},
+    )
+
+
+@app.exception_handler(SATimeoutError)
+async def database_pool_timeout_handler(request: Request, exc: SATimeoutError):
+    """QueuePool checkout timeout - fail closed with 503 instead of hanging HAProxy."""
+    logger.error(
+        "Database pool timeout on %s %s: %s",
+        request.method,
+        request.url.path,
+        exc,
+    )
     return JSONResponse(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         content={"detail": "Database temporarily unavailable. Try again shortly."},
@@ -12044,6 +12069,7 @@ def _client_ip_from_request(request: Request) -> str | None:
 
 def _send_reservation_confirmation_background(tenant_id: int, reservation_id: int) -> None:
     """Background task: load tenant and reservation, send confirmation email if customer_email is set."""
+    # Load + expunge, then send with no Session open (avoid idle-in-transaction during SMTP #490).
     with Session(engine) as session:
         tenant = session.get(models.Tenant, tenant_id)
         reservation = session.get(models.Reservation, reservation_id)
@@ -12070,27 +12096,42 @@ def _send_reservation_confirmation_background(tenant_id: int, reservation_id: in
             view_url = f"{settings.public_app_base_url.rstrip('/')}/reservation?token={reservation.token}"
         date_str = reservation.reservation_date.isoformat() if reservation.reservation_date else ""
         time_str = reservation.reservation_time.strftime("%H:%M") if reservation.reservation_time else ""
-        try:
-            asyncio.run(
-                email_svc.send_reservation_confirmation(
-                    to_email=reservation.customer_email.strip(),
-                    customer_name=reservation.customer_name,
-                    reservation_date=date_str,
-                    reservation_time=time_str,
-                    party_size=reservation.party_size,
-                    tenant=tenant,
-                    view_url=view_url,
-                    smtp_tenant=smtp_tenant,
-                    reservation=reservation,
-                )
+        to_email = reservation.customer_email.strip()
+        customer_name = reservation.customer_name
+        party_size = reservation.party_size
+        session.expunge(tenant)
+        session.expunge(reservation)
+
+    try:
+        asyncio.run(
+            email_svc.send_reservation_confirmation(
+                to_email=to_email,
+                customer_name=customer_name,
+                reservation_date=date_str,
+                reservation_time=time_str,
+                party_size=party_size,
+                tenant=tenant,
+                view_url=view_url,
+                smtp_tenant=smtp_tenant,
+                reservation=reservation,
             )
-            logger.info("Reservation confirmation email sent for reservation_id=%s to %s", reservation_id, reservation.customer_email.strip())
-        except Exception as e:
-            logger.exception("Reservation confirmation email failed for reservation_id=%s: %s", reservation_id, e)
+        )
+        logger.info(
+            "Reservation confirmation email sent for reservation_id=%s to %s",
+            reservation_id,
+            to_email,
+        )
+    except Exception as e:
+        logger.exception(
+            "Reservation confirmation email failed for reservation_id=%s: %s",
+            reservation_id,
+            e,
+        )
 
 
 def _send_post_visit_thank_you_background(tenant_id: int, reservation_id: int) -> None:
     """Background: optional thank-you after reservation finished (#462). Never raises to callers."""
+    # Close Session before SMTP so the pool slot is not held idle-in-transaction (#490).
     with Session(engine) as session:
         tenant = session.get(models.Tenant, tenant_id)
         reservation = session.get(models.Reservation, reservation_id)
@@ -12142,39 +12183,50 @@ def _send_post_visit_thank_you_background(tenant_id: int, reservation_id: int) -
         if reservation.token:
             feedback_url = f"{feedback_url}?token={reservation.token}"
         review_url = (tenant.public_google_review_url or "").strip() or None
-        try:
-            ok = asyncio.run(
-                email_svc.send_post_visit_thank_you(
-                    to_email=email,
-                    customer_name=reservation.customer_name or "",
-                    tenant=tenant,
-                    feedback_url=feedback_url,
-                    google_review_url=review_url,
-                    smtp_tenant=smtp_tenant,
-                    reservation=reservation,
-                )
+        customer_name = reservation.customer_name or ""
+        session.expunge(tenant)
+        session.expunge(reservation)
+
+    try:
+        ok = asyncio.run(
+            email_svc.send_post_visit_thank_you(
+                to_email=email,
+                customer_name=customer_name,
+                tenant=tenant,
+                feedback_url=feedback_url,
+                google_review_url=review_url,
+                smtp_tenant=smtp_tenant,
+                reservation=reservation,
             )
-            if ok:
-                reservation.thank_you_email_sent_at = datetime.now(timezone.utc)
-                reservation.updated_at = datetime.now(timezone.utc)
-                session.add(reservation)
-                session.commit()
-                logger.info(
-                    "Post-visit thank-you email sent for reservation_id=%s to %s",
-                    reservation_id,
-                    email,
-                )
-            else:
-                logger.warning(
-                    "Post-visit thank-you email returned False for reservation_id=%s",
-                    reservation_id,
-                )
-        except Exception as e:
-            logger.exception(
-                "Post-visit thank-you email failed for reservation_id=%s: %s",
-                reservation_id,
-                e,
-            )
+        )
+    except Exception as e:
+        logger.exception(
+            "Post-visit thank-you email failed for reservation_id=%s: %s",
+            reservation_id,
+            e,
+        )
+        return
+
+    if not ok:
+        logger.warning(
+            "Post-visit thank-you email returned False for reservation_id=%s",
+            reservation_id,
+        )
+        return
+
+    with Session(engine) as session:
+        reservation = session.get(models.Reservation, reservation_id)
+        if reservation is None:
+            return
+        reservation.thank_you_email_sent_at = datetime.now(timezone.utc)
+        reservation.updated_at = datetime.now(timezone.utc)
+        session.add(reservation)
+        session.commit()
+        logger.info(
+            "Post-visit thank-you email sent for reservation_id=%s to %s",
+            reservation_id,
+            email,
+        )
 
 
 def _schedule_post_visit_thank_you(

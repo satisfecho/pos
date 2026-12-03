@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     db_user: str = Field(default="pos", validation_alias="DB_USER")
     db_password: str = Field(default="pos", validation_alias="DB_PASSWORD")
     db_name: str = Field(default="pos", validation_alias="DB_NAME")
+    # SQLAlchemy QueuePool (explicit; do not rely on 5+10 defaults). See docs/0107-*.
+    db_pool_size: int = Field(default=10, validation_alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=20, validation_alias="DB_MAX_OVERFLOW")
+    db_pool_timeout: int = Field(default=30, validation_alias="DB_POOL_TIMEOUT")
+    db_pool_recycle: int = Field(default=1800, validation_alias="DB_POOL_RECYCLE")
 
     secret_key: str = Field(
         default="CHANGE_THIS_IN_PRODUCTION", validation_alias="SECRET_KEY"

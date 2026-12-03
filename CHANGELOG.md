@@ -65,6 +65,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings cash-only checkbox:** Stop applying full-width text-input styles to checkboxes so Setup / Payments “Cash-only” control stays compact.
 - **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
 
+## [2.2.6] - 2026-12-03
+
+### Fixed
+
+- **API login/health 503 from QueuePool exhaustion (#490):** Explicit SQLAlchemy pool settings (`DB_POOL_*` in `config.env`); request sessions always roll back/close; newsletter, feature-digest, owner-digest, social-publish workers, OTP middleware, and background reservation emails no longer hold a DB session across awaits or SMTP. Docs: `docs/0107-sqlalchemy-pool-idle-in-transaction.md`.
 
 ## [2.2.5] - 2026-12-01
 

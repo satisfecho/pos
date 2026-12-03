@@ -95,6 +95,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0096-order-change-audit.md](0096-order-change-audit.md) | Order cash-control audit (#473): mark/unmark paid, payments, item cancel/edit; Orders + Reports UI. |
 | [0105-tenant-activity-audit.md](0105-tenant-activity-audit.md) | Security & floor activity for owners; request-id access logs + client error reports for devops. |
 | [0106-platform-support-whatsapp-contacts.md](0106-platform-support-whatsapp-contacts.md) | Multiple named platform WhatsApp contacts on staff Need help?. |
+| [0107-sqlalchemy-pool-idle-in-transaction.md](0107-sqlalchemy-pool-idle-in-transaction.md) | QueuePool / idle-in-transaction API 503 (#490): explicit pool env knobs + session lifecycle. |
 | [0101-enforce-staff-2fa.md](0101-enforce-staff-2fa.md) | Tenant enforce staff 2FA (#481): Settings → Security toggle; enrollment gate; reset vs disable. |
 | [0103-owner-onboarding-checklist.md](0103-owner-onboarding-checklist.md) | Owner/admin setup checklist (#463): staff home + Settings → Setup; SMTP, products, payments / cash-only ack; per-user dismiss. |
 | [0104-floor-surcharge.md](0104-floor-surcharge.md) | Per-floor terrace/floor surcharge % (#482): default off; live on unpaid table orders; snapshotted at mark-paid; staff Tables UI + order/fiscal surfaces. |

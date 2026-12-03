@@ -229,7 +229,7 @@ class TestOwnerDigestDb(PgClientTestCase):
     def test_smtp_skip_no_stamp(self, _mock_smtp):
         from app.owner_digest_worker import _send_tenant_digest
 
-        ok = asyncio.run(_send_tenant_digest(self.session, self.tenant))
+        ok = asyncio.run(_send_tenant_digest(int(self.tenant.id)))
         self.assertFalse(ok)
         self.session.refresh(self.tenant)
         self.assertIsNone(self.tenant.daily_owner_digest_last_sent_on)

@@ -141,8 +141,9 @@ def _publish_once(session: Session, post: models.SocialPost) -> None:
 
 
 def _tick_sync() -> int:
+    """Claim due posts, then publish each in its own short Session (#490)."""
     now = datetime.now(timezone.utc)
-    processed = 0
+    post_ids: list[int] = []
     with Session(engine) as session:
         rows = session.exec(
             select(models.SocialPost)
@@ -152,15 +153,30 @@ def _tick_sync() -> int:
             .limit(8)
         ).all()
         for post in rows:
+            if post.id is None:
+                continue
             post.status = "publishing"
             post.updated_at = now
             session.add(post)
+            post_ids.append(int(post.id))
+        if post_ids:
             session.commit()
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=2)
+        session.exec(delete(models.SocialOauthState).where(models.SocialOauthState.created_at < cutoff))
+        session.commit()
+
+    processed = 0
+    for post_id in post_ids:
+        with Session(engine) as session:
+            post = session.get(models.SocialPost, post_id)
+            if post is None or post.status != "publishing":
+                continue
             try:
+                # _publish_once commits before each Meta HTTP call (no idle-in-transaction).
                 _publish_once(session, post)
             except Exception as e:
-                logger.exception("Social publish worker error post_id=%s: %s", post.id, e)
-                post = session.get(models.SocialPost, post.id)
+                logger.exception("Social publish worker error post_id=%s: %s", post_id, e)
+                post = session.get(models.SocialPost, post_id)
                 if post and post.status == "publishing":
                     post.status = "failed"
                     post.error_message = str(e)[:2000]
@@ -168,10 +184,6 @@ def _tick_sync() -> int:
                     session.add(post)
                     session.commit()
             processed += 1
-
-        cutoff = datetime.now(timezone.utc) - timedelta(hours=2)
-        session.exec(delete(models.SocialOauthState).where(models.SocialOauthState.created_at < cutoff))
-        session.commit()
 
     return processed
 
