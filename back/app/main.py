@@ -43,7 +43,15 @@ from sqlmodel import Session, select
 
 from . import models, security
 from . import otp_recovery
-from .db import check_db_connection, create_db_and_tables, get_session, engine
+from .db import (
+    check_db_connection,
+    create_db_and_tables,
+    engine,
+    get_session,
+    pool_capacity,
+    pool_checked_out,
+    release_db_session,
+)
 from .provider_images import (
     provider_product_image_url,
     provider_product_stored_image_path,
@@ -1063,7 +1071,20 @@ def publish_reservation_update(tenant_id: int, reservation_data: dict) -> None:
 
 
 @app.get("/health")
-def health() -> dict:
+def health():
+    """Liveness for HAProxy. Fail closed when the QueuePool is fully checked out (#490)."""
+    try:
+        if pool_checked_out() >= pool_capacity():
+            return JSONResponse(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                content={
+                    "status": "degraded",
+                    "detail": "Database pool exhausted. Try again shortly.",
+                },
+            )
+    except Exception:
+        # Never let pool introspection take health down hard.
+        pass
     return {"status": "ok"}
 
 
@@ -3920,21 +3941,32 @@ async def password_reset_request(
     )
     prt = models.PasswordResetToken(user_id=user.id, token_hash=th, expires_at=exp)
     session.add(prt)
-    session.flush()
+    session.commit()
+    session.refresh(prt)
     reset_url = f"{base}/reset-password?token={quote(raw, safe='')}"
     tenant_for_smtp = None
     if user.tenant_id is not None:
         tenant_for_smtp = session.get(models.Tenant, user.tenant_id)
+        if tenant_for_smtp is not None:
+            session.expunge(tenant_for_smtp)
+    user_email = user.email
+    user_id = user.id
+    prt_id = prt.id
+    # Release pool connection before SMTP (avoid idle-in-transaction #490).
+    release_db_session(session)
     sent = await email_svc.send_password_reset_email(
-        user.email, reset_url, tenant=tenant_for_smtp, lang=lang
+        user_email, reset_url, tenant=tenant_for_smtp, lang=lang
     )
     if not sent:
         logger.warning(
             "password reset: email was not sent (check SMTP / tenant email settings); user_id=%s",
-            user.id,
+            user_id,
         )
-        session.delete(prt)
-    session.commit()
+        with Session(engine) as cleanup:
+            row = cleanup.get(models.PasswordResetToken, prt_id)
+            if row is not None and row.used_at is None:
+                cleanup.delete(row)
+                cleanup.commit()
     return JSONResponse({"status": "ok", "message": msg})
 
 
@@ -5942,6 +5974,8 @@ async def tenant_settings_test_email(
         f"<p>This is a test email from <strong>{_html_escape(business)}</strong> "
         "Settings → Email.</p><p>If you received this, SMTP is working.</p>"
     )
+    session.expunge(tenant)
+    release_db_session(session)
     ok = await email_svc.send_email(
         to_email,
         subject,
@@ -5990,11 +6024,15 @@ async def tenant_settings_test_reservation_confirmation_email(
     to_email = normalize_email_address(to_raw) if to_raw else None
     if not to_email:
         raise HTTPException(status_code=400, detail="Valid to_email required")
+    draft_subject = body.subject
+    draft_body = body.body
+    session.expunge(tenant)
+    release_db_session(session)
     ok = await email_svc.send_reservation_confirmation_preview(
         to_email,
         tenant,
-        draft_subject=body.subject,
-        draft_body=body.body,
+        draft_subject=draft_subject,
+        draft_body=draft_body,
         smtp_tenant=tenant,
     )
     if not ok:
@@ -13454,47 +13492,53 @@ async def send_reservation_reminder(
     date_str = reservation.reservation_date.isoformat() if reservation.reservation_date else ""
     time_str = reservation.reservation_time.strftime("%H:%M") if reservation.reservation_time else ""
     default_country = settings.default_phone_country or "ES"
-    if tenant and tenant.timezone:
-        # Optional: derive country from timezone (e.g. Europe/Madrid -> ES); for now use global default
-        pass
+    customer_name = reservation.customer_name
+    party_size = reservation.party_size
+    customer_email = reservation.customer_email.strip() if has_email else None
+    customer_phone = reservation.customer_phone.strip() if has_phone else None
+    view_url = None
+    if has_email and reservation.token and settings.public_app_base_url:
+        base = settings.public_app_base_url.rstrip("/")
+        view_url = f"{base}/reservation?token={reservation.token}"
+    if tenant is not None:
+        session.expunge(tenant)
+    # Capture id then release pool slot before SMTP/WhatsApp I/O (#490).
+    rid = int(reservation.id)
+    tid = int(current_user.tenant_id) if current_user.tenant_id is not None else None
+    release_db_session(session)
 
     email_sent = False
     whatsapp_sent = False
-    to_email = reservation.customer_email.strip() if has_email else None
+    to_email = customer_email
     to_phone = None
 
-    if has_email:
-        view_url = None
-        if reservation.token and settings.public_app_base_url:
-            base = settings.public_app_base_url.rstrip("/")
-            view_url = f"{base}/reservation?token={reservation.token}"
+    if has_email and customer_email:
         ok = await email_svc.send_reservation_reminder(
-            to_email=reservation.customer_email.strip(),
-            customer_name=reservation.customer_name,
+            to_email=customer_email,
+            customer_name=customer_name,
             reservation_date=date_str,
             reservation_time=time_str,
-            party_size=reservation.party_size,
+            party_size=party_size,
             tenant_name=tenant_name,
             view_url=view_url,
             tenant=tenant,
-            reservation=reservation,
+            reservation=None,
         )
         email_sent = ok
 
-    if has_phone and whatsapp_ok:
+    if has_phone and whatsapp_ok and customer_phone:
         ok_wa = await whatsapp_svc.send_reservation_reminder_whatsapp_async(
-            to_phone=reservation.customer_phone.strip(),
-            customer_name=reservation.customer_name,
+            to_phone=customer_phone,
+            customer_name=customer_name,
             reservation_date=date_str,
             reservation_time=time_str,
-            party_size=reservation.party_size,
+            party_size=party_size,
             tenant_name=tenant_name,
             default_country=default_country,
         )
         whatsapp_sent = ok_wa
         if ok_wa:
-            normalized = normalize_phone_to_e164(reservation.customer_phone.strip(), default_country)
-            to_phone = normalized
+            to_phone = normalize_phone_to_e164(customer_phone, default_country)
 
     attempted_email = has_email
     attempted_wa = bool(has_phone and whatsapp_ok)
@@ -13513,10 +13557,19 @@ async def send_reservation_reminder(
 
     # Mark both reminder slots as sent so the autonomous heartbeat won't send again
     now_utc = datetime.now(timezone.utc)
-    reservation.reminder_24h_sent_at = now_utc
-    reservation.reminder_2h_sent_at = now_utc
-    session.add(reservation)
-    session.commit()
+    with Session(engine) as mark_session:
+        row = mark_session.exec(
+            select(models.Reservation).where(
+                models.Reservation.id == rid,
+                models.Reservation.tenant_id == tid,
+            )
+        ).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Reservation not found")
+        row.reminder_24h_sent_at = now_utc
+        row.reminder_2h_sent_at = now_utc
+        mark_session.add(row)
+        mark_session.commit()
 
     return {
         "email_sent": email_sent,

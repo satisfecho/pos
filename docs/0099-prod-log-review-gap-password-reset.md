@@ -30,3 +30,9 @@ Tracking issue: [#477](https://github.com/satisfecho/pos/issues/477).
 3. Runs **`scripts/agent-001-escalate-severe-logs.sh`** (unless **`AGENT_001_SEVERE_LOG_ESCALATE=0`**) to open a deduped tracking GitHub issue without pasting raw log blobs.
 
 Ordinary noise (TS/NG, scanner 404s) still uses the stamp-only local reviewer path when the FEAT queue is empty. See **`docs/agent-loop.md`**.
+
+## Stale ASGI fingerprint / lookback (#491)
+
+`agents2/001-gh-reviewer/time-of-last-review.txt` is append-only. Preflight used to take **`docker logs --since`** from the **first** stamp line, so a months-old ISO (e.g. 2026-10-03) kept matching the already-fixed **`combine-open-orders`** ASGI 500 from **#486** and re-opened severe incidents (`asgi-exception`).
+
+**Fix:** `last_review_iso_utc` in **`agents2/pos-cursor-loop.sh`** now uses the **latest** stamp ISO; **`scripts/rotate-001-time-of-last-review.sh`** caps the active stamp (archive older lines), same idea as 008.

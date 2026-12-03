@@ -10,11 +10,17 @@
 2. Background workers (newsletter, platform feature digest, owner digest) opened a `Session` and **awaited** idle sleep or SMTP **while the session stayed open**, leaving Postgres in `idle in transaction`.
 3. Staff OTP enrollment middleware could `await call_next` **inside** a `with Session(...)` block (same leak pattern for that request).
 4. Some background email helpers held a Session across SMTP I/O.
+5. SQLAlchemy 2 **`expire_on_commit=True`**: after `commit()`, touching an ORM attribute re-begins a transaction. Social publish committed then called Meta HTTP while still holding the Session → `idle in transaction` for the HTTP duration.
+6. Request handlers that `await` SMTP with `Depends(get_session)` still open leave the same idle-in-transaction state until the dependency closes.
 
 ## Fix (code)
 
-- **`back/app/db.py`**: explicit `pool_size`, `max_overflow`, `pool_timeout`, `pool_recycle` (env-tunable); `get_session` always rolls back/closes so connections are not returned still in a transaction.
+- **`back/app/db.py`**: explicit `pool_size`, `max_overflow`, `pool_timeout`, `pool_recycle` (env-tunable); `get_session` always rolls back/closes; helpers `pool_capacity` / `pool_checked_out` / `pool_under_pressure` / `release_db_session`.
 - **Workers / middleware / background email**: never hold a Session across `await` / long I/O; idle waits and SMTP happen with the connection returned to the pool.
+- **Social publish**: load plain values, close Session, then Meta HTTP; short Sessions only to write results.
+- **Request SMTP paths** (password reset, reservation reminder, Settings test email): `release_db_session` before await; reopen a short Session if follow-up DB writes are needed.
+- **Workers under pressure**: skip a tick when the pool has fewer than 2 free slots so login/health keep headroom.
+- **`GET /health`**: returns **503** when the pool is fully checked out (HAProxy fail-closed) without needing a DB checkout.
 - Pool checkout timeouts map to HTTP **503** via a SQLAlchemy `TimeoutError` handler.
 
 ## Env knobs (`config.env`)
@@ -41,4 +47,8 @@ docker exec pos-postgres psql -U pos -d pos -c \
 docker logs pos-back --since 15m 2>&1 | grep -E "QueuePool|TimeoutError" || true
 ```
 
-Immediate relief on production if already stuck: restart `pos-back` to drop leaked connections; the code fix is still required.
+Immediate relief on production if already stuck: restart `pos-back` to drop leaked connections; the code fix is still required (rebuild/redeploy so production runs this code).
+
+## Deploy note
+
+Symptom recovery without a rebuild (pool drained under the old process) is **not** a durable fix. Keep **`production-urgent`** until the new `pos-back` image is live on amvara9 and post-deploy smoke passes.

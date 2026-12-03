@@ -65,6 +65,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings cash-only checkbox:** Stop applying full-width text-input styles to checkboxes so Setup / Payments “Cash-only” control stays compact.
 - **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
 
+## [2.2.7] - 2026-12-03
+
+### Fixed
+
+- **QueuePool idle-in-transaction follow-up (#490):** Social publish no longer holds a Session across Meta HTTP after `expire_on_commit` refresh; request SMTP paths release the pool before await; workers skip ticks when the pool is nearly full; `/health` returns 503 when the pool is exhausted. Docs/tests updated.
+- **Agent 001 stale ASGI escalate (#491):** Log lookback now uses the latest `time-of-last-review` stamp (not the first line) and rotates the 001 stamp file, so old `Exception in ASGI` lines (e.g. fixed #486 combine-open-orders) no longer re-open severe fingerprint issues.
+
 ## [2.2.6] - 2026-12-03
 
 ### Fixed

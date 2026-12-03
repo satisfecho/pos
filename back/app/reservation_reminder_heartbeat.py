@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 from sqlmodel import Session, select
 
 from . import models
-from .db import engine
+from .db import engine, pool_under_pressure
 from . import email_service as email_svc
 from . import whatsapp_service as whatsapp_svc
 from .settings import settings
@@ -215,9 +215,16 @@ async def reservation_reminder_heartbeat_loop(
     stop_ev = stop or asyncio.Event()
     while not stop_ev.is_set():
         try:
-            n = await _tick_async()
-            if n > 0:
-                logger.info("Reservation reminder heartbeat: sent %d reminder(s) this tick", n)
+            if pool_under_pressure():
+                logger.warning(
+                    "Reservation reminder heartbeat: skip tick (DB pool under pressure)"
+                )
+            else:
+                n = await _tick_async()
+                if n > 0:
+                    logger.info(
+                        "Reservation reminder heartbeat: sent %d reminder(s) this tick", n
+                    )
         except Exception as e:
             logger.warning(
                 "Reservation reminder heartbeat tick failed: %s",

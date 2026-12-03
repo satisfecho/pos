@@ -104,6 +104,8 @@ async def run_inactive_tenant_housekeeping(
     soft_deleted: list[int] = []
     hard_deleted: list[int] = []
     skipped_demo = 0
+    # Collect SMTP jobs and send after the DB loop so we do not hold idle-in-transaction (#490).
+    email_jobs: list[tuple[str, str, str]] = []
 
     tenants = list(session.exec(select(models.Tenant)).all())
     for tenant in tenants:
@@ -159,24 +161,28 @@ async def run_inactive_tenant_housekeeping(
             warned.append(tenant.id)
             if send_emails and owner and owner.email:
                 lang = (tenant.default_language or "en").strip() or "en"
-                if email_svc.smtp_credentials_configured():
-                    try:
-                        await email_svc.send_inactive_tenant_warning_email(
-                            owner.email,
-                            tenant_name=tenant.name,
-                            grace_days=warning_grace_days,
-                            lang=lang,
-                        )
-                    except Exception:
-                        logger.exception(
-                            "inactive tenant warning email failed; tenant_id=%s",
-                            tenant.id,
-                        )
-                else:
-                    logger.warning(
-                        "inactive tenant warning email skipped (no SMTP); tenant_id=%s",
-                        tenant.id,
+                email_jobs.append((owner.email, tenant.name or "", lang))
+
+    if email_jobs:
+        if email_svc.smtp_credentials_configured():
+            for to_email, tenant_name, lang in email_jobs:
+                try:
+                    await email_svc.send_inactive_tenant_warning_email(
+                        to_email,
+                        tenant_name=tenant_name,
+                        grace_days=warning_grace_days,
+                        lang=lang,
                     )
+                except Exception:
+                    logger.exception(
+                        "inactive tenant warning email failed; to=%s",
+                        to_email,
+                    )
+        else:
+            logger.warning(
+                "inactive tenant warning emails skipped (no SMTP); count=%s",
+                len(email_jobs),
+            )
 
     return {
         "dry_run": dry_run,

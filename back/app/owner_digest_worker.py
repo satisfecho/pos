@@ -16,7 +16,7 @@ from sqlmodel import Session, select
 from app import email_service as email_svc
 from app import models
 from app import owner_digest as digest_svc
-from app.db import engine
+from app.db import engine, pool_under_pressure
 from app.reservation_email_template import wrap_html_email
 
 logger = logging.getLogger(__name__)
@@ -147,9 +147,12 @@ async def owner_digest_worker_loop(
     stop_ev = stop or asyncio.Event()
     while not stop_ev.is_set():
         try:
-            n = await _tick_async()
-            if n > 0:
-                logger.info("Owner digest worker: sent %d digest(s) this tick", n)
+            if pool_under_pressure():
+                logger.warning("Owner digest worker: skip tick (DB pool under pressure)")
+            else:
+                n = await _tick_async()
+                if n > 0:
+                    logger.info("Owner digest worker: sent %d digest(s) this tick", n)
         except Exception as e:
             logger.warning("Owner digest worker tick failed: %s", e, exc_info=True)
         try:

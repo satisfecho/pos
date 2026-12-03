@@ -12,7 +12,7 @@ from sqlmodel import Session, select
 from app import email_service as email_svc
 from app import feature_digest as digest_svc
 from app import models
-from app.db import engine
+from app.db import engine, pool_under_pressure
 from app.newsletter_html import plain_fallback
 
 logger = logging.getLogger(__name__)
@@ -168,6 +168,15 @@ async def feature_digest_worker_loop(*, stop: asyncio.Event) -> None:
     logger.info("Platform feature digest worker started (~30/min)")
     while not stop.is_set():
         try:
+            if pool_under_pressure():
+                logger.warning(
+                    "platform feature digest worker: skip tick (DB pool under pressure)"
+                )
+                await asyncio.wait(
+                    [asyncio.create_task(stop.wait())],
+                    timeout=TICK_IDLE_SECONDS,
+                )
+                continue
             picked: tuple[int, int] | None = None
             with Session(engine) as session:
                 picked = _pick_next(session)

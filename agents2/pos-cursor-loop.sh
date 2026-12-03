@@ -184,11 +184,14 @@ advisory_linked_in_root_tasks() {
   return 1
 }
 
-# ISO timestamp from first line of time-of-last-review.txt, or empty.
+# ISO timestamp from the *latest* stamp line in time-of-last-review.txt, or empty.
+# File is append-only (then rotated); using head -1 left docker logs --since stuck on
+# the first ever stamp and re-escalated stale ASGI hits (#491 / #486).
 # grep exits 1 when no match; with set -o pipefail that must not fail the caller.
 last_review_iso_utc() {
   [[ -f "$LAST_REVIEW_FILE" ]] || return 0
-  head -1 "$LAST_REVIEW_FILE" | grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z' | head -1 || true
+  grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z' "$LAST_REVIEW_FILE" 2>/dev/null \
+    | tail -1 || true
 }
 
 # True if gh stderr file looks like auth failure (401, bad token, not logged in).
@@ -320,6 +323,11 @@ prepare_001_preflight_context() {
     echo ""
     echo "=== Docker log incident heuristics (pos-front, pos-back, pos-haproxy, pos-postgres) ==="
   } >>"$ctx"
+
+  # Cap append-only 001 stamp so lookback stays recent (same pattern as 008).
+  if [[ -x "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" ]]; then
+    "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" >/dev/null 2>&1 || true
+  fi
 
   local last_iso
   last_iso=$(last_review_iso_utc)
@@ -627,6 +635,9 @@ append_001_local_no_cursor_stamp() {
   line="${iso} UTC | 001 local (no cursor-agent) | FEAT: 0 | NEW: 0 | G001_GH_OK=${G001_GH_OK} G001_UNTRACKED_ISSUES=${G001_UNTRACKED_ISSUES} G001_UNTRACKED_ADVISORIES=${G001_UNTRACKED_ADVISORIES:-0} G001_LOG_SIGNALS=${G001_LOG_SIGNALS} | digest: ${ctx}"
   mkdir -p "$(dirname "$LAST_REVIEW_FILE")"
   printf '%s\n\n' "$line" >>"$LAST_REVIEW_FILE"
+  if [[ -x "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" ]]; then
+    "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" >/dev/null 2>&1 || true
+  fi
   {
     echo ""
     echo "=== 001 cursor-agent skipped (local log reviewer) ==="

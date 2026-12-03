@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 
 from app import email_service as email_svc
 from app import models
-from app.db import engine
+from app.db import engine, pool_under_pressure
 from app.newsletter_html import plain_fallback, wrap_newsletter_document
 
 logger = logging.getLogger(__name__)
@@ -163,6 +163,13 @@ async def newsletter_worker_loop(*, stop: asyncio.Event) -> None:
     )
     while not stop.is_set():
         try:
+            if pool_under_pressure():
+                logger.warning("newsletter worker: skip tick (DB pool under pressure)")
+                try:
+                    await asyncio.wait_for(stop.wait(), timeout=TICK_IDLE_SECONDS)
+                except asyncio.TimeoutError:
+                    pass
+                continue
             picked: tuple[int, int] | None = None
             with Session(engine) as session:
                 picked = _pick_next_recipient(session)
