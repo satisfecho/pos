@@ -71,7 +71,11 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
             </p>
             <h1 class="landing-hero__title">
               {{ 'LANDING.TITLE' | translate }}
-              <span class="landing-hero__title-accent">{{ 'LANDING.TITLE_ACCENT' | translate }}</span>
+              @if (('LANDING.TITLE_ACCENT' | translate); as accent) {
+                @if (accent) {
+                  <span class="landing-hero__title-accent">{{ accent }}</span>
+                }
+              }
             </h1>
             <p class="landing-hero__subtitle">{{ 'LANDING.SUBTITLE' | translate }}</p>
             <div class="landing-hero__actions">

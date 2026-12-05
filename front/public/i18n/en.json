@@ -198,8 +198,8 @@
   "LANDING": {
     "BRAND_NAME": "Satisfecho",
     "BADGE": "Open source restaurant platform",
-    "TITLE": "Reduce your application costs",
-    "TITLE_ACCENT": "by 50%.",
+    "TITLE": "Open-source POS system for restaurants",
+    "TITLE_ACCENT": "",
     "SUBTITLE": "Replace a stack of single-purpose apps with one open-source platform — QR menus, ordering, reservations, payments, kitchen & bar displays, shifts, inventory, and reports.",
     "HERO_POS_PHOTO_ALT": "Satisfecho POS terminal at a restaurant waiter station, with tables and orders on screen",
     "CTA_CREATE_QR_MENU": "Create your QR-Menu now",

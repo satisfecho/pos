@@ -198,8 +198,8 @@
   "LANDING": {
     "BRAND_NAME": "Satisfecho",
     "BADGE": "Plataforma de restaurantes de código abierto",
-    "TITLE": "Reduzca sus costes de aplicaciones",
-    "TITLE_ACCENT": "un 50 %.",
+    "TITLE": "TPV de código abierto para restaurantes",
+    "TITLE_ACCENT": "",
     "SUBTITLE": "Sustituya un stack de apps sueltas por una plataforma open source — carta QR, pedidos, reservas, pagos, cocina y barra, turnos, inventario e informes.",
     "HERO_POS_PHOTO_ALT": "Terminal POS de Satisfecho en la estación de camareros de un restaurante, con mesas y pedidos en pantalla",
     "CTA_CREATE_QR_MENU": "Crea tu carta QR ahora",
