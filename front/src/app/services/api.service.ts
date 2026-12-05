@@ -15,6 +15,7 @@ import {
 } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
+import { normalizeStaffHomeMode, type StaffHomeMode } from '../shared/staff-home';
 
 // Interfaces
 export type UserRole = 'owner' | 'admin' | 'kitchen' | 'bartender' | 'waiter' | 'receptionist' | 'accountant' | 'courier' | 'provider' | 'platform_operator';
@@ -1194,6 +1195,8 @@ export interface Product {
   kitchen_station_id?: number | null;
   /** Ready-made / packaged: order lines skip kitchen/bar KDS (#454) */
   skip_kitchen?: boolean;
+  /** Serving course 1-9 for KDS pacing (#511); default 1 */
+  course?: number;
   /** Optional expected prep minutes for kitchen SLA; null = use category default */
   expected_prep_minutes?: number | null;
   /** Sellable-unit stock alert (Products UI) */
@@ -1243,6 +1246,8 @@ export interface KitchenDisplaySettings {
   orange_percent?: number;
   red_percent?: number;
   expected_prep_by_category?: Record<string, number>;
+  /** When true, later courses start held on KDS until fire (#511) */
+  course_pacing_enabled?: boolean;
 }
 
 /** Delivery marketplace (Uber Eats / Glovo / Deliveroo-style) admin integration */
@@ -1746,6 +1751,10 @@ export interface OrderItem {
   kitchen_station_route?: string | null;
   /** Ready-made line: hidden from kitchen/bar displays (#454) */
   skip_kitchen?: boolean;
+  /** Serving course 1-9 for KDS pacing (#511) */
+  course?: number;
+  /** Staged on KDS until fire (#511) */
+  held?: boolean;
 }
 
 /** Server-issued fiscal invoice metadata (VeriFactu preparation). */
@@ -2145,6 +2154,8 @@ export interface TenantSettings {
   default_tax_id?: number | null;
   /** inclusive (default) | exclusive — how unit prices are shown; billing stays inclusive (#455) */
   price_display_mode?: 'inclusive' | 'exclusive' | string | null;
+  /** dashboard (default) | tables_canvas — staff login / brand home (#510) */
+  staff_home_mode?: 'dashboard' | 'tables_canvas' | string | null;
   /** Billing customer CSV upsert key order (#467). Default email_then_tax_id. */
   billing_customer_import_match?: 'email_then_tax_id' | 'tax_id_then_email' | string | null;
   logo_filename?: string | null;
@@ -2533,6 +2544,8 @@ export class ApiService {
   tenantUiModules = signal<Record<TenantUiModuleKey, boolean>>({ ...DEFAULT_TENANT_UI_MODULES });
   /** Tenant `name` from settings (staff sidebar branding); cleared on logout. */
   tenantDisplayName = signal<string | null>(null);
+  /** Staff login / brand home landing (#510); default dashboard. */
+  staffHomeMode = signal<StaffHomeMode>('dashboard');
 
   private orderUpdates = new Subject<any>();
   private reservationUpdates = new Subject<any>();
@@ -2823,6 +2836,7 @@ export class ApiService {
     this.tenantUiModulesResolved.set(false);
     this.tenantUiModules.set({ ...DEFAULT_TENANT_UI_MODULES });
     this.tenantDisplayName.set(null);
+    this.staffHomeMode.set('dashboard');
     this.disconnectWebSocket();
     return this.http.post(`${this.apiUrl}/logout`, {}).pipe(
       catchError(() => of(undefined))
@@ -3596,6 +3610,14 @@ export class ApiService {
       status,
       user_id: userId
     });
+  }
+
+  holdOrderItem(orderId: number, itemId: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/hold`, {});
+  }
+
+  fireOrderItem(orderId: number, itemId: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/fire`, {});
   }
 
   removeOrderItem(tableToken: string, orderId: number, itemId: number, sessionId?: string, reason?: string): Observable<any> {
@@ -4392,6 +4414,12 @@ export class ApiService {
     this.tenantUiModulesResolved.set(true);
   }
 
+  applyStaffHomeModeFromSettings(
+    settings: Pick<TenantSettings, 'staff_home_mode'> | null | undefined
+  ): void {
+    this.staffHomeMode.set(normalizeStaffHomeMode(settings?.staff_home_mode));
+  }
+
   /** For route guards: loads settings once per session (after login). */
   ensureTenantUiModulesLoaded(): Observable<void> {
     if (this.tenantUiModulesResolved()) {
@@ -4418,6 +4446,7 @@ export class ApiService {
     return this.http.get<TenantSettings>(`${this.apiUrl}/tenant/settings`).pipe(
       tap((s) => {
         this.applyTenantUiModulesFromSettings(s);
+        this.applyStaffHomeModeFromSettings(s);
         const n = typeof s?.name === 'string' ? s.name.trim() : '';
         this.tenantDisplayName.set(n || null);
       })
@@ -4427,6 +4456,8 @@ export class ApiService {
   updateTenantSettings(settings: Partial<TenantSettings>): Observable<TenantSettings> {
     return this.http.put<TenantSettings>(`${this.apiUrl}/tenant/settings`, settings).pipe(
       tap((s) => {
+        this.applyTenantUiModulesFromSettings(s);
+        this.applyStaffHomeModeFromSettings(s);
         if (typeof s?.name === 'string') {
           const n = s.name.trim();
           this.tenantDisplayName.set(n || null);

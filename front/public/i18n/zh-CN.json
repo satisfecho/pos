@@ -1035,7 +1035,9 @@
     "EXPECTED_PREP_PLACEHOLDER": "Category default",
     "EXPECTED_PREP_HINT": "Optional override for kitchen SLA clocks. Leave empty to use the category default from Timer settings.",
     "SKIP_KITCHEN": "即食/包装（跳过厨显）",
-    "SKIP_KITCHEN_HINT": "该产品不会出现在厨显或吧台屏。适用于瓶装饮料、包装零食等无需备餐的商品。"
+    "SKIP_KITCHEN_HINT": "该产品不会出现在厨显或吧台屏。适用于瓶装饮料、包装零食等无需备餐的商品。",
+    "COURSE": "上菜道次",
+    "COURSE_HINT": "1 = 第一道（立即出厨）。在计时器设置中启用分菜节奏时，2-9 道以暂缓开始。"
   },
   "CATALOG": {
     "TITLE": "产品目录",
@@ -1370,7 +1372,13 @@
     "CALL_PICKUP": "呼叫取餐",
     "CALL_PICKUP_HINT": "再次提醒前厅有已就绪菜品等待取餐",
     "CALL_PICKUP_COOLDOWN": "请稍候…",
-    "PICKUP_NOTIFIED": "已通知"
+    "PICKUP_NOTIFIED": "已通知",
+    "COURSE_PACING_ENABLED": "启用分菜节奏（暂缓 / 出菜）",
+    "COURSE_PACING_HINT": "开启后，第2道及以上菜品在厨房/吧台先暂缓，直到员工出菜。默认关闭 = 保持现有行为。",
+    "COURSE": "道次",
+    "HELD": "暂缓",
+    "HOLD": "暂缓",
+    "FIRE": "出菜"
   },
   "BAR_DISPLAY": {
     "TITLE": "酒吧显示屏"
@@ -2862,7 +2870,11 @@
     "DISH_READY_USER_VIBRATE": "在此设备震动",
     "DISH_READY_USER_VIBRATE_HINT": "仅保存在此浏览器；租户关闭震动时忽略。",
     "DISH_READY_ALERT_BROADCAST": "广播给所有前厅角色",
-    "DISH_READY_ALERT_BROADCAST_HINT": "关闭（默认）：仅指定服务员 + 管理员；未指定时仅管理员。开启：每位服务员/前台/店主/管理员都会收到就绪与取餐提醒。"
+    "DISH_READY_ALERT_BROADCAST_HINT": "关闭（默认）：仅指定服务员 + 管理员；未指定时仅管理员。开启：每位服务员/前台/店主/管理员都会收到就绪与取餐提醒。",
+    "STAFF_HOME_MODE": "登录后员工主页",
+    "STAFF_HOME_MODE_HINT": "选择员工登录后以及点击 POS 品牌时进入的页面。侧栏「首页」仍打开仪表盘（引导与卡片）。默认仍为仪表盘。",
+    "STAFF_HOME_DASHBOARD": "仪表盘（默认）",
+    "STAFF_HOME_TABLES_CANVAS": "平面图（桌台画布）"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

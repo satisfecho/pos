@@ -468,6 +468,21 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                   </div>
                 </div>
               }
+              <div class="divider"></div>
+              <h3 class="subsection-title">{{ 'SETTINGS.STAFF_HOME_MODE' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.STAFF_HOME_MODE_HINT' | translate }}</p>
+              <div class="form-group">
+                <label for="staff_home_mode">{{ 'SETTINGS.STAFF_HOME_MODE' | translate }}</label>
+                <select
+                  id="staff_home_mode"
+                  name="staff_home_mode"
+                  [(ngModel)]="formData.staff_home_mode"
+                  data-testid="settings-staff-home-mode"
+                >
+                  <option value="dashboard">{{ 'SETTINGS.STAFF_HOME_DASHBOARD' | translate }}</option>
+                  <option value="tables_canvas">{{ 'SETTINGS.STAFF_HOME_TABLES_CANVAS' | translate }}</option>
+                </select>
+              </div>
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="cancel()">{{ 'SETTINGS.CANCEL' | translate }}</button>
                 <button type="submit" class="btn btn-primary" [disabled]="saving()">
@@ -4366,6 +4381,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     ccc: null,
     default_tax_id: null,
     price_display_mode: 'inclusive' as 'inclusive' | 'exclusive',
+    staff_home_mode: 'dashboard' as 'dashboard' | 'tables_canvas',
     billing_customer_import_match: 'email_then_tax_id' as 'email_then_tax_id' | 'tax_id_then_email',
     opening_hours: null,
     currency_code: 'EUR',
@@ -4736,6 +4752,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
             ...DEFAULT_TENANT_UI_MODULES,
             ...(settings.ui_modules || {}),
           },
+          staff_home_mode:
+            settings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard',
           clock_qr_active: settings.clock_qr_active ?? false,
           clock_qr_location_verify: settings.clock_qr_location_verify ?? false,
           fiscal_mode:
@@ -6069,6 +6087,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
       ...DEFAULT_TENANT_UI_MODULES,
       ...(this.formData.ui_modules || {}),
     };
+    updateData.staff_home_mode =
+      this.formData.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
 
     if (updateData.stripe_secret_key === '') {
       delete updateData.stripe_secret_key;
@@ -6113,6 +6133,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.reservation_agent_platform_allowlisted =
           updatedSettings.reservation_agent_platform_allowlisted ?? true;
         this.api.applyTenantUiModulesFromSettings(updatedSettings);
+        this.api.applyStaffHomeModeFromSettings(updatedSettings);
+        this.formData.staff_home_mode =
+          updatedSettings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();

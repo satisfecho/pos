@@ -1035,7 +1035,9 @@
     "EXPECTED_PREP_PLACEHOLDER": "Valor de categoria",
     "EXPECTED_PREP_HINT": "Opcional per als rellotges SLA de cuina. Buit usa el valor de categoria als ajustos del temporitzador.",
     "SKIP_KITCHEN": "Preparat (ometre cuina / barra)",
-    "SKIP_KITCHEN_HINT": "Les línies d'aquest producte no es mostren a cuina ni barra. Per a begudes embotellades, snacks envasats i altres sense preparació."
+    "SKIP_KITCHEN_HINT": "Les línies d'aquest producte no es mostren a cuina ni barra. Per a begudes embotellades, snacks envasats i altres sense preparació.",
+    "COURSE": "Plat / servei",
+    "COURSE_HINT": "1 = primer plat (actiu de seguida). 2-9 comencen retinguts si el ritme per plats està actiu a Ajustos del temporitzador."
   },
   "CATALOG": {
     "TITLE": "Catàleg de productes",
@@ -1370,7 +1372,13 @@
     "CALL_PICKUP": "Avisar recollida",
     "CALL_PICKUP_HINT": "Tornar a avisar a sala que hi ha menjar llest esperant recollida",
     "CALL_PICKUP_COOLDOWN": "Espera…",
-    "PICKUP_NOTIFIED": "Avisat"
+    "PICKUP_NOTIFIED": "Avisat",
+    "COURSE_PACING_ENABLED": "Activar ritme per plats (retenir / llançar)",
+    "COURSE_PACING_HINT": "Si està actiu, els productes amb plat 2+ comencen retinguts a cuina/barra fins que el personal els llancï. Desactivat per defecte = comportament actual.",
+    "COURSE": "Plat",
+    "HELD": "Retingut",
+    "HOLD": "Retenir",
+    "FIRE": "Llançar"
   },
   "BAR_DISPLAY": {
     "TITLE": "Pantalla bar"
@@ -2862,7 +2870,11 @@
     "DISH_READY_USER_VIBRATE": "Vibrar en aquest dispositiu",
     "DISH_READY_USER_VIBRATE_HINT": "Només en aquest navegador; s'ignora si la vibració del tenant està desactivada.",
     "DISH_READY_ALERT_BROADCAST": "Difondre a tots els rols de sala",
-    "DISH_READY_ALERT_BROADCAST_HINT": "Desactivat (per defecte): només cambrer assignat + managers; sense assignació només managers. Activat: tots els cambrers/recepció/owner/admin senten llest i avís de recollida."
+    "DISH_READY_ALERT_BROADCAST_HINT": "Desactivat (per defecte): només cambrer assignat + managers; sense assignació només managers. Activat: tots els cambrers/recepció/owner/admin senten llest i avís de recollida.",
+    "STAFF_HOME_MODE": "Inici del personal després d’iniciar sessió",
+    "STAFF_HOME_MODE_HINT": "Trieu on arriba el personal després d’iniciar sessió i en tocar la marca POS. Inici a la barra lateral continua obrint el tauler (onboarding i targetes). Per defecte es manté el tauler.",
+    "STAFF_HOME_DASHBOARD": "Tauler (per defecte)",
+    "STAFF_HOME_TABLES_CANVAS": "Plànol de taules (canvas)"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

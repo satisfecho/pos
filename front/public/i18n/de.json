@@ -892,7 +892,9 @@
     "EXPECTED_PREP_PLACEHOLDER": "Kategorie-Standard",
     "EXPECTED_PREP_HINT": "Optionaler Override für Küchen-SLA. Leer lassen für Kategorie-Standard aus Timer-Einstellungen.",
     "SKIP_KITCHEN": "Fertigware (Küche / Bar überspringen)",
-    "SKIP_KITCHEN_HINT": "Positionen dieses Produkts erscheinen nicht auf Küchen- und Bar-Displays. Für Flaschengetränke, verpackte Snacks und andere Artikel ohne Zubereitung."
+    "SKIP_KITCHEN_HINT": "Positionen dieses Produkts erscheinen nicht auf Küchen- und Bar-Displays. Für Flaschengetränke, verpackte Snacks und andere Artikel ohne Zubereitung.",
+    "COURSE": "Serviergang",
+    "COURSE_HINT": "1 = erster Gang (sofort aktiv). 2-9 starten gehalten, wenn Gang-Taktung in den Timer-Einstellungen aktiv ist."
   },
   "CATALOG": {
     "TITLE": "Produktkatalog",
@@ -2666,7 +2668,11 @@
     "DISH_READY_USER_VIBRATE": "Auf diesem Gerät vibrieren",
     "DISH_READY_USER_VIBRATE_HINT": "Nur in diesem Browser gespeichert; ignoriert, wenn Tenant-Vibration aus ist.",
     "DISH_READY_ALERT_BROADCAST": "An alle Floor-Rollen senden",
-    "DISH_READY_ALERT_BROADCAST_HINT": "Aus (Standard): nur zugewiesener Kellner + Manager; ohne Zuweisung nur Manager. Ein: alle Kellner/Rezeption/Owner/Admin hören Fertig- und Abholhinweise."
+    "DISH_READY_ALERT_BROADCAST_HINT": "Aus (Standard): nur zugewiesener Kellner + Manager; ohne Zuweisung nur Manager. Ein: alle Kellner/Rezeption/Owner/Admin hören Fertig- und Abholhinweise.",
+    "STAFF_HOME_MODE": "Mitarbeiter-Startseite nach Login",
+    "STAFF_HOME_MODE_HINT": "Wohin Mitarbeiter nach dem Login und beim Tippen auf die POS-Marke gelangen. Die Sidebar-Startseite öffnet weiterhin das Dashboard (Onboarding und Karten). Standard bleibt das Dashboard.",
+    "STAFF_HOME_DASHBOARD": "Dashboard (Standard)",
+    "STAFF_HOME_TABLES_CANVAS": "Raumplan (Tische-Canvas)"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -3018,7 +3024,13 @@
     "CALL_PICKUP": "Abholung rufen",
     "CALL_PICKUP_HINT": "Floor erneut benachrichtigen, dass fertiges Essen abgeholt werden soll",
     "CALL_PICKUP_COOLDOWN": "Warten…",
-    "PICKUP_NOTIFIED": "Benachrichtigt"
+    "PICKUP_NOTIFIED": "Benachrichtigt",
+    "COURSE_PACING_ENABLED": "Gang-Taktung aktivieren (Halten / Freigeben)",
+    "COURSE_PACING_HINT": "Wenn aktiv, starten Produkte mit Gang 2+ auf Küche/Bar als gehalten, bis das Personal sie freigibt. Standard aus = bisheriges Verhalten.",
+    "COURSE": "Gang",
+    "HELD": "Gehalten",
+    "HOLD": "Halten",
+    "FIRE": "Freigeben"
   },
   "BAR_DISPLAY": {
     "TITLE": "Bar-Anzeige"

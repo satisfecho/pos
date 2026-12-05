@@ -12,7 +12,8 @@ from sqlmodel import Session
 
 from app import models
 from app import promo_service as promo_svc
-from app.kitchen_stations_util import initial_order_item_status
+from app.kitchen_stations_util import initial_order_item_status, product_skips_kitchen
+from app.course_pacing import line_pacing_fields
 from app.order_notes import normalize_order_note
 
 # Marks guest checkout creates (notify_kitchen=False) for TTL unpaid cleanup.
@@ -304,6 +305,11 @@ def _add_order_items(
         line_tax_cents = (
             _tax_amount_cents_inclusive(price_cents, qty, tax_rate) if effective_tax else 0
         )
+        tenant = session.get(models.Tenant, tenant_id)
+        skip_kds = product_skips_kitchen(product)
+        course_n, held_n = line_pacing_fields(
+            tenant=tenant, product=product, skip_kitchen=skip_kds
+        )
         oi = models.OrderItem(
             order_id=order.id,
             product_id=product.id,
@@ -313,6 +319,8 @@ def _add_order_items(
             cost_cents=getattr(product, "cost_cents", None),
             notes=notes,
             status=initial_order_item_status(product),
+            course=course_n,
+            held=held_n,
             tax_id=tax_id,
             tax_rate_percent=tax_rate if effective_tax else None,
             tax_amount_cents=line_tax_cents if effective_tax else None,

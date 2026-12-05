@@ -186,6 +186,11 @@ from .kitchen_stations_util import (
     resolve_order_item_kds,
     validate_kitchen_station_belongs,
 )
+from .course_pacing import (
+    line_pacing_fields,
+    normalize_course,
+    tenant_course_pacing_enabled,
+)
 from .schedule_export_i18n import planned_vs_export_labels, schedule_export_labels
 from .opening_hours_effective import (
     effective_weekly_json_preview,
@@ -5112,6 +5117,9 @@ def get_tenant_settings(
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
+    from .staff_home import tenant_staff_home_mode
+
+    tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -5814,6 +5822,21 @@ def update_tenant_settings(
             )
         tenant.price_display_mode = normalize_price_display_mode(raw_mode)
 
+    if tenant_update.staff_home_mode is not None:
+        from .staff_home import (
+            STAFF_HOME_DASHBOARD,
+            STAFF_HOME_TABLES_CANVAS,
+            normalize_staff_home_mode,
+        )
+
+        raw_home = (tenant_update.staff_home_mode or "").strip().lower()
+        if raw_home not in (STAFF_HOME_DASHBOARD, STAFF_HOME_TABLES_CANVAS):
+            raise HTTPException(
+                status_code=400,
+                detail="staff_home_mode must be dashboard or tables_canvas",
+            )
+        tenant.staff_home_mode = normalize_staff_home_mode(raw_home)
+
     if tenant_update.billing_customer_import_match is not None:
         from .billing_customers_csv_import import (
             VALID_MATCH_MODES,
@@ -5938,6 +5961,9 @@ def update_tenant_settings(
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
+    from .staff_home import tenant_staff_home_mode
+
+    tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -7196,6 +7222,7 @@ def create_product(
     product.stock_qty = int(getattr(product, "stock_qty", 0) or 0)
     product.stock_alert_level = int(getattr(product, "stock_alert_level", 0) or 0)
     product.skip_kitchen = bool(getattr(product, "skip_kitchen", False))
+    product.course = normalize_course(getattr(product, "course", None))
     session.add(product)
     session.commit()
     session.refresh(product)
@@ -7269,6 +7296,8 @@ def update_product(
         product.stock_alert_level = level
     if "skip_kitchen" in pu:
         product.skip_kitchen = bool(pu["skip_kitchen"])
+    if "course" in pu and pu["course"] is not None:
+        product.course = normalize_course(pu["course"])
     if "expected_prep_minutes" in pu:
         val = pu["expected_prep_minutes"]
         if val is None or val == "":
@@ -15640,6 +15669,10 @@ def create_order(
             session.add(existing_item)
         else:
             status_product = session.get(models.Product, effective_product_id)
+            skip_kds = product_skips_kitchen(status_product)
+            course_n, held_n = line_pacing_fields(
+                tenant=tenant, product=status_product, skip_kitchen=skip_kds
+            )
             order_item = models.OrderItem(
                 order_id=order.id,
                 product_id=effective_product_id,
@@ -15653,6 +15686,8 @@ def create_order(
                 line_modifiers=norm_modifiers,
                 line_modifiers_summary=lm_summary,
                 status=initial_order_item_status(status_product),
+                course=course_n,
+                held=held_n,
                 added_by_session=order_data.session_id,
                 location_flagged=location_flagged,
                 tax_id=tax_id,
@@ -16433,6 +16468,8 @@ def list_orders(
                     "kitchen_station_name": knm,
                     "kitchen_station_route": krt,
                     "skip_kitchen": product_skips_kitchen(prod),
+                    "course": normalize_course(getattr(oi, "course", None)),
+                    "held": bool(getattr(oi, "held", False)),
                 }
             )
 
@@ -18112,6 +18149,12 @@ def update_order_item_status(
     
     if not item:
         raise HTTPException(status_code=404, detail="Order item not found")
+
+    if bool(getattr(item, "held", False)):
+        raise HTTPException(
+            status_code=400,
+            detail="Item is held; fire it before changing status",
+        )
     
     # Update item status
     old_status = item.status
@@ -18171,6 +18214,128 @@ def update_order_item_status(
         "item_id": item.id,
         "item_status": item.status.value,
         "order_status": order.status.value
+    }
+
+
+@app.put("/orders/{order_id}/items/{item_id}/hold")
+def hold_order_item(
+    order_id: int,
+    item_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Stage a pending/preparing line on KDS until fire (#511)."""
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    if not tenant_course_pacing_enabled(tenant):
+        raise HTTPException(status_code=400, detail="Course pacing is not enabled for this tenant")
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    item = session.exec(
+        select(models.OrderItem).where(
+            models.OrderItem.id == item_id,
+            models.OrderItem.order_id == order_id,
+        )
+    ).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Order item not found")
+    if item.removed_by_customer or item.removed_by_user_id is not None:
+        raise HTTPException(status_code=400, detail="Cannot hold a removed item")
+    if item.status in (models.OrderItemStatus.ready, models.OrderItemStatus.delivered, models.OrderItemStatus.cancelled):
+        raise HTTPException(status_code=400, detail="Only pending or preparing items can be held")
+
+    item.held = True
+    item.status_updated_at = datetime.now(timezone.utc)
+    session.add(item)
+    session.commit()
+
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_hold",
+            "order_id": order.id,
+            "item_id": item.id,
+            "held": True,
+            "course": normalize_course(getattr(item, "course", None)),
+            "table_name": table.name if table else "Unknown",
+        },
+        table_id=order.table_id,
+    )
+    return {
+        "status": "held",
+        "order_id": order.id,
+        "item_id": item.id,
+        "held": True,
+        "course": normalize_course(getattr(item, "course", None)),
+        "item_status": item.status.value if hasattr(item.status, "value") else str(item.status),
+    }
+
+
+@app.put("/orders/{order_id}/items/{item_id}/fire")
+def fire_order_item(
+    order_id: int,
+    item_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Release a held line into active KDS prep (#511)."""
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    if not tenant_course_pacing_enabled(tenant):
+        raise HTTPException(status_code=400, detail="Course pacing is not enabled for this tenant")
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    item = session.exec(
+        select(models.OrderItem).where(
+            models.OrderItem.id == item_id,
+            models.OrderItem.order_id == order_id,
+        )
+    ).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Order item not found")
+    if not bool(getattr(item, "held", False)):
+        raise HTTPException(status_code=400, detail="Item is not held")
+
+    item.held = False
+    item.status_updated_at = datetime.now(timezone.utc)
+    session.add(item)
+    session.commit()
+
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_fire",
+            "order_id": order.id,
+            "item_id": item.id,
+            "held": False,
+            "course": normalize_course(getattr(item, "course", None)),
+            "table_name": table.name if table else "Unknown",
+        },
+        table_id=order.table_id,
+    )
+    return {
+        "status": "fired",
+        "order_id": order.id,
+        "item_id": item.id,
+        "held": False,
+        "course": normalize_course(getattr(item, "course", None)),
+        "item_status": item.status.value if hasattr(item.status, "value") else str(item.status),
     }
 
 

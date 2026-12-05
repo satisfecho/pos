@@ -232,6 +232,9 @@ def settings_dict_from_tenant(tenant: Any) -> dict[str, Any]:
             else DEFAULT_RED_PERCENT
         ),
         "expected_prep_by_category": cat_map,
+        "course_pacing_enabled": bool(
+            getattr(tenant, "course_pacing_enabled", False)
+        ),
     }
 
 
@@ -266,3 +269,6 @@ def apply_settings_body(tenant: Any, body: Mapping[str, Any]) -> None:
             tenant.kitchen_expected_prep_by_category = None
         else:
             tenant.kitchen_expected_prep_by_category = parse_category_prep_map(raw)
+
+    if "course_pacing_enabled" in body and body["course_pacing_enabled"] is not None:
+        tenant.course_pacing_enabled = bool(body["course_pacing_enabled"])

@@ -1069,7 +1069,9 @@
     "STOCK_BADGE_TITLE": "Stock {{qty}} (alert at {{level}})",
     "QUESTION_OPTIONS_PRICE_HINT": "One option per line. Optional price delta after a pipe: Label|1.00 (major currency units; use negative for discounts).",
     "SKIP_KITCHEN": "Ready-made (skip kitchen / bar)",
-    "SKIP_KITCHEN_HINT": "Order lines for this product stay off kitchen and bar displays. Use for bottled drinks, packaged snacks, and other items that need no prep."
+    "SKIP_KITCHEN_HINT": "Order lines for this product stay off kitchen and bar displays. Use for bottled drinks, packaged snacks, and other items that need no prep.",
+    "COURSE": "Serving course",
+    "COURSE_HINT": "1 = first course (fires immediately). 2-9 start held when course pacing is enabled in Timer settings."
   },
   "CATALOG": {
     "TITLE": "Product Catalog",
@@ -1404,7 +1406,13 @@
     "PLACED": "Placed",
     "SLA_FRESH": "Fresh",
     "SLA_WARNING": "At risk",
-    "SLA_OVERDUE": "Overdue"
+    "SLA_OVERDUE": "Overdue",
+    "COURSE_PACING_ENABLED": "Enable course pacing (hold / fire)",
+    "COURSE_PACING_HINT": "When on, products with course 2+ start held on kitchen/bar until staff fire them. Default off keeps current behaviour.",
+    "COURSE": "Course",
+    "HELD": "Held",
+    "HOLD": "Hold",
+    "FIRE": "Fire"
   },
   "BAR_DISPLAY": {
     "TITLE": "Bar display"
@@ -2896,7 +2904,11 @@
     "DISH_READY_ALERT_BROADCAST": "Broadcast to all floor roles",
     "DISH_READY_ALERT_BROADCAST_HINT": "Off (default): assigned waiter + managers only; unassigned tables alert managers only. On: every waiter/receptionist/owner/admin hears ready and pickup notices.",
     "DISH_READY_USER_VIBRATE": "Vibrate on this device",
-    "DISH_READY_USER_VIBRATE_HINT": "Saved on this browser only; ignored if tenant vibrate is off."
+    "DISH_READY_USER_VIBRATE_HINT": "Saved on this browser only; ignored if tenant vibrate is off.",
+    "STAFF_HOME_MODE": "Staff home after login",
+    "STAFF_HOME_MODE_HINT": "Choose where staff land after login and when they tap the POS brand. Sidebar Home still opens the dashboard (onboarding and cards). Default keeps the dashboard.",
+    "STAFF_HOME_DASHBOARD": "Dashboard (default)",
+    "STAFF_HOME_TABLES_CANVAS": "Floor plan (tables canvas)"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

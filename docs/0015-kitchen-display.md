@@ -46,6 +46,20 @@ Settings: **Settings → Kitchen stations** (dish-ready block). Per-device vibra
 
 On `/kitchen` and `/bar`, when a card has ready lines, staff with `order:item_status` see **Call pickup**. Pressing it calls `POST /orders/{id}/pickup-notice`, which emits WebSocket `pickup_notice` and reuses the same sound + vibrate path and broadcast targeting. Distinct from **Mark urgent** (card sort) and guest call-waiter. Server cooldown ~20s; card shows **Notified** briefly.
 
+### Course pacing hold / fire (#511)
+
+Opt-in multi-course staging. Default **off** (`course_pacing_enabled` false) so existing tenants are unchanged.
+
+| Piece | Behaviour |
+|-------|-----------|
+| Setting | Timer settings checkbox, or `PUT /tenant/kitchen-display-settings` with `course_pacing_enabled` |
+| Product `course` | 1-9 (default 1). When pacing is on, course 2+ lines start **held** |
+| KDS | Held lines show a Held badge + **Fire**; active pending/preparing lines get **Hold** |
+| API | `PUT /orders/{id}/items/{item_id}/hold` and `.../fire` (`order:item_status`) |
+| Status | Held lines cannot advance status until fired |
+
+Details: [`docs/0112-course-pacing-hold-fire.md`](0112-course-pacing-hold-fire.md). Smoke: `npm run test:course-pacing`.
+
 ### Still open (follow-up)
 
 - Finer station tags beyond current kitchen/bar routes are already partly covered by Settings → Kitchen stations; more station types remain optional.

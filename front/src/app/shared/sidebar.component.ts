@@ -13,6 +13,7 @@ import { TablesAreaPreferenceService } from '../services/tables-area-preference.
 import { StaffLayoutService } from '../services/staff-layout.service';
 import { ConnectivityService } from '../services/connectivity.service';
 import { OfflineOrderQueueService } from '../services/offline-order-queue.service';
+import { resolveStaffHomePath } from './staff-home';
 
 type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
 
@@ -30,7 +31,7 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
         </button>
         <div class="mobile-brand" [attr.title]="brandTitle()">
           <a
-            routerLink="/dashboard"
+            [routerLink]="staffHomeLink()"
             class="header-title"
             [attr.aria-label]="brandTitle()"
             data-testid="mobile-brand-home"
@@ -62,7 +63,7 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
                 </svg>
               </button>
               <a
-                routerLink="/dashboard"
+                [routerLink]="staffHomeLink()"
                 class="logo"
                 [attr.aria-label]="brandTitle()"
                 data-testid="sidebar-brand-home"
@@ -480,6 +481,16 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
     const org = this.tenantOrgName();
     return org ? `POS (${org})` : 'POS';
   });
+
+  /** Brand home: table-first when opted in (#510); NAV.HOME stays /dashboard. */
+  staffHomeLink = computed(() =>
+    resolveStaffHomePath({
+      role: this.user()?.role,
+      staffHomeMode: this.api.staffHomeMode(),
+      tablesModuleEnabled: this.moduleEnabled('tables'),
+      canAccessTables: this.canViewTables(),
+    })
+  );
 
   openChangelog() {
     this.changelogModal().show();

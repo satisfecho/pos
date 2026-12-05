@@ -261,6 +261,8 @@ class Tenant(SQLModel, table=True):
     kitchen_expected_prep_by_category: dict | None = Field(
         default=None, sa_column=Column(PgJSON, nullable=True)
     )
+    # KDS course pacing (#511): when True, product.course > 1 lines start held until fire
+    course_pacing_enabled: bool = Field(default=False)
 
     # POS checkout: up to 4 tip percentages (e.g. 5,10,15,20); empty list disables tips; null = legacy default in API
     tip_preset_percents: list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
@@ -286,6 +288,8 @@ class Tenant(SQLModel, table=True):
     # How guest/staff surfaces show unit prices (#455): inclusive (default) | exclusive.
     # Stored/billed amounts remain tax-inclusive; payable totals stay server-authoritative.
     price_display_mode: str = Field(default="inclusive", max_length=16)
+    # Staff landing after login / brand home (#510): dashboard (default) | tables_canvas
+    staff_home_mode: str = Field(default="dashboard", max_length=32)
     # Billing customer CSV import match precedence (#467): email_then_tax_id (default) | tax_id_then_email
     billing_customer_import_match: str = Field(default="email_then_tax_id", max_length=32)
 
@@ -697,6 +701,8 @@ class Product(TenantMixin, table=True):
     )
     # Ready-made / packaged: order lines skip kitchen/bar KDS (#454)
     skip_kitchen: bool = Field(default=False)
+    # Serving course for KDS pacing (#511); 1 = first course (default), up to 9
+    course: int = Field(default=1, ge=1, le=9)
     # Optional expected prep minutes for kitchen SLA (#450); null = use category default
     expected_prep_minutes: int | None = Field(default=None)
     # Sellable-unit stock alert (Products UI; separate from inventory ingredient reorder)
@@ -1598,6 +1604,9 @@ class OrderItem(SQLModel, table=True):
     status_updated_at: datetime | None = None
     prepared_by_user_id: int | None = None  # Who marked it as ready
     delivered_by_user_id: int | None = None  # Who delivered it
+    # Course pacing snapshot (#511)
+    course: int = Field(default=1, ge=1, le=9)
+    held: bool = Field(default=False, index=True)
     
     # Soft delete fields (NEVER actually delete)
     removed_by_customer: bool = Field(default=False, index=True)
@@ -1665,6 +1674,7 @@ class ProductUpdate(SQLModel):
     available_until: date | None = None
     kitchen_station_id: int | None = None  # null = clear mapping
     skip_kitchen: bool | None = None  # ready-made: skip KDS (#454)
+    course: int | None = None  # serving course 1-9 for KDS pacing (#511)
     expected_prep_minutes: int | None = None  # null = clear override (use category)
     stock_alert_enabled: bool | None = None
     stock_qty: int | None = None
@@ -2172,6 +2182,8 @@ class TenantUpdate(SQLModel):
     default_tax_id: int | None = None  # FK to tax.id; system-wide default IVA
     # inclusive (default) | exclusive — display only; billing stays tax-inclusive (#455)
     price_display_mode: str | None = None
+    # dashboard (default) | tables_canvas — staff login / brand home (#510)
+    staff_home_mode: str | None = None
     # email_then_tax_id (default) | tax_id_then_email — billing customer CSV upsert (#467)
     billing_customer_import_match: str | None = None
 

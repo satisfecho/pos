@@ -3,10 +3,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService, type TenantSummary } from '../services/api.service';
+import { ApiService, type TenantSummary, type User } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
+import { PermissionService } from '../services/permission.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LegalLinksComponent } from '../shared/legal-links.component';
+import { resolveStaffHomePath } from '../shared/staff-home';
 import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
 
 @Component({
@@ -376,6 +378,7 @@ import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
 export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private api = inject(ApiService);
+  private permissions = inject(PermissionService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   translate = inject(TranslateService);
@@ -479,21 +482,20 @@ export class LoginComponent implements OnInit {
           } else if (user?.tenant_id != null) {
             this.api.getSaasSubscription().subscribe({
               next: (sub) => {
-                this.loading.set(false);
                 if (sub.enabled && !sub.has_access) {
+                  this.loading.set(false);
                   void this.router.navigate(['/paywall']);
                 } else {
-                  void this.router.navigate([this.homePathForRole(user?.role)]);
+                  this.navigateStaffHome(user);
                 }
               },
               error: () => {
-                this.loading.set(false);
-                void this.router.navigate([this.homePathForRole(user?.role)]);
+                this.navigateStaffHome(user);
               },
             });
           } else {
             this.loading.set(false);
-            void this.router.navigate([this.homePathForRole(user?.role)]);
+            void this.router.navigate([this.homePathForUser(user)]);
           }
         });
       },
@@ -515,9 +517,28 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  /** Accountant lands on Reports; other staff on dashboard. */
-  private homePathForRole(role: string | undefined | null): string {
-    return String(role || '').toLowerCase() === 'accountant' ? '/reports' : '/dashboard';
+  /** Load tenant settings then land on staff home (#510). */
+  private navigateStaffHome(user: User | null | undefined): void {
+    this.api.getTenantSettings().subscribe({
+      next: () => {
+        this.loading.set(false);
+        void this.router.navigate([this.homePathForUser(user)]);
+      },
+      error: () => {
+        this.loading.set(false);
+        void this.router.navigate([this.homePathForUser(user)]);
+      },
+    });
+  }
+
+  /** Accountant → Reports; table-first when opted in; else dashboard. */
+  private homePathForUser(user: User | null | undefined): string {
+    return resolveStaffHomePath({
+      role: user?.role,
+      staffHomeMode: this.api.staffHomeMode(),
+      tablesModuleEnabled: this.api.isUiModuleEnabled('tables'),
+      canAccessTables: this.permissions.canAccessRoute(user ?? null, '/tables'),
+    });
   }
 
   refreshCaptcha(): void {
@@ -563,21 +584,20 @@ export class LoginComponent implements OnInit {
           } else if (user?.tenant_id != null) {
             this.api.getSaasSubscription().subscribe({
               next: (sub) => {
-                this.loading.set(false);
                 if (sub.enabled && !sub.has_access) {
+                  this.loading.set(false);
                   void this.router.navigate(['/paywall']);
                 } else {
-                  void this.router.navigate([this.homePathForRole(user?.role)]);
+                  this.navigateStaffHome(user);
                 }
               },
               error: () => {
-                this.loading.set(false);
-                void this.router.navigate([this.homePathForRole(user?.role)]);
+                this.navigateStaffHome(user);
               },
             });
           } else {
             this.loading.set(false);
-            void this.router.navigate([this.homePathForRole(user?.role)]);
+            void this.router.navigate([this.homePathForUser(user)]);
           }
         });
       },

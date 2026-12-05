@@ -892,7 +892,9 @@
     "EXPECTED_PREP_PLACEHOLDER": "Valeur de catégorie",
     "EXPECTED_PREP_HINT": "Optionnel pour les horloges SLA cuisine. Vide = défaut de catégorie dans les réglages timer.",
     "SKIP_KITCHEN": "Prêt à servir (ignorer cuisine / bar)",
-    "SKIP_KITCHEN_HINT": "Les lignes de ce produit n'apparaissent pas sur cuisine ni bar. Pour boissons en bouteille, snacks emballés et autres sans préparation."
+    "SKIP_KITCHEN_HINT": "Les lignes de ce produit n'apparaissent pas sur cuisine ni bar. Pour boissons en bouteille, snacks emballés et autres sans préparation.",
+    "COURSE": "Service",
+    "COURSE_HINT": "1 = premier service (actif immédiatement). 2-9 démarrent retenus si le rythme par services est activé dans les réglages du minuteur."
   },
   "CATALOG": {
     "TITLE": "Catalogue produits",
@@ -1227,7 +1229,13 @@
     "CALL_PICKUP": "Appeler retrait",
     "CALL_PICKUP_HINT": "Réalerter la salle que des plats prêts attendent le retrait",
     "CALL_PICKUP_COOLDOWN": "Attendez…",
-    "PICKUP_NOTIFIED": "Notifié"
+    "PICKUP_NOTIFIED": "Notifié",
+    "COURSE_PACING_ENABLED": "Activer le rythme par services (retenir / lancer)",
+    "COURSE_PACING_HINT": "Si activé, les produits au service 2+ démarrent retenus en cuisine/bar jusqu'à ce que le personnel les lance. Désactivé par défaut = comportement actuel.",
+    "COURSE": "Service",
+    "HELD": "Retenu",
+    "HOLD": "Retenir",
+    "FIRE": "Lancer"
   },
   "BAR_DISPLAY": {
     "TITLE": "Écran bar"
@@ -2666,7 +2674,11 @@
     "DISH_READY_USER_VIBRATE": "Vibrer sur cet appareil",
     "DISH_READY_USER_VIBRATE_HINT": "Enregistré sur ce navigateur uniquement ; ignoré si la vibration tenant est off.",
     "DISH_READY_ALERT_BROADCAST": "Diffuser à tous les rôles de salle",
-    "DISH_READY_ALERT_BROADCAST_HINT": "Désactivé (défaut) : serveur assigné + managers seulement ; sans assignation, managers seulement. Activé : tous les serveurs/réception/owner/admin entendent prêt et appel de retrait."
+    "DISH_READY_ALERT_BROADCAST_HINT": "Désactivé (défaut) : serveur assigné + managers seulement ; sans assignation, managers seulement. Activé : tous les serveurs/réception/owner/admin entendent prêt et appel de retrait.",
+    "STAFF_HOME_MODE": "Accueil du personnel après connexion",
+    "STAFF_HOME_MODE_HINT": "Choisissez où le personnel arrive après connexion et en touchant la marque POS. Accueil dans la barre latérale ouvre toujours le tableau de bord (intégration et cartes). Par défaut : tableau de bord.",
+    "STAFF_HOME_DASHBOARD": "Tableau de bord (par défaut)",
+    "STAFF_HOME_TABLES_CANVAS": "Plan de salle (canvas des tables)"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

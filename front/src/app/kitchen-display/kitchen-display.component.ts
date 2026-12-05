@@ -40,6 +40,7 @@ function defaultKitchenDisplaySettings(): KitchenDisplaySettings {
     orange_percent: 90,
     red_percent: 100,
     expected_prep_by_category: {},
+    course_pacing_enabled: false,
   };
 }
 
@@ -263,16 +264,45 @@ const VIEW_CATEGORY: Record<string, string> = {
                 <ul class="order-items">
                   @for (item of getSortedItems(order.items); track item.id) {
                     @if (!item.removed_by_customer) {
-                      <li class="order-item">
+                      <li class="order-item" [class.item-held]="!!item.held" [attr.data-testid]="item.held ? 'kitchen-item-held' : 'kitchen-item-active'">
                         <span class="item-qty">{{ item.quantity }}×</span>
                         <span class="item-name">{{ item.product_name }}</span>
+                        @if (coursePacingEnabled() && (item.course ?? 1) > 0) {
+                          <span class="item-badge" data-testid="kitchen-item-course">{{ 'KITCHEN_DISPLAY.COURSE' | translate }} {{ item.course ?? 1 }}</span>
+                        }
+                        @if (item.held) {
+                          <span class="held-badge" data-testid="kitchen-held-badge">{{ 'KITCHEN_DISPLAY.HELD' | translate }}</span>
+                        }
                         @if (hasCustomization(item)) {
                           <span class="item-customization">{{ formatCustomizationItem(item) }}</span>
                         }
                         @if (item.notes) {
                           <span class="item-notes"><strong>{{ 'KITCHEN_DISPLAY.ITEM_COMMENT' | translate }}:</strong> {{ item.notes }}</span>
                         }
-                        @if (canUpdateItemStatus() && item.id != null && item.status !== 'delivered' && item.status !== 'cancelled') {
+                        @if (coursePacingEnabled() && canUpdateItemStatus() && item.id != null && item.status !== 'delivered' && item.status !== 'cancelled') {
+                          @if (item.held) {
+                            <button
+                              type="button"
+                              class="fire-btn"
+                              data-testid="kitchen-fire-btn"
+                              (click)="fireItem(order.id, item.id!)"
+                              [title]="'KITCHEN_DISPLAY.FIRE' | translate"
+                            >
+                              {{ 'KITCHEN_DISPLAY.FIRE' | translate }}
+                            </button>
+                          } @else if (item.status === 'pending' || item.status === 'preparing') {
+                            <button
+                              type="button"
+                              class="hold-btn"
+                              data-testid="kitchen-hold-btn"
+                              (click)="holdItem(order.id, item.id!)"
+                              [title]="'KITCHEN_DISPLAY.HOLD' | translate"
+                            >
+                              {{ 'KITCHEN_DISPLAY.HOLD' | translate }}
+                            </button>
+                          }
+                        }
+                        @if (canUpdateItemStatus() && item.id != null && item.status !== 'delivered' && item.status !== 'cancelled' && !item.held) {
                           <div class="item-status-control">
                             <button
                               type="button"
@@ -312,6 +342,8 @@ const VIEW_CATEGORY: Record<string, string> = {
                               </div>
                             }
                           </div>
+                        } @else if (item.held) {
+                          <span class="item-status status-held">{{ 'KITCHEN_DISPLAY.HELD' | translate }}</span>
                         } @else {
                           <span class="item-status" [class]="'status-' + (item.status || 'pending')">{{ getItemStatusLabel(item.status || 'pending') }}</span>
                         }
@@ -397,6 +429,15 @@ const VIEW_CATEGORY: Record<string, string> = {
                 />
               </label>
             }
+            <label class="course-pacing-toggle" data-testid="kitchen-course-pacing">
+              <input
+                type="checkbox"
+                [ngModel]="timerSettingsForm().course_pacing_enabled"
+                (ngModelChange)="updateTimerFormCoursePacing($event)"
+              />
+              <span>{{ 'KITCHEN_DISPLAY.COURSE_PACING_ENABLED' | translate }}</span>
+            </label>
+            <p class="modal-desc">{{ 'KITCHEN_DISPLAY.COURSE_PACING_HINT' | translate }}</p>
           </div>
           <div class="modal-actions">
             <button type="button" class="btn-secondary" (click)="closeTimerSettingsModal()">{{ 'COMMON.CANCEL' | translate }}</button>
@@ -722,6 +763,59 @@ const VIEW_CATEGORY: Record<string, string> = {
     }
     .item-status.status-pending { background: rgba(245, 158, 11, 0.15); color: var(--color-warning); }
     .item-status.status-preparing { background: rgba(59, 130, 246, 0.15); color: #3B82F6; }
+    .item-status.status-held { background: rgba(100, 116, 139, 0.2); color: #64748b; }
+    .order-item.item-held {
+      opacity: 0.72;
+      border-left: 3px solid #94a3b8;
+      padding-left: var(--space-2);
+    }
+    .course-badge,
+    .held-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .course-badge {
+      background: rgba(59, 130, 246, 0.12);
+      color: #2563eb;
+    }
+    .held-badge {
+      background: rgba(100, 116, 139, 0.18);
+      color: #475569;
+    }
+    .fire-btn,
+    .hold-btn {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    .fire-btn {
+      background: #16a34a;
+      color: #fff;
+    }
+    .fire-btn:hover { background: #15803d; }
+    .hold-btn {
+      background: transparent;
+      color: #64748b;
+      border-color: #94a3b8;
+    }
+    .hold-btn:hover { background: rgba(100, 116, 139, 0.12); }
+    .course-pacing-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+    .course-pacing-toggle input { width: auto; }
     .item-status.status-ready { background: var(--color-success-light); color: var(--color-success); }
     .item-status.status-delivered { background: var(--color-bg); color: var(--color-text-muted); }
     .item-status-control {
@@ -966,6 +1060,8 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
     this.permissions.hasPermission(this.permissions.getCurrentUser(), 'order:update_status')
   );
 
+  coursePacingEnabled = computed(() => !!this.timerSettings().course_pacing_enabled);
+
   pageTitle = computed(() =>
     this.viewMode() === 'bar'
       ? this.translate.instant('BAR_DISPLAY.TITLE')
@@ -1154,6 +1250,7 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
           ? s.sla_ticket_aggregation
           : 'max_line',
       expected_prep_by_category: { ...(s.expected_prep_by_category || {}) },
+      course_pacing_enabled: !!s.course_pacing_enabled,
     };
   }
 
@@ -1168,7 +1265,7 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
   getTicketExpectedMinutes(order: Order): number | null {
     const agg = this.timerSettings().sla_ticket_aggregation || 'max_line';
     const lines = (order.items ?? [])
-      .filter((i) => !i.removed_by_customer)
+      .filter((i) => !i.removed_by_customer && !i.held)
       .map((i) => ({
         expected_prep_minutes: i.expected_prep_minutes,
         category: i.category ?? null,
@@ -1402,6 +1499,9 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
       v === 'sum' || v === 'primary_category' ? v : 'max_line';
     this.timerSettingsForm.update((f) => ({ ...f, sla_ticket_aggregation: agg }));
   }
+  updateTimerFormCoursePacing(v: boolean): void {
+    this.timerSettingsForm.update((f) => ({ ...f, course_pacing_enabled: !!v }));
+  }
   categoryPrepFormValue(cat: string): number | null {
     const map = this.timerSettingsForm().expected_prep_by_category || {};
     const v = map[cat];
@@ -1572,7 +1672,7 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
     return c || m || '';
   }
 
-  /** Items sorted by status; show pending, preparing, and ready (hide delivered/cancelled so paid orders stay until delivered). */
+  /** Items sorted by active-then-held, course, then status. */
   getSortedItems(items: OrderItem[]): OrderItem[] {
     const order: Record<string, number> = {
       pending: 0,
@@ -1585,9 +1685,29 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
       (i) => !i.removed_by_customer && (i.status === 'pending' || i.status === 'preparing' || i.status === 'ready')
     );
     return notYetDelivered.sort((a, b) => {
+      const aHeld = a.held ? 1 : 0;
+      const bHeld = b.held ? 1 : 0;
+      if (aHeld !== bHeld) return aHeld - bHeld;
+      const aCourse = a.course ?? 1;
+      const bCourse = b.course ?? 1;
+      if (aCourse !== bCourse) return aCourse - bCourse;
       const aOrder = order[a.status || 'pending'] ?? 5;
       const bOrder = order[b.status || 'pending'] ?? 5;
       return aOrder - bOrder;
+    });
+  }
+
+  holdItem(orderId: number, itemId: number): void {
+    this.api.holdOrderItem(orderId, itemId).subscribe({
+      next: () => this.loadOrders({ background: true }),
+      error: () => this.loadOrders({ background: true }),
+    });
+  }
+
+  fireItem(orderId: number, itemId: number): void {
+    this.api.fireOrderItem(orderId, itemId).subscribe({
+      next: () => this.loadOrders({ background: true }),
+      error: () => this.loadOrders({ background: true }),
     });
   }
 

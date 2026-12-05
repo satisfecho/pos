@@ -892,7 +892,9 @@
     "EXPECTED_PREP_PLACEHOLDER": "Category default",
     "EXPECTED_PREP_HINT": "Optional override for kitchen SLA clocks. Leave empty to use the category default from Timer settings.",
     "SKIP_KITCHEN": "تیار مصنوعہ (کچن / بار چھوڑیں)",
-    "SKIP_KITCHEN_HINT": "اس مصنوعہ کی لائنیں کچن/بار ڈسپلے پر نہیں آتیں۔ بوتل والے مشروبات اور پیکڈ اشیاء کے لیے۔"
+    "SKIP_KITCHEN_HINT": "اس مصنوعہ کی لائنیں کچن/بار ڈسپلے پر نہیں آتیں۔ بوتل والے مشروبات اور پیکڈ اشیاء کے لیے۔",
+    "COURSE": "سرونگ کورس",
+    "COURSE_HINT": "1 = پہلا کورس (فوراً فعال)۔ ٹائمر سیٹنگز میں کورس پیسنگ فعال ہونے پر 2-9 ہولڈ سے شروع ہوتے ہیں۔"
   },
   "CATALOG": {
     "TITLE": "پروڈکٹ کیٹلاگ",
@@ -1227,7 +1229,13 @@
     "CALL_PICKUP": "پک اپ بلائیں",
     "CALL_PICKUP_HINT": "فلور کو دوبارہ مطلع کریں کہ تیار کھانا پک اپ کا انتظار کر رہا ہے",
     "CALL_PICKUP_COOLDOWN": "انتظار…",
-    "PICKUP_NOTIFIED": "مطلع کیا"
+    "PICKUP_NOTIFIED": "مطلع کیا",
+    "COURSE_PACING_ENABLED": "کورس پیسنگ فعال کریں (ہولڈ / فائر)",
+    "COURSE_PACING_HINT": "فعال ہونے پر کورس 2+ مصنوعات کچن/بار پر ہولڈ رہتی ہیں جب تک عملہ فائر نہ کرے۔ ڈیفالٹ بند = موجودہ رویہ۔",
+    "COURSE": "کورس",
+    "HELD": "ہولڈ",
+    "HOLD": "ہولڈ",
+    "FIRE": "فائر"
   },
   "BAR_DISPLAY": {
     "TITLE": "بار ڈسپلے"
@@ -2719,7 +2727,11 @@
     "DISH_READY_USER_VIBRATE": "اس ڈیوائس پر وائبریشن",
     "DISH_READY_USER_VIBRATE_HINT": "صرف اس براؤزر پر؛ ٹیننٹ وائبریشن بند ہو تو نظرانداز۔",
     "DISH_READY_ALERT_BROADCAST": "تمام فلور رولز کو براڈکاسٹ کریں",
-    "DISH_READY_ALERT_BROADCAST_HINT": "بند (ڈیفالٹ): صرف مقرر ویٹر + مینیجرز؛ بغیر تعیناتی صرف مینیجرز۔ آن: ہر ویٹر/ریسپشن/مالک/ایڈمن تیار اور پک اپ نوٹس سنتا ہے۔"
+    "DISH_READY_ALERT_BROADCAST_HINT": "بند (ڈیفالٹ): صرف مقرر ویٹر + مینیجرز؛ بغیر تعیناتی صرف مینیجرز۔ آن: ہر ویٹر/ریسپشن/مالک/ایڈمن تیار اور پک اپ نوٹس سنتا ہے۔",
+    "STAFF_HOME_MODE": "لاگ اِن کے بعد اسٹاف ہوم",
+    "STAFF_HOME_MODE_HINT": "لاگ اِن کے بعد اور POS برانڈ پر ٹیپ کرنے پر اسٹاف کہاں جائے۔ سائیڈبار ہوم اب بھی ڈیش بورڈ کھولتا ہے (آن بورڈنگ اور کارڈز)۔ ڈیفالٹ ڈیش بورڈ ہی رکھتا ہے۔",
+    "STAFF_HOME_DASHBOARD": "ڈیش بورڈ (ڈیفالٹ)",
+    "STAFF_HOME_TABLES_CANVAS": "فلور پلان (ٹیبل کینوس)"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

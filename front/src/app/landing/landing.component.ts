@@ -10,6 +10,8 @@ import { LandingSiteFooterComponent } from '../shared/landing-site-footer.compon
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { publicMenuTenantRef } from '../shared/public-menu-path';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
+import { PermissionService } from '../services/permission.service';
+import { resolveStaffHomePath } from '../shared/staff-home';
 import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 /** Only tenant 1 is shown on the public landing page (displayed as Restaurant Demo). */
@@ -1034,6 +1036,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
 })
 export class LandingComponent implements OnInit {
   private api = inject(ApiService);
+  private permissions = inject(PermissionService);
   private router = inject(Router);
   private translate = inject(TranslateService);
   private apiErr = inject(ApiErrorMessageService);
@@ -1061,6 +1064,20 @@ export class LandingComponent implements OnInit {
           void this.router.navigate(['/courier']);
         } else if (user.provider_id != null) {
           void this.router.navigate(['/provider']);
+        } else if (user.tenant_id != null) {
+          this.api.getTenantSettings().subscribe({
+            next: () => {
+              void this.router.navigate([
+                resolveStaffHomePath({
+                  role: user.role,
+                  staffHomeMode: this.api.staffHomeMode(),
+                  tablesModuleEnabled: this.api.isUiModuleEnabled('tables'),
+                  canAccessTables: this.permissions.canAccessRoute(user, '/tables'),
+                }),
+              ]);
+            },
+            error: () => void this.router.navigate(['/dashboard']),
+          });
         } else {
           void this.router.navigate(['/dashboard']);
         }

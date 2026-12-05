@@ -803,6 +803,18 @@ npm run test:kitchen-timer --prefix front
 
 - **Env:** `BASE_URL`, `LOGIN_EMAIL`, `LOGIN_PASSWORD` (staff with kitchen access), `HEADLESS`.
 
+### 13e2. Kitchen display - course pacing hold/fire (#511)
+
+Login, open `/kitchen`, enable **course pacing** in Timer settings, assert it persists; if open lines exist, exercise Hold → Fire.
+
+```bash
+npm run test:course-pacing --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 LOGIN_EMAIL=... LOGIN_PASSWORD=... node front/scripts/test-course-pacing.mjs
+```
+
+- **Env:** `BASE_URL`, `LOGIN_EMAIL`, `LOGIN_PASSWORD` (staff with `order:item_status`), `HEADLESS`.
+- **Docs:** `docs/0112-course-pacing-hold-fire.md`. Backend: `pytest tests/test_course_pacing.py`.
+
 ---
 
 ### 13f. Book page - WhatsApp CTA
@@ -888,6 +900,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:order-tip-flows` | `scripts/test-order-tip-flows.mjs` (Settings tip entry mode + Reports tips card; owner/admin) |
 | `test:changelog` | `scripts/test-changelog.mjs` (Dashboard What's new + sidebar version → changelog modal; API serves CHANGELOG.md) |
 | `test:sidebar-brand-home` | `scripts/test-sidebar-brand-home.mjs` (sidebar POS brand → `/dashboard`; #390) |
+| `test:staff-home-mode` | `scripts/test-staff-home-mode.mjs` (tenant `staff_home_mode=tables_canvas` → login `/tables/canvas`, brand href; Home stays `/dashboard`; #510) |
 | `test:sidebar-logout` | `scripts/test-sidebar-logout.mjs` (sidebar logout icon left of POS → `/login`; #383) |
 | `test:settings-providers` | `scripts/test-settings-providers.mjs` (Settings → Providers tab; personal providers smoke; uses .env, tenant=1) |
 | `test:settings-vertical-nav` | `scripts/test-settings-vertical-nav.mjs` (Settings vertical section menu + `?section=` / `#hash` deep links; #395, #365) |
@@ -905,6 +918,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | (pytest) require staff OTP | `docker compose exec back python3 -m pytest tests/test_require_staff_otp.py -q` (tenant `require_staff_otp` enroll gate + disable blocked; #481) |
 | `test:support-access` | `scripts/test-support-access.mjs` (Users → Add Satisfecho support pre-fills `support@satisfecho.de`; admin/owner) |
 | `test:kitchen-timer` | `scripts/test-kitchen-timer.mjs` (Kitchen `/kitchen`: Timer settings + Waiting timer when orders exist) |
+| `test:course-pacing` | `scripts/test-course-pacing.mjs` (Kitchen course pacing: enable hold/fire setting; Hold→Fire when lines exist) |
 | `test:book-whatsapp` | `scripts/test-book-whatsapp-puppeteer.mjs` (public `/book/1` WhatsApp CTA; optional `API_BASE`; no login) |
 | `test:public-book-slug` | `scripts/test-public-book-slug.mjs` (public `/{slug}/book` + numeric `/book/1` canonicalize; no login; #415) |
 | `test:public-guest-header` | `scripts/test-public-guest-header.mjs` (public `/book/:id` sticky header + menu link; no login; #376) |
