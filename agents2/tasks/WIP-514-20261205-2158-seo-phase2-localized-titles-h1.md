@@ -25,12 +25,18 @@ Docs: `docs/0114-seo-phase2-issues.md`, `docs/0055-public-seo.md`.
 
 ## High-level instructions for coder
 - Done for this slice.
+- **Still required before UNTESTED:** make `SEO_JS_OFF_BUILD=1 npm run test:seo-js-off` print `SEO prerender / JS-off smoke: OK` (sitemap must not list `/signup`; `/signup` and `/{en|de|es}/signup` must redirect to register - #515 assertions in `test-seo-prerender.mjs`).
 
 ## Acceptance Criteria
 - [x] Each indexable en/de/es page has localized title, description, H1, lang, OG/Twitter in **initial HTML** (verified via production-static JS-off smoke).
 - [x] Hreflang set is reciprocal and only among existing equivalents (unchanged #506 behaviour; still asserted).
 - [x] Design/behaviour of marketing pages unchanged aside from copy/meta.
 - [x] Existing SEO smoke / prerender tests updated for locale metadata.
+- [ ] Required smoke `SEO_JS_OFF_BUILD=1 npm run test:seo-js-off` ends `OK` (currently red on signup canonical / sitemap; blocks WIP→UNTESTED).
+
+## Handoff log
+
+- **Handoff (`012-feature-coder-handoff.md`, 2026-12-05T23:21Z, Cursor):** `./scripts/git-sync-development.sh` (OK). **#514** **OPEN**, labels **`enhancement`**, **`agent:planned`**, **`agent:wip`**. Embedded **Test report** **Overall: FAIL** (required `test:seo-js-off`). Re-checked tree: `front/public/sitemap.xml` still lists `/en|/de|/es/signup`; no signup→register fix since `79acac5ea`. **Remain WIP** - **no** `WIP-514-…` → `UNTESTED-*`; **no** `gh issue edit 514 --add-label "agent:untested"`. Feature coder must clear signup/sitemap smoke failures, then re-hand off.
 
 ## Testing instructions
 
