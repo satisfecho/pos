@@ -23,6 +23,7 @@ Out of scope: tenant restaurant blogs, email blast (`docs/0093`), auto-posting c
 ## Status
 - Restored by Agent 001: issue already had `agent:planned` and a comment pointing at this path, but the file was missing from `agents2/tasks/`.
 - **Implemented by Agent 010 (2026-12-05):** public `/news` + `/blog` alias; seed posts; agent **013** + preflight + loop wiring; docs `0109`.
+- **Re-restored by Agent 010 (2026-12-05T12:40Z):** cherry-picked `origin/wip/agent-host-autoshelve-20261205T1230Z` onto `development` after host autoshelve cleared the tree; `test:news` PASS on amvara3 `14202`; 013 preflight skips (weekly not due). Handed off as **UNTESTED**.
 
 ## What changed (coder notes)
 - `front/public/news/index.json` + two EN markdown posts (weekly roundup + 500+ milestones with honest CHANGELOG/CLOSED counts).
