@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **SEO JS-off CI SPA shell (#505):** `npm run test:seo-js-off` accepts `index.csr.html` as the production-static SPA shell when locale prerender omits root `index.html`, while still requiring `en/index.html` and STRICT_404 / filled app-root checks.
 
 ## [2.3.9] - 2026-12-05
 

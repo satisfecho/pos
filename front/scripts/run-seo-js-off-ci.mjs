@@ -3,6 +3,8 @@
  * CI / local helper for #505: serve production-static dist, run JS-off smoke with STRICT_404.
  *
  * Prerequisites: `npm run build -- --configuration production-static` (creates dist/front/browser).
+ * After locale marketing URLs (#506), Angular emits `index.csr.html` + `/{lang}/index.html`
+ * and may omit root `index.html` (nginx falls back to `index.csr.html`).
  *
  *   node scripts/run-seo-js-off-ci.mjs
  *   SEO_STATIC_PORT=8765 node scripts/run-seo-js-off-ci.mjs
@@ -35,6 +37,25 @@ function run(cmd, args, opts = {}) {
   });
 }
 
+function assertDistReady() {
+  const spaShell =
+    (existsSync(join(DIST, 'index.html')) && 'index.html') ||
+    (existsSync(join(DIST, 'index.csr.html')) && 'index.csr.html') ||
+    null;
+  const localeHome = join(DIST, 'en', 'index.html');
+  if (!spaShell || !existsSync(localeHome)) {
+    console.error(
+      `Missing production-static dist under ${DIST}.` +
+        ` Need SPA shell (index.html or index.csr.html) and en/index.html.\n` +
+        `Build first:\n` +
+        `  npm run build -- --configuration production-static\n` +
+        `Or set SEO_JS_OFF_BUILD=1`,
+    );
+    process.exit(1);
+  }
+  return spaShell;
+}
+
 async function waitForServer(url, attempts = 40) {
   for (let i = 0; i < attempts; i++) {
     try {
@@ -54,14 +75,8 @@ async function main() {
     await run('npm', ['run', 'build', '--', '--configuration', 'production-static']);
   }
 
-  if (!existsSync(join(DIST, 'index.html'))) {
-    console.error(
-      `Missing ${DIST}/index.html. Build first:\n` +
-        `  npm run build -- --configuration production-static\n` +
-        `Or set SEO_JS_OFF_BUILD=1`,
-    );
-    process.exit(1);
-  }
+  const spaShell = assertDistReady();
+  console.log(`SEO JS-off CI: SPA shell=${spaShell}`);
 
   console.log(`SEO JS-off CI: serving ${DIST} on :${PORT}`);
   const server = spawn('node', [join(__dirname, 'serve-seo-static.mjs')], {
