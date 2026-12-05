@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.12] - 2026-12-05
+
+### Fixed
+
+- **Inventory PO supplier tenant scope (#508):** Purchase-order update and inventory item create/update reject suppliers from another tenant (or soft-deleted). PO list, detail, and PDF resolve supplier with an explicit tenant match so cross-tenant supplier identity and contact fields cannot leak.
+
 ## [2.3.11] - 2026-12-05
 
 ### Changed
