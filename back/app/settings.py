@@ -348,6 +348,31 @@ class Settings(BaseSettings):
         validation_alias="RATE_LIMIT_PASSWORD_RESET_PER_HOUR",
         description="Max password-reset email requests per IP per hour",
     )
+    # WebAuthn / passkeys (#517)
+    webauthn_enabled: bool = Field(default=True, validation_alias="WEBAUTHN_ENABLED")
+    webauthn_rp_id: str = Field(
+        default="",
+        validation_alias="WEBAUTHN_RP_ID",
+        description="Fixed RP ID (e.g. satisfecho.de). Empty = derive from request Origin host.",
+    )
+    webauthn_rp_name: str = Field(
+        default="Satisfecho",
+        validation_alias="WEBAUTHN_RP_NAME",
+    )
+    webauthn_origins: str = Field(
+        default="",
+        validation_alias="WEBAUTHN_ORIGINS",
+        description="Comma-separated allowed Origins. Empty = reuse CORS_ORIGINS.",
+    )
+    webauthn_challenge_ttl_seconds: int = Field(
+        default=300,
+        validation_alias="WEBAUTHN_CHALLENGE_TTL_SECONDS",
+    )
+    rate_limit_webauthn_per_15min: int = Field(
+        default=20,
+        validation_alias="RATE_LIMIT_WEBAUTHN_PER_15MIN",
+        description="Max WebAuthn ceremony requests per IP per 15 minutes",
+    )
     # Tenant MCP (#494) — dedicated buckets (Redis counters + SlowAPI on /mcp)
     mcp_platform_enabled: bool = Field(
         default=True,
@@ -563,6 +588,7 @@ class Settings(BaseSettings):
             self.rate_limit_careers_per_hour = 200
             self.rate_limit_careers_code_per_hour = 100
             self.rate_limit_password_reset_per_hour = 100
+            self.rate_limit_webauthn_per_15min = 200
         return self
 
     @property

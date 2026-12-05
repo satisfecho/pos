@@ -9,6 +9,7 @@ import { ApiService } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LegalLinksComponent } from '../shared/legal-links.component';
+import { createPasskey, getPasskey, webauthnSupported } from './webauthn.util';
 
 interface StarterProductState {
   name: string;
@@ -201,6 +202,21 @@ const STARTER_DEFAULTS: StarterProductState[] = [
                 {{ loading() ? ('AUTH.CREATING_ACCOUNT' | translate) : ('COMMON.NEXT' | translate) }}
               </button>
             </div>
+            @if (passkeysAvailable()) {
+              <div class="auth-divider" aria-hidden="true">
+                <span>{{ 'AUTH.OR' | translate }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn-passkey"
+                data-testid="register-passkey"
+                [disabled]="loading() || !canSubmitPasskeySignup()"
+                (click)="submitAccountWithPasskey()"
+              >
+                {{ loading() ? ('AUTH.CREATING_ACCOUNT' | translate) : ('AUTH.CONTINUE_WITH_PASSKEY' | translate) }}
+              </button>
+              <p class="field-hint">{{ 'AUTH.PASSKEY_SIGNUP_HINT' | translate }}</p>
+            }
           </form>
         }
 
@@ -542,6 +558,39 @@ const STARTER_DEFAULTS: StarterProductState[] = [
       justify-content: center;
     }
 
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-4) 0 var(--space-3);
+      color: var(--color-text-muted);
+      font-size: 0.8125rem;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border, #ddd);
+    }
+    .btn-passkey {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border, #ccc);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+    .btn-passkey:hover:not(:disabled) {
+      background: var(--color-bg);
+    }
+    .btn-passkey:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .signup-step-hint {
       color: var(--color-text-muted);
       margin-bottom: var(--space-4);
@@ -670,6 +719,8 @@ export class RegisterComponent implements OnInit {
   onboardedProducts = signal<OnboardedProduct[]>([]);
   pendingPhotos = new Map<number, File>();
   paywallEnabled = signal(false);
+  passkeysAvailable = signal(false);
+  signupUsedPasskey = signal(false);
 
   accountForm = this.fb.group(
     {
@@ -708,6 +759,17 @@ export class RegisterComponent implements OnInit {
       next: (c) => this.paywallEnabled.set(!!c.enabled),
       error: () => this.paywallEnabled.set(false),
     });
+    if (webauthnSupported()) {
+      this.api.getWebAuthnConfig().subscribe({
+        next: (c) => this.passkeysAvailable.set(!!c.enabled),
+        error: () => this.passkeysAvailable.set(false),
+      });
+    }
+  }
+
+  canSubmitPasskeySignup(): boolean {
+    const keys = ['tenant_name', 'address', 'phone', 'full_name', 'email'] as const;
+    return keys.every((k) => this.accountForm.get(k)?.valid);
   }
 
   stepTitle(): string {
@@ -794,6 +856,7 @@ export class RegisterComponent implements OnInit {
     this.error.set('');
     this.emailAlreadyRegistered.set(false);
     this.loading.set(true);
+    this.signupUsedPasskey.set(false);
 
     const { password_confirm, ...payload } = this.accountForm.value;
     this.api.register(payload).subscribe({
@@ -817,6 +880,55 @@ export class RegisterComponent implements OnInit {
     });
   }
 
+  async submitAccountWithPasskey(): Promise<void> {
+    if (!this.canSubmitPasskeySignup()) {
+      this.accountForm.markAllAsTouched();
+      return;
+    }
+    this.error.set('');
+    this.emailAlreadyRegistered.set(false);
+    this.loading.set(true);
+    const v = this.accountForm.value;
+    const body = {
+      tenant_name: (v.tenant_name || '').trim(),
+      email: (v.email || '').trim(),
+      full_name: (v.full_name || '').trim() || undefined,
+      address: (v.address || '').trim() || undefined,
+      phone: (v.phone || '').trim() || undefined,
+      maps_url: (v.maps_url || '').trim() || undefined,
+    };
+    try {
+      const opts = await new Promise<{ challenge_id: string; publicKey: Record<string, unknown> }>(
+        (resolve, reject) => {
+          this.api.webAuthnSignupOptions(body).subscribe({ next: resolve, error: reject });
+        },
+      );
+      const credential = await createPasskey(opts.publicKey);
+      const res = await new Promise<{ tenant_id?: number }>((resolve, reject) => {
+        this.api.webAuthnSignupVerify(opts.challenge_id, credential).subscribe({
+          next: resolve,
+          error: reject,
+        });
+      });
+      this.tenantId.set(res.tenant_id ?? null);
+      this.pendingPassword.set('');
+      this.signupUsedPasskey.set(true);
+      this.verifyForm.reset({ code: '' });
+      this.loading.set(false);
+      this.step.set(2);
+    } catch (err: unknown) {
+      this.loading.set(false);
+      const e = err as { status?: number; error?: { detail?: { code?: string } }; message?: string };
+      if (e?.message === 'webauthn_cancelled' || (err instanceof DOMException && err.name === 'NotAllowedError')) {
+        this.error.set(this.translate.instant('AUTH.PASSKEY_CANCELLED'));
+        return;
+      }
+      const code = e?.error?.detail?.code;
+      this.error.set(this.apiErr.fromHttpError(e, 'COMMON.API_REQUEST_FAILED'));
+      this.emailAlreadyRegistered.set(e?.status === 400 && code === 'email_already_registered');
+    }
+  }
+
   submitVerify(): void {
     if (!this.verifyForm.valid) return;
     const email = (this.accountForm.get('email')?.value || '').trim();
@@ -826,6 +938,10 @@ export class RegisterComponent implements OnInit {
     this.loading.set(true);
     this.api.verifyOwnerSignupEmail(email, code).subscribe({
       next: () => {
+        if (this.signupUsedPasskey()) {
+          void this.loginWithPasskeyAfterVerify(email);
+          return;
+        }
         const password = this.pendingPassword();
         this.api.login(email, password).subscribe({
           next: () => {
@@ -844,6 +960,37 @@ export class RegisterComponent implements OnInit {
         this.error.set(this.apiErr.fromHttpError(err, 'AUTH.SIGNUP_VERIFY_FAILED'));
       },
     });
+  }
+
+  private async loginWithPasskeyAfterVerify(email: string): Promise<void> {
+    try {
+      const opts = await new Promise<{
+        challenge_id: string;
+        publicKey: Record<string, unknown>;
+        has_credentials: boolean;
+      }>((resolve, reject) => {
+        this.api.webAuthnLoginOptions(email).subscribe({ next: resolve, error: reject });
+      });
+      const credential = await getPasskey(opts.publicKey);
+      await new Promise<void>((resolve, reject) => {
+        this.api.webAuthnLoginVerify(opts.challenge_id, credential).subscribe({
+          next: () => resolve(),
+          error: reject,
+        });
+      });
+      this.loading.set(false);
+      this.step.set(3);
+    } catch (err: unknown) {
+      this.loading.set(false);
+      const e = err as { message?: string };
+      if (e?.message === 'webauthn_cancelled' || (err instanceof DOMException && err.name === 'NotAllowedError')) {
+        this.error.set(this.translate.instant('AUTH.PASSKEY_CANCELLED'));
+      } else {
+        this.error.set(
+          this.apiErr.fromHttpError(err as { error?: unknown; status?: number }, 'AUTH.PASSKEY_LOGIN_FAILED'),
+        );
+      }
+    }
   }
 
   resendVerifyCode(): void {

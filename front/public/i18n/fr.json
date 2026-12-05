@@ -622,7 +622,14 @@
     "CAPTCHA_LABEL": "Vérification de sécurité",
     "CAPTCHA_PLACEHOLDER": "Saisissez les caractères affichés",
     "CAPTCHA_REFRESH": "Nouveau code",
-    "CAPTCHA_REQUIRED": "Complétez la vérification de sécurité pour continuer."
+    "CAPTCHA_REQUIRED": "Complétez la vérification de sécurité pour continuer.",
+    "OR": "ou",
+    "SIGN_IN_PASSKEY": "Se connecter avec une clé d’accès",
+    "CONTINUE_WITH_PASSKEY": "Continuer avec une clé d’accès",
+    "PASSKEY_SIGNUP_HINT": "Crée votre compte avec Touch ID, Face ID ou Windows Hello. Le mot de passe est facultatif.",
+    "PASSKEY_NONE_FOR_EMAIL": "Aucune clé d’accès pour cet e-mail. Utilisez le mot de passe ou ajoutez-en une dans Paramètres.",
+    "PASSKEY_CANCELLED": "Invite de clé d’accès annulée.",
+    "PASSKEY_LOGIN_FAILED": "Échec de la connexion par clé d’accès. Réessayez ou utilisez le mot de passe."
   },
   "MENU": {
     "TITLE": "Menu",
@@ -2689,7 +2696,16 @@
     "STAFF_HOME_MODE_HINT": "Choisissez où le personnel arrive après connexion et en touchant la marque POS. Waiter floor convient au service ; le plan de salle reste pour la configuration. Accueil du menu latéral ouvre toujours le tableau de bord. Par défaut : tableau de bord.",
     "STAFF_HOME_DASHBOARD": "Tableau de bord (par défaut)",
     "STAFF_HOME_TABLES_CANVAS": "Plan de salle (canvas des tables)",
-    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (plan de service)"
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (plan de service)",
+    "PASSKEYS_TITLE": "Clés d’accès",
+    "PASSKEYS_HINT": "Utilisez Touch ID, Face ID ou Windows Hello pour vous connecter sans mot de passe.",
+    "PASSKEYS_UNSUPPORTED": "Ce navigateur ou appareil ne prend pas en charge les clés d’accès.",
+    "PASSKEYS_EMPTY": "Aucune clé d’accès. Ajoutez-en une pour une connexion sans mot de passe.",
+    "PASSKEY_DEFAULT_NAME": "Clé d’accès",
+    "PASSKEYS_ADD": "Ajouter une clé d’accès",
+    "PASSKEYS_ADD_FAILED": "Impossible d’ajouter la clé d’accès. Réessayez.",
+    "PASSKEYS_REMOVE_FAILED": "Impossible de supprimer la clé d’accès.",
+    "PASSKEYS_LAST_BLOCKED": "Définissez un mot de passe (ou gardez au moins une clé) avant de supprimer la dernière."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

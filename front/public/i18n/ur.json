@@ -622,7 +622,14 @@
     "CAPTCHA_LABEL": "سیکیورٹی چیک",
     "CAPTCHA_PLACEHOLDER": "دکھائے گئے حروف درج کریں",
     "CAPTCHA_REFRESH": "نیا کوڈ",
-    "CAPTCHA_REQUIRED": "جاری رکھنے کے لیے سیکیورٹی چیک مکمل کریں۔"
+    "CAPTCHA_REQUIRED": "جاری رکھنے کے لیے سیکیورٹی چیک مکمل کریں۔",
+    "OR": "or",
+    "SIGN_IN_PASSKEY": "پاس کی کے ساتھ سائن ان کریں",
+    "CONTINUE_WITH_PASSKEY": "پاس کی کے ساتھ جاری رکھیں",
+    "PASSKEY_SIGNUP_HINT": "Touch ID، Face ID یا Windows Hello سے اکاؤنٹ بناتا ہے۔ پاس ورڈ اختیاری ہے۔",
+    "PASSKEY_NONE_FOR_EMAIL": "اس ای میل کے لیے کوئی پاس کی نہیں۔ پاس ورڈ استعمال کریں یا سیٹنگز میں شامل کریں۔",
+    "PASSKEY_CANCELLED": "پاس کی کی درخواست منسوخ ہو گئی۔",
+    "PASSKEY_LOGIN_FAILED": "پاس کی سائن ان ناکام۔ دوبارہ کوشش کریں یا پاس ورڈ استعمال کریں۔"
   },
   "MENU": {
     "TITLE": "مینو",
@@ -2742,7 +2749,16 @@
     "STAFF_HOME_MODE_HINT": "لاگ اِن اور POS برانڈ پر ٹیپ کے بعد اسٹاف کہاں پہنچے، منتخب کریں۔ Waiter floor سروس کے لیے بہتر ہے؛ فلور پلان سیٹ اپ کے لیے۔ سائڈبار ہوم ڈیش بورڈ ہی کھولتا ہے۔ ڈیفالٹ: ڈیش بورڈ۔",
     "STAFF_HOME_DASHBOARD": "ڈیش بورڈ (ڈیفالٹ)",
     "STAFF_HOME_TABLES_CANVAS": "فلور پلان (ٹیبل کینوس)",
-    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (سروس پلان)"
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (سروس پلان)",
+    "PASSKEYS_TITLE": "پاس کیز",
+    "PASSKEYS_HINT": "بغیر پاس ورڈ سائن ان کے لیے Touch ID، Face ID یا Windows Hello استعمال کریں۔",
+    "PASSKEYS_UNSUPPORTED": "یہ براؤزر یا ڈیوائس پاس کی سپورٹ نہیں کرتا۔",
+    "PASSKEYS_EMPTY": "ابھی کوئی پاس کی نہیں۔ پاس ورڈ کے بغیر سائن ان کے لیے ایک شامل کریں۔",
+    "PASSKEY_DEFAULT_NAME": "پاس کی",
+    "PASSKEYS_ADD": "پاس کی شامل کریں",
+    "PASSKEYS_ADD_FAILED": "پاس کی شامل نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+    "PASSKEYS_REMOVE_FAILED": "پاس کی ہٹائی نہیں جا سکی۔",
+    "PASSKEYS_LAST_BLOCKED": "آخری پاس کی ہٹانے سے پہلے پاس ورڈ سیٹ کریں (یا کم از کم ایک پاس کی رکھیں)۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

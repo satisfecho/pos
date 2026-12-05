@@ -752,7 +752,14 @@
     "CAPTCHA_LABEL": "Comprovació de seguretat",
     "CAPTCHA_PLACEHOLDER": "Introduïu els caràcters mostrats",
     "CAPTCHA_REFRESH": "Codi nou",
-    "CAPTCHA_REQUIRED": "Completeu la comprovació de seguretat per continuar."
+    "CAPTCHA_REQUIRED": "Completeu la comprovació de seguretat per continuar.",
+    "OR": "o",
+    "SIGN_IN_PASSKEY": "Inicia la sessió amb passkey",
+    "CONTINUE_WITH_PASSKEY": "Continua amb passkey",
+    "PASSKEY_SIGNUP_HINT": "Crea el compte amb Touch ID, Face ID o Windows Hello. La contrasenya és opcional.",
+    "PASSKEY_NONE_FOR_EMAIL": "No hi ha passkey per a aquest correu. Usa la contrasenya o afegeix-ne una a Configuració.",
+    "PASSKEY_CANCELLED": "S’ha cancel·lat el missatge de passkey.",
+    "PASSKEY_LOGIN_FAILED": "Ha fallat l’inici de sessió amb passkey. Torna-ho a provar o usa la contrasenya."
   },
   "PAYWALL": {
     "TITLE": "Tria un pla per continuar",
@@ -2885,7 +2892,16 @@
     "STAFF_HOME_MODE_HINT": "Trieu on aterra el personal després de l'inici de sessió i en tocar la marca POS. Waiter floor és ideal per al servei; el pla manté els propietaris a la configuració. Inici de la barra lateral continua obrint el tauler. Per defecte: tauler.",
     "STAFF_HOME_DASHBOARD": "Tauler (per defecte)",
     "STAFF_HOME_TABLES_CANVAS": "Plànol de taules (canvas)",
-    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (pla de servei)"
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (pla de servei)",
+    "PASSKEYS_TITLE": "Passkeys",
+    "PASSKEYS_HINT": "Fes servir Touch ID, Face ID o Windows Hello per iniciar sessió sense contrasenya.",
+    "PASSKEYS_UNSUPPORTED": "Aquest navegador o dispositiu no admet passkeys.",
+    "PASSKEYS_EMPTY": "Encara no hi ha passkeys. Afegeix-ne una per iniciar sessió sense contrasenya.",
+    "PASSKEY_DEFAULT_NAME": "Passkey",
+    "PASSKEYS_ADD": "Afegeix passkey",
+    "PASSKEYS_ADD_FAILED": "No s’ha pogut afegir la passkey. Torna-ho a provar.",
+    "PASSKEYS_REMOVE_FAILED": "No s’ha pogut eliminar la passkey.",
+    "PASSKEYS_LAST_BLOCKED": "Defineix una contrasenya (o conserva almenys una passkey) abans d’eliminar l’última."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
 - **SEO exhaustive sitemap regression (#516):** `npm run test:seo-sitemap` crawls every sitemap canonical (en/de/es) for JS-off HTML, lang/canonical/hreflang, uniqueness, JSON-LD parse, and internal-link 404s; wired into `test:seo-js-off`. CWV measurement procedure + dated snapshot: `docs/0117-seo-core-web-vitals.md`.
 - **Signup canonical (#515/#516):** `/signup` and `/{en\|de\|es}/signup` 301 to register (nginx + `serve:seo-static` + Angular `redirectTo`); signup removed from prerender and regenerated sitemap.
+- **Passkeys / WebAuthn (#517):** Optional owner signup and staff login with platform authenticators (Touch ID, Face ID, Windows Hello). Settings → Security manages passkeys; password auth remains. Docs: `docs/0115-passkeys-webauthn.md`.
 
 ## [2.3.14] - 2026-12-05
 
