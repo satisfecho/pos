@@ -1364,7 +1364,11 @@
     "SLA_AGG_MAX_LINE": "Longest line (max)",
     "SLA_AGG_SUM": "Sum of lines",
     "SLA_AGG_PRIMARY_CATEGORY": "Primary category (highest)",
-    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)"
+    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)",
+    "CALL_PICKUP": "呼叫取餐",
+    "CALL_PICKUP_HINT": "再次提醒前厅有已就绪菜品等待取餐",
+    "CALL_PICKUP_COOLDOWN": "请稍候…",
+    "PICKUP_NOTIFIED": "已通知"
   },
   "BAR_DISPLAY": {
     "TITLE": "酒吧显示屏"
@@ -2840,7 +2844,21 @@
     "MCP_SCOPE_HINT": "Write menu includes all read tools. Prefer a read-only key for Claude when you only need reports; use write only when menu edits are required.",
     "MCP_TRANSPORT_LABEL": "Transport",
     "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recommended)",
-    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode."
+    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode.",
+    "DISH_READY_ALERT_TITLE": "菜品就绪提醒",
+    "DISH_READY_ALERT_HINT": "厨房或吧台将菜品标为就绪时，在任意员工界面为服务员播放独特提示音（可选震动）。",
+    "DISH_READY_ALERT_ENABLED": "启用菜品就绪提醒",
+    "DISH_READY_ALERT_SOUND": "提醒音",
+    "DISH_READY_SOUND_CHIME": "铃声（默认）",
+    "DISH_READY_SOUND_BELL": "铃铛",
+    "DISH_READY_SOUND_DOUBLE": "双响",
+    "DISH_READY_ALERT_PREVIEW": "试听",
+    "DISH_READY_ALERT_VIBRATE": "允许平板震动",
+    "DISH_READY_ALERT_VIBRATE_HINT": "在支持时使用浏览器震动 API（iOS 上通常不可用）。",
+    "DISH_READY_USER_VIBRATE": "在此设备震动",
+    "DISH_READY_USER_VIBRATE_HINT": "仅保存在此浏览器；租户关闭震动时忽略。",
+    "DISH_READY_ALERT_BROADCAST": "广播给所有前厅角色",
+    "DISH_READY_ALERT_BROADCAST_HINT": "关闭（默认）：仅指定服务员 + 管理员；未指定时仅管理员。开启：每位服务员/前台/店主/管理员都会收到就绪与取餐提醒。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

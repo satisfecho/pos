@@ -222,6 +222,24 @@ const VIEW_CATEGORY: Record<string, string> = {
                     >{{ getSlaLabel(order) }}</span>
                   </div>
                   <div class="order-header-actions">
+                    @if (canUpdateItemStatus() && hasReadyItemsForPickup(order)) {
+                      <button
+                        type="button"
+                        class="pickup-notice-btn"
+                        data-testid="kitchen-pickup-notice"
+                        (click)="sendPickupNotice(order)"
+                        [disabled]="pickupNoticeBusyId() === order.id || isPickupNoticeCooling(order.id)"
+                        [title]="'KITCHEN_DISPLAY.CALL_PICKUP_HINT' | translate"
+                      >
+                        @if (pickupNoticeFeedbackId() === order.id) {
+                          {{ 'KITCHEN_DISPLAY.PICKUP_NOTIFIED' | translate }}
+                        } @else if (isPickupNoticeCooling(order.id)) {
+                          {{ 'KITCHEN_DISPLAY.CALL_PICKUP_COOLDOWN' | translate }}
+                        } @else {
+                          {{ 'KITCHEN_DISPLAY.CALL_PICKUP' | translate }}
+                        }
+                      </button>
+                    }
                     @if (canMarkUrgent()) {
                       <button
                         type="button"
@@ -560,6 +578,25 @@ const VIEW_CATEGORY: Record<string, string> = {
       flex-direction: column;
       align-items: flex-end;
       gap: var(--space-2);
+    }
+    .pickup-notice-btn {
+      min-height: 44px;
+      padding: var(--space-2) var(--space-3);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #0f766e;
+      background: rgba(13, 148, 136, 0.12);
+      border: 1px solid rgba(13, 148, 136, 0.4);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pickup-notice-btn:hover:not(:disabled) {
+      background: rgba(13, 148, 136, 0.2);
+    }
+    .pickup-notice-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
     .urgent-toggle-btn {
       padding: var(--space-1) var(--space-3);
@@ -909,6 +946,13 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
   timerSettingsForm = signal<KitchenDisplaySettings>(defaultKitchenDisplaySettings());
   /** Order id currently saving staff_urgent; null when idle. */
   urgentUpdatingId = signal<number | null>(null);
+  /** Order id currently sending pickup notice; null when idle. */
+  pickupNoticeBusyId = signal<number | null>(null);
+  /** Brief "Notified" feedback on card after successful notice. */
+  pickupNoticeFeedbackId = signal<number | null>(null);
+  /** Client-side cooldown until timestamps (ms epoch) keyed by order id. */
+  private pickupNoticeCooldownUntil = signal<Record<number, number>>({});
+  private pickupNoticeFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
   private tickIntervalId: ReturnType<typeof setInterval> | null = null;
 
   /** True when this view’s root element is the browser fullscreen element. */
@@ -1066,6 +1110,10 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
     if (this.tickIntervalId) {
       clearInterval(this.tickIntervalId);
       this.tickIntervalId = null;
+    }
+    if (this.pickupNoticeFeedbackTimer) {
+      clearTimeout(this.pickupNoticeFeedbackTimer);
+      this.pickupNoticeFeedbackTimer = null;
     }
     this.wsSub?.unsubscribe();
     this.routeDataSub?.unsubscribe();
@@ -1236,6 +1284,44 @@ export class KitchenDisplayComponent implements OnInit, AfterViewInit, OnDestroy
       error: () => {
         this.urgentUpdatingId.set(null);
         this.loadOrders({ background: true });
+      },
+    });
+  }
+
+  /** True when the card has at least one ready line waiting for floor pickup. */
+  hasReadyItemsForPickup(order: Order): boolean {
+    return (order.items ?? []).some(
+      (i) => !i.removed_by_customer && (i.status || 'pending') === 'ready'
+    );
+  }
+
+  isPickupNoticeCooling(orderId: number): boolean {
+    const until = this.pickupNoticeCooldownUntil()[orderId] ?? 0;
+    return until > Date.now();
+  }
+
+  sendPickupNotice(order: Order): void {
+    if (!this.canUpdateItemStatus() || !this.hasReadyItemsForPickup(order)) return;
+    if (this.pickupNoticeBusyId() != null || this.isPickupNoticeCooling(order.id)) return;
+    this.pickupNoticeBusyId.set(order.id);
+    this.api.sendOrderPickupNotice(order.id).subscribe({
+      next: (res) => {
+        const cooldownSec = Math.max(1, Number(res.cooldown_sec) || 20);
+        this.pickupNoticeCooldownUntil.update((m) => ({
+          ...m,
+          [order.id]: Date.now() + cooldownSec * 1000,
+        }));
+        this.pickupNoticeBusyId.set(null);
+        this.pickupNoticeFeedbackId.set(order.id);
+        if (this.pickupNoticeFeedbackTimer) clearTimeout(this.pickupNoticeFeedbackTimer);
+        this.pickupNoticeFeedbackTimer = setTimeout(() => {
+          if (this.pickupNoticeFeedbackId() === order.id) {
+            this.pickupNoticeFeedbackId.set(null);
+          }
+        }, 2500);
+      },
+      error: () => {
+        this.pickupNoticeBusyId.set(null);
       },
     });
   }

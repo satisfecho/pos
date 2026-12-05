@@ -4,6 +4,7 @@ import { filter, Subscription } from 'rxjs';
 import { LanguageService } from './services/language.service';
 import { SeoService } from './services/seo.service';
 import { OfflineServiceWorkerService } from './services/offline-service-worker.service';
+import { DishReadyAlertService } from './services/dish-ready-alert.service';
 import { environment } from '../environments/environment';
 
 @Component({
@@ -22,11 +23,14 @@ export class App implements OnInit, OnDestroy {
   private languageService = inject(LanguageService);
   private seo = inject(SeoService);
   private offlineSw = inject(OfflineServiceWorkerService);
+  private dishReadyAlerts = inject(DishReadyAlertService);
 
   ngOnInit() {
     this.seo.start();
     // Staff offline shell (#461): network-first SW; IndexedDB menu cache lives in OfflineOrderQueueService.
     this.offlineSw.register();
+    // Floor dish-ready sound/vibrate on any staff route (#496).
+    this.dishReadyAlerts.start();
 
     // Set initial favicon based on current route
     this.updateFavicon(this.router.url);

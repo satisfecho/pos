@@ -1364,7 +1364,11 @@
     "SLA_AGG_MAX_LINE": "Línia més llarga (màx)",
     "SLA_AGG_SUM": "Suma de línies",
     "SLA_AGG_PRIMARY_CATEGORY": "Categoria principal (més alta)",
-    "EXPECTED_PREP_BY_CATEGORY": "Preparació esperada per categoria (minuts)"
+    "EXPECTED_PREP_BY_CATEGORY": "Preparació esperada per categoria (minuts)",
+    "CALL_PICKUP": "Avisar recollida",
+    "CALL_PICKUP_HINT": "Tornar a avisar a sala que hi ha menjar llest esperant recollida",
+    "CALL_PICKUP_COOLDOWN": "Espera…",
+    "PICKUP_NOTIFIED": "Avisat"
   },
   "BAR_DISPLAY": {
     "TITLE": "Pantalla bar"
@@ -2840,7 +2844,21 @@
     "MCP_SCOPE_HINT": "Write menu includes all read tools. Prefer a read-only key for Claude when you only need reports; use write only when menu edits are required.",
     "MCP_TRANSPORT_LABEL": "Transport",
     "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recommended)",
-    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode."
+    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode.",
+    "DISH_READY_ALERT_TITLE": "Alertes de plat llest",
+    "DISH_READY_ALERT_HINT": "Reprodueix un so distint (i opcionalment vibra) per als cambrers quan cuina o barra marca un plat llest, a qualsevol pantalla de personal.",
+    "DISH_READY_ALERT_ENABLED": "Activa alertes de plat llest",
+    "DISH_READY_ALERT_SOUND": "So d'alerta",
+    "DISH_READY_SOUND_CHIME": "Campaneta (per defecte)",
+    "DISH_READY_SOUND_BELL": "Campana",
+    "DISH_READY_SOUND_DOUBLE": "Doble so",
+    "DISH_READY_ALERT_PREVIEW": "Previsualitza",
+    "DISH_READY_ALERT_VIBRATE": "Permet vibració de la tablet",
+    "DISH_READY_ALERT_VIBRATE_HINT": "Usa l'API de vibració del navegador si està disponible (sovint no a iOS).",
+    "DISH_READY_USER_VIBRATE": "Vibrar en aquest dispositiu",
+    "DISH_READY_USER_VIBRATE_HINT": "Només en aquest navegador; s'ignora si la vibració del tenant està desactivada.",
+    "DISH_READY_ALERT_BROADCAST": "Difondre a tots els rols de sala",
+    "DISH_READY_ALERT_BROADCAST_HINT": "Desactivat (per defecte): només cambrer assignat + managers; sense assignació només managers. Activat: tots els cambrers/recepció/owner/admin senten llest i avís de recollida."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

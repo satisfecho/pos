@@ -160,6 +160,7 @@ from . import order_audit as order_audit_svc
 from . import tenant_activity as tenant_activity_svc
 from . import staff_otp_policy as staff_otp_policy_svc
 from . import strict_must_pay as strict_must_pay_svc
+from . import dish_ready_alert as dish_ready_alert_svc
 from .order_discounts import order_level_discount_cents
 from .tenant_ui_modules import (
     merge_tenant_ui_modules_patch,
@@ -5455,6 +5456,16 @@ def update_tenant_settings(
                 detail="Only owner may change who can manage MCP keys",
             )
         tenant.mcp_admin_may_manage_keys = bool(tenant_update.mcp_admin_may_manage_keys)
+    if tenant_update.dish_ready_alert_enabled is not None:
+        tenant.dish_ready_alert_enabled = bool(tenant_update.dish_ready_alert_enabled)
+    if tenant_update.dish_ready_alert_sound is not None:
+        tenant.dish_ready_alert_sound = dish_ready_alert_svc.normalize_dish_ready_sound(
+            tenant_update.dish_ready_alert_sound
+        )
+    if tenant_update.dish_ready_alert_vibrate is not None:
+        tenant.dish_ready_alert_vibrate = bool(tenant_update.dish_ready_alert_vibrate)
+    if tenant_update.dish_ready_alert_broadcast is not None:
+        tenant.dish_ready_alert_broadcast = bool(tenant_update.dish_ready_alert_broadcast)
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()
@@ -16578,6 +16589,27 @@ def update_order_status(
         "table_name": table.name if table else "Unknown",
         "status": order.status.value
     }, table_id=order.table_id)
+
+    # Floor dish-ready alert when ticket moved to ready (#496)
+    if status_update.status == models.OrderStatus.ready:
+        ready_item_ids = [
+            i.id
+            for i in active_items
+            if i.id is not None and i.status == models.OrderItemStatus.ready
+        ]
+        tenant_row = session.get(models.Tenant, current_user.tenant_id)
+        ready_payload = dish_ready_alert_svc.build_dish_ready_payload(
+            session=session,
+            tenant=tenant_row,
+            order=order,
+            table=table,
+            actor_user_id=current_user.id,
+            item_ids=ready_item_ids,
+        )
+        if ready_payload:
+            publish_order_update(
+                current_user.tenant_id, ready_payload, table_id=order.table_id
+            )
     
     return {"status": "updated", "order_id": order.id, "new_status": order.status.value}
 
@@ -17683,6 +17715,80 @@ def set_order_staff_urgent(
     return {"order_id": order.id, "staff_urgent": order.staff_urgent}
 
 
+@app.post("/orders/{order_id}/pickup-notice")
+def send_order_pickup_notice(
+    order_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Kitchen/bar: re-ping floor that ready food is waiting for pickup (#497).
+
+    Distinct from Mark urgent (card sort) and guest call-waiter. Uses the same
+    dish-ready sound/vibrate path and broadcast targeting rules.
+    """
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order or order.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.status in (
+        models.OrderStatus.cancelled,
+        models.OrderStatus.completed,
+        models.OrderStatus.out_for_delivery,
+    ):
+        raise HTTPException(status_code=400, detail="Cannot notify pickup on this order")
+
+    active_items = [
+        i
+        for i in session.exec(
+            select(models.OrderItem).where(models.OrderItem.order_id == order.id)
+        ).all()
+        if not getattr(i, "removed_by_customer", False)
+    ]
+    ready_items = [i for i in active_items if i.status == models.OrderItemStatus.ready]
+    if not ready_items:
+        raise HTTPException(
+            status_code=400,
+            detail="No ready items waiting for pickup",
+        )
+
+    remaining = dish_ready_alert_svc.pickup_notice_cooldown_remaining(
+        current_user.tenant_id, order.id
+    )
+    if remaining > 0:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Pickup notice cooldown ({int(remaining)}s remaining)",
+        )
+
+    table = (
+        session.get(models.Table, order.table_id) if order.table_id is not None else None
+    )
+    tenant_row = session.get(models.Tenant, current_user.tenant_id)
+    ready_ids = [i.id for i in ready_items if i.id is not None]
+    payload = dish_ready_alert_svc.build_pickup_notice_payload(
+        session=session,
+        tenant=tenant_row,
+        order=order,
+        table=table,
+        actor_user_id=current_user.id,
+        item_ids=ready_ids,
+    )
+    dish_ready_alert_svc.mark_pickup_notice_sent(current_user.tenant_id, order.id)
+    # Staff tenant channel only (do not fan out to guest table channel)
+    publish_order_update(current_user.tenant_id, payload, table_id=None)
+    return {
+        "order_id": order.id,
+        "notified": True,
+        "cooldown_sec": dish_ready_alert_svc.PICKUP_NOTICE_COOLDOWN_SEC,
+        "assigned_waiter_id": payload.get("assigned_waiter_id"),
+        "broadcast": bool(payload.get("broadcast")),
+    }
+
+
 # ---------- Restaurant groups (multi-location) ----------
 
 
@@ -18038,6 +18144,26 @@ def update_order_item_status(
         "status": order.status.value if hasattr(order.status, 'value') else str(order.status),  # Include computed order status
         "table_name": table.name if table else "Unknown"
     }, table_id=order.table_id)
+
+    # Dedicated dish-ready event for floor staff (#496)
+    became_ready = (
+        status_update.status == models.OrderItemStatus.ready
+        and old_status != models.OrderItemStatus.ready
+    )
+    if became_ready and item.id is not None:
+        tenant_row = session.get(models.Tenant, current_user.tenant_id)
+        ready_payload = dish_ready_alert_svc.build_dish_ready_payload(
+            session=session,
+            tenant=tenant_row,
+            order=order,
+            table=table,
+            actor_user_id=current_user.id,
+            item_ids=[item.id],
+        )
+        if ready_payload:
+            publish_order_update(
+                current_user.tenant_id, ready_payload, table_id=order.table_id
+            )
     
     return {
         "status": "updated",

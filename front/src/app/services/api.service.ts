@@ -2282,6 +2282,17 @@ export interface TenantSettings {
   thermal_paper_mm?: 58 | 80 | number | null;
   /** escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY). */
   thermal_print_protocol?: 'escpos' | 'plain' | string | null;
+  /** Floor dish-ready alerts when kitchen marks ready (#496). Default on. */
+  dish_ready_alert_enabled?: boolean | null;
+  /** Sound preset: chime | bell | double */
+  dish_ready_alert_sound?: 'chime' | 'bell' | 'double' | string | null;
+  /** Allow Navigator.vibrate on dish-ready (browser-dependent). Default on. */
+  dish_ready_alert_vibrate?: boolean | null;
+  /**
+   * When true, ready/pickup alerts go to all floor roles (#497).
+   * Default false: assigned waiter + managers only (unassigned → managers only).
+   */
+  dish_ready_alert_broadcast?: boolean | null;
   /** Fiscal regime hint (e.g. DE, ES); independent of VeriFactu/TSE mode switches */
   fiscal_country?: string | null;
   /** Germany TSE / KassenSichV: off | test | live */
@@ -3946,6 +3957,23 @@ export class ApiService {
       `${this.apiUrl}/orders/${orderId}/staff-urgent`,
       { urgent }
     );
+  }
+
+  /** Kitchen/bar: re-ping floor that ready food is waiting (#497). */
+  sendOrderPickupNotice(orderId: number): Observable<{
+    order_id: number;
+    notified: boolean;
+    cooldown_sec: number;
+    assigned_waiter_id?: number | null;
+    broadcast?: boolean;
+  }> {
+    return this.http.post<{
+      order_id: number;
+      notified: boolean;
+      cooldown_sec: number;
+      assigned_waiter_id?: number | null;
+      broadcast?: boolean;
+    }>(`${this.apiUrl}/orders/${orderId}/pickup-notice`, {});
   }
 
   // Billing customers (Factura)

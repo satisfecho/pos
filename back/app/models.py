@@ -332,6 +332,14 @@ class Tenant(SQLModel, table=True):
     # When True (default), owner + admin may create/rotate/revoke keys; owner always may
     mcp_admin_may_manage_keys: bool = Field(default=True)
 
+    # Floor dish-ready alerts (#496): sound + optional tablet vibrate when kitchen marks ready
+    dish_ready_alert_enabled: bool = Field(default=True)
+    # Sound preset: chime | bell | double (distinct from call-waiter / new-order)
+    dish_ready_alert_sound: str = Field(default="chime", max_length=32)
+    dish_ready_alert_vibrate: bool = Field(default=True)
+    # When True, ready/pickup alerts go to all floor roles; default False = assigned waiter + managers (#497)
+    dish_ready_alert_broadcast: bool = Field(default=False)
+
     # Germany TSE / KassenSichV (separate from VeriFactu — see docs/0072-tse-fiscal-compliance.md)
     fiscal_country: str | None = Field(default=None, max_length=2)  # e.g. DE, ES (UI hint)
     tse_mode: str = Field(default="off", max_length=16)  # off | test | live
@@ -2287,6 +2295,12 @@ class TenantUpdate(SQLModel):
     # Tenant MCP (#494)
     mcp_enabled: bool | None = None
     mcp_admin_may_manage_keys: bool | None = None
+
+    # Floor dish-ready alerts (#496 / #497)
+    dish_ready_alert_enabled: bool | None = None
+    dish_ready_alert_sound: str | None = None
+    dish_ready_alert_vibrate: bool | None = None
+    dish_ready_alert_broadcast: bool | None = None
 
     # Germany TSE (separate from VeriFactu)
     fiscal_country: str | None = Field(default=None, max_length=2)

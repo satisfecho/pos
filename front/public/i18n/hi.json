@@ -1364,7 +1364,11 @@
     "SLA_AGG_MAX_LINE": "Longest line (max)",
     "SLA_AGG_SUM": "Sum of lines",
     "SLA_AGG_PRIMARY_CATEGORY": "Primary category (highest)",
-    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)"
+    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)",
+    "CALL_PICKUP": "पिकअप बुलाएँ",
+    "CALL_PICKUP_HINT": "फ्लोर को फिर से सूचित करें कि तैयार खाना पिकअप का इंतज़ार कर रहा है",
+    "CALL_PICKUP_COOLDOWN": "रुकें…",
+    "PICKUP_NOTIFIED": "सूचित"
   },
   "BAR_DISPLAY": {
     "TITLE": "बार डिस्प्ले"
@@ -2840,7 +2844,21 @@
     "MCP_SCOPE_HINT": "Write menu includes all read tools. Prefer a read-only key for Claude when you only need reports; use write only when menu edits are required.",
     "MCP_TRANSPORT_LABEL": "Transport",
     "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recommended)",
-    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode."
+    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode.",
+    "DISH_READY_ALERT_TITLE": "डिश तैयार अलर्ट",
+    "DISH_READY_ALERT_HINT": "किचन/बार डिश तैयार चिह्नित करे तो वेटर को किसी भी स्टाफ स्क्रीन पर अलग ध्वनि (और वैकल्पिक कंपन) दें।",
+    "DISH_READY_ALERT_ENABLED": "डिश तैयार अलर्ट सक्षम करें",
+    "DISH_READY_ALERT_SOUND": "अलर्ट ध्वनि",
+    "DISH_READY_SOUND_CHIME": "चाइम (डिफ़ॉल्ट)",
+    "DISH_READY_SOUND_BELL": "घंटी",
+    "DISH_READY_SOUND_DOUBLE": "दोहरी बीप",
+    "DISH_READY_ALERT_PREVIEW": "पूर्वावलोकन",
+    "DISH_READY_ALERT_VIBRATE": "टैबलेट कंपन अनुमति दें",
+    "DISH_READY_ALERT_VIBRATE_HINT": "समर्थित होने पर ब्राउज़र वाइब्रेट API (iOS पर अक्सर अनुपलब्ध)।",
+    "DISH_READY_USER_VIBRATE": "इस डिवाइस पर कंपन",
+    "DISH_READY_USER_VIBRATE_HINT": "केवल इस ब्राउज़र पर; टेनेंट कंपन बंद हो तो अनदेखा।",
+    "DISH_READY_ALERT_BROADCAST": "सभी फ्लोर भूमिकाओं को प्रसारित करें",
+    "DISH_READY_ALERT_BROADCAST_HINT": "बंद (डिफ़ॉल्ट): केवल नियुक्त वेटर + प्रबंधक; बिना नियुक्ति केवल प्रबंधक। चालू: हर वेटर/रिसेप्शन/मालिक/एडमिन तैयार और पिकअप सूचना सुनता है।"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

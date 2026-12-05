@@ -14,6 +14,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+## [2.3.2] - 2026-12-05
+
+### Added
+
+- **Dish-ready floor alerts (#496):** When kitchen or bar marks a dish ready, assigned waiters hear a distinct sound (and optional vibrate) on any staff screen, not only Orders. Tenant toggles live under Settings → Kitchen stations; alerts coalesce briefly to avoid spam.
+- **Optional ready broadcast + Call pickup (#497):** Tenant setting to broadcast ready alerts to all floor roles (off by default: assigned waiter + managers). Kitchen/bar cards with ready lines get **Call pickup** to re-ping the floor (`pickup_notice`, ~20s cooldown), separate from Mark urgent.
+
 ## [2.3.1] - 2026-12-05
 
 ### Added

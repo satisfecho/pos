@@ -26,6 +26,26 @@ The **kitchen display** is a dedicated full-screen view for the kitchen: large, 
 - **Auto-refresh** - Polling every 15 seconds plus live updates via WebSocket when order data changes. Waiting timer ticks every second.
 - **Optional sound** - Toggle “Sound on” / “Sound off”. When on, a short double beep plays on WebSocket events `new_order` and `items_added`. Preference is stored in `localStorage` (`kitchen-display-sound`).
 
+### Floor dish-ready alerts (#496 / #497)
+
+When kitchen/bar (or any staff with `order:item_status`) marks a line **ready**, the backend also emits WebSocket `item_ready` (or `items_ready` for ticket-level ready). Floor roles hear a **distinct** sound on **any** staff route via `DishReadyAlertService` (not only `/orders`).
+
+| Behaviour | Default |
+|-----------|---------|
+| Tenant enable | On (`dish_ready_alert_enabled`) |
+| Sound preset | `chime` (`bell`, `double` also available) |
+| Tablet vibrate | On when browser supports `Navigator.vibrate` (often unavailable on iOS) |
+| Broadcast | Off (`dish_ready_alert_broadcast`) |
+| Targeting (broadcast off) | Assigned waiter (table or floor default) + owner/admin. Unassigned table: managers only. |
+| Targeting (broadcast on) | All floor roles: waiter, receptionist, owner, admin |
+| Debounce | ~1.2s per order so multi-line ready does not spam |
+
+Settings: **Settings → Kitchen stations** (dish-ready block). Per-device vibrate override is stored in `localStorage` (`dish-ready-vibrate`).
+
+#### Kitchen / bar Call pickup (#497)
+
+On `/kitchen` and `/bar`, when a card has ready lines, staff with `order:item_status` see **Call pickup**. Pressing it calls `POST /orders/{id}/pickup-notice`, which emits WebSocket `pickup_notice` and reuses the same sound + vibrate path and broadcast targeting. Distinct from **Mark urgent** (card sort) and guest call-waiter. Server cooldown ~20s; card shows **Notified** briefly.
+
 ### Still open (follow-up)
 
 - Finer station tags beyond current kitchen/bar routes are already partly covered by Settings → Kitchen stations; more station types remain optional.

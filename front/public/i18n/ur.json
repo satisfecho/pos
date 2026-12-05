@@ -1221,7 +1221,11 @@
     "SLA_AGG_MAX_LINE": "Longest line (max)",
     "SLA_AGG_SUM": "Sum of lines",
     "SLA_AGG_PRIMARY_CATEGORY": "Primary category (highest)",
-    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)"
+    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)",
+    "CALL_PICKUP": "پک اپ بلائیں",
+    "CALL_PICKUP_HINT": "فلور کو دوبارہ مطلع کریں کہ تیار کھانا پک اپ کا انتظار کر رہا ہے",
+    "CALL_PICKUP_COOLDOWN": "انتظار…",
+    "PICKUP_NOTIFIED": "مطلع کیا"
   },
   "BAR_DISPLAY": {
     "TITLE": "بار ڈسپلے"
@@ -2697,7 +2701,21 @@
     "MCP_SCOPE_HINT": "Write menu includes all read tools. Prefer a read-only key for Claude when you only need reports; use write only when menu edits are required.",
     "MCP_TRANSPORT_LABEL": "Transport",
     "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recommended)",
-    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode."
+    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode.",
+    "DISH_READY_ALERT_TITLE": "ڈش تیار الرٹس",
+    "DISH_READY_ALERT_HINT": "کچن/بار ڈش تیار نشان زد کرے تو ویٹر کو کسی بھی اسٹاف اسکرین پر الگ آواز (اور اختیاری وائبریشن) دیں۔",
+    "DISH_READY_ALERT_ENABLED": "ڈش تیار الرٹس فعال کریں",
+    "DISH_READY_ALERT_SOUND": "الرٹ آواز",
+    "DISH_READY_SOUND_CHIME": "چائم (ڈیفالٹ)",
+    "DISH_READY_SOUND_BELL": "گھنٹی",
+    "DISH_READY_SOUND_DOUBLE": "ڈبل بیپ",
+    "DISH_READY_ALERT_PREVIEW": "پیش منظر",
+    "DISH_READY_ALERT_VIBRATE": "ٹیبلیٹ وائبریشن اجازت دیں",
+    "DISH_READY_ALERT_VIBRATE_HINT": "سپورٹ ہو تو براؤزر وائبریٹ API (iOS پر اکثر دستیاب نہیں)۔",
+    "DISH_READY_USER_VIBRATE": "اس ڈیوائس پر وائبریشن",
+    "DISH_READY_USER_VIBRATE_HINT": "صرف اس براؤزر پر؛ ٹیننٹ وائبریشن بند ہو تو نظرانداز۔",
+    "DISH_READY_ALERT_BROADCAST": "تمام فلور رولز کو براڈکاسٹ کریں",
+    "DISH_READY_ALERT_BROADCAST_HINT": "بند (ڈیفالٹ): صرف مقرر ویٹر + مینیجرز؛ بغیر تعیناتی صرف مینیجرز۔ آن: ہر ویٹر/ریسپشن/مالک/ایڈمن تیار اور پک اپ نوٹس سنتا ہے۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

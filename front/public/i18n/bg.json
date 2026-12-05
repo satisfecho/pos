@@ -1221,7 +1221,11 @@
     "SLA_AGG_MAX_LINE": "Longest line (max)",
     "SLA_AGG_SUM": "Sum of lines",
     "SLA_AGG_PRIMARY_CATEGORY": "Primary category (highest)",
-    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)"
+    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)",
+    "CALL_PICKUP": "Вик за вземане",
+    "CALL_PICKUP_HINT": "Повторно уведомяване на залата, че готова храна чака вземане",
+    "CALL_PICKUP_COOLDOWN": "Изчакайте…",
+    "PICKUP_NOTIFIED": "Уведомено"
   },
   "BAR_DISPLAY": {
     "TITLE": "Бар дисплей"
@@ -2697,7 +2701,21 @@
     "MCP_SCOPE_HINT": "Write menu includes all read tools. Prefer a read-only key for Claude when you only need reports; use write only when menu edits are required.",
     "MCP_TRANSPORT_LABEL": "Transport",
     "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recommended)",
-    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode."
+    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode.",
+    "DISH_READY_ALERT_TITLE": "Известия за готово ястие",
+    "DISH_READY_ALERT_HINT": "Различен звук (и опционално вибрация) за сервитьори, когато кухнята/барът маркира ястие като готово – на всеки служебен екран.",
+    "DISH_READY_ALERT_ENABLED": "Включи известия за готово ястие",
+    "DISH_READY_ALERT_SOUND": "Звук на известие",
+    "DISH_READY_SOUND_CHIME": "Камбанка (по подразбиране)",
+    "DISH_READY_SOUND_BELL": "Камбана",
+    "DISH_READY_SOUND_DOUBLE": "Двоен сигнал",
+    "DISH_READY_ALERT_PREVIEW": "Преглед",
+    "DISH_READY_ALERT_VIBRATE": "Разреши вибрация на таблет",
+    "DISH_READY_ALERT_VIBRATE_HINT": "Използва browser vibrate API, когато е налично (често липсва на iOS).",
+    "DISH_READY_USER_VIBRATE": "Вибрация на това устройство",
+    "DISH_READY_USER_VIBRATE_HINT": "Само за този браузър; игнорира се ако tenant вибрацията е изключена.",
+    "DISH_READY_ALERT_BROADCAST": "Излъчване към всички роли в залата",
+    "DISH_READY_ALERT_BROADCAST_HINT": "Изкл. (по подразбиране): само назначен сервитьор + мениджъри; без назначение само мениджъри. Вкл.: всички сервитьори/рецепция/owner/admin чуват готовност и известие за вземане."
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

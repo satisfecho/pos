@@ -2648,7 +2648,21 @@
     "MCP_SCOPE_HINT": "Menü-Schreiben enthält alle Lese-Tools. Für nur Berichte einen Read-only-Schlüssel bevorzugen; Schreiben nur bei Menüänderungen.",
     "MCP_TRANSPORT_LABEL": "Transport",
     "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (empfohlen)",
-    "MCP_TRANSPORT_NOTE": "Server-Transport ist Streamable HTTP. Legacy-SSE ist zurückgestellt; URL und Client-Snippet entsprechen dem aktiven Modus."
+    "MCP_TRANSPORT_NOTE": "Server-Transport ist Streamable HTTP. Legacy-SSE ist zurückgestellt; URL und Client-Snippet entsprechen dem aktiven Modus.",
+    "DISH_READY_ALERT_TITLE": "Gericht-fertig Benachrichtigungen",
+    "DISH_READY_ALERT_HINT": "Eigenen Ton (optional Vibration) für Service, wenn Küche/Bar ein Gericht als fertig markiert – auf jedem Mitarbeiterbildschirm.",
+    "DISH_READY_ALERT_ENABLED": "Gericht-fertig-Alerts aktivieren",
+    "DISH_READY_ALERT_SOUND": "Alert-Ton",
+    "DISH_READY_SOUND_CHIME": "Chime (Standard)",
+    "DISH_READY_SOUND_BELL": "Glocke",
+    "DISH_READY_SOUND_DOUBLE": "Doppelton",
+    "DISH_READY_ALERT_PREVIEW": "Vorschau",
+    "DISH_READY_ALERT_VIBRATE": "Tablet-Vibration erlauben",
+    "DISH_READY_ALERT_VIBRATE_HINT": "Nutzt die Browser-Vibrate-API, sofern verfügbar (oft nicht unter iOS).",
+    "DISH_READY_USER_VIBRATE": "Auf diesem Gerät vibrieren",
+    "DISH_READY_USER_VIBRATE_HINT": "Nur in diesem Browser gespeichert; ignoriert, wenn Tenant-Vibration aus ist.",
+    "DISH_READY_ALERT_BROADCAST": "An alle Floor-Rollen senden",
+    "DISH_READY_ALERT_BROADCAST_HINT": "Aus (Standard): nur zugewiesener Kellner + Manager; ohne Zuweisung nur Manager. Ein: alle Kellner/Rezeption/Owner/Admin hören Fertig- und Abholhinweise."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -2996,7 +3010,11 @@
     "SLA_AGG_MAX_LINE": "Längste Position (Max)",
     "SLA_AGG_SUM": "Summe der Positionen",
     "SLA_AGG_PRIMARY_CATEGORY": "Hauptkategorie (höchste)",
-    "EXPECTED_PREP_BY_CATEGORY": "Soll-Vorbereitungszeit nach Kategorie (Minuten)"
+    "EXPECTED_PREP_BY_CATEGORY": "Soll-Vorbereitungszeit nach Kategorie (Minuten)",
+    "CALL_PICKUP": "Abholung rufen",
+    "CALL_PICKUP_HINT": "Floor erneut benachrichtigen, dass fertiges Essen abgeholt werden soll",
+    "CALL_PICKUP_COOLDOWN": "Warten…",
+    "PICKUP_NOTIFIED": "Benachrichtigt"
   },
   "BAR_DISPLAY": {
     "TITLE": "Bar-Anzeige"

@@ -621,7 +621,11 @@
     "SLA_AGG_MAX_LINE": "Longest line (max)",
     "SLA_AGG_SUM": "Sum of lines",
     "SLA_AGG_PRIMARY_CATEGORY": "Primary category (highest)",
-    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)"
+    "EXPECTED_PREP_BY_CATEGORY": "Expected prep by category (minutes)",
+    "CALL_PICKUP": "استدعاء الاستلام",
+    "CALL_PICKUP_HINT": "إعادة تنبيه الصالة بأن الطعام الجاهز بانتظار الاستلام",
+    "CALL_PICKUP_COOLDOWN": "انتظر…",
+    "PICKUP_NOTIFIED": "تم الإشعار"
   },
   "BAR_DISPLAY": {
     "TITLE": "شاشة البار"
@@ -3008,7 +3012,21 @@
     "MCP_SCOPE_HINT": "Write menu includes all read tools. Prefer a read-only key for Claude when you only need reports; use write only when menu edits are required.",
     "MCP_TRANSPORT_LABEL": "Transport",
     "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recommended)",
-    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode."
+    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode.",
+    "DISH_READY_ALERT_TITLE": "تنبيهات جاهزية الطبق",
+    "DISH_READY_ALERT_HINT": "تشغيل صوت مميز (اهتزاز اختياري) للنوادل عندما تعلن المطبخ أو البار أن الطبق جاهز، على أي شاشة للموظفين.",
+    "DISH_READY_ALERT_ENABLED": "تفعيل تنبيهات جاهزية الطبق",
+    "DISH_READY_ALERT_SOUND": "صوت التنبيه",
+    "DISH_READY_SOUND_CHIME": "رنين (افتراضي)",
+    "DISH_READY_SOUND_BELL": "جرس",
+    "DISH_READY_SOUND_DOUBLE": "صفير مزدوج",
+    "DISH_READY_ALERT_PREVIEW": "معاينة",
+    "DISH_READY_ALERT_VIBRATE": "السماح باهتزاز الجهاز اللوحي",
+    "DISH_READY_ALERT_VIBRATE_HINT": "يستخدم واجهة اهتزاز المتصفح عند الدعم (غالباً غير متاحة على iOS).",
+    "DISH_READY_USER_VIBRATE": "اهتزاز على هذا الجهاز",
+    "DISH_READY_USER_VIBRATE_HINT": "يُحفظ في هذا المتصفح فقط؛ يُتجاهل إذا كان اهتزاز المستأجر متوقفاً.",
+    "DISH_READY_ALERT_BROADCAST": "بث لجميع أدوار الصالة",
+    "DISH_READY_ALERT_BROADCAST_HINT": "إيقاف (افتراضي): النادل المعيّن والمديرون فقط؛ بدون تعيين المديرون فقط. تشغيل: كل النوادل/الاستقبال/المالك/المسؤول يسمعون جاهز وإشعار الاستلام."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

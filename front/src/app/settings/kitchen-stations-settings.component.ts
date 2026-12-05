@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, KitchenStation } from '../services/api.service';
+import { DishReadyAlertService } from '../services/dish-ready-alert.service';
+import { AudioService } from '../services/audio.service';
 
 @Component({
   selector: 'app-kitchen-stations-settings',
@@ -14,6 +16,89 @@ import { ApiService, KitchenStation } from '../services/api.service';
         <h2>{{ 'SETTINGS.KITCHEN_STATIONS_TITLE' | translate }}</h2>
         <p>{{ 'SETTINGS.KITCHEN_STATIONS_SUBTITLE' | translate }}</p>
       </div>
+
+      <div class="dish-ready-block" data-testid="settings-dish-ready-alerts">
+        <h3>{{ 'SETTINGS.DISH_READY_ALERT_TITLE' | translate }}</h3>
+        <p class="hint">{{ 'SETTINGS.DISH_READY_ALERT_HINT' | translate }}</p>
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [(ngModel)]="dishReadyEnabled"
+            name="dish_ready_alert_enabled"
+            (ngModelChange)="dishReadyDirty.set(true)"
+          />
+          <span>{{ 'SETTINGS.DISH_READY_ALERT_ENABLED' | translate }}</span>
+        </label>
+        @if (dishReadyEnabled) {
+          <div class="form-group">
+            <label for="dish_ready_alert_sound">{{ 'SETTINGS.DISH_READY_ALERT_SOUND' | translate }}</label>
+            <div class="sound-row">
+              <select
+                id="dish_ready_alert_sound"
+                [(ngModel)]="dishReadySound"
+                name="dish_ready_alert_sound"
+                (ngModelChange)="dishReadyDirty.set(true)"
+              >
+                <option value="chime">{{ 'SETTINGS.DISH_READY_SOUND_CHIME' | translate }}</option>
+                <option value="bell">{{ 'SETTINGS.DISH_READY_SOUND_BELL' | translate }}</option>
+                <option value="double">{{ 'SETTINGS.DISH_READY_SOUND_DOUBLE' | translate }}</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-secondary" (click)="previewSound()">
+                {{ 'SETTINGS.DISH_READY_ALERT_PREVIEW' | translate }}
+              </button>
+            </div>
+          </div>
+          <label class="check-row">
+            <input
+              type="checkbox"
+              [(ngModel)]="dishReadyVibrate"
+              name="dish_ready_alert_vibrate"
+              (ngModelChange)="dishReadyDirty.set(true)"
+            />
+            <span>
+              {{ 'SETTINGS.DISH_READY_ALERT_VIBRATE' | translate }}
+              <span class="hint-inline">{{ 'SETTINGS.DISH_READY_ALERT_VIBRATE_HINT' | translate }}</span>
+            </span>
+          </label>
+          <label class="check-row">
+            <input
+              type="checkbox"
+              [(ngModel)]="dishReadyBroadcast"
+              name="dish_ready_alert_broadcast"
+              (ngModelChange)="dishReadyDirty.set(true)"
+            />
+            <span>
+              {{ 'SETTINGS.DISH_READY_ALERT_BROADCAST' | translate }}
+              <span class="hint-inline">{{ 'SETTINGS.DISH_READY_ALERT_BROADCAST_HINT' | translate }}</span>
+            </span>
+          </label>
+          <label class="check-row">
+            <input
+              type="checkbox"
+              [(ngModel)]="userVibrate"
+              name="dish_ready_user_vibrate"
+              (ngModelChange)="onUserVibrateChange($event)"
+            />
+            <span>
+              {{ 'SETTINGS.DISH_READY_USER_VIBRATE' | translate }}
+              <span class="hint-inline">{{ 'SETTINGS.DISH_READY_USER_VIBRATE_HINT' | translate }}</span>
+            </span>
+          </label>
+        }
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-testid="settings-dish-ready-save"
+          [disabled]="!dishReadyDirty() || savingDishReady()"
+          (click)="saveDishReady()"
+        >
+          {{ savingDishReady() ? ('COMMON.SAVING' | translate) : ('COMMON.SAVE' | translate) }}
+        </button>
+        @if (dishReadyMessage()) {
+          <p class="hint">{{ dishReadyMessage() }}</p>
+        }
+      </div>
+
       @if (loading()) {
         <p class="hint">{{ 'COMMON.LOADING' | translate }}</p>
       } @else {
@@ -176,11 +261,49 @@ import { ApiService, KitchenStation } from '../services/api.service';
       .add-row select {
         padding: 0.5rem;
       }
+      .dish-ready-block {
+        margin-bottom: 1.75rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--color-border, #e5e7eb);
+      }
+      .dish-ready-block h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+      }
+      .check-row {
+        display: flex;
+        gap: 0.6rem;
+        align-items: flex-start;
+        margin: 0.65rem 0;
+        font-weight: 500;
+      }
+      .check-row input {
+        margin-top: 0.2rem;
+      }
+      .hint-inline {
+        display: block;
+        font-weight: 400;
+        font-size: 0.85rem;
+        color: var(--color-muted, #6b7280);
+        margin-top: 0.15rem;
+      }
+      .sound-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .sound-row select {
+        min-width: 160px;
+        padding: 0.5rem;
+      }
     `,
   ],
 })
 export class KitchenStationsSettingsComponent implements OnInit {
   private api = inject(ApiService);
+  private dishReadyAlerts = inject(DishReadyAlertService);
+  private audio = inject(AudioService);
 
   loading = signal(true);
   stations = signal<KitchenStation[]>([]);
@@ -190,6 +313,15 @@ export class KitchenStationsSettingsComponent implements OnInit {
   savingDefaults = signal(false);
   adding = signal(false);
   message = signal('');
+
+  dishReadyEnabled = true;
+  dishReadySound: 'chime' | 'bell' | 'double' = 'chime';
+  dishReadyVibrate = true;
+  dishReadyBroadcast = false;
+  userVibrate = true;
+  dishReadyDirty = signal(false);
+  savingDishReady = signal(false);
+  dishReadyMessage = signal('');
 
   newName = '';
   newRoute: 'kitchen' | 'bar' = 'kitchen';
@@ -203,7 +335,55 @@ export class KitchenStationsSettingsComponent implements OnInit {
   barRouteStations = () => this.stations().filter((s) => s.display_route === 'bar');
 
   ngOnInit(): void {
+    this.userVibrate = this.dishReadyAlerts.isUserVibrateEnabled();
     this.reload();
+    this.loadDishReadySettings();
+  }
+
+  loadDishReadySettings(): void {
+    this.api.getTenantSettings().subscribe({
+      next: (s) => {
+        this.dishReadyEnabled = s.dish_ready_alert_enabled !== false;
+        const sound = String(s.dish_ready_alert_sound || 'chime').toLowerCase();
+        this.dishReadySound =
+          sound === 'bell' || sound === 'double' ? sound : 'chime';
+        this.dishReadyVibrate = s.dish_ready_alert_vibrate !== false;
+        this.dishReadyBroadcast = s.dish_ready_alert_broadcast === true;
+        this.dishReadyDirty.set(false);
+      },
+      error: () => {},
+    });
+  }
+
+  previewSound(): void {
+    this.audio.playDishReadyAlert(this.dishReadySound);
+  }
+
+  onUserVibrateChange(on: boolean): void {
+    this.dishReadyAlerts.setUserVibrateEnabled(!!on);
+  }
+
+  saveDishReady(): void {
+    this.savingDishReady.set(true);
+    this.dishReadyMessage.set('');
+    this.api
+      .updateTenantSettings({
+        dish_ready_alert_enabled: !!this.dishReadyEnabled,
+        dish_ready_alert_sound: this.dishReadySound,
+        dish_ready_alert_vibrate: !!this.dishReadyVibrate,
+        dish_ready_alert_broadcast: !!this.dishReadyBroadcast,
+      })
+      .subscribe({
+        next: () => {
+          this.dishReadyDirty.set(false);
+          this.savingDishReady.set(false);
+          this.dishReadyMessage.set('');
+        },
+        error: (err) => {
+          this.dishReadyMessage.set(err.error?.detail || 'Save failed');
+          this.savingDishReady.set(false);
+        },
+      });
   }
 
   reload(): void {
