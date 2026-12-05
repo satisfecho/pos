@@ -27,6 +27,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md), support WhatsApp [0106](0106-platform-support-whatsapp-contacts.md) |
 | Manage multi-location restaurant groups | [0054-restaurant-groups.md](0054-restaurant-groups.md) |
 | Rate limits (production) | [0020-rate-limiting-production.md](0020-rate-limiting-production.md) |
+| Tenant MCP / Claude API keys (#494) | [0108-tenant-mcp.md](0108-tenant-mcp.md) |
 | Capture screenshots | [screenshots/how-to-capture-screenshots-automatically.md](screenshots/how-to-capture-screenshots-automatically.md) |
 | Screenshot inventory | [screenshots/README.md](screenshots/README.md) |
 | Record short promo videos (Puppeteer + copyleft bed) | [0075-promo-videos.md](0075-promo-videos.md) |
@@ -52,6 +53,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0026-haproxy-ssl-amvara9.md](0026-haproxy-ssl-amvara9.md) | HAProxy SSL on amvara9: durable cert path (certbot/haproxy-certs), reload without overwriting certs. See also [0027](0027-amvara9-menu-images-troubleshooting.md) for uploads 404. |
 | [0027-amvara9-menu-images-troubleshooting.md](0027-amvara9-menu-images-troubleshooting.md) | amvara9 public menu/catalog image 404s on `/api/uploads/…` - **ops guide; upload routes shipped**; JSON `Image not found` → missing file / orphan DB ref (not StaticFiles redeploy). |
 | [0029-deployment-images-plan-next-month.md](0029-deployment-images-plan-next-month.md) | **Deferred / not scheduled:** Future deploy-via-images plan (CI → registry → pull, two-slot). Current production path remains [0001](0001-ci-cd-amvara9.md) / [0004](0004-deployment.md). |
+| [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md) | Night promote window **shipped** (02:00-05:00 Europe/Madrid); blue/green still deferred. |
 
 ---
 
@@ -59,7 +61,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 
 | Doc | Description |
 |-----|-------------|
-| [0005-email-sending-options.md](0005-email-sending-options.md) | **Research only** - provider comparison (Proton, SendGrid, Resend, Gmail); not a shipping checklist. Ops: [0056](0056-gmail-setup.md), [0030](0030-reservation-confirmation-email-troubleshooting.md). |
+| [0005-email-sending-options.md](0005-email-sending-options.md) | **Research only** - provider comparison (km0digital, Proton, SendGrid, Resend, Gmail); not a shipping checklist. Ops: [0098](0098-smtp-fallback-and-env.md), [0056](0056-gmail-setup.md), [0030](0030-reservation-confirmation-email-troubleshooting.md). |
 | [0056-gmail-setup.md](0056-gmail-setup.md) | Gmail setup: create account, 2FA, App Password, POS Settings → Email (SMTP). |
 | [0098-smtp-fallback-and-env.md](0098-smtp-fallback-and-env.md) | Global SMTP primary + optional `SMTP_FALLBACK_*`; symlink `.env` → `config.env`; km0digital 587 vs 465. |
 | [0099-prod-log-review-gap-password-reset.md](0099-prod-log-review-gap-password-reset.md) | Why password-reset confirm 500 was latent; 001 local log reviewer skips filing prod ASGI incidents. |
@@ -79,8 +81,10 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0011-table-reservation-user-guide.md](0011-table-reservation-user-guide.md) | Table reservations: staff flows, public booking at `/book/:tenantId`, view/cancel at `/reservation?token=...`; public waiting list at `/waitlist/:tenantId` and staff Waiting list tab. Guest feedback trends/CSV: [0064](0064-guest-feedback-analytics.md). |
 | [0093-livekit-reservation-agents.md](0093-livekit-reservation-agents.md) | LiveKit Agents voice/chat for reservations (#456/#457/#466): tenant Settings toggle (default off), optional env allowlist, session mint, worker, guest join `/reservation-agent-pilot.html`, CTA on `/book`. |
 | [0094-price-display-mode.md](0094-price-display-mode.md) | Tenant `price_display_mode` (#455): inclusive (default) vs exclusive menu unit labels; payable totals stay server-authoritative. |
+| [0111-staff-home-mode.md](0111-staff-home-mode.md) | Tenant `staff_home_mode` (#510): dashboard (default) vs tables floor canvas after login / POS brand; sidebar Home stays dashboard. |
+| [0112-course-pacing-hold-fire.md](0112-course-pacing-hold-fire.md) | KDS course pacing (#511): opt-in hold/fire for multi-course tickets; product `course` 1-9; default off. |
 | [0014-provider-portal.md](0014-provider-portal.md) | Provider (supplier) portal at `/provider` - not the courier portal (`/courier`; see [0053](0053-satisfecho-delivery-order-channel.md)). |
-| [0015-kitchen-display.md](0015-kitchen-display.md) | Kitchen display: full-screen at `/kitchen` (and `/bar`); as many prep stations as needed, each product on one station so that display shows only what it must prepare; auto-refresh, WebSocket, optional sound; Satisfecho Delivery cards use table label “Satisfecho Delivery” (not shown once `out_for_delivery`); highlighted order/item comments (#284). |
+| [0015-kitchen-display.md](0015-kitchen-display.md) | Kitchen display: full-screen at `/kitchen` (and `/bar`); as many prep stations as needed, each product on one station so that display shows only what it must prepare; auto-refresh, WebSocket, optional sound; Satisfecho Delivery cards use table label “Satisfecho Delivery” (not shown once `out_for_delivery`); highlighted order/item comments (#284); optional course pacing hold/fire (#511). |
 | [0078-customer-facing-display.md](0078-customer-facing-display.md) | Customer-facing order display (#434): public `/display/{table_token}` second screen for counter/coffee-shop; staff opens from `/staff/orders` (Customer display). Smoke: `npm run test:customer-display --prefix front` ([testing.md](testing.md)). |
 | [0079-newsletter.md](0079-newsletter.md) | Tenant newsletter (#435): Settings → Newsletter; audience from billing customers and/or reservations; consent gate; SMTP send + open/click tracking. Smoke: `npm run test:newsletter-settings --prefix front` ([testing.md](testing.md)). |
 | [0016-reports.md](0016-reports.md) | Reports (Sales & Revenue): date range, summary (incl. overbooking slots when &gt; 0), by product/category/table/waiter, CSV/Excel export. Roles: owner, admin, accountant (`report:read`). |
@@ -95,6 +99,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0096-order-change-audit.md](0096-order-change-audit.md) | Order cash-control audit (#473): mark/unmark paid, payments, item cancel/edit; Orders + Reports UI. |
 | [0105-tenant-activity-audit.md](0105-tenant-activity-audit.md) | Security & floor activity for owners; request-id access logs + client error reports for devops. |
 | [0106-platform-support-whatsapp-contacts.md](0106-platform-support-whatsapp-contacts.md) | Multiple named platform WhatsApp contacts on staff Need help?. |
+| [0107-sqlalchemy-pool-idle-in-transaction.md](0107-sqlalchemy-pool-idle-in-transaction.md) | QueuePool / idle-in-transaction API 503 (#490): explicit pool env knobs + session lifecycle. |
 | [0101-enforce-staff-2fa.md](0101-enforce-staff-2fa.md) | Tenant enforce staff 2FA (#481): Settings → Security toggle; enrollment gate; reset vs disable. |
 | [0103-owner-onboarding-checklist.md](0103-owner-onboarding-checklist.md) | Owner/admin setup checklist (#463): staff home + Settings → Setup; SMTP, products, payments / cash-only ack; per-user dismiss. |
 | [0104-floor-surcharge.md](0104-floor-surcharge.md) | Per-floor terrace/floor surcharge % (#482): default off; live on unpaid table orders; snapshotted at mark-paid; staff Tables UI + order/fiscal surfaces. |
@@ -103,9 +108,11 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0088-owner-signup-email-verify-inactive-tenants.md](0088-owner-signup-email-verify-inactive-tenants.md) | Owner signup 6-digit email verify, platform notify, and inactive tenant soft/hard delete (#442). |
 | [0053-satisfecho-delivery-order-channel.md](0053-satisfecho-delivery-order-channel.md) | Satisfecho Delivery: staff Delivery tab / courier API, public checkout `/delivery/{tenantId}`, fee/postal/radius coverage, guest track `/delivery/{tenantId}/track`, unpaid public TTL cleanup (issue #297 / #306). |
 | [0054-restaurant-groups.md](0054-restaurant-groups.md) | Restaurant groups: multi-location join codes; optional shared billing customers/products (issue #283). |
-| [0055-public-seo.md](0055-public-seo.md) | Public SEO for satisfecho.de: titles/meta/OG, robots.txt, sitemap.xml, noindex for staff shells (issue #307). |
+| [0055-public-seo.md](0055-public-seo.md) | Public SEO / discoverability for satisfecho.de: titles/meta/OG, JSON-LD, robots.txt, sitemap.xml, llms.txt, directory checklist (issues #307, #501). |
+| [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md) | Operator runbook: GSC / Bing sitemap submit, optional IndexNow helper, Brave crawler notes (#507). No secrets in repo. |
 | Public `/features` page | Marketing capabilities grid for prospects (no login). Each card links to a detail page at `/features/{slug}`. Linked from landing nav; shares `app-landing-site-footer`. Indexed in root [README.md](../README.md) Features / Access Points; smoke: `npm run test:features --prefix front` ([testing.md](testing.md)). |
 | Public `/about` page | About us for Satisfecho / Amvara Consulting S.L. (no login). Linked from landing/features/pricing nav and footer Support; shares `app-landing-site-footer`. Smoke: `npm run test:about --prefix front` ([testing.md](testing.md)). |
+| Public `/news` page | Product news / blog from repo markdown (`front/public/news/`). List + `/news/:slug`; `/blog` alias. Weekly agent **013**. Docs: [0109-public-news-blog.md](0109-public-news-blog.md). Smoke: `npm run test:news --prefix front`. |
 | [REVOLUT.md](REVOLUT.md) | Revolut Merchant API: checkout extension, sandbox CSR, redirect URLs, tenant payment setup. |
 
 ---

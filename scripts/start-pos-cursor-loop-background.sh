@@ -13,7 +13,8 @@
 #   kill "$(cat tmp/pos-cursor-loop.pid)" && rm -f tmp/pos-cursor-loop.pid
 #
 # Optional env (passed through): AGENT_LOOP_SLEEP_MINUTES, AGENT_PROMOTE,
-# AGENT_PROMOTE_INTERVAL_HOURS, AGENT_GIT_SYNC, OLLAMA_MODEL, etc.
+# AGENT_PROMOTE_INTERVAL_HOURS, AGENT_PROMOTE_WINDOW_*, AGENT_GIT_SYNC, OLLAMA_MODEL, etc.
+# Persist host overrides in tmp/pos-cursor-loop.env (gitignored), e.g. AGENT_PROMOTE=1.
 
 set -u
 
@@ -23,6 +24,14 @@ cd "$REPO_ROOT" || exit 1
 mkdir -p "$REPO_ROOT/tmp"
 PID_FILE="${POS_CURSOR_LOOP_PID_FILE:-$REPO_ROOT/tmp/pos-cursor-loop.pid}"
 LOG="${POS_CURSOR_LOOP_LOG:-$REPO_ROOT/tmp/pos-cursor-loop.log}"
+ENV_FILE="${POS_CURSOR_LOOP_ENV_FILE:-$REPO_ROOT/tmp/pos-cursor-loop.env}"
+if [ -f "$ENV_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  # Prefer . so dash/busybox hosts still load KEY=value lines.
+  . "$ENV_FILE"
+  set +a
+fi
 RESTART=0
 for arg in "$@"; do
   case "$arg" in

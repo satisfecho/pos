@@ -1,21 +1,22 @@
 <div class="user-manual-page" data-testid="user-manual-page">
   <nav class="user-manual-nav" aria-label="Main">
-    <a routerLink="/" class="user-manual-nav__brand">
+    <a [routerLink]="'/' | mktLink" class="user-manual-nav__brand">
       <app-satisfecho-brand-mark />
       <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
     </a>
     <div class="user-manual-nav__links">
-      <a routerLink="/features" class="user-manual-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
-      <a routerLink="/pricing" class="user-manual-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-      <a routerLink="/about" class="user-manual-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
-      <a routerLink="/manual-usuario" class="user-manual-nav__link user-manual-nav__link--active" data-testid="user-manual-nav-manual">{{
+      <a [routerLink]="'/features' | mktLink" class="user-manual-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+      <a [routerLink]="'/pricing' | mktLink" class="user-manual-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+      <a [routerLink]="'/news' | mktLink" class="user-manual-nav__link">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+      <a [routerLink]="'/about' | mktLink" class="user-manual-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+      <a [routerLink]="'/manual-usuario' | mktLink" class="user-manual-nav__link user-manual-nav__link--active" data-testid="user-manual-nav-manual">{{
         'LANDING.USER_MANUAL' | translate
       }}</a>
     </div>
     <div class="user-manual-nav__actions">
       <app-language-picker data-testid="user-manual-language-picker"></app-language-picker>
       <a routerLink="/login" class="user-manual-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-      <a routerLink="/register" class="user-manual-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+      <a [routerLink]="'/register' | mktLink" class="user-manual-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
     </div>
   </nav>
 

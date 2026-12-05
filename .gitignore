@@ -7,6 +7,7 @@ time-of-last-review.txt
 agents/.pos-agent-loop/
 agents/tmp/
 agents2/001-gh-reviewer/time-of-last-review.txt
+agents2/001-gh-reviewer/time-of-last-review.archive.txt
 agents2/008-enhancement-reviewer/time-of-last-review.txt
 agents2/008-enhancement-reviewer/time-of-last-review.archive.txt
 .tmp/
@@ -82,3 +83,7 @@ dist/
 # Local secrets (GitHub tokens, GA measurement ID, etc. — never commit)
 .secrets
 # Keep .secrets.example committed as the template
+# IndexNow ownership key (#507) - never commit; host on deploy only
+front/public/.well-known/indexnow-key.txt
+front/public/*-indexnow*.txt
+

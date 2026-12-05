@@ -16,7 +16,7 @@ from sqlmodel import Session, select
 from app import email_service as email_svc
 from app import models
 from app import owner_digest as digest_svc
-from app.db import engine
+from app.db import engine, pool_under_pressure
 from app.reservation_email_template import wrap_html_email
 
 logger = logging.getLogger(__name__)
@@ -24,33 +24,51 @@ logger = logging.getLogger(__name__)
 HEARTBEAT_INTERVAL_MINUTES = 5
 
 
-async def _send_tenant_digest(session: Session, tenant: models.Tenant) -> bool:
-    """Send digest for one tenant. Returns True if at least one recipient succeeded."""
-    if not email_svc.smtp_credentials_configured(tenant):
-        logger.info(
-            "Owner digest: skip tenant_id=%s (SMTP not configured)",
-            tenant.id,
-        )
-        return False
+async def _send_tenant_digest(tenant_id: int) -> bool:
+    """Send digest for one tenant. Returns True if at least one recipient succeeded.
 
-    recipients = digest_svc.recipient_emails(session, tenant)
-    if not recipients:
-        logger.info(
-            "Owner digest: skip tenant_id=%s (no recipients)",
-            tenant.id,
-        )
-        return False
+    DB work and SMTP are separated so the connection is not held idle-in-transaction
+    across email I/O (#490).
+    """
+    recipients: list[str]
+    subject: str
+    html_doc: str
+    text_body: str
+    tenant: models.Tenant
 
-    payload = digest_svc.build_digest_payload(session, tenant)
-    include_unpaid = bool(getattr(tenant, "daily_owner_digest_include_unpaid", True))
-    include_low_stock = bool(getattr(tenant, "daily_owner_digest_include_low_stock", True))
-    subject, html_body, text_body = digest_svc.render_digest_email(
-        tenant,
-        payload,
-        include_unpaid=include_unpaid,
-        include_low_stock=include_low_stock,
-    )
-    html_doc = wrap_html_email(html_body, tenant=tenant)
+    with Session(engine) as session:
+        tenant_obj = session.get(models.Tenant, tenant_id)
+        if tenant_obj is None or not digest_svc.should_send_today(tenant_obj):
+            return False
+        if not email_svc.smtp_credentials_configured(tenant_obj):
+            logger.info(
+                "Owner digest: skip tenant_id=%s (SMTP not configured)",
+                tenant_id,
+            )
+            return False
+
+        recipients = digest_svc.recipient_emails(session, tenant_obj)
+        if not recipients:
+            logger.info(
+                "Owner digest: skip tenant_id=%s (no recipients)",
+                tenant_id,
+            )
+            return False
+
+        payload = digest_svc.build_digest_payload(session, tenant_obj)
+        include_unpaid = bool(getattr(tenant_obj, "daily_owner_digest_include_unpaid", True))
+        include_low_stock = bool(
+            getattr(tenant_obj, "daily_owner_digest_include_low_stock", True)
+        )
+        subject, html_body, text_body = digest_svc.render_digest_email(
+            tenant_obj,
+            payload,
+            include_unpaid=include_unpaid,
+            include_low_stock=include_low_stock,
+        )
+        html_doc = wrap_html_email(html_body, tenant=tenant_obj)
+        session.expunge(tenant_obj)
+        tenant = tenant_obj
 
     any_ok = False
     for to_email in recipients:
@@ -65,7 +83,7 @@ async def _send_tenant_digest(session: Session, tenant: models.Tenant) -> bool:
         except Exception as e:
             logger.warning(
                 "Owner digest: send failed tenant_id=%s to=%s: %s",
-                tenant.id,
+                tenant_id,
                 to_email,
                 e,
                 exc_info=True,
@@ -93,21 +111,21 @@ async def _tick_async() -> int:
 
     count = 0
     for tid in due_ids:
+        try:
+            delivered = await _send_tenant_digest(tid)
+        except Exception as e:
+            logger.warning(
+                "Owner digest: tick failed tenant_id=%s: %s",
+                tid,
+                e,
+                exc_info=True,
+            )
+            continue
+        if not delivered:
+            continue
         with Session(engine) as session:
             tenant = session.get(models.Tenant, tid)
-            if tenant is None or not digest_svc.should_send_today(tenant):
-                continue
-            try:
-                delivered = await _send_tenant_digest(session, tenant)
-            except Exception as e:
-                logger.warning(
-                    "Owner digest: tick failed tenant_id=%s: %s",
-                    tid,
-                    e,
-                    exc_info=True,
-                )
-                continue
-            if not delivered:
+            if tenant is None:
                 continue
             local_today = digest_svc.tenant_local_now(tenant).date()
             tenant.daily_owner_digest_last_sent_on = local_today
@@ -129,9 +147,12 @@ async def owner_digest_worker_loop(
     stop_ev = stop or asyncio.Event()
     while not stop_ev.is_set():
         try:
-            n = await _tick_async()
-            if n > 0:
-                logger.info("Owner digest worker: sent %d digest(s) this tick", n)
+            if pool_under_pressure():
+                logger.warning("Owner digest worker: skip tick (DB pool under pressure)")
+            else:
+                n = await _tick_async()
+                if n > 0:
+                    logger.info("Owner digest worker: sent %d digest(s) this tick", n)
         except Exception as e:
             logger.warning("Owner digest worker tick failed: %s", e, exc_info=True)
         try:

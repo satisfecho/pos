@@ -208,6 +208,20 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
                      </label>
                      <small class="field-hint">{{ 'PRODUCTS.SKIP_KITCHEN_HINT' | translate }}</small>
                    </div>
+                   <div class="form-group" data-testid="product-course">
+                     <label for="product_course">{{ 'PRODUCTS.COURSE' | translate }}</label>
+                     <input
+                       id="product_course"
+                       type="number"
+                       min="1"
+                       max="9"
+                       step="1"
+                       [(ngModel)]="formData.course"
+                       name="course"
+                       [readonly]="!canEditProducts()"
+                     />
+                     <small class="field-hint">{{ 'PRODUCTS.COURSE_HINT' | translate }}</small>
+                   </div>
                    <div class="form-group">
                      <label for="expected_prep_minutes">{{ 'PRODUCTS.EXPECTED_PREP_MINUTES' | translate }}</label>
                      <input
@@ -731,6 +745,7 @@ export class ProductsComponent implements OnInit {
     available_until?: string;
     kitchen_station_id?: number | null;
     skip_kitchen: boolean;
+    course: number;
     expected_prep_minutes?: number | null;
     stock_alert_enabled: boolean;
     stock_qty: number;
@@ -745,6 +760,7 @@ export class ProductsComponent implements OnInit {
     subcategory: '',
     kitchen_station_id: null,
     skip_kitchen: false,
+    course: 1,
     expected_prep_minutes: null,
     stock_alert_enabled: false,
     stock_qty: 0,
@@ -1090,6 +1106,7 @@ export class ProductsComponent implements OnInit {
       available_until: product.available_until || '',
       kitchen_station_id: product.kitchen_station_id ?? null,
       skip_kitchen: !!product.skip_kitchen,
+      course: Math.min(9, Math.max(1, Number(product.course) || 1)),
       expected_prep_minutes: product.expected_prep_minutes ?? null,
       stock_alert_enabled: !!product.stock_alert_enabled,
       stock_qty: product.stock_qty ?? 0,
@@ -1119,6 +1136,7 @@ export class ProductsComponent implements OnInit {
       available_until: '',
       kitchen_station_id: null,
       skip_kitchen: false,
+      course: 1,
       expected_prep_minutes: null,
       stock_alert_enabled: false,
       stock_qty: 0,
@@ -1144,6 +1162,7 @@ export class ProductsComponent implements OnInit {
       available_until: '',
       kitchen_station_id: null,
       skip_kitchen: false,
+      course: 1,
       expected_prep_minutes: null,
       stock_alert_enabled: false,
       stock_qty: 0,
@@ -1488,6 +1507,7 @@ export class ProductsComponent implements OnInit {
       available_until: this.formData.available_until?.trim() || null,
       kitchen_station_id: this.formData.skip_kitchen ? null : (this.formData.kitchen_station_id ?? null),
       skip_kitchen: !!this.formData.skip_kitchen,
+      course: Math.min(9, Math.max(1, Math.floor(Number(this.formData.course) || 1))),
       expected_prep_minutes:
         this.formData.expected_prep_minutes == null || `${this.formData.expected_prep_minutes}`.trim() === ''
           ? null

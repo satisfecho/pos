@@ -2,6 +2,7 @@ import { Component, HostListener, inject, signal, ChangeDetectionStrategy } from
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
+import { markdownToHtml } from './markdown-to-html';
 
 @Component({
   selector: 'app-changelog-modal',
@@ -203,60 +204,5 @@ export class ChangelogModalComponent {
   }
 }
 
-/** Convert changelog markdown to safe HTML (h2, h3, ul, li, strong, a). */
-export function markdownToHtml(md: string): string {
-  const escape = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const lines = md.split(/\r?\n/);
-  let out = '';
-  let inList = false;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const trimmed = line.trimEnd();
-    if (/^##\s/.test(trimmed)) {
-      if (inList) {
-        out += '</ul>';
-        inList = false;
-      }
-      const title = trimmed.replace(/^##\s+/, '').replace(/\*\*/g, '');
-      out += '<h2>' + escape(title) + '</h2>';
-    } else if (/^###\s/.test(trimmed)) {
-      if (inList) {
-        out += '</ul>';
-        inList = false;
-      }
-      const title = trimmed.replace(/^###\s+/, '').replace(/\*\*/g, '');
-      out += '<h3>' + escape(title) + '</h3>';
-    } else if (/^-\s+/.test(trimmed)) {
-      if (!inList) {
-        out += '<ul>';
-        inList = true;
-      }
-      let content = trimmed.replace(/^-\s+/, '');
-      const bold: string[] = [];
-      content = content.replace(/\*\*([^*]+)\*\*/g, (_, t) => {
-        bold.push(t);
-        return '\x01B' + (bold.length - 1) + '\x02';
-      });
-      const links: { t: string; u: string }[] = [];
-      content = content.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => {
-        links.push({ t, u });
-        return '\x01L' + (links.length - 1) + '\x02';
-      });
-      content = escape(content);
-      content = content.replace(/\x01B(\d+)\x02/g, (_, i) => '<strong>' + escape(bold[Number(i)]) + '</strong>');
-      content = content.replace(/\x01L(\d+)\x02/g, (_, i) => {
-        const { t, u } = links[Number(i)];
-        return '<a href="' + escape(u) + '" target="_blank" rel="noopener noreferrer">' + escape(t) + '</a>';
-      });
-      out += '<li>' + content + '</li>';
-    } else if (trimmed === '') {
-      if (inList) {
-        out += '</ul>';
-        inList = false;
-      }
-    }
-  }
-  if (inList) out += '</ul>';
-  return out || '<p>No content.</p>';
-}
+/** @deprecated Import from `./markdown-to-html` instead. */
+export { markdownToHtml } from './markdown-to-html';

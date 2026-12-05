@@ -1,7 +1,22 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
+import {
+  SEO_BRAND,
+  SEO_CANONICAL_ORIGIN,
+  SEO_DEFAULT_DESCRIPTION,
+  getSeoEntryByPath,
+  normalizeSeoPath,
+  type SeoRegistryEntry,
+} from '../seo/seo-registry';
+import {
+  hreflangAlternates,
+  localizedMarketingPath,
+  splitMarketingLocalePath,
+  type MarketingSeoLocale,
+} from '../seo/marketing-locale';
 
 export interface SeoPageConfig {
   title: string;
@@ -12,48 +27,7 @@ export interface SeoPageConfig {
   noindex?: boolean;
 }
 
-const BRAND = 'Satisfecho';
-const DEFAULT_DESCRIPTION =
-  'Open-source restaurant platform — QR menus, ordering, reservations, payments, kitchen & bar displays, shifts, inventory, and reports.';
 const OG_IMAGE_PATH = '/og-image.png';
-
-/** Exact marketing / public shell pages with fixed English meta (crawler-friendly). */
-const MARKETING_PAGES: Record<string, Omit<SeoPageConfig, 'path'>> = {
-  '/': {
-    title: `${BRAND} — Open-source restaurant platform`,
-    description: DEFAULT_DESCRIPTION,
-  },
-  '/features': {
-    title: `Features — ${BRAND}`,
-    description:
-      'Everything Satisfecho offers: QR menus, online payments, kitchen displays, shift planning, inventory, and more — one platform for guests, staff, and owners.',
-  },
-  '/about': {
-    title: `About us — ${BRAND}`,
-    description:
-      'Satisfecho is an open-source restaurant platform operated by Amvara Consulting S.L. Learn who we are and how the product helps restaurants.',
-  },
-  '/register': {
-    title: `Create your restaurant — ${BRAND}`,
-    description: `Sign up for ${BRAND} and launch QR menus, ordering, and reservations for your restaurant.`,
-  },
-  '/signup': {
-    title: `Create your restaurant — ${BRAND}`,
-    description: `Sign up for ${BRAND} and launch QR menus, ordering, and reservations for your restaurant.`,
-  },
-  '/orders': {
-    title: `Order online — ${BRAND}`,
-    description: `Find restaurants on ${BRAND} and place take-away or home orders online.`,
-  },
-  '/terms': {
-    title: `Terms of service — ${BRAND}`,
-    description: `Terms of service for the ${BRAND} restaurant platform.`,
-  },
-  '/privacy': {
-    title: `Privacy policy — ${BRAND}`,
-    description: `Privacy policy for the ${BRAND} restaurant platform.`,
-  },
-};
 
 /** Path prefixes that should not be indexed (staff / auth shells). */
 const NOINDEX_PREFIXES = [
@@ -82,6 +56,7 @@ const NOINDEX_PREFIXES = [
   '/provider',
   '/courier',
   '/platform',
+  '/customer',
 ];
 
 /** Guest flows that set their own document title; only robots + light defaults here. */
@@ -93,6 +68,9 @@ const DYNAMIC_PUBLIC_PREFIXES = [
   '/feedback/',
   '/menu/',
   '/reservation',
+  '/loyalty/',
+  '/careers/',
+  '/display/',
 ];
 
 /** /{public_slug}/book (#415) — not a fixed prefix. */
@@ -103,6 +81,8 @@ export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   private sub?: Subscription;
 
   /** Call once from App bootstrap. */
@@ -118,53 +98,121 @@ export class SeoService {
     this.sub = undefined;
   }
 
-  /** Public /features/:slug detail pages (fixed English meta for crawlers). */
+  /** Public /features/:slug or /news/:slug detail pages (fixed English meta for crawlers). */
   applyFeatureDetail(path: string, title: string, description: string): void {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://satisfecho.de';
-    this.applyTags({ title, description, path }, origin);
+    const origin = this.origin();
+    const canonicalPath = this.canonicalMarketingPath(path);
+    this.applyTags({ title, description, path: canonicalPath }, origin);
+    this.setHreflang(origin, splitMarketingLocalePath(canonicalPath).rest);
   }
 
   applyForUrl(rawUrl: string): void {
-    const path = this.normalizePath(rawUrl);
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://satisfecho.de';
+    const path = normalizeSeoPath(rawUrl);
+    const origin = this.origin();
+    const { locale, rest } = splitMarketingLocalePath(path);
 
-    if (this.isNoindexPath(path)) {
-      this.applyTags({
-        title: BRAND,
-        description: DEFAULT_DESCRIPTION,
-        path,
-        noindex: true,
-      }, origin);
+    if (this.isNoindexPath(path) || this.isNoindexPath(rest)) {
+      this.clearHreflang();
+      this.applyTags(
+        {
+          title: SEO_BRAND,
+          description: SEO_DEFAULT_DESCRIPTION,
+          path,
+          noindex: true,
+        },
+        origin,
+      );
       return;
     }
 
-    const marketing = MARKETING_PAGES[path];
+    const marketing = getSeoEntryByPath(path);
     if (marketing) {
-      this.applyTags({ ...marketing, path }, origin);
+      const cfg = this.fromRegistry(marketing, locale, path);
+      this.applyTags(cfg, origin);
+      this.setHreflang(origin, rest);
       return;
     }
 
-    if (path.startsWith('/features/') && path.length > '/features/'.length) {
-      // Title/description set by FeatureDetailComponent via applyFeatureDetail.
+    if (rest.startsWith('/features/') && rest.length > '/features/'.length) {
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
-      this.setCanonical(origin, path);
-      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
+      const canon = this.canonicalMarketingPath(path);
+      this.setCanonical(origin, canon);
+      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, canon) });
+      this.setHreflang(origin, rest);
+      return;
+    }
+
+    if (rest.startsWith('/news/') && rest.length > '/news/'.length) {
+      this.meta.updateTag({ name: 'robots', content: 'index,follow' });
+      const canon = this.canonicalMarketingPath(path);
+      this.setCanonical(origin, canon);
+      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, canon) });
+      this.setHreflang(origin, rest);
       return;
     }
 
     if (this.isDynamicPublicPath(path)) {
-      // Title/description owned by the page component; keep crawl signals current.
+      this.clearHreflang();
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
       this.setCanonical(origin, path);
       this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
       return;
     }
 
-    this.applyTags({
-      title: BRAND,
-      description: DEFAULT_DESCRIPTION,
+    if (path === '/404' || path.endsWith('/not-found')) {
+      this.clearHreflang();
+      this.applyTags(
+        {
+          title: `Page not found — ${SEO_BRAND}`,
+          description: SEO_DEFAULT_DESCRIPTION,
+          path,
+          noindex: true,
+        },
+        origin,
+      );
+      return;
+    }
+
+    this.clearHreflang();
+    this.applyTags(
+      {
+        title: SEO_BRAND,
+        description: SEO_DEFAULT_DESCRIPTION,
+        path,
+        noindex: true,
+      },
+      origin,
+    );
+  }
+
+  private fromRegistry(
+    entry: SeoRegistryEntry,
+    locale: MarketingSeoLocale | null,
+    requestPath: string,
+  ): SeoPageConfig {
+    const path = locale
+      ? localizedMarketingPath(locale, entry.path)
+      : this.canonicalMarketingPath(requestPath);
+    return {
+      title: entry.title,
+      description: entry.description,
       path,
-    }, origin);
+      noindex: !entry.indexable,
+    };
+  }
+
+  /** Prefer locale-prefixed path; leave unprefixed only when not a marketing locale URL. */
+  private canonicalMarketingPath(path: string): string {
+    const { locale, rest } = splitMarketingLocalePath(path);
+    if (locale) return localizedMarketingPath(locale, rest);
+    return path;
+  }
+
+  private origin(): string {
+    if (isPlatformBrowser(this.platformId) && typeof window !== 'undefined') {
+      return window.location.origin;
+    }
+    return SEO_CANONICAL_ORIGIN;
   }
 
   private applyTags(cfg: SeoPageConfig, origin: string): void {
@@ -180,12 +228,9 @@ export class SeoService {
   }
 
   private setOgBasics(opts: { title: string; description: string; url: string }): void {
-    const image = this.absoluteUrl(
-      typeof window !== 'undefined' ? window.location.origin : 'https://satisfecho.de',
-      OG_IMAGE_PATH,
-    );
+    const image = this.absoluteUrl(this.origin(), OG_IMAGE_PATH);
     this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ property: 'og:site_name', content: BRAND });
+    this.meta.updateTag({ property: 'og:site_name', content: SEO_BRAND });
     this.meta.updateTag({ property: 'og:title', content: opts.title });
     this.meta.updateTag({ property: 'og:description', content: opts.description });
     this.meta.updateTag({ property: 'og:url', content: opts.url });
@@ -198,13 +243,32 @@ export class SeoService {
 
   private setCanonical(origin: string, path: string): void {
     const href = this.absoluteUrl(origin, path === '/' ? '/' : path);
-    let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    let link = this.document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!link) {
-      link = document.createElement('link');
+      link = this.document.createElement('link');
       link.setAttribute('rel', 'canonical');
-      document.head.appendChild(link);
+      this.document.head.appendChild(link);
     }
     link.setAttribute('href', href);
+  }
+
+  /** Reciprocal hreflang + x-default → `/en/…` (#506). */
+  private setHreflang(origin: string, restPath: string): void {
+    this.clearHreflang();
+    for (const alt of hreflangAlternates(restPath, origin)) {
+      const link = this.document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', alt.hreflang);
+      link.setAttribute('href', alt.href);
+      link.setAttribute('data-seo-hreflang', '1');
+      this.document.head.appendChild(link);
+    }
+  }
+
+  private clearHreflang(): void {
+    this.document
+      .querySelectorAll('link[data-seo-hreflang="1"]')
+      .forEach((el) => el.parentNode?.removeChild(el));
   }
 
   private absoluteUrl(origin: string, path: string): string {
@@ -212,16 +276,6 @@ export class SeoService {
       return `${origin}/`;
     }
     return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
-  }
-
-  private normalizePath(rawUrl: string): string {
-    const withoutQuery = rawUrl.split('?')[0].split('#')[0];
-    if (!withoutQuery || withoutQuery === '/') {
-      return '/';
-    }
-    return withoutQuery.endsWith('/') && withoutQuery.length > 1
-      ? withoutQuery.slice(0, -1)
-      : withoutQuery;
   }
 
   private isNoindexPath(path: string): boolean {

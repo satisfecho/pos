@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -9,6 +10,9 @@ import { LandingSiteFooterComponent } from '../shared/landing-site-footer.compon
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { publicMenuTenantRef } from '../shared/public-menu-path';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
+import { PermissionService } from '../services/permission.service';
+import { resolveStaffHomePath } from '../shared/staff-home';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 /** Only tenant 1 is shown on the public landing page (displayed as Restaurant Demo). */
 const LANDING_DEMO_TENANT_ID = 1;
@@ -26,6 +30,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
     QRCodeComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   template: `
     <div class="landing-page">
@@ -36,21 +41,22 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
       </div>
 
       <nav class="landing-nav" aria-label="Main">
-        <a routerLink="/" class="landing-nav__brand">
+        <a [routerLink]="'/' | mktLink" class="landing-nav__brand">
           <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="landing-nav__links">
-          <a routerLink="/features" class="landing-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
-          <a routerLink="/pricing" class="landing-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-          <a routerLink="/about" class="landing-nav__link" data-testid="landing-nav-about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+          <a [routerLink]="'/features' | mktLink" class="landing-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+          <a [routerLink]="'/pricing' | mktLink" class="landing-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" class="landing-nav__link" data-testid="landing-nav-news">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+          <a [routerLink]="'/about' | mktLink" class="landing-nav__link" data-testid="landing-nav-about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
           <a href="#guests" class="landing-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
           <a href="#demo" class="landing-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
         </div>
         <div class="landing-nav__actions">
           <app-language-picker class="landing-language-picker"></app-language-picker>
           <a routerLink="/login" class="landing-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-          <a routerLink="/register" class="landing-nav__cta" data-testid="landing-hero-cta">
+          <a [routerLink]="'/register' | mktLink" class="landing-nav__cta" data-testid="landing-hero-cta">
             {{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}
           </a>
         </div>
@@ -69,7 +75,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
             </h1>
             <p class="landing-hero__subtitle">{{ 'LANDING.SUBTITLE' | translate }}</p>
             <div class="landing-hero__actions">
-              <a routerLink="/register" class="landing-btn landing-btn--primary" data-testid="landing-primary-cta">
+              <a [routerLink]="'/register' | mktLink" class="landing-btn landing-btn--primary" data-testid="landing-primary-cta">
                 {{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}
               </a>
               <a href="#demo" class="landing-btn landing-btn--ghost">
@@ -99,7 +105,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
           <h2 id="landing-features-heading" class="landing-section-title">
             {{ 'LANDING.FEATURES_HEADING' | translate }}
           </h2>
-          <a routerLink="/features" class="landing-features__all-link">{{ 'LANDING.FEATURES_VIEW_ALL' | translate }}</a>
+          <a [routerLink]="'/features' | mktLink" class="landing-features__all-link">{{ 'LANDING.FEATURES_VIEW_ALL' | translate }}</a>
         </div>
         <ul class="landing-feature-grid" aria-label="{{ 'LANDING.VALUES_LABEL' | translate }}">
           <li class="landing-feature-card">
@@ -1030,9 +1036,11 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
 })
 export class LandingComponent implements OnInit {
   private api = inject(ApiService);
+  private permissions = inject(PermissionService);
   private router = inject(Router);
   private translate = inject(TranslateService);
   private apiErr = inject(ApiErrorMessageService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   tenants = signal<TenantSummary[]>([]);
   loading = signal(true);
@@ -1043,6 +1051,11 @@ export class LandingComponent implements OnInit {
   tableLookupChoices = signal<PublicTableLookupChoice[]>([]);
 
   ngOnInit(): void {
+    // Prerender/SSR: skip auth redirect + tenant API so static marketing HTML still builds (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      this.loading.set(false);
+      return;
+    }
     // `ApiService` constructor already calls `checkAuth()` once; avoid a second `/users/me` (extra 401 noise).
     this.api.waitForInitialAuthCheck().subscribe(() => {
       const user = this.api.getCurrentUser();
@@ -1051,6 +1064,20 @@ export class LandingComponent implements OnInit {
           void this.router.navigate(['/courier']);
         } else if (user.provider_id != null) {
           void this.router.navigate(['/provider']);
+        } else if (user.tenant_id != null) {
+          this.api.getTenantSettings().subscribe({
+            next: () => {
+              void this.router.navigate([
+                resolveStaffHomePath({
+                  role: user.role,
+                  staffHomeMode: this.api.staffHomeMode(),
+                  tablesModuleEnabled: this.api.isUiModuleEnabled('tables'),
+                  canAccessTables: this.permissions.canAccessRoute(user, '/tables'),
+                }),
+              ]);
+            },
+            error: () => void this.router.navigate(['/dashboard']),
+          });
         } else {
           void this.router.navigate(['/dashboard']);
         }

@@ -16,6 +16,11 @@ import { LanguageService } from '../services/language.service';
 import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
 import { findNonOverlappingDefaultPosition } from './table-floor-layout.util';
 import { formatActivatedAtTime, formatElapsedActiveDuration } from './table-active-duration.util';
+import {
+  platformHostFromOrigin,
+  tableQrHumanLabel,
+  tableQrNumberHint,
+} from './table-qr-display.util';
 
 const TABLES_VIEW_STORAGE_KEY = 'pos.tables.viewMode';
 /** Staff preference: party-first Open Menu (default) vs always this physical table. */
@@ -638,7 +643,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
               </div>
 
               <div class="qr-section">
-                <div class="qr-card">
+                <div class="qr-card" data-testid="table-qr-card">
                   @if (tenantSettings() && !compact) {
                     <div class="qr-header">
                       <div class="company-name">{{ tenantSettings()!.name }}</div>
@@ -652,11 +657,20 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                       }
                     </div>
                   }
+                  <div class="qr-table-label" data-testid="qr-table-label">
+                    <div class="qr-table-name">{{ getTableQrLabel(table) }}</div>
+                    @if (getTableQrNumberHint(table); as numHint) {
+                      <div class="qr-table-number-hint" data-testid="qr-table-number-hint">
+                        {{ 'TABLES.QR_NUMBER_HINT' | translate: { number: numHint } }}
+                      </div>
+                    }
+                  </div>
                   <div class="qr-code-wrapper">
                     <qrcode [qrdata]="getMenuUrl(table)" [width]="compact ? 96 : 180" [errorCorrectionLevel]="'M'" cssClass="qr-code"></qrcode>
                   </div>
                   <div class="qr-footer">
-                    <div class="table-number">{{ table.name }}</div>
+                    <div class="qr-scan-hint">{{ 'TABLES.QR_SCAN_HINT' | translate }}</div>
+                    <div class="qr-platform-host" data-testid="qr-platform-host">{{ getPlatformHost() }}</div>
                   </div>
                 </div>
               </div>
@@ -1092,8 +1106,13 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
     .header-actions--solo { margin-left: auto; }
     .table-tile-inner--compact .qr-section { margin-bottom: var(--space-2); }
     .table-tile-inner--compact .qr-card { padding: var(--space-2); box-shadow: none; }
+    .table-tile-inner--compact .qr-table-label { margin-bottom: var(--space-1); }
+    .table-tile-inner--compact .qr-table-name { font-size: 1rem; letter-spacing: 0.02em; }
+    .table-tile-inner--compact .qr-table-number-hint { font-size: 0.75rem; }
     .table-tile-inner--compact .qr-code-wrapper { margin: var(--space-1) 0; }
     .table-tile-inner--compact .qr-footer { margin-top: var(--space-1); padding-top: var(--space-1); }
+    .table-tile-inner--compact .qr-scan-hint { font-size: 0.625rem; }
+    .table-tile-inner--compact .qr-platform-host { font-size: 0.6875rem; }
     .table-tile-inner--compact .status-section { padding: var(--space-2); margin-bottom: var(--space-2); }
     .table-tile-inner--compact .waiter-assign-section { margin-bottom: var(--space-2); }
     .table-tile-inner--compact .session-actions { min-height: 2.25rem; margin-bottom: var(--space-2); }
@@ -1139,13 +1158,60 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
     .qr-section { margin-bottom: var(--space-4); }
     .qr-card {
       background: white; border: 2px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      color: #111;
     }
     .qr-header { text-align: center; margin-bottom: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
-    .company-name { font-size: 1.125rem; font-weight: 700; color: var(--color-text); margin-bottom: var(--space-2); }
-    .company-phone { display: flex; align-items: center; justify-content: center; gap: var(--space-1); font-size: 0.875rem; color: var(--color-text-muted); }
+    .company-name { font-size: 1.125rem; font-weight: 700; color: #111; margin-bottom: var(--space-2); }
+    .company-phone { display: flex; align-items: center; justify-content: center; gap: var(--space-1); font-size: 0.875rem; color: #333; }
+    .qr-table-label {
+      text-align: center;
+      margin-bottom: var(--space-2);
+    }
+    .qr-table-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      color: #111;
+      text-transform: uppercase;
+      word-break: break-word;
+    }
+    .qr-table-number-hint {
+      margin-top: 0.25rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: #222;
+    }
     .qr-code-wrapper { display: flex; justify-content: center; margin: var(--space-3) 0; }
     .qr-footer { text-align: center; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
-    .table-number { font-size: 1rem; font-weight: 600; color: var(--color-primary); text-transform: uppercase; }
+    .qr-scan-hint {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 0.35rem;
+    }
+    .qr-platform-host {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #111;
+      word-break: break-all;
+      font-family: ui-monospace, 'SF Mono', Monaco, Consolas, monospace;
+    }
+    @media print {
+      .qr-card {
+        box-shadow: none;
+        border-color: #000;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .qr-table-name { font-size: 1.75rem; color: #000; }
+      .qr-table-number-hint,
+      .qr-scan-hint,
+      .qr-platform-host,
+      .company-name,
+      .company-phone { color: #000; }
+      .qr-platform-host { font-size: 1rem; }
+    }
     .table-actions { display: flex; gap: var(--space-2); justify-content: center; }
 
     .icon-btn { background: none; border: none; padding: var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-muted); cursor: pointer; transition: all 0.15s ease; }
@@ -2168,6 +2234,22 @@ export class TablesComponent implements OnInit {
   /** Public customer URL (QR code, copy link). Staff should use {@link openStaffMenu} to skip the table PIN. */
   getMenuUrl(table: Table): string {
     return `${window.location.origin}/menu/${table.token}`;
+  }
+
+  /** Large human-readable table name on QR cards (print + tiles). */
+  getTableQrLabel(table: Table): string {
+    return tableQrHumanLabel(table.name, table.id);
+  }
+
+  /** Extra number line when name embeds a distinct numeric id. */
+  getTableQrNumberHint(table: Table): string | null {
+    return tableQrNumberHint(table.name);
+  }
+
+  /** Readable public host matching the QR menu URL origin (guests' platform host). */
+  getPlatformHost(): string {
+    if (typeof window === 'undefined' || !window.location?.origin) return '';
+    return platformHostFromOrigin(window.location.origin);
   }
 
   openStaffMenu(table: Table, opts?: { forceThisTable?: boolean }) {

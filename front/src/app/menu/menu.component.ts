@@ -16,6 +16,7 @@ import { AudioService } from '../services/audio.service';
 import { environment } from '../../environments/environment';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
+import { PublicProductDetailSheetComponent } from '../shared/public-product-detail-sheet.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { getSubcategoryLabel as resolveSubcategoryLabel } from '../shared/product-subcategory-label.util';
 import { productStockLeft } from '../shared/product-stock.util';
@@ -63,6 +64,7 @@ interface PlacedOrder {
     FormsModule,
     FocusFirstInputDirective,
     LanguagePickerComponent,
+    PublicProductDetailSheetComponent,
     TranslateModule,
     SlicePipe,
     RouterLink,
@@ -931,12 +933,52 @@ export class MenuComponent implements OnInit, OnDestroy {
 
   openProductDetail(product: Product) {
     this.selectedProduct.set(product);
-    document.body.style.overflow = 'hidden';
   }
 
   closeProductDetail() {
     this.selectedProduct.set(null);
-    document.body.style.overflow = '';
+  }
+
+  private selectedDetailIndex(): number {
+    const product = this.selectedProduct();
+    if (!product) return -1;
+    return this.filteredProducts().findIndex((p) => p.id === product.id);
+  }
+
+  canDetailPrev = computed(() => this.selectedDetailIndex() > 0);
+  canDetailNext = computed(() => {
+    const idx = this.selectedDetailIndex();
+    const list = this.filteredProducts();
+    return idx >= 0 && idx < list.length - 1;
+  });
+
+  detailPrev(): void {
+    const idx = this.selectedDetailIndex();
+    if (idx <= 0) return;
+    this.selectedProduct.set(this.filteredProducts()[idx - 1]);
+  }
+
+  detailNext(): void {
+    const list = this.filteredProducts();
+    const idx = this.selectedDetailIndex();
+    if (idx < 0 || idx >= list.length - 1) return;
+    this.selectedProduct.set(list[idx + 1]);
+  }
+
+  detailDescription(product: Product): string | null {
+    const text = (product.detailed_description || product.description || '').trim();
+    return text || null;
+  }
+
+  detailAddLabel(product: Product): string {
+    return `${this.translate.instant('MENU.ADD_TO_CART')} · ${this.formatPrice(product.price_cents)}`;
+  }
+
+  detailListPriceLabel(product: Product): string | null {
+    if (product.list_price_cents == null || product.list_price_cents <= product.price_cents) {
+      return null;
+    }
+    return this.formatPrice(product.list_price_cents);
   }
 
   @HostListener('document:keydown.escape')

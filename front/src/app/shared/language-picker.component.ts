@@ -1,8 +1,14 @@
 import { Component, ElementRef, HostListener, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService, SUPPORTED_LANGUAGES, LanguageCode } from '../services/language.service';
+import {
+  isMarketingSeoLocale,
+  localizedMarketingPath,
+  splitMarketingLocalePath,
+} from '../seo/marketing-locale';
 
 @Component({
   selector: 'app-language-picker',
@@ -173,6 +179,7 @@ import { LanguageService, SUPPORTED_LANGUAGES, LanguageCode } from '../services/
 })
 export class LanguagePickerComponent {
   private languageService = inject(LanguageService);
+  private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
 
   /** `select` = full dropdown (default). `icon` = compact globe + code for sidebar density. */
@@ -186,7 +193,7 @@ export class LanguagePickerComponent {
   }
 
   set currentLanguageValue(value: LanguageCode) {
-    this.languageService.setLanguage(value);
+    this.applyLanguageChoice(value);
   }
 
   get currentCodeLabel(): string {
@@ -201,8 +208,42 @@ export class LanguagePickerComponent {
 
   selectLanguage(code: LanguageCode, event: Event): void {
     event.stopPropagation();
-    this.languageService.setLanguage(code);
+    this.applyLanguageChoice(code);
     this.menuOpen.set(false);
+  }
+
+  /**
+   * Crawlable en/de/es on marketing pages: navigate to sibling locale URL (#506).
+   * Other UI languages keep in-place translate + localStorage.
+   */
+  private applyLanguageChoice(code: LanguageCode): void {
+    const { locale, rest } = splitMarketingLocalePath(this.router.url);
+    const onMarketing = locale !== null || this.isLegacyMarketingRest(rest);
+    if (onMarketing && isMarketingSeoLocale(code)) {
+      const target = localizedMarketingPath(code, rest === '/' && !locale ? '/' : rest);
+      this.languageService.setLanguage(code);
+      void this.router.navigateByUrl(target);
+      return;
+    }
+    this.languageService.setLanguage(code);
+  }
+
+  private isLegacyMarketingRest(rest: string): boolean {
+    if (rest === '/') return true;
+    return (
+      rest === '/features' ||
+      rest.startsWith('/features/') ||
+      rest === '/pricing' ||
+      rest === '/about' ||
+      rest === '/news' ||
+      rest.startsWith('/news/') ||
+      rest === '/register' ||
+      rest === '/signup' ||
+      rest === '/orders' ||
+      rest === '/terms' ||
+      rest === '/privacy' ||
+      rest === '/manual-usuario'
+    );
   }
 
   @HostListener('document:click', ['$event'])

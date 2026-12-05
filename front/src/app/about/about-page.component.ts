@@ -4,6 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 @Component({
   selector: 'app-about-page',
@@ -14,29 +15,31 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   template: `
     <div class="about-page" data-testid="about-page">
       <div class="about-page__bg" aria-hidden="true"></div>
 
       <nav class="about-nav" aria-label="Main">
-        <a routerLink="/" class="about-nav__brand">
+        <a [routerLink]="'/' | mktLink" class="about-nav__brand">
           <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="about-nav__links">
-          <a routerLink="/features" class="about-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
-          <a routerLink="/pricing" class="about-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-          <a routerLink="/about" class="about-nav__link about-nav__link--active" data-testid="about-nav-about">{{
+          <a [routerLink]="'/features' | mktLink" class="about-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+          <a [routerLink]="'/pricing' | mktLink" class="about-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" class="about-nav__link">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+          <a [routerLink]="'/about' | mktLink" class="about-nav__link about-nav__link--active" data-testid="about-nav-about">{{
             'LANDING.NAV_ABOUT' | translate
           }}</a>
-          <a routerLink="/" fragment="guests" class="about-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
-          <a routerLink="/" fragment="demo" class="about-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="guests" class="about-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="demo" class="about-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
         </div>
         <div class="about-nav__actions">
           <app-language-picker></app-language-picker>
           <a routerLink="/login" class="about-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-          <a routerLink="/register" class="about-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+          <a [routerLink]="'/register' | mktLink" class="about-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
         </div>
       </nav>
 
@@ -66,7 +69,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
           <h2 id="about-manual-heading" class="about-section__title">{{ 'ABOUT_PAGE.MANUAL_TITLE' | translate }}</h2>
           <p class="about-section__body">
             {{ 'ABOUT_PAGE.MANUAL_BODY' | translate }}
-            <a routerLink="/manual-usuario" class="about-section__link" data-testid="about-manual-link">{{
+            <a [routerLink]="'/manual-usuario' | mktLink" class="about-section__link" data-testid="about-manual-link">{{
               'LANDING.USER_MANUAL' | translate
             }}</a>
           </p>

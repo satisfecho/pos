@@ -5,6 +5,7 @@ import { routes } from './app.routes';
 import { HttpClient, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './auth/auth.interceptor';
 import { acceptLanguageInterceptor } from './accept-language.interceptor';
+import { ssrSkipApiInterceptor } from './ssr-api.interceptor';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { ClientErrorReporter } from './services/client-error-reporter.service';
@@ -21,7 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(
       withFetch(),
-      withInterceptors([acceptLanguageInterceptor, authInterceptor]),
+      withInterceptors([ssrSkipApiInterceptor, acceptLanguageInterceptor, authInterceptor]),
     ),
     { provide: ErrorHandler, useClass: ClientErrorReporter },
     importProvidersFrom(

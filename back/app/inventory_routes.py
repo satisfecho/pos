@@ -72,6 +72,26 @@ from .inventory_service import (
 router = APIRouter()
 
 
+def _require_tenant_supplier(session: Session, supplier_id: int, tenant_id: int) -> Supplier:
+    """Load a supplier that exists, belongs to the tenant, and is not soft-deleted."""
+    supplier = session.get(Supplier, supplier_id)
+    if not supplier or supplier.tenant_id != tenant_id or supplier.is_deleted:
+        raise HTTPException(status_code=404, detail="Supplier not found")
+    return supplier
+
+
+def _get_tenant_supplier(
+    session: Session, supplier_id: int | None, tenant_id: int
+) -> Supplier | None:
+    """Resolve supplier for reads; return None if missing, soft-deleted, or cross-tenant."""
+    if supplier_id is None:
+        return None
+    supplier = session.get(Supplier, supplier_id)
+    if not supplier or supplier.tenant_id != tenant_id or supplier.is_deleted:
+        return None
+    return supplier
+
+
 # ============ INVENTORY ITEMS ============
 
 @router.get("/items", response_model=list[InventoryItemResponse])
@@ -152,6 +172,9 @@ def create_inventory_item(
     
     if existing:
         raise HTTPException(status_code=400, detail=f"SKU '{item_create.sku}' already exists")
+
+    if item_create.default_supplier_id is not None:
+        _require_tenant_supplier(session, item_create.default_supplier_id, current_user.tenant_id)
     
     item = InventoryItem(
         tenant_id=current_user.tenant_id,
@@ -242,9 +265,14 @@ def update_inventory_item(
         
         if existing:
             raise HTTPException(status_code=400, detail=f"SKU '{item_update.sku}' already exists")
-    
-    # Apply updates
+
     update_data = item_update.model_dump(exclude_unset=True)
+    if update_data.get("default_supplier_id") is not None:
+        _require_tenant_supplier(
+            session, update_data["default_supplier_id"], current_user.tenant_id
+        )
+
+    # Apply updates
     for key, value in update_data.items():
         setattr(item, key, value)
     
@@ -654,10 +682,10 @@ def list_purchase_orders(
     
     orders = session.exec(statement).all()
     
-    # Enrich with supplier name and item count
+    # Enrich with supplier name and item count (tenant-scoped; no cross-tenant leak)
     result = []
     for order in orders:
-        supplier = session.get(Supplier, order.supplier_id)
+        supplier = _get_tenant_supplier(session, order.supplier_id, current_user.tenant_id)
         items_count = len(order.items) if order.items else 0
         
         result.append({
@@ -687,10 +715,7 @@ def create_purchase_order(
     session: Session = Depends(get_session),
 ):
     """Create a new purchase order"""
-    # Validate supplier
-    supplier = session.get(Supplier, po_create.supplier_id)
-    if not supplier or supplier.tenant_id != current_user.tenant_id or supplier.is_deleted:
-        raise HTTPException(status_code=404, detail="Supplier not found")
+    _require_tenant_supplier(session, po_create.supplier_id, current_user.tenant_id)
     
     # Generate PO number
     order_number = generate_po_number(session, current_user.tenant_id)
@@ -761,7 +786,7 @@ def get_purchase_order(
     if not po or po.tenant_id != current_user.tenant_id:
         raise HTTPException(status_code=404, detail="Purchase order not found")
     
-    supplier = session.get(Supplier, po.supplier_id)
+    supplier = _get_tenant_supplier(session, po.supplier_id, current_user.tenant_id)
     
     # Get items with inventory item details
     items = []
@@ -824,6 +849,8 @@ def update_purchase_order(
         )
     
     update_data = po_update.model_dump(exclude_unset=True)
+    if update_data.get("supplier_id") is not None:
+        _require_tenant_supplier(session, update_data["supplier_id"], current_user.tenant_id)
     for key, value in update_data.items():
         setattr(po, key, value)
     
@@ -977,8 +1004,8 @@ def get_purchase_order_pdf(
         raise HTTPException(status_code=404, detail="Purchase order not found")
     
     try:
-        # Get supplier details
-        supplier = session.get(Supplier, po.supplier_id)
+        # Get supplier details (tenant-scoped; never leak cross-tenant contact fields)
+        supplier = _get_tenant_supplier(session, po.supplier_id, current_user.tenant_id)
         supplier_data = {}
         if supplier:
             supplier_data = {

@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -6,6 +7,7 @@ import { ApiService, type SaasPlanTier, type SaasSubscription } from '../service
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 @Component({
   selector: 'app-pricing-page',
@@ -16,29 +18,31 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   template: `
     <div class="pricing-page" data-testid="pricing-page">
       <div class="pricing-page__bg" aria-hidden="true"></div>
 
       <nav class="pricing-nav" aria-label="Main">
-        <a routerLink="/" class="pricing-nav__brand">
+        <a [routerLink]="'/' | mktLink" class="pricing-nav__brand">
           <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="pricing-nav__links">
-          <a routerLink="/features" class="pricing-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
-          <a routerLink="/pricing" class="pricing-nav__link pricing-nav__link--active">{{
+          <a [routerLink]="'/features' | mktLink" class="pricing-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+          <a [routerLink]="'/pricing' | mktLink" class="pricing-nav__link pricing-nav__link--active">{{
             'LANDING.NAV_PRICING' | translate
           }}</a>
-          <a routerLink="/about" class="pricing-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
-          <a routerLink="/" fragment="guests" class="pricing-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
-          <a routerLink="/" fragment="demo" class="pricing-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" class="pricing-nav__link">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+          <a [routerLink]="'/about' | mktLink" class="pricing-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="guests" class="pricing-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="demo" class="pricing-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
         </div>
         <div class="pricing-nav__actions">
           <app-language-picker></app-language-picker>
           <a routerLink="/login" class="pricing-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-          <a routerLink="/register" class="pricing-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+          <a [routerLink]="'/register' | mktLink" class="pricing-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
         </div>
       </nav>
 
@@ -72,7 +76,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
                 <li>{{ 'PRICING_PAGE.QR_INCLUDES_2' | translate }}</li>
                 <li>{{ 'PRICING_PAGE.QR_INCLUDES_3' | translate }}</li>
               </ul>
-              <a routerLink="/register" class="pricing-btn pricing-btn--primary" data-testid="pricing-cta-qr">
+              <a [routerLink]="'/register' | mktLink" class="pricing-btn pricing-btn--primary" data-testid="pricing-cta-qr">
                 {{ 'PRICING_PAGE.CTA_QR' | translate }}
               </a>
             </article>
@@ -112,7 +116,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
                   <li>{{ 'PRICING_PAGE.INCLUDE_LOYALTY' | translate }}</li>
                 </ul>
 
-                <a routerLink="/register" class="pricing-btn pricing-btn--primary" data-testid="pricing-cta-register">
+                <a [routerLink]="'/register' | mktLink" class="pricing-btn pricing-btn--primary" data-testid="pricing-cta-register">
                   {{ 'PRICING_PAGE.CTA_START' | translate }}
                 </a>
               </article>
@@ -516,6 +520,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
 })
 export class PricingPageComponent implements OnInit {
   private api = inject(ApiService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   loading = signal(true);
   error = signal('');
@@ -523,6 +528,11 @@ export class PricingPageComponent implements OnInit {
   plans = signal<SaasPlanTier[]>([]);
 
   ngOnInit(): void {
+    // Prerender: keep static QR + hero copy without calling SaaS API (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      this.loading.set(false);
+      return;
+    }
     this.api.getSaasConfig().subscribe({
       next: (cfg: SaasSubscription) => {
         this.billingActive.set(!!cfg.enabled);

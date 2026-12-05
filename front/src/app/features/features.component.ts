@@ -5,6 +5,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { FEATURE_CATEGORIES } from './feature-landings';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 @Component({
   selector: 'app-features',
@@ -15,27 +16,29 @@ import { FEATURE_CATEGORIES } from './feature-landings';
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   template: `
     <div class="features-page">
       <div class="features-page__bg" aria-hidden="true"></div>
 
       <nav class="features-nav" aria-label="Main">
-        <a routerLink="/" class="features-nav__brand">
+        <a [routerLink]="'/' | mktLink" class="features-nav__brand">
           <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="features-nav__links">
-          <a routerLink="/features" class="features-nav__link features-nav__link--active">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
-          <a routerLink="/pricing" class="features-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-          <a routerLink="/about" class="features-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
-          <a routerLink="/" fragment="guests" class="features-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
-          <a routerLink="/" fragment="demo" class="features-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
+          <a [routerLink]="'/features' | mktLink" class="features-nav__link features-nav__link--active">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+          <a [routerLink]="'/pricing' | mktLink" class="features-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" class="features-nav__link">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+          <a [routerLink]="'/about' | mktLink" class="features-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="guests" class="features-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="demo" class="features-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
         </div>
         <div class="features-nav__actions">
           <app-language-picker></app-language-picker>
           <a routerLink="/login" class="features-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-          <a routerLink="/register" class="features-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+          <a [routerLink]="'/register' | mktLink" class="features-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
         </div>
       </nav>
 
@@ -43,7 +46,7 @@ import { FEATURE_CATEGORIES } from './feature-landings';
         <p class="features-hero__badge">{{ 'FEATURES_PAGE.BADGE' | translate }}</p>
         <h1 class="features-hero__title">{{ 'FEATURES_PAGE.TITLE' | translate }}</h1>
         <p class="features-hero__subtitle">{{ 'FEATURES_PAGE.SUBTITLE' | translate }}</p>
-        <a routerLink="/register" class="features-btn features-btn--primary">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+        <a [routerLink]="'/register' | mktLink" class="features-btn features-btn--primary">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
       </header>
 
       <main class="features-main">
@@ -53,7 +56,7 @@ import { FEATURE_CATEGORIES } from './feature-landings';
             <ul class="features-grid">
               @for (item of category.items; track item.slug) {
                 <li class="features-card">
-                  <a [routerLink]="['/features', item.slug]" class="features-card__link">
+                  <a [routerLink]="('/features/' + item.slug) | mktLink" class="features-card__link">
                     <h3 class="features-card__title">{{ item.titleKey | translate }}</h3>
                     <p class="features-card__text">{{ item.descKey | translate }}</p>
                     <span class="features-card__more">{{ 'FEATURE_DETAIL.LEARN_MORE' | translate }}</span>

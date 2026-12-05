@@ -8,8 +8,113 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid** unless `AGENT_PROMOTE_FORCE=1` or security/urgent auto-force. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
+- **Agent loop host env file:** `start-pos-cursor-loop-background.sh` loads optional `tmp/pos-cursor-loop.env` so amvara3 can keep `AGENT_PROMOTE=1` across watchdog restarts.
+
+## [2.3.13] - 2026-12-05
+
 ### Added
 
+- **Opt-in table-first POS home (#510):** Tenant Navigation setting `staff_home_mode` (`dashboard` default or `tables_canvas`) so opted-in staff land on the floor canvas after login and brand home, while sidebar Home stays on the dashboard for onboarding cards.
+- **KDS course pacing hold/fire (#511):** Opt-in kitchen course pacing (default off). Later courses can stay held on kitchen/bar until staff fire them; products support serving course 1-9.
+
+### Changed
+
+- **Agent loop self-reload after orchestrator edits (#509):** Long-running `pos-cursor-loop` re-execs when `agents2/pos-cursor-loop.sh` changes on disk so 001 lookback clamp and severe-fingerprint cooldown cannot stay dead behind a stale process (false `asgi-exception` re-file after cooldown).
+
+## [2.3.12] - 2026-12-05
+
+### Fixed
+
+- **Inventory PO supplier tenant scope (#508):** Purchase-order update and inventory item create/update reject suppliers from another tenant (or soft-deleted). PO list, detail, and PDF resolve supplier with an explicit tenant match so cross-tenant supplier identity and contact fields cannot leak.
+
+## [2.3.11] - 2026-12-05
+
+### Changed
+
+- **SEO webmaster runbook (#507):** Operator guide `docs/0110-seo-webmaster-submission-runbook.md` (GSC / Bing / Brave); optional bounded IndexNow helper `npm run indexnow:submit`; nginx serves deploy-host IndexNow key as `text/plain` (no keys in git).
+
+## [2.3.10] - 2026-12-05
+
+### Added
+
+- **Marketing locale URLs + hreflang (#506):** Crawlable `/{en|de|es}/…` marketing routes with reciprocal `hreflang` + `x-default` → `/en/…`; `/` and legacy unprefixed paths redirect by browser preference (default `en` for crawlers); sitemap/robots emit locale URLs; language picker navigates SEO locales on marketing pages.
+- **SEO JS-off CI (#505):** Expand `test:seo-prerender` for registry-driven indexable pages (unique title/description, H1, canonical, non-empty app-root). Add `npm run test:seo-js-off` (serve production-static + STRICT_404) and GitHub Actions workflow `.github/workflows/seo-js-off.yml`.
+
+### Fixed
+
+- **SEO JS-off CI SPA shell (#505):** `npm run test:seo-js-off` accepts `index.csr.html` as the production-static SPA shell when locale prerender omits root `index.html`, while still requiring `en/index.html` and STRICT_404 / filled app-root checks.
+
+## [2.3.9] - 2026-12-05
+
+### Changed
+
+- **SEO registry SSOT (#504):** `npm run generate:sitemap` parses `seo-registry.ts` (no hardcoded marketing URL list), regenerates `sitemap.xml` from indexable canonicals only, and aligns `robots.txt` Allow lines with the registry. Docs: `docs/0055-public-seo.md`.
+
+## [2.3.8] - 2026-12-05
+
+### Changed
+
+- **SEO prerender harden (#503):** Static `404.html` (noindex) for unknown marketing paths; nginx `/blog` → `/news` 301; `npm run serve:seo-static` for local STRICT_404 smoke against the production-static dist without a full prod image rebuild.
+
+## [2.3.7] - 2026-12-05
+
+### Added
+
+- **Public SEO prerender (#502):** Marketing routes (home, features + detail, pricing, about, news, register/signup, orders, legal, manual) are build-time prerendered so crawlers get real HTML (title, meta, H1, body) without JavaScript. SEO registry drives meta + generated sitemap; prod nginx serves prerendered files, CSR `index.csr.html` for app shells, and HTTP 404 for unknown marketing paths (no soft-404 to home). Docs: `docs/seo-audit-baseline.md`, `docs/0055-public-seo.md`. Smoke: `npm run test:seo-prerender`. Remaining epic slices: #503-#507.
+
+## [2.3.6] - 2026-12-05
+
+### Added
+
+- **Discoverability / SEO (#501):** Public `llms.txt` (and `/.well-known/llms.txt`) as `text/plain`; sitemap adds `/pricing` and `/signup`; JSON-LD Organization + SoftwareApplication on the landing shell; stronger POS keywords in titles/meta; docs checklist in `docs/0055-public-seo.md`.
+
+## [2.3.5] - 2026-12-05
+
+### Added
+
+- **Public news / blog (#500):** Marketing `/news` (and `/blog` alias) lists markdown posts without login; seed English posts and static `index.json` / `.md` for agents. Weekly agent **013** digests CHANGELOG and closed work into at most one post per week (skips empty weeks; Discord only when configured). Docs: `docs/0109-public-news-blog.md`. Smoke: `npm run test:news`.
+
+## [2.3.4] - 2026-12-05
+
+### Added
+
+- **Public menu product detail (#499):** Guests on Satisfecho Delivery and table QR menus open a full-screen product sheet with a large image, optional description/ingredients, swipe or prev/next between neighbours, and close via X, backdrop, or Escape. Add-to-cart from the sheet still feeds checkout. Smoke: `npm run test:public-product-detail`.
+
+## [2.3.3] - 2026-12-05
+
+### Added
+
+- **Table QR card labels (#498):** Tables QR print/display cards show a large table name (and number hint when useful) plus the public platform host so staff can identify tables without scanning. QR payload stays the full `/menu/{token}` URL. Smoke: `npm run test:tables-qr-labels`.
+
+## [2.3.2] - 2026-12-05
+
+### Added
+
+- **Dish-ready floor alerts (#496):** When kitchen or bar marks a dish ready, assigned waiters hear a distinct sound (and optional vibrate) on any staff screen, not only Orders. Tenant toggles live under Settings → Kitchen stations; alerts coalesce briefly to avoid spam.
+- **Optional ready broadcast + Call pickup (#497):** Tenant setting to broadcast ready alerts to all floor roles (off by default: assigned waiter + managers). Kitchen/bar cards with ready lines get **Call pickup** to re-ping the floor (`pickup_notice`, ~20s cooldown), separate from Mark urgent.
+
+## [2.3.1] - 2026-12-05
+
+### Added
+
+- **MCP Settings screenshots (#495):** Redacted Settings → MCP / Claude captures in `docs/0108-tenant-mcp.md` (overview, create key, key list, activity) plus `npm run capture-mcp-settings`.
+
+### Changed
+
+- **MCP write scope includes read (#495):** `mcp:write_menu` keys can call all read tools as well as menu updates, so owners typically need one write key instead of two. Settings create-key hint and docs spell this out; Streamable HTTP remains the only wired transport (legacy SSE deferred).
+
+### Fixed
+
+- **MCP Bearer privacy (#495):** Probe and tool responses no longer expose numeric `tenant_id` (display `tenant_name` only). Covered by pytest on Bearer MCP payloads.
+
+## [2.3.0] - 2026-12-05
+
+### Added
+
+- **Tenant MCP / Claude API keys (#494):** Optional Settings → MCP / Claude for hashed `smcp_` integration keys (Bearer Streamable HTTP `/mcp`), scopes `mcp:read` / `mcp:write_menu`, audit activity, and dedicated `RATE_LIMIT_MCP_*` limits. Docs: `docs/0108-tenant-mcp.md`.
 - **Combine table orders for payment:** On `/staff/orders?table=…` with 2+ unpaid open orders, **Combine N for payment** merges lines into one order so staff can print one bill and take one payment (`POST /tables/{id}/combine-open-orders`). See `docs/0051-table-groups-mvp.md`.
 - **Settings → Printing controls:** Thermal paper width (58/80 mm), agent-reported printer hosts/models from heartbeat, and **Test kitchen / bar / receipt** (`POST /print-jobs/test`). Agent supports optional `BAR_PRINTER_HOST`. Pending-job cap + test endpoint 10/min rate limit; security notes in `docs/0070-hardware-printing.md`.
 - **Thermal layout research:** `docs/0071-thermal-receipt-layout-research.md` - how other POS systems get nicer thermal tickets (ESC/POS graphics vs full raster); linked from `docs/0070-hardware-printing.md`.
@@ -19,6 +124,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **Docs VeriFactu calendar:** User SIF adaptation deadline is **6 October 2028** (RDL 43/2026 / AEAT). Updated `docs/0065-verifactu-production.md` and `docs/0018-verifactu-fiscal-invoicing.md` (prior 2027 user dates withdrawn).
+- **Docs email options (#489):** `docs/0005-email-sending-options.md` now lists km0digital domain mailbox SMTP as the current ops primary (with pointer to `0098`), and the docs README Email & SMTP index matches.
 - **GitHub branch housekeeping:** Removed 41 stale remote branches (closed superseded i18n/RBAC tips + old `wip/agent-host-autoshelve-*`). Kept `master`, `development`, `gilberto-dev`, and the two newest autoshelve backups. Policy note in `docs/agent-loop.md`.
 - **amvara9 prod-ops agent loop:** Production host runs `AGENT_LOOP_MODE=prod-ops` (Docker log preflight + severe-log alerts only). No development sync, coding, or promote on `/development/pos`; those stay on amvara3. Deploy remains GitHub Actions on push to `master`.
 - **Joined-table Open Menu is party-first:** Open Menu adds to the party’s live ticket instead of a blocking “continue anyway” path that left an empty cart. Multi-ticket groups go to staff orders; **⋯** keeps “this table only”. Optional device preference under Tables header **⋯**. See `docs/0051-table-groups-mvp.md`.
@@ -42,9 +149,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Edit order modal width:** Staff **Edit order** dialog uses more horizontal space (~920px) so item name, qty, status, and modifiers fit better.
 - **Order history action icons:** Edit, print, and delete buttons in the past-orders grid share the same 40px size.
 - **Reopen finished order:** Moving a completed order back to **Ready** also remaps delivered lines, so the ticket returns to Active instead of snapping back to completed.
+- **Agent 001 severe escalate false re-file (#493):** Confirmed another immediate re-open after #492 closed (cooldown not yet live on escalate host); no standing ASGI/500. Documented in `docs/0099-prod-log-review-gap-password-reset.md`; lookback/cooldown regressions remain the guard.
 
 ### Fixed
 
+- **Agent 001 severe escalate false re-file (#492):** Cap Docker log lookback (default 24h) and skip re-opening a closed severe fingerprint for 48h so stale ASGI lines cannot file a new issue minutes after close (as after #491).
 - **Combine-open-orders SlowAPI regression (#486):** Added a pytest that re-enables rate limits so a plain-dict return cannot regress to ASGI 500 after a successful merge.
 - **Menu pay sheet Total banner:** Payment options sheet no longer paints Total / option icons with the dark tenant wash (`--color-bg`); sheets reset to light chrome so labels and icons stay readable.
 - **Menu order page contrast on dark tenant wash:** Category chips use light chrome (not the page wash fill); wash headings use `--color-on-bg` / muted ink from `pickContrastingForeground`. See `docs/0028-tenant-public-branding.md`.
@@ -63,6 +172,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Settings cash-only checkbox:** Stop applying full-width text-input styles to checkboxes so Setup / Payments “Cash-only” control stays compact.
 - **Settings → Email sample confirmation:** Under the reservation confirmation subject/body, **Send sample confirmation email** delivers a real layout preview with sample guest data and `{{placeholder}}` replacement (`POST /tenant/settings/test-reservation-confirmation-email`). Uses the form draft (save optional); subject is prefixed with `[TEST]`.
 
+## [2.2.7] - 2026-12-03
+
+### Fixed
+
+- **QueuePool idle-in-transaction follow-up (#490):** Social publish no longer holds a Session across Meta HTTP after `expire_on_commit` refresh; request SMTP paths release the pool before await; workers skip ticks when the pool is nearly full; `/health` returns 503 when the pool is exhausted. Docs/tests updated.
+- **Agent 001 stale ASGI escalate (#491):** Log lookback now uses the latest `time-of-last-review` stamp (not the first line) and rotates the 001 stamp file, so old `Exception in ASGI` lines (e.g. fixed #486 combine-open-orders) no longer re-open severe fingerprint issues.
+
+## [2.2.6] - 2026-12-03
+
+### Fixed
+
+- **API login/health 503 from QueuePool exhaustion (#490):** Explicit SQLAlchemy pool settings (`DB_POOL_*` in `config.env`); request sessions always roll back/close; newsletter, feature-digest, owner-digest, social-publish workers, OTP middleware, and background reservation emails no longer hold a DB session across awaits or SMTP. Docs: `docs/0107-sqlalchemy-pool-idle-in-transaction.md`.
+
+## [2.2.5] - 2026-12-01
+
+### Fixed
+
+- **Dashboard Urdu onboarding / Setup copy (#488):** Under locale Urdu, the staff home onboarding checklist and Settings Setup chrome no longer stay in English next to RTL dashboard text.
+
+## [2.2.4] - 2026-12-01
+
+### Fixed
+
+- **Dashboard Need help? Urdu copy (#488):** Under locale Urdu, the help block and a few nearby dashboard strings no longer mix English fragments into RTL sentences.
 
 ## [2.2.3] - 2026-12-01
 

@@ -193,6 +193,17 @@ npm run test:delivery-checkout --prefix front
 - **Env:** `BASE_URL`, `TENANT_ID` (default `1`), `HEADLESS`. No login.
 - Leaves one public delivery order per successful run (demo hygiene OK).
 
+### 2a5. Public product detail sheet (delivery)
+
+Smoke for guest product detail on **`/delivery/:tenantId`**: open detail from product name (mobile viewport), hero image/placeholder, add-from-detail, ArrowRight/swipe neighbour, close via Escape / backdrop / X. Does not place an order.
+
+```bash
+npm run test:public-product-detail --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 TENANT_ID=1 node front/scripts/test-public-product-detail.mjs
+```
+
+- **Env:** `BASE_URL`, `TENANT_ID` (default `1`), `CHROME_PATH` / Chromium, `HEADLESS`. No login.
+
 ---
 
 ### 2a3b. Public Satisfecho Delivery track (invalid token)
@@ -401,6 +412,20 @@ npm run test:tables-join-hint-layout --prefix front
 
 ### 4. Landing page
 
+**SEO JS-off / prerender regression (#505):**
+
+```bash
+# Against prod-like static dist (preferred for CI / STRICT_404):
+# (from front/) npm run build -- --configuration production-static
+npm run test:seo-js-off --prefix front
+
+# Or against a running BASE_URL (STRICT_404 only when nginx / serve:seo-static):
+BASE_URL=http://127.0.0.1:8765 STRICT_404=1 npm run test:seo-prerender --prefix front
+```
+
+- Fetches indexable prerender routes from `seo-registry.ts` without executing JS; fails on empty SPA `app-root`, missing/duplicate title or description (signup may alias register), missing H1/canonical, HTML robots/sitemap, and (with `STRICT_404=1`) soft-404 unknown paths.
+- GHA: `.github/workflows/seo-js-off.yml` on front changes to `development` / `master`.
+
 **Version in footer:**
 
 ```bash
@@ -449,6 +474,15 @@ npm run test:about --prefix front
 ```
 
 - No login. From home, asserts footer `data-testid="landing-about"` and company line with **Amvara Consulting S.L.**; opens `/about`, asserts translated hero, company section naming Amvara Consulting S.L., no pageerror.
+
+**Public news / blog (`/news`):**
+
+```bash
+BASE_URL=http://127.0.0.1:14202 npm run test:news --prefix front
+# Or: BASE_URL=http://127.0.0.1:14202 node front/scripts/test-news.mjs
+```
+
+- No login. Opens `/news`, asserts translated hero and at least one list item; opens a seed post detail and asserts body HTML. Docs: `docs/0109-public-news-blog.md`.
 
 ---
 
@@ -769,6 +803,18 @@ npm run test:kitchen-timer --prefix front
 
 - **Env:** `BASE_URL`, `LOGIN_EMAIL`, `LOGIN_PASSWORD` (staff with kitchen access), `HEADLESS`.
 
+### 13e2. Kitchen display - course pacing hold/fire (#511)
+
+Login, open `/kitchen`, enable **course pacing** in Timer settings, assert it persists; if open lines exist, exercise Hold → Fire.
+
+```bash
+npm run test:course-pacing --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 LOGIN_EMAIL=... LOGIN_PASSWORD=... node front/scripts/test-course-pacing.mjs
+```
+
+- **Env:** `BASE_URL`, `LOGIN_EMAIL`, `LOGIN_PASSWORD` (staff with `order:item_status`), `HEADLESS`.
+- **Docs:** `docs/0112-course-pacing-hold-fire.md`. Backend: `pytest tests/test_course_pacing.py`.
+
 ---
 
 ### 13f. Book page - WhatsApp CTA
@@ -823,15 +869,20 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:register` | `scripts/test-register.mjs` |
 | `test:demo-data` | `scripts/test-demo-data.mjs` |
 | `test:tables-page` | `scripts/test-tables-page.mjs` |
+| `test:tables-qr-labels` | `scripts/test-tables-qr-labels.mjs` |
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
+| `test:seo-prerender` | `scripts/test-seo-prerender.mjs` (JS-off crawl smoke; set `STRICT_404=1` for prod-like 404) |
+| `test:seo-js-off` | `scripts/run-seo-js-off-ci.mjs` (#505: serve production-static dist + STRICT_404 smoke) |
+| `indexnow:submit` | `scripts/indexnow-submit.mjs` (optional IndexNow notify: explicit URLs only, dedupe, max 50, retries; `INDEXNOW_KEY` / `DRY_RUN=1`; runbook `docs/0110-seo-webmaster-submission-runbook.md` #507) |
 | `record-promo-video` | `scripts/record-promo-video.mjs` (marketing walkthrough screencast → 1080p MP4 + copyleft bed; see `docs/0075-promo-videos.md`; outputs under `tmp/promo/`) |
 | `test:features` | `scripts/test-features.mjs` (public `/features`: hero title, category sections, home/register nav; no login) |
 | `test:pricing` | `scripts/test-pricing.mjs` (public `/pricing`: QR free tier, support €50/h, live `GET /saas/config` price/trial, self-host card, billing note vs `enabled`; no login) |
 | `test:about` | `scripts/test-about.mjs` (public `/about`: footer About link, Amvara Consulting S.L. on page + footer; no login) |
+| `test:news` | `scripts/test-news.mjs` (public `/news` list + one post detail; no login) |
 | Print agent (manual / API) | Backend: `pytest tests/test_print_jobs.py`; LAN dry-run: create agent in Settings → Printing, then `PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api PRINT_AGENT_TOKEN=… PRINT_AGENT_DRY_RUN=1 python3 scripts/print-agent/print_agent.py` and enqueue via Orders → Print kitchen / invoice (`docs/0070-hardware-printing.md`) |
 | `test:feedback-public-i18n` | `scripts/test-feedback-public-i18n.mjs` (public `/feedback/:tenant` and `?token=`; locale picker en/de/fr/es/ca/zh-CN/hi; invalid `/feedback/0`; no raw `FEEDBACK.*` in DOM; document titles localized) |
 | `test:guest-feedback-staff` | `scripts/test-guest-feedback-staff.mjs` (staff `/guest-feedback`: login → shell + list GET; empty OK; no raw `FEEDBACK.*`; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
@@ -849,6 +900,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:order-tip-flows` | `scripts/test-order-tip-flows.mjs` (Settings tip entry mode + Reports tips card; owner/admin) |
 | `test:changelog` | `scripts/test-changelog.mjs` (Dashboard What's new + sidebar version → changelog modal; API serves CHANGELOG.md) |
 | `test:sidebar-brand-home` | `scripts/test-sidebar-brand-home.mjs` (sidebar POS brand → `/dashboard`; #390) |
+| `test:staff-home-mode` | `scripts/test-staff-home-mode.mjs` (tenant `staff_home_mode=tables_canvas` → login `/tables/canvas`, brand href; Home stays `/dashboard`; #510) |
 | `test:sidebar-logout` | `scripts/test-sidebar-logout.mjs` (sidebar logout icon left of POS → `/login`; #383) |
 | `test:settings-providers` | `scripts/test-settings-providers.mjs` (Settings → Providers tab; personal providers smoke; uses .env, tenant=1) |
 | `test:settings-vertical-nav` | `scripts/test-settings-vertical-nav.mjs` (Settings vertical section menu + `?section=` / `#hash` deep links; #395, #365) |
@@ -866,6 +918,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | (pytest) require staff OTP | `docker compose exec back python3 -m pytest tests/test_require_staff_otp.py -q` (tenant `require_staff_otp` enroll gate + disable blocked; #481) |
 | `test:support-access` | `scripts/test-support-access.mjs` (Users → Add Satisfecho support pre-fills `support@satisfecho.de`; admin/owner) |
 | `test:kitchen-timer` | `scripts/test-kitchen-timer.mjs` (Kitchen `/kitchen`: Timer settings + Waiting timer when orders exist) |
+| `test:course-pacing` | `scripts/test-course-pacing.mjs` (Kitchen course pacing: enable hold/fire setting; Hold→Fire when lines exist) |
 | `test:book-whatsapp` | `scripts/test-book-whatsapp-puppeteer.mjs` (public `/book/1` WhatsApp CTA; optional `API_BASE`; no login) |
 | `test:public-book-slug` | `scripts/test-public-book-slug.mjs` (public `/{slug}/book` + numeric `/book/1` canonicalize; no login; #415) |
 | `test:public-guest-header` | `scripts/test-public-guest-header.mjs` (public `/book/:id` sticky header + menu link; no login; #376) |
@@ -879,6 +932,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:order-comments` | `scripts/test-order-comments.mjs` (public Take Away menu: item + order comments → kitchen `.item-notes` / `.order-notes`; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
 | `test:courier-actions` | `scripts/test-courier-actions.mjs` (courier portal status actions; `COURIER_EMAIL` / `COURIER_PASSWORD`, defaults `courier-test-phase1@amvara.de` / `secret` - also in `config.env.example`) |
 | `test:delivery-checkout` | `scripts/test-delivery-checkout.mjs` (public `/delivery/:tenantId` menu → cart → address → create; no login; see `docs/0053`) |
+| `test:public-product-detail` | `scripts/test-public-product-detail.mjs` (public delivery product detail: hero, swipe/next, X/Escape/backdrop close; mobile viewport; no login) |
 | `test:delivery-track` | `scripts/test-delivery-track.mjs` (public `/delivery/:tenantId/track` invalid-token / error-state; see `docs/0053`) |
 | `test:staff-delivery` | `scripts/test-staff-delivery.mjs` (staff `/staff/orders`: create Satisfecho Delivery + edit address/phone; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
 | `test:api-docs` | `scripts/test-api-docs.mjs` (Swagger `/api/docs` + OpenAPI; no login) |
@@ -976,7 +1030,7 @@ GO_AHEAD_LOOP=1 DURATION_SECONDS=120 INTERVAL_SECONDS=60 SKIP_TESTS=1 ./scripts/
 |------|------------|--------|
 | **Reservations** | Public + staff scripts, `run-reservation-tests.sh` | Public flow cancels booking by token; staff flow creates/cancels. |
 | **Demo data** | `test-demo-data.mjs` | Tenant 1: tables, products, `/book/1`. |
-| **Tables** | `test-tables-page.mjs`, `test-tables-waiter-assignment.mjs` (optional waiter creds) | View toggle, Table view and data table; waiter assignment visibility (no empty dropdown). |
+| **Tables** | `test-tables-page.mjs`, `test-tables-qr-labels.mjs`, `test-tables-waiter-assignment.mjs` (optional waiter creds) | View toggle, Table view and data table; QR cards show distinct table labels + platform host; waiter assignment visibility (no empty dropdown). |
 | **Landing** | Version, provider links | Version bar; footer links to provider login/register. |
 | **Provider portal** | Register, add-product, landing links | No dedicated “login only” test; add-product covers login + dashboard. |
 | **Staff auth** | Register page content, guided wizard, full register | Who-is-this-for; guided step 0→1 (no create); full registration (no cleanup). |

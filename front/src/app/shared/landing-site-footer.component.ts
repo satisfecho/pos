@@ -2,12 +2,15 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { environment } from '../../environments/environment';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 /** Dark marketing footer shared by landing and features pages. */
 @Component({
   selector: 'app-landing-site-footer',
   standalone: true,
-  imports: [RouterLink, TranslateModule],
+  imports: [RouterLink, TranslateModule,
+    MarketingLinkPipe,
+  ],
   template: `
     <footer class="landing-site-footer">
       <section class="landing-site-footer__cta" aria-labelledby="landing-bottom-cta-heading">
@@ -15,7 +18,7 @@ import { environment } from '../../environments/environment';
           {{ 'LANDING.BOTTOM_CTA_TITLE' | translate }}
         </h2>
         <p class="landing-site-footer__cta-text">{{ 'LANDING.BOTTOM_CTA_TEXT' | translate }}</p>
-        <a routerLink="/register" class="landing-btn landing-btn--primary landing-btn--large">
+        <a [routerLink]="'/register' | mktLink" class="landing-btn landing-btn--primary landing-btn--large">
           {{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}
         </a>
       </section>
@@ -24,10 +27,10 @@ import { environment } from '../../environments/environment';
         <nav class="landing-footer__nav" aria-label="Footer">
           <div class="landing-footer__group">
             <span class="landing-footer__group-label">{{ 'LANDING.FOOTER_ACCOUNT' | translate }}</span>
-            <a routerLink="/register">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</a>
+            <a [routerLink]="'/register' | mktLink">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</a>
             <a routerLink="/login">{{ 'LANDING.LOGIN' | translate }}</a>
-            <a routerLink="/pricing" data-testid="landing-pricing">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-            <a routerLink="/features">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+            <a [routerLink]="'/pricing' | mktLink" data-testid="landing-pricing">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+            <a [routerLink]="'/features' | mktLink">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
           </div>
           <div class="landing-footer__group">
             <span class="landing-footer__group-label">{{ 'LANDING.FOOTER_PARTNERS' | translate }}</span>
@@ -37,16 +40,17 @@ import { environment } from '../../environments/environment';
           </div>
           <div class="landing-footer__group">
             <span class="landing-footer__group-label">{{ 'LANDING.FOOTER_SUPPORT' | translate }}</span>
-            <a routerLink="/about" data-testid="landing-about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
-            <a routerLink="/manual-usuario" data-testid="landing-user-manual">{{ 'LANDING.USER_MANUAL' | translate }}</a>
+            <a [routerLink]="'/about' | mktLink" data-testid="landing-about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+            <a [routerLink]="'/news' | mktLink" data-testid="landing-news">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+            <a [routerLink]="'/manual-usuario' | mktLink" data-testid="landing-user-manual">{{ 'LANDING.USER_MANUAL' | translate }}</a>
             <a
               href="https://github.com/satisfecho/pos/discussions"
               target="_blank"
               rel="noopener noreferrer"
               data-testid="landing-contact-us"
             >{{ 'LANDING.CONTACT_US' | translate }}</a>
-            <a routerLink="/terms" data-testid="landing-terms">{{ 'LEGAL.TERMS_OF_SERVICE' | translate }}</a>
-            <a routerLink="/privacy" data-testid="landing-privacy">{{ 'LEGAL.PRIVACY_POLICY' | translate }}</a>
+            <a [routerLink]="'/terms' | mktLink" data-testid="landing-terms">{{ 'LEGAL.TERMS_OF_SERVICE' | translate }}</a>
+            <a [routerLink]="'/privacy' | mktLink" data-testid="landing-privacy">{{ 'LEGAL.PRIVACY_POLICY' | translate }}</a>
           </div>
         </nav>
       </div>

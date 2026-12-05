@@ -10,6 +10,7 @@ This document complements **`docs/0017-billing-customers-factura.md`**. It descr
 - Enabling **live** mode is **gated** (`FISCAL_LIVE_UNLOCK` + middleware URL) and does **not** by itself satisfy legal filing obligations.
 - Internal hash chain uses schema **`pos.fiscal.hash.v1`** - this is **not** a claim of the official AEAT huella algorithm until middleware supplies it.
 - **Offline POS:** Staff offline sync (`docs/0063-offline-capable-client.md`, #319/#333) **must not** allocate fiscal series or call **issue** while disconnected. Issue only when online on a **paid** order; deferred offline numbering is not approved.
+- **User deadline (Spain):** Obligados that use a SIF must have systems adapted **before 6 October 2028** (RDL 43/2026; AEAT note Nov 2026). This replaces the prior 2027 user dates. Full calendar and vendor notes: **`docs/0065-verifactu-production.md`**.
 
 ## Tenant configuration
 

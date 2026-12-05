@@ -653,157 +653,88 @@
   </div>
   }
 
-  <!-- Product Detail Modal -->
-  @if (selectedProduct()) {
-  <div class="product-detail-overlay" (click)="closeProductDetail()">
-    <div class="product-detail-sheet" (click)="$event.stopPropagation()">
-      <div class="detail-handle">
-        <span class="handle-bar"></span>
-      </div>
-
-      <button class="detail-close-btn" (click)="closeProductDetail()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      </button>
-
-      <div class="detail-content">
-        <!-- Hero Image -->
-        <div class="detail-image-container">
-          @if (selectedProduct()!.image_filename) {
-          <img [src]="getProductImageUrl(selectedProduct()!)" class="detail-image" alt="{{ selectedProduct()!.name }}">
-          } @else {
-          <div class="detail-image-placeholder">
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <path d="M21 15l-5-5L5 21" />
-            </svg>
-          </div>
-          }
-
-          <!-- Badges -->
-          <div class="detail-badges">
-            @if (selectedProduct()!.wine_type) {
-            <span class="type-badge large" [class]="'wine-type-' + getWineTypeClass(selectedProduct()!.wine_type!)">
-              {{ getWineTypeLabel(selectedProduct()!.wine_type!) }}
-            </span>
-            }
-            @if (hasDietaryInfo(selectedProduct()!)) {
-            @if (isVegetarian(selectedProduct()!)) {
-            <span class="dietary-badge-large vegetarian">🥬 {{ 'MENU.VEGETARIAN' | translate }}</span>
-            }
-            @if (isVegan(selectedProduct()!)) {
-            <span class="dietary-badge-large vegan">🌱 {{ 'MENU.VEGAN' | translate }}</span>
-            }
-            @if (isGlutenFree(selectedProduct()!)) {
-            <span class="dietary-badge-large gluten-free">🌾 {{ 'MENU.GLUTEN_FREE' | translate }}</span>
-            }
-            }
-          </div>
-        </div>
-
-        <!-- Product Info -->
-        <div class="detail-info">
-          <div class="detail-header">
-            <h2 class="detail-name">{{ selectedProduct()!.name }}</h2>
-            <span class="detail-price">
-              @if (selectedProduct()!.list_price_cents != null && selectedProduct()!.list_price_cents! > selectedProduct()!.price_cents) {
-                <span class="list-price">{{ formatPrice(selectedProduct()!.list_price_cents!) }}</span>
-              }
-              {{ formatPrice(selectedProduct()!.price_cents) }}
-              @if (selectedProduct()!.promo_label) {
-                <span class="promo-badge">{{ selectedProduct()!.promo_label }}</span>
-              }
-            </span>
-          </div>
-          @if (stockLeft(selectedProduct()!); as left) {
-          <p class="stock-left-badge stock-left-badge--detail">{{ 'MENU.STOCK_ONLY_LEFT' | translate:{ count: left } }}</p>
-          }
-
-          <!-- Tags row -->
-          @if (selectedProduct()!.vintage || selectedProduct()!.winery || selectedProduct()!.grape_variety ||
-          selectedProduct()!.wine_style) {
-          <div class="detail-tags">
-            @if (selectedProduct()!.vintage) {
-            <span class="detail-tag">{{ selectedProduct()!.vintage }}</span>
-            }
-            @if (selectedProduct()!.winery) {
-            <span class="detail-tag">{{ selectedProduct()!.winery }}</span>
-            }
-            @if (selectedProduct()!.grape_variety) {
-            <span class="detail-tag">{{ selectedProduct()!.grape_variety }}</span>
-            }
-            @if (selectedProduct()!.wine_style) {
-            <span class="detail-tag">{{ selectedProduct()!.wine_style }}</span>
-            }
-          </div>
-          }
-
-          <!-- Origin -->
-          @if (selectedProduct()!.country || selectedProduct()!.region) {
-          <div class="detail-origin">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            <span>{{ selectedProduct()!.country }}{{ selectedProduct()!.country && selectedProduct()!.region ? ', ' : ''
-              }}{{ selectedProduct()!.region }}</span>
-          </div>
-          }
-
-          <!-- Description -->
-          @if (selectedProduct()!.detailed_description || selectedProduct()!.description) {
-          <div class="detail-section">
-            <h4>{{ 'MENU.DESCRIPTION' | translate }}</h4>
-            <p>{{ selectedProduct()!.detailed_description || selectedProduct()!.description }}</p>
-          </div>
-          }
-
-          <!-- Aromas -->
-          @if (selectedProduct()!.aromas) {
-          <div class="detail-section">
-            <h4>{{ 'MENU.AROMAS' | translate }}</h4>
-            <p>{{ selectedProduct()!.aromas }}</p>
-          </div>
-          }
-
-          <!-- Elaboration -->
-          @if (selectedProduct()!.elaboration) {
-          <div class="detail-section">
-            <h4>{{ 'MENU.ELABORATION' | translate }}</h4>
-            <p>{{ selectedProduct()!.elaboration }}</p>
-          </div>
-          }
-
-          <!-- Ingredients -->
-          @if (selectedProduct()!.ingredients) {
-          <div class="detail-section ingredients">
-            <h4>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
-              </svg>
-              {{ 'MENU.INGREDIENTS' | translate }}
-            </h4>
-            <p>{{ selectedProduct()!.ingredients }}</p>
-          </div>
-          }
-        </div>
-      </div>
-
-      <!-- Add to Cart sticky button -->
-      <div class="detail-footer">
-        <button class="detail-add-btn" (click)="addToCartFromDetail()">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          {{ 'MENU.ADD_TO_CART' | translate }} · {{ formatPrice(selectedProduct()!.price_cents) }}
-        </button>
-      </div>
+  <!-- Product Detail Modal (shared sheet: hero, swipe, close) -->
+  @if (selectedProduct(); as detailProduct) {
+  <app-public-product-detail-sheet
+    [productName]="detailProduct.name"
+    [imageUrl]="getProductImageUrl(detailProduct)"
+    [priceLabel]="formatPrice(detailProduct.price_cents)"
+    [listPriceLabel]="detailListPriceLabel(detailProduct)"
+    [promoLabel]="detailProduct.promo_label ?? null"
+    [description]="detailDescription(detailProduct)"
+    [ingredients]="detailProduct.ingredients || null"
+    [stockLeft]="stockLeft(detailProduct)"
+    [addLabel]="detailAddLabel(detailProduct)"
+    [canGoPrev]="canDetailPrev()"
+    [canGoNext]="canDetailNext()"
+    (closed)="closeProductDetail()"
+    (prev)="detailPrev()"
+    (next)="detailNext()"
+    (add)="addToCartFromDetail()"
+  >
+    <div ppdBadges class="ppd-projected-badges">
+      @if (detailProduct.wine_type) {
+      <span class="type-badge large" [class]="'wine-type-' + getWineTypeClass(detailProduct.wine_type!)">
+        {{ getWineTypeLabel(detailProduct.wine_type!) }}
+      </span>
+      }
+      @if (hasDietaryInfo(detailProduct)) {
+      @if (isVegetarian(detailProduct)) {
+      <span class="dietary-badge-large vegetarian">🥬 {{ 'MENU.VEGETARIAN' | translate }}</span>
+      }
+      @if (isVegan(detailProduct)) {
+      <span class="dietary-badge-large vegan">🌱 {{ 'MENU.VEGAN' | translate }}</span>
+      }
+      @if (isGlutenFree(detailProduct)) {
+      <span class="dietary-badge-large gluten-free">🌾 {{ 'MENU.GLUTEN_FREE' | translate }}</span>
+      }
+      }
     </div>
-  </div>
+
+    <div ppdMeta>
+      @if (detailProduct.vintage || detailProduct.winery || detailProduct.grape_variety || detailProduct.wine_style) {
+      <div class="detail-tags">
+        @if (detailProduct.vintage) {
+        <span class="detail-tag">{{ detailProduct.vintage }}</span>
+        }
+        @if (detailProduct.winery) {
+        <span class="detail-tag">{{ detailProduct.winery }}</span>
+        }
+        @if (detailProduct.grape_variety) {
+        <span class="detail-tag">{{ detailProduct.grape_variety }}</span>
+        }
+        @if (detailProduct.wine_style) {
+        <span class="detail-tag">{{ detailProduct.wine_style }}</span>
+        }
+      </div>
+      }
+      @if (detailProduct.country || detailProduct.region) {
+      <div class="detail-origin">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <span>{{ detailProduct.country }}{{ detailProduct.country && detailProduct.region ? ', ' : ''
+          }}{{ detailProduct.region }}</span>
+      </div>
+      }
+    </div>
+
+    <div ppdExtra>
+      @if (detailProduct.aromas) {
+      <div class="detail-section">
+        <h4>{{ 'MENU.AROMAS' | translate }}</h4>
+        <p>{{ detailProduct.aromas }}</p>
+      </div>
+      }
+      @if (detailProduct.elaboration) {
+      <div class="detail-section">
+        <h4>{{ 'MENU.ELABORATION' | translate }}</h4>
+        <p>{{ detailProduct.elaboration }}</p>
+      </div>
+      }
+    </div>
+  </app-public-product-detail-sheet>
   }
 
   <!-- Customer Name Modal -->

@@ -8,9 +8,13 @@
 #   AGENT_PROMOTE_DRY_RUN=1 ./scripts/promote-development-to-master.sh
 #
 # Environment:
-#   AGENT_PROMOTE=0                    Disable (exit 0).
+#   AGENT_PROMOTE=0                    Disable (exit 2).
 #   AGENT_PROMOTE_INTERVAL_HOURS       Min hours since last master tip (default: 24).
-#   AGENT_PROMOTE_FORCE=1              Ignore cadence; still no-ops if already up to date.
+#   AGENT_PROMOTE_WINDOW               Night window gate (default: 1). Set 0 to allow any hour.
+#   AGENT_PROMOTE_WINDOW_START         Window start HH:MM inclusive (default: 02:00).
+#   AGENT_PROMOTE_WINDOW_END           Window end HH:MM exclusive (default: 05:00).
+#   AGENT_PROMOTE_WINDOW_TZ            IANA timezone for the window (default: Europe/Madrid).
+#   AGENT_PROMOTE_FORCE=1              Ignore cadence and night window; still no-ops if up to date.
 #   AGENT_PROMOTE_SECURITY_FORCE=0      Disable auto-force for verified security / production-urgent (default: on).
 #   AGENT_PROMOTE_DRY_RUN=1            Print plan only; no merge/push/release.
 #   AGENT_PROMOTE_CREATE_RELEASE=0     Skip GitHub release creation (default: create if missing).
@@ -18,20 +22,27 @@
 #   AGENT_PROMOTE_WAIT_MINUTES         Max wait when WAIT_DEPLOY=1 (default: 45).
 #   AGENT_GH_REPO                      Default satisfecho/pos.
 #
-# Exit codes: 0 = promoted or clean skip; 1 = error / blocked; 2 = skipped (cadence / disabled).
+# Exit codes: 0 = promoted or clean skip; 1 = error / blocked; 2 = skipped (cadence / window / disabled).
 #
 # Auto-force (security / urgent): when development is ahead and a pending commit
 # references issue #N that is labeled security or production-urgent, and a CLOSED
-# task for #N exists (agents2/tasks or done/), cadence is ignored so verified
-# security fixes ship to master (and amvara9) without waiting for the daily window.
+# task for #N exists (agents2/tasks or done/), cadence and night window are ignored so
+# verified security fixes ship to master (and amvara9) without waiting.
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# shellcheck source=lib/promote-window.sh
+source "$REPO_ROOT/scripts/lib/promote-window.sh"
+
 GH_REPO="${AGENT_GH_REPO:-satisfecho/pos}"
 INTERVAL_HOURS="${AGENT_PROMOTE_INTERVAL_HOURS:-24}"
+WINDOW_ENABLED="${AGENT_PROMOTE_WINDOW:-1}"
+WINDOW_START="${AGENT_PROMOTE_WINDOW_START:-02:00}"
+WINDOW_END="${AGENT_PROMOTE_WINDOW_END:-05:00}"
+WINDOW_TZ="${AGENT_PROMOTE_WINDOW_TZ:-Europe/Madrid}"
 FORCE="${AGENT_PROMOTE_FORCE:-0}"
 SECURITY_FORCE="${AGENT_PROMOTE_SECURITY_FORCE:-1}"
 DRY_RUN="${AGENT_PROMOTE_DRY_RUN:-0}"
@@ -104,7 +115,7 @@ maybe_auto_force_security_urgent() {
     fi
   done <<< "$nums"
   if [[ "$FORCE" == "1" && -n "$reason" ]]; then
-    log "auto-force: ${reason} - promote now (skip ${INTERVAL_HOURS}h cadence)"
+      log "auto-force: ${reason} - promote now (skip ${INTERVAL_HOURS}h cadence and night window)"
   fi
 }
 
@@ -208,6 +219,22 @@ log "master tip age ≈ ${AGE_HOURS}h (interval=${INTERVAL_HOURS}h force=${FORCE
 if [[ "$FORCE" != "1" && "$AGE_HOURS" -lt "$INTERVAL_HOURS" ]]; then
   log "skip: cadence not due yet (${AGE_HOURS}h < ${INTERVAL_HOURS}h). Set AGENT_PROMOTE_FORCE=1 to promote now."
   exit 2
+fi
+
+if [[ "$FORCE" != "1" && "$WINDOW_ENABLED" != "0" ]]; then
+  NOW_HHMM="$(TZ="$WINDOW_TZ" date +%H:%M)"
+  log "night window ${WINDOW_START}-${WINDOW_END} ${WINDOW_TZ} (now ${NOW_HHMM}; end exclusive)"
+  if ! AGENT_PROMOTE_WINDOW=1 \
+    AGENT_PROMOTE_WINDOW_START="$WINDOW_START" \
+    AGENT_PROMOTE_WINDOW_END="$WINDOW_END" \
+    AGENT_PROMOTE_WINDOW_TZ="$WINDOW_TZ" \
+    promote_window_allows_now "$NOW_HHMM"
+  then
+    log "skip: outside night promote window (${WINDOW_START}-${WINDOW_END} ${WINDOW_TZ}). Set AGENT_PROMOTE_FORCE=1 to promote now."
+    exit 2
+  fi
+elif [[ "$WINDOW_ENABLED" == "0" ]]; then
+  log "night window disabled (AGENT_PROMOTE_WINDOW=0)"
 fi
 
 SUBJECT="Merge development: release through ${VERSION} (${PROMOTE_REASON}; ${AHEAD} commit(s) from ${DEV_SHA})."

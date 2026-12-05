@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
@@ -6,8 +7,12 @@ import { Injectable } from '@angular/core';
 export class AudioService {
   private audioContext: AudioContext | null = null;
   private enabled = true;
+  private readonly platformId = inject(PLATFORM_ID);
 
   constructor() {
+    if (!isPlatformBrowser(this.platformId) || typeof window === 'undefined') {
+      return;
+    }
     // Initialize AudioContext (required for Web Audio API)
     try {
       this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -130,6 +135,7 @@ export class AudioService {
   playUrgentWaiterAlert(): void {
     if (!this.enabled || !this.audioContext) return;
     try {
+      void this.unlock();
       const ctx = this.audioContext;
       const now = ctx.currentTime;
       // Triple ascending beep
@@ -147,6 +153,66 @@ export class AudioService {
       }
     } catch (e) {
       console.warn('Failed to play urgent alert:', e);
+    }
+  }
+
+  /**
+   * Distinct dish-ready alert for floor staff (#496).
+   * Different from call-waiter (ascending triple) and kitchen new-order (double 500Hz).
+   * @param preset chime | bell | double
+   */
+  playDishReadyAlert(preset: string = 'chime'): void {
+    if (!this.enabled || !this.audioContext) return;
+    try {
+      void this.unlock();
+      const key = (preset || 'chime').toLowerCase();
+      if (key === 'bell') {
+        this.playTonePair(660, 880, 0.16, 0.12, 'triangle');
+      } else if (key === 'double') {
+        this.playTonePair(920, 920, 0.12, 0.18, 'sine');
+      } else {
+        // chime (default): descending soft pair
+        this.playTonePair(1040, 780, 0.14, 0.14, 'sine');
+      }
+    } catch (e) {
+      console.warn('Failed to play dish-ready alert:', e);
+    }
+  }
+
+  /** Resume AudioContext after a user gesture (browser autoplay policy). */
+  unlock(): Promise<void> {
+    if (!this.audioContext) return Promise.resolve();
+    if (this.audioContext.state === 'suspended') {
+      return this.audioContext.resume().catch(() => undefined);
+    }
+    return Promise.resolve();
+  }
+
+  private playTonePair(
+    freq1: number,
+    freq2: number,
+    durationSec: number,
+    gapSec: number,
+    type: OscillatorType
+  ): void {
+    if (!this.audioContext) return;
+    const ctx = this.audioContext;
+    const now = ctx.currentTime;
+    const tones = [
+      { f: freq1, start: now },
+      { f: freq2, start: now + durationSec + gapSec },
+    ];
+    for (const t of tones) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = t.f;
+      osc.type = type;
+      gain.gain.setValueAtTime(0.28, t.start);
+      gain.gain.exponentialRampToValueAtTime(0.01, t.start + durationSec);
+      osc.start(t.start);
+      osc.stop(t.start + durationSec + 0.02);
     }
   }
 

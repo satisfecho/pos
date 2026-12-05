@@ -1,0 +1,129 @@
+<div
+  class="ppd-overlay"
+  role="presentation"
+  (click)="onBackdropClick()"
+>
+  <div
+    class="ppd-sheet"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="productName()"
+    (click)="$event.stopPropagation()"
+    (touchstart)="onTouchStart($event)"
+    (touchend)="onTouchEnd($event)"
+  >
+    <div class="ppd-handle" aria-hidden="true">
+      <span class="ppd-handle-bar"></span>
+    </div>
+
+    <button
+      #closeBtn
+      type="button"
+      class="ppd-close"
+      [attr.aria-label]="'COMMON.CLOSE' | translate"
+      (click)="closed.emit()"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </svg>
+    </button>
+
+    @if (canGoPrev()) {
+      <button
+        type="button"
+        class="ppd-nav ppd-nav--prev"
+        [attr.aria-label]="'COMMON.PREVIOUS' | translate"
+        (click)="prev.emit()"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+    }
+    @if (canGoNext()) {
+      <button
+        type="button"
+        class="ppd-nav ppd-nav--next"
+        [attr.aria-label]="'COMMON.NEXT' | translate"
+        (click)="next.emit()"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    }
+
+    <div class="ppd-content">
+      <div class="ppd-image-wrap">
+        @if (imageUrl()) {
+          <img class="ppd-image" [src]="imageUrl()!" [alt]="productName()" />
+        } @else {
+          <div class="ppd-image-placeholder" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+          </div>
+        }
+        <div class="ppd-badges">
+          <ng-content select="[ppdBadges]"></ng-content>
+        </div>
+      </div>
+
+      <div class="ppd-info">
+        <div class="ppd-header">
+          <h2 class="ppd-name">{{ productName() }}</h2>
+          <span class="ppd-price">
+            @if (listPriceLabel()) {
+              <span class="ppd-list-price">{{ listPriceLabel() }}</span>
+            }
+            {{ priceLabel() }}
+            @if (promoLabel()) {
+              <span class="ppd-promo">{{ promoLabel() }}</span>
+            }
+          </span>
+        </div>
+
+        @if (stockLeft(); as left) {
+          <p class="ppd-stock">{{ 'MENU.STOCK_ONLY_LEFT' | translate:{ count: left } }}</p>
+        }
+
+        <ng-content select="[ppdMeta]"></ng-content>
+
+        @if (description()?.trim()) {
+          <div class="ppd-section">
+            <h3>{{ 'MENU.DESCRIPTION' | translate }}</h3>
+            <p>{{ description() }}</p>
+          </div>
+        }
+
+        @if (ingredients()?.trim()) {
+          <div class="ppd-section ppd-section--ingredients">
+            <h3>{{ 'MENU.INGREDIENTS' | translate }}</h3>
+            <p>{{ ingredients() }}</p>
+          </div>
+        }
+
+        <ng-content select="[ppdExtra]"></ng-content>
+      </div>
+    </div>
+
+    @if (showAdd()) {
+      <div class="ppd-footer">
+        <button
+          type="button"
+          class="ppd-add"
+          [disabled]="addDisabled()"
+          (click)="add.emit()"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          {{ addLabel() }}
+        </button>
+      </div>
+    }
+  </div>
+</div>

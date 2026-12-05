@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     db_user: str = Field(default="pos", validation_alias="DB_USER")
     db_password: str = Field(default="pos", validation_alias="DB_PASSWORD")
     db_name: str = Field(default="pos", validation_alias="DB_NAME")
+    # SQLAlchemy QueuePool (explicit; do not rely on 5+10 defaults). See docs/0107-*.
+    db_pool_size: int = Field(default=10, validation_alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=20, validation_alias="DB_MAX_OVERFLOW")
+    db_pool_timeout: int = Field(default=30, validation_alias="DB_POOL_TIMEOUT")
+    db_pool_recycle: int = Field(default=1800, validation_alias="DB_POOL_RECYCLE")
 
     secret_key: str = Field(
         default="CHANGE_THIS_IN_PRODUCTION", validation_alias="SECRET_KEY"
@@ -342,6 +347,27 @@ class Settings(BaseSettings):
         default=5,
         validation_alias="RATE_LIMIT_PASSWORD_RESET_PER_HOUR",
         description="Max password-reset email requests per IP per hour",
+    )
+    # Tenant MCP (#494) — dedicated buckets (Redis counters + SlowAPI on /mcp)
+    mcp_platform_enabled: bool = Field(
+        default=True,
+        validation_alias="MCP_PLATFORM_ENABLED",
+        description="Platform kill switch for tenant MCP endpoint",
+    )
+    rate_limit_mcp_per_key_per_minute: int = Field(
+        default=60, validation_alias="RATE_LIMIT_MCP_PER_KEY_PER_MINUTE"
+    )
+    rate_limit_mcp_per_key_per_hour: int = Field(
+        default=1000, validation_alias="RATE_LIMIT_MCP_PER_KEY_PER_HOUR"
+    )
+    rate_limit_mcp_per_tenant_per_minute: int = Field(
+        default=120, validation_alias="RATE_LIMIT_MCP_PER_TENANT_PER_MINUTE"
+    )
+    rate_limit_mcp_heavy_per_minute: int = Field(
+        default=10, validation_alias="RATE_LIMIT_MCP_HEAVY_PER_MINUTE"
+    )
+    rate_limit_mcp_write_per_minute: int = Field(
+        default=20, validation_alias="RATE_LIMIT_MCP_WRITE_PER_MINUTE"
     )
 
     # Club loyalty wallet (optional; see docs/0066-club-loyalty.md — PassKit / Google Wallet)

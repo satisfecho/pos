@@ -24,6 +24,7 @@ import { TranslationsComponent } from '../translations/translations.component';
 import { KitchenStationsSettingsComponent } from './kitchen-stations-settings.component';
 import { LoyaltySettingsComponent } from './loyalty-settings.component';
 import { PrintSettingsComponent } from './print-settings.component';
+import { McpSettingsComponent } from './mcp-settings.component';
 import { PromoSettingsComponent } from './promo-settings.component';
 import { RestaurantGroupSettingsComponent } from './restaurant-group-settings.component';
 import { DeliveryIntegrationsSettingsComponent } from './delivery-integrations-settings.component';
@@ -49,6 +50,7 @@ type SettingsSectionId =
   | 'kitchen-stations'
   | 'loyalty'
   | 'printing'
+  | 'mcp'
   | 'promos'
   | 'restaurant-group'
   | 'social-posts'
@@ -67,6 +69,8 @@ const SETTINGS_SECTION_ALIASES: Record<string, SettingsSectionId> = {
   'delivery-integrations': 'delivery',
   openinghours: 'hours',
   'opening-hours': 'hours',
+  integrations: 'mcp',
+  'api-mcp': 'mcp',
 };
 
 /** Public hash slug per section (e.g. `/settings#openinghours`). */
@@ -85,6 +89,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
   'kitchen-stations': 'kitchen-stations',
   loyalty: 'loyalty',
   printing: 'printing',
+  mcp: 'mcp',
   promos: 'promos',
   'restaurant-group': 'restaurant-group',
   'social-posts': 'social-posts',
@@ -109,6 +114,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
     KitchenStationsSettingsComponent,
     LoyaltySettingsComponent,
     PrintSettingsComponent,
+    McpSettingsComponent,
     PromoSettingsComponent,
     RestaurantGroupSettingsComponent,
     DeliveryIntegrationsSettingsComponent,
@@ -305,6 +311,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           <button
             type="button"
             class="settings-nav-item"
+            data-testid="settings-mcp-tab"
+            [class.active]="activeSection() === 'mcp'"
+            (click)="selectSection('mcp')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span>{{ 'SETTINGS.MCP_TAB' | translate }}</span>
+          </button>
+          <button
+            type="button"
+            class="settings-nav-item"
             data-testid="settings-promos-tab"
             [class.active]="activeSection() === 'promos'"
             (click)="selectSection('promos')">
@@ -449,6 +468,21 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                   </div>
                 </div>
               }
+              <div class="divider"></div>
+              <h3 class="subsection-title">{{ 'SETTINGS.STAFF_HOME_MODE' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.STAFF_HOME_MODE_HINT' | translate }}</p>
+              <div class="form-group">
+                <label for="staff_home_mode">{{ 'SETTINGS.STAFF_HOME_MODE' | translate }}</label>
+                <select
+                  id="staff_home_mode"
+                  name="staff_home_mode"
+                  [(ngModel)]="formData.staff_home_mode"
+                  data-testid="settings-staff-home-mode"
+                >
+                  <option value="dashboard">{{ 'SETTINGS.STAFF_HOME_DASHBOARD' | translate }}</option>
+                  <option value="tables_canvas">{{ 'SETTINGS.STAFF_HOME_TABLES_CANVAS' | translate }}</option>
+                </select>
+              </div>
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="cancel()">{{ 'SETTINGS.CANCEL' | translate }}</button>
                 <button type="submit" class="btn btn-primary" [disabled]="saving()">
@@ -841,6 +875,8 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           <app-loyalty-settings />
         } @else if (activeSection() === 'printing') {
           <app-print-settings />
+        } @else if (activeSection() === 'mcp') {
+          <app-mcp-settings />
         } @else if (activeSection() === 'promos') {
           <app-promo-settings />
         } @else if (activeSection() === 'social-posts') {
@@ -4345,6 +4381,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     ccc: null,
     default_tax_id: null,
     price_display_mode: 'inclusive' as 'inclusive' | 'exclusive',
+    staff_home_mode: 'dashboard' as 'dashboard' | 'tables_canvas',
     billing_customer_import_match: 'email_then_tax_id' as 'email_then_tax_id' | 'tax_id_then_email',
     opening_hours: null,
     currency_code: 'EUR',
@@ -4715,6 +4752,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
             ...DEFAULT_TENANT_UI_MODULES,
             ...(settings.ui_modules || {}),
           },
+          staff_home_mode:
+            settings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard',
           clock_qr_active: settings.clock_qr_active ?? false,
           clock_qr_location_verify: settings.clock_qr_location_verify ?? false,
           fiscal_mode:
@@ -6048,6 +6087,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
       ...DEFAULT_TENANT_UI_MODULES,
       ...(this.formData.ui_modules || {}),
     };
+    updateData.staff_home_mode =
+      this.formData.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
 
     if (updateData.stripe_secret_key === '') {
       delete updateData.stripe_secret_key;
@@ -6092,6 +6133,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.reservation_agent_platform_allowlisted =
           updatedSettings.reservation_agent_platform_allowlisted ?? true;
         this.api.applyTenantUiModulesFromSettings(updatedSettings);
+        this.api.applyStaffHomeModeFromSettings(updatedSettings);
+        this.formData.staff_home_mode =
+          updatedSettings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();

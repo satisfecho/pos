@@ -1,4 +1,5 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import {
   Observable,
@@ -14,6 +15,7 @@ import {
 } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LanguageService } from './language.service';
+import { normalizeStaffHomeMode, type StaffHomeMode } from '../shared/staff-home';
 
 // Interfaces
 export type UserRole = 'owner' | 'admin' | 'kitchen' | 'bartender' | 'waiter' | 'receptionist' | 'accountant' | 'courier' | 'provider' | 'platform_operator';
@@ -1079,6 +1081,62 @@ export interface PrintAgent {
   token?: string;
 }
 
+/** Tenant MCP integration (#494) */
+export interface McpRateLimits {
+  per_key_per_minute: number;
+  per_key_per_hour: number;
+  per_tenant_per_minute: number;
+  heavy_report_per_minute: number;
+  write_menu_per_minute: number;
+}
+
+export interface McpSettings {
+  mcp_enabled: boolean;
+  mcp_admin_may_manage_keys: boolean;
+  platform_enabled: boolean;
+  server_url: string;
+  can_manage_keys: boolean;
+  rate_limits?: McpRateLimits;
+}
+
+export interface McpClientConfig {
+  transport: string;
+  url: string;
+  headers: Record<string, string>;
+  claude_desktop_mcp_remote?: {
+    command: string;
+    args: string[];
+    env: Record<string, string>;
+  };
+  rate_limits?: McpRateLimits;
+}
+
+export interface McpKey {
+  id: number;
+  name: string;
+  scope: string;
+  token_prefix: string;
+  created_by_user_id?: number | null;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at?: string | null;
+  active: boolean;
+  /** Present only on create/rotate */
+  token?: string;
+  client_config?: McpClientConfig;
+}
+
+export interface McpAuditEvent {
+  id: number;
+  key_id: number | null;
+  tool_name: string;
+  args_summary: string;
+  client_ip: string | null;
+  success: boolean;
+  error_message: string | null;
+  created_at: string | null;
+}
+
 export interface LoyaltyMembership {
   id: number;
   tenant_id: number;
@@ -1137,6 +1195,8 @@ export interface Product {
   kitchen_station_id?: number | null;
   /** Ready-made / packaged: order lines skip kitchen/bar KDS (#454) */
   skip_kitchen?: boolean;
+  /** Serving course 1-9 for KDS pacing (#511); default 1 */
+  course?: number;
   /** Optional expected prep minutes for kitchen SLA; null = use category default */
   expected_prep_minutes?: number | null;
   /** Sellable-unit stock alert (Products UI) */
@@ -1186,6 +1246,8 @@ export interface KitchenDisplaySettings {
   orange_percent?: number;
   red_percent?: number;
   expected_prep_by_category?: Record<string, number>;
+  /** When true, later courses start held on KDS until fire (#511) */
+  course_pacing_enabled?: boolean;
 }
 
 /** Delivery marketplace (Uber Eats / Glovo / Deliveroo-style) admin integration */
@@ -1689,6 +1751,10 @@ export interface OrderItem {
   kitchen_station_route?: string | null;
   /** Ready-made line: hidden from kitchen/bar displays (#454) */
   skip_kitchen?: boolean;
+  /** Serving course 1-9 for KDS pacing (#511) */
+  course?: number;
+  /** Staged on KDS until fire (#511) */
+  held?: boolean;
 }
 
 /** Server-issued fiscal invoice metadata (VeriFactu preparation). */
@@ -2088,6 +2154,8 @@ export interface TenantSettings {
   default_tax_id?: number | null;
   /** inclusive (default) | exclusive — how unit prices are shown; billing stays inclusive (#455) */
   price_display_mode?: 'inclusive' | 'exclusive' | string | null;
+  /** dashboard (default) | tables_canvas — staff login / brand home (#510) */
+  staff_home_mode?: 'dashboard' | 'tables_canvas' | string | null;
   /** Billing customer CSV upsert key order (#467). Default email_then_tax_id. */
   billing_customer_import_match?: 'email_then_tax_id' | 'tax_id_then_email' | string | null;
   logo_filename?: string | null;
@@ -2226,6 +2294,17 @@ export interface TenantSettings {
   thermal_paper_mm?: 58 | 80 | number | null;
   /** escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY). */
   thermal_print_protocol?: 'escpos' | 'plain' | string | null;
+  /** Floor dish-ready alerts when kitchen marks ready (#496). Default on. */
+  dish_ready_alert_enabled?: boolean | null;
+  /** Sound preset: chime | bell | double */
+  dish_ready_alert_sound?: 'chime' | 'bell' | 'double' | string | null;
+  /** Allow Navigator.vibrate on dish-ready (browser-dependent). Default on. */
+  dish_ready_alert_vibrate?: boolean | null;
+  /**
+   * When true, ready/pickup alerts go to all floor roles (#497).
+   * Default false: assigned waiter + managers only (unassigned → managers only).
+   */
+  dish_ready_alert_broadcast?: boolean | null;
   /** Fiscal regime hint (e.g. DE, ES); independent of VeriFactu/TSE mode switches */
   fiscal_country?: string | null;
   /** Germany TSE / KassenSichV: off | test | live */
@@ -2448,6 +2527,7 @@ export interface TenantProduct {
 export class ApiService {
   private http = inject(HttpClient);
   private language = inject(LanguageService);
+  private platformId = inject(PLATFORM_ID);
   private apiUrl = environment.apiUrl;
   private wsUrl = environment.wsUrl;
 
@@ -2464,6 +2544,8 @@ export class ApiService {
   tenantUiModules = signal<Record<TenantUiModuleKey, boolean>>({ ...DEFAULT_TENANT_UI_MODULES });
   /** Tenant `name` from settings (staff sidebar branding); cleared on logout. */
   tenantDisplayName = signal<string | null>(null);
+  /** Staff login / brand home landing (#510); default dashboard. */
+  staffHomeMode = signal<StaffHomeMode>('dashboard');
 
   private orderUpdates = new Subject<any>();
   private reservationUpdates = new Subject<any>();
@@ -2474,6 +2556,11 @@ export class ApiService {
   reservationUpdates$ = this.reservationUpdates.asObservable();
 
   constructor() {
+    // Skip auth HTTP during prerender/SSR so marketing builds do not hang without an API (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      this.authInitialCheckDone$.next(true);
+      return;
+    }
     this.checkAuth()
       .pipe(finalize(() => this.authInitialCheckDone$.next(true)))
       .subscribe();
@@ -2749,6 +2836,7 @@ export class ApiService {
     this.tenantUiModulesResolved.set(false);
     this.tenantUiModules.set({ ...DEFAULT_TENANT_UI_MODULES });
     this.tenantDisplayName.set(null);
+    this.staffHomeMode.set('dashboard');
     this.disconnectWebSocket();
     return this.http.post(`${this.apiUrl}/logout`, {}).pipe(
       catchError(() => of(undefined))
@@ -3524,6 +3612,14 @@ export class ApiService {
     });
   }
 
+  holdOrderItem(orderId: number, itemId: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/hold`, {});
+  }
+
+  fireOrderItem(orderId: number, itemId: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/fire`, {});
+  }
+
   removeOrderItem(tableToken: string, orderId: number, itemId: number, sessionId?: string, reason?: string): Observable<any> {
     let url = `${this.apiUrl}/menu/${tableToken}/order/${orderId}/items/${itemId}`;
     const params: string[] = [];
@@ -3890,6 +3986,23 @@ export class ApiService {
       `${this.apiUrl}/orders/${orderId}/staff-urgent`,
       { urgent }
     );
+  }
+
+  /** Kitchen/bar: re-ping floor that ready food is waiting (#497). */
+  sendOrderPickupNotice(orderId: number): Observable<{
+    order_id: number;
+    notified: boolean;
+    cooldown_sec: number;
+    assigned_waiter_id?: number | null;
+    broadcast?: boolean;
+  }> {
+    return this.http.post<{
+      order_id: number;
+      notified: boolean;
+      cooldown_sec: number;
+      assigned_waiter_id?: number | null;
+      broadcast?: boolean;
+    }>(`${this.apiUrl}/orders/${orderId}/pickup-notice`, {});
   }
 
   // Billing customers (Factura)
@@ -4301,6 +4414,12 @@ export class ApiService {
     this.tenantUiModulesResolved.set(true);
   }
 
+  applyStaffHomeModeFromSettings(
+    settings: Pick<TenantSettings, 'staff_home_mode'> | null | undefined
+  ): void {
+    this.staffHomeMode.set(normalizeStaffHomeMode(settings?.staff_home_mode));
+  }
+
   /** For route guards: loads settings once per session (after login). */
   ensureTenantUiModulesLoaded(): Observable<void> {
     if (this.tenantUiModulesResolved()) {
@@ -4327,6 +4446,7 @@ export class ApiService {
     return this.http.get<TenantSettings>(`${this.apiUrl}/tenant/settings`).pipe(
       tap((s) => {
         this.applyTenantUiModulesFromSettings(s);
+        this.applyStaffHomeModeFromSettings(s);
         const n = typeof s?.name === 'string' ? s.name.trim() : '';
         this.tenantDisplayName.set(n || null);
       })
@@ -4336,6 +4456,8 @@ export class ApiService {
   updateTenantSettings(settings: Partial<TenantSettings>): Observable<TenantSettings> {
     return this.http.put<TenantSettings>(`${this.apiUrl}/tenant/settings`, settings).pipe(
       tap((s) => {
+        this.applyTenantUiModulesFromSettings(s);
+        this.applyStaffHomeModeFromSettings(s);
         if (typeof s?.name === 'string') {
           const n = s.name.trim();
           this.tenantDisplayName.set(n || null);
@@ -4975,6 +5097,46 @@ export class ApiService {
 
   revokePrintAgent(agentId: number): Observable<PrintAgent> {
     return this.http.delete<PrintAgent>(`${this.apiUrl}/tenant/print-agents/${agentId}`);
+  }
+
+  getMcpSettings(): Observable<McpSettings> {
+    return this.http.get<McpSettings>(`${this.apiUrl}/tenant/mcp/settings`);
+  }
+
+  updateMcpSettings(body: {
+    mcp_enabled?: boolean;
+    mcp_admin_may_manage_keys?: boolean;
+  }): Observable<McpSettings> {
+    return this.http.put<McpSettings>(`${this.apiUrl}/tenant/mcp/settings`, body);
+  }
+
+  listMcpKeys(): Observable<McpKey[]> {
+    return this.http.get<McpKey[]>(`${this.apiUrl}/tenant/mcp/keys`);
+  }
+
+  createMcpKey(body: { name: string; scope: string }): Observable<McpKey> {
+    return this.http.post<McpKey>(`${this.apiUrl}/tenant/mcp/keys`, body);
+  }
+
+  rotateMcpKey(keyId: number, body?: { name?: string }): Observable<McpKey> {
+    return this.http.post<McpKey>(`${this.apiUrl}/tenant/mcp/keys/${keyId}/rotate`, body || {});
+  }
+
+  revokeMcpKey(keyId: number): Observable<McpKey> {
+    return this.http.delete<McpKey>(`${this.apiUrl}/tenant/mcp/keys/${keyId}`);
+  }
+
+  listMcpActivity(opts?: {
+    limit?: number;
+    key_id?: number;
+  }): Observable<{ events: McpAuditEvent[]; count: number }> {
+    const params: Record<string, string> = {};
+    if (opts?.limit != null) params['limit'] = String(opts.limit);
+    if (opts?.key_id != null) params['key_id'] = String(opts.key_id);
+    return this.http.get<{ events: McpAuditEvent[]; count: number }>(
+      `${this.apiUrl}/tenant/mcp/activity`,
+      { params },
+    );
   }
 
   submitPublicWaitingList(

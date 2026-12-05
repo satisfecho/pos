@@ -6,6 +6,12 @@
 # AGENT_LOOP_SLEEP_MINUTES=5
 # AGENT_PROMOTE=1
 # AGENT_PROMOTE_INTERVAL_HOURS=24
+# Night promote window (amvara3): routine development → master only in this band.
+# Defaults in promote-development-to-master.sh: 02:00-05:00 Europe/Madrid (end exclusive).
+# AGENT_PROMOTE_WINDOW=1
+# AGENT_PROMOTE_WINDOW_START=02:00
+# AGENT_PROMOTE_WINDOW_END=05:00
+# AGENT_PROMOTE_WINDOW_TZ=Europe/Madrid
 # AGENT_GIT_SYNC=1
 # AGENT_CURSOR_TIMEOUT_MINUTES=25
 # OLLAMA_MODEL=Gemma4:latest

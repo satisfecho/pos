@@ -21,6 +21,8 @@ _A point-of-sale system with a customer-facing menu, table management, and reser
 
 **[Try the live demo →](https://satisfecho.de/)**
 
+**Discoverability:** Live site [satisfecho.de](https://satisfecho.de/). For crawlers and AI assistants, see [`/llms.txt`](https://satisfecho.de/llms.txt) and [docs/0055-public-seo.md](docs/0055-public-seo.md). Search tip: **"Satisfecho POS"** / **"open-source restaurant POS"**.
+
 ---
 </div>
 
@@ -87,7 +89,7 @@ Kitchen display and customer menu - a quick visual sense of the product.
 | **Kitchen display** | Dedicated full-screen view at `/kitchen`: large order cards, auto-refresh and WebSocket updates, optional sound on new orders. Read-only; same access as Orders. See [docs/0015-kitchen-display.md](docs/0015-kitchen-display.md). |
 | **Reports** | Sales & revenue at `/reports` (owner/admin/**accountant**): date range, summary (total revenue, order count, average payment per client), reservation count and by source (public/staff), by product/category/table/waiter, **by payment method** (cash/card/etc. from payment legs; daily + category/table), charts, CSV/Excel export. Accountant is reports-only (`report:read`). See [docs/0016-reports.md](docs/0016-reports.md). |
 | **Payments** | **Stripe** and **Revolut** (online checkout on the customer menu; per-tenant configuration in **Settings**). **Cash** and **card terminal (dataphone)** when staff marks the order paid. Optional **immediate payment required** (checkout opens right after placing order). Revolut sandbox and redirect URLs: [docs/REVOLUT.md](docs/REVOLUT.md). |
-| **Tables** | Table management, QR codes, canvas view. Table activation and 4-digit PIN so only present guests can order; PIN rate limiting via Redis. See [docs/0009-table-pin-security.md](docs/0009-table-pin-security.md). |
+| **Tables** | Table management, QR codes, canvas view. QR print/display cards show a large table label and the public platform host (same origin as the menu QR URL). Table activation and 4-digit PIN so only present guests can order; PIN rate limiting via Redis. See [docs/0009-table-pin-security.md](docs/0009-table-pin-security.md). |
 | **Staff navigation** | After sign-in, the sidebar matches operational areas: **Dashboard**, **My shift** (optional), **Orders**, **Reservations** and **Guest feedback** (when the reservations module is enabled), **Tables** (list and canvas), **Kitchen** and **Bar** displays, **Customers**, **Products**, **Catalog** (when the providers module is enabled), **Reports**, **Working plan**, **Inventory** (items, suppliers, purchase orders, stock, reports - admin), **Users**, **Contracts** (when permitted), **Settings** (admin). |
 | **Reservations** | Staff: list, create, edit, seat, finish, cancel at `/reservations`. **Client notes** (from the customer at booking) and **owner notes** (internal staff notes). **Client technical info** (IP, user-agent, browser fingerprint, screen size) is recorded for public bookings and visible to staff. **No-show**: mark no-shows and **send reminders** by email and/or **WhatsApp** (when Twilio is configured). Public: book at `/book/:tenantId`, view/cancel at `/reservation?token=...`. **Waiting list:** public join at `/waitlist/:tenantId` (linked from the book page); staff manage the queue on the Reservations waiting-list tab. Table status: available / reserved / occupied. Optional **LiveKit** voice/chat agent (tenant Settings toggle, default off; platform LiveKit + optional env allowlist) calls the same public book/cancel APIs - see [docs/0093-livekit-reservation-agents.md](docs/0093-livekit-reservation-agents.md). See [docs/0011-table-reservation-user-guide.md](docs/0011-table-reservation-user-guide.md). |
 | **Price display** | Settings → Taxes: show guest menu unit prices tax-inclusive (default) or tax-exclusive. Staff/receipt/courier payable totals stay aligned with server billed amounts. See [docs/0094-price-display-mode.md](docs/0094-price-display-mode.md). |
@@ -105,6 +107,7 @@ Kitchen display and customer menu - a quick visual sense of the product.
 | **Tenant branding (public)** | Per-tenant **background colour**, **primary button colour** (blue OOBE default when unset), and **header background image** for book, menu, waitlist, delivery, feedback, and reservation-view pages. Set in Settings → Business profile; optional dark overlay when a header image is used. See [docs/0028-tenant-public-branding.md](docs/0028-tenant-public-branding.md). |
 | **Public features (marketing)** | Product capabilities for prospects at **`/features`** (no login). Linked from the landing nav (“View all features”); uses the same landing site footer as the home page. |
 | **Public about** | Company / About us at **`/about`** (no login). Names **Amvara Consulting S.L.**; linked from marketing nav and footer Support. |
+| **Public news** | Product news / blog at **`/news`** (no login; `/blog` alias). Repo markdown under `front/public/news/`; weekly agent **013**. Docs: `docs/0109-public-news-blog.md`. |
 
 Planned, not yet implemented: Order Phase 4 (batch operations, audit, item replacement) and a stricter “must pay before continuing” flow. Further security items (for example CAPTCHA after failed logins) are in [ROADMAP.md](ROADMAP.md).
 
@@ -170,6 +173,7 @@ So, you really want to get your hands dirty and install? Then continue reading. 
 | **Public features (marketing)** | http://localhost:4202/features |
 | **Public pricing** | http://localhost:4202/pricing |
 | **Public about** | http://localhost:4202/about |
+| **Public news** | http://localhost:4202/news |
 | **Public guest feedback** | http://localhost:4202/feedback/{tenantId} |
 | **Public Satisfecho Delivery (example tenant 1)** | http://localhost:4202/delivery/1 |
 | **Provider login** | http://localhost:4202/provider/login |
@@ -297,6 +301,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file config
 - **Database:** Use strong credentials; do not commit `config.env`.
 - **Stripe:** Use live keys in production. Set them per tenant in Settings.
 - **Rate limiting:** Global and per-route limits (login, register, payments, public menu, uploads, admin/management) use Redis. See [docs/0020-rate-limiting-production.md](docs/0020-rate-limiting-production.md). Table PIN attempts stay rate-limited.
+- **Tenant MCP (#494):** Optional Claude / MCP integration keys in Settings → MCP; Streamable HTTP at `/mcp` with hashed Bearer secrets, scopes, audit, and `RATE_LIMIT_MCP_*`. See [docs/0108-tenant-mcp.md](docs/0108-tenant-mcp.md).
 
 ---
 

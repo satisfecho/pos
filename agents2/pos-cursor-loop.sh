@@ -28,6 +28,7 @@ MKT_PREFLIGHT="${REPO_ROOT}/scripts/marketing-repos-preflight.sh"
 ENH_REVIEW_FILE="${SCRIPTDIR}/008-enhancement-reviewer/time-of-last-review.txt"
 ENH_PREFLIGHT="${REPO_ROOT}/scripts/enhancement-reviewer-preflight.sh"
 UPSTREAM_PREFLIGHT="${REPO_ROOT}/scripts/upstream-repos-preflight.sh"
+WEEKLY_BLOG_PREFLIGHT="${REPO_ROOT}/scripts/weekly-blog-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
@@ -102,7 +103,7 @@ cursor_agent_timeout_seconds_for() {
     handoff) mins="${AGENT_HANDOFF_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     closing) mins="${AGENT_CLOSING_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     committer) mins="${AGENT_COMMITTER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
-    log|marketing|enhancement|upstream) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
+    log|marketing|enhancement|upstream|blog) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
     *) mins="${AGENT_CURSOR_TIMEOUT_MINUTES:-25}" ;;
   esac
   echo $((mins * 60))
@@ -184,11 +185,14 @@ advisory_linked_in_root_tasks() {
   return 1
 }
 
-# ISO timestamp from first line of time-of-last-review.txt, or empty.
+# ISO timestamp from the *latest* stamp line in time-of-last-review.txt, or empty.
+# File is append-only (then rotated); using head -1 left docker logs --since stuck on
+# the first ever stamp and re-escalated stale ASGI hits (#491 / #486).
 # grep exits 1 when no match; with set -o pipefail that must not fail the caller.
 last_review_iso_utc() {
   [[ -f "$LAST_REVIEW_FILE" ]] || return 0
-  head -1 "$LAST_REVIEW_FILE" | grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z' | head -1 || true
+  grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z' "$LAST_REVIEW_FILE" 2>/dev/null \
+    | tail -1 || true
 }
 
 # True if gh stderr file looks like auth failure (401, bad token, not logged in).
@@ -321,8 +325,25 @@ prepare_001_preflight_context() {
     echo "=== Docker log incident heuristics (pos-front, pos-back, pos-haproxy, pos-postgres) ==="
   } >>"$ctx"
 
+  # Cap append-only 001 stamp so lookback stays recent (same pattern as 008).
+  if [[ -x "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" ]]; then
+    "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" >/dev/null 2>&1 || true
+  fi
+
   local last_iso
   last_iso=$(last_review_iso_utc)
+  # Hard cap lookback so a stale stamp (or long Docker buffer) cannot keep matching
+  # already-fixed Exception in ASGI lines after a severe issue was closed (#492 / #491).
+  local max_h="${AGENT_001_LOG_LOOKBACK_MAX_HOURS:-24}"
+  if [[ -n "$last_iso" ]] && [[ "$max_h" =~ ^[0-9]+$ ]] && (( max_h > 0 )); then
+    local cutoff
+    cutoff=$(date -u -d "${max_h} hours ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+      || date -u -v-"${max_h}"H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
+      || true)
+    if [[ -n "$cutoff" ]] && [[ "$last_iso" < "$cutoff" ]]; then
+      last_iso="$cutoff"
+    fi
+  fi
   local log_args=()
   if [[ -n "$last_iso" ]]; then
     log_args=(--since "$last_iso")
@@ -544,6 +565,8 @@ committer_paths_all_local_stamp_allowlist() {
       agents2/008-enhancement-reviewer/last-scan.json) ;;
       agents2/011-upstream-monitor/time-of-last-review.txt) ;;
       agents2/011-upstream-monitor/last-scan.json) ;;
+      agents2/013-weekly-blog/time-of-last-review.txt) ;;
+      agents2/013-weekly-blog/last-scan.json) ;;
       *) return 1 ;;
     esac
   done < <(committer_changed_paths)
@@ -627,6 +650,9 @@ append_001_local_no_cursor_stamp() {
   line="${iso} UTC | 001 local (no cursor-agent) | FEAT: 0 | NEW: 0 | G001_GH_OK=${G001_GH_OK} G001_UNTRACKED_ISSUES=${G001_UNTRACKED_ISSUES} G001_UNTRACKED_ADVISORIES=${G001_UNTRACKED_ADVISORIES:-0} G001_LOG_SIGNALS=${G001_LOG_SIGNALS} | digest: ${ctx}"
   mkdir -p "$(dirname "$LAST_REVIEW_FILE")"
   printf '%s\n\n' "$line" >>"$LAST_REVIEW_FILE"
+  if [[ -x "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" ]]; then
+    "${REPO_ROOT}/scripts/rotate-001-time-of-last-review.sh" >/dev/null 2>&1 || true
+  fi
   {
     echo ""
     echo "=== 001 cursor-agent skipped (local log reviewer) ==="
@@ -917,6 +943,75 @@ Then follow 011-upstream-monitor.md — for relevant CHANGE lines only, open at 
   fi
 }
 
+# G013_* set by scripts/weekly-blog-preflight.sh
+prepare_013_preflight_context() {
+  local ctx="$1"
+  G013_OK=0
+  G013_DAYS_SINCE_LAST_REVIEW=999
+  G013_WEEKLY_DUE=0
+  G013_MATERIAL=0
+  mkdir -p "$(dirname "$ctx")"
+  if [[ ! -x "$WEEKLY_BLOG_PREFLIGHT" ]]; then
+    echo "G013 preflight script missing: $WEEKLY_BLOG_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  WEEKLY_BLOG_PREFLIGHT_READONLY="${2:-1}" POS_REPO_ROOT="$REPO_ROOT" bash "$WEEKLY_BLOG_PREFLIGHT" "$ctx" || true
+  local line
+  while IFS= read -r line; do
+    case "$line" in
+      G013_OK=*) eval "$line" 2>/dev/null || true ;;
+      G013_DAYS_SINCE_LAST_REVIEW=*) eval "$line" 2>/dev/null || true ;;
+      G013_WEEKLY_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G013_MATERIAL=*) eval "$line" 2>/dev/null || true ;;
+      G013_CHANGELOG_HITS=*) eval "$line" 2>/dev/null || true ;;
+      G013_CLOSED_HITS=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G013_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_013_cursor_agent() {
+  [[ "${AGENT_WEEKLY_BLOG_ALWAYS:-0}" == "1" ]] && return 0
+  [[ "${AGENT_013_SKIP_PREFLIGHT:-0}" == "1" ]] && return 0
+  [[ "${G013_OK:-0}" != "1" ]] && return 1
+  [[ "${G013_WEEKLY_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_weekly_blog() {
+  echo "-----> weekly blog (013) <----"
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/013-latest-context.txt"
+  prepare_013_preflight_context "$ctx" 1
+  echo "----- 013 preflight digest: $ctx"
+  if should_run_013_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- weekly blog (013) (skip: cursor-agent not on PATH)" >&2
+      WEEKLY_BLOG_PREFLIGHT_READONLY=0 POS_REPO_ROOT="$REPO_ROOT" bash "$WEEKLY_BLOG_PREFLIGHT" "$ctx" >/dev/null 2>&1 || true
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- weekly blog (013) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 013: Read the preflight digest first (absolute path): $ctx
+Then follow 013-weekly-blog.md — if material, publish at most one English post under front/public/news/ (update index.json + sitemap). If empty week, open a needs-human issue (Discord only when POS_NEWS_DISCORD_WEBHOOK_URL is set). Do not invent filler. Stamp agents2/013-weekly-blog/time-of-last-review.txt. Do your job."
+    run_agent "weekly blog (013)" \
+      "true" \
+      "013-weekly-blog.md" \
+      "$msg" \
+      "blog"
+    WEEKLY_BLOG_PREFLIGHT_READONLY=0 POS_REPO_ROOT="$REPO_ROOT" bash "$WEEKLY_BLOG_PREFLIGHT" "$ctx" >/dev/null 2>&1 || true
+  else
+    if [[ "${G013_WEEKLY_DUE:-0}" != "1" ]]; then
+      echo "----- weekly blog (013) (skip: weekly not due; days=${G013_DAYS_SINCE_LAST_REVIEW:-?})"
+    else
+      echo "----- weekly blog (013) (skip: preflight not OK)"
+    fi
+    echo "----- Override: AGENT_WEEKLY_BLOG_ALWAYS=1 or AGENT_013_SKIP_PREFLIGHT=1"
+  fi
+}
+
 step_feat() {
   if ! any_root_task_glob 'FEAT-*.md'; then
     echo "----- feature coding (FEAT) (skip: no FEAT-*.md — no sync, no agent)"
@@ -1168,6 +1263,7 @@ run_full_cycle() {
   run_step "005 marketing repos" step_marketing_repos
   run_step "008 enhancement reviewer" step_enhancement_reviewer
   run_step "011 upstream monitor" step_upstream_monitor
+  run_step "013 weekly blog" step_weekly_blog
   run_step "006b feat stale-reject" step_feat_stale_reject
   local i=0
   local has_feat has_actionable_feat
@@ -1215,6 +1311,7 @@ Usage: $(basename "$0") [COMMAND]
     marketing, mkt, 005      Marketing repos reviewer (NNN_slug org repos → deploy / FEAT-MKT)
     enhancement, enhance, 008  Enhancement reviewer (weekly docs/demo/queue sweep → FEAT-0 / NEW-0)
     upstream, 011            Upstream monitor (URY, FloCafe, OrderRestro, TastyIgniter → POS issues)
+    blog, weekly-blog, 013   Weekly CHANGELOG digest → front/public/news/ (or needs-human ask)
     feat, feature   Feature coder (FEAT-*.md in agents2/tasks/)
     feat-stale-reject, stale-reject, 006b  Reject waiting FEATs with no human reply ≥ AGENT_FEAT_WAITING_REJECT_DAYS
     coder           Coder (NEW-*.md or WIP-*.md; prompt agents2/002-coder/CODER.md)
@@ -1231,18 +1328,23 @@ Environment:
   AGENT_LOOP_SLEEP_MINUTES   Sleep between full cycles when looping (default: 5).
   AGENT_PROMOTE              If 0, skip 009 daily promote (default: 1).
   AGENT_PROMOTE_INTERVAL_HOURS  Min hours since last master tip before promote (default: 24).
-  AGENT_PROMOTE_FORCE=1      Promote even if cadence not due (still no-ops if already up to date).
-  AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), auto-force promote when pending commits reference a CLOSED security / production-urgent issue.
+  AGENT_PROMOTE_WINDOW       If not 0 (default 1), routine promote only in night window (default 02:00-05:00 Europe/Madrid).
+  AGENT_PROMOTE_WINDOW_START / END / TZ  Night window bounds (HH:MM end exclusive; TZ IANA name).
+  AGENT_PROMOTE_FORCE=1      Promote even if cadence or night window not due (still no-ops if already up to date).
+  AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), auto-force promote when pending commits reference a CLOSED security / production-urgent issue (bypasses cadence and night window).
   AGENT_GIT_SYNC             If 0, skip git fetch/pull before each step (default: 1).
   AGENT_LOOP_TMP             Directory for 001 preflight digest (default: \$TMPDIR/pos-agent-loop).
   AGENT_GH_REPO              Repo for gh issue list and security-advisories API (default: satisfecho/pos).
   AGENT_LOG_REVIEWER_ALWAYS  If 1, always invoke 001 cursor-agent (skip preflight gate).
   AGENT_001_SKIP_PREFLIGHT   If 1, always invoke 001 (legacy); digest still written when built.
   AGENT_001_RUN_WHEN_GH_UNKNOWN  If 1, run 001 when gh failed/missing and digest otherwise empty.
-  AGENT_COMMITTER_LOCAL        If not 0 (default 1), when the dirty tree is only allowlisted stamp/scan files (001/005/008/011 time-of-last-review / last-scan.json), skip commit and cursor-agent (leave stamps local). Set to 0 to fall through (not recommended for stamp-only).
+  AGENT_COMMITTER_LOCAL        If not 0 (default 1), when the dirty tree is only allowlisted stamp/scan files (001/005/008/011/013 time-of-last-review / last-scan.json), skip commit and cursor-agent (leave stamps local). Set to 0 to fall through (not recommended for stamp-only).
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes. Set to 0 to disable cursor committer (manual commits only).
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only non-severe Docker log heuristics fired and GitHub preflight succeeded with zero untracked issues and zero untracked security advisories (fully local digest + optional Ollama triage). Standing ASGI / Internal Server hits set G001_SEVERE_LOG_SIGNALS=1 and always bypass this skip (#477). Set to 0 to allow cursor-agent for ordinary log-only noise too.
   AGENT_001_SEVERE_LOG_ESCALATE  If not 0 (default 1), when G001_SEVERE_LOG_SIGNALS=1 run scripts/agent-001-escalate-severe-logs.sh to open a deduped tracking GitHub issue (no raw log blobs). Set to 0 to skip deterministic create (cursor-agent still runs for severe).
+  AGENT_001_LOG_LOOKBACK_MAX_HOURS  Cap docker logs --since for 001 heuristics (default 24). Older stamp ISOs are clamped so stale ASGI lines cannot re-fire forever (#492).
+  AGENT_001_SEVERE_COOLDOWN_HOURS  After a matching severe fingerprint issue is closed, do not re-open for this many hours (default 48; 0 disables). See escalate script (#492).
+  AGENT_LOOP_SELF_REEXEC  If not 0 (default 1), the infinite loop re-execs when pos-cursor-loop.sh changes on disk so lookback/cooldown fixes load without a manual restart (#509).
   AGENT_001_OLLAMA_LOG_TRIAGE  If 0, never run local LLM triage. Otherwise (default) triage runs when llama.cpp OpenAI API responds (GET \$LLAMA_CPP_BASE_URL/models, default http://127.0.0.1:8080/v1) and python3 exists, or when ollama list shows ≥1 model at OLLAMA_HOST (default http://127.0.0.1:11434) — only for log-only 001 signals. Severe ASGI/Internal Server is never cleared by local triage. LLAMA_CPP_MODEL (default Bonsai-8B.gguf); OLLAMA_MODEL (default Gemma4:latest). Default triage order is Ollama first, then llama.cpp; AGENT_001_LLAMA_CPP_FIRST=1 restores llama-first. AGENT_001_SKIP_LLAMA_CPP=1 forces Ollama only.   AGENT_001_LOG_TRIAGE_DEBUG=1 prints triage script stderr (llama.cpp / ollama errors).
   AGENT_MARKETING_REVIEWER_ALWAYS  If 1, always invoke 005 cursor-agent.
   AGENT_005_SKIP_PREFLIGHT         If 1, always invoke 005 (legacy always-run).
@@ -1251,9 +1353,11 @@ Environment:
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32; deploy poll + prod checks).
   AGENT_FEAT_TIMEOUT_MINUTES       Feature coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
   AGENT_CODER_TIMEOUT_MINUTES      Main coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
-  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
+  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 / 013 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
   AGENT_UPSTREAM_MONITOR_ALWAYS  If 1, always invoke 011 cursor-agent.
   AGENT_011_SKIP_PREFLIGHT         If 1, always invoke 011 (legacy always-run).
+  AGENT_WEEKLY_BLOG_ALWAYS         If 1, always invoke 013 cursor-agent.
+  AGENT_013_SKIP_PREFLIGHT         If 1, always invoke 013 (legacy always-run).
   UPSTREAM_WATCH_INTERVAL_DAYS     Days between GitHub scans (default: 7, from config/upstream-watch.json).
   UPSTREAM_WATCH_FORCE             If 1, preflight scans GitHub even when the interval has not elapsed.
   AGENT_ENHANCEMENT_REVIEWER_ALWAYS  If 1, always invoke 008 cursor-agent.
@@ -1269,7 +1373,7 @@ Docker / app stack: start separately from repo root with ./run.sh -dev
 
 Git: FEAT/NEW-WIP/tester/closing/committer run scripts/git-sync-development.sh only when that step has work (queue or uncommitted changes). 001 syncs when its gate opens.
 
-Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
+Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
 EOF
 }
 
@@ -1283,6 +1387,7 @@ if [[ -n "${1:-}" ]]; then
     marketing | mkt | 005) step_marketing_repos ;;
     enhancement | enhance | 008) step_enhancement_reviewer ;;
     upstream | 011) step_upstream_monitor ;;
+    blog | weekly-blog | 013) step_weekly_blog ;;
     feat | feature) step_feat ;;
     feat-stale-reject | stale-reject | 006b) step_feat_stale_reject ;;
     coder) step_coder ;;
@@ -1316,7 +1421,45 @@ next_cycle_eta_local() {
   date -d "@$end_epoch" "$fmt" 2>/dev/null || date -r "$end_epoch" "$fmt" 2>/dev/null || echo "epoch ${end_epoch}"
 }
 
+# Fingerprint of this orchestrator script (inode/size/mtime). Long-running
+# `while true` loads functions once; without re-exec, lookback/cooldown fixes
+# on disk stay dead until a manual restart (#509 after #491/#492).
+loop_script_fingerprint() {
+  local path="${1:-$0}"
+  # Prefer the real path when $0 is relative or via the agents/ symlink.
+  if command -v readlink >/dev/null 2>&1; then
+    path="$(readlink -f "$path" 2>/dev/null || printf '%s' "$path")"
+  fi
+  # GNU stat first; BSD/macOS fallback. Empty string = skip re-exec checks.
+  stat -c '%i:%s:%Y' "$path" 2>/dev/null \
+    || stat -f '%i:%z:%m' "$path" 2>/dev/null \
+    || true
+}
+
+# If agents2/pos-cursor-loop.sh changed on disk since this process started,
+# replace ourselves so the next cycle runs the new lookback/cooldown code.
+maybe_reexec_loop_script() {
+  [[ "${AGENT_LOOP_SELF_REEXEC:-1}" == "0" ]] && return 0
+  local now_fp
+  now_fp="$(loop_script_fingerprint "$0")"
+  [[ -n "$now_fp" ]] || return 0
+  if [[ -z "${_AGENT_LOOP_SCRIPT_FP:-}" ]]; then
+    _AGENT_LOOP_SCRIPT_FP="$now_fp"
+    return 0
+  fi
+  if [[ "$now_fp" == "$_AGENT_LOOP_SCRIPT_FP" ]]; then
+    return 0
+  fi
+  echo "----- pos-cursor-loop.sh changed on disk (fp ${_AGENT_LOOP_SCRIPT_FP} -> ${now_fp}); re-exec to load lookback/cooldown guards (#509)"
+  # Preserve argv; cd back to SCRIPTDIR happens at top of the new process.
+  cd "$REPO_ROOT" || true
+  exec bash "$0" "$@"
+}
+
+_AGENT_LOOP_SCRIPT_FP="$(loop_script_fingerprint "$0")"
+
 while true; do
+  maybe_reexec_loop_script "$@"
   set +e
   run_full_cycle
   local_cycle_rc=$?

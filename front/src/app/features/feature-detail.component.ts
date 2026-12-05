@@ -7,6 +7,7 @@ import { LandingSiteFooterComponent } from '../shared/landing-site-footer.compon
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { SeoService } from '../services/seo.service';
 import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feature-landings';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 @Component({
   selector: 'app-feature-detail',
@@ -17,36 +18,38 @@ import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feat
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   template: `
     <div class="feature-detail-page">
       <div class="feature-detail-page__bg" aria-hidden="true"></div>
 
       <nav class="feature-detail-nav" aria-label="Main">
-        <a routerLink="/" class="feature-detail-nav__brand">
+        <a [routerLink]="'/' | mktLink" class="feature-detail-nav__brand">
           <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="feature-detail-nav__links">
-          <a routerLink="/features" class="feature-detail-nav__link feature-detail-nav__link--active">{{
+          <a [routerLink]="'/features' | mktLink" class="feature-detail-nav__link feature-detail-nav__link--active">{{
             'LANDING.NAV_FEATURES' | translate
           }}</a>
-          <a routerLink="/pricing" class="feature-detail-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-          <a routerLink="/about" class="feature-detail-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
-          <a routerLink="/" fragment="guests" class="feature-detail-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
-          <a routerLink="/" fragment="demo" class="feature-detail-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
+          <a [routerLink]="'/pricing' | mktLink" class="feature-detail-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" class="feature-detail-nav__link">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+          <a [routerLink]="'/about' | mktLink" class="feature-detail-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="guests" class="feature-detail-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="demo" class="feature-detail-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
         </div>
         <div class="feature-detail-nav__actions">
           <app-language-picker></app-language-picker>
           <a routerLink="/login" class="feature-detail-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-          <a routerLink="/register" class="feature-detail-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+          <a [routerLink]="'/register' | mktLink" class="feature-detail-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
         </div>
       </nav>
 
       @if (feature) {
         <header class="feature-detail-hero">
           <p class="feature-detail-hero__back">
-            <a routerLink="/features" class="feature-detail-hero__back-link">{{
+            <a [routerLink]="'/features' | mktLink" class="feature-detail-hero__back-link">{{
               'FEATURE_DETAIL.BACK_TO_ALL' | translate
             }}</a>
           </p>
@@ -54,7 +57,7 @@ import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feat
             {{ heroTitleKey | translate }}
           </h1>
           <p class="feature-detail-hero__subtitle">{{ heroSubtitleKey | translate }}</p>
-          <a routerLink="/register" class="feature-detail-btn feature-detail-btn--primary">{{
+          <a [routerLink]="'/register' | mktLink" class="feature-detail-btn feature-detail-btn--primary">{{
             'LANDING.CTA_CREATE_QR_MENU' | translate
           }}</a>
         </header>
@@ -90,10 +93,10 @@ import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feat
             </h2>
             <p class="feature-detail-cta__body">{{ 'FEATURE_DETAIL.CTA_BODY' | translate }}</p>
             <div class="feature-detail-cta__actions">
-              <a routerLink="/register" class="feature-detail-btn feature-detail-btn--primary">{{
+              <a [routerLink]="'/register' | mktLink" class="feature-detail-btn feature-detail-btn--primary">{{
                 'LANDING.CTA_CREATE_QR_MENU' | translate
               }}</a>
-              <a routerLink="/" fragment="demo" class="feature-detail-btn feature-detail-btn--ghost">{{
+              <a [routerLink]="'/' | mktLink" fragment="demo" class="feature-detail-btn feature-detail-btn--ghost">{{
                 'LANDING.NAV_DEMO' | translate
               }}</a>
             </div>
@@ -103,7 +106,7 @@ import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feat
         <main class="feature-detail-main feature-detail-main--center">
           <h1 class="feature-detail-hero__title">{{ 'FEATURE_DETAIL.NOT_FOUND_TITLE' | translate }}</h1>
           <p class="feature-detail-hero__subtitle">{{ 'FEATURE_DETAIL.NOT_FOUND_BODY' | translate }}</p>
-          <a routerLink="/features" class="feature-detail-btn feature-detail-btn--primary">{{
+          <a [routerLink]="'/features' | mktLink" class="feature-detail-btn feature-detail-btn--primary">{{
             'FEATURE_DETAIL.BACK_TO_ALL' | translate
           }}</a>
         </main>

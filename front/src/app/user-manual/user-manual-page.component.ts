@@ -9,6 +9,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { LanguageCode, LanguageService } from '../services/language.service';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 /** Public marketing shell for the user manual (locale HTML under /manual-usuario/content/). */
 @Component({
@@ -20,6 +21,7 @@ import { LanguageCode, LanguageService } from '../services/language.service';
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   templateUrl: './user-manual-page.component.html',
   styleUrl: './user-manual-page.component.css',

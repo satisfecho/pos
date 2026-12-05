@@ -32,12 +32,26 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel as _BaseModel, Field
 from sqlalchemy import event, exists, or_
-from sqlalchemy.exc import IntegrityError, InvalidRequestError, OperationalError, StatementError
+from sqlalchemy.exc import (
+    IntegrityError,
+    InvalidRequestError,
+    OperationalError,
+    StatementError,
+    TimeoutError as SATimeoutError,
+)
 from sqlmodel import Session, select
 
 from . import models, security
 from . import otp_recovery
-from .db import check_db_connection, create_db_and_tables, get_session, engine
+from .db import (
+    check_db_connection,
+    create_db_and_tables,
+    engine,
+    get_session,
+    pool_capacity,
+    pool_checked_out,
+    release_db_session,
+)
 from .provider_images import (
     provider_product_image_url,
     provider_product_stored_image_path,
@@ -71,6 +85,7 @@ from .feature_digest_routes import (
 )
 from .careers_routes import router as careers_router, public_router as careers_public_router
 from .print_routes import staff_router as print_staff_router, agent_router as print_agent_router
+from .mcp_routes import staff_router as mcp_staff_router, mcp_router as mcp_http_router
 from .customer_routes import router as customer_router
 from .work_session_serialization import serialize_work_session, work_session_net_duration_minutes
 from .clock_qr_util import (
@@ -145,6 +160,7 @@ from . import order_audit as order_audit_svc
 from . import tenant_activity as tenant_activity_svc
 from . import staff_otp_policy as staff_otp_policy_svc
 from . import strict_must_pay as strict_must_pay_svc
+from . import dish_ready_alert as dish_ready_alert_svc
 from .order_discounts import order_level_discount_cents
 from .tenant_ui_modules import (
     merge_tenant_ui_modules_patch,
@@ -169,6 +185,11 @@ from .kitchen_stations_util import (
     product_skips_kitchen,
     resolve_order_item_kds,
     validate_kitchen_station_belongs,
+)
+from .course_pacing import (
+    line_pacing_fields,
+    normalize_course,
+    tenant_course_pacing_enabled,
 )
 from .schedule_export_i18n import planned_vs_export_labels, schedule_export_labels
 from .opening_hours_effective import (
@@ -612,29 +633,33 @@ async def staff_otp_enrollment_middleware(request: Request, call_next):
     if tenant_id is None or not sub:
         return await call_next(request)
 
+    # Never await call_next while a Session is open (idle-in-transaction / pool leak #490).
+    block_enrollment = False
+    lang = "en"
     try:
         with Session(engine) as session:
             user = session.exec(
                 select(models.User).where(models.User.email == sub)
             ).first()
-            if not user or user.tenant_id != int(tenant_id):
-                return await call_next(request)
-            tenant = session.get(models.Tenant, int(tenant_id))
-            if staff_otp_policy_svc.request_needs_otp_enrollment_block(
-                request, user, tenant
-            ):
-                lang = request.headers.get("accept-language", "en")[:5] or "en"
-                return JSONResponse(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    content={
-                        "detail": api_error_payload("otp_enrollment_required", lang),
-                        "otp_enrollment_required": True,
-                    },
-                )
+            if user and user.tenant_id == int(tenant_id):
+                tenant = session.get(models.Tenant, int(tenant_id))
+                if staff_otp_policy_svc.request_needs_otp_enrollment_block(
+                    request, user, tenant
+                ):
+                    block_enrollment = True
+                    lang = request.headers.get("accept-language", "en")[:5] or "en"
     except Exception:
         logging.getLogger(__name__).exception("staff_otp_enrollment_middleware failed")
         return await call_next(request)
 
+    if block_enrollment:
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={
+                "detail": api_error_payload("otp_enrollment_required", lang),
+                "otp_enrollment_required": True,
+            },
+        )
     return await call_next(request)
 
 
@@ -660,6 +685,21 @@ def _is_connection_or_pool_operational_failure(exc: BaseException) -> bool:
 @app.exception_handler(OperationalError)
 async def database_operational_error_handler(request: Request, exc: OperationalError):
     logger.error("Database operational error on %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "Database temporarily unavailable. Try again shortly."},
+    )
+
+
+@app.exception_handler(SATimeoutError)
+async def database_pool_timeout_handler(request: Request, exc: SATimeoutError):
+    """QueuePool checkout timeout - fail closed with 503 instead of hanging HAProxy."""
+    logger.error(
+        "Database pool timeout on %s %s: %s",
+        request.method,
+        request.url.path,
+        exc,
+    )
     return JSONResponse(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         content={"detail": "Database temporarily unavailable. Try again shortly."},
@@ -859,6 +899,8 @@ app.include_router(
 )
 app.include_router(print_staff_router, tags=["Print jobs"])
 app.include_router(print_agent_router, tags=["Print agent"])
+app.include_router(mcp_staff_router, tags=["MCP keys"])
+app.include_router(mcp_http_router, tags=["MCP"])
 app.include_router(customer_router, prefix="/customer", tags=["Customer accounts"])
 
 
@@ -1038,7 +1080,20 @@ def publish_reservation_update(tenant_id: int, reservation_data: dict) -> None:
 
 
 @app.get("/health")
-def health() -> dict:
+def health():
+    """Liveness for HAProxy. Fail closed when the QueuePool is fully checked out (#490)."""
+    try:
+        if pool_checked_out() >= pool_capacity():
+            return JSONResponse(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                content={
+                    "status": "degraded",
+                    "detail": "Database pool exhausted. Try again shortly.",
+                },
+            )
+    except Exception:
+        # Never let pool introspection take health down hard.
+        pass
     return {"status": "ok"}
 
 
@@ -3895,21 +3950,32 @@ async def password_reset_request(
     )
     prt = models.PasswordResetToken(user_id=user.id, token_hash=th, expires_at=exp)
     session.add(prt)
-    session.flush()
+    session.commit()
+    session.refresh(prt)
     reset_url = f"{base}/reset-password?token={quote(raw, safe='')}"
     tenant_for_smtp = None
     if user.tenant_id is not None:
         tenant_for_smtp = session.get(models.Tenant, user.tenant_id)
+        if tenant_for_smtp is not None:
+            session.expunge(tenant_for_smtp)
+    user_email = user.email
+    user_id = user.id
+    prt_id = prt.id
+    # Release pool connection before SMTP (avoid idle-in-transaction #490).
+    release_db_session(session)
     sent = await email_svc.send_password_reset_email(
-        user.email, reset_url, tenant=tenant_for_smtp, lang=lang
+        user_email, reset_url, tenant=tenant_for_smtp, lang=lang
     )
     if not sent:
         logger.warning(
             "password reset: email was not sent (check SMTP / tenant email settings); user_id=%s",
-            user.id,
+            user_id,
         )
-        session.delete(prt)
-    session.commit()
+        with Session(engine) as cleanup:
+            row = cleanup.get(models.PasswordResetToken, prt_id)
+            if row is not None and row.used_at is None:
+                cleanup.delete(row)
+                cleanup.commit()
     return JSONResponse({"status": "ok", "message": msg})
 
 
@@ -5051,6 +5117,9 @@ def get_tenant_settings(
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
+    from .staff_home import tenant_staff_home_mode
+
+    tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -5379,6 +5448,32 @@ def update_tenant_settings(
         tenant.thermal_print_protocol = normalize_thermal_print_protocol(
             raw_proto or "escpos"
         )
+    if tenant_update.mcp_enabled is not None:
+        from . import mcp_service as mcp_svc
+
+        if not mcp_svc.can_manage_mcp_keys(current_user, tenant):
+            raise HTTPException(
+                status_code=403,
+                detail="Only owner (or admin when allowed) may change MCP settings",
+            )
+        tenant.mcp_enabled = bool(tenant_update.mcp_enabled)
+    if tenant_update.mcp_admin_may_manage_keys is not None:
+        if current_user.role != models.UserRole.owner:
+            raise HTTPException(
+                status_code=403,
+                detail="Only owner may change who can manage MCP keys",
+            )
+        tenant.mcp_admin_may_manage_keys = bool(tenant_update.mcp_admin_may_manage_keys)
+    if tenant_update.dish_ready_alert_enabled is not None:
+        tenant.dish_ready_alert_enabled = bool(tenant_update.dish_ready_alert_enabled)
+    if tenant_update.dish_ready_alert_sound is not None:
+        tenant.dish_ready_alert_sound = dish_ready_alert_svc.normalize_dish_ready_sound(
+            tenant_update.dish_ready_alert_sound
+        )
+    if tenant_update.dish_ready_alert_vibrate is not None:
+        tenant.dish_ready_alert_vibrate = bool(tenant_update.dish_ready_alert_vibrate)
+    if tenant_update.dish_ready_alert_broadcast is not None:
+        tenant.dish_ready_alert_broadcast = bool(tenant_update.dish_ready_alert_broadcast)
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()
@@ -5727,6 +5822,21 @@ def update_tenant_settings(
             )
         tenant.price_display_mode = normalize_price_display_mode(raw_mode)
 
+    if tenant_update.staff_home_mode is not None:
+        from .staff_home import (
+            STAFF_HOME_DASHBOARD,
+            STAFF_HOME_TABLES_CANVAS,
+            normalize_staff_home_mode,
+        )
+
+        raw_home = (tenant_update.staff_home_mode or "").strip().lower()
+        if raw_home not in (STAFF_HOME_DASHBOARD, STAFF_HOME_TABLES_CANVAS):
+            raise HTTPException(
+                status_code=400,
+                detail="staff_home_mode must be dashboard or tables_canvas",
+            )
+        tenant.staff_home_mode = normalize_staff_home_mode(raw_home)
+
     if tenant_update.billing_customer_import_match is not None:
         from .billing_customers_csv_import import (
             VALID_MATCH_MODES,
@@ -5851,6 +5961,9 @@ def update_tenant_settings(
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
+    from .staff_home import tenant_staff_home_mode
+
+    tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -5917,6 +6030,8 @@ async def tenant_settings_test_email(
         f"<p>This is a test email from <strong>{_html_escape(business)}</strong> "
         "Settings → Email.</p><p>If you received this, SMTP is working.</p>"
     )
+    session.expunge(tenant)
+    release_db_session(session)
     ok = await email_svc.send_email(
         to_email,
         subject,
@@ -5965,11 +6080,15 @@ async def tenant_settings_test_reservation_confirmation_email(
     to_email = normalize_email_address(to_raw) if to_raw else None
     if not to_email:
         raise HTTPException(status_code=400, detail="Valid to_email required")
+    draft_subject = body.subject
+    draft_body = body.body
+    session.expunge(tenant)
+    release_db_session(session)
     ok = await email_svc.send_reservation_confirmation_preview(
         to_email,
         tenant,
-        draft_subject=body.subject,
-        draft_body=body.body,
+        draft_subject=draft_subject,
+        draft_body=draft_body,
         smtp_tenant=tenant,
     )
     if not ok:
@@ -7103,6 +7222,7 @@ def create_product(
     product.stock_qty = int(getattr(product, "stock_qty", 0) or 0)
     product.stock_alert_level = int(getattr(product, "stock_alert_level", 0) or 0)
     product.skip_kitchen = bool(getattr(product, "skip_kitchen", False))
+    product.course = normalize_course(getattr(product, "course", None))
     session.add(product)
     session.commit()
     session.refresh(product)
@@ -7176,6 +7296,8 @@ def update_product(
         product.stock_alert_level = level
     if "skip_kitchen" in pu:
         product.skip_kitchen = bool(pu["skip_kitchen"])
+    if "course" in pu and pu["course"] is not None:
+        product.course = normalize_course(pu["course"])
     if "expected_prep_minutes" in pu:
         val = pu["expected_prep_minutes"]
         if val is None or val == "":
@@ -12044,6 +12166,7 @@ def _client_ip_from_request(request: Request) -> str | None:
 
 def _send_reservation_confirmation_background(tenant_id: int, reservation_id: int) -> None:
     """Background task: load tenant and reservation, send confirmation email if customer_email is set."""
+    # Load + expunge, then send with no Session open (avoid idle-in-transaction during SMTP #490).
     with Session(engine) as session:
         tenant = session.get(models.Tenant, tenant_id)
         reservation = session.get(models.Reservation, reservation_id)
@@ -12070,27 +12193,42 @@ def _send_reservation_confirmation_background(tenant_id: int, reservation_id: in
             view_url = f"{settings.public_app_base_url.rstrip('/')}/reservation?token={reservation.token}"
         date_str = reservation.reservation_date.isoformat() if reservation.reservation_date else ""
         time_str = reservation.reservation_time.strftime("%H:%M") if reservation.reservation_time else ""
-        try:
-            asyncio.run(
-                email_svc.send_reservation_confirmation(
-                    to_email=reservation.customer_email.strip(),
-                    customer_name=reservation.customer_name,
-                    reservation_date=date_str,
-                    reservation_time=time_str,
-                    party_size=reservation.party_size,
-                    tenant=tenant,
-                    view_url=view_url,
-                    smtp_tenant=smtp_tenant,
-                    reservation=reservation,
-                )
+        to_email = reservation.customer_email.strip()
+        customer_name = reservation.customer_name
+        party_size = reservation.party_size
+        session.expunge(tenant)
+        session.expunge(reservation)
+
+    try:
+        asyncio.run(
+            email_svc.send_reservation_confirmation(
+                to_email=to_email,
+                customer_name=customer_name,
+                reservation_date=date_str,
+                reservation_time=time_str,
+                party_size=party_size,
+                tenant=tenant,
+                view_url=view_url,
+                smtp_tenant=smtp_tenant,
+                reservation=reservation,
             )
-            logger.info("Reservation confirmation email sent for reservation_id=%s to %s", reservation_id, reservation.customer_email.strip())
-        except Exception as e:
-            logger.exception("Reservation confirmation email failed for reservation_id=%s: %s", reservation_id, e)
+        )
+        logger.info(
+            "Reservation confirmation email sent for reservation_id=%s to %s",
+            reservation_id,
+            to_email,
+        )
+    except Exception as e:
+        logger.exception(
+            "Reservation confirmation email failed for reservation_id=%s: %s",
+            reservation_id,
+            e,
+        )
 
 
 def _send_post_visit_thank_you_background(tenant_id: int, reservation_id: int) -> None:
     """Background: optional thank-you after reservation finished (#462). Never raises to callers."""
+    # Close Session before SMTP so the pool slot is not held idle-in-transaction (#490).
     with Session(engine) as session:
         tenant = session.get(models.Tenant, tenant_id)
         reservation = session.get(models.Reservation, reservation_id)
@@ -12142,39 +12280,50 @@ def _send_post_visit_thank_you_background(tenant_id: int, reservation_id: int) -
         if reservation.token:
             feedback_url = f"{feedback_url}?token={reservation.token}"
         review_url = (tenant.public_google_review_url or "").strip() or None
-        try:
-            ok = asyncio.run(
-                email_svc.send_post_visit_thank_you(
-                    to_email=email,
-                    customer_name=reservation.customer_name or "",
-                    tenant=tenant,
-                    feedback_url=feedback_url,
-                    google_review_url=review_url,
-                    smtp_tenant=smtp_tenant,
-                    reservation=reservation,
-                )
+        customer_name = reservation.customer_name or ""
+        session.expunge(tenant)
+        session.expunge(reservation)
+
+    try:
+        ok = asyncio.run(
+            email_svc.send_post_visit_thank_you(
+                to_email=email,
+                customer_name=customer_name,
+                tenant=tenant,
+                feedback_url=feedback_url,
+                google_review_url=review_url,
+                smtp_tenant=smtp_tenant,
+                reservation=reservation,
             )
-            if ok:
-                reservation.thank_you_email_sent_at = datetime.now(timezone.utc)
-                reservation.updated_at = datetime.now(timezone.utc)
-                session.add(reservation)
-                session.commit()
-                logger.info(
-                    "Post-visit thank-you email sent for reservation_id=%s to %s",
-                    reservation_id,
-                    email,
-                )
-            else:
-                logger.warning(
-                    "Post-visit thank-you email returned False for reservation_id=%s",
-                    reservation_id,
-                )
-        except Exception as e:
-            logger.exception(
-                "Post-visit thank-you email failed for reservation_id=%s: %s",
-                reservation_id,
-                e,
-            )
+        )
+    except Exception as e:
+        logger.exception(
+            "Post-visit thank-you email failed for reservation_id=%s: %s",
+            reservation_id,
+            e,
+        )
+        return
+
+    if not ok:
+        logger.warning(
+            "Post-visit thank-you email returned False for reservation_id=%s",
+            reservation_id,
+        )
+        return
+
+    with Session(engine) as session:
+        reservation = session.get(models.Reservation, reservation_id)
+        if reservation is None:
+            return
+        reservation.thank_you_email_sent_at = datetime.now(timezone.utc)
+        reservation.updated_at = datetime.now(timezone.utc)
+        session.add(reservation)
+        session.commit()
+        logger.info(
+            "Post-visit thank-you email sent for reservation_id=%s to %s",
+            reservation_id,
+            email,
+        )
 
 
 def _schedule_post_visit_thank_you(
@@ -13402,47 +13551,53 @@ async def send_reservation_reminder(
     date_str = reservation.reservation_date.isoformat() if reservation.reservation_date else ""
     time_str = reservation.reservation_time.strftime("%H:%M") if reservation.reservation_time else ""
     default_country = settings.default_phone_country or "ES"
-    if tenant and tenant.timezone:
-        # Optional: derive country from timezone (e.g. Europe/Madrid -> ES); for now use global default
-        pass
+    customer_name = reservation.customer_name
+    party_size = reservation.party_size
+    customer_email = reservation.customer_email.strip() if has_email else None
+    customer_phone = reservation.customer_phone.strip() if has_phone else None
+    view_url = None
+    if has_email and reservation.token and settings.public_app_base_url:
+        base = settings.public_app_base_url.rstrip("/")
+        view_url = f"{base}/reservation?token={reservation.token}"
+    if tenant is not None:
+        session.expunge(tenant)
+    # Capture id then release pool slot before SMTP/WhatsApp I/O (#490).
+    rid = int(reservation.id)
+    tid = int(current_user.tenant_id) if current_user.tenant_id is not None else None
+    release_db_session(session)
 
     email_sent = False
     whatsapp_sent = False
-    to_email = reservation.customer_email.strip() if has_email else None
+    to_email = customer_email
     to_phone = None
 
-    if has_email:
-        view_url = None
-        if reservation.token and settings.public_app_base_url:
-            base = settings.public_app_base_url.rstrip("/")
-            view_url = f"{base}/reservation?token={reservation.token}"
+    if has_email and customer_email:
         ok = await email_svc.send_reservation_reminder(
-            to_email=reservation.customer_email.strip(),
-            customer_name=reservation.customer_name,
+            to_email=customer_email,
+            customer_name=customer_name,
             reservation_date=date_str,
             reservation_time=time_str,
-            party_size=reservation.party_size,
+            party_size=party_size,
             tenant_name=tenant_name,
             view_url=view_url,
             tenant=tenant,
-            reservation=reservation,
+            reservation=None,
         )
         email_sent = ok
 
-    if has_phone and whatsapp_ok:
+    if has_phone and whatsapp_ok and customer_phone:
         ok_wa = await whatsapp_svc.send_reservation_reminder_whatsapp_async(
-            to_phone=reservation.customer_phone.strip(),
-            customer_name=reservation.customer_name,
+            to_phone=customer_phone,
+            customer_name=customer_name,
             reservation_date=date_str,
             reservation_time=time_str,
-            party_size=reservation.party_size,
+            party_size=party_size,
             tenant_name=tenant_name,
             default_country=default_country,
         )
         whatsapp_sent = ok_wa
         if ok_wa:
-            normalized = normalize_phone_to_e164(reservation.customer_phone.strip(), default_country)
-            to_phone = normalized
+            to_phone = normalize_phone_to_e164(customer_phone, default_country)
 
     attempted_email = has_email
     attempted_wa = bool(has_phone and whatsapp_ok)
@@ -13461,10 +13616,19 @@ async def send_reservation_reminder(
 
     # Mark both reminder slots as sent so the autonomous heartbeat won't send again
     now_utc = datetime.now(timezone.utc)
-    reservation.reminder_24h_sent_at = now_utc
-    reservation.reminder_2h_sent_at = now_utc
-    session.add(reservation)
-    session.commit()
+    with Session(engine) as mark_session:
+        row = mark_session.exec(
+            select(models.Reservation).where(
+                models.Reservation.id == rid,
+                models.Reservation.tenant_id == tid,
+            )
+        ).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Reservation not found")
+        row.reminder_24h_sent_at = now_utc
+        row.reminder_2h_sent_at = now_utc
+        mark_session.add(row)
+        mark_session.commit()
 
     return {
         "email_sent": email_sent,
@@ -15505,6 +15669,10 @@ def create_order(
             session.add(existing_item)
         else:
             status_product = session.get(models.Product, effective_product_id)
+            skip_kds = product_skips_kitchen(status_product)
+            course_n, held_n = line_pacing_fields(
+                tenant=tenant, product=status_product, skip_kitchen=skip_kds
+            )
             order_item = models.OrderItem(
                 order_id=order.id,
                 product_id=effective_product_id,
@@ -15518,6 +15686,8 @@ def create_order(
                 line_modifiers=norm_modifiers,
                 line_modifiers_summary=lm_summary,
                 status=initial_order_item_status(status_product),
+                course=course_n,
+                held=held_n,
                 added_by_session=order_data.session_id,
                 location_flagged=location_flagged,
                 tax_id=tax_id,
@@ -16298,6 +16468,8 @@ def list_orders(
                     "kitchen_station_name": knm,
                     "kitchen_station_route": krt,
                     "skip_kitchen": product_skips_kitchen(prod),
+                    "course": normalize_course(getattr(oi, "course", None)),
+                    "held": bool(getattr(oi, "held", False)),
                 }
             )
 
@@ -16454,6 +16626,27 @@ def update_order_status(
         "table_name": table.name if table else "Unknown",
         "status": order.status.value
     }, table_id=order.table_id)
+
+    # Floor dish-ready alert when ticket moved to ready (#496)
+    if status_update.status == models.OrderStatus.ready:
+        ready_item_ids = [
+            i.id
+            for i in active_items
+            if i.id is not None and i.status == models.OrderItemStatus.ready
+        ]
+        tenant_row = session.get(models.Tenant, current_user.tenant_id)
+        ready_payload = dish_ready_alert_svc.build_dish_ready_payload(
+            session=session,
+            tenant=tenant_row,
+            order=order,
+            table=table,
+            actor_user_id=current_user.id,
+            item_ids=ready_item_ids,
+        )
+        if ready_payload:
+            publish_order_update(
+                current_user.tenant_id, ready_payload, table_id=order.table_id
+            )
     
     return {"status": "updated", "order_id": order.id, "new_status": order.status.value}
 
@@ -17559,6 +17752,80 @@ def set_order_staff_urgent(
     return {"order_id": order.id, "staff_urgent": order.staff_urgent}
 
 
+@app.post("/orders/{order_id}/pickup-notice")
+def send_order_pickup_notice(
+    order_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Kitchen/bar: re-ping floor that ready food is waiting for pickup (#497).
+
+    Distinct from Mark urgent (card sort) and guest call-waiter. Uses the same
+    dish-ready sound/vibrate path and broadcast targeting rules.
+    """
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order or order.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.status in (
+        models.OrderStatus.cancelled,
+        models.OrderStatus.completed,
+        models.OrderStatus.out_for_delivery,
+    ):
+        raise HTTPException(status_code=400, detail="Cannot notify pickup on this order")
+
+    active_items = [
+        i
+        for i in session.exec(
+            select(models.OrderItem).where(models.OrderItem.order_id == order.id)
+        ).all()
+        if not getattr(i, "removed_by_customer", False)
+    ]
+    ready_items = [i for i in active_items if i.status == models.OrderItemStatus.ready]
+    if not ready_items:
+        raise HTTPException(
+            status_code=400,
+            detail="No ready items waiting for pickup",
+        )
+
+    remaining = dish_ready_alert_svc.pickup_notice_cooldown_remaining(
+        current_user.tenant_id, order.id
+    )
+    if remaining > 0:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Pickup notice cooldown ({int(remaining)}s remaining)",
+        )
+
+    table = (
+        session.get(models.Table, order.table_id) if order.table_id is not None else None
+    )
+    tenant_row = session.get(models.Tenant, current_user.tenant_id)
+    ready_ids = [i.id for i in ready_items if i.id is not None]
+    payload = dish_ready_alert_svc.build_pickup_notice_payload(
+        session=session,
+        tenant=tenant_row,
+        order=order,
+        table=table,
+        actor_user_id=current_user.id,
+        item_ids=ready_ids,
+    )
+    dish_ready_alert_svc.mark_pickup_notice_sent(current_user.tenant_id, order.id)
+    # Staff tenant channel only (do not fan out to guest table channel)
+    publish_order_update(current_user.tenant_id, payload, table_id=None)
+    return {
+        "order_id": order.id,
+        "notified": True,
+        "cooldown_sec": dish_ready_alert_svc.PICKUP_NOTICE_COOLDOWN_SEC,
+        "assigned_waiter_id": payload.get("assigned_waiter_id"),
+        "broadcast": bool(payload.get("broadcast")),
+    }
+
+
 # ---------- Restaurant groups (multi-location) ----------
 
 
@@ -17882,6 +18149,12 @@ def update_order_item_status(
     
     if not item:
         raise HTTPException(status_code=404, detail="Order item not found")
+
+    if bool(getattr(item, "held", False)):
+        raise HTTPException(
+            status_code=400,
+            detail="Item is held; fire it before changing status",
+        )
     
     # Update item status
     old_status = item.status
@@ -17914,6 +18187,26 @@ def update_order_item_status(
         "status": order.status.value if hasattr(order.status, 'value') else str(order.status),  # Include computed order status
         "table_name": table.name if table else "Unknown"
     }, table_id=order.table_id)
+
+    # Dedicated dish-ready event for floor staff (#496)
+    became_ready = (
+        status_update.status == models.OrderItemStatus.ready
+        and old_status != models.OrderItemStatus.ready
+    )
+    if became_ready and item.id is not None:
+        tenant_row = session.get(models.Tenant, current_user.tenant_id)
+        ready_payload = dish_ready_alert_svc.build_dish_ready_payload(
+            session=session,
+            tenant=tenant_row,
+            order=order,
+            table=table,
+            actor_user_id=current_user.id,
+            item_ids=[item.id],
+        )
+        if ready_payload:
+            publish_order_update(
+                current_user.tenant_id, ready_payload, table_id=order.table_id
+            )
     
     return {
         "status": "updated",
@@ -17921,6 +18214,128 @@ def update_order_item_status(
         "item_id": item.id,
         "item_status": item.status.value,
         "order_status": order.status.value
+    }
+
+
+@app.put("/orders/{order_id}/items/{item_id}/hold")
+def hold_order_item(
+    order_id: int,
+    item_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Stage a pending/preparing line on KDS until fire (#511)."""
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    if not tenant_course_pacing_enabled(tenant):
+        raise HTTPException(status_code=400, detail="Course pacing is not enabled for this tenant")
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    item = session.exec(
+        select(models.OrderItem).where(
+            models.OrderItem.id == item_id,
+            models.OrderItem.order_id == order_id,
+        )
+    ).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Order item not found")
+    if item.removed_by_customer or item.removed_by_user_id is not None:
+        raise HTTPException(status_code=400, detail="Cannot hold a removed item")
+    if item.status in (models.OrderItemStatus.ready, models.OrderItemStatus.delivered, models.OrderItemStatus.cancelled):
+        raise HTTPException(status_code=400, detail="Only pending or preparing items can be held")
+
+    item.held = True
+    item.status_updated_at = datetime.now(timezone.utc)
+    session.add(item)
+    session.commit()
+
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_hold",
+            "order_id": order.id,
+            "item_id": item.id,
+            "held": True,
+            "course": normalize_course(getattr(item, "course", None)),
+            "table_name": table.name if table else "Unknown",
+        },
+        table_id=order.table_id,
+    )
+    return {
+        "status": "held",
+        "order_id": order.id,
+        "item_id": item.id,
+        "held": True,
+        "course": normalize_course(getattr(item, "course", None)),
+        "item_status": item.status.value if hasattr(item.status, "value") else str(item.status),
+    }
+
+
+@app.put("/orders/{order_id}/items/{item_id}/fire")
+def fire_order_item(
+    order_id: int,
+    item_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Release a held line into active KDS prep (#511)."""
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    if not tenant_course_pacing_enabled(tenant):
+        raise HTTPException(status_code=400, detail="Course pacing is not enabled for this tenant")
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    item = session.exec(
+        select(models.OrderItem).where(
+            models.OrderItem.id == item_id,
+            models.OrderItem.order_id == order_id,
+        )
+    ).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Order item not found")
+    if not bool(getattr(item, "held", False)):
+        raise HTTPException(status_code=400, detail="Item is not held")
+
+    item.held = False
+    item.status_updated_at = datetime.now(timezone.utc)
+    session.add(item)
+    session.commit()
+
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_fire",
+            "order_id": order.id,
+            "item_id": item.id,
+            "held": False,
+            "course": normalize_course(getattr(item, "course", None)),
+            "table_name": table.name if table else "Unknown",
+        },
+        table_id=order.table_id,
+    )
+    return {
+        "status": "fired",
+        "order_id": order.id,
+        "item_id": item.id,
+        "held": False,
+        "course": normalize_course(getattr(item, "course", None)),
+        "item_status": item.status.value if hasattr(item.status, "value") else str(item.status),
     }
 
 

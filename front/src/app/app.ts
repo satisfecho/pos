@@ -1,9 +1,11 @@
-import { Component, signal, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, inject, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { LanguageService } from './services/language.service';
 import { SeoService } from './services/seo.service';
 import { OfflineServiceWorkerService } from './services/offline-service-worker.service';
+import { DishReadyAlertService } from './services/dish-ready-alert.service';
 import { environment } from '../environments/environment';
 
 @Component({
@@ -16,17 +18,25 @@ import { environment } from '../environments/environment';
 export class App implements OnInit, OnDestroy {
   protected readonly title = signal('front');
   private router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly document = inject(DOCUMENT);
   private routerSub?: Subscription;
 
   /** Inject so LanguageService initializes at bootstrap and applies browser default language everywhere from first load. */
   private languageService = inject(LanguageService);
   private seo = inject(SeoService);
   private offlineSw = inject(OfflineServiceWorkerService);
+  private dishReadyAlerts = inject(DishReadyAlertService);
 
   ngOnInit() {
     this.seo.start();
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     // Staff offline shell (#461): network-first SW; IndexedDB menu cache lives in OfflineOrderQueueService.
     this.offlineSw.register();
+    // Floor dish-ready sound/vibrate on any staff route (#496).
+    this.dishReadyAlerts.start();
 
     // Set initial favicon based on current route
     this.updateFavicon(this.router.url);
@@ -60,21 +70,22 @@ export class App implements OnInit, OnDestroy {
   }
 
   private setFavicon(path: string) {
+    if (!isPlatformBrowser(this.platformId)) return;
     // Remove existing favicon links
-    const existingLinks = document.querySelectorAll('link[rel*="icon"]');
-    existingLinks.forEach(link => link.remove());
+    const existingLinks = this.document.querySelectorAll('link[rel*="icon"]');
+    existingLinks.forEach((link) => link.remove());
 
     // Create new favicon link
-    const link = document.createElement('link');
+    const link = this.document.createElement('link');
     link.rel = 'icon';
     link.type = 'image/svg+xml';
     link.href = `${path}?v=2.0.0`;
-    document.head.appendChild(link);
+    this.document.head.appendChild(link);
 
     // Also update apple-touch-icon
-    const appleLink = document.createElement('link');
+    const appleLink = this.document.createElement('link');
     appleLink.rel = 'apple-touch-icon';
     appleLink.href = path;
-    document.head.appendChild(appleLink);
+    this.document.head.appendChild(appleLink);
   }
 }
