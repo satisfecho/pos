@@ -622,7 +622,14 @@
     "CAPTCHA_LABEL": "Проверка за сигурност",
     "CAPTCHA_PLACEHOLDER": "Въведете показаните символи",
     "CAPTCHA_REFRESH": "Нов код",
-    "CAPTCHA_REQUIRED": "Завършете проверката за сигурност, за да продължите."
+    "CAPTCHA_REQUIRED": "Завършете проверката за сигурност, за да продължите.",
+    "OR": "or",
+    "SIGN_IN_PASSKEY": "Вход с passkey",
+    "CONTINUE_WITH_PASSKEY": "Продължете с passkey",
+    "PASSKEY_SIGNUP_HINT": "Създава акаунта ви с Touch ID, Face ID или Windows Hello. Паролата е по желание.",
+    "PASSKEY_NONE_FOR_EMAIL": "Няма passkey за този имейл. Използвайте парола или добавете в Настройки.",
+    "PASSKEY_CANCELLED": "Заявката за passkey беше отменена.",
+    "PASSKEY_LOGIN_FAILED": "Входът с passkey неуспешен. Опитайте отново или използвайте парола."
   },
   "MENU": {
     "TITLE": "Меню",
@@ -2742,7 +2749,16 @@
     "STAFF_HOME_MODE_HINT": "Изберете къде каца персоналът след вход и при докосване на POS марката. Waiter floor е за обслужване; планът на масите остава за настройка. Начало в страничната лента остава таблото. По подразбиране: табло.",
     "STAFF_HOME_DASHBOARD": "Табло (по подразбиране)",
     "STAFF_HOME_TABLES_CANVAS": "План на залата (платно с маси)",
-    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (сервизен план)"
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (сервизен план)",
+    "PASSKEYS_TITLE": "Passkeys",
+    "PASSKEYS_HINT": "Използвайте Touch ID, Face ID или Windows Hello за вход без парола.",
+    "PASSKEYS_UNSUPPORTED": "Този браузър или устройство не поддържа passkeys.",
+    "PASSKEYS_EMPTY": "Все още няма passkeys. Добавете един за вход без парола.",
+    "PASSKEY_DEFAULT_NAME": "Passkey",
+    "PASSKEYS_ADD": "Добави passkey",
+    "PASSKEYS_ADD_FAILED": "Неуспешно добавяне на passkey. Опитайте отново.",
+    "PASSKEYS_REMOVE_FAILED": "Неуспешно премахване на passkey.",
+    "PASSKEYS_LAST_BLOCKED": "Задайте парола (или запазете поне един passkey), преди да премахнете последния."
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

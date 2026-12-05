@@ -10,6 +10,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LegalLinksComponent } from '../shared/legal-links.component';
 import { resolveStaffHomePath } from '../shared/staff-home';
 import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
+import { getPasskey, webauthnSupported } from './webauthn.util';
 
 @Component({
   selector: 'app-login',
@@ -124,6 +125,21 @@ import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
           <button type="submit" class="btn-submit" [disabled]="loading()">
             {{ loading() ? ('AUTH.SIGNING_IN' | translate) : ('AUTH.SIGN_IN' | translate) }}
           </button>
+
+          @if (passkeysAvailable()) {
+            <div class="auth-divider" aria-hidden="true">
+              <span>{{ 'AUTH.OR' | translate }}</span>
+            </div>
+            <button
+              type="button"
+              class="btn-passkey"
+              data-testid="login-passkey"
+              [disabled]="loading()"
+              (click)="onPasskeyLogin()"
+            >
+              {{ loading() ? ('AUTH.SIGNING_IN' | translate) : ('AUTH.SIGN_IN_PASSKEY' | translate) }}
+            </button>
+          }
         </form>
         }
 
@@ -373,6 +389,39 @@ import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
       font-size: 0.8125rem;
     }
 
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-4) 0;
+      color: var(--color-text-muted);
+      font-size: 0.8125rem;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border, #ddd);
+    }
+    .btn-passkey {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border, #ccc);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+    .btn-passkey:hover:not(:disabled) {
+      background: var(--color-bg);
+    }
+    .btn-passkey:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
   `]
 })
 export class LoginComponent implements OnInit {
@@ -388,6 +437,7 @@ export class LoginComponent implements OnInit {
   legalPrivacyUrl = signal<string | null>(null);
   selectedTenant = signal<TenantSummary | null>(null);
   selectedTenantLogoUrl = signal<string | null>(null);
+  passkeysAvailable = signal(false);
 
   ngOnInit(): void {
     this.api.getPublicLegalUrls().subscribe({
@@ -398,6 +448,12 @@ export class LoginComponent implements OnInit {
       error: () => {},
     });
     this.loadSelectedTenant();
+    if (webauthnSupported()) {
+      this.api.getWebAuthnConfig().subscribe({
+        next: (c) => this.passkeysAvailable.set(!!c.enabled),
+        error: () => this.passkeysAvailable.set(false),
+      });
+    }
   }
 
   error = signal<string>('');
@@ -474,30 +530,7 @@ export class LoginComponent implements OnInit {
     this.api.login(username, password, isNaN(id as number) ? undefined : id, undefined, captcha).subscribe({
       next: () => {
         this.clearCaptcha();
-        this.api.checkAuth().subscribe(user => {
-          if (user?.role === 'courier') {
-            void this.router.navigate(['/courier']);
-          } else if (user?.provider_id != null) {
-            void this.router.navigate(['/provider']);
-          } else if (user?.tenant_id != null) {
-            this.api.getSaasSubscription().subscribe({
-              next: (sub) => {
-                if (sub.enabled && !sub.has_access) {
-                  this.loading.set(false);
-                  void this.router.navigate(['/paywall']);
-                } else {
-                  this.navigateStaffHome(user);
-                }
-              },
-              error: () => {
-                this.navigateStaffHome(user);
-              },
-            });
-          } else {
-            this.loading.set(false);
-            void this.router.navigate([this.homePathForUser(user)]);
-          }
-        });
+        this.afterAuthSuccess();
       },
       error: (err) => {
         this.loading.set(false);
@@ -514,6 +547,82 @@ export class LoginComponent implements OnInit {
           this.error.set(this.apiErr.fromHttpError(err, 'AUTH.LOGIN_FAILED'));
         }
       },
+    });
+  }
+
+  async onPasskeyLogin(): Promise<void> {
+    this.syncLoginFieldsFromDom();
+    const emailCtrl = this.form.get('username');
+    emailCtrl?.markAsTouched();
+    if (emailCtrl?.invalid) {
+      this.error.set(this.translate.instant('AUTH.INVALID_EMAIL'));
+      return;
+    }
+    const email = (emailCtrl?.value || '').trim();
+    if (!email) return;
+
+    this.error.set('');
+    this.loading.set(true);
+    const tenantId = this.route.snapshot.queryParams['tenant'];
+    const id = tenantId != null ? parseInt(tenantId, 10) : undefined;
+    const tenantOpt = isNaN(id as number) ? undefined : id;
+
+    try {
+      const opts = await new Promise<{
+        challenge_id: string;
+        publicKey: Record<string, unknown>;
+        has_credentials: boolean;
+      }>((resolve, reject) => {
+        this.api.webAuthnLoginOptions(email, tenantOpt).subscribe({ next: resolve, error: reject });
+      });
+      if (!opts.has_credentials) {
+        this.loading.set(false);
+        this.error.set(this.translate.instant('AUTH.PASSKEY_NONE_FOR_EMAIL'));
+        return;
+      }
+      const credential = await getPasskey(opts.publicKey);
+      await new Promise<void>((resolve, reject) => {
+        this.api.webAuthnLoginVerify(opts.challenge_id, credential, tenantOpt).subscribe({
+          next: () => resolve(),
+          error: reject,
+        });
+      });
+      this.afterAuthSuccess();
+    } catch (err: unknown) {
+      this.loading.set(false);
+      const e = err as { status?: number; error?: unknown; message?: string };
+      if (e?.message === 'webauthn_cancelled' || (err instanceof DOMException && err.name === 'NotAllowedError')) {
+        this.error.set(this.translate.instant('AUTH.PASSKEY_CANCELLED'));
+      } else {
+        this.error.set(this.apiErr.fromHttpError(e, 'AUTH.PASSKEY_LOGIN_FAILED'));
+      }
+    }
+  }
+
+  private afterAuthSuccess(): void {
+    this.api.checkAuth().subscribe((user) => {
+      if (user?.role === 'courier') {
+        void this.router.navigate(['/courier']);
+      } else if (user?.provider_id != null) {
+        void this.router.navigate(['/provider']);
+      } else if (user?.tenant_id != null) {
+        this.api.getSaasSubscription().subscribe({
+          next: (sub) => {
+            if (sub.enabled && !sub.has_access) {
+              this.loading.set(false);
+              void this.router.navigate(['/paywall']);
+            } else {
+              this.navigateStaffHome(user);
+            }
+          },
+          error: () => {
+            this.navigateStaffHome(user);
+          },
+        });
+      } else {
+        this.loading.set(false);
+        void this.router.navigate([this.homePathForUser(user)]);
+      }
     });
   }
 

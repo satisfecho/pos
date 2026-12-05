@@ -452,6 +452,71 @@ class UserOtpRecoveryCode(SQLModel, table=True):
     )
 
 
+class UserWebAuthnCredential(SQLModel, table=True):
+    """Stored WebAuthn / passkey public credential for a staff user (#517)."""
+
+    __tablename__ = "user_webauthn_credential"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    credential_id: str = Field(unique=True, index=True)
+    public_key: str  # base64url COSE public key
+    sign_count: int = Field(default=0)
+    transports: str | None = None  # JSON array of transport strings
+    device_type: str | None = Field(default=None, max_length=32)
+    backed_up: bool = Field(default=False)
+    friendly_name: str | None = Field(default=None, max_length=128)
+    aaguid: str | None = Field(default=None, max_length=64)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    last_used_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+
+
+class WebAuthnSignupOptionsBody(SQLModel):
+    tenant_name: str
+    email: str
+    full_name: str | None = None
+    address: str | None = None
+    phone: str | None = None
+    maps_url: str | None = None
+
+
+class WebAuthnSignupVerifyBody(SQLModel):
+    challenge_id: str
+    credential: dict
+
+
+class WebAuthnLoginOptionsBody(SQLModel):
+    email: str
+    tenant_id: int | None = None
+
+
+class WebAuthnLoginVerifyBody(SQLModel):
+    challenge_id: str
+    credential: dict
+    tenant_id: int | None = None
+
+
+class WebAuthnRegisterVerifyBody(SQLModel):
+    challenge_id: str
+    credential: dict
+    friendly_name: str | None = None
+
+
+class WebAuthnCredentialResponse(SQLModel):
+    id: int
+    friendly_name: str | None = None
+    device_type: str | None = None
+    backed_up: bool = False
+    created_at: datetime | None = None
+    last_used_at: datetime | None = None
+    transports: list[str] | None = None
+
+
 class PasswordResetToken(SQLModel, table=True):
     """Single-use token for self-service password reset (raw token is emailed; only hash is stored)."""
 

@@ -622,7 +622,14 @@
     "CAPTCHA_LABEL": "Comprobación de seguridad",
     "CAPTCHA_PLACEHOLDER": "Introduzca los caracteres mostrados",
     "CAPTCHA_REFRESH": "Nuevo código",
-    "CAPTCHA_REQUIRED": "Complete la comprobación de seguridad para continuar."
+    "CAPTCHA_REQUIRED": "Complete la comprobación de seguridad para continuar.",
+    "OR": "o",
+    "SIGN_IN_PASSKEY": "Iniciar sesión con passkey",
+    "CONTINUE_WITH_PASSKEY": "Continuar con passkey",
+    "PASSKEY_SIGNUP_HINT": "Crea tu cuenta con Touch ID, Face ID o Windows Hello. La contraseña es opcional.",
+    "PASSKEY_NONE_FOR_EMAIL": "No hay passkey para este correo. Usa la contraseña o añade una en Ajustes.",
+    "PASSKEY_CANCELLED": "Se canceló el aviso de passkey.",
+    "PASSKEY_LOGIN_FAILED": "Falló el inicio de sesión con passkey. Inténtalo de nuevo o usa la contraseña."
   },
   "MENU": {
     "TITLE": "Menú",
@@ -2742,7 +2749,16 @@
     "STAFF_HOME_MODE_HINT": "Elige dónde aterrizan el personal tras el login y al tocar la marca POS. Waiter floor es ideal para el servicio; el plano mantiene a los dueños en la configuración. Inicio del menú lateral sigue abriendo el panel. Por defecto: panel.",
     "STAFF_HOME_DASHBOARD": "Panel (predeterminado)",
     "STAFF_HOME_TABLES_CANVAS": "Plano de mesas (lienzo)",
-    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (plano de servicio)"
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (plano de servicio)",
+    "PASSKEYS_TITLE": "Passkeys",
+    "PASSKEYS_HINT": "Usa Touch ID, Face ID o Windows Hello para iniciar sesión sin contraseña.",
+    "PASSKEYS_UNSUPPORTED": "Este navegador o dispositivo no admite passkeys.",
+    "PASSKEYS_EMPTY": "Aún no hay passkeys. Añade una para iniciar sesión sin contraseña.",
+    "PASSKEY_DEFAULT_NAME": "Passkey",
+    "PASSKEYS_ADD": "Añadir passkey",
+    "PASSKEYS_ADD_FAILED": "No se pudo añadir la passkey. Inténtalo de nuevo.",
+    "PASSKEYS_REMOVE_FAILED": "No se pudo eliminar la passkey.",
+    "PASSKEYS_LAST_BLOCKED": "Define una contraseña (o conserva al menos una passkey) antes de eliminar la última."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

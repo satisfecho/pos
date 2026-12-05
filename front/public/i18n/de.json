@@ -622,7 +622,14 @@
     "CAPTCHA_LABEL": "Sicherheitsprüfung",
     "CAPTCHA_PLACEHOLDER": "Angezeigte Zeichen eingeben",
     "CAPTCHA_REFRESH": "Neuer Code",
-    "CAPTCHA_REQUIRED": "Schließen Sie die Sicherheitsprüfung ab, um fortzufahren."
+    "CAPTCHA_REQUIRED": "Schließen Sie die Sicherheitsprüfung ab, um fortzufahren.",
+    "OR": "oder",
+    "SIGN_IN_PASSKEY": "Mit Passkey anmelden",
+    "CONTINUE_WITH_PASSKEY": "Mit Passkey fortfahren",
+    "PASSKEY_SIGNUP_HINT": "Erstellt Ihr Konto mit Touch ID, Face ID oder Windows Hello. Passwort ist optional.",
+    "PASSKEY_NONE_FOR_EMAIL": "Für diese E-Mail ist kein Passkey hinterlegt. Passwort nutzen oder unter Einstellungen hinzufügen.",
+    "PASSKEY_CANCELLED": "Passkey-Abfrage wurde abgebrochen.",
+    "PASSKEY_LOGIN_FAILED": "Passkey-Anmeldung fehlgeschlagen. Erneut versuchen oder Passwort nutzen."
   },
   "MENU": {
     "TITLE": "Speisekarte",
@@ -2683,7 +2690,16 @@
     "STAFF_HOME_MODE_HINT": "Wählen Sie, wo Mitarbeitende nach dem Login und beim Tippen auf die POS-Marke landen. Waiter-Floor ist ideal für den Service; der Grundriss bleibt für die Einrichtung. Sidebar-Start öffnet weiterhin das Dashboard. Standard ist Dashboard.",
     "STAFF_HOME_DASHBOARD": "Dashboard (Standard)",
     "STAFF_HOME_TABLES_CANVAS": "Raumplan (Tische-Canvas)",
-    "STAFF_HOME_WAITER_FLOOR": "Waiter-Floor (Serviceplan)"
+    "STAFF_HOME_WAITER_FLOOR": "Waiter-Floor (Serviceplan)",
+    "PASSKEYS_TITLE": "Passkeys",
+    "PASSKEYS_HINT": "Mit Touch ID, Face ID oder Windows Hello ohne Passwort anmelden.",
+    "PASSKEYS_UNSUPPORTED": "Dieser Browser oder dieses Gerät unterstützt keine Passkeys.",
+    "PASSKEYS_EMPTY": "Noch keine Passkeys. Fügen Sie einen hinzu, um passwortlos anzumelden.",
+    "PASSKEY_DEFAULT_NAME": "Passkey",
+    "PASSKEYS_ADD": "Passkey hinzufügen",
+    "PASSKEYS_ADD_FAILED": "Passkey konnte nicht hinzugefügt werden. Erneut versuchen.",
+    "PASSKEYS_REMOVE_FAILED": "Passkey konnte nicht entfernt werden.",
+    "PASSKEYS_LAST_BLOCKED": "Legen Sie ein Passwort fest (oder behalten Sie mindestens einen Passkey), bevor Sie den letzten entfernen."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

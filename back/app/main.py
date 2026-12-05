@@ -87,6 +87,7 @@ from .careers_routes import router as careers_router, public_router as careers_p
 from .print_routes import staff_router as print_staff_router, agent_router as print_agent_router
 from .mcp_routes import staff_router as mcp_staff_router, mcp_router as mcp_http_router
 from .customer_routes import router as customer_router
+from .webauthn_routes import router as webauthn_router
 from .work_session_serialization import serialize_work_session, work_session_net_duration_minutes
 from .clock_qr_util import (
     clock_qr_tokens_equal,
@@ -902,6 +903,7 @@ app.include_router(print_agent_router, tags=["Print agent"])
 app.include_router(mcp_staff_router, tags=["MCP keys"])
 app.include_router(mcp_http_router, tags=["MCP"])
 app.include_router(customer_router, prefix="/customer", tags=["Customer accounts"])
+app.include_router(webauthn_router, tags=["WebAuthn"])
 
 
 # ============ IMAGE OPTIMIZATION ============

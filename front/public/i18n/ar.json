@@ -313,7 +313,14 @@
     "CAPTCHA_LABEL": "تحقق أمني",
     "CAPTCHA_PLACEHOLDER": "أدخل الأحرف المعروضة",
     "CAPTCHA_REFRESH": "رمز جديد",
-    "CAPTCHA_REQUIRED": "أكمل التحقق الأمني للمتابعة."
+    "CAPTCHA_REQUIRED": "أكمل التحقق الأمني للمتابعة.",
+    "OR": "or",
+    "SIGN_IN_PASSKEY": "تسجيل الدخول بمفتاح مرور",
+    "CONTINUE_WITH_PASSKEY": "المتابعة بمفتاح مرور",
+    "PASSKEY_SIGNUP_HINT": "ينشئ حسابك عبر Touch ID أو Face ID أو Windows Hello. كلمة المرور اختيارية.",
+    "PASSKEY_NONE_FOR_EMAIL": "لا يوجد مفتاح مرور لهذا البريد. استخدم كلمة المرور أو أضفه من الإعدادات.",
+    "PASSKEY_CANCELLED": "تم إلغاء طلب مفتاح المرور.",
+    "PASSKEY_LOGIN_FAILED": "فشل تسجيل الدخول بمفتاح المرور. أعد المحاولة أو استخدم كلمة المرور."
   },
   "DASHBOARD": {
     "TITLE": "لوحة التحكم",
@@ -3052,7 +3059,16 @@
     "STAFF_HOME_MODE_HINT": "اختر أين يهبط الموظفون بعد تسجيل الدخول وعند النقر على علامة POS. طابق النادل أفضل للخدمة؛ مخطط الطاولات للإعداد. الصفحة الرئيسية في الشريط الجانبي تبقى لوحة التحكم. الافتراضي: لوحة التحكم.",
     "STAFF_HOME_DASHBOARD": "لوحة التحكم (افتراضي)",
     "STAFF_HOME_TABLES_CANVAS": "مخطط الطاولات (لوحة الطاولات)",
-    "STAFF_HOME_WAITER_FLOOR": "طابق النادل (خطة الخدمة)"
+    "STAFF_HOME_WAITER_FLOOR": "طابق النادل (خطة الخدمة)",
+    "PASSKEYS_TITLE": "مفاتيح المرور",
+    "PASSKEYS_HINT": "استخدم Touch ID أو Face ID أو Windows Hello لتسجيل الدخول بدون كلمة مرور.",
+    "PASSKEYS_UNSUPPORTED": "هذا المتصفح أو الجهاز لا يدعم مفاتيح المرور.",
+    "PASSKEYS_EMPTY": "لا توجد مفاتيح مرور بعد. أضف واحداً لتسجيل الدخول بدون كلمة مرور.",
+    "PASSKEY_DEFAULT_NAME": "مفتاح مرور",
+    "PASSKEYS_ADD": "إضافة مفتاح مرور",
+    "PASSKEYS_ADD_FAILED": "تعذر إضافة مفتاح المرور. حاول مجدداً.",
+    "PASSKEYS_REMOVE_FAILED": "تعذر إزالة مفتاح المرور.",
+    "PASSKEYS_LAST_BLOCKED": "عيّن كلمة مرور (أو أبقِ مفتاحاً واحداً على الأقل) قبل إزالة آخر مفتاح."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

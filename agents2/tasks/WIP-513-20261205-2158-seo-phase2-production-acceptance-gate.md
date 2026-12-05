@@ -6,8 +6,8 @@
 - **Parent epic:** https://github.com/satisfecho/pos/issues/512 (tracking only; do not implement epic as one FEAT)
 
 ## Status
-- **WIP → UNTESTED:** Implementation complete 2026-12-05T22:05:00Z
-- Shipped: `front/scripts/test-seo-production-acceptance.mjs`, `scripts/seo-production-acceptance.sh`, npm `test:seo-production-acceptance`, Deploy to amvara9 post-smoke step, docs updates.
+- **WIP** after Test report **Overall: FAIL** (2026-12-05). Gate host checks OK; nested `test-seo-prerender.mjs` fails against live prod until #514/#515 (or gate/prerender decoupling) land on amvara9.
+- Shipped on `development`: `front/scripts/test-seo-production-acceptance.mjs`, `scripts/seo-production-acceptance.sh`, npm `test:seo-production-acceptance`, Deploy to amvara9 post-smoke step, docs updates.
 
 ## Problem / goal
 After each production deploy, run SEO regression against the **live** public domains and **fail acceptance** if critical checks fail. Builds on Phase 1 (#502 / #505 / #507). Do **not** rebuild prerender architecture - extend existing smoke/registry/deploy hooks.
@@ -26,11 +26,16 @@ Docs: `docs/0114-seo-phase2-issues.md`, `docs/0055-public-seo.md`, `docs/0110-se
 - Out of scope: new SSR stack; claiming ranking lifts without GSC/Bing evidence.
 - Work on **`development`**. Prefer extending existing `test:seo-*` / deploy scripts over new frameworks.
 - Acceptance: documented command (and CI/deploy hook) fails on critical SEO regressions; both hosts covered; stale-title discrepancy explained (and fixed if our stack); tester can re-run with public URLs only.
+- **Still required before UNTESTED:** documented `./scripts/seo-production-acceptance.sh` must exit 0 against live hosts without `SEO_SKIP_PRERENDER_SMOKE` (fix nested smoke coupling to undeployed #514/#515 expectations, or promote those slices to amvara9 first).
 
 ## Implementation notes
 - Gate hits both hosts; asserts discovery Content-Types, JS-off title/H1/app-root, apex canonicals, 404, Googlebot parity, www/apex release fingerprint match; then runs existing `test-seo-prerender.mjs` STRICT_404 on apex.
 - Optional `EXPECTED_COMMIT` / `EXPECTED_VERSION` pin the landing footer / `app-version` (set by Deploy CI from `github.sha`).
 - Stale empty-shell title: live HTML is prerendered + `no-cache`; old reports match pre-prerender baseline or redirect-not-followed / third-party cache. Documented in `docs/0055-public-seo.md`.
+
+## Handoff log
+
+- **Handoff (`012-feature-coder-handoff.md`, 2026-12-05T23:50Z, Cursor):** `./scripts/git-sync-development.sh` (OK). **#513** **OPEN**, labels **`enhancement`**, **`agent:wip`**. Embedded **Test report** **Overall: FAIL** (documented command + nested STRICT_404). Re-checked: `origin/development` @ **`6177bf488`**, live prod fingerprint still **`3283cc7a5` / 2.3.13**; gate still always nests `test-seo-prerender.mjs` with tip expectations. **Remain WIP** - **no** `WIP-513-…` → `UNTESTED-*`; **no** `gh issue edit 513 --add-label "agent:untested"`. Deploy/prerender coupling per **012** / **`docs/agent-loop.md`**: feature coder must decouple nested smoke or promote #514+#515 + green amvara9, then re-hand off (or archive per Deploy-blocker archive if cycling continues).
 
 ## Testing instructions
 

@@ -2740,6 +2740,111 @@ export class ApiService {
     );
   }
 
+  /** WebAuthn / passkeys (#517). */
+  getWebAuthnConfig(): Observable<{ enabled: boolean; rp_name: string }> {
+    return this.http.get<{ enabled: boolean; rp_name: string }>(`${this.apiUrl}/webauthn/config`);
+  }
+
+  webAuthnSignupOptions(body: {
+    tenant_name: string;
+    email: string;
+    full_name?: string;
+    address?: string;
+    phone?: string;
+    maps_url?: string;
+  }): Observable<{ challenge_id: string; publicKey: Record<string, unknown> }> {
+    return this.http.post<{ challenge_id: string; publicKey: Record<string, unknown> }>(
+      `${this.apiUrl}/webauthn/signup/options`,
+      body,
+    );
+  }
+
+  webAuthnSignupVerify(
+    challengeId: string,
+    credential: Record<string, unknown>,
+  ): Observable<RegisterResponse & { auth_method?: string }> {
+    return this.http.post<RegisterResponse & { auth_method?: string }>(
+      `${this.apiUrl}/webauthn/signup/verify`,
+      { challenge_id: challengeId, credential },
+    );
+  }
+
+  webAuthnLoginOptions(
+    email: string,
+    tenantId?: number,
+  ): Observable<{ challenge_id: string; publicKey: Record<string, unknown>; has_credentials: boolean }> {
+    const body: { email: string; tenant_id?: number } = { email };
+    if (tenantId != null) body.tenant_id = tenantId;
+    return this.http.post<{
+      challenge_id: string;
+      publicKey: Record<string, unknown>;
+      has_credentials: boolean;
+    }>(`${this.apiUrl}/webauthn/login/options`, body);
+  }
+
+  webAuthnLoginVerify(
+    challengeId: string,
+    credential: Record<string, unknown>,
+    tenantId?: number,
+  ): Observable<any> {
+    const body: { challenge_id: string; credential: Record<string, unknown>; tenant_id?: number } = {
+      challenge_id: challengeId,
+      credential,
+    };
+    if (tenantId != null) body.tenant_id = tenantId;
+    return this.http.post<any>(`${this.apiUrl}/webauthn/login/verify`, body).pipe(
+      tap(() => {
+        this.checkAuth().subscribe();
+      }),
+    );
+  }
+
+  listWebAuthnCredentials(): Observable<
+    {
+      id: number;
+      friendly_name: string | null;
+      device_type: string | null;
+      backed_up: boolean;
+      created_at: string | null;
+      last_used_at: string | null;
+      transports: string[] | null;
+    }[]
+  > {
+    return this.http.get<
+      {
+        id: number;
+        friendly_name: string | null;
+        device_type: string | null;
+        backed_up: boolean;
+        created_at: string | null;
+        last_used_at: string | null;
+        transports: string[] | null;
+      }[]
+    >(`${this.apiUrl}/webauthn/credentials`);
+  }
+
+  webAuthnRegisterOptions(): Observable<{ challenge_id: string; publicKey: Record<string, unknown> }> {
+    return this.http.post<{ challenge_id: string; publicKey: Record<string, unknown> }>(
+      `${this.apiUrl}/webauthn/register/options`,
+      {},
+    );
+  }
+
+  webAuthnRegisterVerify(
+    challengeId: string,
+    credential: Record<string, unknown>,
+    friendlyName?: string,
+  ): Observable<{ status: string; credential: { id: number; friendly_name: string | null } }> {
+    return this.http.post<{ status: string; credential: { id: number; friendly_name: string | null } }>(
+      `${this.apiUrl}/webauthn/register/verify`,
+      { challenge_id: challengeId, credential, friendly_name: friendlyName || null },
+    );
+  }
+
+  deleteWebAuthnCredential(credentialId: number): Observable<{ status: string }> {
+    return this.http.delete<{ status: string }>(`${this.apiUrl}/webauthn/credentials/${credentialId}`);
+  }
+
   requestPasswordReset(
     email: string,
     tenantId?: number,

@@ -786,7 +786,14 @@
     "CAPTCHA_LABEL": "Security check",
     "CAPTCHA_PLACEHOLDER": "Enter the characters shown",
     "CAPTCHA_REFRESH": "New code",
-    "CAPTCHA_REQUIRED": "Complete the security check to continue."
+    "CAPTCHA_REQUIRED": "Complete the security check to continue.",
+    "OR": "or",
+    "SIGN_IN_PASSKEY": "Sign in with passkey",
+    "CONTINUE_WITH_PASSKEY": "Continue with passkey",
+    "PASSKEY_SIGNUP_HINT": "Creates your account with Touch ID, Face ID, or Windows Hello. Password is optional.",
+    "PASSKEY_NONE_FOR_EMAIL": "No passkey is registered for this email. Use your password or add a passkey in Settings.",
+    "PASSKEY_CANCELLED": "Passkey prompt was cancelled.",
+    "PASSKEY_LOGIN_FAILED": "Passkey sign-in failed. Try again or use your password."
   },
   "PAYWALL": {
     "TITLE": "Choose a plan to continue",
@@ -2919,7 +2926,16 @@
     "STAFF_HOME_MODE_HINT": "Choose where staff land after login and when they tap the POS brand. Waiter floor is best for service staff; floor plan keeps owners on layout setup. Sidebar Home still opens the dashboard (onboarding and cards). Default keeps the dashboard.",
     "STAFF_HOME_DASHBOARD": "Dashboard (default)",
     "STAFF_HOME_TABLES_CANVAS": "Floor plan (tables canvas)",
-    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (service plan)"
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (service plan)",
+    "PASSKEYS_TITLE": "Passkeys",
+    "PASSKEYS_HINT": "Use Touch ID, Face ID, or Windows Hello to sign in without a password.",
+    "PASSKEYS_UNSUPPORTED": "This browser or device does not support passkeys.",
+    "PASSKEYS_EMPTY": "No passkeys yet. Add one to enable passwordless sign-in.",
+    "PASSKEY_DEFAULT_NAME": "Passkey",
+    "PASSKEYS_ADD": "Add passkey",
+    "PASSKEYS_ADD_FAILED": "Could not add passkey. Try again.",
+    "PASSKEYS_REMOVE_FAILED": "Could not remove passkey.",
+    "PASSKEYS_LAST_BLOCKED": "Set a password (or keep at least one passkey) before removing your last passkey."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

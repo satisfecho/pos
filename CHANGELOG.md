@@ -8,18 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-### Added
-
-- **Floor decorations (#524):** Owners can place walls and plants on the Tables canvas (move, rotate, delete). Persisted as `floor.decorations` JSON; shown read-only on Waiter floor for orientation (not seats/orders/QR). Docs: `docs/0118-floor-decorations.md`.
-
 ### Changed
 
-- SEO Phase 2 (#514): localized titles, descriptions, H1, html lang, and OG/Twitter for en|de|es marketing pages.
 - **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
 - **Autoshelve branch housekeeping:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest 2 `wip/agent-host-autoshelve-*` remotes; runs after each autoshelve and once per agent loop cycle.
 - **GitHub label `needs-human`:** Created on satisfecho/pos; documented in `docs/agent-loop.md`; 001 skips FEAT planning while the label is present (agents must not invent missing human decisions).
 - **SEO Phase 2 issue map:** Epic #512 and children #513-#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
-- **Passkeys proposal:** GitHub #517 + `docs/0115-passkeys-webauthn.md` for WebAuthn keyless signup/login (platform fingerprint / Face ID).
 - **Waiter floor proposal:** Epic #519 + `docs/0116-waiter-floor-design.md` feature list (service floor, reservations, no giant QR; #520-#523).
 - **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid**. Only human `AGENT_PROMOTE_FORCE=1` bypasses the night window; security/urgent auto-force skips the 24h cadence but still waits for night. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
 - **Agent loop host env file:** `start-pos-cursor-loop-background.sh` loads optional `tmp/pos-cursor-loop.env` so amvara3 can keep `AGENT_PROMOTE=1` across watchdog restarts.
@@ -27,6 +21,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
 - **SEO exhaustive sitemap regression (#516):** `npm run test:seo-sitemap` crawls every sitemap canonical (en/de/es) for JS-off HTML, lang/canonical/hreflang, uniqueness, JSON-LD parse, and internal-link 404s; wired into `test:seo-js-off`. CWV measurement procedure + dated snapshot: `docs/0117-seo-core-web-vitals.md`.
 - **Signup canonical (#515/#516):** `/signup` and `/{en\|de\|es}/signup` 301 to register (nginx + `serve:seo-static` + Angular `redirectTo`); signup removed from prerender and regenerated sitemap.
+
+## [2.3.15] - 2026-12-06
+
+### Added
+
+- **Passkeys / WebAuthn (#517):** Optional owner signup and staff login with platform authenticators (Touch ID, Face ID, Windows Hello). Settings → Security manages passkeys; password auth remains. Docs: `docs/0115-passkeys-webauthn.md`.
+- **Floor decorations (#524):** Owners can place walls and plants on the Tables canvas (move, rotate, delete). Persisted as `floor.decorations` JSON; shown read-only on Waiter floor for orientation (not seats/orders/QR). Docs: `docs/0118-floor-decorations.md`.
+
+### Changed
+
+- **SEO Phase 2 localized marketing meta (#514):** en|de|es titles, descriptions, H1, `html[lang]`, and OG/Twitter for indexable marketing pages (JS-off smoke green after signup/sitemap fixes).
 
 ## [2.3.14] - 2026-12-05
 
