@@ -124,8 +124,12 @@ jobs:
             echo "Version meta tag found in landing page."
           elif echo "$HTML" | grep -q 'name="app-version"' && echo "$HTML" | grep -qE 'content="[0-9]+\.[0-9]+\.[0-9]+"'; then
             echo "Version meta (split) found in landing page."
+          elif echo "$HTML" | grep -qE 'data-testid="landing-version"' \
+            && echo "$HTML" | grep -qE '[0-9]+\.[0-9]+\.[0-9]+'; then
+            # Prerendered /en/ may show version in the footer before meta injection covers all shells.
+            echo "Version found in landing footer (data-testid=landing-version)."
           else
-            echo "Version meta tag missing in landing page HTML (expected app-version with semver)."
+            echo "Version missing in landing page HTML (expected app-version meta or landing-version footer)."
             echo "First 500 chars of head: $(echo "$HTML" | head -c 500)"
             exit 1
           fi
