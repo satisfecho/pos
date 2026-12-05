@@ -17,6 +17,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Fixed
 
 
+## [2.3.9] - 2026-12-05
+
+### Changed
+
+- **SEO registry SSOT (#504):** `npm run generate:sitemap` parses `seo-registry.ts` (no hardcoded marketing URL list), regenerates `sitemap.xml` from indexable canonicals only, and aligns `robots.txt` Allow lines with the registry. Docs: `docs/0055-public-seo.md`.
+
 ## [2.3.8] - 2026-12-05
 
 ### Changed

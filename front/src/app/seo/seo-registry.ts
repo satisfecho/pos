@@ -1,6 +1,7 @@
 /**
- * Single source of truth for public marketing SEO (#502).
- * Drives SeoService meta, sitemap generation, and Angular prerender routes.
+ * Single source of truth for public marketing SEO (#502 / #504).
+ * Drives SeoService meta, generated sitemap/robots (`npm run generate:sitemap`),
+ * and Angular prerender route expectations.
  * Do not leak tenant/guest PII into entries.
  */
 import { FEATURE_LANDINGS } from '../features/feature-landings';

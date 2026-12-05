@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 /**
- * Generate front/public/sitemap.xml from the SEO registry sources (#502):
- * - static marketing paths (mirrored from seo-registry.ts)
- * - feature landing slugs from feature-landings.ts
+ * Generate crawl assets from the SEO registry SSOT (#504):
+ * - front/public/sitemap.xml (indexable canonicals only)
+ * - front/public/robots.txt (Allow lines aligned with registry + guest paths)
+ *
+ * Sources:
+ * - STATIC_MARKETING + feature landings via seo-registry.ts / feature-landings.ts
  * - news posts from public/news/index.json
  *
  * Run: node scripts/generate-seo-sitemap.mjs
@@ -16,20 +19,116 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const ORIGIN = 'https://satisfecho.de';
 
-/** Keep in sync with STATIC_MARKETING indexable prerender rows in seo-registry.ts */
-const STATIC = [
-  { path: '/', changefreq: 'weekly', priority: '1.0' },
-  { path: '/features', changefreq: 'weekly', priority: '0.9' },
-  { path: '/about', changefreq: 'monthly', priority: '0.7' },
-  { path: '/pricing', changefreq: 'weekly', priority: '0.9' },
-  { path: '/signup', changefreq: 'monthly', priority: '0.8' },
-  { path: '/news', changefreq: 'weekly', priority: '0.8' },
-  { path: '/register', changefreq: 'monthly', priority: '0.8' },
-  { path: '/orders', changefreq: 'monthly', priority: '0.7' },
-  { path: '/terms', changefreq: 'yearly', priority: '0.3' },
-  { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
-  { path: '/manual-usuario', changefreq: 'monthly', priority: '0.5' },
+/** Guest / tenant public prefixes not listed as fixed marketing rows in the registry. */
+const GUEST_ALLOW = [
+  '/llms.txt',
+  '/.well-known/llms.txt',
+  '/book/',
+  '/public-menu/',
+  '/delivery/',
+  '/waitlist/',
+  '/feedback/',
+  '/menu/',
+  '/reservation',
 ];
+
+/** Staff / auth shells - keep out of indexes (mirrors SeoService noindex). */
+const STAFF_DISALLOW = [
+  '/login',
+  '/forgot-password',
+  '/reset-password',
+  '/paywall',
+  '/dashboard',
+  '/my-shift',
+  '/products',
+  '/catalog',
+  '/tables',
+  '/staff/',
+  '/customers',
+  '/kitchen',
+  '/bar',
+  '/settings',
+  '/users',
+  '/contracts',
+  '/inventory',
+  '/reports',
+  '/working-plan',
+  '/reservations',
+  '/guest-feedback',
+  '/provider/',
+  '/courier/',
+  '/platform/',
+];
+
+function readRegistrySrc() {
+  return readFileSync(join(root, 'src/app/seo/seo-registry.ts'), 'utf8');
+}
+
+/** Extract top-level `{ ... }` object literals from an array body. */
+function extractObjectLiterals(block) {
+  const objs = [];
+  let depth = 0;
+  let start = -1;
+  for (let i = 0; i < block.length; i++) {
+    const ch = block[i];
+    if (ch === '{') {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        objs.push(block.slice(start, i + 1));
+        start = -1;
+      }
+    }
+  }
+  return objs;
+}
+
+function arrayBodyAfterConst(src, constName) {
+  const marker = `const ${constName}`;
+  const start = src.indexOf(marker);
+  if (start < 0) {
+    throw new Error(`generate-seo-sitemap: ${constName} not found in seo-registry.ts`);
+  }
+  // Prefer `= [` so we skip TypeScript generics like `SeoRegistryEntry[]`.
+  const eqBracket = src.indexOf('= [', start);
+  const bracket = eqBracket >= 0 ? eqBracket + 2 : src.indexOf('[', start);
+  if (bracket < 0 || src[bracket] !== '[') {
+    throw new Error(`generate-seo-sitemap: ${constName} value array '[' not found`);
+  }
+  let depth = 0;
+  let end = -1;
+  for (let i = bracket; i < src.length; i++) {
+    if (src[i] === '[') depth++;
+    else if (src[i] === ']') {
+      depth--;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
+    }
+  }
+  if (end < 0) {
+    throw new Error(`generate-seo-sitemap: ${constName} array not closed`);
+  }
+  return src.slice(bracket + 1, end);
+}
+
+function parseStaticMarketing(src) {
+  const body = arrayBodyAfterConst(src, 'STATIC_MARKETING');
+  return extractObjectLiterals(body)
+    .map((o) => {
+      const id = /id:\s*'([^']+)'/.exec(o)?.[1];
+      const path = /path:\s*'([^']+)'/.exec(o)?.[1];
+      const indexable = /indexable:\s*(true|false)/.exec(o)?.[1] === 'true';
+      const changefreq = /changefreq:\s*'([^']+)'/.exec(o)?.[1] || 'monthly';
+      const priorityMatch = /priority:\s*([0-9.]+)/.exec(o);
+      const priority = priorityMatch ? priorityMatch[1] : '0.5';
+      return { id, path, indexable, changefreq, priority };
+    })
+    .filter((e) => e.path);
+}
 
 function featureSlugs() {
   const src = readFileSync(join(root, 'src/app/features/feature-landings.ts'), 'utf8');
@@ -58,23 +157,74 @@ function locXml(path, changefreq, priority) {
   </url>`;
 }
 
-const urls = [];
-for (const s of STATIC) {
-  urls.push(locXml(s.path, s.changefreq, s.priority));
-}
-for (const slug of newsSlugs()) {
-  urls.push(locXml(`/news/${slug}`, 'monthly', '0.6'));
-}
-for (const slug of featureSlugs()) {
-  urls.push(locXml(`/features/${slug}`, 'monthly', '0.8'));
-}
-
-const xml = `<?xml version="1.0" encoding="UTF-8"?>
+function buildSitemap(staticRows, featurePaths, newsPaths) {
+  const urls = [];
+  for (const s of staticRows.filter((e) => e.indexable)) {
+    urls.push(locXml(s.path, s.changefreq, s.priority));
+  }
+  for (const path of newsPaths) {
+    urls.push(locXml(path, 'monthly', '0.6'));
+  }
+  for (const path of featurePaths) {
+    urls.push(locXml(path, 'monthly', '0.8'));
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join('\n')}
 </urlset>
 `;
+}
 
-const out = join(root, 'public/sitemap.xml');
-writeFileSync(out, xml);
-console.log(`generate-seo-sitemap: wrote ${urls.length} URLs to public/sitemap.xml`);
+function buildRobots(staticRows) {
+  const allowMarketing = [];
+  allowMarketing.push('Allow: /');
+  for (const e of staticRows) {
+    if (e.path === '/') continue;
+    allowMarketing.push(`Allow: ${e.path}`);
+  }
+  const guest = GUEST_ALLOW.map((p) => `Allow: ${p}`);
+  const disallow = STAFF_DISALLOW.map((p) => `Disallow: ${p}`);
+  return `# Satisfecho POS public site - ${ORIGIN}
+# Marketing Allow lines generated from seo-registry.ts (#504). Do not edit by hand;
+# run: npm run generate:sitemap
+User-agent: *
+${allowMarketing.join('\n')}
+${guest.join('\n')}
+
+# Staff / auth portals - prefer not to index app shells
+${disallow.join('\n')}
+
+Sitemap: ${ORIGIN}/sitemap.xml
+`;
+}
+
+const registrySrc = readRegistrySrc();
+const staticRows = parseStaticMarketing(registrySrc);
+if (staticRows.length < 5) {
+  throw new Error(
+    `generate-seo-sitemap: expected ≥5 STATIC_MARKETING rows, got ${staticRows.length}`,
+  );
+}
+const indexableStatic = staticRows.filter((e) => e.indexable);
+if (!indexableStatic.some((e) => e.path === '/pricing')) {
+  throw new Error('generate-seo-sitemap: registry missing indexable /pricing');
+}
+if (!indexableStatic.some((e) => e.path === '/news')) {
+  throw new Error('generate-seo-sitemap: registry missing indexable /news');
+}
+
+const featurePaths = featureSlugs().map((slug) => `/features/${slug}`);
+const newsPaths = newsSlugs().map((slug) => `/news/${slug}`);
+
+const xml = buildSitemap(staticRows, featurePaths, newsPaths);
+const urlCount = indexableStatic.length + featurePaths.length + newsPaths.length;
+writeFileSync(join(root, 'public/sitemap.xml'), xml);
+
+const robots = buildRobots(staticRows);
+writeFileSync(join(root, 'public/robots.txt'), robots);
+
+console.log(
+  `generate-seo-sitemap: wrote ${urlCount} URLs to public/sitemap.xml ` +
+    `(${indexableStatic.length} static indexable, ${featurePaths.length} features, ${newsPaths.length} news); ` +
+    `robots Allow aligned with ${staticRows.length} registry marketing paths`,
+);

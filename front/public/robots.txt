@@ -1,4 +1,6 @@
 # Satisfecho POS public site - https://satisfecho.de
+# Marketing Allow lines generated from seo-registry.ts (#504). Do not edit by hand;
+# run: npm run generate:sitemap
 User-agent: *
 Allow: /
 Allow: /features
@@ -8,9 +10,10 @@ Allow: /news
 Allow: /blog
 Allow: /register
 Allow: /signup
+Allow: /orders
 Allow: /terms
 Allow: /privacy
-Allow: /orders
+Allow: /manual-usuario
 Allow: /llms.txt
 Allow: /.well-known/llms.txt
 Allow: /book/

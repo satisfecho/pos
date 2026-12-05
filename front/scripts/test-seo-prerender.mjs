@@ -78,18 +78,25 @@ async function main() {
     }
   }
 
-  for (const asset of ['/robots.txt', '/sitemap.xml']) {
-    const { res, text, ctype } = await fetchText(asset);
+  for (const asset of [
+    { path: '/robots.txt', expectCtype: /text\/plain/i },
+    { path: '/sitemap.xml', expectCtype: /xml/i },
+  ]) {
+    const { res, text, ctype } = await fetchText(asset.path);
     const looksHtml = /text\/html/i.test(ctype) || /<html[\s>]/i.test(text);
-    console.log(`  ${asset}: status=${res.status} ctype=${ctype} html=${looksHtml}`);
-    if (res.status !== 200) fail(`${asset} expected 200`);
-    if (looksHtml) fail(`${asset} must not be SPA HTML`);
+    console.log(`  ${asset.path}: status=${res.status} ctype=${ctype} html=${looksHtml}`);
+    if (res.status !== 200) fail(`${asset.path} expected 200`);
+    if (looksHtml) fail(`${asset.path} must not be SPA HTML`);
+    if (ctype && !asset.expectCtype.test(ctype)) {
+      fail(`${asset.path} content-type expected ${asset.expectCtype} got ${ctype}`);
+    }
   }
 
   const { text: sm } = await fetchText('/sitemap.xml');
-  for (const needle of ['/pricing', '/features', '/news', '/about']) {
+  for (const needle of ['/pricing', '/features', '/news', '/about', '/manual-usuario']) {
     if (!sm.includes(needle)) fail(`sitemap missing ${needle}`);
   }
+  if (/<loc>[^<]*\/blog<\/loc>/.test(sm)) fail('sitemap must not list /blog alias');
 
   const missing = '/this-page-definitely-missing-seo-502';
   const { res: missRes, text: missText } = await fetchText(missing);

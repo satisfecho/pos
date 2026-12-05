@@ -2,7 +2,7 @@
 
 Short note for marketing / public surfaces of the Angular SPA (`front/`). Brand search tip: prefer **"Satisfecho POS"** / **"open-source restaurant POS"** (Spanish "satisfecho" is a common word and unrelated).
 
-Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502).
+Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504).
 
 Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 
@@ -12,12 +12,12 @@ Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 |-------------------|----------|
 | Default document title, meta description, Open Graph / Twitter tags, canonical | `front/src/index.html` (static shell; overwritten per route when prerendered) |
 | JSON-LD `Organization` + `SoftwareApplication` (AGPL, offer, sameAs GitHub) | `front/src/index.html` |
-| SEO page registry (paths, titles, descriptions, H1, indexability, render mode) | `front/src/app/seo/seo-registry.ts` |
-| Per-route titles, descriptions, robots, canonical, OG updates | `front/src/app/services/seo.service.ts` (from registry + App bootstrap) |
+| SEO page registry SSOT (id, path, title, description, H1, indexability, render mode) | `front/src/app/seo/seo-registry.ts` |
+| Per-route titles, descriptions, robots meta, canonical, OG updates | `front/src/app/services/seo.service.ts` (from registry + App bootstrap) |
 | Build-time prerender for marketing routes; CSR for staff/auth/tenant | `front/src/app/app.routes.server.ts` + prod `ng build` (browser folder only) |
 | Share image (1200x630) | `front/public/og-image.png` |
-| Crawler rules | `front/public/robots.txt` |
-| Marketing URL list (generated) | `front/public/sitemap.xml` via `npm run generate:sitemap` |
+| Crawler rules (Allow aligned with registry; Disallow staff/auth) | `front/public/robots.txt` via `npm run generate:sitemap` (#504) |
+| Marketing URL list (indexable registry + features + news only) | `front/public/sitemap.xml` via `npm run generate:sitemap` (#504) |
 | Agent / LLM listing | `front/public/llms.txt` (also `/.well-known/llms.txt` via nginx) |
 | Prod nginx: crawl files as real assets; prerendered HTML; real 404 (+ static `404.html` body, noindex); `/blog` → `/news` 301; CSR `index.csr.html` for app prefixes | `front/nginx.conf`, `front/public/404.html` |
 | Local STRICT_404 smoke without prod image | `npm run build -- --configuration production-static` then `npm run serve:seo-static` + `STRICT_404=1 npm run test:seo-prerender` |
@@ -27,6 +27,15 @@ Note: Angular `ng serve` serves `/llms.txt` from `public/` but often **404s** on
 English meta copy is intentional for crawlers; guest flows (`/book/:id`, `/delivery/:id`, etc.) still set their own document titles in-component.
 
 Staff and auth shells get `noindex,nofollow` via the SEO service (and matching `Disallow` lines in `robots.txt`).
+
+### Registry SSOT (#504)
+
+`seo-registry.ts` is the single source for marketing paths. `npm run generate:sitemap` (also `prebuild`) parses `STATIC_MARKETING` from that file plus feature landings and `public/news/index.json`, then writes:
+
+- **`sitemap.xml`** - only `indexable: true` canonicals (excludes `/blog` alias).
+- **`robots.txt`** - `Allow` lines for every registry marketing path (including non-indexable `/blog`), plus guest prefixes and staff `Disallow`.
+
+Do not hand-edit those two public files; change the registry (or guest/Disallow lists in `front/scripts/generate-seo-sitemap.mjs`) and regenerate. Canonical origin is `SEO_CANONICAL_ORIGIN` (`https://satisfecho.de`).
 
 ## Verify
 
