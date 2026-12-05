@@ -55,6 +55,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0029-deployment-images-plan-next-month.md](0029-deployment-images-plan-next-month.md) | **Deferred / not scheduled:** Future deploy-via-images plan (CI → registry → pull, two-slot). Current production path remains [0001](0001-ci-cd-amvara9.md) / [0004](0004-deployment.md). |
 | [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md) | Night promote window **shipped** (02:00-05:00 Europe/Madrid); blue/green still deferred. |
 | [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md) | SEO Phase 2 epic #512 and children #513–#516 (prod gate, localized meta, indexability, exhaustive tests). |
+| [0115-passkeys-webauthn.md](0115-passkeys-webauthn.md) | Proposed passkeys / WebAuthn keyless signup-login (#517); not reservation client fingerprint. |
 
 ---
 
