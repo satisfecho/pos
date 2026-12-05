@@ -61,3 +61,8 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 | [#521](https://github.com/satisfecho/pos/issues/521) | P1 | Upcoming reservations |
 | [#522](https://github.com/satisfecho/pos/issues/522) | P1 | Service cards / no giant QR |
 | [#523](https://github.com/satisfecho/pos/issues/523) | P2 | Waiter default home |
+
+## Related enhancements
+
+- Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524).
+
