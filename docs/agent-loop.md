@@ -167,6 +167,8 @@ That installs **`pos-cursor-loop.service`** (`Restart=always`, enabled on boot),
 
 **Legacy background loop (no systemd):** **`./scripts/start-pos-cursor-loop-background.sh`** (or **`--restart`**) runs the full cycle under **`nohup`**; pid **`tmp/pos-cursor-loop.pid`**, log **`tmp/pos-cursor-loop.log`**. The watchdog falls back to this path when the systemd unit is not enabled.
 
+**Script self-reload (#509):** The infinite loop **`exec`s** itself when **`agents2/pos-cursor-loop.sh`** changes on disk (inode/size/mtime fingerprint), so lookback clamp + severe-cooldown fixes do not stay stuck behind a months-old bash process. Disable with **`AGENT_LOOP_SELF_REEXEC=0`**. Prefer **`--restart`** / **`systemctl restart pos-cursor-loop`** after pulling orchestrator changes if you need the new code before the next sleep wakes.
+
 **001 - if `gh issue list` fails:** preflight retries with **`gh api repos/<owner>/<repo>/issues?state=open&per_page=40`** (issues only, PRs excluded) so **`G001_UNTRACKED_ISSUES`** and the digest can still see new work when the REST call succeeds.
 
 **001 - GitHub not authenticated:** If **`gh`** stderr indicates **401** / bad credentials, **`pos-cursor-loop.sh`** prints a **stderr banner** on the console and sets **`G001_GH_AUTH_FAILED=1`** in the digest summary; **`gh` stderr** is appended under **`=== gh issue list stderr ===`** / **`gh api`** sections.

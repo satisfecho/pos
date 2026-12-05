@@ -49,3 +49,11 @@ Closing a severe fingerprint issue clears open-issue dedupe. If Docker still hol
 2. **`AGENT_001_SEVERE_COOLDOWN_HOURS`** (default **48**): escalate skips re-create when a matching `agent-log-incident: severe` fingerprint was **closed** within that window (`ISSUE_COOLDOWN=<n>`).
 
 Ordinary **`Traceback`** from WatchFiles reload races (import-time, recovered on next reload) is **not** a severe signal unless the digest also contains **`Exception in ASGI`** / **`Internal Server`**. Regression: `scripts/test-001-severe-cooldown-lookback.sh`.
+
+## Stale long-running loop process (#509)
+
+**#509** re-opened fingerprint `asgi-exception` on host `amvara9` ~48.1h after **#493** closed (just past the default 48h cooldown). On the coding host, short-window `pos-back` logs were clean (0 ASGI / 0 Internal Server in 6h-72h), landing + health 200, and the local 001 digest only showed a bare `Traceback` (not severe). SSH to amvara9 was unavailable from the coding host.
+
+Root cause class: the orchestrator **`while true`** loads bash functions once. A process started before **#491/#492** can keep using **first-stamp** lookback (no 24h clamp) even though the fixed script is on disk. After cooldown expires, that stale lookback can match old ASGI lines and escalate again.
+
+**Guard:** `agents2/pos-cursor-loop.sh` fingerprints itself (inode/size/mtime) and **`exec`s** a fresh process when the file changes (`AGENT_LOOP_SELF_REEXEC=0` disables). Operators can also **`./scripts/start-pos-cursor-loop-background.sh --restart`** or `systemctl restart pos-cursor-loop`. Confirm digests show `--since` within **`AGENT_001_LOG_LOOKBACK_MAX_HOURS`** (default 24).

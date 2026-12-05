@@ -113,5 +113,19 @@ if ! grep -qF 'last_iso" < "$cutoff"' "$ROOT/agents2/pos-cursor-loop.sh"; then
   echo "FAIL: lookback clamp comparison missing in pos-cursor-loop.sh" >&2
   exit 1
 fi
+# Long-running loop must re-exec when the script changes so lookback/cooldown
+# fixes are not stuck behind an Oct-era process (#509).
+if ! grep -q 'maybe_reexec_loop_script' "$ROOT/agents2/pos-cursor-loop.sh"; then
+  echo "FAIL: maybe_reexec_loop_script missing from pos-cursor-loop.sh (#509)" >&2
+  exit 1
+fi
+if ! grep -q 'loop_script_fingerprint' "$ROOT/agents2/pos-cursor-loop.sh"; then
+  echo "FAIL: loop_script_fingerprint missing from pos-cursor-loop.sh (#509)" >&2
+  exit 1
+fi
+if ! grep -q 'AGENT_LOOP_SELF_REEXEC' "$ROOT/agents2/pos-cursor-loop.sh"; then
+  echo "FAIL: AGENT_LOOP_SELF_REEXEC guard missing from pos-cursor-loop.sh (#509)" >&2
+  exit 1
+fi
 
-echo "PASS: 001 lookback clamp + severe Traceback skip + closed-fingerprint cooldown (#492)"
+echo "PASS: 001 lookback clamp + severe Traceback skip + closed-fingerprint cooldown (#492) + loop self-reexec (#509)"

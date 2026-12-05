@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Agent loop self-reload after orchestrator edits (#509):** Long-running `pos-cursor-loop` re-execs when `agents2/pos-cursor-loop.sh` changes on disk so 001 lookback clamp and severe-fingerprint cooldown cannot stay dead behind a stale process (false `asgi-exception` re-file after cooldown).
+
 ## [2.3.12] - 2026-12-05
 
 ### Fixed

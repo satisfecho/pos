@@ -1342,6 +1342,7 @@ Environment:
   AGENT_001_SEVERE_LOG_ESCALATE  If not 0 (default 1), when G001_SEVERE_LOG_SIGNALS=1 run scripts/agent-001-escalate-severe-logs.sh to open a deduped tracking GitHub issue (no raw log blobs). Set to 0 to skip deterministic create (cursor-agent still runs for severe).
   AGENT_001_LOG_LOOKBACK_MAX_HOURS  Cap docker logs --since for 001 heuristics (default 24). Older stamp ISOs are clamped so stale ASGI lines cannot re-fire forever (#492).
   AGENT_001_SEVERE_COOLDOWN_HOURS  After a matching severe fingerprint issue is closed, do not re-open for this many hours (default 48; 0 disables). See escalate script (#492).
+  AGENT_LOOP_SELF_REEXEC  If not 0 (default 1), the infinite loop re-execs when pos-cursor-loop.sh changes on disk so lookback/cooldown fixes load without a manual restart (#509).
   AGENT_001_OLLAMA_LOG_TRIAGE  If 0, never run local LLM triage. Otherwise (default) triage runs when llama.cpp OpenAI API responds (GET \$LLAMA_CPP_BASE_URL/models, default http://127.0.0.1:8080/v1) and python3 exists, or when ollama list shows ≥1 model at OLLAMA_HOST (default http://127.0.0.1:11434) — only for log-only 001 signals. Severe ASGI/Internal Server is never cleared by local triage. LLAMA_CPP_MODEL (default Bonsai-8B.gguf); OLLAMA_MODEL (default Gemma4:latest). Default triage order is Ollama first, then llama.cpp; AGENT_001_LLAMA_CPP_FIRST=1 restores llama-first. AGENT_001_SKIP_LLAMA_CPP=1 forces Ollama only.   AGENT_001_LOG_TRIAGE_DEBUG=1 prints triage script stderr (llama.cpp / ollama errors).
   AGENT_MARKETING_REVIEWER_ALWAYS  If 1, always invoke 005 cursor-agent.
   AGENT_005_SKIP_PREFLIGHT         If 1, always invoke 005 (legacy always-run).
@@ -1418,7 +1419,45 @@ next_cycle_eta_local() {
   date -d "@$end_epoch" "$fmt" 2>/dev/null || date -r "$end_epoch" "$fmt" 2>/dev/null || echo "epoch ${end_epoch}"
 }
 
+# Fingerprint of this orchestrator script (inode/size/mtime). Long-running
+# `while true` loads functions once; without re-exec, lookback/cooldown fixes
+# on disk stay dead until a manual restart (#509 after #491/#492).
+loop_script_fingerprint() {
+  local path="${1:-$0}"
+  # Prefer the real path when $0 is relative or via the agents/ symlink.
+  if command -v readlink >/dev/null 2>&1; then
+    path="$(readlink -f "$path" 2>/dev/null || printf '%s' "$path")"
+  fi
+  # GNU stat first; BSD/macOS fallback. Empty string = skip re-exec checks.
+  stat -c '%i:%s:%Y' "$path" 2>/dev/null \
+    || stat -f '%i:%z:%m' "$path" 2>/dev/null \
+    || true
+}
+
+# If agents2/pos-cursor-loop.sh changed on disk since this process started,
+# replace ourselves so the next cycle runs the new lookback/cooldown code.
+maybe_reexec_loop_script() {
+  [[ "${AGENT_LOOP_SELF_REEXEC:-1}" == "0" ]] && return 0
+  local now_fp
+  now_fp="$(loop_script_fingerprint "$0")"
+  [[ -n "$now_fp" ]] || return 0
+  if [[ -z "${_AGENT_LOOP_SCRIPT_FP:-}" ]]; then
+    _AGENT_LOOP_SCRIPT_FP="$now_fp"
+    return 0
+  fi
+  if [[ "$now_fp" == "$_AGENT_LOOP_SCRIPT_FP" ]]; then
+    return 0
+  fi
+  echo "----- pos-cursor-loop.sh changed on disk (fp ${_AGENT_LOOP_SCRIPT_FP} -> ${now_fp}); re-exec to load lookback/cooldown guards (#509)"
+  # Preserve argv; cd back to SCRIPTDIR happens at top of the new process.
+  cd "$REPO_ROOT" || true
+  exec bash "$0" "$@"
+}
+
+_AGENT_LOOP_SCRIPT_FP="$(loop_script_fingerprint "$0")"
+
 while true; do
+  maybe_reexec_loop_script "$@"
   set +e
   run_full_cycle
   local_cycle_rc=$?
