@@ -93,13 +93,7 @@ export const serverRoutes: ServerRoute[] = [
       return localeParams();
     },
   },
-  {
-    path: ':lang/signup',
-    renderMode: RenderMode.Prerender,
-    async getPrerenderParams() {
-      return localeParams();
-    },
-  },
+  // :lang/signup is redirectTo register (#515) - do not prerender a duplicate shell
   {
     path: ':lang/orders',
     renderMode: RenderMode.Prerender,

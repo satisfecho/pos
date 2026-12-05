@@ -1708,7 +1708,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "打开菜单：仅此桌",
     "JOINED_MENU_MODE_HINT": "默认跟随拼桌账单（多数收银机做法）。仅在需要分桌结账时切换。",
     "QR_SCAN_HINT": "扫码打开菜单",
-    "QR_NUMBER_HINT": "号 {{number}}"
+    "QR_NUMBER_HINT": "号 {{number}}",
+    "ADD_DECOR": "添加装饰",
+    "DECOR_WALL": "墙",
+    "DECOR_PLANT": "植物",
+    "DECOR_VISUAL_ONLY": "仅视觉",
+    "DECOR_HINT": "装饰仅用于方位参考。不是桌台，无座位，不能开单或二维码。",
+    "DECOR_DRAG_HINT": "拖到平面图（非座位）",
+    "DECOR_ROTATE": "旋转 15°",
+    "DECOR_WIDTH": "宽度",
+    "DECOR_HEIGHT": "高度"
   },
   "TABLE_STATUS": {
     "available": "空闲",

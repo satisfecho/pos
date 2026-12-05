@@ -421,9 +421,14 @@ npm run test:seo-js-off --prefix front
 
 # Or against a running BASE_URL (STRICT_404 only when nginx / serve:seo-static):
 BASE_URL=http://127.0.0.1:8765 STRICT_404=1 npm run test:seo-prerender --prefix front
+
+# Exhaustive: every sitemap <loc> across en|de|es (#516)
+BASE_URL=http://127.0.0.1:8765 npm run test:seo-sitemap --prefix front
 ```
 
 - Fetches indexable prerender routes from `seo-registry.ts` without executing JS; fails on empty SPA `app-root`, missing/duplicate title or description (signup may alias register), missing H1/canonical, HTML robots/sitemap, and (with `STRICT_404=1`) soft-404 unknown paths.
+- `test:seo-sitemap` (#516) reads `/sitemap.xml` and asserts every canonical (200, lang, self-canonical, reciprocal hreflang, unique meta, JSON-LD parse, no private/alias URLs, internal links not 404). Included at the end of `test:seo-js-off`.
+- CWV measurement (not automated pass/fail): `docs/0117-seo-core-web-vitals.md`.
 - GHA: `.github/workflows/seo-js-off.yml` on front changes to `development` / `master`.
 
 **Version in footer:**
@@ -873,12 +878,14 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
 | `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: no QR/setup chrome; tap table → `/staff/orders`; status-first service cards #520/#522) |
+| `test:floor-decorations` | `scripts/test-floor-decorations.mjs` (Floor décor #524: API save wall/plant, visible on Tables canvas + Waiter floor) |
 | `test:service-table-cards` | `scripts/test-service-table-cards-no-giant-qr.mjs` (Assert no QR on `/waiter`; owner/admin `/tables` tiles still show print QR; #522) |
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
 | `test:seo-prerender` | `scripts/test-seo-prerender.mjs` (JS-off crawl smoke; set `STRICT_404=1` for prod-like 404) |
-| `test:seo-js-off` | `scripts/run-seo-js-off-ci.mjs` (#505: serve production-static dist + STRICT_404 smoke) |
+| `test:seo-sitemap` | `scripts/test-seo-sitemap-exhaustive.mjs` (#516: every sitemap `<loc>` en\|de\|es) |
+| `test:seo-js-off` | `scripts/run-seo-js-off-ci.mjs` (#505/#516: serve production-static dist + STRICT_404 smoke + exhaustive sitemap) |
 | `indexnow:submit` | `scripts/indexnow-submit.mjs` (optional IndexNow notify: explicit URLs only, dedupe, max 50, retries; `INDEXNOW_KEY` / `DRY_RUN=1`; runbook `docs/0110-seo-webmaster-submission-runbook.md` #507) |
 | `record-promo-video` | `scripts/record-promo-video.mjs` (marketing walkthrough screencast → 1080p MP4 + copyleft bed; see `docs/0075-promo-videos.md`; outputs under `tmp/promo/`) |
 | `test:features` | `scripts/test-features.mjs` (public `/features`: hero title, category sections, home/register nav; no login) |

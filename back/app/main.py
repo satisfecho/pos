@@ -9450,6 +9450,11 @@ def create_floor(
             raise HTTPException(status_code=400, detail="surcharge_percent must be an integer 0-100")
         if surcharge_pct < 0 or surcharge_pct > 100:
             raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
+    decorations = (
+        _normalize_floor_decorations_for_write(floor_data.decorations)
+        if floor_data.decorations is not None
+        else []
+    )
     floor = models.Floor(
         name=floor_data.name,
         sort_order=sort_order,
@@ -9457,6 +9462,7 @@ def create_floor(
         is_active=floor_data.is_active if floor_data.is_active is not None else True,
         seating_zone=sz,
         surcharge_percent=surcharge_pct,
+        decorations=decorations,
     )
     session.add(floor)
     session.commit()
@@ -9512,6 +9518,8 @@ def update_floor(
         if surcharge_pct < 0 or surcharge_pct > 100:
             raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
         floor.surcharge_percent = surcharge_pct
+    if floor_update.decorations is not None:
+        floor.decorations = _normalize_floor_decorations_for_write(floor_update.decorations)
 
     session.add(floor)
     session.commit()
@@ -11845,6 +11853,74 @@ def _parse_floor_seating_zone_for_write(raw: str | None) -> str:
     if s in ("indoor", "outdoor", "any"):
         return s
     raise HTTPException(status_code=400, detail="Invalid seating_zone")
+
+
+_FLOOR_DECORATION_KINDS = frozenset({"wall", "plant"})
+_FLOOR_DECORATIONS_MAX = 80
+
+
+def _normalize_floor_decorations_for_write(raw: list | None) -> list[dict]:
+    """Validate and normalize Floor.decorations JSON (#524). Visual-only décor (not seats/orders)."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise HTTPException(status_code=400, detail="decorations must be a list")
+    if len(raw) > _FLOOR_DECORATIONS_MAX:
+        raise HTTPException(
+            status_code=400,
+            detail=f"decorations: at most {_FLOOR_DECORATIONS_MAX} items",
+        )
+    out: list[dict] = []
+    seen_ids: set[str] = set()
+    for i, item in enumerate(raw):
+        if not isinstance(item, dict):
+            raise HTTPException(status_code=400, detail=f"decorations[{i}] must be an object")
+        kind = str(item.get("kind") or "").strip().lower()
+        if kind not in _FLOOR_DECORATION_KINDS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"decorations[{i}].kind must be wall or plant",
+            )
+        did = str(item.get("id") or "").strip()
+        if not did or len(did) > 64:
+            raise HTTPException(status_code=400, detail=f"decorations[{i}].id is required (max 64)")
+        if did in seen_ids:
+            raise HTTPException(status_code=400, detail=f"decorations[{i}].id is duplicated")
+        seen_ids.add(did)
+        try:
+            x = float(item.get("x", 0))
+            y = float(item.get("y", 0))
+            width = float(item.get("width", 40))
+            height = float(item.get("height", 40))
+            rotation = float(item.get("rotation", 0))
+        except (TypeError, ValueError):
+            raise HTTPException(
+                status_code=400,
+                detail=f"decorations[{i}] x/y/width/height/rotation must be numbers",
+            )
+        if width < 4 or width > 800 or height < 4 or height > 800:
+            raise HTTPException(
+                status_code=400,
+                detail=f"decorations[{i}] width/height must be between 4 and 800",
+            )
+        # Keep positions on a generous canvas; client clamps further.
+        if abs(x) > 5000 or abs(y) > 5000:
+            raise HTTPException(status_code=400, detail=f"decorations[{i}] x/y out of range")
+        # Normalize rotation to [-360, 360]
+        if abs(rotation) > 360:
+            rotation = ((rotation + 180) % 360) - 180
+        out.append(
+            {
+                "id": did,
+                "kind": kind,
+                "x": round(x, 2),
+                "y": round(y, 2),
+                "width": round(width, 2),
+                "height": round(height, 2),
+                "rotation": round(rotation, 2),
+            }
+        )
+    return out
 
 
 def _floor_matches_seating_preference(floor: models.Floor, seating_pref: str | None) -> bool:

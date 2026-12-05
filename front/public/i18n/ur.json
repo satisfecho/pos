@@ -1565,7 +1565,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "مینو کھولیں: صرف یہ میز",
     "JOINED_MENU_MODE_HINT": "ڈیفالٹ پارٹی ٹکٹ پر جاتا ہے۔ الگ بل کے لیے ہی تبدیل کریں۔",
     "QR_SCAN_HINT": "مینو کھولنے کے لیے اسکین کریں",
-    "QR_NUMBER_HINT": "نمبر {{number}}"
+    "QR_NUMBER_HINT": "نمبر {{number}}",
+    "ADD_DECOR": "سجاوٹ شامل کریں",
+    "DECOR_WALL": "دیوار",
+    "DECOR_PLANT": "پودا",
+    "DECOR_VISUAL_ONLY": "صرف بصری",
+    "DECOR_HINT": "سجاوٹ صرف رہنمائی کے لیے ہے۔ میز نہیں، سیٹیں نہیں، آرڈر/QR نہیں۔",
+    "DECOR_DRAG_HINT": "کینوس پر کھینچیں (سیٹیں نہیں)",
+    "DECOR_ROTATE": "15° گھمائیں",
+    "DECOR_WIDTH": "چوڑائی",
+    "DECOR_HEIGHT": "اونچائی"
   },
   "TABLE_STATUS": {
     "available": "دستیاب",

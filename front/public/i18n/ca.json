@@ -1708,7 +1708,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "Obrir menú: només aquesta taula",
     "JOINED_MENU_MODE_HINT": "Per defecte segueix el tiquet del grup. Canvia només si cal un compte per taula física.",
     "QR_SCAN_HINT": "Escaneja per obrir la carta",
-    "QR_NUMBER_HINT": "Núm. {{number}}"
+    "QR_NUMBER_HINT": "Núm. {{number}}",
+    "ADD_DECOR": "Afegir decoració",
+    "DECOR_WALL": "Paret",
+    "DECOR_PLANT": "Planta",
+    "DECOR_VISUAL_ONLY": "Només visual",
+    "DECOR_HINT": "La decoració és només per orientar-se. No és una taula, no té seients i no obre comandes ni QR.",
+    "DECOR_DRAG_HINT": "Arrossega al llenç (sense seients)",
+    "DECOR_ROTATE": "Girar 15°",
+    "DECOR_WIDTH": "Amplada",
+    "DECOR_HEIGHT": "Alçada"
   },
   "TABLE_STATUS": {
     "available": "Disponible",

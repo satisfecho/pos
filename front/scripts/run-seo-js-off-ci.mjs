@@ -101,6 +101,12 @@ async function main() {
         STRICT_404: '1',
       },
     });
+    // Exhaustive sitemap crawl (#516) - every <loc> across en|de|es.
+    await run('node', [join(__dirname, 'test-seo-sitemap-exhaustive.mjs')], {
+      env: {
+        BASE_URL: base,
+      },
+    });
   } finally {
     server.kill('SIGTERM');
     await new Promise((r) => setTimeout(r, 200));

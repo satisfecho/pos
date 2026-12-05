@@ -72,7 +72,6 @@ const LEGACY_EXACT = new Set([
   '/about',
   '/news',
   '/register',
-  '/signup',
   '/orders',
   '/terms',
   '/privacy',
@@ -100,6 +99,18 @@ const server = http.createServer((req, res) => {
   }
   if (urlPath === '/blog' || urlPath === '/blog/' || urlPath.startsWith('/blog/')) {
     res.writeHead(301, { Location: '/en/news' });
+    res.end();
+    return;
+  }
+  // Signup → register (#515); bare /signup and locale /{lang}/signup.
+  if (urlPath === '/signup' || urlPath === '/signup/') {
+    res.writeHead(301, { Location: '/en/register' });
+    res.end();
+    return;
+  }
+  const signupLocale = /^\/(en|de|es)\/signup\/?$/.exec(urlPath);
+  if (signupLocale) {
+    res.writeHead(301, { Location: `/${signupLocale[1]}/register` });
     res.end();
     return;
   }

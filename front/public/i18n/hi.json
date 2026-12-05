@@ -1708,7 +1708,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "मेनू खोलें: केवल यह टेबल",
     "JOINED_MENU_MODE_HINT": "डिफ़ॉल्ट पार्टी टिकट पर जाता है। अलग बिल के लिए ही बदलें।",
     "QR_SCAN_HINT": "मेनू खोलने के लिए स्कैन करें",
-    "QR_NUMBER_HINT": "संख्या {{number}}"
+    "QR_NUMBER_HINT": "संख्या {{number}}",
+    "ADD_DECOR": "सजावट जोड़ें",
+    "DECOR_WALL": "दीवार",
+    "DECOR_PLANT": "पौधा",
+    "DECOR_VISUAL_ONLY": "केवल दृश्य",
+    "DECOR_HINT": "सजावट केवल दिशा के लिए है। यह टेबल नहीं है, सीटें नहीं, ऑर्डर/QR नहीं।",
+    "DECOR_DRAG_HINT": "कैनवास पर खींचें (सीट नहीं)",
+    "DECOR_ROTATE": "15° घुमाएँ",
+    "DECOR_WIDTH": "चौड़ाई",
+    "DECOR_HEIGHT": "ऊँचाई"
   },
   "TABLE_STATUS": {
     "available": "उपलब्ध",

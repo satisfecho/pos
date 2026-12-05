@@ -47,7 +47,8 @@ const marketingChildren: Routes = [
       import('./user-manual/user-manual-page.component').then((m) => m.UserManualPageComponent),
   },
   { path: 'register', loadComponent: () => import('./auth/register.component').then((m) => m.RegisterComponent) },
-  { path: 'signup', loadComponent: () => import('./auth/register.component').then((m) => m.RegisterComponent) },
+  /** Alias of register (#515); nginx / serve:seo-static also 301 here for JS-off. */
+  { path: 'signup', redirectTo: 'register', pathMatch: 'full' },
   {
     path: 'terms',
     loadComponent: () => import('./legal/legal-document.component').then((m) => m.LegalDocumentComponent),

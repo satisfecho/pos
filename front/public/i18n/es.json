@@ -1565,7 +1565,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "Abrir menú: solo esta mesa",
     "JOINED_MENU_MODE_HINT": "Por defecto sigue el ticket del grupo (como la mayoría de TPV). Cambie solo si necesita cuentas separadas por mesa.",
     "QR_SCAN_HINT": "Escanea para abrir la carta",
-    "QR_NUMBER_HINT": "N.º {{number}}"
+    "QR_NUMBER_HINT": "N.º {{number}}",
+    "ADD_DECOR": "Añadir decoración",
+    "DECOR_WALL": "Pared",
+    "DECOR_PLANT": "Planta",
+    "DECOR_VISUAL_ONLY": "Solo visual",
+    "DECOR_HINT": "La decoración es solo para orientación. No es una mesa, no tiene asientos y no abre pedidos ni QR.",
+    "DECOR_DRAG_HINT": "Arrastra al lienzo (sin asientos)",
+    "DECOR_ROTATE": "Girar 15°",
+    "DECOR_WIDTH": "Ancho",
+    "DECOR_HEIGHT": "Alto"
   },
   "TABLE_STATUS": {
     "available": "Disponible",

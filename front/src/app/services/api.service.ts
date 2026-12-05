@@ -1492,6 +1492,17 @@ export interface CatalogCategories {
   [category: string]: string[]; // category -> list of subcategories
 }
 
+/** Visual-only floor décor (walls/plants); not seats or orderable (#524). */
+export interface FloorDecoration {
+  id: string;
+  kind: 'wall' | 'plant';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+}
+
 export interface Floor {
   id?: number;
   name: string;
@@ -1505,6 +1516,8 @@ export interface Floor {
   seating_zone?: string;
   /** Optional terrace/floor surcharge % (0 = off) (#482) */
   surcharge_percent?: number;
+  /** Non-table décor for orientation on layout + waiter floor (#524) */
+  decorations?: FloorDecoration[];
 }
 
 export interface Table {
