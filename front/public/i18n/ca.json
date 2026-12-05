@@ -259,6 +259,7 @@
     "QR_DEMO_OPEN_MENU": "Obrir carta demo",
     "NAV_PRICING": "Preus",
     "NAV_ABOUT": "Qui som",
+    "NAV_NEWS": "Notícies",
     "COMPANY_OPERATOR": "Operat per Amvara Consulting S.L.",
     "USER_MANUAL": "Manual d'usuari"
   },
@@ -4013,5 +4014,16 @@
     "SAVED": "Contactes de suport desats.",
     "SAVE_FAILED": "No s'han pogut desar els contactes.",
     "LOAD_FAILED": "No s'ha pogut carregar la configuracio. Torna a iniciar sessio."
+  },
+  "NEWS_PAGE": {
+    "BADGE": "Novetats del producte",
+    "TITLE": "Notícies",
+    "SUBTITLE": "Actualitzacions del changelog de Satisfecho — les més noves primer, sense iniciar sessió.",
+    "EMPTY": "Encara no hi ha publicacions.",
+    "LOAD_ERROR": "No s’han pogut carregar les notícies.",
+    "LOADING": "Carregant…",
+    "BACK_TO_LIST": "← Totes les notícies",
+    "NOT_FOUND_TITLE": "Publicació no trobada",
+    "NOT_FOUND_BODY": "Aquest article falta o s’ha reanomenat. Consulteu la llista de notícies."
   }
 }

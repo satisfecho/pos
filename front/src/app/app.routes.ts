@@ -25,6 +25,10 @@ export const routes: Routes = [
   { path: 'features', loadComponent: () => import('./features/features.component').then(m => m.FeaturesComponent) },
   { path: 'pricing', loadComponent: () => import('./pricing/pricing-page.component').then(m => m.PricingPageComponent) },
   { path: 'about', loadComponent: () => import('./about/about-page.component').then(m => m.AboutPageComponent) },
+  { path: 'news/:slug', loadComponent: () => import('./news/news-detail.component').then(m => m.NewsDetailComponent) },
+  { path: 'news', loadComponent: () => import('./news/news-page.component').then(m => m.NewsPageComponent) },
+  { path: 'blog/:slug', redirectTo: '/news/:slug' },
+  { path: 'blog', redirectTo: '/news', pathMatch: 'full' },
   {
     path: 'manual-usuario',
     loadComponent: () => import('./user-manual/user-manual-page.component').then((m) => m.UserManualPageComponent),

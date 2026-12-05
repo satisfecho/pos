@@ -259,6 +259,7 @@
     "FEATURES_VIEW_ALL": "Voir toutes les fonctionnalités",
     "NAV_PRICING": "Tarifs",
     "NAV_ABOUT": "À propos",
+    "NAV_NEWS": "Actualités",
     "COMPANY_OPERATOR": "Exploité par Amvara Consulting S.L.",
     "USER_MANUAL": "Manuel utilisateur"
   },
@@ -4013,5 +4014,16 @@
     "SAVED": "Contacts support enregistres.",
     "SAVE_FAILED": "Impossible d'enregistrer les contacts.",
     "LOAD_FAILED": "Impossible de charger les parametres. Reconnectez-vous."
+  },
+  "NEWS_PAGE": {
+    "BADGE": "Actualités produit",
+    "TITLE": "Actualités",
+    "SUBTITLE": "Mises à jour depuis le changelog Satisfecho — les plus récentes en premier, sans connexion.",
+    "EMPTY": "Aucun article pour le moment.",
+    "LOAD_ERROR": "Impossible de charger les actualités.",
+    "LOADING": "Chargement…",
+    "BACK_TO_LIST": "← Toutes les actualités",
+    "NOT_FOUND_TITLE": "Article introuvable",
+    "NOT_FOUND_BODY": "Cet article est absent ou a été renommé. Consultez la liste des actualités."
   }
 }

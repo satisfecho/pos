@@ -259,6 +259,7 @@
     "QR_DEMO_OPEN_MENU": "Open demo menu",
     "NAV_PRICING": "Pricing",
     "NAV_ABOUT": "About us",
+    "NAV_NEWS": "News",
     "COMPANY_OPERATOR": "Operated by Amvara Consulting S.L.",
     "USER_MANUAL": "User manual"
   },
@@ -4013,5 +4014,16 @@
     "ITEM_PAYMENTS": "Payment path (Stripe, Revolut, or cash-only)",
     "ITEM_GOOGLE_REVIEW": "Google review link",
     "ITEM_PUBLIC_SLUG": "Public menu / book slug"
+  },
+  "NEWS_PAGE": {
+    "BADGE": "Product news",
+    "TITLE": "News",
+    "SUBTITLE": "Product updates from the Satisfecho changelog — newest first, no login required.",
+    "EMPTY": "No posts yet.",
+    "LOAD_ERROR": "Could not load news.",
+    "LOADING": "Loading…",
+    "BACK_TO_LIST": "← All news",
+    "NOT_FOUND_TITLE": "Post not found",
+    "NOT_FOUND_BODY": "This article is missing or was renamed. Browse the news list for the latest posts."
   }
 }

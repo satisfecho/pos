@@ -259,6 +259,7 @@
     "FEATURES_VIEW_ALL": "Alle Funktionen ansehen",
     "NAV_PRICING": "Preise",
     "NAV_ABOUT": "Über uns",
+    "NAV_NEWS": "News",
     "COMPANY_OPERATOR": "Betrieben von Amvara Consulting S.L.",
     "USER_MANUAL": "Benutzerhandbuch"
   },
@@ -4013,5 +4014,16 @@
     "SAVED": "Support-Kontakte gespeichert.",
     "SAVE_FAILED": "Support-Kontakte konnten nicht gespeichert werden.",
     "LOAD_FAILED": "Einstellungen konnten nicht geladen werden. Bitte erneut anmelden."
+  },
+  "NEWS_PAGE": {
+    "BADGE": "Produkt-News",
+    "TITLE": "News",
+    "SUBTITLE": "Produkt-Updates aus dem Satisfecho-Changelog — neueste zuerst, ohne Login.",
+    "EMPTY": "Noch keine Beiträge.",
+    "LOAD_ERROR": "News konnten nicht geladen werden.",
+    "LOADING": "Laden…",
+    "BACK_TO_LIST": "← Alle News",
+    "NOT_FOUND_TITLE": "Beitrag nicht gefunden",
+    "NOT_FOUND_BODY": "Dieser Artikel fehlt oder wurde umbenannt. Im News-Index finden Sie die neuesten Beiträge."
   }
 }

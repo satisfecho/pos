@@ -38,6 +38,7 @@ import { environment } from '../../environments/environment';
           <div class="landing-footer__group">
             <span class="landing-footer__group-label">{{ 'LANDING.FOOTER_SUPPORT' | translate }}</span>
             <a routerLink="/about" data-testid="landing-about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+            <a routerLink="/news" data-testid="landing-news">{{ 'LANDING.NAV_NEWS' | translate }}</a>
             <a routerLink="/manual-usuario" data-testid="landing-user-manual">{{ 'LANDING.USER_MANUAL' | translate }}</a>
             <a
               href="https://github.com/satisfecho/pos/discussions"

@@ -259,6 +259,7 @@
     "FEATURES_VIEW_ALL": "Ver todas las funciones",
     "NAV_PRICING": "Precios",
     "NAV_ABOUT": "Sobre nosotros",
+    "NAV_NEWS": "Noticias",
     "COMPANY_OPERATOR": "Operado por Amvara Consulting S.L.",
     "USER_MANUAL": "Manual de usuario"
   },
@@ -4013,5 +4014,16 @@
     "SAVED": "Contactos de soporte guardados.",
     "SAVE_FAILED": "No se pudieron guardar los contactos de soporte.",
     "LOAD_FAILED": "No se pudieron cargar los ajustes. Vuelve a iniciar sesion."
+  },
+  "NEWS_PAGE": {
+    "BADGE": "Novedades del producto",
+    "TITLE": "Noticias",
+    "SUBTITLE": "Actualizaciones del changelog de Satisfecho — lo más nuevo primero, sin iniciar sesión.",
+    "EMPTY": "Aún no hay publicaciones.",
+    "LOAD_ERROR": "No se pudieron cargar las noticias.",
+    "LOADING": "Cargando…",
+    "BACK_TO_LIST": "← Todas las noticias",
+    "NOT_FOUND_TITLE": "Publicación no encontrada",
+    "NOT_FOUND_BODY": "Este artículo falta o se renombró. Consulta la lista de noticias para ver lo último."
   }
 }

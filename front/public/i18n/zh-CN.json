@@ -259,6 +259,7 @@
     "QR_DEMO_OPEN_MENU": "打开演示菜单",
     "NAV_PRICING": "定价",
     "NAV_ABOUT": "关于我们",
+    "NAV_NEWS": "新闻",
     "COMPANY_OPERATOR": "由 Amvara Consulting S.L. 运营",
     "USER_MANUAL": "用户手册"
   },
@@ -4013,5 +4014,16 @@
     "SAVED": "支持联系人已保存。",
     "SAVE_FAILED": "无法保存支持联系人。",
     "LOAD_FAILED": "无法加载平台设置。请重新登录。"
+  },
+  "NEWS_PAGE": {
+    "BADGE": "产品新闻",
+    "TITLE": "新闻",
+    "SUBTITLE": "来自 Satisfecho 更新日志的产品动态 — 最新优先，无需登录。",
+    "EMPTY": "暂无文章。",
+    "LOAD_ERROR": "无法加载新闻。",
+    "LOADING": "加载中…",
+    "BACK_TO_LIST": "← 全部新闻",
+    "NOT_FOUND_TITLE": "未找到文章",
+    "NOT_FOUND_BODY": "该文章缺失或已重命名。请浏览新闻列表查看最新内容。"
   }
 }

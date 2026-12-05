@@ -16,6 +16,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://satisfecho.de/news</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/news/2026-12-05-weekly-features-roundup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/news/2026-12-05-500-improvements-in-2026</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://satisfecho.de/register</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

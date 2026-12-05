@@ -259,6 +259,7 @@
     "FEATURES_VIEW_ALL": "View all features",
     "NAV_PRICING": "Цени",
     "NAV_ABOUT": "За нас",
+    "NAV_NEWS": "Новини",
     "COMPANY_OPERATOR": "Управлявано от Amvara Consulting S.L.",
     "USER_MANUAL": "Ръководство за потребителя"
   },
@@ -4013,5 +4014,16 @@
     "SAVED": "Support contacts saved.",
     "SAVE_FAILED": "Could not save support contacts.",
     "LOAD_FAILED": "Could not load platform settings. Please sign in again."
+  },
+  "NEWS_PAGE": {
+    "BADGE": "Продуктови новини",
+    "TITLE": "Новини",
+    "SUBTITLE": "Product updates from the Satisfecho changelog — newest first, no login required.",
+    "EMPTY": "No posts yet.",
+    "LOAD_ERROR": "Could not load news.",
+    "LOADING": "Loading…",
+    "BACK_TO_LIST": "← All news",
+    "NOT_FOUND_TITLE": "Post not found",
+    "NOT_FOUND_BODY": "This article is missing or was renamed. Browse the news list for the latest posts."
   }
 }

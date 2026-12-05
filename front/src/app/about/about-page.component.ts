@@ -27,6 +27,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
         <div class="about-nav__links">
           <a routerLink="/features" class="about-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
           <a routerLink="/pricing" class="about-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a routerLink="/news" class="about-nav__link">{{ 'LANDING.NAV_NEWS' | translate }}</a>
           <a routerLink="/about" class="about-nav__link about-nav__link--active" data-testid="about-nav-about">{{
             'LANDING.NAV_ABOUT' | translate
           }}</a>

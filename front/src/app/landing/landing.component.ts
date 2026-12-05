@@ -43,6 +43,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
         <div class="landing-nav__links">
           <a routerLink="/features" class="landing-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
           <a routerLink="/pricing" class="landing-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a routerLink="/news" class="landing-nav__link" data-testid="landing-nav-news">{{ 'LANDING.NAV_NEWS' | translate }}</a>
           <a routerLink="/about" class="landing-nav__link" data-testid="landing-nav-about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
           <a href="#guests" class="landing-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
           <a href="#demo" class="landing-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>

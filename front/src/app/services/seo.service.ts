@@ -33,6 +33,16 @@ const MARKETING_PAGES: Record<string, Omit<SeoPageConfig, 'path'>> = {
     description:
       'Satisfecho is an open-source restaurant platform operated by Amvara Consulting S.L. Learn who we are and how the product helps restaurants.',
   },
+  '/news': {
+    title: `News — ${BRAND}`,
+    description:
+      'Product news from Satisfecho: weekly changelog digests and shipping milestones. Newest posts first — no login required.',
+  },
+  '/blog': {
+    title: `News — ${BRAND}`,
+    description:
+      'Product news from Satisfecho: weekly changelog digests and shipping milestones. Newest posts first — no login required.',
+  },
   '/register': {
     title: `Create your restaurant — ${BRAND}`,
     description: `Sign up for ${BRAND} and launch QR menus, ordering, and reservations for your restaurant.`,
@@ -146,6 +156,14 @@ export class SeoService {
 
     if (path.startsWith('/features/') && path.length > '/features/'.length) {
       // Title/description set by FeatureDetailComponent via applyFeatureDetail.
+      this.meta.updateTag({ name: 'robots', content: 'index,follow' });
+      this.setCanonical(origin, path);
+      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
+      return;
+    }
+
+    if (path.startsWith('/news/') && path.length > '/news/'.length) {
+      // Title/description set by NewsDetailComponent via applyFeatureDetail.
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
       this.setCanonical(origin, path);
       this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });

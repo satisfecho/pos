@@ -25,6 +25,7 @@
     "test:features": "node scripts/test-features.mjs",
     "test:pricing": "node scripts/test-pricing.mjs",
     "test:about": "node scripts/test-about.mjs",
+    "test:news": "node scripts/test-news.mjs",
     "test:provider-register": "node scripts/test-provider-register.mjs",
     "test:customer-register-login": "node scripts/test-customer-register-login.mjs",
     "test:talk": "node scripts/test-talk.mjs",

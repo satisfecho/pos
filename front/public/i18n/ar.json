@@ -3283,6 +3283,7 @@
     "QR_DEMO_OPEN_MENU": "فتح المنيو التجريبي",
     "NAV_PRICING": "التسعير",
     "NAV_ABOUT": "من نحن",
+    "NAV_NEWS": "الأخبار",
     "COMPANY_OPERATOR": "تُدار بواسطة Amvara Consulting S.L.",
     "USER_MANUAL": "دليل المستخدم"
   },
@@ -3982,5 +3983,16 @@
     "SAVED": "تم حفظ جهات اتصال الدعم.",
     "SAVE_FAILED": "تعذر حفظ جهات اتصال الدعم.",
     "LOAD_FAILED": "تعذر تحميل إعدادات المنصة. يرجى تسجيل الدخول مرة أخرى."
+  },
+  "NEWS_PAGE": {
+    "BADGE": "أخبار المنتج",
+    "TITLE": "الأخبار",
+    "SUBTITLE": "Product updates from the Satisfecho changelog — newest first, no login required.",
+    "EMPTY": "No posts yet.",
+    "LOAD_ERROR": "Could not load news.",
+    "LOADING": "Loading…",
+    "BACK_TO_LIST": "← All news",
+    "NOT_FOUND_TITLE": "Post not found",
+    "NOT_FOUND_BODY": "This article is missing or was renamed. Browse the news list for the latest posts."
   }
 }

@@ -32,6 +32,7 @@ import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feat
             'LANDING.NAV_FEATURES' | translate
           }}</a>
           <a routerLink="/pricing" class="feature-detail-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a routerLink="/news" class="feature-detail-nav__link">{{ 'LANDING.NAV_NEWS' | translate }}</a>
           <a routerLink="/about" class="feature-detail-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
           <a routerLink="/" fragment="guests" class="feature-detail-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
           <a routerLink="/" fragment="demo" class="feature-detail-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>

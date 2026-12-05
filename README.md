@@ -105,6 +105,7 @@ Kitchen display and customer menu - a quick visual sense of the product.
 | **Tenant branding (public)** | Per-tenant **background colour**, **primary button colour** (blue OOBE default when unset), and **header background image** for book, menu, waitlist, delivery, feedback, and reservation-view pages. Set in Settings → Business profile; optional dark overlay when a header image is used. See [docs/0028-tenant-public-branding.md](docs/0028-tenant-public-branding.md). |
 | **Public features (marketing)** | Product capabilities for prospects at **`/features`** (no login). Linked from the landing nav (“View all features”); uses the same landing site footer as the home page. |
 | **Public about** | Company / About us at **`/about`** (no login). Names **Amvara Consulting S.L.**; linked from marketing nav and footer Support. |
+| **Public news** | Product news / blog at **`/news`** (no login; `/blog` alias). Repo markdown under `front/public/news/`; weekly agent **013**. Docs: `docs/0109-public-news-blog.md`. |
 
 Planned, not yet implemented: Order Phase 4 (batch operations, audit, item replacement) and a stricter “must pay before continuing” flow. Further security items (for example CAPTCHA after failed logins) are in [ROADMAP.md](ROADMAP.md).
 
@@ -170,6 +171,7 @@ So, you really want to get your hands dirty and install? Then continue reading. 
 | **Public features (marketing)** | http://localhost:4202/features |
 | **Public pricing** | http://localhost:4202/pricing |
 | **Public about** | http://localhost:4202/about |
+| **Public news** | http://localhost:4202/news |
 | **Public guest feedback** | http://localhost:4202/feedback/{tenantId} |
 | **Public Satisfecho Delivery (example tenant 1)** | http://localhost:4202/delivery/1 |
 | **Provider login** | http://localhost:4202/provider/login |
