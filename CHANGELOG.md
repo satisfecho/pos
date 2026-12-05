@@ -8,6 +8,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- SEO Phase 2 (#514): localized titles, descriptions, H1, html lang, and OG/Twitter for en|de|es marketing pages.
+- **SEO Phase 2 issue map:** Epic #512 and children #513-#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
+- **Passkeys proposal:** GitHub #517 + `docs/0115-passkeys-webauthn.md` for WebAuthn keyless signup/login (platform fingerprint / Face ID).
+- **Floor decor proposal:** GitHub #524 - walls and plants on floor layout edit (non-orderable).
+- **Waiter floor proposal:** Epic #519 + `docs/0116-waiter-floor-design.md` feature list (service floor, reservations, no giant QR; #520-#523).
+- **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid**. Only human `AGENT_PROMOTE_FORCE=1` bypasses the night window; security/urgent auto-force skips the 24h cadence but still waits for night. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
+- **Agent loop host env file:** `start-pos-cursor-loop-background.sh` loads optional `tmp/pos-cursor-loop.env` so amvara3 can keep `AGENT_PROMOTE=1` across watchdog restarts.
+- **Prod HAProxy front check:** Health-check `/en/` instead of `/` so locale SEO 302 on `/` does not mark `frontend_backend` DOWN (503 after #506 deploy).
+- **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
+
+## [2.3.14] - 2026-12-05
+
 ### Added
 
 - **Waiter floor MVP (#520/#522):** Staff route `/waiter` shows a read-only floor plan with live table status (covers, open duration, payment chip, server cue). Tap a table to open or start an order. No layout edit or giant QR on this screen; setup stays under Tables. Status-first tiles on `/tables` for roles without `table:write`. Smoke: `npm run test:waiter-floor`.
@@ -16,18 +30,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Fixed
 
 - **satisfecho.de → localhost redirect (P1):** Stop rewriting front `Host` to `localhost` in prod HAProxy; nginx `absolute_redirect off` so locale redirects stay relative (`/en/`).
-
-### Changed
-- SEO Phase 2 (#514): localized titles, descriptions, H1, html lang, and OG/Twitter for en|de|es marketing pages.
-
-- **SEO Phase 2 issue map:** Epic #512 and children #513–#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
-- **Passkeys proposal:** GitHub #517 + `docs/0115-passkeys-webauthn.md` for WebAuthn keyless signup/login (platform fingerprint / Face ID).
-- **Floor décor proposal:** GitHub #{524} — walls and plants on floor layout edit (non-orderable).
-- **Waiter floor proposal:** Epic #519 + `docs/0116-waiter-floor-design.md` feature list (service floor, reservations, no giant QR; #520–#523).
-- **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid**. Only human `AGENT_PROMOTE_FORCE=1` bypasses the night window; security/urgent auto-force skips the 24h cadence but still waits for night. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
-- **Agent loop host env file:** `start-pos-cursor-loop-background.sh` loads optional `tmp/pos-cursor-loop.env` so amvara3 can keep `AGENT_PROMOTE=1` across watchdog restarts.
-- **Prod HAProxy front check:** Health-check `/en/` instead of `/` so locale SEO 302 on `/` does not mark `frontend_backend` DOWN (503 after #506 deploy).
-- **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
 
 ## [2.3.13] - 2026-12-05
 
