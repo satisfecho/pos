@@ -15,6 +15,7 @@ Rate limiting is implemented per the [ROADMAP](../../ROADMAP.md) (satisfecho/pos
 - **Password reset**: `POST /password-reset/request`, `POST /password-reset/confirm`: **5/hour per IP** (`RATE_LIMIT_PASSWORD_RESET_PER_HOUR`).
 - **Uploads** (authenticated, per user): `POST /tenant/logo`, `POST /products/{id}/image`, `POST /provider/products/{id}/image`: **10 uploads per hour per user**.
 - **Admin/management** (authenticated, per user): `GET/PUT /tenant/settings`, `GET/POST/PUT/DELETE /tables` (and table activate/close/regenerate-pin/assign-waiter), `GET/POST /providers`, `GET /providers/{id}`, **`/inventory/*`**, **`/reports/*`** (including attendance Excel exports), **`/staff-contracts/*`**, **`/staff-contract-templates/*`**, **`GET /tenant/data-export`**, **`POST /tenant/purge`**, `GET /tenant/guest-feedback`, **`GET /tenant/guest-feedback/summary`**, **`GET /tenant/guest-feedback/export`**: **30 requests/minute per user** (`RATE_LIMIT_ADMIN_PER_MINUTE`). Same pattern applies to other authenticated management routes declared in `main.py` that use the admin limiter.
+- **Tenant MCP** (`POST /mcp`, Bearer integration key, #494): dedicated buckets — **60/min** and **1000/hour** per key, **120/min** per tenant, **10/min** heavy report tools, **20/min** write-menu tools (`RATE_LIMIT_MCP_*`). See [0108-tenant-mcp.md](0108-tenant-mcp.md).
 - **Storage:** Redis (shared across instances). In-memory fallback if Redis is down (per-instance limits).
 - **Client IP:** Taken from `X-Forwarded-For` (first IP) when present, else `request.client.host`. Ensure your reverse proxy (HAProxy, nginx) sets `X-Forwarded-For` so limits are per end-user, not per proxy.
 - **Per-user key:** For upload and admin limits, the key is derived from the JWT (tenant_id or provider_id + sub) when present; no database lookup.
@@ -41,6 +42,12 @@ Rate limiting is implemented per the [ROADMAP](../../ROADMAP.md) (satisfecho/pos
   - `RATE_LIMIT_PASSWORD_RESET_PER_HOUR=5`
   - `RATE_LIMIT_UPLOAD_PER_HOUR=10`
   - `RATE_LIMIT_ADMIN_PER_MINUTE=30`
+  - `MCP_PLATFORM_ENABLED=true`
+  - `RATE_LIMIT_MCP_PER_KEY_PER_MINUTE=60`
+  - `RATE_LIMIT_MCP_PER_KEY_PER_HOUR=1000`
+  - `RATE_LIMIT_MCP_PER_TENANT_PER_MINUTE=120`
+  - `RATE_LIMIT_MCP_HEAVY_PER_MINUTE=10`
+  - `RATE_LIMIT_MCP_WRITE_PER_MINUTE=20`
 - [ ] **Monitoring:** Grep logs for "Rate limit exceeded" to detect abuse or tune limits.
 - [ ] **Disable if needed:** Set `RATE_LIMIT_ENABLED=false` to turn off (e.g. debugging); limits are then no-ops.
 

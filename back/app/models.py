@@ -327,6 +327,11 @@ class Tenant(SQLModel, table=True):
     # escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY etc.)
     thermal_print_protocol: str = Field(default="escpos", max_length=16)
 
+    # Tenant MCP server (#494): off by default; keys managed in Settings → Integrations → MCP
+    mcp_enabled: bool = Field(default=False)
+    # When True (default), owner + admin may create/rotate/revoke keys; owner always may
+    mcp_admin_may_manage_keys: bool = Field(default=True)
+
     # Germany TSE / KassenSichV (separate from VeriFactu — see docs/0072-tse-fiscal-compliance.md)
     fiscal_country: str | None = Field(default=None, max_length=2)  # e.g. DE, ES (UI hint)
     tse_mode: str = Field(default="off", max_length=16)  # off | test | live
@@ -2279,6 +2284,10 @@ class TenantUpdate(SQLModel):
     # escpos | plain
     thermal_print_protocol: str | None = Field(default=None, max_length=16)
 
+    # Tenant MCP (#494)
+    mcp_enabled: bool | None = None
+    mcp_admin_may_manage_keys: bool | None = None
+
     # Germany TSE (separate from VeriFactu)
     fiscal_country: str | None = Field(default=None, max_length=2)
     tse_mode: str | None = Field(default=None, max_length=16)
@@ -3076,3 +3085,58 @@ class PlatformSupportContact(SQLModel, table=True):
     enabled: bool = Field(default=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class TenantMcpKey(TenantMixin, table=True):
+    """Tenant MCP integration key (#494). Raw secret shown once; only hash stored."""
+
+    __tablename__ = "tenant_mcp_key"
+    __table_args__ = (UniqueConstraint("token_hash", name="uq_tenant_mcp_key_token_hash"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(default="MCP key", max_length=120)
+    scope: str = Field(default="mcp:read", max_length=32)  # mcp:read | mcp:write_menu
+    token_hash: str = Field(max_length=64, index=True)
+    token_prefix: str = Field(max_length=16)
+    created_by_user_id: int | None = Field(default=None, foreign_key="user.id")
+    last_used_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    revoked_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+
+
+class TenantMcpAudit(TenantMixin, table=True):
+    """Append-only MCP tool call audit (#494). No secrets in args_summary."""
+
+    __tablename__ = "tenant_mcp_audit"
+
+    id: int | None = Field(default=None, primary_key=True)
+    key_id: int | None = Field(default=None, foreign_key="tenant_mcp_key.id", index=True)
+    tool_name: str = Field(default="", max_length=64)
+    args_summary: str = Field(default="", max_length=500)
+    client_ip: str | None = Field(default=None, max_length=64)
+    success: bool = Field(default=True)
+    error_message: str | None = Field(default=None, max_length=300)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+
+
+class TenantMcpKeyCreate(SQLModel):
+    """Create an MCP key; raw secret returned once."""
+
+    name: str = Field(default="MCP key", min_length=1, max_length=120)
+    scope: str = Field(default="mcp:read", max_length=32)
+
+
+class TenantMcpKeyRotate(SQLModel):
+    """Optional body when rotating (new name kept if omitted)."""
+
+    name: str | None = Field(default=None, max_length=120)

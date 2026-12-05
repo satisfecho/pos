@@ -24,6 +24,7 @@ import { TranslationsComponent } from '../translations/translations.component';
 import { KitchenStationsSettingsComponent } from './kitchen-stations-settings.component';
 import { LoyaltySettingsComponent } from './loyalty-settings.component';
 import { PrintSettingsComponent } from './print-settings.component';
+import { McpSettingsComponent } from './mcp-settings.component';
 import { PromoSettingsComponent } from './promo-settings.component';
 import { RestaurantGroupSettingsComponent } from './restaurant-group-settings.component';
 import { DeliveryIntegrationsSettingsComponent } from './delivery-integrations-settings.component';
@@ -49,6 +50,7 @@ type SettingsSectionId =
   | 'kitchen-stations'
   | 'loyalty'
   | 'printing'
+  | 'mcp'
   | 'promos'
   | 'restaurant-group'
   | 'social-posts'
@@ -67,6 +69,8 @@ const SETTINGS_SECTION_ALIASES: Record<string, SettingsSectionId> = {
   'delivery-integrations': 'delivery',
   openinghours: 'hours',
   'opening-hours': 'hours',
+  integrations: 'mcp',
+  'api-mcp': 'mcp',
 };
 
 /** Public hash slug per section (e.g. `/settings#openinghours`). */
@@ -85,6 +89,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
   'kitchen-stations': 'kitchen-stations',
   loyalty: 'loyalty',
   printing: 'printing',
+  mcp: 'mcp',
   promos: 'promos',
   'restaurant-group': 'restaurant-group',
   'social-posts': 'social-posts',
@@ -109,6 +114,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
     KitchenStationsSettingsComponent,
     LoyaltySettingsComponent,
     PrintSettingsComponent,
+    McpSettingsComponent,
     PromoSettingsComponent,
     RestaurantGroupSettingsComponent,
     DeliveryIntegrationsSettingsComponent,
@@ -301,6 +307,19 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
               <rect x="6" y="14" width="12" height="8"/>
             </svg>
             <span>{{ 'SETTINGS.PRINTING_TAB' | translate }}</span>
+          </button>
+          <button
+            type="button"
+            class="settings-nav-item"
+            data-testid="settings-mcp-tab"
+            [class.active]="activeSection() === 'mcp'"
+            (click)="selectSection('mcp')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span>{{ 'SETTINGS.MCP_TAB' | translate }}</span>
           </button>
           <button
             type="button"
@@ -841,6 +860,8 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           <app-loyalty-settings />
         } @else if (activeSection() === 'printing') {
           <app-print-settings />
+        } @else if (activeSection() === 'mcp') {
+          <app-mcp-settings />
         } @else if (activeSection() === 'promos') {
           <app-promo-settings />
         } @else if (activeSection() === 'social-posts') {

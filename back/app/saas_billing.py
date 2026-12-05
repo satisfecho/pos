@@ -56,6 +56,7 @@ SAAS_EXEMPT_PREFIXES = (
     "/provider",
     "/courier",
     "/print-agent",  # LAN print agent polls with its own token (#317)
+    "/mcp",  # Tenant MCP Streamable HTTP uses Bearer integration keys (#494)
     "/uploads",
     "/products",  # guided signup seeds / photos before paywall
     "/users/me",

@@ -1079,6 +1079,62 @@ export interface PrintAgent {
   token?: string;
 }
 
+/** Tenant MCP integration (#494) */
+export interface McpRateLimits {
+  per_key_per_minute: number;
+  per_key_per_hour: number;
+  per_tenant_per_minute: number;
+  heavy_report_per_minute: number;
+  write_menu_per_minute: number;
+}
+
+export interface McpSettings {
+  mcp_enabled: boolean;
+  mcp_admin_may_manage_keys: boolean;
+  platform_enabled: boolean;
+  server_url: string;
+  can_manage_keys: boolean;
+  rate_limits?: McpRateLimits;
+}
+
+export interface McpClientConfig {
+  transport: string;
+  url: string;
+  headers: Record<string, string>;
+  claude_desktop_mcp_remote?: {
+    command: string;
+    args: string[];
+    env: Record<string, string>;
+  };
+  rate_limits?: McpRateLimits;
+}
+
+export interface McpKey {
+  id: number;
+  name: string;
+  scope: string;
+  token_prefix: string;
+  created_by_user_id?: number | null;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at?: string | null;
+  active: boolean;
+  /** Present only on create/rotate */
+  token?: string;
+  client_config?: McpClientConfig;
+}
+
+export interface McpAuditEvent {
+  id: number;
+  key_id: number | null;
+  tool_name: string;
+  args_summary: string;
+  client_ip: string | null;
+  success: boolean;
+  error_message: string | null;
+  created_at: string | null;
+}
+
 export interface LoyaltyMembership {
   id: number;
   tenant_id: number;
@@ -4975,6 +5031,46 @@ export class ApiService {
 
   revokePrintAgent(agentId: number): Observable<PrintAgent> {
     return this.http.delete<PrintAgent>(`${this.apiUrl}/tenant/print-agents/${agentId}`);
+  }
+
+  getMcpSettings(): Observable<McpSettings> {
+    return this.http.get<McpSettings>(`${this.apiUrl}/tenant/mcp/settings`);
+  }
+
+  updateMcpSettings(body: {
+    mcp_enabled?: boolean;
+    mcp_admin_may_manage_keys?: boolean;
+  }): Observable<McpSettings> {
+    return this.http.put<McpSettings>(`${this.apiUrl}/tenant/mcp/settings`, body);
+  }
+
+  listMcpKeys(): Observable<McpKey[]> {
+    return this.http.get<McpKey[]>(`${this.apiUrl}/tenant/mcp/keys`);
+  }
+
+  createMcpKey(body: { name: string; scope: string }): Observable<McpKey> {
+    return this.http.post<McpKey>(`${this.apiUrl}/tenant/mcp/keys`, body);
+  }
+
+  rotateMcpKey(keyId: number, body?: { name?: string }): Observable<McpKey> {
+    return this.http.post<McpKey>(`${this.apiUrl}/tenant/mcp/keys/${keyId}/rotate`, body || {});
+  }
+
+  revokeMcpKey(keyId: number): Observable<McpKey> {
+    return this.http.delete<McpKey>(`${this.apiUrl}/tenant/mcp/keys/${keyId}`);
+  }
+
+  listMcpActivity(opts?: {
+    limit?: number;
+    key_id?: number;
+  }): Observable<{ events: McpAuditEvent[]; count: number }> {
+    const params: Record<string, string> = {};
+    if (opts?.limit != null) params['limit'] = String(opts.limit);
+    if (opts?.key_id != null) params['key_id'] = String(opts.key_id);
+    return this.http.get<{ events: McpAuditEvent[]; count: number }>(
+      `${this.apiUrl}/tenant/mcp/activity`,
+      { params },
+    );
   }
 
   submitPublicWaitingList(

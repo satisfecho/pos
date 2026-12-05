@@ -85,6 +85,7 @@ from .feature_digest_routes import (
 )
 from .careers_routes import router as careers_router, public_router as careers_public_router
 from .print_routes import staff_router as print_staff_router, agent_router as print_agent_router
+from .mcp_routes import staff_router as mcp_staff_router, mcp_router as mcp_http_router
 from .customer_routes import router as customer_router
 from .work_session_serialization import serialize_work_session, work_session_net_duration_minutes
 from .clock_qr_util import (
@@ -892,6 +893,8 @@ app.include_router(
 )
 app.include_router(print_staff_router, tags=["Print jobs"])
 app.include_router(print_agent_router, tags=["Print agent"])
+app.include_router(mcp_staff_router, tags=["MCP keys"])
+app.include_router(mcp_http_router, tags=["MCP"])
 app.include_router(customer_router, prefix="/customer", tags=["Customer accounts"])
 
 
@@ -5436,6 +5439,22 @@ def update_tenant_settings(
         tenant.thermal_print_protocol = normalize_thermal_print_protocol(
             raw_proto or "escpos"
         )
+    if tenant_update.mcp_enabled is not None:
+        from . import mcp_service as mcp_svc
+
+        if not mcp_svc.can_manage_mcp_keys(current_user, tenant):
+            raise HTTPException(
+                status_code=403,
+                detail="Only owner (or admin when allowed) may change MCP settings",
+            )
+        tenant.mcp_enabled = bool(tenant_update.mcp_enabled)
+    if tenant_update.mcp_admin_may_manage_keys is not None:
+        if current_user.role != models.UserRole.owner:
+            raise HTTPException(
+                status_code=403,
+                detail="Only owner may change who can manage MCP keys",
+            )
+        tenant.mcp_admin_may_manage_keys = bool(tenant_update.mcp_admin_may_manage_keys)
     if tenant_update.fiscal_country is not None:
         fc = (
             tenant_update.fiscal_country.strip().upper()

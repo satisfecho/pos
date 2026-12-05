@@ -62,6 +62,19 @@ def rate_limit_key_payment_order(request: Request) -> str:
     return f"po:{order_id}:{rate_limit_key(request)}"
 
 
+def rate_limit_key_mcp(request: Request) -> str:
+    """Per MCP bearer token (hashed) or IP fallback (#494)."""
+    import hashlib
+
+    auth = request.headers.get("authorization") or ""
+    raw = ""
+    if auth.lower().startswith("bearer "):
+        raw = auth[7:].strip()
+    if raw:
+        return "mcp-bearer:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return f"mcp-ip:{rate_limit_key(request)}"
+
+
 def rate_limit_exceeded_handler_log(request: Request, exc: "RateLimitExceeded"):
     """Log rate limit violations then return 429 (for security monitoring)."""
     logger.warning(

@@ -348,6 +348,27 @@ class Settings(BaseSettings):
         validation_alias="RATE_LIMIT_PASSWORD_RESET_PER_HOUR",
         description="Max password-reset email requests per IP per hour",
     )
+    # Tenant MCP (#494) — dedicated buckets (Redis counters + SlowAPI on /mcp)
+    mcp_platform_enabled: bool = Field(
+        default=True,
+        validation_alias="MCP_PLATFORM_ENABLED",
+        description="Platform kill switch for tenant MCP endpoint",
+    )
+    rate_limit_mcp_per_key_per_minute: int = Field(
+        default=60, validation_alias="RATE_LIMIT_MCP_PER_KEY_PER_MINUTE"
+    )
+    rate_limit_mcp_per_key_per_hour: int = Field(
+        default=1000, validation_alias="RATE_LIMIT_MCP_PER_KEY_PER_HOUR"
+    )
+    rate_limit_mcp_per_tenant_per_minute: int = Field(
+        default=120, validation_alias="RATE_LIMIT_MCP_PER_TENANT_PER_MINUTE"
+    )
+    rate_limit_mcp_heavy_per_minute: int = Field(
+        default=10, validation_alias="RATE_LIMIT_MCP_HEAVY_PER_MINUTE"
+    )
+    rate_limit_mcp_write_per_minute: int = Field(
+        default=20, validation_alias="RATE_LIMIT_MCP_WRITE_PER_MINUTE"
+    )
 
     # Club loyalty wallet (optional; see docs/0066-club-loyalty.md — PassKit / Google Wallet)
     loyalty_apple_pass_type_id: str = Field(
