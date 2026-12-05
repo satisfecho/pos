@@ -1,0 +1,24 @@
+# SEO Phase 2 — GitHub issues (post-deploy)
+
+**Created:** 2026-12-05  
+**Epic:** [#512](https://github.com/satisfecho/pos/issues/512)  
+**Phase 1:** [#502](https://github.com/satisfecho/pos/issues/502) children #501–#507  
+
+Do **not** reimplement prerender / registry / sitemap. Extend them. Do **not** claim ranking wins without GSC/Bing (or equivalent) evidence.
+
+## Children (coder-sized)
+
+| Issue | Priority | Slice |
+|-------|----------|--------|
+| [#513](https://github.com/satisfecho/pos/issues/513) | P0 | Production SEO acceptance gate after each deploy (www + apex; SHA; JS-off HTML; discovery assets; investigate stale external crawls) |
+| [#514](https://github.com/satisfecho/pos/issues/514) | P1 | Localized titles / descriptions / H1 / OG / Twitter / lang for en|de|es |
+| [#515](https://github.com/satisfecho/pos/issues/515) | P1 | Indexability + canonical hardening (noindex transactional; register/signup; host/slash; noindex staging) |
+| [#516](https://github.com/satisfecho/pos/issues/516) | P1 | Exhaustive sitemap-driven regression suite + Core Web Vitals measurement notes |
+
+## Suggested order for agents
+
+1. **#513** first (P0 gate).  
+2. **#515** then **#514**.  
+3. **#516** last (asserts A–C behaviours).
+
+Related docs: [0055-public-seo.md](0055-public-seo.md), [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md), [seo-audit-baseline.md](seo-audit-baseline.md).
