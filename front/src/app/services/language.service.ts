@@ -61,6 +61,25 @@ export class LanguageService {
   }
 
   /**
+   * Apply language from a crawlable marketing URL (`/en/…`) without persisting.
+   * URL wins over localStorage while the user stays on locale-prefixed marketing pages (#506).
+   */
+  applyMarketingLocale(lang: LanguageCode | string): void {
+    this.applyLanguage(lang);
+  }
+
+  /** Browser language tags for marketing locale preference (en|de|es). */
+  browserLanguages(): string[] {
+    if (typeof navigator === 'undefined') return [];
+    const nav = navigator as Navigator & { userLanguage?: string };
+    if (Array.isArray(nav.languages) && nav.languages.length) {
+      return [...nav.languages];
+    }
+    const single = nav.language || nav.userLanguage;
+    return single ? [single] : [];
+  }
+
+  /**
    * Private method: Apply language without persisting.
    * Used for initial auto-detection from browser.
    */

@@ -6,11 +6,12 @@ Satisfecho is a multi-tenant point-of-sale system for restaurants: QR menus, tab
 
 ## Primary links
 
-- Homepage / demo: https://satisfecho.de/
-- Features: https://satisfecho.de/features
-- Pricing: https://satisfecho.de/pricing
-- News: https://satisfecho.de/news
-- Create restaurant: https://satisfecho.de/register
+- Homepage / demo (locale default en): https://satisfecho.de/en
+- Features: https://satisfecho.de/en/features
+- Pricing: https://satisfecho.de/en/pricing
+- News: https://satisfecho.de/en/news
+- Create restaurant: https://satisfecho.de/en/register
+- Locales: `/en/`, `/de/`, `/es/` (reciprocal hreflang; `/` redirects by Accept-Language)
 - Source (GitHub): https://github.com/satisfecho/pos
 - License: AGPLv3 - https://github.com/satisfecho/pos/blob/master/LICENSE
 - Docs index: https://github.com/satisfecho/pos/blob/master/docs/README.md
@@ -30,7 +31,7 @@ Satisfecho is a multi-tenant point-of-sale system for restaurants: QR menus, tab
 
 ## Pricing (summary)
 
-- Live prices and plans: https://satisfecho.de/pricing
+- Live prices and plans: https://satisfecho.de/en/pricing
 - Self-host: AGPLv3, no Satisfecho license fee
 - Hosted: free QR-menu starting tier and trial options; paid SaaS plans for full POS features
 

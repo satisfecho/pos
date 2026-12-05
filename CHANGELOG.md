@@ -10,9 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Marketing locale URLs + hreflang (#506):** Crawlable `/{en|de|es}/…` marketing routes with reciprocal `hreflang` + `x-default` → `/en/…`; `/` and legacy unprefixed paths redirect by browser preference (default `en` for crawlers); sitemap/robots emit locale URLs; language picker navigates SEO locales on marketing pages.
+- **SEO JS-off CI (#505):** Expand `test:seo-prerender` for registry-driven indexable pages (unique title/description, H1, canonical, non-empty app-root). Add `npm run test:seo-js-off` (serve production-static + STRICT_404) and GitHub Actions workflow `.github/workflows/seo-js-off.yml`.
 
 ### Changed
 
+- **SEO webmaster runbook (#507):** Operator guide `docs/0110-seo-webmaster-submission-runbook.md` (GSC / Bing / Brave); optional bounded IndexNow helper `npm run indexnow:submit`; nginx serves deploy-host IndexNow key as `text/plain` (no keys in git).
 
 ### Fixed
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Generate crawl assets from the SEO registry SSOT (#504):
- * - front/public/sitemap.xml (indexable canonicals only)
- * - front/public/robots.txt (Allow lines aligned with registry + guest paths)
+ * Generate crawl assets from the SEO registry SSOT (#504 / #506):
+ * - front/public/sitemap.xml (indexable canonicals × en|de|es + xhtml hreflang)
+ * - front/public/robots.txt (Allow lines aligned with registry + locale prefixes + guest paths)
  *
  * Sources:
  * - STATIC_MARKETING + feature landings via seo-registry.ts / feature-landings.ts
@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const ORIGIN = 'https://satisfecho.de';
+const LOCALES = ['en', 'de', 'es'];
+const DEFAULT_LOCALE = 'en';
 
 /** Guest / tenant public prefixes not listed as fixed marketing rows in the registry. */
 const GUEST_ALLOW = [
@@ -148,28 +150,51 @@ function newsSlugs() {
   return items.map((n) => n.slug).filter(Boolean);
 }
 
-function locXml(path, changefreq, priority) {
-  const loc = path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
-  return `  <url>
-    <loc>${loc}</loc>
+function localizedPath(locale, rest) {
+  if (!rest || rest === '/') return `/${locale}`;
+  return `/${locale}${rest}`;
+}
+
+function abs(path) {
+  return `${ORIGIN}${path}`;
+}
+
+/** One <url> block per locale with reciprocal xhtml hreflang + x-default → /en/… */
+function locXmlBlocks(rest, changefreq, priority) {
+  const blocks = [];
+  for (const locale of LOCALES) {
+    const path = localizedPath(locale, rest);
+    const alternates = [
+      ...LOCALES.map(
+        (l) =>
+          `    <xhtml:link rel="alternate" hreflang="${l}" href="${abs(localizedPath(l, rest))}"/>`,
+      ),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${abs(localizedPath(DEFAULT_LOCALE, rest))}"/>`,
+    ];
+    blocks.push(`  <url>
+    <loc>${abs(path)}</loc>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
-  </url>`;
+${alternates.join('\n')}
+  </url>`);
+  }
+  return blocks;
 }
 
 function buildSitemap(staticRows, featurePaths, newsPaths) {
   const urls = [];
   for (const s of staticRows.filter((e) => e.indexable)) {
-    urls.push(locXml(s.path, s.changefreq, s.priority));
+    urls.push(...locXmlBlocks(s.path, s.changefreq, s.priority));
   }
   for (const path of newsPaths) {
-    urls.push(locXml(path, 'monthly', '0.6'));
+    urls.push(...locXmlBlocks(path, 'monthly', '0.6'));
   }
   for (const path of featurePaths) {
-    urls.push(locXml(path, 'monthly', '0.8'));
+    urls.push(...locXmlBlocks(path, 'monthly', '0.8'));
   }
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join('\n')}
 </urlset>
 `;
@@ -178,14 +203,21 @@ ${urls.join('\n')}
 function buildRobots(staticRows) {
   const allowMarketing = [];
   allowMarketing.push('Allow: /');
+  for (const locale of LOCALES) {
+    allowMarketing.push(`Allow: /${locale}`);
+    allowMarketing.push(`Allow: /${locale}/`);
+  }
   for (const e of staticRows) {
     if (e.path === '/') continue;
     allowMarketing.push(`Allow: ${e.path}`);
+    for (const locale of LOCALES) {
+      allowMarketing.push(`Allow: ${localizedPath(locale, e.path)}`);
+    }
   }
   const guest = GUEST_ALLOW.map((p) => `Allow: ${p}`);
   const disallow = STAFF_DISALLOW.map((p) => `Disallow: ${p}`);
   return `# Satisfecho POS public site - ${ORIGIN}
-# Marketing Allow lines generated from seo-registry.ts (#504). Do not edit by hand;
+# Marketing Allow lines generated from seo-registry.ts (#504/#506). Do not edit by hand;
 # run: npm run generate:sitemap
 User-agent: *
 ${allowMarketing.join('\n')}
@@ -217,7 +249,8 @@ const featurePaths = featureSlugs().map((slug) => `/features/${slug}`);
 const newsPaths = newsSlugs().map((slug) => `/news/${slug}`);
 
 const xml = buildSitemap(staticRows, featurePaths, newsPaths);
-const urlCount = indexableStatic.length + featurePaths.length + newsPaths.length;
+const restCount = indexableStatic.length + featurePaths.length + newsPaths.length;
+const urlCount = restCount * LOCALES.length;
 writeFileSync(join(root, 'public/sitemap.xml'), xml);
 
 const robots = buildRobots(staticRows);
@@ -225,6 +258,7 @@ writeFileSync(join(root, 'public/robots.txt'), robots);
 
 console.log(
   `generate-seo-sitemap: wrote ${urlCount} URLs to public/sitemap.xml ` +
-    `(${indexableStatic.length} static indexable, ${featurePaths.length} features, ${newsPaths.length} news); ` +
-    `robots Allow aligned with ${staticRows.length} registry marketing paths`,
+    `(${restCount} rest paths × ${LOCALES.length} locales; ${indexableStatic.length} static indexable, ` +
+    `${featurePaths.length} features, ${newsPaths.length} news); ` +
+    `robots Allow aligned with registry + locale prefixes`,
 );

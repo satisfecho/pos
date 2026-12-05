@@ -1,233 +1,1246 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://satisfecho.de/</loc>
+    <loc>https://satisfecho.de/en</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features</loc>
+    <loc>https://satisfecho.de/de</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://satisfecho.de/pricing</loc>
+    <loc>https://satisfecho.de/de/features</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/news</loc>
+    <loc>https://satisfecho.de/es/features</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/register</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://satisfecho.de/signup</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://satisfecho.de/orders</loc>
+    <loc>https://satisfecho.de/en/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/about"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/about"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/about"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/terms</loc>
+    <loc>https://satisfecho.de/de/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/about"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/about"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/about"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/about"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/about"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/about"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/pricing</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/pricing"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/pricing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/pricing"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/pricing</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/pricing"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/pricing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/pricing"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/pricing</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/pricing"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/pricing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/pricing"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/news</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/news</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/news</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/register</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/register"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/register"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/register"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/register"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/register</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/register"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/register"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/register"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/register"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/register</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/register"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/register"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/register"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/register"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/signup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/signup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/signup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/signup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/signup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/signup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/orders</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/orders"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/orders"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/orders"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/orders"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/orders</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/orders"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/orders"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/orders"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/orders"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/orders</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/orders"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/orders"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/orders"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/orders"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/terms"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/privacy</loc>
+    <loc>https://satisfecho.de/de/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/terms"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/manual-usuario</loc>
+    <loc>https://satisfecho.de/es/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/terms"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/terms"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/privacy"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/privacy"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/privacy"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/privacy"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/manual-usuario</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/manual-usuario"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/news/2026-12-05-weekly-features-roundup</loc>
+    <loc>https://satisfecho.de/de/manual-usuario</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/manual-usuario"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/manual-usuario</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/manual-usuario"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/manual-usuario"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/news/2026-12-05-500-improvements-in-2026</loc>
+    <loc>https://satisfecho.de/de/news/2026-12-05-weekly-features-roundup</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/qr-menu</loc>
+    <loc>https://satisfecho.de/es/news/2026-12-05-weekly-features-roundup</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-05-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/table-ordering</loc>
+    <loc>https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/takeaway</loc>
+    <loc>https://satisfecho.de/de/news/2026-12-05-500-improvements-in-2026</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/reservations</loc>
+    <loc>https://satisfecho.de/es/news/2026-12-05-500-improvements-in-2026</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-05-500-improvements-in-2026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/waitlist</loc>
+    <loc>https://satisfecho.de/en/features/qr-menu</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/qr-menu"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/satisfecho-delivery</loc>
+    <loc>https://satisfecho.de/de/features/qr-menu</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/qr-menu"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/payments</loc>
+    <loc>https://satisfecho.de/es/features/qr-menu</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/qr-menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/qr-menu"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/split-bill</loc>
+    <loc>https://satisfecho.de/en/features/table-ordering</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/table-ordering"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/order-comments</loc>
+    <loc>https://satisfecho.de/de/features/table-ordering</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/table-ordering"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/guest-feedback</loc>
+    <loc>https://satisfecho.de/es/features/table-ordering</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/table-ordering"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/table-ordering"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/kitchen-display</loc>
+    <loc>https://satisfecho.de/en/features/takeaway</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/takeaway"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/bar-display</loc>
+    <loc>https://satisfecho.de/de/features/takeaway</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/takeaway"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/order-management</loc>
+    <loc>https://satisfecho.de/es/features/takeaway</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/takeaway"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/takeaway"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/tables</loc>
+    <loc>https://satisfecho.de/en/features/reservations</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/reservations"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/join-tables</loc>
+    <loc>https://satisfecho.de/de/features/reservations</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/reservations"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/my-shift</loc>
+    <loc>https://satisfecho.de/es/features/reservations</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/reservations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/reservations"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/products</loc>
+    <loc>https://satisfecho.de/en/features/waitlist</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/waitlist"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/reports</loc>
+    <loc>https://satisfecho.de/de/features/waitlist</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/waitlist"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/working-plan</loc>
+    <loc>https://satisfecho.de/es/features/waitlist</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/waitlist"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/waitlist"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/inventory</loc>
+    <loc>https://satisfecho.de/en/features/satisfecho-delivery</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/satisfecho-delivery"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/invoicing</loc>
+    <loc>https://satisfecho.de/de/features/satisfecho-delivery</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/satisfecho-delivery"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/tse</loc>
+    <loc>https://satisfecho.de/es/features/satisfecho-delivery</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/satisfecho-delivery"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/satisfecho-delivery"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/contracts</loc>
+    <loc>https://satisfecho.de/en/features/payments</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/payments"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/restaurant-groups</loc>
+    <loc>https://satisfecho.de/de/features/payments</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/payments"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/provider-catalog</loc>
+    <loc>https://satisfecho.de/es/features/payments</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/payments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/payments"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/courier-portal</loc>
+    <loc>https://satisfecho.de/en/features/split-bill</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/split-bill"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/users-roles</loc>
+    <loc>https://satisfecho.de/de/features/split-bill</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/split-bill"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/settings</loc>
+    <loc>https://satisfecho.de/es/features/split-bill</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/split-bill"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/split-bill"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/guided-signup</loc>
+    <loc>https://satisfecho.de/en/features/order-comments</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/order-comments"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/saas-paywall</loc>
+    <loc>https://satisfecho.de/de/features/order-comments</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/order-comments"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/platform-operator</loc>
+    <loc>https://satisfecho.de/es/features/order-comments</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/order-comments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/order-comments"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/i18n</loc>
+    <loc>https://satisfecho.de/en/features/guest-feedback</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/guest-feedback"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/features/open-source</loc>
+    <loc>https://satisfecho.de/de/features/guest-feedback</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/guest-feedback"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/guest-feedback</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/guest-feedback"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/guest-feedback"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/kitchen-display</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/kitchen-display"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/kitchen-display</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/kitchen-display"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/kitchen-display</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/kitchen-display"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/kitchen-display"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/bar-display</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/bar-display"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/bar-display</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/bar-display"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/bar-display</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/bar-display"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/bar-display"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/order-management</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/order-management"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/order-management</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/order-management"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/order-management</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/order-management"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/order-management"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/tables</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/tables"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/tables</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/tables"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/tables</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/tables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/tables"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/join-tables</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/join-tables"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/join-tables</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/join-tables"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/join-tables</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/join-tables"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/join-tables"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/my-shift</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/my-shift"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/my-shift</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/my-shift"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/my-shift</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/my-shift"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/my-shift"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/products</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/products"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/products"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/products"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/products"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/products</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/products"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/products"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/products"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/products"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/products</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/products"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/products"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/products"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/products"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/reports</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/reports"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/reports</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/reports"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/reports</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/reports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/reports"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/working-plan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/working-plan"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/working-plan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/working-plan"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/working-plan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/working-plan"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/working-plan"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/inventory</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/inventory"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/inventory</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/inventory"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/inventory</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/inventory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/inventory"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/invoicing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/invoicing"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/invoicing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/invoicing"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/invoicing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/invoicing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/invoicing"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/tse</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/tse"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/tse</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/tse"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/tse</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/tse"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/tse"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/contracts</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/contracts"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/contracts</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/contracts"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/contracts</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/contracts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/contracts"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/restaurant-groups</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/restaurant-groups"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/restaurant-groups</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/restaurant-groups"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/restaurant-groups</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/restaurant-groups"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/restaurant-groups"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/provider-catalog</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/provider-catalog"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/provider-catalog</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/provider-catalog"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/provider-catalog</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/provider-catalog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/provider-catalog"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/courier-portal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/courier-portal"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/courier-portal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/courier-portal"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/courier-portal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/courier-portal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/courier-portal"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/users-roles</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/users-roles"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/users-roles</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/users-roles"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/users-roles</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/users-roles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/users-roles"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/settings</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/settings"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/settings</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/settings"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/settings</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/settings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/settings"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/guided-signup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/guided-signup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/guided-signup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/guided-signup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/guided-signup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/guided-signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/guided-signup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/saas-paywall</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/saas-paywall"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/saas-paywall</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/saas-paywall"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/saas-paywall</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/saas-paywall"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/saas-paywall"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/platform-operator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/platform-operator"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/platform-operator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/platform-operator"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/platform-operator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/platform-operator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/platform-operator"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/i18n</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/i18n"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/i18n</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/i18n"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/i18n</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/i18n"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/i18n"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/open-source</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/open-source"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/open-source</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/open-source"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/open-source</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/open-source"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/open-source"/>
   </url>
 </urlset>

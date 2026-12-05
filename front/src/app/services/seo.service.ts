@@ -11,6 +11,12 @@ import {
   normalizeSeoPath,
   type SeoRegistryEntry,
 } from '../seo/seo-registry';
+import {
+  hreflangAlternates,
+  localizedMarketingPath,
+  splitMarketingLocalePath,
+  type MarketingSeoLocale,
+} from '../seo/marketing-locale';
 
 export interface SeoPageConfig {
   title: string;
@@ -95,14 +101,18 @@ export class SeoService {
   /** Public /features/:slug or /news/:slug detail pages (fixed English meta for crawlers). */
   applyFeatureDetail(path: string, title: string, description: string): void {
     const origin = this.origin();
-    this.applyTags({ title, description, path }, origin);
+    const canonicalPath = this.canonicalMarketingPath(path);
+    this.applyTags({ title, description, path: canonicalPath }, origin);
+    this.setHreflang(origin, splitMarketingLocalePath(canonicalPath).rest);
   }
 
   applyForUrl(rawUrl: string): void {
     const path = normalizeSeoPath(rawUrl);
     const origin = this.origin();
+    const { locale, rest } = splitMarketingLocalePath(path);
 
-    if (this.isNoindexPath(path)) {
+    if (this.isNoindexPath(path) || this.isNoindexPath(rest)) {
+      this.clearHreflang();
       this.applyTags(
         {
           title: SEO_BRAND,
@@ -117,25 +127,32 @@ export class SeoService {
 
     const marketing = getSeoEntryByPath(path);
     if (marketing) {
-      this.applyTags(this.fromRegistry(marketing), origin);
+      const cfg = this.fromRegistry(marketing, locale, path);
+      this.applyTags(cfg, origin);
+      this.setHreflang(origin, rest);
       return;
     }
 
-    if (path.startsWith('/features/') && path.length > '/features/'.length) {
+    if (rest.startsWith('/features/') && rest.length > '/features/'.length) {
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
-      this.setCanonical(origin, path);
-      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
+      const canon = this.canonicalMarketingPath(path);
+      this.setCanonical(origin, canon);
+      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, canon) });
+      this.setHreflang(origin, rest);
       return;
     }
 
-    if (path.startsWith('/news/') && path.length > '/news/'.length) {
+    if (rest.startsWith('/news/') && rest.length > '/news/'.length) {
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
-      this.setCanonical(origin, path);
-      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
+      const canon = this.canonicalMarketingPath(path);
+      this.setCanonical(origin, canon);
+      this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, canon) });
+      this.setHreflang(origin, rest);
       return;
     }
 
     if (this.isDynamicPublicPath(path)) {
+      this.clearHreflang();
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
       this.setCanonical(origin, path);
       this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
@@ -143,6 +160,7 @@ export class SeoService {
     }
 
     if (path === '/404' || path.endsWith('/not-found')) {
+      this.clearHreflang();
       this.applyTags(
         {
           title: `Page not found — ${SEO_BRAND}`,
@@ -155,6 +173,7 @@ export class SeoService {
       return;
     }
 
+    this.clearHreflang();
     this.applyTags(
       {
         title: SEO_BRAND,
@@ -166,13 +185,27 @@ export class SeoService {
     );
   }
 
-  private fromRegistry(entry: SeoRegistryEntry): SeoPageConfig {
+  private fromRegistry(
+    entry: SeoRegistryEntry,
+    locale: MarketingSeoLocale | null,
+    requestPath: string,
+  ): SeoPageConfig {
+    const path = locale
+      ? localizedMarketingPath(locale, entry.path)
+      : this.canonicalMarketingPath(requestPath);
     return {
       title: entry.title,
       description: entry.description,
-      path: entry.path,
+      path,
       noindex: !entry.indexable,
     };
+  }
+
+  /** Prefer locale-prefixed path; leave unprefixed only when not a marketing locale URL. */
+  private canonicalMarketingPath(path: string): string {
+    const { locale, rest } = splitMarketingLocalePath(path);
+    if (locale) return localizedMarketingPath(locale, rest);
+    return path;
   }
 
   private origin(): string {
@@ -217,6 +250,25 @@ export class SeoService {
       this.document.head.appendChild(link);
     }
     link.setAttribute('href', href);
+  }
+
+  /** Reciprocal hreflang + x-default → `/en/…` (#506). */
+  private setHreflang(origin: string, restPath: string): void {
+    this.clearHreflang();
+    for (const alt of hreflangAlternates(restPath, origin)) {
+      const link = this.document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', alt.hreflang);
+      link.setAttribute('href', alt.href);
+      link.setAttribute('data-seo-hreflang', '1');
+      this.document.head.appendChild(link);
+    }
+  }
+
+  private clearHreflang(): void {
+    this.document
+      .querySelectorAll('link[data-seo-hreflang="1"]')
+      .forEach((el) => el.parentNode?.removeChild(el));
   }
 
   private absoluteUrl(origin: string, path: string): string {

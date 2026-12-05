@@ -412,6 +412,20 @@ npm run test:tables-join-hint-layout --prefix front
 
 ### 4. Landing page
 
+**SEO JS-off / prerender regression (#505):**
+
+```bash
+# Against prod-like static dist (preferred for CI / STRICT_404):
+# (from front/) npm run build -- --configuration production-static
+npm run test:seo-js-off --prefix front
+
+# Or against a running BASE_URL (STRICT_404 only when nginx / serve:seo-static):
+BASE_URL=http://127.0.0.1:8765 STRICT_404=1 npm run test:seo-prerender --prefix front
+```
+
+- Fetches indexable prerender routes from `seo-registry.ts` without executing JS; fails on empty SPA `app-root`, missing/duplicate title or description (signup may alias register), missing H1/canonical, HTML robots/sitemap, and (with `STRICT_404=1`) soft-404 unknown paths.
+- GHA: `.github/workflows/seo-js-off.yml` on front changes to `development` / `master`.
+
 **Version in footer:**
 
 ```bash
@@ -849,6 +863,9 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
+| `test:seo-prerender` | `scripts/test-seo-prerender.mjs` (JS-off crawl smoke; set `STRICT_404=1` for prod-like 404) |
+| `test:seo-js-off` | `scripts/run-seo-js-off-ci.mjs` (#505: serve production-static dist + STRICT_404 smoke) |
+| `indexnow:submit` | `scripts/indexnow-submit.mjs` (optional IndexNow notify: explicit URLs only, dedupe, max 50, retries; `INDEXNOW_KEY` / `DRY_RUN=1`; runbook `docs/0110-seo-webmaster-submission-runbook.md` #507) |
 | `record-promo-video` | `scripts/record-promo-video.mjs` (marketing walkthrough screencast → 1080p MP4 + copyleft bed; see `docs/0075-promo-videos.md`; outputs under `tmp/promo/`) |
 | `test:features` | `scripts/test-features.mjs` (public `/features`: hero title, category sections, home/register nav; no login) |
 | `test:pricing` | `scripts/test-pricing.mjs` (public `/pricing`: QR free tier, support €50/h, live `GET /saas/config` price/trial, self-host card, billing note vs `enabled`; no login) |

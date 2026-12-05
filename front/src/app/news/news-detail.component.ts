@@ -10,6 +10,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
 import { markdownToHtml } from '../shared/markdown-to-html';
 import { SeoService } from '../services/seo.service';
 import { NEWS_INDEX_URL, NewsPostMeta, newsBodyUrl } from './news-index';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 type DetailState =
   | { status: 'loading' }
@@ -25,32 +26,33 @@ type DetailState =
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   template: `
     <div class="news-detail" data-testid="news-detail-page">
       <div class="news-detail__bg" aria-hidden="true"></div>
 
       <nav class="news-nav" aria-label="Main">
-        <a routerLink="/" class="news-nav__brand">
+        <a [routerLink]="'/' | mktLink" class="news-nav__brand">
           <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="news-nav__links">
-          <a routerLink="/features" class="news-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
-          <a routerLink="/pricing" class="news-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-          <a routerLink="/news" class="news-nav__link news-nav__link--active">{{ 'LANDING.NAV_NEWS' | translate }}</a>
-          <a routerLink="/about" class="news-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+          <a [routerLink]="'/features' | mktLink" class="news-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+          <a [routerLink]="'/pricing' | mktLink" class="news-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" class="news-nav__link news-nav__link--active">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+          <a [routerLink]="'/about' | mktLink" class="news-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
         </div>
         <div class="news-nav__actions">
           <app-language-picker></app-language-picker>
           <a routerLink="/login" class="news-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-          <a routerLink="/register" class="news-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+          <a [routerLink]="'/register' | mktLink" class="news-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
         </div>
       </nav>
 
       <main class="news-detail-main">
         <p class="news-detail-back">
-          <a routerLink="/news" data-testid="news-detail-back">{{ 'NEWS_PAGE.BACK_TO_LIST' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" data-testid="news-detail-back">{{ 'NEWS_PAGE.BACK_TO_LIST' | translate }}</a>
         </p>
 
         @if (state(); as s) {

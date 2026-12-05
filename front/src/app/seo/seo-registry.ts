@@ -5,6 +5,7 @@
  * Do not leak tenant/guest PII into entries.
  */
 import { FEATURE_LANDINGS } from '../features/feature-landings';
+import { splitMarketingLocalePath } from './marketing-locale';
 
 export type SeoRenderMode = 'prerender' | 'client';
 
@@ -159,7 +160,7 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     path: '/manual-usuario',
     title: `User manual — ${BRAND} POS`,
     description: `User manual for ${BRAND} POS staff and owners.`,
-    h1: 'User manual',
+    h1: 'How to use Satisfecho POS from start to finish',
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'monthly',
@@ -209,7 +210,14 @@ export const SEO_REGISTRY_CORE: SeoRegistryEntry[] = [...STATIC_MARKETING, ...FE
 
 export function getSeoEntryByPath(path: string): SeoRegistryEntry | undefined {
   const normalized = normalizeSeoPath(path);
-  return SEO_REGISTRY_CORE.find((e) => e.path === normalized);
+  const direct = SEO_REGISTRY_CORE.find((e) => e.path === normalized);
+  if (direct) return direct;
+  // Locale-prefixed marketing URLs share the unprefixed registry entry (#506).
+  const { rest, locale } = splitMarketingLocalePath(normalized);
+  if (locale) {
+    return SEO_REGISTRY_CORE.find((e) => e.path === rest);
+  }
+  return undefined;
 }
 
 export function indexableSeoPaths(extra: SeoRegistryEntry[] = []): string[] {

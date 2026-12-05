@@ -83,3 +83,7 @@ dist/
 # Local secrets (GitHub tokens, GA measurement ID, etc. — never commit)
 .secrets
 # Keep .secrets.example committed as the template
+# IndexNow ownership key (#507) - never commit; host on deploy only
+front/public/.well-known/indexnow-key.txt
+front/public/*-indexnow*.txt
+

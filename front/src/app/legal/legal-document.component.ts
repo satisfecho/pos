@@ -4,13 +4,16 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 type LegalDocKind = 'terms' | 'privacy';
 
 @Component({
   selector: 'app-legal-document',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent],
+  imports: [RouterLink, TranslateModule, LanguagePickerComponent,
+    MarketingLinkPipe,
+  ],
   template: `
     <div class="legal-doc-page">
       <header class="legal-doc-header">
@@ -31,7 +34,7 @@ type LegalDocKind = 'terms' | 'privacy';
               </section>
             }
             <p class="legal-doc-cross">
-              <a routerLink="/privacy">{{ 'LEGAL.DOC.SEE_PRIVACY' | translate }}</a>
+              <a [routerLink]="'/privacy' | mktLink">{{ 'LEGAL.DOC.SEE_PRIVACY' | translate }}</a>
             </p>
           </article>
         } @else {
@@ -47,13 +50,13 @@ type LegalDocKind = 'terms' | 'privacy';
               </section>
             }
             <p class="legal-doc-cross">
-              <a routerLink="/terms">{{ 'LEGAL.DOC.SEE_TERMS' | translate }}</a>
+              <a [routerLink]="'/terms' | mktLink">{{ 'LEGAL.DOC.SEE_TERMS' | translate }}</a>
             </p>
           </article>
         }
 
         <nav class="legal-doc-nav" aria-label="{{ 'LEGAL.LINKS_NAV' | translate }}">
-          <a routerLink="/" class="legal-doc-back">{{ 'LEGAL.DOC.BACK_HOME' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" class="legal-doc-back">{{ 'LEGAL.DOC.BACK_HOME' | translate }}</a>
         </nav>
       </main>
     </div>

@@ -17,35 +17,88 @@ import { customerGuard } from './auth/customer.guard';
 import { platformGuard } from './auth/platform.guard';
 import { permissionGuard } from './auth/permission.guard';
 import { tablesCanvasCanDeactivate } from './tables/tables-canvas-deactivate.guard';
+import {
+  legacyMarketingRedirect,
+  marketingLocaleActivate,
+  marketingLocaleCanMatch,
+  rootMarketingRedirect,
+} from './seo/marketing-locale.guard';
 
-export const routes: Routes = [
-  // Public routes
-  { path: '', loadComponent: () => import('./landing/landing.component').then(m => m.LandingComponent) },
-  { path: 'features/:slug', loadComponent: () => import('./features/feature-detail.component').then(m => m.FeatureDetailComponent) },
-  { path: 'features', loadComponent: () => import('./features/features.component').then(m => m.FeaturesComponent) },
-  { path: 'pricing', loadComponent: () => import('./pricing/pricing-page.component').then(m => m.PricingPageComponent) },
-  { path: 'about', loadComponent: () => import('./about/about-page.component').then(m => m.AboutPageComponent) },
-  { path: 'news/:slug', loadComponent: () => import('./news/news-detail.component').then(m => m.NewsDetailComponent) },
-  { path: 'news', loadComponent: () => import('./news/news-page.component').then(m => m.NewsPageComponent) },
-  { path: 'blog/:slug', redirectTo: '/news/:slug' },
-  { path: 'blog', redirectTo: '/news', pathMatch: 'full' },
+/** Marketing pages under `/{en|de|es}/…` (#506). */
+const marketingChildren: Routes = [
+  { path: '', loadComponent: () => import('./landing/landing.component').then((m) => m.LandingComponent) },
+  {
+    path: 'features/:slug',
+    loadComponent: () => import('./features/feature-detail.component').then((m) => m.FeatureDetailComponent),
+  },
+  { path: 'features', loadComponent: () => import('./features/features.component').then((m) => m.FeaturesComponent) },
+  { path: 'pricing', loadComponent: () => import('./pricing/pricing-page.component').then((m) => m.PricingPageComponent) },
+  { path: 'about', loadComponent: () => import('./about/about-page.component').then((m) => m.AboutPageComponent) },
+  {
+    path: 'news/:slug',
+    loadComponent: () => import('./news/news-detail.component').then((m) => m.NewsDetailComponent),
+  },
+  { path: 'news', loadComponent: () => import('./news/news-page.component').then((m) => m.NewsPageComponent) },
+  { path: 'blog/:slug', redirectTo: 'news/:slug' },
+  { path: 'blog', redirectTo: 'news', pathMatch: 'full' },
   {
     path: 'manual-usuario',
-    loadComponent: () => import('./user-manual/user-manual-page.component').then((m) => m.UserManualPageComponent),
+    loadComponent: () =>
+      import('./user-manual/user-manual-page.component').then((m) => m.UserManualPageComponent),
   },
-  { path: 'login', loadComponent: () => import('./auth/login.component').then(m => m.LoginComponent) },
-  { path: 'register', loadComponent: () => import('./auth/register.component').then(m => m.RegisterComponent) },
-  { path: 'signup', loadComponent: () => import('./auth/register.component').then(m => m.RegisterComponent) },
+  { path: 'register', loadComponent: () => import('./auth/register.component').then((m) => m.RegisterComponent) },
+  { path: 'signup', loadComponent: () => import('./auth/register.component').then((m) => m.RegisterComponent) },
   {
     path: 'terms',
-    loadComponent: () => import('./legal/legal-document.component').then(m => m.LegalDocumentComponent),
+    loadComponent: () => import('./legal/legal-document.component').then((m) => m.LegalDocumentComponent),
     data: { legalDoc: 'terms' },
   },
   {
     path: 'privacy',
-    loadComponent: () => import('./legal/legal-document.component').then(m => m.LegalDocumentComponent),
+    loadComponent: () => import('./legal/legal-document.component').then((m) => m.LegalDocumentComponent),
     data: { legalDoc: 'privacy' },
   },
+  {
+    path: 'orders',
+    loadComponent: () => import('./orders-public/orders-public.component').then((m) => m.OrdersPublicComponent),
+  },
+];
+
+const legacyMarketingStub = () =>
+  import('./seo/marketing-redirect-stub.component').then((m) => m.MarketingRedirectStubComponent);
+
+export const routes: Routes = [
+  // Crawlable locale marketing (#506): /en /de /es (+ nested pages)
+  {
+    path: ':lang',
+    canMatch: [marketingLocaleCanMatch],
+    canActivate: [marketingLocaleActivate],
+    children: marketingChildren,
+  },
+  // Bare `/` → preferred locale (browser among en|de|es, else en for crawlers)
+  {
+    path: '',
+    pathMatch: 'full',
+    canActivate: [rootMarketingRedirect],
+    loadComponent: legacyMarketingStub,
+  },
+  // Legacy unprefixed marketing → /{lang}/… (migration)
+  { path: 'features/:slug', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'features', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'pricing', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'about', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'news/:slug', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'news', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'blog/:slug', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'blog', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'manual-usuario', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'register', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'signup', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'terms', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'privacy', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  { path: 'orders', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+
+  { path: 'login', loadComponent: () => import('./auth/login.component').then(m => m.LoginComponent) },
   { path: 'forgot-password', loadComponent: () => import('./auth/forgot-password.component').then(m => m.ForgotPasswordComponent) },
   { path: 'reset-password', loadComponent: () => import('./auth/reset-password.component').then(m => m.ResetPasswordComponent) },
   {
@@ -53,7 +106,6 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./auth/paywall.component').then(m => m.PaywallComponent),
   },
-  // Provider portal (public auth pages)
   { path: 'provider/login', loadComponent: () => import('./provider/provider-login.component').then(m => m.ProviderLoginComponent) },
   { path: 'provider/register', loadComponent: () => import('./provider/provider-register.component').then(m => m.ProviderRegisterComponent) },
   {
@@ -124,8 +176,6 @@ export const routes: Routes = [
   // Bare /loyalty and /loyalty/ must not fall through to landing (Satisfecho marketing) — #373
   { path: 'loyalty', pathMatch: 'full', loadComponent: () => import('./loyalty-public/loyalty-public.component').then(m => m.LoyaltyPublicComponent) },
   { path: 'loyalty/:tenantId', loadComponent: () => import('./loyalty-public/loyalty-public.component').then(m => m.LoyaltyPublicComponent) },
-  // Public take-away / home ordering: list tenants with ordering link
-  { path: 'orders', loadComponent: () => import('./orders-public/orders-public.component').then(m => m.OrdersPublicComponent) },
   // Staff reservations (must be before 'reservation' so /reservations matches here, not the public route)
   { path: 'reservations', canActivate: [authGuard, uiModuleGuard('reservations'), reservationAccessGuard], loadComponent: () => import('./reservations/reservations.component').then(m => m.ReservationsComponent) },
   { path: 'guest-feedback', canActivate: [authGuard, uiModuleGuard('reservations'), reservationAccessGuard], loadComponent: () => import('./guest-feedback/guest-feedback.component').then(m => m.GuestFeedbackComponent) },

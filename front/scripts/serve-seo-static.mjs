@@ -66,12 +66,50 @@ function send404(res) {
   res.end('Not Found');
 }
 
+const LEGACY_EXACT = new Set([
+  '/features',
+  '/pricing',
+  '/about',
+  '/news',
+  '/register',
+  '/signup',
+  '/orders',
+  '/terms',
+  '/privacy',
+  '/manual-usuario',
+]);
+
+function preferredLocale(acceptLanguage) {
+  const raw = String(acceptLanguage || '');
+  const first = raw.split(',')[0]?.trim().toLowerCase() || '';
+  if (first.startsWith('de')) return 'de';
+  if (first.startsWith('es')) return 'es';
+  if (first.startsWith('en')) return 'en';
+  return 'en';
+}
+
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
-  // Match nginx /blog → /news 301
-  if (urlPath === '/blog' || urlPath === '/blog/') {
-    res.writeHead(301, { Location: '/news' });
+  // Match nginx (#506): `/` → 302 /{lang}/ ; legacy unprefixed → /en/…
+  if (urlPath === '/' || urlPath === '') {
+    const lang = preferredLocale(req.headers['accept-language']);
+    res.writeHead(302, { Location: `/${lang}/` });
+    res.end();
+    return;
+  }
+  if (urlPath === '/blog' || urlPath === '/blog/' || urlPath.startsWith('/blog/')) {
+    res.writeHead(301, { Location: '/en/news' });
+    res.end();
+    return;
+  }
+  if (LEGACY_EXACT.has(urlPath)) {
+    res.writeHead(301, { Location: `/en${urlPath}` });
+    res.end();
+    return;
+  }
+  if (urlPath.startsWith('/features/') || urlPath.startsWith('/news/')) {
+    res.writeHead(301, { Location: `/en${urlPath}` });
     res.end();
     return;
   }

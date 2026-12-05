@@ -40,8 +40,8 @@ Same pattern: marketing paths return **200** with the SPA shell (`app-root` empt
 1. **No prerender / SSR HTML** for marketing routes - crawlers without JS execution see empty `app-root` and non-page-specific meta.
 2. **Soft-404** - unknown paths return 200 + home shell (`app.routes.ts` `**` → `''`; nginx `try_files` → `/index.html`).
 3. **Sitemap / meta lists** were hand-maintained (`sitemap.xml` + `seo.service.ts`) - drift risk vs feature landings / news.
-4. **Locale URL SEO** (`/de/`, `/en/`, `/es/` + hreflang) not shipped yet (follow-up).
-5. **Webmaster submission** (Search Console / Bing / IndexNow) remains human-only - see `docs/0055-public-seo.md`.
+4. **Locale URL SEO** (`/de/`, `/en/`, `/es/` + hreflang) - shipped in repo (#506); prod image/promote still needed for nginx 302/301.
+5. **Webmaster submission** (Search Console / Bing / IndexNow) remains human-only - see `docs/0110-seo-webmaster-submission-runbook.md` (#507) and `docs/0055-public-seo.md`.
 
 ## Target after #502 milestone
 

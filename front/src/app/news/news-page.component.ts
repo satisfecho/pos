@@ -6,6 +6,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { NEWS_INDEX_URL, NewsPostMeta } from './news-index';
+import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 @Component({
   selector: 'app-news-page',
@@ -16,30 +17,31 @@ import { NEWS_INDEX_URL, NewsPostMeta } from './news-index';
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
+    MarketingLinkPipe,
   ],
   template: `
     <div class="news-page" data-testid="news-page">
       <div class="news-page__bg" aria-hidden="true"></div>
 
       <nav class="news-nav" aria-label="Main">
-        <a routerLink="/" class="news-nav__brand">
+        <a [routerLink]="'/' | mktLink" class="news-nav__brand">
           <app-satisfecho-brand-mark />
           <span>{{ 'LANDING.BRAND_NAME' | translate }}</span>
         </a>
         <div class="news-nav__links">
-          <a routerLink="/features" class="news-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
-          <a routerLink="/pricing" class="news-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
-          <a routerLink="/news" class="news-nav__link news-nav__link--active" data-testid="news-nav-news">{{
+          <a [routerLink]="'/features' | mktLink" class="news-nav__link">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+          <a [routerLink]="'/pricing' | mktLink" class="news-nav__link">{{ 'LANDING.NAV_PRICING' | translate }}</a>
+          <a [routerLink]="'/news' | mktLink" class="news-nav__link news-nav__link--active" data-testid="news-nav-news">{{
             'LANDING.NAV_NEWS' | translate
           }}</a>
-          <a routerLink="/about" class="news-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
-          <a routerLink="/" fragment="guests" class="news-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
-          <a routerLink="/" fragment="demo" class="news-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
+          <a [routerLink]="'/about' | mktLink" class="news-nav__link">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="guests" class="news-nav__link">{{ 'LANDING.NAV_GUESTS' | translate }}</a>
+          <a [routerLink]="'/' | mktLink" fragment="demo" class="news-nav__link">{{ 'LANDING.NAV_DEMO' | translate }}</a>
         </div>
         <div class="news-nav__actions">
           <app-language-picker></app-language-picker>
           <a routerLink="/login" class="news-nav__login">{{ 'LANDING.LOGIN' | translate }}</a>
-          <a routerLink="/register" class="news-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+          <a [routerLink]="'/register' | mktLink" class="news-nav__cta">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
         </div>
       </nav>
 
@@ -58,7 +60,7 @@ import { NEWS_INDEX_URL, NewsPostMeta } from './news-index';
           <ul class="news-list" data-testid="news-list">
             @for (post of posts(); track post.slug) {
               <li class="news-item">
-                <a [routerLink]="['/news', post.slug]" class="news-item__link" [attr.data-testid]="'news-item-' + post.slug">
+                <a [routerLink]="('/news/' + post.slug) | mktLink" class="news-item__link" [attr.data-testid]="'news-item-' + post.slug">
                   <time class="news-item__date" [attr.datetime]="post.date">{{ post.date }}</time>
                   <h2 class="news-item__title">{{ post.title }}</h2>
                   <p class="news-item__summary">{{ post.summary }}</p>

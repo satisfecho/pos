@@ -2,7 +2,9 @@
 
 Short note for marketing / public surfaces of the Angular SPA (`front/`). Brand search tip: prefer **"Satisfecho POS"** / **"open-source restaurant POS"** (Spanish "satisfecho" is a common word and unrelated).
 
-Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504).
+Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507).
+
+Webmaster submission runbook (GSC / Bing / IndexNow / Brave): [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 
 Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 
@@ -17,10 +19,12 @@ Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 | Build-time prerender for marketing routes; CSR for staff/auth/tenant | `front/src/app/app.routes.server.ts` + prod `ng build` (browser folder only) |
 | Share image (1200x630) | `front/public/og-image.png` |
 | Crawler rules (Allow aligned with registry; Disallow staff/auth) | `front/public/robots.txt` via `npm run generate:sitemap` (#504) |
-| Marketing URL list (indexable registry + features + news only) | `front/public/sitemap.xml` via `npm run generate:sitemap` (#504) |
+| Marketing URL list (indexable registry × en|de|es + xhtml hreflang) | `front/public/sitemap.xml` via `npm run generate:sitemap` (#504/#506) |
+| Locale marketing paths + reciprocal hreflang | `/{en|de|es}/…` routes, `SeoService` + nginx/`serve:seo-static` redirects (#506) |
 | Agent / LLM listing | `front/public/llms.txt` (also `/.well-known/llms.txt` via nginx) |
 | Prod nginx: crawl files as real assets; prerendered HTML; real 404 (+ static `404.html` body, noindex); `/blog` → `/news` 301; CSR `index.csr.html` for app prefixes | `front/nginx.conf`, `front/public/404.html` |
 | Local STRICT_404 smoke without prod image | `npm run build -- --configuration production-static` then `npm run serve:seo-static` + `STRICT_404=1 npm run test:seo-prerender` |
+| JS-off CI helper (#505) | `npm run test:seo-js-off` (serves dist + STRICT_404 smoke). GHA: `.github/workflows/seo-js-off.yml` |
 
 Note: Angular `ng serve` serves `/llms.txt` from `public/` but often **404s** on `/.well-known/*` (dot directories). Production nginx aliases `/.well-known/llms.txt` to the same `llms.txt` file.
 
@@ -48,50 +52,51 @@ curl -sI http://127.0.0.1:4202/sitemap.xml
 curl -sI http://127.0.0.1:4202/llms.txt
 curl -sI http://127.0.0.1:4202/.well-known/llms.txt
 
-curl -s http://127.0.0.1:4202/sitemap.xml | grep -E 'pricing|/news'
+curl -s http://127.0.0.1:4202/sitemap.xml | grep -E '/en/pricing|hreflang'
 curl -s http://127.0.0.1:4202/llms.txt | head -n 20
-curl -s http://127.0.0.1:4202/ | head -n 80   # title, meta description, application/ld+json
+curl -sI http://127.0.0.1:4202/ | head -n 5   # expect 302 → /en/ (or de/es by Accept-Language)
 
-# After prod image rebuild (#502/#503): JS-off content + real 404
-curl -s http://127.0.0.1:4202/features | grep -o '<h1[^>]*>.*</h1>' | head -1
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4202/this-page-definitely-missing-seo-502
-curl -sI http://127.0.0.1:4202/blog | head -n 5   # expect 301 → /news
+# After prod image rebuild (#502/#503/#506): JS-off content + real 404 + locale URLs
+curl -s http://127.0.0.1:4202/en/features | grep -o '<h1[^>]*>.*</h1>' | head -1
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4202/en/this-page-definitely-missing-seo-502
+curl -sI http://127.0.0.1:4202/blog | head -n 5   # expect 301 → /en/news
 BASE_URL=http://127.0.0.1:4202 STRICT_404=1 npm run test:seo-prerender --prefix front
 
 # Or without rebuilding the Docker front image: production-static dist + local static server
 # (from front/): npm run build -- --configuration production-static
-# SEO_STATIC_PORT=8765 npm run serve:seo-static &
-# BASE_URL=http://127.0.0.1:8765 STRICT_404=1 npm run test:seo-prerender
+# npm run test:seo-js-off
+# (equivalent: SEO_STATIC_PORT=8765 npm run serve:seo-static &
+#  BASE_URL=http://127.0.0.1:8765 STRICT_404=1 npm run test:seo-prerender)
 ```
 
-Chrome DevTools → Lighthouse → SEO (or PageSpeed Insights) on `https://satisfecho.de` and `/features`. Expect meta-description and robots.txt audits to pass. Lighthouse SEO 100 alone is not the accept criteria - initial HTML must carry page content.
+Chrome DevTools → Lighthouse → SEO (or PageSpeed Insights) on `https://satisfecho.de/en` and `/en/features`. Expect meta-description and robots.txt audits to pass. Lighthouse SEO 100 alone is not the accept criteria - initial HTML must carry page content.
 
 Production smoke:
 
 ```bash
 curl -sI https://satisfecho.de/llms.txt | grep -i content-type
-curl -s https://satisfecho.de/sitemap.xml | grep pricing
-curl -s https://satisfecho.de/features | grep -o '<h1[^>]*>.*</h1>' | head -1
-curl -s -o /dev/null -w "%{http_code}\n" https://satisfecho.de/this-page-definitely-missing-seo-502
+curl -s https://satisfecho.de/sitemap.xml | grep '/en/pricing'
+curl -s https://satisfecho.de/en/features | grep -o '<h1[^>]*>.*</h1>' | head -1
+curl -s -o /dev/null -w "%{http_code}\n" https://satisfecho.de/en/this-page-definitely-missing-seo-502
 BASE_URL=https://satisfecho.de STRICT_404=1 npm run test:seo-prerender --prefix front
 ```
 
 ## Remaining follow-ups (#502+)
 
-- Locale URL SEO (`/de/`, `/en/`, `/es/` + reciprocal hreflang) when marketing translations are ready for crawlable paths.
+- Locale-specific meta titles (registry copy is still English; body follows URL locale via i18n).
 - Deeper intent landing pages only after reusing existing `/features/:slug` copy.
 - Core Web Vitals before/after notes on prod after deploy.
-- IndexNow / Search Console URL inspection - human operators only (no credentials in repo).
+- IndexNow / Search Console URL inspection - human operators only; full steps in [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 
 ## Directory / webmaster checklist (human submits)
 
-Agents do **not** create third-party accounts or buy backlinks. Humans may submit when ready:
+Agents do **not** create third-party accounts or buy backlinks. Humans may submit when ready. **GSC / Bing / IndexNow / Brave:** follow [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md) (issue #507).
 
 | Channel | Notes |
 |---------|--------|
 | Google Search Console | Property for `satisfecho.de`; submit `https://satisfecho.de/sitemap.xml` |
 | Bing Webmaster Tools | Same sitemap URL |
-| IndexNow | Optional; only for changed public URLs; bounded retries; no API keys in git |
+| IndexNow | Optional; `npm run indexnow:submit` for changed URLs only; key via `INDEXNOW_KEY` / deploy-host file |
 | AlternativeTo | Product: Satisfecho POS / open-source restaurant POS |
 | Product Hunt | Launch when messaging is ready |
 | OpenAlternative | Open-source alternatives directory |
