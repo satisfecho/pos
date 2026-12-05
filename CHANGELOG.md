@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+## [2.3.5] - 2026-12-05
+
+### Added
+
+- **Public news / blog (#500):** Marketing `/news` (and `/blog` alias) lists markdown posts without login; seed English posts and static `index.json` / `.md` for agents. Weekly agent **013** digests CHANGELOG and closed work into at most one post per week (skips empty weeks; Discord only when configured). Docs: `docs/0109-public-news-blog.md`. Smoke: `npm run test:news`.
+
 ## [2.3.4] - 2026-12-05
 
 ### Added
