@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **satisfecho.de → localhost redirect (P1):** Stop rewriting front `Host` to `localhost` in prod HAProxy; nginx `absolute_redirect off` so locale redirects stay relative (`/en/`).
+
 ### Changed
 
 - **SEO Phase 2 issue map:** Epic #512 and children #513–#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
