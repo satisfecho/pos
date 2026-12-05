@@ -32,7 +32,7 @@ RUN node scripts/get-commit-hash.js
 # Browser folder includes prerendered HTML + index.csr.html; Node server is not deployed.
 RUN npm run build -- --configuration production-static
 
-# Inject app version into built index.html / index.csr.html for smoke tests
+# Inject app version into SPA + prerendered locale index.html shells for smoke tests
 RUN node scripts/inject-version-into-index.js
 
 # Production stage
