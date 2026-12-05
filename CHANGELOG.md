@@ -14,6 +14,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+## [2.3.1] - 2026-12-05
+
+### Added
+
+- **MCP Settings screenshots (#495):** Redacted Settings → MCP / Claude captures in `docs/0108-tenant-mcp.md` (overview, create key, key list, activity) plus `npm run capture-mcp-settings`.
+
+### Changed
+
+- **MCP write scope includes read (#495):** `mcp:write_menu` keys can call all read tools as well as menu updates, so owners typically need one write key instead of two. Settings create-key hint and docs spell this out; Streamable HTTP remains the only wired transport (legacy SSE deferred).
+
+### Fixed
+
+- **MCP Bearer privacy (#495):** Probe and tool responses no longer expose numeric `tenant_id` (display `tenant_name` only). Covered by pytest on Bearer MCP payloads.
+
 ## [2.3.0] - 2026-12-05
 
 ### Added

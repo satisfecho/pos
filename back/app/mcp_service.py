@@ -69,7 +69,10 @@ def normalize_scope(raw: str | None) -> str:
     if scope not in VALID_SCOPES:
         raise HTTPException(
             status_code=400,
-            detail=f"scope must be {SCOPE_READ} or {SCOPE_WRITE_MENU}",
+            detail=(
+                f"scope must be {SCOPE_READ} or {SCOPE_WRITE_MENU} "
+                f"({SCOPE_WRITE_MENU} includes read tools)"
+            ),
         )
     return scope
 

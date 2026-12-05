@@ -2624,13 +2624,13 @@
     "MCP_ADMIN_MAY_MANAGE": "Admins dürfen MCP-Schlüssel erstellen und widerrufen (Owner immer)",
     "MCP_PLATFORM_DISABLED": "MCP ist vom Plattformbetreiber deaktiviert.",
     "MCP_SERVER_URL": "MCP-Server-URL",
-    "MCP_SERVER_URL_HINT": "Use Streamable HTTP with Authorization: Bearer <key>. Prefer Claude custom connector request headers, or mcp-remote for Claude Desktop.",
+    "MCP_SERVER_URL_HINT": "Streamable HTTP mit Authorization: Bearer <key>. Claude Custom Connector Request-Header oder mcp-remote für Claude Desktop. Legacy-SSE ist noch nicht aktiv.",
     "MCP_RATE_LIMITS": "Rate limits: {{keyMin}}/min and {{keyHour}}/hour per key; {{tenantMin}}/min per tenant. Heavy reports and menu writes are tighter.",
     "MCP_CREATE_KEY": "Schlüssel erstellen",
     "MCP_KEY_NAME": "Schlüsselname",
     "MCP_KEY_SCOPE": "Scope",
     "MCP_SCOPE_READ": "Lesen (Reports, Tische, Audit)",
-    "MCP_SCOPE_WRITE_MENU": "Menü schreiben (Name, Preis, aktiv)",
+    "MCP_SCOPE_WRITE_MENU": "Menü schreiben + lesen (Name, Preis, aktiv; inkl. Berichte)",
     "MCP_TOKEN_ONCE": "Geheimnis jetzt kopieren — wird nur einmal angezeigt.",
     "MCP_COPY_TOKEN": "Geheimnis kopieren",
     "MCP_COPY_CONFIG": "Client-Konfiguration kopieren",
@@ -2644,7 +2644,11 @@
     "MCP_ACTIVITY": "Letzte Aktivität",
     "MCP_ACTIVITY_EMPTY": "Noch keine MCP-Aufrufe.",
     "MCP_REFRESH_ACTIVITY": "Aktivität aktualisieren",
-    "MCP_COPIED": "Kopiert"
+    "MCP_COPIED": "Kopiert",
+    "MCP_SCOPE_HINT": "Menü-Schreiben enthält alle Lese-Tools. Für nur Berichte einen Read-only-Schlüssel bevorzugen; Schreiben nur bei Menüänderungen.",
+    "MCP_TRANSPORT_LABEL": "Transport",
+    "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (empfohlen)",
+    "MCP_TRANSPORT_NOTE": "Server-Transport ist Streamable HTTP. Legacy-SSE ist zurückgestellt; URL und Client-Snippet entsprechen dem aktiven Modus."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

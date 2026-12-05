@@ -162,13 +162,17 @@ WRITE_TOOLS: dict[str, dict[str, Any]] = {
 
 
 def tools_for_scope(scope: str) -> list[dict[str, Any]]:
-    out: list[dict[str, Any]] = []
+    """Return allowlisted tool descriptors for a key scope.
+
+    ``mcp:write_menu`` includes all read tools (write implies read) so owners
+    can use one key for Claude when they need both (#495).
+    """
+    catalog: dict[str, dict[str, Any]] = {}
     if scope == mcp_svc.SCOPE_READ:
-        catalog = READ_TOOLS
+        catalog = dict(READ_TOOLS)
     elif scope == mcp_svc.SCOPE_WRITE_MENU:
-        catalog = WRITE_TOOLS
-    else:
-        catalog = {}
+        catalog = {**READ_TOOLS, **WRITE_TOOLS}
+    out: list[dict[str, Any]] = []
     for name, meta in catalog.items():
         out.append(
             {

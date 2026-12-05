@@ -30,6 +30,16 @@ LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:4202 \
 # Or: npm run capture-reports-payment --prefix front
 ```
 
+### MCP / Claude settings only (#495)
+
+Captures Settings → MCP / Claude and redacts `smcp_…` secrets in the DOM before saving:
+
+```bash
+LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:14202 \
+  node front/scripts/capture-mcp-settings-screenshots.mjs
+# Or: npm run capture-mcp-settings --prefix front
+```
+
 ## Adding screenshots manually
 
 1. Run the app locally or use a staging instance.

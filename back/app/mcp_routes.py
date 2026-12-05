@@ -396,14 +396,17 @@ def mcp_get_info(
     session: Session = Depends(get_session),
     authorization: Annotated[str | None, Header()] = None,
 ):
-    """Lightweight probe: confirms auth + lists tool names (not full SSE stream)."""
+    """Lightweight probe: confirms auth + lists tool names (not full SSE stream).
+
+    Never expose numeric tenant_id to Bearer MCP clients (#495).
+    """
     key, tenant = mcp_svc.resolve_mcp_auth(session, authorization)
     tools = mcp_tools.tools_for_scope(key.scope)
     return {
         "ok": True,
         "transport": "streamable-http",
         "protocolVersion": mcp_svc.MCP_PROTOCOL_VERSION,
-        "tenant_id": tenant.id,
+        "tenant_name": (tenant.name or "").strip() or None,
         "scope": key.scope,
         "key_prefix": key.token_prefix,
         "tools": [t["name"] for t in tools],

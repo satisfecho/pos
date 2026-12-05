@@ -55,6 +55,11 @@ import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.
         <div class="form-card url-card">
           <strong>{{ 'SETTINGS.MCP_SERVER_URL' | translate }}</strong>
           <code class="mono wrap" data-testid="mcp-server-url">{{ settings()!.server_url }}</code>
+          <p class="hint" data-testid="mcp-transport-note">
+            <strong>{{ 'SETTINGS.MCP_TRANSPORT_LABEL' | translate }}:</strong>
+            {{ 'SETTINGS.MCP_TRANSPORT_STREAMABLE' | translate }}.
+            {{ 'SETTINGS.MCP_TRANSPORT_NOTE' | translate }}
+          </p>
           <p class="hint">{{ 'SETTINGS.MCP_SERVER_URL_HINT' | translate }}</p>
           @if (settings()?.rate_limits; as rl) {
             <p class="hint" data-testid="mcp-rate-limits">
@@ -96,6 +101,7 @@ import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.
                 {{ creating() ? ('COMMON.SAVING' | translate) : ('SETTINGS.MCP_CREATE_KEY' | translate) }}
               </button>
             </div>
+            <p class="hint" data-testid="mcp-scope-hint">{{ 'SETTINGS.MCP_SCOPE_HINT' | translate }}</p>
             @if (!settings()!.mcp_enabled) {
               <p class="hint warn">{{ 'SETTINGS.MCP_ENABLE_FIRST' | translate }}</p>
             }

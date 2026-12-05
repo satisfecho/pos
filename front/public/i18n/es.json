@@ -2673,13 +2673,13 @@
     "MCP_ADMIN_MAY_MANAGE": "Permitir que los administradores creen y revoquen claves MCP (el propietario siempre puede)",
     "MCP_PLATFORM_DISABLED": "MCP está desactivado por el operador de la plataforma.",
     "MCP_SERVER_URL": "URL del servidor MCP",
-    "MCP_SERVER_URL_HINT": "Usa HTTP Streamable con Authorization: Bearer <clave>. Preferible cabeceras en el conector de Claude, o mcp-remote para Claude Desktop.",
+    "MCP_SERVER_URL_HINT": "Usa Streamable HTTP con Authorization: Bearer <key>. Preferible conector Claude (cabeceras) o mcp-remote para Claude Desktop. El transporte SSE legado aún no está activo.",
     "MCP_RATE_LIMITS": "Límites: {{keyMin}}/min y {{keyHour}}/hora por clave; {{tenantMin}}/min por local. Informes pesados y escritura de menú son más estrictos.",
     "MCP_CREATE_KEY": "Crear clave",
     "MCP_KEY_NAME": "Nombre de la clave",
     "MCP_KEY_SCOPE": "Ámbito",
     "MCP_SCOPE_READ": "Lectura (informes, mesas, auditoría)",
-    "MCP_SCOPE_WRITE_MENU": "Escritura de menú (nombre, precio, activo)",
+    "MCP_SCOPE_WRITE_MENU": "Escribir menú + lectura (nombre, precio, activo; incluye informes)",
     "MCP_TOKEN_ONCE": "Copia este secreto ahora: solo se muestra una vez.",
     "MCP_COPY_TOKEN": "Copiar secreto",
     "MCP_COPY_CONFIG": "Copiar configuración del cliente",
@@ -2693,7 +2693,11 @@
     "MCP_ACTIVITY": "Actividad reciente",
     "MCP_ACTIVITY_EMPTY": "Aún no hay llamadas MCP registradas.",
     "MCP_REFRESH_ACTIVITY": "Actualizar actividad",
-    "MCP_COPIED": "Copiado"
+    "MCP_COPIED": "Copiado",
+    "MCP_SCOPE_HINT": "Escribir menú incluye todas las herramientas de lectura. Prefiere una clave solo lectura para informes; usa escritura solo si hace falta editar el menú.",
+    "MCP_TRANSPORT_LABEL": "Transporte",
+    "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recomendado)",
+    "MCP_TRANSPORT_NOTE": "El transporte del servidor es Streamable HTTP. SSE legado está aplazado; la URL y el snippet coinciden con el modo activo."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

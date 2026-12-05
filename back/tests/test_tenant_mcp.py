@@ -1,4 +1,4 @@
-"""Tenant MCP keys, scopes, isolation, and tool smoke (#494)."""
+"""Tenant MCP keys, scopes, isolation, and tool smoke (#494 / #495)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,20 @@ from pg_client_mixin import PgClientTestCase
 
 from app import models, security
 from app import mcp_service as mcp_svc
+from app import mcp_tools
 from app.settings import settings
+
+
+def _assert_no_tenant_id_key(obj, path: str = "$") -> None:
+    """Bearer MCP payloads must not expose a tenant_id field (#495)."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "tenant_id":
+                raise AssertionError(f"tenant_id leaked at {path}.{k}")
+            _assert_no_tenant_id_key(v, f"{path}.{k}")
+    elif isinstance(obj, list):
+        for i, item in enumerate(obj):
+            _assert_no_tenant_id_key(item, f"{path}[{i}]")
 
 
 def _bearer_headers(user: models.User) -> dict[str, str]:
@@ -142,7 +155,45 @@ class TestTenantMcp(PgClientTestCase):
 
         probe = self.client.get("/mcp", headers={"Authorization": f"Bearer {raw}"})
         self.assertEqual(probe.status_code, 200)
-        self.assertEqual(probe.json()["tenant_id"], self.t_a.id)
+        probe_body = probe.json()
+        _assert_no_tenant_id_key(probe_body)
+        self.assertEqual(probe_body.get("tenant_name"), self.t_a.name)
+        self.assertEqual(probe_body.get("transport"), "streamable-http")
+        _assert_no_tenant_id_key(call.json())
+
+    def test_write_menu_scope_includes_read_tools(self) -> None:
+        names = {t["name"] for t in mcp_tools.tools_for_scope("mcp:write_menu")}
+        self.assertIn("update_product", names)
+        self.assertIn("list_products", names)
+        self.assertIn("get_daily_totals", names)
+        self.assertIn("get_open_tables", names)
+
+        created = self._create_key(scope="mcp:write_menu")
+        raw = created["token"]
+        tools = self.client.post(
+            "/mcp",
+            headers={"Authorization": f"Bearer {raw}"},
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+        )
+        self.assertEqual(tools.status_code, 200, tools.text)
+        listed = {t["name"] for t in tools.json()["result"]["tools"]}
+        self.assertIn("get_daily_totals", listed)
+        self.assertIn("update_product", listed)
+        _assert_no_tenant_id_key(tools.json())
+
+        call = self.client.post(
+            "/mcp",
+            headers={"Authorization": f"Bearer {raw}"},
+            json={
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": "get_open_tables", "arguments": {}},
+            },
+        )
+        self.assertEqual(call.status_code, 200, call.text)
+        self.assertFalse(call.json()["result"].get("isError"))
+        _assert_no_tenant_id_key(call.json())
 
     def test_scope_deny_write_on_read_key(self) -> None:
         created = self._create_key(scope="mcp:read")

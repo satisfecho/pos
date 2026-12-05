@@ -2816,13 +2816,13 @@
     "MCP_ADMIN_MAY_MANAGE": "Allow admins to create and revoke MCP keys (owner always can)",
     "MCP_PLATFORM_DISABLED": "MCP is disabled by the platform operator.",
     "MCP_SERVER_URL": "MCP server URL",
-    "MCP_SERVER_URL_HINT": "Use Streamable HTTP with Authorization: Bearer <key>. Prefer Claude custom connector request headers, or mcp-remote for Claude Desktop.",
+    "MCP_SERVER_URL_HINT": "Use Streamable HTTP with Authorization: Bearer <key>. Prefer Claude custom connector request headers, or mcp-remote for Claude Desktop. Legacy SSE transport is not enabled yet.",
     "MCP_RATE_LIMITS": "Rate limits: {{keyMin}}/min and {{keyHour}}/hour per key; {{tenantMin}}/min per tenant. Heavy reports and menu writes are tighter.",
     "MCP_CREATE_KEY": "Create key",
     "MCP_KEY_NAME": "Key name",
     "MCP_KEY_SCOPE": "Scope",
     "MCP_SCOPE_READ": "Read (reports, tables, audit)",
-    "MCP_SCOPE_WRITE_MENU": "Write menu (name, price, active only)",
+    "MCP_SCOPE_WRITE_MENU": "Write menu + read (name, price, active; includes reports)",
     "MCP_TOKEN_ONCE": "Copy this secret now — it is shown only once.",
     "MCP_COPY_TOKEN": "Copy secret",
     "MCP_COPY_CONFIG": "Copy client config",
@@ -2836,7 +2836,11 @@
     "MCP_ACTIVITY": "Recent activity",
     "MCP_ACTIVITY_EMPTY": "No MCP tool calls recorded yet.",
     "MCP_REFRESH_ACTIVITY": "Refresh activity",
-    "MCP_COPIED": "Copied"
+    "MCP_COPIED": "Copied",
+    "MCP_SCOPE_HINT": "Write menu includes all read tools. Prefer a read-only key for Claude when you only need reports; use write only when menu edits are required.",
+    "MCP_TRANSPORT_LABEL": "Transport",
+    "MCP_TRANSPORT_STREAMABLE": "Streamable HTTP (recommended)",
+    "MCP_TRANSPORT_NOTE": "Server transport is Streamable HTTP. Legacy SSE is deferred; the URL and client snippet below match the active mode."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

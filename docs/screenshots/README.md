@@ -72,6 +72,18 @@ Operator dashboard at `/platform`. See [docs/0059-platform-operator-portal.md](.
 
 ![Platform operator dashboard](platform.png)
 
+### MCP / Claude (Settings)
+
+Settings → MCP / Claude (`/settings#mcp`). Secrets (`smcp_…`) are redacted in captures. See [docs/0108-tenant-mcp.md](../0108-tenant-mcp.md) (#495).
+
+![MCP settings overview](mcp-settings-overview.png)
+
+![MCP create key / one-time secret (redacted)](mcp-settings-create-key.png)
+
+![MCP key list](mcp-settings-keys.png)
+
+![MCP recent activity](mcp-settings-activity.png)
+
 ---
 
 ## File reference
@@ -90,6 +102,10 @@ Operator dashboard at `/platform`. See [docs/0059-platform-operator-portal.md](.
 | `waitlist.png` | docs/0011-table-reservation-user-guide.md (optional) |
 | `courier.png` | docs/0053-satisfecho-delivery-order-channel.md (optional) |
 | `platform.png` | docs/0059-platform-operator-portal.md (optional) |
+| `mcp-settings-overview.png` | docs/0108-tenant-mcp.md (#495) |
+| `mcp-settings-create-key.png` | docs/0108-tenant-mcp.md (#495) |
+| `mcp-settings-keys.png` | docs/0108-tenant-mcp.md (#495) |
+| `mcp-settings-activity.png` | docs/0108-tenant-mcp.md (#495) |
 
 ---
 
