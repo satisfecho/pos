@@ -101,11 +101,12 @@ jobs:
           SMOKE_TEST_BASE_URL: ${{ vars.SMOKE_TEST_BASE_URL || 'https://www.satisfecho.de' }}
         run: |
           BASE="${SMOKE_TEST_BASE_URL}"
-          echo "Smoke test: $BASE (landing), version in footer, $BASE/api/health"
+          # Locale SEO redirects `/` → `/en/` (302). Probe a 200 path; follow redirects for HTML.
+          echo "Smoke test: $BASE/en/ (landing), version in footer, $BASE/api/health"
           LANDING_OK=""
           for attempt in 1 2 3 4 5 6; do
             echo "Landing HTTP check attempt ${attempt}/6..."
-            if curl -sf -o /dev/null -w "%{http_code}" "$BASE/" | grep -q 200; then
+            if curl -sf -o /dev/null -w "%{http_code}" "$BASE/en/" | grep -q 200; then
               LANDING_OK=1
               break
             fi
@@ -115,7 +116,7 @@ jobs:
           HTML=""
           for attempt in 1 2 3 4 5 6; do
             echo "Landing HTML + version meta attempt ${attempt}/6..."
-            HTML=$(curl -sfL "$BASE/?t=$(date +%s)") && break
+            HTML=$(curl -sfL "$BASE/en/?t=$(date +%s)") && break
             [ "$attempt" -lt 6 ] && sleep 15
           done
           [ -n "$HTML" ] || (echo "Failed to fetch landing page after retries"; exit 1)
