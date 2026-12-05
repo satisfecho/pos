@@ -2,7 +2,7 @@
 
 Short note for marketing / public surfaces of the Angular SPA (`front/`). Brand search tip: prefer **"Satisfecho POS"** / **"open-source restaurant POS"** (Spanish "satisfecho" is a common word and unrelated).
 
-Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507).
+Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507). Phase 2 epic [#512](https://github.com/satisfecho/pos/issues/512) (#513–#516): [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md).
 
 Webmaster submission runbook (GSC / Bing / IndexNow / Brave): [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 
