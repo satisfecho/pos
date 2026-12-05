@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+## [2.3.3] - 2026-12-05
+
+### Added
+
+- **Table QR card labels (#498):** Tables QR print/display cards show a large table name (and number hint when useful) plus the public platform host so staff can identify tables without scanning. QR payload stays the full `/menu/{token}` URL. Smoke: `npm run test:tables-qr-labels`.
+
 ## [2.3.2] - 2026-12-05
 
 ### Added

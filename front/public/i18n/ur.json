@@ -1552,7 +1552,9 @@
     "PARTY_MULTI_TICKET_HINT": "اس گروپ میں کئی کھلے ٹکٹ ہیں۔ جوڑیں یا آرڈرز میں ادا کریں۔",
     "JOINED_MENU_MODE_PARTY_ON": "مینو کھولیں: پارٹی آرڈر (تجویز کردہ)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "مینو کھولیں: صرف یہ میز",
-    "JOINED_MENU_MODE_HINT": "ڈیفالٹ پارٹی ٹکٹ پر جاتا ہے۔ الگ بل کے لیے ہی تبدیل کریں۔"
+    "JOINED_MENU_MODE_HINT": "ڈیفالٹ پارٹی ٹکٹ پر جاتا ہے۔ الگ بل کے لیے ہی تبدیل کریں۔",
+    "QR_SCAN_HINT": "مینو کھولنے کے لیے اسکین کریں",
+    "QR_NUMBER_HINT": "نمبر {{number}}"
   },
   "TABLE_STATUS": {
     "available": "دستیاب",

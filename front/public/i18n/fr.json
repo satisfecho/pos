@@ -1552,7 +1552,9 @@
     "PARTY_MULTI_TICKET_HINT": "Ce groupe a plusieurs tickets ouverts. Fusionnez ou payez dans Commandes.",
     "JOINED_MENU_MODE_PARTY_ON": "Ouvrir le menu : commande du groupe (recommandé)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "Ouvrir le menu : cette table seule",
-    "JOINED_MENU_MODE_HINT": "Par défaut suit le ticket du groupe (comme la plupart des POS). Changez seulement pour des notes séparées."
+    "JOINED_MENU_MODE_HINT": "Par défaut suit le ticket du groupe (comme la plupart des POS). Changez seulement pour des notes séparées.",
+    "QR_SCAN_HINT": "Scannez pour ouvrir le menu",
+    "QR_NUMBER_HINT": "Nº {{number}}"
   },
   "TABLE_STATUS": {
     "available": "Disponible",

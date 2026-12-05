@@ -1308,7 +1308,9 @@
     "PARTY_MULTI_TICKET_HINT": "Diese Gruppe hat mehrere offene Tickets. Verbinden oder in Bestellungen zahlen.",
     "JOINED_MENU_MODE_PARTY_ON": "Menü öffnen: Party-Bestellung (empfohlen)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "Menü öffnen: nur dieser Tisch",
-    "JOINED_MENU_MODE_HINT": "Standard folgt dem Party-Ticket (wie die meisten POS). Nur wechseln, wenn Sie getrennte Checks brauchen."
+    "JOINED_MENU_MODE_HINT": "Standard folgt dem Party-Ticket (wie die meisten POS). Nur wechseln, wenn Sie getrennte Checks brauchen.",
+    "QR_SCAN_HINT": "Scannen, um die Speisekarte zu öffnen",
+    "QR_NUMBER_HINT": "Nr. {{number}}"
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",

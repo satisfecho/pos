@@ -1552,7 +1552,9 @@
     "PARTY_MULTI_TICKET_HINT": "Este grupo tiene varios tickets abiertos. Unifique o cobre en Pedidos.",
     "JOINED_MENU_MODE_PARTY_ON": "Abrir menú: pedido del grupo (recomendado)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "Abrir menú: solo esta mesa",
-    "JOINED_MENU_MODE_HINT": "Por defecto sigue el ticket del grupo (como la mayoría de TPV). Cambie solo si necesita cuentas separadas por mesa."
+    "JOINED_MENU_MODE_HINT": "Por defecto sigue el ticket del grupo (como la mayoría de TPV). Cambie solo si necesita cuentas separadas por mesa.",
+    "QR_SCAN_HINT": "Escanea para abrir la carta",
+    "QR_NUMBER_HINT": "N.º {{number}}"
   },
   "TABLE_STATUS": {
     "available": "Disponible",

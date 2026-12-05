@@ -59,7 +59,7 @@ The Table PIN Security System provides a multi-layered approach to ensure that o
 ### Customer Workflow
 
 1. **Scan QR Code**
-   - Customer scans the permanent QR code on the table
+   - Customer scans the permanent QR code on the table (staff QR cards also show a large table label and the public platform host for print/display; the QR payload remains the full `/menu/{token}` URL)
    - Menu loads with all products visible
    - Browse and add items to cart freely
 

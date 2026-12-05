@@ -1695,7 +1695,9 @@
     "PARTY_MULTI_TICKET_HINT": "该拼桌有多张未结账单。请合并或在订单中收款。",
     "JOINED_MENU_MODE_PARTY_ON": "打开菜单：拼桌订单（推荐）",
     "JOINED_MENU_MODE_PHYSICAL_ON": "打开菜单：仅此桌",
-    "JOINED_MENU_MODE_HINT": "默认跟随拼桌账单（多数收银机做法）。仅在需要分桌结账时切换。"
+    "JOINED_MENU_MODE_HINT": "默认跟随拼桌账单（多数收银机做法）。仅在需要分桌结账时切换。",
+    "QR_SCAN_HINT": "扫码打开菜单",
+    "QR_NUMBER_HINT": "号 {{number}}"
   },
   "TABLE_STATUS": {
     "available": "空闲",

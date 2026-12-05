@@ -1695,7 +1695,9 @@
     "PARTY_MULTI_TICKET_HINT": "इस समूह में कई खुले टिकट हैं। मिलाएँ या ऑर्डर में भुगतान करें।",
     "JOINED_MENU_MODE_PARTY_ON": "मेनू खोलें: पार्टी ऑर्डर (अनुशंसित)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "मेनू खोलें: केवल यह टेबल",
-    "JOINED_MENU_MODE_HINT": "डिफ़ॉल्ट पार्टी टिकट पर जाता है। अलग बिल के लिए ही बदलें।"
+    "JOINED_MENU_MODE_HINT": "डिफ़ॉल्ट पार्टी टिकट पर जाता है। अलग बिल के लिए ही बदलें।",
+    "QR_SCAN_HINT": "मेनू खोलने के लिए स्कैन करें",
+    "QR_NUMBER_HINT": "संख्या {{number}}"
   },
   "TABLE_STATUS": {
     "available": "उपलब्ध",

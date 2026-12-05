@@ -1729,7 +1729,9 @@
     "PARTY_MULTI_TICKET_HINT": "This group has several open tickets. Combine or pay from staff orders.",
     "JOINED_MENU_MODE_PARTY_ON": "Open Menu: party order (recommended)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "Open Menu: this table only",
-    "JOINED_MENU_MODE_HINT": "Default follows the party ticket (like most POS). Switch only if you need a separate check per physical table."
+    "JOINED_MENU_MODE_HINT": "Default follows the party ticket (like most POS). Switch only if you need a separate check per physical table.",
+    "QR_SCAN_HINT": "Scan to open the menu",
+    "QR_NUMBER_HINT": "No. {{number}}"
   },
   "TABLE_STATUS": {
     "available": "Available",

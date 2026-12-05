@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js",
@@ -14,6 +14,7 @@
     "test:register": "node scripts/test-register.mjs",
     "test:demo-data": "node scripts/test-demo-data.mjs",
     "test:tables-page": "node scripts/test-tables-page.mjs",
+    "test:tables-qr-labels": "node scripts/test-tables-qr-labels.mjs",
     "test:table-active-duration": "node scripts/test-table-active-duration.mjs",
     "test:tables-waiter-assignment": "node scripts/test-tables-waiter-assignment.mjs",
     "test:tables-canvas-view-options": "node scripts/test-tables-canvas-view-options.mjs",

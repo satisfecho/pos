@@ -969,7 +969,9 @@
     "PARTY_MULTI_TICKET_HINT": "هذه المجموعة لديها عدة تذاكر مفتوحة. ادمج أو ادفع من الطلبات.",
     "JOINED_MENU_MODE_PARTY_ON": "فتح القائمة: طلب المجموعة (موصى به)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "فتح القائمة: هذه الطاولة فقط",
-    "JOINED_MENU_MODE_HINT": "الافتراضي يتبع تذكرة المجموعة. غيّر فقط إذا احتجت فاتورة لكل طاولة."
+    "JOINED_MENU_MODE_HINT": "الافتراضي يتبع تذكرة المجموعة. غيّر فقط إذا احتجت فاتورة لكل طاولة.",
+    "QR_SCAN_HINT": "امسح لفتح القائمة",
+    "QR_NUMBER_HINT": "رقم {{number}}"
   },
   "TABLE_STATUS": {
     "available": "متاحة",

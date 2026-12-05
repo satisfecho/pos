@@ -1695,7 +1695,9 @@
     "PARTY_MULTI_TICKET_HINT": "Aquest grup té diversos tiquets oberts. Uneix o cobra a Comandes.",
     "JOINED_MENU_MODE_PARTY_ON": "Obrir menú: comanda del grup (recomanat)",
     "JOINED_MENU_MODE_PHYSICAL_ON": "Obrir menú: només aquesta taula",
-    "JOINED_MENU_MODE_HINT": "Per defecte segueix el tiquet del grup. Canvia només si cal un compte per taula física."
+    "JOINED_MENU_MODE_HINT": "Per defecte segueix el tiquet del grup. Canvia només si cal un compte per taula física.",
+    "QR_SCAN_HINT": "Escaneja per obrir la carta",
+    "QR_NUMBER_HINT": "Núm. {{number}}"
   },
   "TABLE_STATUS": {
     "available": "Disponible",
