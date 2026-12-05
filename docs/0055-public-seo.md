@@ -2,20 +2,24 @@
 
 Short note for marketing / public surfaces of the Angular SPA (`front/`). Brand search tip: prefer **"Satisfecho POS"** / **"open-source restaurant POS"** (Spanish "satisfecho" is a common word and unrelated).
 
-Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501).
+Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502).
+
+Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 
 ## What we ship
 
 | Asset / behaviour | Location |
 |-------------------|----------|
-| Default document title, meta description, Open Graph / Twitter tags, canonical | `front/src/index.html` (static shell) |
+| Default document title, meta description, Open Graph / Twitter tags, canonical | `front/src/index.html` (static shell; overwritten per route when prerendered) |
 | JSON-LD `Organization` + `SoftwareApplication` (AGPL, offer, sameAs GitHub) | `front/src/index.html` |
-| Per-route titles, descriptions, robots, canonical, OG updates | `front/src/app/services/seo.service.ts` (started from `App`) |
+| SEO page registry (paths, titles, descriptions, H1, indexability, render mode) | `front/src/app/seo/seo-registry.ts` |
+| Per-route titles, descriptions, robots, canonical, OG updates | `front/src/app/services/seo.service.ts` (from registry + App bootstrap) |
+| Build-time prerender for marketing routes; CSR for staff/auth/tenant | `front/src/app/app.routes.server.ts` + prod `ng build` (browser folder only) |
 | Share image (1200x630) | `front/public/og-image.png` |
 | Crawler rules | `front/public/robots.txt` |
-| Marketing URL list | `front/public/sitemap.xml` |
+| Marketing URL list (generated) | `front/public/sitemap.xml` via `npm run generate:sitemap` |
 | Agent / LLM listing | `front/public/llms.txt` (also `/.well-known/llms.txt` via nginx) |
-| Prod nginx: serve robots/sitemap/llms as real files (no SPA fallback) | `front/nginx.conf` |
+| Prod nginx: crawl files as real assets; prerendered HTML; real 404 for unknown marketing paths; CSR `index.csr.html` for app prefixes | `front/nginx.conf` |
 
 Note: Angular `ng serve` serves `/llms.txt` from `public/` but often **404s** on `/.well-known/*` (dot directories). Production nginx aliases `/.well-known/llms.txt` to the same `llms.txt` file.
 
@@ -37,16 +41,31 @@ curl -sI http://127.0.0.1:4202/.well-known/llms.txt
 curl -s http://127.0.0.1:4202/sitemap.xml | grep -E 'pricing|/news'
 curl -s http://127.0.0.1:4202/llms.txt | head -n 20
 curl -s http://127.0.0.1:4202/ | head -n 80   # title, meta description, application/ld+json
+
+# After prod image rebuild (#502): JS-off content + real 404
+curl -s http://127.0.0.1:4202/features | grep -o '<h1[^>]*>.*</h1>' | head -1
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4202/this-page-definitely-missing-seo-502
+BASE_URL=http://127.0.0.1:4202 STRICT_404=1 npm run test:seo-prerender --prefix front
 ```
 
-Chrome DevTools → Lighthouse → SEO (or PageSpeed Insights) on `https://satisfecho.de` and `/features`. Expect meta-description and robots.txt audits to pass.
+Chrome DevTools → Lighthouse → SEO (or PageSpeed Insights) on `https://satisfecho.de` and `/features`. Expect meta-description and robots.txt audits to pass. Lighthouse SEO 100 alone is not the accept criteria - initial HTML must carry page content.
 
 Production smoke:
 
 ```bash
 curl -sI https://satisfecho.de/llms.txt | grep -i content-type
 curl -s https://satisfecho.de/sitemap.xml | grep pricing
+curl -s https://satisfecho.de/features | grep -o '<h1[^>]*>.*</h1>' | head -1
+curl -s -o /dev/null -w "%{http_code}\n" https://satisfecho.de/this-page-definitely-missing-seo-502
+BASE_URL=https://satisfecho.de STRICT_404=1 npm run test:seo-prerender --prefix front
 ```
+
+## Remaining follow-ups (#502+)
+
+- Locale URL SEO (`/de/`, `/en/`, `/es/` + reciprocal hreflang) when marketing translations are ready for crawlable paths.
+- Deeper intent landing pages only after reusing existing `/features/:slug` copy.
+- Core Web Vitals before/after notes on prod after deploy.
+- IndexNow / Search Console URL inspection - human operators only (no credentials in repo).
 
 ## Directory / webmaster checklist (human submits)
 
@@ -56,6 +75,7 @@ Agents do **not** create third-party accounts or buy backlinks. Humans may submi
 |---------|--------|
 | Google Search Console | Property for `satisfecho.de`; submit `https://satisfecho.de/sitemap.xml` |
 | Bing Webmaster Tools | Same sitemap URL |
+| IndexNow | Optional; only for changed public URLs; bounded retries; no API keys in git |
 | AlternativeTo | Product: Satisfecho POS / open-source restaurant POS |
 | Product Hunt | Launch when messaging is ready |
 | OpenAlternative | Open-source alternatives directory |

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
@@ -6,8 +7,12 @@ import { Injectable } from '@angular/core';
 export class AudioService {
   private audioContext: AudioContext | null = null;
   private enabled = true;
+  private readonly platformId = inject(PLATFORM_ID);
 
   constructor() {
+    if (!isPlatformBrowser(this.platformId) || typeof window === 'undefined') {
+      return;
+    }
     // Initialize AudioContext (required for Web Audio API)
     try {
       this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();

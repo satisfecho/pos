@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Public SEO prerender (#502):** Marketing routes (home, features + detail, pricing, about, news, register/signup, orders, legal, manual) are build-time prerendered so crawlers get real HTML (title, meta, H1, body) without JavaScript. SEO registry drives meta + generated sitemap; prod nginx serves prerendered files, CSR `index.csr.html` for app shells, and HTTP 404 for unknown marketing paths (no soft-404 to home). Docs: `docs/seo-audit-baseline.md`, `docs/0055-public-seo.md`. Smoke: `npm run test:seo-prerender`.
+
 ### Changed
 
 ### Fixed

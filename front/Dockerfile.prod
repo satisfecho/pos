@@ -28,17 +28,18 @@ ENV COMMIT_HASH=${COMMIT_HASH}
 # Generate commit hash file (script will use COMMIT_HASH env var if git is not available)
 RUN node scripts/get-commit-hash.js
 
-# Build the application for production (static output)
+# Build production hybrid: prerender marketing routes, CSR for staff/auth (#502).
+# Browser folder includes prerendered HTML + index.csr.html; Node server is not deployed.
 RUN npm run build -- --configuration production-static
 
-# Inject app version into built index.html for smoke test (landing page version check without login)
+# Inject app version into built index.html / index.csr.html for smoke tests
 RUN node scripts/inject-version-into-index.js
 
 # Production stage
 FROM nginx:alpine
 
-# Copy built files from builder
-# Angular 17+ outputs to dist/front/browser for static builds
+# Copy built files from builder (prerendered marketing HTML + CSR shell)
+# Angular outputs browser/ (+ optional server/ which we do not copy)
 COPY --from=builder /app/dist/front/browser /usr/share/nginx/html
 
 # Marketing sites: front/sites/<slug>/ → /usr/share/nginx/html/sites/<slug>/ (URLs /slug/)

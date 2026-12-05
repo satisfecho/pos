@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { contactEmailValidator } from '../shared/contact-validators';
 import { Router, RouterLink } from '@angular/router';
@@ -649,6 +650,7 @@ const STARTER_DEFAULTS: StarterProductState[] = [
 export class RegisterComponent implements OnInit {
   private fb = inject(FormBuilder);
   private api = inject(ApiService);
+  private readonly platformId = inject(PLATFORM_ID);
   private router = inject(Router);
   translate = inject(TranslateService);
   private apiErr = inject(ApiErrorMessageService);
@@ -691,6 +693,10 @@ export class RegisterComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    // Prerender: skip legal/SaaS API so signup HTML builds without a backend (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     this.api.getPublicLegalUrls().subscribe({
       next: (u) => {
         this.legalTermsUrl.set(u.terms_of_service_url ?? null);

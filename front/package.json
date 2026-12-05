@@ -3,9 +3,11 @@
   "version": "2.3.6",
   "scripts": {
     "ng": "ng",
-    "prebuild": "node scripts/get-commit-hash.js",
+    "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
+    "generate:sitemap": "node scripts/generate-seo-sitemap.mjs",
     "start": "node scripts/get-commit-hash.js && ng serve",
     "build": "ng build",
+    "test:seo-prerender": "node scripts/test-seo-prerender.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:front": "node dist/front/server/server.mjs",

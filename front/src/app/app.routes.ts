@@ -204,5 +204,9 @@ export const routes: Routes = [
     loadComponent: () => import('./book/book.component').then((m) => m.BookComponent),
   },
 
-  { path: '**', redirectTo: '' }
+  // Real not-found page (no soft-404 redirect to home) — #502
+  {
+    path: '**',
+    loadComponent: () => import('./not-found/not-found.component').then((m) => m.NotFoundComponent),
+  },
 ];

@@ -1,4 +1,5 @@
-import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, TenantSummary } from '../services/api.service';
@@ -188,6 +189,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 })
 export class OrdersPublicComponent implements OnInit {
   private api = inject(ApiService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   tenants = signal<TenantSummary[]>([]);
   loading = signal(true);
@@ -198,6 +200,11 @@ export class OrdersPublicComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    // Prerender: emit H1/subtitle without tenant API (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      this.loading.set(false);
+      return;
+    }
     this.loading.set(true);
     this.error.set(null);
     this.api.getPublicTenants().subscribe({

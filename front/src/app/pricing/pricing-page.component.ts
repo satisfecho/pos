@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -517,6 +518,7 @@ import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.co
 })
 export class PricingPageComponent implements OnInit {
   private api = inject(ApiService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   loading = signal(true);
   error = signal('');
@@ -524,6 +526,11 @@ export class PricingPageComponent implements OnInit {
   plans = signal<SaasPlanTier[]>([]);
 
   ngOnInit(): void {
+    // Prerender: keep static QR + hero copy without calling SaaS API (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      this.loading.set(false);
+      return;
+    }
     this.api.getSaasConfig().subscribe({
       next: (cfg: SaasSubscription) => {
         this.billingActive.set(!!cfg.enabled);

@@ -1,7 +1,16 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
+import {
+  SEO_BRAND,
+  SEO_CANONICAL_ORIGIN,
+  SEO_DEFAULT_DESCRIPTION,
+  getSeoEntryByPath,
+  normalizeSeoPath,
+  type SeoRegistryEntry,
+} from '../seo/seo-registry';
 
 export interface SeoPageConfig {
   title: string;
@@ -12,63 +21,7 @@ export interface SeoPageConfig {
   noindex?: boolean;
 }
 
-const BRAND = 'Satisfecho';
-const DEFAULT_DESCRIPTION =
-  'Satisfecho POS: open-source restaurant point of sale — QR menus, ordering, reservations, payments, kitchen & bar displays, shifts, inventory, and reports. Self-host or try the demo.';
 const OG_IMAGE_PATH = '/og-image.png';
-
-/** Exact marketing / public shell pages with fixed English meta (crawler-friendly). */
-const MARKETING_PAGES: Record<string, Omit<SeoPageConfig, 'path'>> = {
-  '/': {
-    title: `${BRAND} POS — Open-source restaurant point of sale`,
-    description: DEFAULT_DESCRIPTION,
-  },
-  '/features': {
-    title: `Restaurant POS features — ${BRAND}`,
-    description:
-      'Satisfecho POS features: QR menus, online payments, kitchen displays, shift planning, inventory, reservations, and more — one open-source platform for guests, staff, and owners.',
-  },
-  '/about': {
-    title: `About Satisfecho POS — ${BRAND}`,
-    description:
-      'Satisfecho POS is an open-source restaurant point of sale operated by Amvara Consulting S.L. Learn who we are and how the product helps restaurants.',
-  },
-  '/pricing': {
-    title: `Pricing — ${BRAND} POS`,
-    description:
-      'Satisfecho POS pricing: free QR-menu starting options, hosted SaaS plans, and self-host under AGPLv3 with no Satisfecho license fee.',
-  },
-  '/news': {
-    title: `News — ${BRAND} POS`,
-    description:
-      'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
-  },
-  '/blog': {
-    title: `News — ${BRAND} POS`,
-    description:
-      'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
-  },
-  '/register': {
-    title: `Create your restaurant — ${BRAND} POS`,
-    description: `Sign up for ${BRAND} POS and launch QR menus, ordering, and reservations for your restaurant.`,
-  },
-  '/signup': {
-    title: `Create your restaurant — ${BRAND} POS`,
-    description: `Sign up for ${BRAND} POS and launch QR menus, ordering, and reservations for your restaurant.`,
-  },
-  '/orders': {
-    title: `Order online — ${BRAND}`,
-    description: `Find restaurants on ${BRAND} and place take-away or home orders online.`,
-  },
-  '/terms': {
-    title: `Terms of service — ${BRAND}`,
-    description: `Terms of service for the ${BRAND} restaurant POS platform.`,
-  },
-  '/privacy': {
-    title: `Privacy policy — ${BRAND}`,
-    description: `Privacy policy for the ${BRAND} restaurant POS platform.`,
-  },
-};
 
 /** Path prefixes that should not be indexed (staff / auth shells). */
 const NOINDEX_PREFIXES = [
@@ -97,6 +50,7 @@ const NOINDEX_PREFIXES = [
   '/provider',
   '/courier',
   '/platform',
+  '/customer',
 ];
 
 /** Guest flows that set their own document title; only robots + light defaults here. */
@@ -108,6 +62,9 @@ const DYNAMIC_PUBLIC_PREFIXES = [
   '/feedback/',
   '/menu/',
   '/reservation',
+  '/loyalty/',
+  '/careers/',
+  '/display/',
 ];
 
 /** /{public_slug}/book (#415) — not a fixed prefix. */
@@ -118,6 +75,8 @@ export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   private sub?: Subscription;
 
   /** Call once from App bootstrap. */
@@ -133,34 +92,36 @@ export class SeoService {
     this.sub = undefined;
   }
 
-  /** Public /features/:slug detail pages (fixed English meta for crawlers). */
+  /** Public /features/:slug or /news/:slug detail pages (fixed English meta for crawlers). */
   applyFeatureDetail(path: string, title: string, description: string): void {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://satisfecho.de';
+    const origin = this.origin();
     this.applyTags({ title, description, path }, origin);
   }
 
   applyForUrl(rawUrl: string): void {
-    const path = this.normalizePath(rawUrl);
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://satisfecho.de';
+    const path = normalizeSeoPath(rawUrl);
+    const origin = this.origin();
 
     if (this.isNoindexPath(path)) {
-      this.applyTags({
-        title: BRAND,
-        description: DEFAULT_DESCRIPTION,
-        path,
-        noindex: true,
-      }, origin);
+      this.applyTags(
+        {
+          title: SEO_BRAND,
+          description: SEO_DEFAULT_DESCRIPTION,
+          path,
+          noindex: true,
+        },
+        origin,
+      );
       return;
     }
 
-    const marketing = MARKETING_PAGES[path];
+    const marketing = getSeoEntryByPath(path);
     if (marketing) {
-      this.applyTags({ ...marketing, path }, origin);
+      this.applyTags(this.fromRegistry(marketing), origin);
       return;
     }
 
     if (path.startsWith('/features/') && path.length > '/features/'.length) {
-      // Title/description set by FeatureDetailComponent via applyFeatureDetail.
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
       this.setCanonical(origin, path);
       this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
@@ -168,7 +129,6 @@ export class SeoService {
     }
 
     if (path.startsWith('/news/') && path.length > '/news/'.length) {
-      // Title/description set by NewsDetailComponent via applyFeatureDetail.
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
       this.setCanonical(origin, path);
       this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
@@ -176,18 +136,50 @@ export class SeoService {
     }
 
     if (this.isDynamicPublicPath(path)) {
-      // Title/description owned by the page component; keep crawl signals current.
       this.meta.updateTag({ name: 'robots', content: 'index,follow' });
       this.setCanonical(origin, path);
       this.meta.updateTag({ property: 'og:url', content: this.absoluteUrl(origin, path) });
       return;
     }
 
-    this.applyTags({
-      title: BRAND,
-      description: DEFAULT_DESCRIPTION,
-      path,
-    }, origin);
+    if (path === '/404' || path.endsWith('/not-found')) {
+      this.applyTags(
+        {
+          title: `Page not found — ${SEO_BRAND}`,
+          description: SEO_DEFAULT_DESCRIPTION,
+          path,
+          noindex: true,
+        },
+        origin,
+      );
+      return;
+    }
+
+    this.applyTags(
+      {
+        title: SEO_BRAND,
+        description: SEO_DEFAULT_DESCRIPTION,
+        path,
+        noindex: true,
+      },
+      origin,
+    );
+  }
+
+  private fromRegistry(entry: SeoRegistryEntry): SeoPageConfig {
+    return {
+      title: entry.title,
+      description: entry.description,
+      path: entry.path,
+      noindex: !entry.indexable,
+    };
+  }
+
+  private origin(): string {
+    if (isPlatformBrowser(this.platformId) && typeof window !== 'undefined') {
+      return window.location.origin;
+    }
+    return SEO_CANONICAL_ORIGIN;
   }
 
   private applyTags(cfg: SeoPageConfig, origin: string): void {
@@ -203,12 +195,9 @@ export class SeoService {
   }
 
   private setOgBasics(opts: { title: string; description: string; url: string }): void {
-    const image = this.absoluteUrl(
-      typeof window !== 'undefined' ? window.location.origin : 'https://satisfecho.de',
-      OG_IMAGE_PATH,
-    );
+    const image = this.absoluteUrl(this.origin(), OG_IMAGE_PATH);
     this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ property: 'og:site_name', content: BRAND });
+    this.meta.updateTag({ property: 'og:site_name', content: SEO_BRAND });
     this.meta.updateTag({ property: 'og:title', content: opts.title });
     this.meta.updateTag({ property: 'og:description', content: opts.description });
     this.meta.updateTag({ property: 'og:url', content: opts.url });
@@ -221,11 +210,11 @@ export class SeoService {
 
   private setCanonical(origin: string, path: string): void {
     const href = this.absoluteUrl(origin, path === '/' ? '/' : path);
-    let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    let link = this.document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!link) {
-      link = document.createElement('link');
+      link = this.document.createElement('link');
       link.setAttribute('rel', 'canonical');
-      document.head.appendChild(link);
+      this.document.head.appendChild(link);
     }
     link.setAttribute('href', href);
   }
@@ -235,16 +224,6 @@ export class SeoService {
       return `${origin}/`;
     }
     return `${origin}${path.startsWith('/') ? path : `/${path}`}`;
-  }
-
-  private normalizePath(rawUrl: string): string {
-    const withoutQuery = rawUrl.split('?')[0].split('#')[0];
-    if (!withoutQuery || withoutQuery === '/') {
-      return '/';
-    }
-    return withoutQuery.endsWith('/') && withoutQuery.length > 1
-      ? withoutQuery.slice(0, -1)
-      : withoutQuery;
   }
 
   private isNoindexPath(path: string): boolean {

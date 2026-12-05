@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -1034,6 +1035,7 @@ export class LandingComponent implements OnInit {
   private router = inject(Router);
   private translate = inject(TranslateService);
   private apiErr = inject(ApiErrorMessageService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   tenants = signal<TenantSummary[]>([]);
   loading = signal(true);
@@ -1044,6 +1046,11 @@ export class LandingComponent implements OnInit {
   tableLookupChoices = signal<PublicTableLookupChoice[]>([]);
 
   ngOnInit(): void {
+    // Prerender/SSR: skip auth redirect + tenant API so static marketing HTML still builds (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      this.loading.set(false);
+      return;
+    }
     // `ApiService` constructor already calls `checkAuth()` once; avoid a second `/users/me` (extra 401 noise).
     this.api.waitForInitialAuthCheck().subscribe(() => {
       const user = this.api.getCurrentUser();

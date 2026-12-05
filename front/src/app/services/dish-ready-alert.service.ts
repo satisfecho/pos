@@ -1,4 +1,5 @@
-import { Injectable, inject, OnDestroy } from '@angular/core';
+import { Injectable, inject, OnDestroy, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { ApiService, User } from './api.service';
 import { AudioService } from './audio.service';
@@ -29,6 +30,7 @@ interface DishReadyUpdate {
 export class DishReadyAlertService implements OnDestroy {
   private api = inject(ApiService);
   private audio = inject(AudioService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   private started = false;
   private userSub?: Subscription;
@@ -39,7 +41,7 @@ export class DishReadyAlertService implements OnDestroy {
 
   /** Call once from app shell; safe to call repeatedly. */
   start(): void {
-    if (this.started) return;
+    if (this.started || !isPlatformBrowser(this.platformId)) return;
     this.started = true;
 
     this.unlockHandler = () => void this.audio.unlock();

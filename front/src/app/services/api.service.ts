@@ -1,4 +1,5 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import {
   Observable,
@@ -2515,6 +2516,7 @@ export interface TenantProduct {
 export class ApiService {
   private http = inject(HttpClient);
   private language = inject(LanguageService);
+  private platformId = inject(PLATFORM_ID);
   private apiUrl = environment.apiUrl;
   private wsUrl = environment.wsUrl;
 
@@ -2541,6 +2543,11 @@ export class ApiService {
   reservationUpdates$ = this.reservationUpdates.asObservable();
 
   constructor() {
+    // Skip auth HTTP during prerender/SSR so marketing builds do not hang without an API (#502).
+    if (!isPlatformBrowser(this.platformId)) {
+      this.authInitialCheckDone$.next(true);
+      return;
+    }
     this.checkAuth()
       .pipe(finalize(() => this.authInitialCheckDone$.next(true)))
       .subscribe();
