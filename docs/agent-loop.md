@@ -291,9 +291,12 @@ The **reviewer** uses the [issue list](https://github.com/satisfecho/pos/issues)
 | **`agent:planned`** | Task file exists; scoped for implementation (reviewer handoff). |
 | **`agent:wip`** | Coder or feature coder is implementing (rename task to **wip** in sync with this). |
 | **`agent:testing`** | Tester is running **Testing instructions** (task in **testing**). |
+| **`agent:untested`** | Implementation ready for tester (task **UNTESTED-**). |
 | **`production-urgent`** | Issue may be merged to **`master`** immediately (bypasses normal daily batch only in the sense of *intent* - still follow tests/review). |
+| **`security`** | Security fix; loop **009** may skip the 24h cadence after CLOSED (night window still applies). |
+| **`needs-human`** | Blocked on a **human** decision, copy, credentials, design choice, or review. Agents must **not** invent missing answers; skip coding until the label is removed (or the issue comment resolves the ask). Used by **013** empty-week blog asks and by any agent that hits an unresolvable product choice. |
 
-Adjust names to taste (`status/planned`, etc.); keep them **documented here** so every agent uses the same set.
+Adjust names to taste (`status/planned`, etc.); keep them **documented here** so every agent uses the same set. Prefer **`needs-human`** (kebab-case) over phrases like “human needed”.
 
 ### Role → GitHub actions (recommended)
 
