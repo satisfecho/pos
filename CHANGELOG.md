@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
-- **amvara9 downtime ops note:** Document night promote window vs deferred blue/green (`docs/0113-amvara9-deploy-downtime-window.md`); prefer quiet-hour promote before two-slot deploy.
+- **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid** unless `AGENT_PROMOTE_FORCE=1` or security/urgent auto-force. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
 
 ## [2.3.13] - 2026-12-05
 

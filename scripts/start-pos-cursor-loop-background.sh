@@ -13,7 +13,7 @@
 #   kill "$(cat tmp/pos-cursor-loop.pid)" && rm -f tmp/pos-cursor-loop.pid
 #
 # Optional env (passed through): AGENT_LOOP_SLEEP_MINUTES, AGENT_PROMOTE,
-# AGENT_PROMOTE_INTERVAL_HOURS, AGENT_GIT_SYNC, OLLAMA_MODEL, etc.
+# AGENT_PROMOTE_INTERVAL_HOURS, AGENT_PROMOTE_WINDOW_*, AGENT_GIT_SYNC, OLLAMA_MODEL, etc.
 
 set -u
 

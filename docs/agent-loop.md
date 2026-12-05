@@ -35,14 +35,14 @@ This is **part of the agent strategy**, not optional tooling guidance.
 
 Merge **only** if **at least one** applies:
 
-1. **Daily cadence (default)** - At least once per day, batch-integrate tested commits from **`development`** into **`master`** and push (triggers **Deploy to amvara9**). Implemented by **`scripts/promote-development-to-master.sh`**, invoked as loop step **009** after the committer (`AGENT_PROMOTE_INTERVAL_HOURS` default **24**). Avoid merging **every** small commit individually.
-2. **Big production change** - Material impact: security, payments, data integrity, critical user-visible breakage, blocking migrations, multi-tenant risk, etc. Document why in commit/PR. Force with **`AGENT_PROMOTE_FORCE=1`** or a manual merge.
+1. **Night promote window (default)** - When the ≥24h cadence is due (`AGENT_PROMOTE_INTERVAL_HOURS`), batch-integrate tested commits from **`development`** into **`master`** and push (triggers **Deploy to amvara9**) **only inside** **02:00-05:00 Europe/Madrid** (end exclusive). Implemented by **`scripts/promote-development-to-master.sh`** (step **009**). Override with `AGENT_PROMOTE_WINDOW_*` or disable the clock gate with `AGENT_PROMOTE_WINDOW=0`. See [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md).
+2. **Big production change** - Material impact: security, payments, data integrity, critical user-visible breakage, blocking migrations, multi-tenant risk, etc. Document why in commit/PR. Force with **`AGENT_PROMOTE_FORCE=1`** or a manual merge (bypasses night window).
 3. **Urgent / explicit production** - The **GitHub issue** or **human** says **urgent**, **hotfix**, **production**, **deploy now**, or similar. Use label **`production-urgent`** on the issue when applicable so agents and humans agree on intent.
-4. **Verified security / production-urgent (automatic)** - After the tester marks **PASS** and the closer archives a **`CLOSED-#N-…`** task, step **009** auto-forces promote when pending commits on **`development`** reference issue **#N** and that issue has label **`security`** or **`production-urgent`**. No wait for the 24h window. Disable with **`AGENT_PROMOTE_SECURITY_FORCE=0`**.
+4. **Verified security / production-urgent (automatic)** - After the tester marks **PASS** and the closer archives a **`CLOSED-#N-…`** task, step **009** auto-forces promote when pending commits on **`development`** reference issue **#N** and that issue has label **`security`** or **`production-urgent`**. No wait for the 24h cadence or night window. Disable with **`AGENT_PROMOTE_SECURITY_FORCE=0`**.
 
 All of the above still land on **`development` first**. Production is always **`development` → `master`** after tests, never a direct commit to **`master`**.
 
-If **none** of the above applies: **push `development` only**; do **not** merge to **`master`** (the next daily promote will ship pending commits).
+If **none** of the above applies: **push `development` only**; do **not** merge to **`master`** (the next night promote window will ship pending commits).
 
 **Cursor / agents:** **`.cursor/rules/git-development-branch-workflow.mdc`** (`alwaysApply: true`) encodes this; it overrides looser “push master every time” habits.
 
@@ -137,7 +137,7 @@ Same idea as **mac-stats-reviewer** `agents/run.sh`, but named for clarity: one 
 | **`./agents2/pos-cursor-loop.sh feat`** | Run feature coder if **`FEAT-*.md`** exists **and** preflight finds at least one actionable task (not parked **waiting for human**). Digest: **`$AGENT_LOOP_TMP/006-latest-context.txt`**. Override: **`AGENT_FEAT_REVIEWER_ALWAYS=1`** or **`AGENT_006_SKIP_PREFLIGHT=1`**. |
 | **`./agents2/pos-cursor-loop.sh closing-review`** | Run closer if **`CLOSED-*.md`** still in **`agents2/tasks/`**. |
 | **`./agents2/pos-cursor-loop.sh committer`** | Run committer if POS repo has unstaged/staged changes. |
-| **`./agents2/pos-cursor-loop.sh promote`** (or **`009`**, **`deploy`**) | Run **009** daily promote: merge **`development` → `master`** via **`scripts/promote-development-to-master.sh`** when cadence allows (default ≥24h since last master tip and development is ahead). No **`cursor-agent`**. Disable with **`AGENT_PROMOTE=0`**. |
+| **`./agents2/pos-cursor-loop.sh promote`** (or **`009`**, **`deploy`**) | Run **009** promote: merge **`development` → `master`** via **`scripts/promote-development-to-master.sh`** when cadence allows (≥24h) **and** the night window is open (default **02:00-05:00 Europe/Madrid**), and development is ahead. No **`cursor-agent`**. Disable with **`AGENT_PROMOTE=0`**. |
 | **`./agents2/pos-cursor-loop.sh help`** | Usage. |
 
 **Host roles:**

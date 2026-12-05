@@ -53,7 +53,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0026-haproxy-ssl-amvara9.md](0026-haproxy-ssl-amvara9.md) | HAProxy SSL on amvara9: durable cert path (certbot/haproxy-certs), reload without overwriting certs. See also [0027](0027-amvara9-menu-images-troubleshooting.md) for uploads 404. |
 | [0027-amvara9-menu-images-troubleshooting.md](0027-amvara9-menu-images-troubleshooting.md) | amvara9 public menu/catalog image 404s on `/api/uploads/…` - **ops guide; upload routes shipped**; JSON `Image not found` → missing file / orphan DB ref (not StaticFiles redeploy). |
 | [0029-deployment-images-plan-next-month.md](0029-deployment-images-plan-next-month.md) | **Deferred / not scheduled:** Future deploy-via-images plan (CI → registry → pull, two-slot). Current production path remains [0001](0001-ci-cd-amvara9.md) / [0004](0004-deployment.md). |
-| [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md) | Ops note: night promote window vs blue/green; prefer night window first, then CI/images, then two-slot when SLA needs it. |
+| [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md) | Night promote window **shipped** (02:00-05:00 Europe/Madrid); blue/green still deferred. |
 
 ---
 

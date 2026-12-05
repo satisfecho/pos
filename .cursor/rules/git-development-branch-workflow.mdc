@@ -35,12 +35,12 @@ Merge **`development` → `master`** (fast-forward or merge commit, per team hab
 
 | Trigger | Meaning |
 |--------|---------|
-| **Daily cadence (default)** | At least once per day, integrate tested work from **`development`** into **`master`** and push so amvara9 deploys. The agent loop runs this via **`scripts/promote-development-to-master.sh`** (step **009**; default interval **`AGENT_PROMOTE_INTERVAL_HOURS=24`**). Not every single commit. |
-| **Big production change** | Large or high-risk change that **must** go live soon: security fixes, data-integrity fixes, payment/order critical paths, migrations that block deploy, multi-tenant outages, or similarly material production impact. State that in the PR/commit message or task. Use **`AGENT_PROMOTE_FORCE=1`** or merge manually. |
+| **Night promote window (default)** | When the ≥24h cadence is due, integrate tested work from **`development`** into **`master`** and push so amvara9 deploys - **only inside** **02:00-05:00 Europe/Madrid** (end exclusive). Loop step **009** / **`scripts/promote-development-to-master.sh`** (`AGENT_PROMOTE_INTERVAL_HOURS`, `AGENT_PROMOTE_WINDOW_*`). Not every single commit. |
+| **Big production change** | Large or high-risk change that **must** go live soon: security fixes, data-integrity fixes, payment/order critical paths, migrations that block deploy, multi-tenant outages, or similarly material production impact. State that in the PR/commit message or task. Use **`AGENT_PROMOTE_FORCE=1`** or merge manually (bypasses night window). |
 | **Urgent / production in issue** | The linked **GitHub issue** (or explicit user instruction) says **urgent**, **hotfix**, **production**, **deploy now**, or equivalent - then merging to **`master`** immediately is allowed. Prefer label **`production-urgent`** on the issue when applicable. |
-| **Verified security / production-urgent (automatic)** | After a **`CLOSED-#N-…`** task exists and pending commits on **`development`** reference **#N** with label **`security`** or **`production-urgent`**, **`scripts/promote-development-to-master.sh`** (loop **009**) auto-forces promote (no 24h wait). Disable with **`AGENT_PROMOTE_SECURITY_FORCE=0`**. Work still lands on **`development` first**. |
+| **Verified security / production-urgent (automatic)** | After a **`CLOSED-#N-…`** task exists and pending commits on **`development`** reference **#N** with label **`security`** or **`production-urgent`**, **`scripts/promote-development-to-master.sh`** (loop **009**) auto-forces promote (no 24h wait and no night-window wait). Disable with **`AGENT_PROMOTE_SECURITY_FORCE=0`**. Work still lands on **`development` first**. |
 
-If none of the above applies: **push `development` only**; do **not** merge to **`master`**. The loop will pick up pending commits on the next daily promote window.
+If none of the above applies: **push `development` only**; do **not** merge to **`master`**. The loop will pick up pending commits on the next night promote window.
 
 ## Agents and the committer role
 
