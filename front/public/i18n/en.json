@@ -1742,7 +1742,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "Open Menu: this table only",
     "JOINED_MENU_MODE_HINT": "Default follows the party ticket (like most POS). Switch only if you need a separate check per physical table.",
     "QR_SCAN_HINT": "Scan to open the menu",
-    "QR_NUMBER_HINT": "No. {{number}}"
+    "QR_NUMBER_HINT": "No. {{number}}",
+    "ADD_DECOR": "Add décor",
+    "DECOR_WALL": "Wall",
+    "DECOR_PLANT": "Plant",
+    "DECOR_VISUAL_ONLY": "Visual only",
+    "DECOR_HINT": "Décor is for orientation only. It is not a table, has no seats, and cannot open orders or QR.",
+    "DECOR_DRAG_HINT": "Drag onto canvas (not seats)",
+    "DECOR_ROTATE": "Rotate 15°",
+    "DECOR_WIDTH": "Width",
+    "DECOR_HEIGHT": "Height"
   },
   "TABLE_STATUS": {
     "available": "Available",

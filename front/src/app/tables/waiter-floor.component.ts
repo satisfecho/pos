@@ -24,6 +24,11 @@ import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { StaffPosToolbarComponent } from '../shared/staff-pos-toolbar.component';
 import { FLOOR_CANVAS_HEIGHT, FLOOR_CANVAS_WIDTH, tableCenter } from './table-floor-layout.util';
+import {
+  FloorDecoration,
+  decorationTransform,
+  normalizeFloorDecorations,
+} from './floor-decorations.util';
 import { formatElapsedActiveDuration } from './table-active-duration.util';
 
 /** Same roles as `orderAccessGuard` — staff who may use /staff/orders */
@@ -140,7 +145,7 @@ const WAITER_COLORS = [
                 <a routerLink="/tables/canvas" class="btn btn-primary">{{ 'WAITER_FLOOR.OPEN_SETUP' | translate }}</a>
               }
             </div>
-          } @else if (tablesOnCurrentFloor().length === 0) {
+          } @else if (tablesOnCurrentFloor().length === 0 && decorationsOnCurrentFloor().length === 0) {
             <div class="empty-state" data-testid="waiter-floor-empty-tables">
               <h3>{{ 'WAITER_FLOOR.NO_TABLES' | translate }}</h3>
               <p>{{ 'WAITER_FLOOR.NO_TABLES_HINT' | translate }}</p>
@@ -156,6 +161,32 @@ const WAITER_COLORS = [
                   <feDropShadow dx="2" dy="3" stdDeviation="3" flood-opacity="0.18" />
                 </filter>
               </defs>
+              @for (decor of decorationsOnCurrentFloor(); track decor.id) {
+                <g
+                  class="floor-decor"
+                  pointer-events="none"
+                  [attr.transform]="decorationGroupTransform(decor)"
+                  [attr.data-testid]="'waiter-floor-decor-' + decor.kind"
+                >
+                  @if (decor.kind === 'wall') {
+                    <rect
+                      [attr.x]="-decor.width / 2"
+                      [attr.y]="-decor.height / 2"
+                      [attr.width]="decor.width"
+                      [attr.height]="decor.height"
+                      rx="3"
+                      fill="#6b7280"
+                      stroke="#374151"
+                      stroke-width="1.5"
+                      opacity="0.9"
+                    />
+                  } @else {
+                    <circle [attr.r]="plantOuterRadius(decor)" fill="#166534" opacity="0.35" />
+                    <circle [attr.r]="plantMidRadius(decor)" fill="#22c55e" opacity="0.85" />
+                    <circle [attr.r]="plantInnerRadius(decor)" fill="#14532d" opacity="0.9" />
+                  }
+                </g>
+              }
               @for (table of tablesOnCurrentFloor(); track table.id) {
                 <g
                   class="table-group"
@@ -470,6 +501,13 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return this.tables().filter((t) => t.floor_id === floorId);
   });
 
+  decorationsOnCurrentFloor = computed((): FloorDecoration[] => {
+    const floorId = this.selectedFloorId();
+    if (floorId == null) return [];
+    const floor = this.floors().find((f) => f.id === floorId);
+    return normalizeFloorDecorations(floor?.decorations);
+  });
+
   viewBox = computed(() => {
     const z = this.zoom();
     const w = FLOOR_CANVAS_WIDTH / z;
@@ -509,7 +547,12 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (!quiet) this.error.set('');
     this.api.getFloors().subscribe({
       next: (floors) => {
-        this.floors.set(floors);
+        this.floors.set(
+          floors.map((f) => ({
+            ...f,
+            decorations: normalizeFloorDecorations(f.decorations),
+          }))
+        );
         if (this.selectedFloorId() == null && floors.length > 0) {
           this.selectedFloorId.set(floors[0].id ?? null);
         } else if (
@@ -576,6 +619,22 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   tableGroupTransform(table: CanvasTable): string {
     const { x, y } = tableCenter(table);
     return `translate(${x},${y})`;
+  }
+
+  decorationGroupTransform(d: FloorDecoration): string {
+    return decorationTransform(d);
+  }
+
+  plantOuterRadius(d: FloorDecoration): number {
+    return Math.max(d.width, d.height) / 2;
+  }
+
+  plantMidRadius(d: FloorDecoration): number {
+    return Math.max(d.width, d.height) / 2.6;
+  }
+
+  plantInnerRadius(d: FloorDecoration): number {
+    return Math.max(d.width, d.height) / 5;
   }
 
   shapeWidth(table: CanvasTable): number {

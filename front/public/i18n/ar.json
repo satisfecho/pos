@@ -981,7 +981,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "فتح القائمة: هذه الطاولة فقط",
     "JOINED_MENU_MODE_HINT": "الافتراضي يتبع تذكرة المجموعة. غيّر فقط إذا احتجت فاتورة لكل طاولة.",
     "QR_SCAN_HINT": "امسح لفتح القائمة",
-    "QR_NUMBER_HINT": "رقم {{number}}"
+    "QR_NUMBER_HINT": "رقم {{number}}",
+    "ADD_DECOR": "إضافة ديكور",
+    "DECOR_WALL": "جدار",
+    "DECOR_PLANT": "نبات",
+    "DECOR_VISUAL_ONLY": "للعرض فقط",
+    "DECOR_HINT": "الديكور للتوجيه فقط. ليس طاولة ولا مقاعد ولا طلبات أو QR.",
+    "DECOR_DRAG_HINT": "اسحب إلى المخطط (بدون مقاعد)",
+    "DECOR_ROTATE": "تدوير 15°",
+    "DECOR_WIDTH": "العرض",
+    "DECOR_HEIGHT": "الارتفاع"
   },
   "TABLE_STATUS": {
     "available": "متاحة",

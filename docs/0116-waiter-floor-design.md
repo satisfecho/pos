@@ -66,5 +66,5 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 
 ## Related enhancements
 
-- Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524).
+- Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable).
 

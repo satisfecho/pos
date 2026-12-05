@@ -13,7 +13,7 @@ Do **not** reimplement prerender / registry / sitemap. Extend them. Do **not** c
 | [#513](https://github.com/satisfecho/pos/issues/513) | P0 | Production SEO acceptance gate after each deploy (www + apex; SHA; JS-off HTML; discovery assets; investigate stale external crawls) |
 | [#514](https://github.com/satisfecho/pos/issues/514) | P1 | Localized titles / descriptions / H1 / OG / Twitter / lang for en|de|es - implemented on `development` |
 | [#515](https://github.com/satisfecho/pos/issues/515) | P1 | Indexability + canonical hardening (noindex transactional; register/signup; host/slash; noindex staging) - implemented on `development` |
-| [#516](https://github.com/satisfecho/pos/issues/516) | P1 | Exhaustive sitemap-driven regression suite + Core Web Vitals measurement notes |
+| [#516](https://github.com/satisfecho/pos/issues/516) | P1 | Exhaustive sitemap-driven regression suite + Core Web Vitals measurement notes - `npm run test:seo-sitemap` / `docs/0117-seo-core-web-vitals.md` |
 
 ## Suggested order for agents
 

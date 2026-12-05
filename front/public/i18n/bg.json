@@ -1565,7 +1565,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "Отвори меню: само тази маса",
     "JOINED_MENU_MODE_HINT": "По подразбиране следва груповия билет. Сменете само за отделни сметки.",
     "QR_SCAN_HINT": "Сканирайте, за да отворите менюто",
-    "QR_NUMBER_HINT": "№ {{number}}"
+    "QR_NUMBER_HINT": "№ {{number}}",
+    "ADD_DECOR": "Добави декор",
+    "DECOR_WALL": "Стена",
+    "DECOR_PLANT": "Растение",
+    "DECOR_VISUAL_ONLY": "Само визуално",
+    "DECOR_HINT": "Декорът е само за ориентиране. Не е маса, няма места и не отваря поръчки или QR.",
+    "DECOR_DRAG_HINT": "Влачи на плана (без места)",
+    "DECOR_ROTATE": "Завърти 15°",
+    "DECOR_WIDTH": "Ширина",
+    "DECOR_HEIGHT": "Височина"
   },
   "TABLE_STATUS": {
     "available": "Наличен",

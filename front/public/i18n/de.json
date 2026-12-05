@@ -1315,7 +1315,16 @@
     "JOINED_MENU_MODE_PHYSICAL_ON": "Menü öffnen: nur dieser Tisch",
     "JOINED_MENU_MODE_HINT": "Standard folgt dem Party-Ticket (wie die meisten POS). Nur wechseln, wenn Sie getrennte Checks brauchen.",
     "QR_SCAN_HINT": "Scannen, um die Speisekarte zu öffnen",
-    "QR_NUMBER_HINT": "Nr. {{number}}"
+    "QR_NUMBER_HINT": "Nr. {{number}}",
+    "ADD_DECOR": "Dekoration hinzufügen",
+    "DECOR_WALL": "Wand",
+    "DECOR_PLANT": "Pflanze",
+    "DECOR_VISUAL_ONLY": "Nur optisch",
+    "DECOR_HINT": "Dekoration dient nur der Orientierung. Kein Tisch, keine Sitze, keine Bestellungen oder QR.",
+    "DECOR_DRAG_HINT": "Auf die Fläche ziehen (keine Sitze)",
+    "DECOR_ROTATE": "15° drehen",
+    "DECOR_WIDTH": "Breite",
+    "DECOR_HEIGHT": "Höhe"
   },
   "TABLE_STATUS": {
     "available": "Verfügbar",

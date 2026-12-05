@@ -24,7 +24,9 @@ Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 | Agent / LLM listing | `front/public/llms.txt` (also `/.well-known/llms.txt` via nginx) |
 | Prod nginx: crawl files as real assets; prerendered HTML; real 404 (+ static `404.html` body, noindex); `/blog` → `/news` 301; CSR `index.csr.html` for app prefixes | `front/nginx.conf`, `front/public/404.html` |
 | Local STRICT_404 smoke without prod image | `npm run build -- --configuration production-static` then `npm run serve:seo-static` + `STRICT_404=1 npm run test:seo-prerender` |
-| JS-off CI helper (#505) | `npm run test:seo-js-off` (serves dist + STRICT_404 smoke). GHA: `.github/workflows/seo-js-off.yml` |
+| JS-off CI helper (#505) | `npm run test:seo-js-off` (serves dist + STRICT_404 smoke + exhaustive sitemap crawl). GHA: `.github/workflows/seo-js-off.yml` |
+| Exhaustive sitemap crawl (#516) | `npm run test:seo-sitemap` (every `<loc>` en\|de\|es). Also run from `test:seo-js-off` |
+| Core Web Vitals notes (#516) | [0117-seo-core-web-vitals.md](0117-seo-core-web-vitals.md) - PSI / CrUX procedure + dated snapshot (no ranking claims) |
 
 Note: Angular `ng serve` serves `/llms.txt` from `public/` but often **404s** on `/.well-known/*` (dot directories). Production nginx aliases `/.well-known/llms.txt` to the same `llms.txt` file.
 
@@ -135,7 +137,7 @@ In-repo fix for deploy regressions is the acceptance gate above; GSC URL Inspect
 
 - Locale-specific meta titles / descriptions / H1 / `html lang` / OG+Twitter for en|de|es - Phase 2 #514 (registry `localized` + SeoService).
 - Deeper intent landing pages only after reusing existing `/features/:slug` copy.
-- Core Web Vitals before/after notes on prod after deploy - Phase 2 #516.
+- Core Web Vitals measurement procedure + dated snapshot - [0117-seo-core-web-vitals.md](0117-seo-core-web-vitals.md) (#516); re-measure after major front deploys.
 - IndexNow / Search Console URL inspection - human operators only; full steps in [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 
 ## Directory / webmaster checklist (human submits)

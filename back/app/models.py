@@ -896,6 +896,11 @@ class Floor(TenantMixin, table=True):
     seating_zone: str = Field(default="any", max_length=16)
     # Optional terrace/floor surcharge % (0 = off). Applied to table orders on this floor (#482).
     surcharge_percent: int = Field(default=0, ge=0, le=100)
+    # Non-table décor for layout orientation (#524): [{id, kind, x, y, width, height, rotation}]
+    decorations: list | None = Field(
+        default_factory=list,
+        sa_column=Column(PgJSON, nullable=False, server_default="[]"),
+    )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     # Default waiter for tables on this floor (fallback when table has no explicit assignment)
@@ -1906,6 +1911,7 @@ class FloorCreate(SQLModel):
     is_active: bool | None = None
     seating_zone: str | None = None  # indoor | outdoor | any
     surcharge_percent: int | None = None  # 0-100; default 0 = off (#482)
+    decorations: list | None = None  # optional; usually empty on create (#524)
 
 
 class FloorUpdate(SQLModel):
@@ -1915,6 +1921,7 @@ class FloorUpdate(SQLModel):
     is_active: bool | None = None
     seating_zone: str | None = None
     surcharge_percent: int | None = None  # 0-100; 0 = off (#482)
+    decorations: list | None = None  # replace full décor list when set (#524)
 
 
 class ShiftCreate(SQLModel):
