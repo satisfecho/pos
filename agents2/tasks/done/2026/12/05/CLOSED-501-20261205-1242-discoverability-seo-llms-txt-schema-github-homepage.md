@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Discoverability SEO/agent assets (sitemap, robots, llms.txt, JSON-LD, GitHub homepage) for Satisfecho POS were implemented and verified on development.
+- **What was done:** Shipped crawl assets and SoftwareApplication/Organization JSON-LD in release 2.3.6 (`1ca39377f`) on `development`; docs/checklist updated; GitHub homepage confirmed as https://satisfecho.de.
+- **What was tested:** Dev Accept retest PASS on amvara3 (robots/sitemap/llms content-types, pricing/news in sitemap, JSON-LD, landing smoke, git presence); prod Accept blocked on daily promote/deploy (not a regression).
+- **Why closed:** All development Accept criteria passed; prod lines deferred per task Pass/fail guidance.
+- **Closed at (UTC):** 2026-12-05 13:11
+---
+
 # Discoverability: SEO + agent listing (sitemap, llms.txt, schema, GitHub homepage)
 
 ## GitHub Issues
@@ -5,7 +15,7 @@
 - **501**
 
 ## Status
-- **WIP → UNTESTED (remediation):** Prior tester FAIL was uncommitted assets. Shipped on `development` as **2.3.6** (`1ca39377f`, Refs #501). Local amvara3 Accept re-verified 2026-12-05; landing smoke PASS. Production Accept still depends on promote/deploy (daily; not forced).
+- **TESTING → CLOSED (PASS):** Dev Accept re-verified 2026-12-05T13:10-13:11Z on amvara3. Assets on `origin/development` via **2.3.6** (`1ca39377f`). Prod Accept lines **blocked on deploy** (`1ca39377f` not on `master` yet; daily promote). Per Testing instructions this is overall **PASS** for development Accept.
 - GitHub repo homepage already `https://satisfecho.de` (confirmed). Topics unchanged.
 
 ## Problem / goal
@@ -111,3 +121,42 @@ Refs: `docs/0055-public-seo.md`, `front/public/robots.txt`, `front/public/sitema
 - Re-verified amvara3: robots/sitemap/llms `text/plain` or xml; sitemap pricing/news; homepage JSON-LD; GitHub homepage; `test-landing-version.mjs` PASS.
 - Prod still serves old SPA for `/llms.txt` until promote - expected; left to daily promote / loop step 009.
 - Issue comment posted; re-queued UNTESTED.
+
+## Test report (retest after 2.3.6 remediation)
+
+1. **Date/time (UTC):** start 2026-12-05T13:10:46Z, end 2026-12-05T13:11:19Z. Log window: pos-front ~15m (transient unrelated SEO-502 resolve errors around 13:08Z; bundle recovered; landing smoke OK).
+2. **Environment:** compose `docker-compose.yml` + `docker-compose.dev.yml` (+ amvara3 overlay); `BASE_URL=http://127.0.0.1:14202`; branch `development` (HEAD `e94349cae`, includes `1ca39377f`). Production spot-check: `https://satisfecho.de`.
+3. **What was tested:** Static crawl files (robots/sitemap/llms/well-known), sitemap pricing/news, homepage title/meta/JSON-LD, landing Puppeteer smoke, git presence of #501 / 2.3.6, GitHub homepage API, production Accept signals vs promote status.
+4. **Results:**
+   - Dev `/robots.txt` 200 `text/plain`: **PASS**
+   - Dev `/sitemap.xml` 200 `text/xml` with `/pricing` and `/news`: **PASS**
+   - Dev `/llms.txt` 200 `text/plain` (Satisfecho POS content): **PASS**
+   - Dev `/.well-known/llms.txt` 200 `text/plain`: **PASS** (amvara3 serves alias)
+   - Dev homepage shell title/meta + JSON-LD `Organization` + `SoftwareApplication`: **PASS**
+   - Landing smoke `test-landing-version.mjs`: **PASS** (version 2.3.6; demo card; login; sidebar)
+   - Assets committed on `origin/development` (`1ca39377f` Release 2.3.6; `git show` llms.txt non-empty): **PASS**
+   - GitHub repo homepage `https://satisfecho.de`: **PASS** (`gh api`)
+   - Production `https://satisfecho.de/llms.txt` and `/.well-known/llms.txt` `text/plain`: **blocked on deploy** (still `content-type: text/html`; `1ca39377f` not ancestor of `origin/master`; last Deploy to amvara9 success 2026-12-01)
+   - Production sitemap `/pricing` + `/news`: **blocked on deploy** (no matches on live body)
+   - Production homepage `SoftwareApplication` JSON-LD: **blocked on deploy** (count 0)
+5. **Overall:** **PASS** (development Accept complete; prod Accept deferred to daily `development` → `master` promote + amvara9 deploy per task Pass/fail criteria - not a code regression).
+6. **Product owner feedback:** Discoverability crawl assets and JSON-LD are live on amvara3 and shipped on `development` as 2.3.6. Production still serves the pre-2.3.6 SPA shell for `/llms.txt` until the next promote/deploy; no further coder work needed for this Accept.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/robots.txt
+   2. http://127.0.0.1:14202/sitemap.xml
+   3. http://127.0.0.1:14202/llms.txt
+   4. http://127.0.0.1:14202/.well-known/llms.txt
+   5. http://127.0.0.1:14202/
+   6. http://127.0.0.1:14202/dashboard
+   7. http://127.0.0.1:14202/my-shift
+   8. http://127.0.0.1:14202/talk
+   9. http://127.0.0.1:14202/staff/orders
+   10. http://127.0.0.1:14202/tables
+   11. http://127.0.0.1:14202/kitchen
+   12. http://127.0.0.1:14202/bar
+   13. http://127.0.0.1:14202/customers
+   14. https://satisfecho.de/llms.txt
+   15. https://satisfecho.de/.well-known/llms.txt
+   16. https://satisfecho.de/sitemap.xml
+   17. https://satisfecho.de/
+8. **Relevant log excerpts:** Landing smoke: `>>> RESULT: Landing version OK; demo restaurant card OK; demo login (tenant=1) OK; sidebar nav OK.` Dev curl: robots/sitemap/llms `200` with `text/plain` or `text/xml`. Prod: `curl -sI https://satisfecho.de/llms.txt` → `content-type: text/html`. Git: `1ca39377f NOT on master`; promote blocked on daily cadence.

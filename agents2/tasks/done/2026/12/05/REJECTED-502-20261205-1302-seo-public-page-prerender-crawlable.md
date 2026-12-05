@@ -1,3 +1,10 @@
+---
+## Rejection summary (TOP)
+
+- **Why rejected:** Scope of #502 was an all-phases SEO epic. Operator stopped agent work; issue split into short epics/child issues. Keep Milestone 1 code already on `development` if useful; do not continue mega-acceptance testing on this task.
+- **Rejected at (UTC):** 2026-12-05T13:09:43Z
+---
+
 # ENH: SEO for public page (crawlable marketing HTML)
 
 ## GitHub Issues
