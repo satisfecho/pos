@@ -74,6 +74,15 @@ When the task **Status** or body says the work is **blocked** until humans decid
 5. When a human replies with decisions, clear or update the blocked status, then implement the agreed slice.
 6. **Stale auto-reject:** If no human reply arrives within **`AGENT_FEAT_WAITING_REJECT_DAYS`** (default **30**), the loop runs **`scripts/agent-feat-stale-waiting-reject.sh`** (status **REJECTED**, archive under **`done/`**). Do not keep re-posting waiting notices on those issues.
 
+### Commit before stacking (autoshelve)
+
+Do **not** leave a large uncommitted tree and start another FEAT. On the agent host, `git-sync-development.sh` **autoshelves** huge dirty trees to `wip/agent-host-autoshelve-*` and hard-resets `development` (product code leaves the worktree). The orchestrator runs the **committer** after each FEAT slot; still:
+
+1. Prefer **one** FEAT → UNTESTED handoff per run when the diff is large (many i18n / front / back files).
+2. Leave the tree **coherent for 040** (build not red; task renamed UNTESTED or WIP with clear Status).
+3. If you cannot finish, keep a small WIP and stop - do not accumulate a second feature on top.
+4. Never rely on “the next cycle will commit” while sync can shelve first.
+
 ### Instructions
 
 1. **`./scripts/git-sync-development.sh`** at repo root (if not already synced this step).
@@ -83,3 +92,4 @@ When the task **Status** or body says the work is **blocked** until humans decid
 5. Add **one** comment with the changes to the GitHub issue when work ships (**`gh issue comment`**). Do **not** spam waiting notices (see **Blocked - waiting for human**).
 6. When coding task is started, add the label **`agent:wip`** on GitHub (not when blocked on human).
 7. When a coding task is finished, add a comment on GitHub.
+8. Stop after that FEAT unless the remaining diff is tiny - let the loop committer run.

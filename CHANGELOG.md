@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 
 - SEO Phase 2 (#514): localized titles, descriptions, H1, html lang, and OG/Twitter for en|de|es marketing pages.
+- **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
 - **GitHub label `needs-human`:** Created on satisfecho/pos; documented in `docs/agent-loop.md`; 001 skips FEAT planning while the label is present (agents must not invent missing human decisions).
 - **SEO Phase 2 issue map:** Epic #512 and children #513-#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
 - **Passkeys proposal:** GitHub #517 + `docs/0115-passkeys-webauthn.md` for WebAuthn keyless signup/login (platform fingerprint / Face ID).

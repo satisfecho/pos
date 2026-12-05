@@ -587,6 +587,50 @@ committer_try_local_stamp_only() {
   return 0
 }
 
+# Non-stamp dirty path count (aligned with scripts/git-sync-development.sh).
+# Used to stop stacking FEAT work before autoshelve can wipe the queue.
+non_stamp_dirty_path_count() {
+  local f n=0
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    case "$f" in
+      agents2/001-gh-reviewer/time-of-last-review.txt) continue ;;
+      agents2/005-marketing-repos-reviewer/time-of-last-review.txt) continue ;;
+      agents2/005-marketing-repos-reviewer/last-scan.json) continue ;;
+      agents2/008-enhancement-reviewer/time-of-last-review.txt) continue ;;
+      agents2/008-enhancement-reviewer/last-scan.json) continue ;;
+      agents2/011-upstream-monitor/time-of-last-review.txt) continue ;;
+      agents2/011-upstream-monitor/last-scan.json) continue ;;
+      agents2/013-weekly-blog/time-of-last-review.txt) continue ;;
+      agents2/013-weekly-blog/last-scan.json) continue ;;
+    esac
+    n=$((n + 1))
+  done < <(committer_changed_paths)
+  echo "$n"
+}
+
+# Before another FEAT slot: if the tree is already dirty, run committer first.
+# If still above the soft gate, skip further FEAT this cycle (tester/committer drain).
+# AGENT_FEAT_DIRT_GATE=0 disables. Default 25 (half of historical autoshelve 40).
+feat_dirt_gate_ok() {
+  local gate n
+  gate="${AGENT_FEAT_DIRT_GATE:-25}"
+  [[ "$gate" == "0" ]] && return 0
+  n="$(non_stamp_dirty_path_count)"
+  if (( n < gate )); then
+    return 0
+  fi
+  echo "----- feature coding (FEAT): dirty paths=${n} ≥ gate=${gate} — running committer before next FEAT" >&2
+  step_committer || true
+  n="$(non_stamp_dirty_path_count)"
+  if (( n < gate )); then
+    echo "----- feature coding (FEAT): after committer dirty paths=${n} — continue" >&2
+    return 0
+  fi
+  echo "----- feature coding (FEAT): still dirty paths=${n} ≥ gate=${gate} — skip remaining FEAT slots this cycle (drain via tester/committer)" >&2
+  return 1
+}
+
 # After committer created a new commit, comment on linked GitHub issues (non-fatal).
 committer_notify_github_issues_if_new_commit() {
   local before="${1:-}"
@@ -1289,7 +1333,16 @@ run_full_cycle() {
       fi
       break
     fi
+    # Prevent mid-batch autoshelve thrash: commit (or stop FEAT) when dirt is high.
+    if ! feat_dirt_gate_ok; then
+      break
+    fi
     run_step "006 feature coder ($((i + 1))/5)" step_feat
+    # Commit after each FEAT so the next sync_repo cannot shelve a stacked dirty tree.
+    if [[ "${AGENT_FEAT_COMMIT_AFTER:-1}" != "0" ]] && has_pos_repo_uncommitted_changes; then
+      echo "----- feature coding (FEAT): post-FEAT committer (AGENT_FEAT_COMMIT_AFTER=1)" >&2
+      run_step "007 committer (after FEAT $((i + 1)))" step_committer
+    fi
     ((i++)) || true
   done
   run_step "002 coder" step_coder

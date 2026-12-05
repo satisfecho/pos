@@ -85,6 +85,12 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 
 **Hard rule (repeat):** Agents must **commit** (or finish via **007**) before the dirty path count approaches the autoshelve threshold. Prefer fewer parallel FEAT runs when the tree is already dirty. Do not treat “loop pid alive” as “issues are advancing”.
 
+**Prevention shipped after this incident (on `development`):**
+1. Autoshelve **restores** root task-queue markdown from the shelf branch after hard-reset; stamp `tmp/agent-autoshelve-last.txt`.
+2. Loop runs **committer after each FEAT** (`AGENT_FEAT_COMMIT_AFTER=1`) and **skips more FEAT** when dirty paths stay ≥ `AGENT_FEAT_DIRT_GATE` (default 25).
+3. Default autoshelve thresholds raised to **60** / **30** (`AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD` / `_CHANGELOG_MIN`). Host may set higher in `tmp/pos-cursor-loop.env`.
+4. **010** / **040** prompts: one large FEAT at a time; commit UNTESTED work so sync cannot wipe the queue.
+
 ### Health check 2026-11-30 (~08:35 CET)
 
 | Check | Result |
