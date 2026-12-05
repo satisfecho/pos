@@ -42,13 +42,14 @@ Tenant 1 is **Demo Restaurant**. It has tables T01-T10 and the demo products. Re
 
 ## Agent loop
 
-The loop is running on amvara3 with `AGENT_PROMOTE=0`. This host does not merge `development` into `master`.
+The loop runs on amvara3 with **promote on** (`AGENT_PROMOTE=1`). Step **009** merges `development` → `master` only inside the night window (**02:00-05:00 Europe/Madrid**) when the ≥24h cadence is due. Persist host env in `tmp/pos-cursor-loop.env` (see `scripts/start-pos-cursor-loop-background.sh`). Details: [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md).
 
 | Item | Value |
 | --- | --- |
 | Process | `bash agents2/pos-cursor-loop.sh` (pid file below) |
 | Log | `/home/amvara/projects/pos/tmp/pos-cursor-loop.log` |
 | Pid file | `/home/amvara/projects/pos/tmp/pos-cursor-loop.pid` |
+| Host env | `/home/amvara/projects/pos/tmp/pos-cursor-loop.env` (e.g. `AGENT_PROMOTE=1`) |
 | Preflight digests | `/tmp/pos-agent-loop/` (e.g. `001-latest-context.txt`) |
 
 **Not on the Mac laptop.** The local `tmp/pos-cursor-loop.log` on a developer notebook can be months stale. Treat amvara3 as the live agent host.
