@@ -1330,8 +1330,8 @@ Environment:
   AGENT_PROMOTE_INTERVAL_HOURS  Min hours since last master tip before promote (default: 24).
   AGENT_PROMOTE_WINDOW       If not 0 (default 1), routine promote only in night window (default 02:00-05:00 Europe/Madrid).
   AGENT_PROMOTE_WINDOW_START / END / TZ  Night window bounds (HH:MM end exclusive; TZ IANA name).
-  AGENT_PROMOTE_FORCE=1      Promote even if cadence or night window not due (still no-ops if already up to date).
-  AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), auto-force promote when pending commits reference a CLOSED security / production-urgent issue (bypasses cadence and night window).
+  AGENT_PROMOTE_FORCE=1      Human ship-now: bypass cadence and night window (still no-ops if already up to date).
+  AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), skip 24h cadence for CLOSED security / production-urgent issues; night window still applies.
   AGENT_GIT_SYNC             If 0, skip git fetch/pull before each step (default: 1).
   AGENT_LOOP_TMP             Directory for 001 preflight digest (default: \$TMPDIR/pos-agent-loop).
   AGENT_GH_REPO              Repo for gh issue list and security-advisories API (default: satisfecho/pos).

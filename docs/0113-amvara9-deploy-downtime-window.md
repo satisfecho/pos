@@ -25,7 +25,7 @@ Keep the current single-slot deploy. Move **when** code reaches **`master`** int
 |-------|---------|
 | Promote clock | Step **009** / `promote-development-to-master.sh` only promotes in **02:00-05:00 Europe/Madrid** (end exclusive), and still needs the ≥24h cadence unless forced. |
 | Env | `AGENT_PROMOTE_WINDOW=1` (set `0` to disable), `AGENT_PROMOTE_WINDOW_START`, `AGENT_PROMOTE_WINDOW_END`, `AGENT_PROMOTE_WINDOW_TZ`. Helpers: `scripts/lib/promote-window.sh`. Test: `./scripts/test-promote-window.sh`. |
-| Manual / urgent | **`AGENT_PROMOTE_FORCE=1`** and auto-force for verified **`security`** / **`production-urgent`** bypass cadence **and** the night window. |
+| Manual / urgent | **`AGENT_PROMOTE_FORCE=1`** (human) bypasses cadence **and** the night window. Verified **`security`** / **`production-urgent`** auto-force skips the 24h cadence only; it **still waits for the night window**. |
 | Demo reset | Demo reset cron at **04:00 UTC** can overlap the Madrid night band; if deploy is long, watch that night. |
 | Host defaults | Comments in `scripts/systemd/pos-cursor-loop.default` (amvara3 `/etc/default/pos-cursor-loop`). |
 | Policy | Do not merge **`development` → `master`** by hand during service hours unless urgent. |
@@ -67,9 +67,11 @@ Redmine / planning talk of blue-green matches the deferred plan in [0029](0029-d
 
 ## Escape hatches (keep)
 
-- Security / production-urgent: allow promote + deploy outside the night window.
-- Hotfix: `AGENT_PROMOTE_FORCE=1` or manual merge to **`master`** with eyes on traffic.
+- Security / production-urgent: ship in the **next night window** without waiting 24h (cadence bypass only).
+- Hotfix / true daytime ship: `AGENT_PROMOTE_FORCE=1` or manual merge to **`master`** with eyes on traffic.
 - Failed deploy: fix forward or roll **`master`** / images; db and redis usually still up.
+
+**Incident 2026-12-05:** Turning promote on while security auto-force still bypassed the night window caused an evening production deploy (`#490`). Fixed: only human `AGENT_PROMOTE_FORCE=1` bypasses the window.
 
 ---
 
