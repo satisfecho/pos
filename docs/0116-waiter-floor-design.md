@@ -1,58 +1,56 @@
-# Waiter floor (pantalla de waiter) — design note
+# Waiter floor (pantalla de waiter)
 
-**Date:** 2026-12-05  
 **Status:** Proposed  
-**GitHub:** epic #519; #520, #521, #522, #523  
+**GitHub:** epic [#519](https://github.com/satisfecho/pos/issues/519); [#520](https://github.com/satisfecho/pos/issues/520), [#521](https://github.com/satisfecho/pos/issues/521), [#522](https://github.com/satisfecho/pos/issues/522), [#523](https://github.com/satisfecho/pos/issues/523)
 
-## Product question
+Staff screen for running the dining room during service. Layout edit and QR print stay in tables setup for owners and admins.
 
-Should Satisfecho give waiters a dedicated service screen, or only clean up the existing tables management UI?
+## Features
 
-**Recommendation:** Add a dedicated **Waiter floor** (service mode). Keep existing tables setup (layout edit, QR print, floor config) for owners/admins. Do not force waiters to work inside a setup screen.
+### Floor at a glance
 
-## Competitor patterns (neutral summary)
+- Read-only floor plan (existing table positions and floors).
+- Clear free vs occupied (and payment / awaiting states when available).
+- On each table: name, covers, open duration, spend when available, assigned server cue.
+- Floor / area switcher; pan and zoom when useful on tablet or handheld.
+- Optional filter: my tables vs all tables.
 
-Sources reviewed 2026-12-05: Toast Table Service, Lightspeed K-Series Floor Plan, Square floor plan, Upserve/Lightspeed floor plan, Revel table layout + reservations, Paloma host stand, Toast Tables reservations.
+### Open and start orders
 
-| Pattern | What competitors do |
-|---------|---------------------|
-| Service vs setup | Floor **service** screen is the waiter home during service. Layout / shape editing is a separate manager or back-office task. |
-| Table at a glance | Free vs occupied (colour). On occupied: table name, covers, open-check timer, spend, server badge/initials. |
-| Primary action | Tap free table → start / open order. Tap occupied → open that check. No QR codes on the service tile. |
-| Own vs others | Optional filter: my tables vs all; badges show who owns the check. |
-| Zoom / zones | Multi-area switcher; pan/zoom so handhelds stay usable. |
-| Side list | Optional list of open checks / active tables for fast scan. |
-| Reservations | Host/waiter strip or tab: today upcoming (soon / late / later), seat onto a free table; sometimes next booking shown on the table. |
+- Tap a free table to start or open an order (existing order flows).
+- Tap an occupied table to open that table’s active check.
+- No layout drag, shape palette, or other setup controls on this screen.
 
-## Target waiter jobs
+### Upcoming reservations
 
-1. See the room: which tables are free, sat, waiting to pay.  
-2. See **upcoming reservations** for the shift (time, name, party size, table).  
-3. Open or start the right order in one tap.  
-4. Avoid layout editing, giant QR print chrome, and manager-only controls during service.
+- Panel for today’s upcoming bookings (for example next few hours, plus late).
+- Each row: time, guest name, party size, assigned table, soon / due / late hint.
+- Select a booking to highlight its table on the plan when assigned.
+- Seat or open a table from a due reservation without leaving the Waiter floor.
 
-## Proposed product shape
+### Service cards (not print cards)
 
-| Surface | Audience | Role |
-|---------|----------|------|
-| **Waiter floor** (new) | Waiter (and receptionist / floor roles) | Read-only floor plan + status + upcoming reservations + tap → order |
-| Tables setup (existing) | Owner / admin | Layout edit, QR print, PIN, floor surcharge, CSV, etc. |
+- Status and order cues first.
+- No large QR codes on the Waiter floor.
+- QR print and PIN tools remain in owner/admin tables setup.
 
-Optional later: compact “print QR” view stays in setup only.
+### Entry and home
 
-## MVP acceptance themes
+- Nav entry for waiter and other floor roles.
+- Optional default: after login, waiter roles open the Waiter floor (`staff_home_mode` or equivalent).
 
-- Read-only canvas (or equivalent spatial view) with live status.  
-- Upcoming reservations panel for today (next N hours).  
-- Tap table → existing order flow.  
-- No layout drag/edit; no large QR on service cards.  
-- Clear entry from nav / role home for waiters.
+## Surfaces
 
-## Out of scope for MVP
+| Surface | Who | Purpose |
+|---------|-----|---------|
+| **Waiter floor** (new) | Waiter, receptionist, floor roles | Run service: plan + reservations + open orders |
+| **Tables setup** (existing) | Owner, admin | Layout, QR print, PIN, floor surcharge, import |
 
-- Replacing kitchen/bar KDS.  
-- Full host-stand waitlist product (can follow).  
-- Redesigning owner tables setup beyond hiding it from the waiter path.
+## Out of scope (first release)
+
+- Replacing kitchen or bar display.
+- Full host-stand waitlist product (SMS paging, multi-day host calendar).
+- Redesigning owner tables setup beyond keeping it off the waiter path.
 
 ## Issue map
 

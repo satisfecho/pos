@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **SEO Phase 2 issue map:** Epic #512 and children #513–#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
 - **Passkeys proposal:** GitHub #517 + `docs/0115-passkeys-webauthn.md` for WebAuthn keyless signup/login (platform fingerprint / Face ID).
-- **Waiter floor proposal:** Epic #519 + `docs/0116-waiter-floor-design.md` (service floor, reservations strip, no giant QR on service cards; #520–#523).
+- **Waiter floor proposal:** Epic #519 + `docs/0116-waiter-floor-design.md` feature list (service floor, reservations, no giant QR; #520–#523).
 - **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid**. Only human `AGENT_PROMOTE_FORCE=1` bypasses the night window; security/urgent auto-force skips the 24h cadence but still waits for night. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
 - **Agent loop host env file:** `start-pos-cursor-loop-background.sh` loads optional `tmp/pos-cursor-loop.env` so amvara3 can keep `AGENT_PROMOTE=1` across watchdog restarts.
 - **Prod HAProxy front check:** Health-check `/en/` instead of `/` so locale SEO 302 on `/` does not mark `frontend_backend` DOWN (503 after #506 deploy).
