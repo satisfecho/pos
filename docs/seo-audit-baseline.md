@@ -49,3 +49,10 @@ Same pattern: marketing paths return **200** with the SPA shell (`app-root` empt
 - Unknown marketing-like paths: real **404**.
 - Registry-driven sitemap + prerender route list.
 - Staff/auth routes stay CSR with `noindex`; no UA cloaking.
+
+## #503 harden (repo; prod image pending promote)
+
+- Static `front/public/404.html` (noindex) + nginx `error_page 404`.
+- `/blog` → `/news` 301 on nginx / `serve:seo-static`.
+- Local check without Docker prod rebuild: `production-static` dist + `npm run serve:seo-static` + `STRICT_404=1 npm run test:seo-prerender`.
+- Live `satisfecho.de` may still show the empty SPA shell until the prod front image is rebuilt from `development`.

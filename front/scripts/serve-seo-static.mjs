@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+/**
+ * Tiny static file server that mirrors prod nginx marketing try_files (#503):
+ *   $uri → $uri/index.html → 404.html (HTTP 404)
+ * Does not soft-fallback unknown paths to the SPA home shell.
+ *
+ * Usage (after production-static build):
+ *   node scripts/serve-seo-static.mjs
+ *   SEO_STATIC_ROOT=dist/front/browser SEO_STATIC_PORT=8765 node scripts/serve-seo-static.mjs
+ */
+import http from 'node:http';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(
+  process.env.SEO_STATIC_ROOT || join(__dirname, '../dist/front/browser'),
+);
+const PORT = Number(process.env.SEO_STATIC_PORT || 8765);
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.md': 'text/markdown; charset=utf-8',
+};
+
+function safeJoin(root, reqPath) {
+  const decoded = decodeURIComponent(reqPath.split('?')[0].split('#')[0] || '/');
+  const cleaned = normalize(decoded).replace(/^(\.\.[/\\])+/, '');
+  const full = resolve(join(root, cleaned));
+  if (full !== root && !full.startsWith(root + sep)) {
+    return null;
+  }
+  return full;
+}
+
+function sendFile(res, filePath, status = 200) {
+  const type = TYPES[extname(filePath).toLowerCase()] || 'application/octet-stream';
+  res.writeHead(status, {
+    'Content-Type': type,
+    'Cache-Control': 'no-cache',
+  });
+  createReadStream(filePath).pipe(res);
+}
+
+function send404(res) {
+  const notFound = join(ROOT, '404.html');
+  if (existsSync(notFound)) {
+    sendFile(res, notFound, 404);
+    return;
+  }
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Not Found');
+}
+
+const server = http.createServer((req, res) => {
+  const urlPath = (req.url || '/').split('?')[0];
+
+  // Match nginx /blog → /news 301
+  if (urlPath === '/blog' || urlPath === '/blog/') {
+    res.writeHead(301, { Location: '/news' });
+    res.end();
+    return;
+  }
+
+  const candidate = safeJoin(ROOT, urlPath);
+  if (!candidate) {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end('Bad Request');
+    return;
+  }
+
+  if (existsSync(candidate) && statSync(candidate).isFile()) {
+    sendFile(res, candidate);
+    return;
+  }
+
+  const asIndex = join(candidate, 'index.html');
+  if (existsSync(asIndex) && statSync(asIndex).isFile()) {
+    sendFile(res, asIndex);
+    return;
+  }
+
+  // Trailing-slash-less marketing paths: /features → features/index.html
+  if (!urlPath.endsWith('/')) {
+    const nested = safeJoin(ROOT, urlPath + '/index.html');
+    if (nested && existsSync(nested) && statSync(nested).isFile()) {
+      sendFile(res, nested);
+      return;
+    }
+  }
+
+  send404(res);
+});
+
+if (!existsSync(ROOT)) {
+  console.error('serve-seo-static: root missing:', ROOT);
+  console.error('Build first: npm run build -- --configuration production-static');
+  process.exit(1);
+}
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`SEO static (nginx-like) http://127.0.0.1:${PORT}  root=${ROOT}`);
+});

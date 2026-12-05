@@ -19,7 +19,8 @@ Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 | Crawler rules | `front/public/robots.txt` |
 | Marketing URL list (generated) | `front/public/sitemap.xml` via `npm run generate:sitemap` |
 | Agent / LLM listing | `front/public/llms.txt` (also `/.well-known/llms.txt` via nginx) |
-| Prod nginx: crawl files as real assets; prerendered HTML; real 404 for unknown marketing paths; CSR `index.csr.html` for app prefixes | `front/nginx.conf` |
+| Prod nginx: crawl files as real assets; prerendered HTML; real 404 (+ static `404.html` body, noindex); `/blog` → `/news` 301; CSR `index.csr.html` for app prefixes | `front/nginx.conf`, `front/public/404.html` |
+| Local STRICT_404 smoke without prod image | `npm run build -- --configuration production-static` then `npm run serve:seo-static` + `STRICT_404=1 npm run test:seo-prerender` |
 
 Note: Angular `ng serve` serves `/llms.txt` from `public/` but often **404s** on `/.well-known/*` (dot directories). Production nginx aliases `/.well-known/llms.txt` to the same `llms.txt` file.
 
@@ -42,10 +43,16 @@ curl -s http://127.0.0.1:4202/sitemap.xml | grep -E 'pricing|/news'
 curl -s http://127.0.0.1:4202/llms.txt | head -n 20
 curl -s http://127.0.0.1:4202/ | head -n 80   # title, meta description, application/ld+json
 
-# After prod image rebuild (#502): JS-off content + real 404
+# After prod image rebuild (#502/#503): JS-off content + real 404
 curl -s http://127.0.0.1:4202/features | grep -o '<h1[^>]*>.*</h1>' | head -1
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4202/this-page-definitely-missing-seo-502
+curl -sI http://127.0.0.1:4202/blog | head -n 5   # expect 301 → /news
 BASE_URL=http://127.0.0.1:4202 STRICT_404=1 npm run test:seo-prerender --prefix front
+
+# Or without rebuilding the Docker front image: production-static dist + local static server
+# (from front/): npm run build -- --configuration production-static
+# SEO_STATIC_PORT=8765 npm run serve:seo-static &
+# BASE_URL=http://127.0.0.1:8765 STRICT_404=1 npm run test:seo-prerender
 ```
 
 Chrome DevTools → Lighthouse → SEO (or PageSpeed Insights) on `https://satisfecho.de` and `/features`. Expect meta-description and robots.txt audits to pass. Lighthouse SEO 100 alone is not the accept criteria - initial HTML must carry page content.

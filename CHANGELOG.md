@@ -10,9 +10,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+
 ### Changed
 
+
 ### Fixed
+
+
+## [2.3.8] - 2026-12-05
+
+### Changed
+
+- **SEO prerender harden (#503):** Static `404.html` (noindex) for unknown marketing paths; nginx `/blog` → `/news` 301; `npm run serve:seo-static` for local STRICT_404 smoke against the production-static dist without a full prod image rebuild.
 
 ## [2.3.7] - 2026-12-05
 

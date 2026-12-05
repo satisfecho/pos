@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.7",
+  "version": "2.3.8",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -8,6 +8,7 @@
     "start": "node scripts/get-commit-hash.js && ng serve",
     "build": "ng build",
     "test:seo-prerender": "node scripts/test-seo-prerender.mjs",
+    "serve:seo-static": "node scripts/serve-seo-static.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:front": "node dist/front/server/server.mjs",

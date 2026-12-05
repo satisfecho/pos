@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 /**
- * SEO prerender / crawl smoke (#502).
+ * SEO prerender / crawl smoke (#502 / #503).
  *
  * Checks that marketing URLs return HTML with page-specific title and an H1
  * inside the first response (JS-off), that robots/sitemap are not SPA HTML,
  * that sitemap lists core paths, and that unknown marketing paths are HTTP 404
- * (when the server is nginx/prod-like; ng serve may still be 200 + Angular 404).
+ * (when the server is nginx/prod-like or serve:seo-static; ng serve may still
+ * be 200 + Angular 404).
  *
- *   BASE_URL=http://127.0.0.1:14202 node scripts/test-seo-prerender.mjs
+ *   BASE_URL=http://127.0.0.1:8765 STRICT_404=1 node scripts/test-seo-prerender.mjs
  *   BASE_URL=https://satisfecho.de STRICT_404=1 node scripts/test-seo-prerender.mjs
  */
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+void __dirname;
+
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:14202').replace(/\/$/, '');
 const STRICT_404 = /^(1|true|yes)$/i.test(process.env.STRICT_404 || '');
 
@@ -23,6 +25,8 @@ const CORE = [
   { path: '/features', titlePart: 'Restaurant POS features', h1Part: 'Everything Satisfecho offers' },
   { path: '/pricing', titlePart: 'Pricing', h1Part: 'Try free' },
   { path: '/about', titlePart: 'About Satisfecho', h1Part: 'About Satisfecho' },
+  { path: '/news', titlePart: 'News', h1Part: 'News' },
+  { path: '/terms', titlePart: 'Terms of service', h1Part: 'Terms of service' },
 ];
 
 function stripTags(s) {
@@ -45,7 +49,7 @@ function fail(msg) {
 }
 
 async function main() {
-  console.log('SEO prerender smoke against', BASE);
+  console.log('SEO prerender smoke against', BASE, STRICT_404 ? '(STRICT_404)' : '');
 
   for (const page of CORE) {
     const { res, text } = await fetchText(page.path);
@@ -56,7 +60,10 @@ async function main() {
     const title = (text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '';
     const h1 = stripTags((text.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '');
     const appInner = ((text.match(/<app-root[^>]*>([\s\S]*?)<\/app-root>/i) || [])[1] || '').trim();
-    console.log(`  ${page.path}: status=${res.status} title="${title.slice(0, 60)}" h1="${h1.slice(0, 60)}" app-root=${appInner.length}`);
+    const metaDesc = ((text.match(/<meta[^>]+name=["']description["'][^>]*>/i) || [])[0] || '');
+    console.log(
+      `  ${page.path}: status=${res.status} title="${title.slice(0, 60)}" h1="${h1.slice(0, 60)}" app-root=${appInner.length}`,
+    );
     if (!title.includes(page.titlePart)) {
       fail(`${page.path} title missing "${page.titlePart}" (got "${title.slice(0, 80)}")`);
     }
@@ -65,6 +72,9 @@ async function main() {
     }
     if (!h1.includes(page.h1Part)) {
       fail(`${page.path} H1 missing "${page.h1Part}" (got "${h1.slice(0, 80)}")`);
+    }
+    if (!/content=/i.test(metaDesc)) {
+      fail(`${page.path} missing meta description`);
     }
   }
 
@@ -77,21 +87,38 @@ async function main() {
   }
 
   const { text: sm } = await fetchText('/sitemap.xml');
-  for (const needle of ['/pricing', '/features', '/news']) {
+  for (const needle of ['/pricing', '/features', '/news', '/about']) {
     if (!sm.includes(needle)) fail(`sitemap missing ${needle}`);
   }
 
   const missing = '/this-page-definitely-missing-seo-502';
   const { res: missRes, text: missText } = await fetchText(missing);
-  console.log(`  ${missing}: status=${missRes.status}`);
+  const missH1 = stripTags((missText.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '');
+  console.log(`  ${missing}: status=${missRes.status} h1="${missH1.slice(0, 40)}"`);
   if (STRICT_404) {
     if (missRes.status !== 404) fail(`${missing} expected HTTP 404 got ${missRes.status}`);
+    if (!/not found/i.test(missH1) && !/not found/i.test(missText)) {
+      fail(`${missing} 404 body should mention "not found"`);
+    }
   } else if (missRes.status === 200) {
-    const h1 = stripTags((missText.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '');
-    if (!/not found/i.test(h1) && !/not found/i.test(missText)) {
+    if (!/not found/i.test(missH1) && !/not found/i.test(missText)) {
       console.warn(
-        `WARN: ${missing} is HTTP 200 without a clear not-found page (dev soft-404). Prod nginx should 404 (STRICT_404=1).`,
+        `WARN: ${missing} is HTTP 200 without a clear not-found page (dev soft-404). Prod nginx / serve:seo-static should 404 (STRICT_404=1).`,
       );
+    }
+  }
+
+  // /blog should redirect to /news on prod-like servers (301); allow 200 news content if followed elsewhere
+  const blog = await fetchText('/blog');
+  console.log(`  /blog: status=${blog.res.status} location=${blog.res.headers.get('location') || ''}`);
+  if (STRICT_404) {
+    if (blog.res.status !== 301 && blog.res.status !== 302) {
+      fail(`/blog expected redirect to /news got ${blog.res.status}`);
+    } else {
+      const loc = blog.res.headers.get('location') || '';
+      if (!/\/news\/?$/.test(loc.replace(BASE, ''))) {
+        fail(`/blog redirect location should be /news (got "${loc}")`);
+      }
     }
   }
 
