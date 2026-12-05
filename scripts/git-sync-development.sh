@@ -308,6 +308,10 @@ EOF
   rm -f "$CHANGELOG_PARK"
   clear_block_stamp
   echo "git-sync-development: development hard-reset to origin/development after autoshelve (see ${AUTOSHELVE_LAST})" >&2
+  # Keep only the newest N shelf backups (default 2).
+  if [[ "${AGENT_AUTOSHELVE_PRUNE:-1}" != "0" ]] && [[ -x "$ROOT/scripts/prune-agent-host-autoshelve-branches.sh" ]]; then
+    bash "$ROOT/scripts/prune-agent-host-autoshelve-branches.sh" || echo "git-sync-development: WARN: autoshelve prune failed" >&2
+  fi
 }
 
 if has_unmerged_paths; then

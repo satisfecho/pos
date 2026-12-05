@@ -1189,6 +1189,22 @@ step_closing_review() {
     "closing"
 }
 
+# Prune old wip/agent-host-autoshelve-* remotes (keep newest AGENT_AUTOSHELVE_KEEP, default 2).
+step_autoshelve_prune() {
+  if [[ "${AGENT_AUTOSHELVE_PRUNE:-1}" == "0" ]]; then
+    echo "----- autoshelve prune (skip: AGENT_AUTOSHELVE_PRUNE=0)"
+    return 0
+  fi
+  local script="${REPO_ROOT}/scripts/prune-agent-host-autoshelve-branches.sh"
+  if [[ ! -f "$script" ]]; then
+    echo "----- autoshelve prune (skip: missing ${script})" >&2
+    return 0
+  fi
+  echo "-----> autoshelve prune <----"
+  bash "$script" || echo "----- autoshelve prune: WARN non-zero exit" >&2
+  return 0
+}
+
 # 009 — promote development → master on a daily cadence (shell only; no cursor-agent).
 # Pushing master triggers Deploy to amvara9. See scripts/promote-development-to-master.sh.
 step_daily_promote() {
@@ -1350,6 +1366,7 @@ run_full_cycle() {
   run_step "003 tester" step_tester
   run_step "004 closing reviewer" step_closing_review
   run_step "007 committer" step_committer
+  run_step "autoshelve prune" step_autoshelve_prune
   run_step "009 daily promote" step_daily_promote
 }
 
@@ -1385,6 +1402,9 @@ Environment:
   AGENT_PROMOTE_WINDOW_START / END / TZ  Night window bounds (HH:MM end exclusive; TZ IANA name).
   AGENT_PROMOTE_FORCE=1      Human ship-now: bypass cadence and night window (still no-ops if already up to date).
   AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), skip 24h cadence for CLOSED security / production-urgent issues; night window still applies.
+  AGENT_AUTOSHELVE_PRUNE     If 0, skip pruning wip/agent-host-autoshelve-* remotes (default: 1).
+  AGENT_AUTOSHELVE_KEEP      Keep newest N autoshelve remotes (default: 2).
+  AGENT_AUTOSHELVE_PRUNE_DRY_RUN  If 1, list deletes only.
   AGENT_GIT_SYNC             If 0, skip git fetch/pull before each step (default: 1).
   AGENT_LOOP_TMP             Directory for 001 preflight digest (default: \$TMPDIR/pos-agent-loop).
   AGENT_GH_REPO              Repo for gh issue list and security-advisories API (default: satisfecho/pos).

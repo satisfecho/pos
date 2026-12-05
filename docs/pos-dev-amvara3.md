@@ -90,6 +90,7 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 2. Loop runs **committer after each FEAT** (`AGENT_FEAT_COMMIT_AFTER=1`) and **skips more FEAT** when dirty paths stay ≥ `AGENT_FEAT_DIRT_GATE` (default 25).
 3. Default autoshelve thresholds raised to **60** / **30** (`AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD` / `_CHANGELOG_MIN`). Host may set higher in `tmp/pos-cursor-loop.env`.
 4. **010** / **040** prompts: one large FEAT at a time; commit UNTESTED work so sync cannot wipe the queue.
+5. **Autoshelve branch prune:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest **2** `wip/agent-host-autoshelve-*` remotes (runs after each autoshelve and once per loop cycle).
 
 ### Health check 2026-11-30 (~08:35 CET)
 
