@@ -134,7 +134,8 @@
     "TALK": "Sprechen",
     "GROUP_CATALOG_TOGGLE": "Katalog & Inventar ein- oder ausklappen",
     "CUSTOMER_DISPLAY": "Kundendisplay",
-    "CAREERS": "Karriere"
+    "CAREERS": "Karriere",
+    "WAITER_FLOOR": "Kellner-Grundriss"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Restaurantseiten",
@@ -2670,9 +2671,10 @@
     "DISH_READY_ALERT_BROADCAST": "An alle Floor-Rollen senden",
     "DISH_READY_ALERT_BROADCAST_HINT": "Aus (Standard): nur zugewiesener Kellner + Manager; ohne Zuweisung nur Manager. Ein: alle Kellner/Rezeption/Owner/Admin hören Fertig- und Abholhinweise.",
     "STAFF_HOME_MODE": "Mitarbeiter-Startseite nach Login",
-    "STAFF_HOME_MODE_HINT": "Wohin Mitarbeiter nach dem Login und beim Tippen auf die POS-Marke gelangen. Die Sidebar-Startseite öffnet weiterhin das Dashboard (Onboarding und Karten). Standard bleibt das Dashboard.",
+    "STAFF_HOME_MODE_HINT": "Wählen Sie, wo Mitarbeitende nach dem Login und beim Tippen auf die POS-Marke landen. Waiter-Floor ist ideal für den Service; der Grundriss bleibt für die Einrichtung. Sidebar-Start öffnet weiterhin das Dashboard. Standard ist Dashboard.",
     "STAFF_HOME_DASHBOARD": "Dashboard (Standard)",
-    "STAFF_HOME_TABLES_CANVAS": "Raumplan (Tische-Canvas)"
+    "STAFF_HOME_TABLES_CANVAS": "Raumplan (Tische-Canvas)",
+    "STAFF_HOME_WAITER_FLOOR": "Waiter-Floor (Serviceplan)"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← Alle News",
     "NOT_FOUND_TITLE": "Beitrag nicht gefunden",
     "NOT_FOUND_BODY": "Dieser Artikel fehlt oder wurde umbenannt. Im News-Index finden Sie die neuesten Beiträge."
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "Kellner-Grundriss",
+    "SUBTITLE": "Live-Tischstatus. Tippen Sie auf einen Tisch, um eine Bestellung zu öffnen oder zu starten. Layout und QR bleiben in der Tisch-Einrichtung.",
+    "OPEN_SETUP": "Tisch-Einrichtung",
+    "REFRESH": "Aktualisieren",
+    "LOADING": "Grundriss wird geladen…",
+    "NO_FLOORS": "Noch keine Etagen",
+    "NO_FLOORS_HINT": "Bitten Sie einen Inhaber oder Admin, in der Tisch-Einrichtung eine Etage anzulegen und Tische zu platzieren.",
+    "NO_TABLES": "Keine Tische auf dieser Etage",
+    "NO_TABLES_HINT": "Etage wechseln oder Tische in der Tisch-Einrichtung platzieren."
   }
 }

@@ -134,7 +134,8 @@
     "TALK": "Parler",
     "GROUP_CATALOG_TOGGLE": "Développer ou réduire Catalogue et inventaire",
     "CUSTOMER_DISPLAY": "Écran client",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "WAITER_FLOOR": "Plan salle serveur"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Pages du restaurant",
@@ -2676,9 +2677,10 @@
     "DISH_READY_ALERT_BROADCAST": "Diffuser à tous les rôles de salle",
     "DISH_READY_ALERT_BROADCAST_HINT": "Désactivé (défaut) : serveur assigné + managers seulement ; sans assignation, managers seulement. Activé : tous les serveurs/réception/owner/admin entendent prêt et appel de retrait.",
     "STAFF_HOME_MODE": "Accueil du personnel après connexion",
-    "STAFF_HOME_MODE_HINT": "Choisissez où le personnel arrive après connexion et en touchant la marque POS. Accueil dans la barre latérale ouvre toujours le tableau de bord (intégration et cartes). Par défaut : tableau de bord.",
+    "STAFF_HOME_MODE_HINT": "Choisissez où le personnel arrive après connexion et en touchant la marque POS. Waiter floor convient au service ; le plan de salle reste pour la configuration. Accueil du menu latéral ouvre toujours le tableau de bord. Par défaut : tableau de bord.",
     "STAFF_HOME_DASHBOARD": "Tableau de bord (par défaut)",
-    "STAFF_HOME_TABLES_CANVAS": "Plan de salle (canvas des tables)"
+    "STAFF_HOME_TABLES_CANVAS": "Plan de salle (canvas des tables)",
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (plan de service)"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← Toutes les actualités",
     "NOT_FOUND_TITLE": "Article introuvable",
     "NOT_FOUND_BODY": "Cet article est absent ou a été renommé. Consultez la liste des actualités."
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "Plan salle serveur",
+    "SUBTITLE": "État des tables en direct. Touchez une table pour ouvrir ou démarrer une commande. Disposition et QR restent dans la config Tables.",
+    "OPEN_SETUP": "Config. tables",
+    "REFRESH": "Actualiser",
+    "LOADING": "Chargement du plan…",
+    "NO_FLOORS": "Aucun étage pour le moment",
+    "NO_FLOORS_HINT": "Demandez à un propriétaire ou admin de créer un étage et de placer des tables dans la config Tables.",
+    "NO_TABLES": "Aucune table sur cet étage",
+    "NO_TABLES_HINT": "Changez d'étage ou placez des tables dans la config Tables."
   }
 }

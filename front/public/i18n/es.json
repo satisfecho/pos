@@ -134,7 +134,8 @@
     "TALK": "Hablar",
     "GROUP_CATALOG_TOGGLE": "Expandir o contraer Catálogo e inventario",
     "CUSTOMER_DISPLAY": "Pantalla del cliente",
-    "CAREERS": "Empleo"
+    "CAREERS": "Empleo",
+    "WAITER_FLOOR": "Planta de camarero"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Páginas del restaurante",
@@ -2729,9 +2730,10 @@
     "DISH_READY_ALERT_BROADCAST": "Difundir a todos los roles de sala",
     "DISH_READY_ALERT_BROADCAST_HINT": "Desactivado (predeterminado): solo camarero asignado + managers; sin asignación solo managers. Activado: todos los camareros/recepción/owner/admin oyen listo y aviso de recogida.",
     "STAFF_HOME_MODE": "Inicio del personal tras iniciar sesión",
-    "STAFF_HOME_MODE_HINT": "Elige adónde llegan el personal tras iniciar sesión y al tocar la marca POS. Inicio en la barra lateral sigue abriendo el panel (onboarding y tarjetas). Por defecto se mantiene el panel.",
+    "STAFF_HOME_MODE_HINT": "Elige dónde aterrizan el personal tras el login y al tocar la marca POS. Waiter floor es ideal para el servicio; el plano mantiene a los dueños en la configuración. Inicio del menú lateral sigue abriendo el panel. Por defecto: panel.",
     "STAFF_HOME_DASHBOARD": "Panel (predeterminado)",
-    "STAFF_HOME_TABLES_CANVAS": "Plano de mesas (lienzo)"
+    "STAFF_HOME_TABLES_CANVAS": "Plano de mesas (lienzo)",
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (plano de servicio)"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← Todas las noticias",
     "NOT_FOUND_TITLE": "Publicación no encontrada",
     "NOT_FOUND_BODY": "Este artículo falta o se renombró. Consulta la lista de noticias para ver lo último."
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "Planta de camarero",
+    "SUBTITLE": "Estado en vivo de las mesas. Toca una mesa para abrir o iniciar un pedido. El diseño y el QR quedan en la configuración de Mesas.",
+    "OPEN_SETUP": "Configuración de mesas",
+    "REFRESH": "Actualizar",
+    "LOADING": "Cargando planta…",
+    "NO_FLOORS": "Aún no hay plantas",
+    "NO_FLOORS_HINT": "Pide a un propietario o admin que cree una planta y coloque mesas en la configuración de Mesas.",
+    "NO_TABLES": "No hay mesas en esta planta",
+    "NO_TABLES_HINT": "Cambia de planta o coloca mesas en la configuración de Mesas."
   }
 }

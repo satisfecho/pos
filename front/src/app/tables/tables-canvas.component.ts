@@ -66,6 +66,9 @@ const STAFF_ORDERS_ROLES = new Set([
           <div class="page-header-row">
           <div class="header-left">
             <h1>{{ 'TABLES.TITLE' | translate }}</h1>
+            <a routerLink="/waiter" class="btn btn-ghost btn-sm" data-testid="tables-canvas-waiter-floor-link">
+              {{ 'NAV.WAITER_FLOOR' | translate }}
+            </a>
             <span class="btn btn-ghost btn-sm active" aria-current="page" data-testid="view-option-floor-plan">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2"/>

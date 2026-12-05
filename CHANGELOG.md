@@ -8,6 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Waiter floor MVP (#520/#522):** Staff route `/waiter` shows a read-only floor plan with live table status (covers, open duration, payment chip, server cue). Tap a table to open or start an order. No layout edit or giant QR on this screen; setup stays under Tables. Status-first tiles on `/tables` for roles without `table:write`. Smoke: `npm run test:waiter-floor`.
+- **Waiter default home (#523):** Tenant Navigation setting `staff_home_mode` gains `waiter_floor` (login / brand → `/waiter`). With `tables_canvas`, waiter and receptionist roles land on Waiter floor while owners/admins keep the setup canvas. Default remains `dashboard`. Smoke: `npm run test:staff-home-waiter-floor`.
+
 ### Fixed
 
 - **satisfecho.de → localhost redirect (P1):** Stop rewriting front `Host` to `localhost` in prod HAProxy; nginx `absolute_redirect off` so locale redirects stay relative (`/en/`).

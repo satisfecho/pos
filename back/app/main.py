@@ -5824,16 +5824,15 @@ def update_tenant_settings(
 
     if tenant_update.staff_home_mode is not None:
         from .staff_home import (
-            STAFF_HOME_DASHBOARD,
-            STAFF_HOME_TABLES_CANVAS,
+            VALID_STAFF_HOME_MODES,
             normalize_staff_home_mode,
         )
 
         raw_home = (tenant_update.staff_home_mode or "").strip().lower()
-        if raw_home not in (STAFF_HOME_DASHBOARD, STAFF_HOME_TABLES_CANVAS):
+        if raw_home not in VALID_STAFF_HOME_MODES:
             raise HTTPException(
                 status_code=400,
-                detail="staff_home_mode must be dashboard or tables_canvas",
+                detail="staff_home_mode must be dashboard, tables_canvas, or waiter_floor",
             )
         tenant.staff_home_mode = normalize_staff_home_mode(raw_home)
 

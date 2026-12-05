@@ -134,7 +134,8 @@
     "TALK": "语音",
     "GROUP_CATALOG_TOGGLE": "展开或折叠目录与库存",
     "CUSTOMER_DISPLAY": "顾客显示屏",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "WAITER_FLOOR": "服务员平面图"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "餐厅页面",
@@ -2872,9 +2873,10 @@
     "DISH_READY_ALERT_BROADCAST": "广播给所有前厅角色",
     "DISH_READY_ALERT_BROADCAST_HINT": "关闭（默认）：仅指定服务员 + 管理员；未指定时仅管理员。开启：每位服务员/前台/店主/管理员都会收到就绪与取餐提醒。",
     "STAFF_HOME_MODE": "登录后员工主页",
-    "STAFF_HOME_MODE_HINT": "选择员工登录后以及点击 POS 品牌时进入的页面。侧栏「首页」仍打开仪表盘（引导与卡片）。默认仍为仪表盘。",
+    "STAFF_HOME_MODE_HINT": "选择员工登录后以及点击 POS 品牌时进入的页面。Waiter floor 适合服务员；桌台平面图留给布局设置。侧栏「首页」仍打开仪表盘。默认：仪表盘。",
     "STAFF_HOME_DASHBOARD": "仪表盘（默认）",
-    "STAFF_HOME_TABLES_CANVAS": "平面图（桌台画布）"
+    "STAFF_HOME_TABLES_CANVAS": "平面图（桌台画布）",
+    "STAFF_HOME_WAITER_FLOOR": "服务员平面图（服务视图）"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← 全部新闻",
     "NOT_FOUND_TITLE": "未找到文章",
     "NOT_FOUND_BODY": "该文章缺失或已重命名。请浏览新闻列表查看最新内容。"
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "服务员平面图",
+    "SUBTITLE": "实时桌台状态。点按桌台即可打开或开始订单。布局与二维码仍在桌台设置中。",
+    "OPEN_SETUP": "桌台设置",
+    "REFRESH": "刷新",
+    "LOADING": "正在加载平面图…",
+    "NO_FLOORS": "尚无楼层",
+    "NO_FLOORS_HINT": "请让店主或管理员在桌台设置中创建楼层并摆放桌台。",
+    "NO_TABLES": "该楼层没有桌台",
+    "NO_TABLES_HINT": "切换楼层，或在桌台设置中摆放桌台。"
   }
 }

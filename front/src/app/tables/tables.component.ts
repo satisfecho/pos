@@ -54,6 +54,9 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
           <div class="page-header-row">
           <div class="header-left">
             <h1>{{ 'TABLES.TITLE' | translate }}</h1>
+            <a routerLink="/waiter" class="btn btn-ghost btn-sm" data-testid="tables-waiter-floor-link">
+              {{ 'NAV.WAITER_FLOOR' | translate }}
+            </a>
             <a routerLink="/tables/canvas" class="btn btn-ghost btn-sm" data-testid="tables-floor-plan-link">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2"/>
@@ -507,7 +510,12 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
               }
             }
             <ng-template #tableTileInner let-table let-compact="compact" let-hideTitle="hideTitle">
-              <div class="table-tile-inner" [class.table-tile-inner--compact]="compact">
+              <div
+                class="table-tile-inner"
+                [class.table-tile-inner--compact]="compact"
+                [class.table-tile-inner--service]="!canShowTableQrPrintChrome()"
+                [attr.data-testid]="canShowTableQrPrintChrome() ? 'table-tile-setup' : 'table-tile-service'"
+              >
               <div class="table-header">
                 @if (editingTableId() === table.id) {
                   <div class="edit-fields">
@@ -642,38 +650,41 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                 }
               </div>
 
-              <div class="qr-section">
-                <div class="qr-card" data-testid="table-qr-card">
-                  @if (tenantSettings() && !compact) {
-                    <div class="qr-header">
-                      <div class="company-name">{{ tenantSettings()!.name }}</div>
-                      @if (tenantSettings()!.phone) {
-                        <div class="company-phone">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
-                          </svg>
-                          {{ tenantSettings()!.phone }}
+              <!-- QR print chrome: owner/admin setup only (#522). Service tiles stay status-first. -->
+              @if (canShowTableQrPrintChrome()) {
+                <div class="qr-section">
+                  <div class="qr-card" data-testid="table-qr-card">
+                    @if (tenantSettings() && !compact) {
+                      <div class="qr-header">
+                        <div class="company-name">{{ tenantSettings()!.name }}</div>
+                        @if (tenantSettings()!.phone) {
+                          <div class="company-phone">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                            </svg>
+                            {{ tenantSettings()!.phone }}
+                          </div>
+                        }
+                      </div>
+                    }
+                    <div class="qr-table-label" data-testid="qr-table-label">
+                      <div class="qr-table-name">{{ getTableQrLabel(table) }}</div>
+                      @if (getTableQrNumberHint(table); as numHint) {
+                        <div class="qr-table-number-hint" data-testid="qr-table-number-hint">
+                          {{ 'TABLES.QR_NUMBER_HINT' | translate: { number: numHint } }}
                         </div>
                       }
                     </div>
-                  }
-                  <div class="qr-table-label" data-testid="qr-table-label">
-                    <div class="qr-table-name">{{ getTableQrLabel(table) }}</div>
-                    @if (getTableQrNumberHint(table); as numHint) {
-                      <div class="qr-table-number-hint" data-testid="qr-table-number-hint">
-                        {{ 'TABLES.QR_NUMBER_HINT' | translate: { number: numHint } }}
-                      </div>
-                    }
-                  </div>
-                  <div class="qr-code-wrapper">
-                    <qrcode [qrdata]="getMenuUrl(table)" [width]="compact ? 96 : 180" [errorCorrectionLevel]="'M'" cssClass="qr-code"></qrcode>
-                  </div>
-                  <div class="qr-footer">
-                    <div class="qr-scan-hint">{{ 'TABLES.QR_SCAN_HINT' | translate }}</div>
-                    <div class="qr-platform-host" data-testid="qr-platform-host">{{ getPlatformHost() }}</div>
+                    <div class="qr-code-wrapper">
+                      <qrcode [qrdata]="getMenuUrl(table)" [width]="compact ? 96 : 180" [errorCorrectionLevel]="'M'" cssClass="qr-code"></qrcode>
+                    </div>
+                    <div class="qr-footer">
+                      <div class="qr-scan-hint">{{ 'TABLES.QR_SCAN_HINT' | translate }}</div>
+                      <div class="qr-platform-host" data-testid="qr-platform-host">{{ getPlatformHost() }}</div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              }
 
               <!-- Session Control Actions -->
               <div
@@ -1132,6 +1143,27 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
       flex-direction: column;
       flex: 1;
       min-height: 0;
+    }
+    /* Service tiles (#522): status hierarchy first; no giant QR. */
+    .table-tile-inner--service .status-section {
+      margin-bottom: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+    }
+    .table-tile-inner--service .status-badge {
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+    .table-tile-inner--service .active-session-meta {
+      margin-top: var(--space-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .table-tile-inner--service .waiter-assign-section {
+      margin-bottom: var(--space-3);
     }
     .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); gap: var(--space-2); }
     
@@ -1627,6 +1659,14 @@ export class TablesComponent implements OnInit {
   /** Owner/admin: can change table/floor waiter assignment (requires user list API). */
   canManageTableAssignments(): boolean {
     return this.permissions.hasPermission(this.api.getCurrentUser(), 'table:write');
+  }
+
+  /**
+   * Large QR / print chrome on tiles is setup-only (#522).
+   * Waiters/receptionists see status-first service tiles; owners/admins keep print QR here.
+   */
+  canShowTableQrPrintChrome(): boolean {
+    return this.canManageTableAssignments();
   }
 
   /** Rename/reorder/deactivate floors for public booking zones. */

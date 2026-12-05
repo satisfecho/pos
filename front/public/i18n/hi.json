@@ -134,7 +134,8 @@
     "TALK": "बात करें",
     "GROUP_CATALOG_TOGGLE": "कैटलॉग और इन्वेंटरी खोलें या बंद करें",
     "CUSTOMER_DISPLAY": "ग्राहक डिस्प्ले",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "WAITER_FLOOR": "वेटर फ्लोर"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "रेस्तरां पृष्ठ",
@@ -2872,9 +2873,10 @@
     "DISH_READY_ALERT_BROADCAST": "सभी फ्लोर भूमिकाओं को प्रसारित करें",
     "DISH_READY_ALERT_BROADCAST_HINT": "बंद (डिफ़ॉल्ट): केवल नियुक्त वेटर + प्रबंधक; बिना नियुक्ति केवल प्रबंधक। चालू: हर वेटर/रिसेप्शन/मालिक/एडमिन तैयार और पिकअप सूचना सुनता है।",
     "STAFF_HOME_MODE": "लॉगिन के बाद स्टाफ होम",
-    "STAFF_HOME_MODE_HINT": "लॉगिन के बाद और POS ब्रांड पर टैप करने पर स्टाफ कहाँ पहुँचे। साइडबार होम अभी भी डैशबोर्ड खोलता है (ऑनबोर्डिंग और कार्ड)। डिफ़ॉल्ट डैशबोर्ड ही रखता है।",
+    "STAFF_HOME_MODE_HINT": "लॉगिन और POS ब्रांड टैप के बाद स्टाफ कहाँ पहुँचे, चुनें। Waiter floor सेवा के लिए बेहतर है; फ़्लोर प्लान सेटअप के लिए। साइडबार होम डैशबोर्ड ही खोलता है। डिफ़ॉल्ट: डैशबोर्ड।",
     "STAFF_HOME_DASHBOARD": "डैशबोर्ड (डिफ़ॉल्ट)",
-    "STAFF_HOME_TABLES_CANVAS": "फ़्लोर प्लान (टेबल कैनवास)"
+    "STAFF_HOME_TABLES_CANVAS": "फ़्लोर प्लान (टेबल कैनवास)",
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (सेवा प्लान)"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← All news",
     "NOT_FOUND_TITLE": "Post not found",
     "NOT_FOUND_BODY": "This article is missing or was renamed. Browse the news list for the latest posts."
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "वेटर फ्लोर",
+    "SUBTITLE": "लाइव टेबल स्थिति। ऑर्डर खोलने या शुरू करने के लिए टेबल पर टैप करें। लेआउट और QR टेबल सेटअप में रहेंगे।",
+    "OPEN_SETUP": "टेबल सेटअप",
+    "REFRESH": "रिफ़्रेश",
+    "LOADING": "फ्लोर लोड हो रहा है…",
+    "NO_FLOORS": "अभी कोई फ्लोर नहीं",
+    "NO_FLOORS_HINT": "मालिक या एडमिन से टेबल सेटअप में फ्लोर बनाकर टेबल रखने को कहें।",
+    "NO_TABLES": "इस फ्लोर पर कोई टेबल नहीं",
+    "NO_TABLES_HINT": "फ्लोर बदलें, या टेबल सेटअप में टेबल रखें।"
   }
 }

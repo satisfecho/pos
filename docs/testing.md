@@ -872,6 +872,8 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-qr-labels` | `scripts/test-tables-qr-labels.mjs` |
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
+| `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: no QR/setup chrome; tap table → `/staff/orders`; status-first service cards #520/#522) |
+| `test:service-table-cards` | `scripts/test-service-table-cards-no-giant-qr.mjs` (Assert no QR on `/waiter`; owner/admin `/tables` tiles still show print QR; #522) |
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
@@ -901,6 +903,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:changelog` | `scripts/test-changelog.mjs` (Dashboard What's new + sidebar version → changelog modal; API serves CHANGELOG.md) |
 | `test:sidebar-brand-home` | `scripts/test-sidebar-brand-home.mjs` (sidebar POS brand → `/dashboard`; #390) |
 | `test:staff-home-mode` | `scripts/test-staff-home-mode.mjs` (tenant `staff_home_mode=tables_canvas` → login `/tables/canvas`, brand href; Home stays `/dashboard`; #510) |
+| `test:staff-home-waiter-floor` | `scripts/test-staff-home-waiter-floor.mjs` (tenant `staff_home_mode=waiter_floor` → login `/waiter`, brand href; Home stays `/dashboard`; #523) |
 | `test:sidebar-logout` | `scripts/test-sidebar-logout.mjs` (sidebar logout icon left of POS → `/login`; #383) |
 | `test:settings-providers` | `scripts/test-settings-providers.mjs` (Settings → Providers tab; personal providers smoke; uses .env, tenant=1) |
 | `test:settings-vertical-nav` | `scripts/test-settings-vertical-nav.mjs` (Settings vertical section menu + `?section=` / `#hash` deep links; #395, #365) |

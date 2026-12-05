@@ -159,6 +159,15 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
               @if (operationsOpen()) {
                 <div class="nav-submenu" id="nav-group-operations">
                   @if (canViewTables() && moduleEnabled('tables')) {
+                    <a
+                      routerLink="/waiter"
+                      routerLinkActive="active"
+                      class="nav-sublink"
+                      data-testid="nav-waiter-floor"
+                      (click)="closeSidebar()"
+                    >
+                      <span>{{ 'NAV.WAITER_FLOOR' | translate }}</span>
+                    </a>
                     <a [routerLink]="tablesArea.entryPath()" class="nav-sublink" [class.active]="isTablesNavActive()" (click)="closeSidebar()">
                       <span>{{ 'NAV.TABLES' | translate }}</span>
                     </a>
@@ -577,6 +586,7 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
     if (
       path === '/tables' ||
       path.startsWith('/tables/') ||
+      path === '/waiter' ||
       path === '/kitchen' ||
       path === '/bar' ||
       path.startsWith('/customers')

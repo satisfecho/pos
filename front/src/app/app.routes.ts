@@ -210,6 +210,12 @@ export const routes: Routes = [
     loadComponent: () => import('./tables/tables-canvas.component').then(m => m.TablesCanvasComponent),
   },
   { path: 'tables', canActivate: [authGuard, uiModuleGuard('tables'), tableAccessGuard], loadComponent: () => import('./tables/tables.component').then(m => m.TablesComponent) },
+  // Waiter floor: read-only service plan (#520/#522); same table roles as /tables*
+  {
+    path: 'waiter',
+    canActivate: [authGuard, uiModuleGuard('tables'), tableAccessGuard],
+    loadComponent: () => import('./tables/waiter-floor.component').then((m) => m.WaiterFloorComponent),
+  },
 
   // Staff orders (list and manage orders)
   { path: 'staff/orders', canActivate: [authGuard, orderAccessGuard], loadComponent: () => import('./orders/orders.component').then(m => m.OrdersComponent) },

@@ -481,6 +481,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                 >
                   <option value="dashboard">{{ 'SETTINGS.STAFF_HOME_DASHBOARD' | translate }}</option>
                   <option value="tables_canvas">{{ 'SETTINGS.STAFF_HOME_TABLES_CANVAS' | translate }}</option>
+                  <option value="waiter_floor">{{ 'SETTINGS.STAFF_HOME_WAITER_FLOOR' | translate }}</option>
                 </select>
               </div>
               <div class="form-actions">
@@ -4381,7 +4382,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     ccc: null,
     default_tax_id: null,
     price_display_mode: 'inclusive' as 'inclusive' | 'exclusive',
-    staff_home_mode: 'dashboard' as 'dashboard' | 'tables_canvas',
+    staff_home_mode: 'dashboard' as 'dashboard' | 'tables_canvas' | 'waiter_floor',
     billing_customer_import_match: 'email_then_tax_id' as 'email_then_tax_id' | 'tax_id_then_email',
     opening_hours: null,
     currency_code: 'EUR',
@@ -4753,7 +4754,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
             ...(settings.ui_modules || {}),
           },
           staff_home_mode:
-            settings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard',
+            settings.staff_home_mode === 'waiter_floor'
+              ? 'waiter_floor'
+              : settings.staff_home_mode === 'tables_canvas'
+                ? 'tables_canvas'
+                : 'dashboard',
           clock_qr_active: settings.clock_qr_active ?? false,
           clock_qr_location_verify: settings.clock_qr_location_verify ?? false,
           fiscal_mode:
@@ -6088,7 +6093,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
       ...(this.formData.ui_modules || {}),
     };
     updateData.staff_home_mode =
-      this.formData.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
+      this.formData.staff_home_mode === 'waiter_floor'
+        ? 'waiter_floor'
+        : this.formData.staff_home_mode === 'tables_canvas'
+          ? 'tables_canvas'
+          : 'dashboard';
 
     if (updateData.stripe_secret_key === '') {
       delete updateData.stripe_secret_key;
@@ -6135,7 +6144,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.api.applyTenantUiModulesFromSettings(updatedSettings);
         this.api.applyStaffHomeModeFromSettings(updatedSettings);
         this.formData.staff_home_mode =
-          updatedSettings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
+          updatedSettings.staff_home_mode === 'waiter_floor'
+            ? 'waiter_floor'
+            : updatedSettings.staff_home_mode === 'tables_canvas'
+              ? 'tables_canvas'
+              : 'dashboard';
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();

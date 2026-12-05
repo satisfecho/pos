@@ -10,6 +10,7 @@ from app import models, security
 from app.staff_home import (
     STAFF_HOME_DASHBOARD,
     STAFF_HOME_TABLES_CANVAS,
+    STAFF_HOME_WAITER_FLOOR,
     normalize_staff_home_mode,
     tenant_staff_home_mode,
 )
@@ -30,6 +31,7 @@ class TestStaffHomeHelpers(PgClientTestCase):
     def test_normalize(self) -> None:
         self.assertEqual(normalize_staff_home_mode(None), STAFF_HOME_DASHBOARD)
         self.assertEqual(normalize_staff_home_mode("TABLES_CANVAS"), STAFF_HOME_TABLES_CANVAS)
+        self.assertEqual(normalize_staff_home_mode("WAITER_FLOOR"), STAFF_HOME_WAITER_FLOOR)
         self.assertEqual(normalize_staff_home_mode("weird"), STAFF_HOME_DASHBOARD)
         self.assertEqual(tenant_staff_home_mode(None), STAFF_HOME_DASHBOARD)
 
@@ -82,3 +84,13 @@ class TestStaffHomeSettingsApi(PgClientTestCase):
         self.assertEqual(r2.json().get("staff_home_mode"), STAFF_HOME_TABLES_CANVAS)
         self.session.refresh(self.tenant)
         self.assertEqual(tenant_staff_home_mode(self.tenant), STAFF_HOME_TABLES_CANVAS)
+
+        wf = self.client.put(
+            "/tenant/settings",
+            headers=ah,
+            json={"staff_home_mode": STAFF_HOME_WAITER_FLOOR},
+        )
+        self.assertEqual(wf.status_code, 200, wf.text)
+        self.assertEqual(wf.json().get("staff_home_mode"), STAFF_HOME_WAITER_FLOOR)
+        self.session.refresh(self.tenant)
+        self.assertEqual(tenant_staff_home_mode(self.tenant), STAFF_HOME_WAITER_FLOOR)

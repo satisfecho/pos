@@ -1,7 +1,7 @@
-"""Tenant staff home landing mode (#510).
+"""Tenant staff home landing mode (#510, #523).
 
 Default stays the staff dashboard. Owners may opt into the tables floor canvas
-so table-service sites land on seating after login / brand home.
+or the Waiter floor so table-service sites land on seating after login / brand home.
 """
 
 from __future__ import annotations
@@ -13,7 +13,14 @@ if TYPE_CHECKING:
 
 STAFF_HOME_DASHBOARD = "dashboard"
 STAFF_HOME_TABLES_CANVAS = "tables_canvas"
-VALID_STAFF_HOME_MODES = frozenset({STAFF_HOME_DASHBOARD, STAFF_HOME_TABLES_CANVAS})
+STAFF_HOME_WAITER_FLOOR = "waiter_floor"
+VALID_STAFF_HOME_MODES = frozenset(
+    {
+        STAFF_HOME_DASHBOARD,
+        STAFF_HOME_TABLES_CANVAS,
+        STAFF_HOME_WAITER_FLOOR,
+    }
+)
 
 
 def normalize_staff_home_mode(raw: str | None) -> str:

@@ -134,7 +134,8 @@
     "TALK": "بات کریں",
     "GROUP_CATALOG_TOGGLE": "کیٹلاگ اور انوینٹری کھولیں یا بند کریں",
     "CUSTOMER_DISPLAY": "کسٹمر ڈسپلے",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "WAITER_FLOOR": "ویٹر فلور"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "ریستوران کے صفحات",
@@ -2729,9 +2730,10 @@
     "DISH_READY_ALERT_BROADCAST": "تمام فلور رولز کو براڈکاسٹ کریں",
     "DISH_READY_ALERT_BROADCAST_HINT": "بند (ڈیفالٹ): صرف مقرر ویٹر + مینیجرز؛ بغیر تعیناتی صرف مینیجرز۔ آن: ہر ویٹر/ریسپشن/مالک/ایڈمن تیار اور پک اپ نوٹس سنتا ہے۔",
     "STAFF_HOME_MODE": "لاگ اِن کے بعد اسٹاف ہوم",
-    "STAFF_HOME_MODE_HINT": "لاگ اِن کے بعد اور POS برانڈ پر ٹیپ کرنے پر اسٹاف کہاں جائے۔ سائیڈبار ہوم اب بھی ڈیش بورڈ کھولتا ہے (آن بورڈنگ اور کارڈز)۔ ڈیفالٹ ڈیش بورڈ ہی رکھتا ہے۔",
+    "STAFF_HOME_MODE_HINT": "لاگ اِن اور POS برانڈ پر ٹیپ کے بعد اسٹاف کہاں پہنچے، منتخب کریں۔ Waiter floor سروس کے لیے بہتر ہے؛ فلور پلان سیٹ اپ کے لیے۔ سائڈبار ہوم ڈیش بورڈ ہی کھولتا ہے۔ ڈیفالٹ: ڈیش بورڈ۔",
     "STAFF_HOME_DASHBOARD": "ڈیش بورڈ (ڈیفالٹ)",
-    "STAFF_HOME_TABLES_CANVAS": "فلور پلان (ٹیبل کینوس)"
+    "STAFF_HOME_TABLES_CANVAS": "فلور پلان (ٹیبل کینوس)",
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (سروس پلان)"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← All news",
     "NOT_FOUND_TITLE": "Post not found",
     "NOT_FOUND_BODY": "This article is missing or was renamed. Browse the news list for the latest posts."
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "ویٹر فلور",
+    "SUBTITLE": "ٹیبلز کی براہِ راست صورتحال۔ آرڈر کھولنے یا شروع کرنے کے لیے ٹیبل پر ٹیپ کریں۔ لے آؤٹ اور QR ٹیبل سیٹ اپ میں رہتے ہیں۔",
+    "OPEN_SETUP": "ٹیبل سیٹ اپ",
+    "REFRESH": "تازہ کریں",
+    "LOADING": "فلور لوڈ ہو رہا ہے…",
+    "NO_FLOORS": "ابھی کوئی فلور نہیں",
+    "NO_FLOORS_HINT": "مالک یا ایڈمن سے کہیں کہ ٹیبل سیٹ اپ میں فلور بنائیں اور ٹیبل رکھیں۔",
+    "NO_TABLES": "اس فلور پر کوئی ٹیبل نہیں",
+    "NO_TABLES_HINT": "فلور بدلیں، یا ٹیبل سیٹ اپ میں ٹیبل رکھیں۔"
   }
 }

@@ -134,7 +134,8 @@
     "TALK": "Parlar",
     "GROUP_CATALOG_TOGGLE": "Expandeix o contrau Catàleg i inventari",
     "CUSTOMER_DISPLAY": "Pantalla del client",
-    "CAREERS": "Feina"
+    "CAREERS": "Feina",
+    "WAITER_FLOOR": "Planta de cambrer"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Pàgines del restaurant",
@@ -2872,9 +2873,10 @@
     "DISH_READY_ALERT_BROADCAST": "Difondre a tots els rols de sala",
     "DISH_READY_ALERT_BROADCAST_HINT": "Desactivat (per defecte): només cambrer assignat + managers; sense assignació només managers. Activat: tots els cambrers/recepció/owner/admin senten llest i avís de recollida.",
     "STAFF_HOME_MODE": "Inici del personal després d’iniciar sessió",
-    "STAFF_HOME_MODE_HINT": "Trieu on arriba el personal després d’iniciar sessió i en tocar la marca POS. Inici a la barra lateral continua obrint el tauler (onboarding i targetes). Per defecte es manté el tauler.",
+    "STAFF_HOME_MODE_HINT": "Trieu on aterra el personal després de l'inici de sessió i en tocar la marca POS. Waiter floor és ideal per al servei; el pla manté els propietaris a la configuració. Inici de la barra lateral continua obrint el tauler. Per defecte: tauler.",
     "STAFF_HOME_DASHBOARD": "Tauler (per defecte)",
-    "STAFF_HOME_TABLES_CANVAS": "Plànol de taules (canvas)"
+    "STAFF_HOME_TABLES_CANVAS": "Plànol de taules (canvas)",
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (pla de servei)"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← Totes les notícies",
     "NOT_FOUND_TITLE": "Publicació no trobada",
     "NOT_FOUND_BODY": "Aquest article falta o s’ha reanomenat. Consulteu la llista de notícies."
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "Planta de cambrer",
+    "SUBTITLE": "Estat en viu de les taules. Toca una taula per obrir o iniciar una comanda. El disseny i el QR queden a la configuració de Taules.",
+    "OPEN_SETUP": "Configuració de taules",
+    "REFRESH": "Actualitza",
+    "LOADING": "Carregant la planta…",
+    "NO_FLOORS": "Encara no hi ha plantes",
+    "NO_FLOORS_HINT": "Demana a un propietari o admin que creï una planta i col·loqui taules a la configuració de Taules.",
+    "NO_TABLES": "No hi ha taules en aquesta planta",
+    "NO_TABLES_HINT": "Canvia de planta o col·loca taules a la configuració de Taules."
   }
 }

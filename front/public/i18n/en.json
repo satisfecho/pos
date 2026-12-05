@@ -134,7 +134,8 @@
     "TALK": "Talk",
     "GROUP_CATALOG_TOGGLE": "Expand or collapse Catalog & Inventory",
     "CUSTOMER_DISPLAY": "Customer display",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "WAITER_FLOOR": "Waiter floor"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Restaurant pages",
@@ -2906,9 +2907,10 @@
     "DISH_READY_USER_VIBRATE": "Vibrate on this device",
     "DISH_READY_USER_VIBRATE_HINT": "Saved on this browser only; ignored if tenant vibrate is off.",
     "STAFF_HOME_MODE": "Staff home after login",
-    "STAFF_HOME_MODE_HINT": "Choose where staff land after login and when they tap the POS brand. Sidebar Home still opens the dashboard (onboarding and cards). Default keeps the dashboard.",
+    "STAFF_HOME_MODE_HINT": "Choose where staff land after login and when they tap the POS brand. Waiter floor is best for service staff; floor plan keeps owners on layout setup. Sidebar Home still opens the dashboard (onboarding and cards). Default keeps the dashboard.",
     "STAFF_HOME_DASHBOARD": "Dashboard (default)",
-    "STAFF_HOME_TABLES_CANVAS": "Floor plan (tables canvas)"
+    "STAFF_HOME_TABLES_CANVAS": "Floor plan (tables canvas)",
+    "STAFF_HOME_WAITER_FLOOR": "Waiter floor (service plan)"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",
@@ -4037,5 +4039,16 @@
     "BACK_TO_LIST": "← All news",
     "NOT_FOUND_TITLE": "Post not found",
     "NOT_FOUND_BODY": "This article is missing or was renamed. Browse the news list for the latest posts."
+  },
+  "WAITER_FLOOR": {
+    "TITLE": "Waiter floor",
+    "SUBTITLE": "Live table status. Tap a table to open or start an order. Layout and QR stay in Tables setup.",
+    "OPEN_SETUP": "Tables setup",
+    "REFRESH": "Refresh",
+    "LOADING": "Loading floor…",
+    "NO_FLOORS": "No floors yet",
+    "NO_FLOORS_HINT": "Ask an owner or admin to create a floor and place tables in Tables setup.",
+    "NO_TABLES": "No tables on this floor",
+    "NO_TABLES_HINT": "Switch floor, or place tables in Tables setup."
   }
 }

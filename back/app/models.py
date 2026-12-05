@@ -288,7 +288,7 @@ class Tenant(SQLModel, table=True):
     # How guest/staff surfaces show unit prices (#455): inclusive (default) | exclusive.
     # Stored/billed amounts remain tax-inclusive; payable totals stay server-authoritative.
     price_display_mode: str = Field(default="inclusive", max_length=16)
-    # Staff landing after login / brand home (#510): dashboard (default) | tables_canvas
+    # Staff landing after login / brand home (#510/#523): dashboard | tables_canvas | waiter_floor
     staff_home_mode: str = Field(default="dashboard", max_length=32)
     # Billing customer CSV import match precedence (#467): email_then_tax_id (default) | tax_id_then_email
     billing_customer_import_match: str = Field(default="email_then_tax_id", max_length=32)
@@ -2182,7 +2182,7 @@ class TenantUpdate(SQLModel):
     default_tax_id: int | None = None  # FK to tax.id; system-wide default IVA
     # inclusive (default) | exclusive — display only; billing stays tax-inclusive (#455)
     price_display_mode: str | None = None
-    # dashboard (default) | tables_canvas — staff login / brand home (#510)
+    # dashboard (default) | tables_canvas | waiter_floor — staff login / brand home (#510/#523)
     staff_home_mode: str | None = None
     # email_then_tax_id (default) | tax_id_then_email — billing customer CSV upsert (#467)
     billing_customer_import_match: str | None = None
