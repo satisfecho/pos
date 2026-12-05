@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.11] - 2026-12-05
+
 ### Changed
 
 - **SEO webmaster runbook (#507):** Operator guide `docs/0110-seo-webmaster-submission-runbook.md` (GSC / Bing / Brave); optional bounded IndexNow helper `npm run indexnow:submit`; nginx serves deploy-host IndexNow key as `text/plain` (no keys in git).
