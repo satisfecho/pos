@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Opt-in tenant setting for table-first POS home after login, verified on development.
+- **What was done:** Added `staff_home_mode` (`dashboard` default | `tables_canvas`), Settings Navigation control, login/landing/sidebar brand routing to `/tables/canvas` when opted in, docs and smoke coverage.
+- **What was tested:** Backend unit (2 passed), default brand home Puppeteer PASS, table-first smoke PASS, HTTP `/` 200, front build healthy - overall PASS.
+- **Why closed:** All acceptance criteria passed; tester handed off CLOSED.
+- **Closed at (UTC):** 2026-12-05 18:17
+---
+
 # FloCafe: opt-in table-first POS home
 
 ## GitHub Issues
@@ -5,7 +15,8 @@
 - **510**
 
 ## Status
-- **Implemented** on `development` (agent 010). Awaiting tester.
+- **Implemented** on `development` (agent 010).
+- **Verified:** 2026-12-05T18:17:16Z (UTC) - overall PASS; renamed CLOSED
 
 ## Problem / goal
 Upstream inspiration (FloCafe): offer an **opt-in** staff home that opens on the floor / table map first (instead of the generic dashboard), so table-service restaurants can jump straight into seating and open checks.
@@ -37,3 +48,38 @@ Adaptation goal only - do not copy upstream code. Fit existing Satisfecho tables
 - Work on **`development`**. Add or extend smoke coverage (e.g. tables canvas / login landing Puppeteer) for the chosen slice.
 - If product decisions (which roles, exact route) are unclear, choose a sensible default setting rather than parking unless a hard gate applies (`agents2/TASKS-README.md`).
 - Do not paste upstream diffs, secrets, or PII into the task file or commits.
+
+## Test report
+
+- **Date/time (UTC):** 2026-12-05T18:16:29Z start → 2026-12-05T18:17:16Z end
+- **Log window:** pos-back / pos-front ~2026-12-05T18:16:00Z–18:17:16Z (UTC)
+- **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (+ amvara3 overlay live); `BASE_URL=http://127.0.0.1:14202`; branch `development`
+- **What was tested:** Backend `staff_home_mode` unit tests; default dashboard brand home; table-first login/brand/Home nav smoke; HTTP `/` smoke; current front build health
+
+### Results
+1. **Backend unit (`tests/test_staff_home_mode.py`):** PASS - `2 passed` in 1.66s via `docker exec pos-back python3 -m pytest … -q`
+2. **Default brand home (`test:sidebar-brand-home`):** PASS - `PASS: sidebar POS brand navigates to /dashboard`
+3. **Table-first smoke (`test:staff-home-mode`):** PASS - login landed on `/tables/canvas`; brand + Home assertions; mode restored to `dashboard`
+4. **Manual Settings UI:** SKIP (optional; covered by API toggle in Puppeteer)
+5. **HTTP smoke:** PASS - `curl` `http://127.0.0.1:14202/` → `200`
+6. **Front logs (current):** PASS - after transient mid-edit failures (unrelated #511 kitchen pacing, cleared by 18:13:23Z), latest rebuilds `Application bundle generation complete` (18:14:09Z, 18:14:29Z); no current TS/bundle failure during this test window
+
+### Overall: **PASS**
+
+### Product owner feedback
+Opt-in table-first home works as specified: default stays dashboard, and with `staff_home_mode=tables_canvas` staff land on the floor canvas while Home still opens the dashboard for checklist cards. Safe default and clear restore after the smoke test make this ready for owners who want floor-first POS without breaking others.
+
+### URLs tested
+1. http://127.0.0.1:14202/
+2. http://127.0.0.1:14202/login (staff login during Puppeteer)
+3. http://127.0.0.1:14202/dashboard (default brand home assertion)
+4. http://127.0.0.1:14202/tables/canvas (table-first post-login landing)
+
+### Relevant log excerpts
+```
+pos-back: PUT /tenant/settings status=200 (2026-12-05 18:17:03 / 18:17:13) tenant_id=1
+pos-back: GET /tenant/settings status=200 during staff-home smoke
+pos-front: Application bundle generation complete. [0.435 seconds] - 2026-12-05T18:14:29.051Z
+pytest: 2 passed, 1 warning in 1.66s
+Puppeteer: PASS: staff_home_mode tables_canvas login + brand; Home stays dashboard
+```
