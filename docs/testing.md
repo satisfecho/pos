@@ -193,6 +193,17 @@ npm run test:delivery-checkout --prefix front
 - **Env:** `BASE_URL`, `TENANT_ID` (default `1`), `HEADLESS`. No login.
 - Leaves one public delivery order per successful run (demo hygiene OK).
 
+### 2a5. Public product detail sheet (delivery)
+
+Smoke for guest product detail on **`/delivery/:tenantId`**: open detail from product name (mobile viewport), hero image/placeholder, add-from-detail, ArrowRight/swipe neighbour, close via Escape / backdrop / X. Does not place an order.
+
+```bash
+npm run test:public-product-detail --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 TENANT_ID=1 node front/scripts/test-public-product-detail.mjs
+```
+
+- **Env:** `BASE_URL`, `TENANT_ID` (default `1`), `CHROME_PATH` / Chromium, `HEADLESS`. No login.
+
 ---
 
 ### 2a3b. Public Satisfecho Delivery track (invalid token)
@@ -880,6 +891,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:order-comments` | `scripts/test-order-comments.mjs` (public Take Away menu: item + order comments → kitchen `.item-notes` / `.order-notes`; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
 | `test:courier-actions` | `scripts/test-courier-actions.mjs` (courier portal status actions; `COURIER_EMAIL` / `COURIER_PASSWORD`, defaults `courier-test-phase1@amvara.de` / `secret` - also in `config.env.example`) |
 | `test:delivery-checkout` | `scripts/test-delivery-checkout.mjs` (public `/delivery/:tenantId` menu → cart → address → create; no login; see `docs/0053`) |
+| `test:public-product-detail` | `scripts/test-public-product-detail.mjs` (public delivery product detail: hero, swipe/next, X/Escape/backdrop close; mobile viewport; no login) |
 | `test:delivery-track` | `scripts/test-delivery-track.mjs` (public `/delivery/:tenantId/track` invalid-token / error-state; see `docs/0053`) |
 | `test:staff-delivery` | `scripts/test-staff-delivery.mjs` (staff `/staff/orders`: create Satisfecho Delivery + edit address/phone; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
 | `test:api-docs` | `scripts/test-api-docs.mjs` (Swagger `/api/docs` + OpenAPI; no login) |

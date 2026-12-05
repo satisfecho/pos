@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+## [2.3.4] - 2026-12-05
+
+### Added
+
+- **Public menu product detail (#499):** Guests on Satisfecho Delivery and table QR menus open a full-screen product sheet with a large image, optional description/ingredients, swipe or prev/next between neighbours, and close via X, backdrop, or Escape. Add-to-cart from the sheet still feeds checkout. Smoke: `npm run test:public-product-detail`.
+
 ## [2.3.3] - 2026-12-05
 
 ### Added

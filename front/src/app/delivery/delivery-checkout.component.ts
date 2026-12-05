@@ -25,6 +25,7 @@ import {
   TenantSummary,
 } from '../services/api.service';
 import { PublicGuestHeaderComponent } from '../shared/public-guest-header.component';
+import { PublicProductDetailSheetComponent } from '../shared/public-product-detail-sheet.component';
 import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
 import { publicBookRouterLink } from '../shared/public-book-path';
 import { LanguageService } from '../services/language.service';
@@ -43,7 +44,14 @@ type CheckoutStep = 'menu' | 'cart' | 'address' | 'pay' | 'success';
 @Component({
   selector: 'app-delivery-checkout',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    TranslateModule,
+    PublicGuestHeaderComponent,
+    LegalLinksComponent,
+    PublicProductDetailSheetComponent,
+  ],
   templateUrl: './delivery-checkout.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './delivery-checkout.component.scss'],
@@ -69,6 +77,10 @@ export class DeliveryCheckoutComponent implements OnInit, OnDestroy {
 
   step = signal<CheckoutStep>('menu');
   cart = signal<CartLine[]>([]);
+  /** Product detail sheet (guest menu). */
+  selectedProduct = signal<PublicTenantMenuProduct | null>(null);
+  /** Category id for swipe neighbours when detail is open. */
+  selectedProductCategoryId = signal<string | null>(null);
 
   customerName = '';
   customerPhone = '';
@@ -301,7 +313,76 @@ export class DeliveryCheckoutComponent implements OnInit, OnDestroy {
     return url.startsWith('/') ? `${base}${url}` : `${base}/${url}`;
   }
 
-  addToCart(product: PublicTenantMenuProduct): void {
+  detailImageUrl(product: PublicTenantMenuProduct): string | null {
+    return product.image_url ? this.productImageUrl(product.image_url) : null;
+  }
+
+  detailListPriceLabel(product: PublicTenantMenuProduct): string | null {
+    if (product.list_price_cents == null || product.list_price_cents <= product.price_cents) {
+      return null;
+    }
+    return formatMoneyCents(this.translate, product.list_price_cents, this.menu()?.currency);
+  }
+
+  detailAddLabel(product: PublicTenantMenuProduct): string {
+    if (!product.available) {
+      return this.translate.instant('DELIVERY_CHECKOUT.UNAVAILABLE');
+    }
+    return `${this.translate.instant('DELIVERY_CHECKOUT.ADD')} · ${this.formatPrice(product)}`;
+  }
+
+  private neighbourProducts(): PublicTenantMenuProduct[] {
+    const catId = this.selectedProductCategoryId();
+    const cats = this.menu()?.categories ?? [];
+    const cat = cats.find((c) => c.id === catId);
+    return cat?.products ?? [];
+  }
+
+  private selectedNeighbourIndex(): number {
+    const product = this.selectedProduct();
+    if (!product) return -1;
+    return this.neighbourProducts().findIndex((p) => p.id === product.id);
+  }
+
+  canDetailPrev = computed(() => this.selectedNeighbourIndex() > 0);
+  canDetailNext = computed(() => {
+    const idx = this.selectedNeighbourIndex();
+    const list = this.neighbourProducts();
+    return idx >= 0 && idx < list.length - 1;
+  });
+
+  openProductDetail(product: PublicTenantMenuProduct, categoryId: string): void {
+    this.selectedProduct.set(product);
+    this.selectedProductCategoryId.set(categoryId);
+  }
+
+  closeProductDetail(): void {
+    this.selectedProduct.set(null);
+    this.selectedProductCategoryId.set(null);
+  }
+
+  detailPrev(): void {
+    const idx = this.selectedNeighbourIndex();
+    if (idx <= 0) return;
+    this.selectedProduct.set(this.neighbourProducts()[idx - 1]);
+  }
+
+  detailNext(): void {
+    const list = this.neighbourProducts();
+    const idx = this.selectedNeighbourIndex();
+    if (idx < 0 || idx >= list.length - 1) return;
+    this.selectedProduct.set(list[idx + 1]);
+  }
+
+  addToCartFromDetail(): void {
+    const product = this.selectedProduct();
+    if (!product?.available) return;
+    this.addToCart(product);
+    this.closeProductDetail();
+  }
+
+  addToCart(product: PublicTenantMenuProduct, event?: Event): void {
+    event?.stopPropagation();
     if (!product.available) return;
     this.cart.update((lines) => {
       const idx = lines.findIndex((l) => l.product.id === product.id);

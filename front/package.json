@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js",
@@ -73,6 +73,7 @@
     "test:my-shift-clock-qr": "node scripts/test-my-shift-clock-qr.mjs",
     "test:courier-actions": "node scripts/test-courier-actions.mjs",
     "test:delivery-checkout": "node scripts/test-delivery-checkout.mjs",
+    "test:public-product-detail": "node scripts/test-public-product-detail.mjs",
     "test:delivery-track": "node scripts/test-delivery-track.mjs",
     "test:staff-delivery": "node scripts/test-staff-delivery.mjs",
     "test:paywall": "node scripts/test-paywall.mjs",

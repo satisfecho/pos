@@ -98,7 +98,14 @@
               @if (isCategoryExpanded(cat.id)) {
                 <ul class="delivery-product-list" [id]="categoryPanelId(cat.id)">
                   @for (product of cat.products; track product.id) {
-                    <li class="delivery-product">
+                    <li
+                      class="delivery-product"
+                      role="button"
+                      tabindex="0"
+                      (click)="openProductDetail(product, cat.id)"
+                      (keydown.enter)="openProductDetail(product, cat.id)"
+                      (keydown.space)="$event.preventDefault(); openProductDetail(product, cat.id)"
+                    >
                       @if (product.image_url) {
                         <img
                           class="delivery-product-image"
@@ -122,7 +129,7 @@
                           type="button"
                           class="btn btn-secondary delivery-add-btn"
                           [disabled]="!product.available"
-                          (click)="addToCart(product)"
+                          (click)="addToCart(product, $event)"
                         >
                           {{
                             product.available
@@ -388,5 +395,25 @@
         </button>
       </div>
     }
+  }
+
+  @if (selectedProduct(); as detailProduct) {
+    <app-public-product-detail-sheet
+      [productName]="detailProduct.name"
+      [imageUrl]="detailImageUrl(detailProduct)"
+      [priceLabel]="formatPrice(detailProduct)"
+      [listPriceLabel]="detailListPriceLabel(detailProduct)"
+      [promoLabel]="detailProduct.promo_label ?? null"
+      [description]="detailProduct.description"
+      [stockLeft]="stockLeft(detailProduct)"
+      [addLabel]="detailAddLabel(detailProduct)"
+      [addDisabled]="!detailProduct.available"
+      [canGoPrev]="canDetailPrev()"
+      [canGoNext]="canDetailNext()"
+      (closed)="closeProductDetail()"
+      (prev)="detailPrev()"
+      (next)="detailNext()"
+      (add)="addToCartFromDetail()"
+    />
   }
 </div>

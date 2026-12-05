@@ -121,6 +121,17 @@
   align-items: flex-start;
   padding: 0.75rem 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.delivery-product:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.delivery-product:focus-visible {
+  outline: 2px solid var(--color-primary, #0f766e);
+  outline-offset: 2px;
 }
 
 .delivery-product-image {
