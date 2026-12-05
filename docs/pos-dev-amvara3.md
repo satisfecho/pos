@@ -66,6 +66,25 @@ Symptom: `git-sync-development.sh` wrote `tmp/agent-git-sync-blocked.txt` (`unme
 
 Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 decision), `git add CHANGELOG.md`, `git pull --rebase --autostash origin development` to `21c44aeec`, removed the block stamp. Local Angular 22 WIP remains uncommitted on the host (expected until #459 finishes).
 
+### Incident 2026-12-06 (~00:40 CET) - issues look stuck; autoshelve thrash
+
+**Symptom:** ~12 open GitHub issues (`#512`–`#524`, plus parked `#468`) looked idle. Labels said `agent:wip` / `agent:planned` / `agent:untested`, but the live queue on amvara3 had almost no matching task files.
+
+**Loop health:** Process **alive** (legacy `nohup`, not systemd). `git_sync_block=no`. `AGENT_PROMOTE=1` in `tmp/pos-cursor-loop.env`. Feature coder **was** running (e.g. `#516`, `#524`).
+
+**Root cause:** Agents implemented work and left large dirty trees **uncommitted**. The next `git-sync-development.sh` hit the autoshelve threshold (~40 paths), pushed `wip/agent-host-autoshelve-20261205T*`, then **hard-reset** `development` to `origin/development`. That wiped FEAT/WIP/UNTESTED files and product changes from the worktree. Agents re-implemented the same issues; front briefly failed mid-edit (`FloorDecoration` / waiter TS errors). About **20** autoshelve branches were created that night.
+
+**Why GitHub looked frozen:** Issue labels stayed on `agent:wip` while the task files lived only on autoshelve branches. Epics `#512` / `#519` are tracking-only. `#468` is correctly parked **waiting for human** (fiscal unlock).
+
+**Fix applied 2026-12-06:**
+1. Stopped the legacy loop.
+2. Restored the tip autoshelve (`wip/agent-host-autoshelve-20261205T2337Z`) onto `development` and reattached missing UNTESTED/WIP shells from earlier shelves (`#513`–`#516`, `#518`, `#520`–`#522`, `#524`, FEAT `#517`).
+3. Committed and pushed: `f6b5043ff` (*Recover agent autoshelve work…*).
+4. Raised host thresholds in `tmp/pos-cursor-loop.env`: `AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD=80`, `AGENT_GIT_SYNC_AUTOSHELVE_CHANGELOG_MIN=35`.
+5. Restarted the background loop.
+
+**Hard rule (repeat):** Agents must **commit** (or finish via **007**) before the dirty path count approaches the autoshelve threshold. Prefer fewer parallel FEAT runs when the tree is already dirty. Do not treat “loop pid alive” as “issues are advancing”.
+
 ### Health check 2026-11-30 (~08:35 CET)
 
 | Check | Result |
