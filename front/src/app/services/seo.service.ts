@@ -14,42 +14,47 @@ export interface SeoPageConfig {
 
 const BRAND = 'Satisfecho';
 const DEFAULT_DESCRIPTION =
-  'Open-source restaurant platform — QR menus, ordering, reservations, payments, kitchen & bar displays, shifts, inventory, and reports.';
+  'Satisfecho POS: open-source restaurant point of sale — QR menus, ordering, reservations, payments, kitchen & bar displays, shifts, inventory, and reports. Self-host or try the demo.';
 const OG_IMAGE_PATH = '/og-image.png';
 
 /** Exact marketing / public shell pages with fixed English meta (crawler-friendly). */
 const MARKETING_PAGES: Record<string, Omit<SeoPageConfig, 'path'>> = {
   '/': {
-    title: `${BRAND} — Open-source restaurant platform`,
+    title: `${BRAND} POS — Open-source restaurant point of sale`,
     description: DEFAULT_DESCRIPTION,
   },
   '/features': {
-    title: `Features — ${BRAND}`,
+    title: `Restaurant POS features — ${BRAND}`,
     description:
-      'Everything Satisfecho offers: QR menus, online payments, kitchen displays, shift planning, inventory, and more — one platform for guests, staff, and owners.',
+      'Satisfecho POS features: QR menus, online payments, kitchen displays, shift planning, inventory, reservations, and more — one open-source platform for guests, staff, and owners.',
   },
   '/about': {
-    title: `About us — ${BRAND}`,
+    title: `About Satisfecho POS — ${BRAND}`,
     description:
-      'Satisfecho is an open-source restaurant platform operated by Amvara Consulting S.L. Learn who we are and how the product helps restaurants.',
+      'Satisfecho POS is an open-source restaurant point of sale operated by Amvara Consulting S.L. Learn who we are and how the product helps restaurants.',
+  },
+  '/pricing': {
+    title: `Pricing — ${BRAND} POS`,
+    description:
+      'Satisfecho POS pricing: free QR-menu starting options, hosted SaaS plans, and self-host under AGPLv3 with no Satisfecho license fee.',
   },
   '/news': {
-    title: `News — ${BRAND}`,
+    title: `News — ${BRAND} POS`,
     description:
-      'Product news from Satisfecho: weekly changelog digests and shipping milestones. Newest posts first — no login required.',
+      'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
   },
   '/blog': {
-    title: `News — ${BRAND}`,
+    title: `News — ${BRAND} POS`,
     description:
-      'Product news from Satisfecho: weekly changelog digests and shipping milestones. Newest posts first — no login required.',
+      'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
   },
   '/register': {
-    title: `Create your restaurant — ${BRAND}`,
-    description: `Sign up for ${BRAND} and launch QR menus, ordering, and reservations for your restaurant.`,
+    title: `Create your restaurant — ${BRAND} POS`,
+    description: `Sign up for ${BRAND} POS and launch QR menus, ordering, and reservations for your restaurant.`,
   },
   '/signup': {
-    title: `Create your restaurant — ${BRAND}`,
-    description: `Sign up for ${BRAND} and launch QR menus, ordering, and reservations for your restaurant.`,
+    title: `Create your restaurant — ${BRAND} POS`,
+    description: `Sign up for ${BRAND} POS and launch QR menus, ordering, and reservations for your restaurant.`,
   },
   '/orders': {
     title: `Order online — ${BRAND}`,
@@ -57,11 +62,11 @@ const MARKETING_PAGES: Record<string, Omit<SeoPageConfig, 'path'>> = {
   },
   '/terms': {
     title: `Terms of service — ${BRAND}`,
-    description: `Terms of service for the ${BRAND} restaurant platform.`,
+    description: `Terms of service for the ${BRAND} restaurant POS platform.`,
   },
   '/privacy': {
     title: `Privacy policy — ${BRAND}`,
-    description: `Privacy policy for the ${BRAND} restaurant platform.`,
+    description: `Privacy policy for the ${BRAND} restaurant POS platform.`,
   },
 };
 

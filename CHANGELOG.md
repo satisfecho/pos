@@ -14,6 +14,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+## [2.3.6] - 2026-12-05
+
+### Added
+
+- **Discoverability / SEO (#501):** Public `llms.txt` (and `/.well-known/llms.txt`) as `text/plain`; sitemap adds `/pricing` and `/signup`; JSON-LD Organization + SoftwareApplication on the landing shell; stronger POS keywords in titles/meta; docs checklist in `docs/0055-public-seo.md`.
+
 ## [2.3.5] - 2026-12-05
 
 ### Added

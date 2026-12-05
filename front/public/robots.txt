@@ -1,12 +1,18 @@
-# Satisfecho public site — https://satisfecho.de
+# Satisfecho POS public site - https://satisfecho.de
 User-agent: *
 Allow: /
 Allow: /features
+Allow: /about
+Allow: /pricing
+Allow: /news
+Allow: /blog
 Allow: /register
 Allow: /signup
 Allow: /terms
 Allow: /privacy
 Allow: /orders
+Allow: /llms.txt
+Allow: /.well-known/llms.txt
 Allow: /book/
 Allow: /public-menu/
 Allow: /delivery/
@@ -15,7 +21,7 @@ Allow: /feedback/
 Allow: /menu/
 Allow: /reservation
 
-# Staff / auth portals — prefer not to index app shells
+# Staff / auth portals - prefer not to index app shells
 Disallow: /login
 Disallow: /forgot-password
 Disallow: /reset-password

@@ -21,6 +21,8 @@ _A point-of-sale system with a customer-facing menu, table management, and reser
 
 **[Try the live demo →](https://satisfecho.de/)**
 
+**Discoverability:** Live site [satisfecho.de](https://satisfecho.de/). For crawlers and AI assistants, see [`/llms.txt`](https://satisfecho.de/llms.txt) and [docs/0055-public-seo.md](docs/0055-public-seo.md). Search tip: **"Satisfecho POS"** / **"open-source restaurant POS"**.
+
 ---
 </div>
 
