@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
-- **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid** unless `AGENT_PROMOTE_FORCE=1` or security/urgent auto-force. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
+- **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid**. Only human `AGENT_PROMOTE_FORCE=1` bypasses the night window; security/urgent auto-force skips the 24h cadence but still waits for night. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
 - **Agent loop host env file:** `start-pos-cursor-loop-background.sh` loads optional `tmp/pos-cursor-loop.env` so amvara3 can keep `AGENT_PROMOTE=1` across watchdog restarts.
 
 ## [2.3.13] - 2026-12-05

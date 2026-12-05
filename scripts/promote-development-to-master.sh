@@ -14,8 +14,8 @@
 #   AGENT_PROMOTE_WINDOW_START         Window start HH:MM inclusive (default: 02:00).
 #   AGENT_PROMOTE_WINDOW_END           Window end HH:MM exclusive (default: 05:00).
 #   AGENT_PROMOTE_WINDOW_TZ            IANA timezone for the window (default: Europe/Madrid).
-#   AGENT_PROMOTE_FORCE=1              Ignore cadence and night window; still no-ops if up to date.
-#   AGENT_PROMOTE_SECURITY_FORCE=0      Disable auto-force for verified security / production-urgent (default: on).
+#   AGENT_PROMOTE_FORCE=1              Human ship-now: ignore cadence AND night window.
+#   AGENT_PROMOTE_SECURITY_FORCE=0      Disable auto cadence-bypass for verified security / production-urgent (default: on).
 #   AGENT_PROMOTE_DRY_RUN=1            Print plan only; no merge/push/release.
 #   AGENT_PROMOTE_CREATE_RELEASE=0     Skip GitHub release creation (default: create if missing).
 #   AGENT_PROMOTE_WAIT_DEPLOY=1        Poll "Deploy to amvara9" until completed (default: 0).
@@ -26,8 +26,9 @@
 #
 # Auto-force (security / urgent): when development is ahead and a pending commit
 # references issue #N that is labeled security or production-urgent, and a CLOSED
-# task for #N exists (agents2/tasks or done/), cadence and night window are ignored so
-# verified security fixes ship to master (and amvara9) without waiting.
+# task for #N exists (agents2/tasks or done/), the 24h cadence is skipped so the
+# fix can ship in the next night window. Night window still applies. Only
+# AGENT_PROMOTE_FORCE=1 (human) bypasses the night window.
 
 set -euo pipefail
 
@@ -43,7 +44,15 @@ WINDOW_ENABLED="${AGENT_PROMOTE_WINDOW:-1}"
 WINDOW_START="${AGENT_PROMOTE_WINDOW_START:-02:00}"
 WINDOW_END="${AGENT_PROMOTE_WINDOW_END:-05:00}"
 WINDOW_TZ="${AGENT_PROMOTE_WINDOW_TZ:-Europe/Madrid}"
-FORCE="${AGENT_PROMOTE_FORCE:-0}"
+# Human force only — security auto-force must not copy this into WINDOW_BYPASS.
+HUMAN_FORCE="${AGENT_PROMOTE_FORCE:-0}"
+CADENCE_BYPASS=0
+WINDOW_BYPASS=0
+if [[ "$HUMAN_FORCE" == "1" ]]; then
+  CADENCE_BYPASS=1
+  WINDOW_BYPASS=1
+  PROMOTE_REASON="forced"
+fi
 SECURITY_FORCE="${AGENT_PROMOTE_SECURITY_FORCE:-1}"
 DRY_RUN="${AGENT_PROMOTE_DRY_RUN:-0}"
 CREATE_RELEASE="${AGENT_PROMOTE_CREATE_RELEASE:-1}"
@@ -83,10 +92,11 @@ issue_is_security_or_urgent() {
   [[ "$labels" == *security* || "$labels" == *production-urgent* ]]
 }
 
-# If pending commits reference a verified security / production-urgent CLOSED issue, force promote.
+# If pending commits reference a verified security / production-urgent CLOSED issue,
+# skip the 24h cadence only. Night window still applies unless HUMAN_FORCE=1.
 maybe_auto_force_security_urgent() {
   local num nums reason=""
-  if [[ "$FORCE" == "1" ]]; then
+  if [[ "$CADENCE_BYPASS" == "1" ]]; then
     return 0
   fi
   if [[ "$SECURITY_FORCE" != "1" ]]; then
@@ -108,14 +118,14 @@ maybe_auto_force_security_urgent() {
       continue
     fi
     if issue_is_security_or_urgent "$num"; then
-      FORCE=1
+      CADENCE_BYPASS=1
       PROMOTE_REASON="security/urgent #${num}"
       reason="issue #${num} (security or production-urgent) has CLOSED task"
       break
     fi
   done <<< "$nums"
-  if [[ "$FORCE" == "1" && -n "$reason" ]]; then
-      log "auto-force: ${reason} - promote now (skip ${INTERVAL_HOURS}h cadence and night window)"
+  if [[ -n "$reason" ]]; then
+    log "auto cadence-bypass: ${reason} - skip ${INTERVAL_HOURS}h wait; night window still applies (AGENT_PROMOTE_FORCE=1 to ship now)"
   fi
 }
 
@@ -214,14 +224,14 @@ maybe_auto_force_security_urgent
 MASTER_EPOCH="$(git log -1 --format=%ct origin/master)"
 NOW_EPOCH="$(date +%s)"
 AGE_HOURS=$(( (NOW_EPOCH - MASTER_EPOCH) / 3600 ))
-log "master tip age ≈ ${AGE_HOURS}h (interval=${INTERVAL_HOURS}h force=${FORCE} reason=${PROMOTE_REASON})"
+log "master tip age ≈ ${AGE_HOURS}h (interval=${INTERVAL_HOURS}h cadence_bypass=${CADENCE_BYPASS} window_bypass=${WINDOW_BYPASS} reason=${PROMOTE_REASON})"
 
-if [[ "$FORCE" != "1" && "$AGE_HOURS" -lt "$INTERVAL_HOURS" ]]; then
+if [[ "$CADENCE_BYPASS" != "1" && "$AGE_HOURS" -lt "$INTERVAL_HOURS" ]]; then
   log "skip: cadence not due yet (${AGE_HOURS}h < ${INTERVAL_HOURS}h). Set AGENT_PROMOTE_FORCE=1 to promote now."
   exit 2
 fi
 
-if [[ "$FORCE" != "1" && "$WINDOW_ENABLED" != "0" ]]; then
+if [[ "$WINDOW_BYPASS" != "1" && "$WINDOW_ENABLED" != "0" ]]; then
   NOW_HHMM="$(TZ="$WINDOW_TZ" date +%H:%M)"
   log "night window ${WINDOW_START}-${WINDOW_END} ${WINDOW_TZ} (now ${NOW_HHMM}; end exclusive)"
   if ! AGENT_PROMOTE_WINDOW=1 \
