@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Waiter floor needed a takeaway-only **Picked up** action so counter orders could leave the ready strip without using dine-in Delivered or the courier path.
+- **What was done:** Added `/waiter` **Picked up** (`waiter-floor-picked-up`) for Take away / counter handoff via `PUT /orders/{id}/status` → `completed`; hid it on dine-in; updated docs `0116`/`0053` and i18n.
+- **What was tested:** Puppeteer `test-waiter-floor.mjs` API + UI checks PASS (order 696 completed; Take Away visible, dine-in hidden); courier login unchanged; docs/i18n/front build PASS.
+- **Why closed:** All acceptance criteria passed.
+- **Closed at (UTC):** 2026-12-06 15:53
+---
+
 # Waiter floor: Picked up button only for takeaway / counter delivery orders
 
 ## GitHub Issues
@@ -38,3 +48,43 @@ Docs: `docs/0116-waiter-floor-design.md` (P2 #554); channel notes in `docs/0053-
 5. Confirm `/courier` still owns delivery `picked_up` → `out_for_delivery` (no change).
 6. Docs to gate: `docs/0116-waiter-floor-design.md`, `docs/0053-satisfecho-delivery-order-channel.md`. No new handbook screenshots required (control is a primary button on existing table detail; optional follow-up if design wants a shot).
 7. Front build: no TS errors in `docker logs --since 10m pos-front` for waiter-floor.
+
+## Test report
+
+- **Date/time (UTC):** 2026-12-06T15:49:58Z start; finished 2026-12-06T15:53:10Z. Log window ~15:46-15:53 UTC.
+- **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` on amvara3-style host; `BASE_URL=http://127.0.0.1:14202`; branch `development`; `HEADLESS=1`; demo login from `config.env`.
+- **What was tested:** Takeaway **Picked up** on `/waiter` (#554): Puppeteer `test-waiter-floor.mjs` API complete path; UI visibility on Take Away vs dine-in + tap; `/courier/login` still reachable; docs `0116`/`0053`; i18n keys; front build health.
+
+### Results
+1. Stack up on 14202 + demo credentials - **PASS** (HTTP 200 on `/`).
+2. `HEADLESS=1 node front/scripts/test-waiter-floor.mjs` - **PASS** (`Picked-up API OK (#554): order 696 → completed`; `pickedUpApiOk: true`). First run soft-WARN without seed; after seeding Take Away open ready order, API path green.
+3. Manual/UI Take Away ready order shows `data-testid="waiter-floor-picked-up"`; tap completes with success cue; button clears - **PASS** (focused Puppeteer UI check).
+4. Dine-in table (T05/T01) hides **Picked up** - **PASS**.
+5. `/courier/login` still loads (courier ownership unchanged) - **PASS**.
+6. Docs gate `docs/0116-waiter-floor-design.md` + `docs/0053-satisfecho-delivery-order-channel.md` mention #554 / counter Picked up vs courier - **PASS**. No new handbook screenshots required.
+7. Front build: transient TS errors at 15:46 UTC for unrelated #564 `canFreeNow` mid-edit; subsequent builds **Application bundle generation complete** (last 15:49:10Z) with no waiter-floor #554 errors during test window - **PASS**.
+8. i18n `WAITER_FLOOR.PICKED_UP` / `PICKING_UP` / `PICKED_UP_OK` / `PICKED_UP_FAIL` present in all locale JSON files - **PASS**.
+
+- **Overall:** **PASS**
+- **Product owner feedback:** Counter handoff is clear: **Picked up** appears only on Take Away when ready, completes via the same staff Orders status API, and stays off dine-in and courier flows. Seeding a ready Take Away order was needed for full smoke; consider a durable demo takeaway open-order seed so the suite does not soft-skip.
+- **URLs tested:**
+  1. http://127.0.0.1:14202/login?tenant=1
+  2. http://127.0.0.1:14202/dashboard
+  3. http://127.0.0.1:14202/waiter
+  4. http://127.0.0.1:14202/courier/login
+  5. http://127.0.0.1:14202/api/token (staff API seed/login)
+  6. http://127.0.0.1:14202/api/orders (list / status)
+
+### Relevant log excerpts
+```
+Picked-up API OK (#554): order 696 → completed
+pickedUpApiOk: true
+PASS: Waiter floor hub ... takeaway picked-up (#554) ...
+Take Away Picked up visible: true
+Dine-in Picked up visible: false
+Toast/body success cue: true
+Picked up still visible: false
+PASS: #554 UI checks
+pos-back: PUT /orders/696/status status=200 (15:52:14Z API; 15:53:04Z UI tap)
+pos-front: Application bundle generation complete ... 2026-12-06T15:49:10.948Z
+```
