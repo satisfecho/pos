@@ -25,3 +25,4 @@ Exposed on `GET/PUT /tenant/settings`.
 - Backend: `back/tests/test_staff_home_mode.py`
 - Smoke (tables canvas): `npm run test:staff-home-mode --prefix front`
 - Smoke (waiter floor home, #523): `npm run test:staff-home-waiter-floor --prefix front`
+- Smoke (shared header alignment across Orders / Waiter / Tables canvas, #526): `npm run test:staff-pos-header-alignment --prefix front`

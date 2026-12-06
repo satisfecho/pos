@@ -5,7 +5,7 @@ import { QRCodeComponent } from 'angularx-qrcode';
 import { ApiService, Table, TenantSettings, Floor, TableActivateResponse, User } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
-import { StaffPosToolbarComponent } from '../shared/staff-pos-toolbar.component';
+import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
@@ -46,12 +46,10 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 @Component({
   selector: 'app-tables',
   standalone: true,
-  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
+  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
-        <div class="page-header page-header--staff-flow">
-          <app-staff-pos-toolbar />
-          <div class="page-header-row">
+        <app-staff-pos-page-header>
           <div class="header-left">
             <h1>{{ 'TABLES.TITLE' | translate }}</h1>
             <a routerLink="/waiter" class="btn btn-ghost btn-sm" data-testid="tables-waiter-floor-link">
@@ -122,8 +120,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
               </div>
             </div>
           }
-          </div>
-        </div>
+        </app-staff-pos-page-header>
 
         <div class="content">
           @if (showForm()) {
@@ -921,21 +918,8 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
       color: var(--color-text-muted);
       line-height: 1.35;
     }
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
-    .page-header.page-header--staff-flow {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-    }
-    .page-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
     .header-left { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-    .page-header h1 { font-size: 1.5rem; font-weight: 600; color: var(--color-text); margin: 0; }
+    h1 { font-size: 1.5rem; font-weight: 600; color: var(--color-text); margin: 0; }
     .view-toggle { display: flex; gap: 2px; }
     .view-toggle .btn { display: inline-flex; align-items: center; gap: 6px; }
     .view-toggle .btn.active { background: var(--color-bg); color: var(--color-text); font-weight: 500; }

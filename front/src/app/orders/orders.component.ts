@@ -26,7 +26,7 @@ import { PrintBridgeService } from '../services/print-bridge.service';
 import { Subscription } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
 import { SidebarComponent } from '../shared/sidebar.component';
-import { StaffPosToolbarComponent } from '../shared/staff-pos-toolbar.component';
+import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { OfflineCashSaleComponent } from './offline-cash-sale.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -53,12 +53,10 @@ ModuleRegistry.registerModules([
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [AgGridAngular, SidebarComponent, StaffPosToolbarComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent],
+  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent],
   template: `
     <app-sidebar>
-        <div class="page-header page-header--staff-flow">
-          <app-staff-pos-toolbar />
-          <div class="page-header-row">
+        <app-staff-pos-page-header>
             <h1>{{ 'ORDERS.TITLE' | translate }}</h1>
             <div class="page-header-actions">
               @if (canUpdateStatus()) {
@@ -73,8 +71,7 @@ ModuleRegistry.registerModules([
                 {{ 'ORDERS.REFRESH' | translate }}
               </button>
             </div>
-          </div>
-        </div>
+        </app-staff-pos-page-header>
 
         <div class="content">
           @if (canMarkPaid() && canUpdateStatus()) {
@@ -1697,19 +1694,8 @@ ModuleRegistry.registerModules([
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5); }
-    .page-header.page-header--staff-flow {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-    }
-    .page-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-4);
-    }
-    .page-header h1 { font-size: 1.5rem; font-weight: 600; color: var(--color-text); margin: 0; }
+    /* Title styles for content projected into app-staff-pos-page-header (#526). */
+    h1 { font-size: 1.5rem; font-weight: 600; color: var(--color-text); margin: 0; }
 
     .orders-table-scope-banner {
       display: flex;

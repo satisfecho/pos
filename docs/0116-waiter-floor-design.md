@@ -48,6 +48,10 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 | **Waiter floor** (new) | Waiter, receptionist, floor roles | Run service: plan + reservations + open orders |
 | **Tables setup** (existing) | Owner, admin | Layout, QR print, PIN, floor surcharge, import |
 
+### Shared staff POS header (#526)
+
+Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and Tables canvas (`/tables/canvas`) share `app-staff-pos-page-header` (wraps `app-staff-pos-toolbar`). The segment bar lives in a fixed toolbar slot so switching routes does not shift the Orders / Waiter Floor / Tables controls. Smoke: `npm run test:staff-pos-header-alignment --prefix front`.
+
 ## Out of scope (first release)
 
 - Replacing kitchen or bar display.

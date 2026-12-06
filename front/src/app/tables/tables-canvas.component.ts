@@ -35,7 +35,7 @@ import { SidebarComponent } from '../shared/sidebar.component';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { StaffPosToolbarComponent } from '../shared/staff-pos-toolbar.component';
+import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
@@ -64,14 +64,12 @@ const STAFF_ORDERS_ROLES = new Set([
 @Component({
   selector: 'app-tables-canvas',
   standalone: true,
-  imports: [FormsModule, SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule, LowerCasePipe, ConfirmationModalComponent, FocusFirstInputDirective],
+  imports: [FormsModule, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, LowerCasePipe, ConfirmationModalComponent, FocusFirstInputDirective],
   template: `
     <app-sidebar>
       <div class="canvas-container tables-canvas--tablet" data-testid="tables-canvas-root">
-        <!-- Header: same options as /tables -->
-        <div class="page-header page-header--staff-flow" data-testid="tables-canvas-header">
-          <app-staff-pos-toolbar />
-          <div class="page-header-row">
+        <!-- Shared staff POS header (#526); sticky so view options stay visible when scrolling. -->
+        <app-staff-pos-page-header [sticky]="true" testId="tables-canvas-header">
           <div class="header-left">
             <h1>{{ 'TABLES.TITLE' | translate }}</h1>
             <a routerLink="/waiter" class="btn btn-ghost btn-sm" data-testid="tables-canvas-waiter-floor-link">
@@ -149,8 +147,7 @@ const STAFF_ORDERS_ROLES = new Set([
               </button>
             }
           </div>
-          </div>
-        </div>
+        </app-staff-pos-page-header>
         <!-- Fixed-height strip: show/hide must not move the canvas (join drag uses getBoundingClientRect). -->
         <div class="canvas-status-hints" aria-live="polite">
           @if (floors().length > 0) {
@@ -1072,33 +1069,7 @@ const STAFF_ORDERS_ROLES = new Set([
       pointer-events: none;
     }
 
-    /* Page Header - matches app style; sticky so view options stay visible when scrolling to shape palette */
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-4);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--color-bg);
-      padding: var(--space-2) 0;
-    }
-
-    .page-header.page-header--staff-flow {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-    }
-
-    .page-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
+    /* Title/actions projected into app-staff-pos-page-header (#526). */
     .header-left {
       display: flex;
       align-items: center;
@@ -1756,10 +1727,6 @@ const STAFF_ORDERS_ROLES = new Set([
 
     /* ========== DESKTOP STYLES (min-width: 768px) ========== */
     @media (min-width: 768px) {
-      .page-header {
-        flex-direction: row;
-      }
-
       .header-actions {
         flex-direction: row;
       }

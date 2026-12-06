@@ -25,6 +25,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 
+## [2.3.19] - 2026-12-06
+
+### Changed
+
+- **Shared staff POS header (#526):** Orders, Waiter Floor, Tables list, and Tables canvas use one `app-staff-pos-page-header` shell so the Orders / Waiter Floor / Tables segment bar stays at a stable position when switching routes. Smoke: `npm run test:staff-pos-header-alignment`.
+
 ## [2.3.18] - 2026-12-06
 
 ### Added

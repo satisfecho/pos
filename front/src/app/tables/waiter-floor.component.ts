@@ -24,7 +24,7 @@ import {
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
-import { StaffPosToolbarComponent } from '../shared/staff-pos-toolbar.component';
+import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { FLOOR_CANVAS_HEIGHT, FLOOR_CANVAS_WIDTH, tableCenter } from './table-floor-layout.util';
 import {
   FloorDecoration,
@@ -76,13 +76,11 @@ const WAITER_COLORS = [
   selector: 'app-waiter-floor',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule],
+  imports: [SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule],
   template: `
     <app-sidebar>
       <div class="waiter-floor" data-testid="waiter-floor-root">
-        <div class="page-header page-header--staff-flow">
-          <app-staff-pos-toolbar />
-          <div class="page-header-row">
+        <app-staff-pos-page-header>
             <div class="header-left">
               <h1 data-testid="waiter-floor-title">{{ 'WAITER_FLOOR.TITLE' | translate }}</h1>
               <p class="subtitle">{{ 'WAITER_FLOOR.SUBTITLE' | translate }}</p>
@@ -103,8 +101,7 @@ const WAITER_COLORS = [
                 {{ 'WAITER_FLOOR.REFRESH' | translate }}
               </button>
             </div>
-          </div>
-        </div>
+        </app-staff-pos-page-header>
 
         @if (error()) {
           <div class="alert alert-error" role="alert" data-testid="waiter-floor-error">{{ error() }}</div>
@@ -391,19 +388,15 @@ const WAITER_COLORS = [
       flex-direction: column;
       gap: 0.75rem;
       min-height: calc(100vh - 2rem);
-      padding: 0.75rem 1rem 1rem;
+      /* No extra outer padding — sidebar .main already pads; keeps toolbar aligned (#526). */
+      padding: 0;
       box-sizing: border-box;
-    }
-    .page-header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.75rem;
     }
     .header-left h1 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-text);
     }
     .subtitle {
       margin: 0.2rem 0 0;
@@ -694,7 +687,7 @@ const WAITER_COLORS = [
     }
     @media (max-width: 720px) {
       .waiter-floor {
-        padding: 0.5rem;
+        padding: 0;
       }
       .canvas-area,
       .canvas-svg,
