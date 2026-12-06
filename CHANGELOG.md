@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
 - **SEO exhaustive sitemap regression (#516):** `npm run test:seo-sitemap` crawls every sitemap canonical (en/de/es) for JS-off HTML, lang/canonical/hreflang, uniqueness, JSON-LD parse, and internal-link 404s; wired into `test:seo-js-off`. CWV measurement procedure + dated snapshot: `docs/0117-seo-core-web-vitals.md`.
 - **Login & security activity location (#543):** Moved owner/admin login history and security activity from Reports to **Settings → Security** (Sales & revenue stays revenue-focused).
+- **Waiter floor sticky hub columns (#545):** Wide `/waiter` layout keeps a stable ~60/40 canvas/rail split when reservations or kitchen/orders collapse; collapse no longer shrinks the rail or jumps the map.
 
 ### Fixed
 

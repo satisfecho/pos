@@ -195,6 +195,15 @@ async function main() {
       await browser.close();
       process.exit(1);
     }
+    const widthsBefore = await page.evaluate(() => {
+      const canvas = document.querySelector('[data-testid="waiter-floor-canvas"]');
+      const rail = document.querySelector('[data-testid="waiter-floor-side-rail"]');
+      return {
+        canvas: canvas ? Math.round(canvas.getBoundingClientRect().width) : 0,
+        rail: rail ? Math.round(rail.getBoundingClientRect().width) : 0,
+      };
+    });
+
     await resToggle.click();
     await sleep(300);
     const resCollapsed = await page.$eval(
@@ -218,6 +227,43 @@ async function main() {
       await browser.close();
       process.exit(1);
     }
+
+    // Both collapsed (res already collapsed; collapse strip): column widths stay sticky (#545).
+    await stripToggle.click();
+    await sleep(300);
+    const bothCollapsed = await page.evaluate(() => ({
+      res: document
+        .querySelector('[data-testid="waiter-floor-reservations"]')
+        ?.classList.contains('side-panel--collapsed'),
+      strip: document
+        .querySelector('[data-testid="waiter-floor-orders-strip"]')
+        ?.classList.contains('orders-strip--collapsed'),
+    }));
+    if (!bothCollapsed.res || !bothCollapsed.strip) {
+      console.log('FAIL: Could not reach both-collapsed for sticky layout check:', bothCollapsed);
+      await browser.close();
+      process.exit(1);
+    }
+    const widthsAfter = await page.evaluate(() => {
+      const canvas = document.querySelector('[data-testid="waiter-floor-canvas"]');
+      const rail = document.querySelector('[data-testid="waiter-floor-side-rail"]');
+      return {
+        canvas: canvas ? Math.round(canvas.getBoundingClientRect().width) : 0,
+        rail: rail ? Math.round(rail.getBoundingClientRect().width) : 0,
+      };
+    });
+    if (
+      Math.abs(widthsAfter.canvas - widthsBefore.canvas) > 8 ||
+      Math.abs(widthsAfter.rail - widthsBefore.rail) > 8
+    ) {
+      console.log('FAIL: Hub columns jumped on collapse (#545):', { widthsBefore, widthsAfter });
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   Sticky canvas/rail widths OK (#545):', widthsAfter);
+    // Leave res collapsed + expand strip for persist check below.
+    await stripToggle.click();
+    await sleep(200);
     const panelKeys = await page.evaluate(() =>
       Object.keys(localStorage).filter((k) => k.startsWith('waiter-floor.panels.v1.'))
     );

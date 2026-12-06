@@ -761,20 +761,23 @@ const WAITER_COLORS = [
       border-radius: 0.5rem;
       padding: 0.65rem 0.85rem;
     }
+    /* Sticky ~60/40 split (#545): collapse only changes rail content, not column widths. */
     .body-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
       flex: 1;
       gap: 0.75rem;
       min-height: 420px;
       align-items: stretch;
     }
     .body-row .canvas-area {
-      flex: 1 1 auto;
       min-width: 0;
+      width: 100%;
+      height: 100%;
     }
     .side-rail {
-      width: min(340px, 38vw);
-      flex: 0 0 auto;
+      width: auto;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 0.65rem;
@@ -782,15 +785,9 @@ const WAITER_COLORS = [
       max-height: min(78vh, 860px);
       align-self: stretch;
     }
-    .side-rail--compact {
-      width: min(168px, 28vw);
-    }
+    .side-rail--compact,
     .side-rail--table-detail {
-      width: min(340px, 38vw);
-    }
-    .hub-shell:not(.hub-shell--table-selected):has(.side-rail--compact) .canvas-area,
-    .hub-shell:not(.hub-shell--table-selected):has(.side-rail--compact) .canvas-svg {
-      min-height: 520px;
+      width: auto;
     }
     .table-group--highlight :is(ellipse, rect) {
       stroke: #fbbf24;
@@ -1057,6 +1054,7 @@ const WAITER_COLORS = [
     }
     @media (max-width: 900px) {
       .body-row {
+        display: flex;
         flex-direction: column;
       }
       .side-rail,
