@@ -44,11 +44,13 @@ Append before **UNTESTED-** rename.
 
 ### Docs and handbook screenshots (#556)
 
+**Ownership:** see **`docs/agent-loop.md`** → **Documentation ownership**. Feature coder **authors** docs + handbook at ship time; **020** gates; **008** weekly drift catch-up; closer and **015** stay out of handbook authorship.
+
 For **user-visible** staff/public UX (especially layout changes):
 
-1. Update the relevant **`docs/*.md`** and, when owners/staff use the surface, **`front/public/manual-usuario/`** (copy + images).
+1. Update the relevant **`docs/*.md`** and, when owners/staff use the surface, **`front/public/manual-usuario/`** (copy + images; at least `en.html` + `es.html`).
 2. Re-capture PNGs for changed screens (`docs/screenshots/` and/or **`front/public/manual-usuario/img/`**). Follow **`docs/screenshots/how-to-capture-screenshots-automatically.md`**: ~**24-48px** margin, crop to the **relevant** UI (not over-cropped, not huge empty desktop), demo data only, **no secrets / live PII**.
-3. List every updated doc path and image path in **Testing instructions** so the tester can gate them.
+3. List every updated doc path and image path in **Testing instructions** so the tester can gate them (and fail when required paths are missing or still describe the old UX).
 
 ### Prefer config over parking
 

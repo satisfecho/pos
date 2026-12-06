@@ -14,7 +14,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
-- **Docs / handbook ownership + screenshots (#556):** Agent-loop RACI for docs and `/manual-usuario`; layout changes require re-captured PNGs with ~24-48px margin, relevant crop, and no secrets/PII (`docs/agent-loop.md`, screenshot capture guide, coder/tester/008 prompts).
 - **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
 - **Autoshelve branch housekeeping:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest 2 `wip/agent-host-autoshelve-*` remotes; runs after each autoshelve and once per agent loop cycle.
 - **GitHub label `needs-human`:** Created on satisfecho/pos; documented in `docs/agent-loop.md`; 001 skips FEAT planning while the label is present (agents must not invent missing human decisions).
@@ -33,6 +32,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Reports By payment method layout (#542):** Removed the oversized standalone bar chart; gave the 5-column payment-method table its own width template so the share **%** is no longer crushed to 0 width / hidden behind horizontal scroll; share uses an inline bar like By product.
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 - **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
+
+## [2.3.41] - 2026-12-06
+
+### Changed
+
+- **User handbook freshness + docs ownership (#556):** `/manual-usuario` Updated chip set to December 2026; en/es cover Waiter floor, Satisfecho Delivery, and service run with a new waiter-floor screenshot; other locales note EN/ES fallback. Agent-loop RACI and coder/tester/008 prompts cross-link ownership so docs and handbook stay current.
 
 ## [2.3.40] - 2026-12-06
 

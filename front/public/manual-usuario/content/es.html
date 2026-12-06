@@ -8,7 +8,7 @@
           portal de proveedores. Las capturas son reales del entorno de demostración.
         </p>
         <div class="meta-row" aria-label="Información del manual">
-          <span class="chip">Actualizado: mayo de 2026</span>
+          <span class="chip">Actualizado: diciembre de 2026</span>
           <span class="chip">Aplicación web</span>
           <span class="chip">Roles: propietario, admin, personal y proveedor</span>
           <span class="chip">Incluye pantallas públicas y privadas</span>
@@ -54,8 +54,8 @@
           <a href="#productos">4. Productos y catálogo <span>Menú, categorías, preguntas, recetas y proveedores.</span></a>
           <a href="#mesas">5. Mesas y plano <span>QR, PIN, plantas, camareros, grupos y vista visual.</span></a>
           <a href="#cliente">6. Experiencia del cliente <span>Menú QR, pedido, PIN, pago, pedidos para llevar y llamada al camarero.</span></a>
-          <a href="#operacion">7. Operación diaria <span>Pedidos, caja, historial, cocina y barra.</span></a>
-          <a href="#reservas">8. Reservas y opiniones <span>Reserva pública, gestión interna, recordatorios y opiniones.</span></a>
+          <a href="#operacion">7. Operación diaria <span>Piso waiter, pedidos, caja, cocina, barra y delivery.</span></a>
+          <a href="#reservas">8. Reservas y opiniones <span>Reserva pública, lista de espera, recordatorios y opiniones.</span></a>
           <a href="#equipo">9. Equipo, turnos y contratos <span>Usuarios, Mi turno, plan de trabajo y contratos.</span></a>
           <a href="#inventario">10. Inventario, clientes y reportes <span>Stock, compras, clientes fiscales y análisis.</span></a>
           <a href="#proveedores">11. Portal de proveedores <span>Acceso separado para proveedores externos.</span></a>
@@ -536,14 +536,49 @@
           muestra restaurantes disponibles. El flujo se parece al menú de mesa, pero se usa para pedidos
           sin estar sentado en una mesa física.
         </p>
+        <p>
+          <strong>Satisfecho Delivery</strong> es el canal de reparto para clientes (ruta pública
+          <code>/delivery/{tenant}</code> o el slug del restaurante). El cliente elige dirección y zona cuando
+          están configuradas; el personal ve esos pedidos en <strong>Pedidos</strong>, y los repartidores usan
+          el portal <strong>Courier</strong>. Tarifa y zonas viven en Configuración → integraciones de
+          reparto. Los canales de marketplace / terceros quedan aparte cuando están activos.
+        </p>
       </section>
 
       <section class="section" id="operacion">
         <h2>7. Operación diaria</h2>
         <p>
           La sección de pedidos es el centro del servicio. El personal puede ver pedidos activos,
-          cuentas sin pagar e historial. También existen pantallas separadas para cocina y barra.
+          cuentas sin pagar e historial. Los roles de sala también usan <strong>Piso waiter</strong>
+          durante el servicio. Hay pantallas separadas para cocina y barra.
         </p>
+
+        <h3 id="waiter-floor">Piso waiter</h3>
+        <p>
+          Abre <strong>Piso waiter</strong> (<code>/waiter</code>) para dirigir la sala: plano de solo
+          lectura a la izquierda y un panel lateral a la derecha. Toca una mesa para seleccionarla y ver
+          cubiertos, duración abierta, estado y un resumen del pedido sin salir del piso. La edición del
+          layout y la impresión de QR siguen en Mesas para propietarios y admins.
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/waiter-floor.png" alt="Piso waiter con plano y panel lateral" loading="lazy" />
+          <figcaption>Piso waiter. Usa el plano para el estado de un vistazo; usa el panel para reservas, lista de espera y avisos.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Nuevo pedido / historial reciente:</strong> si la mesa no tiene cuenta abierta, inicia un pedido; debajo aparecen pedidos recientes cuando el ajuste lo permite.</li>
+          <li><strong>Edición en el panel:</strong> marca líneas listas como entregadas en sala, o <strong>Recogido</strong> para llevar / mostrador. Cobro completo y división siguen en Pedidos.</li>
+          <li><strong>Reservas próximas:</strong> reservas cercanas del día con Sentar cuando hay mesa; aviso de capacidad (OK / Ajustado / Sobrerreservado).</li>
+          <li><strong>Lista de espera:</strong> añade clientes y Notificar / Sentar desde el mismo panel (las herramientas completas también están en Reservas).</li>
+          <li><strong>Franja cocina / pedidos:</strong> avisos compactos de listo, en espera, cuenta abierta y pago, con mesa y tiempo de espera.</li>
+          <li><strong>Service run:</strong> checklist opcional de servicio en el detalle de mesa (bienvenida → cierre) con Hecho / Saltar y franja de nombre / alergias / VIP cuando se conoce. Los dueños configuran flujos en Configuración → Service run.</li>
+        </ul>
+        <div class="callout">
+          <p>
+            El pan y el zoom (y la última planta) se recuerdan en este navegador por restaurante y usuario.
+            Las preferencias de colapso del panel también. Restablecer vista borra la posición guardada del
+            mapa en la planta actual.
+          </p>
+        </div>
 
         <h3>Pedidos activos</h3>
         <p>
@@ -619,7 +654,9 @@
         <p>
           En <strong>Reservas</strong> el personal puede crear, buscar y gestionar reservas. La vista
           permite filtrar por fecha, teléfono o estado, ver posibles sobrecupos, enviar recordatorios,
-          asignar mesa, marcar llegada, marcar no-show, cancelar o finalizar.
+          asignar mesa, marcar llegada, marcar no-show, cancelar o finalizar. En la misma área está la
+          <strong>lista de espera</strong> completa; el Piso waiter ofrece un camino compacto de
+          añadir / notificar / sentar para el servicio de sala.
         </p>
         <figure>
           <img src="/manual-usuario/img/reservations.png" alt="Pantalla interna de reservas" loading="lazy" />

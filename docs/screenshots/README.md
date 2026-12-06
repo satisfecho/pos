@@ -36,6 +36,12 @@ Tables canvas and floor plan.
 
 ![Tables at /tables](tables.png)
 
+### Waiter floor
+
+Staff service screen at `/waiter` (plan + side rail). Used in the public handbook. See [docs/0116-waiter-floor-design.md](../0116-waiter-floor-design.md).
+
+![Waiter floor at /waiter](waiter-floor.png)
+
 ### Customer menu
 
 Customer-facing menu at `/menu/{table_token}`: products, cart, place order. Used in the [main README](../../README.md) screenshot collage.

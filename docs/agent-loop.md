@@ -383,6 +383,8 @@ Keep **`docs/`**, **`ROADMAP.md`**, **`CHANGELOG.md`**, and the public handbook 
 
 **Rule:** Coder writes with the ship. Tester checks. **008** sweeps weekly. Do not put handbook authorship on the closer or on **015**.
 
+Agent prompts that mirror this RACI: **`agents2/002-coder/CODER.md`**, **`agents2/010-feature-coder.md`**, **`agents2/020-test.md`**, **`agents2/008-enhancement-reviewer.md`** (findings template includes handbook / Features drift).
+
 ### Screenshots (layout + handbook)
 
 When a ship **changes layout or a user-visible screen**, update the matching PNGs in **`docs/screenshots/`** and/or **`front/public/manual-usuario/img/`**, and refresh the handbook/doc caption so text matches the new UI. Capture guide: **`docs/screenshots/how-to-capture-screenshots-automatically.md`** (framing + privacy).
