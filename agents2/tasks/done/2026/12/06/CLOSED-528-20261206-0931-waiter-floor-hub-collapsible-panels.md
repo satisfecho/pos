@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Waiter floor hub gained collapsible reservations and kitchen/bar/orders panels plus in-route table selection so waiters stay on `/waiter`.
+- **What was done:** Implemented collapse prefs, strip cues from orders APIs, table detail panel with secondary full-orders escape, docs update, and extended `test:waiter-floor` smoke coverage.
+- **What was tested:** Puppeteer `test-waiter-floor.mjs` PASS on BASE_URL 14202 (collapse persist, table select stays on `/waiter`, deselect restores panels); front compile clean; health/API 200.
+- **Why closed:** All testing criteria passed; overall PASS.
+- **Closed at (UTC):** 2026-12-06 10:16
+---
+
 # Waiter floor hub: collapsible reservations + kitchen/bar/orders strip; table tap stays on /waiter
 
 ## GitHub Issues
@@ -33,3 +43,28 @@ Parent epic: #519. Related: #520, #521, #522, #523, #526 (shared staff header), 
 5. Deselect (close control or background click without drag): hub panels restore; still on `/waiter`.
 6. Automated: `BASE_URL=http://127.0.0.1:14202 HEADLESS=1 node front/scripts/test-waiter-floor.mjs` (or `npm run test:waiter-floor --prefix front` with credentials from `.env`).
 7. Check `docker logs --since 10m pos-front` for Angular compile errors after code pull.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-06T10:15:20Z start - 2026-12-06T10:15:52Z end. Log window: `docker logs --since 15m` (pos-front, pos-back).
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3-style stack). `BASE_URL=http://127.0.0.1:14202`. Branch: `development`. HEADLESS=1 Puppeteer (`front/scripts/test-waiter-floor.mjs`). Demo admin login (tenant 1).
+3. **What was tested:** Collapsible reservations + kitchen/bar/orders strip with persistence; table tap stays on `/waiter` with detail panel and Open full orders escape; deselect restores hub panels; no Angular compile errors; contrast of hub chrome (existing tokens, no colour-theme change in this task).
+4. **Results:**
+   - Stack up (`/` and `/api/health` 200): **PASS** - curl HTTP 200 on both.
+   - `/waiter` loads with reservations + orders strip + collapse toggles: **PASS** - Puppeteer found `waiter-floor-reservations`, `waiter-floor-orders-strip`, both toggles.
+   - Collapse prefs persist across reload: **PASS** - after toggle, `waiter-floor.panels.v1.*` keys present; reload restored collapsed reservations + expanded strip.
+   - Table tap stays on `/waiter`; detail panel; strip/reservations hide; Open full orders present: **PASS** - script reported `escapeLinkPresentWhileSelected: true`; URL stayed on `/waiter`.
+   - Deselect restores hub panels: **PASS** - close control restored reservations + strip; still on `/waiter` (overall script PASS).
+   - Automated `test-waiter-floor.mjs`: **PASS** - exit 0, message: `PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, deselect restores panels, pan/zoom persists (#530).`
+   - Front compile (pos-front logs 15m): **PASS** - no TS/NG/bundle errors in window.
+   - Contrast (hub panels / chrome): **PASS** - no colour/branding change in scope; smoke UI readable; no contrast FAIL observed.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Waiters can stay on the floor hub without bouncing to `/staff/orders` for a table glance, which matches the service-hub goal. Collapse prefs and the secondary full-orders escape feel right for v1. Follow-ups in related issues (#530/#539/#545) already share this smoke path.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/
+   2. http://127.0.0.1:14202/api/health
+   3. http://127.0.0.1:14202/login?tenant=1
+   4. http://127.0.0.1:14202/waiter
+8. **Relevant log excerpts:**
+   - pos-front: no compile/error lines in `--since 15m` window.
+   - pos-back during smoke (tenant 1): `GET /users/me` 200; `GET /floors` 200; `GET /tables/with-status` 200; `GET /reservations?...` 200; `GET /orders` 200.
