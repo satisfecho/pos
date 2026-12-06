@@ -60,7 +60,7 @@ The loop runs on amvara3 with **promote on** (`AGENT_PROMOTE=1`). Step **009** m
 
 Symptom: Watchdog opened [#476](https://github.com/satisfecho/pos/issues/476) (`agent-loop-blocker: git-sync`). Stamp age ~6h; only `CHANGELOG.md` was `UU` again (upstream git-sync stamp Unreleased note vs local Angular 22 #459 line after autostash).
 
-Fix: kept both Unreleased bullets, `git add CHANGELOG.md`, `./scripts/git-sync-development.sh` exit 0, cleared stale autostashes, stamp removed. Watchdog `git_sync_block=no`. Local Angular 22 / #459–#461 WIP still uncommitted on the host.
+Fix: kept both Unreleased bullets, `git add CHANGELOG.md`, `./scripts/git-sync-development.sh` exit 0, cleared stale autostashes, stamp removed. Watchdog `git_sync_block=no`. Local Angular 22 / #459-#461 WIP still uncommitted on the host.
 
 ### Incident 2026-11-30 - CHANGELOG stash conflict blocked sync
 
@@ -70,7 +70,7 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 
 ### Incident 2026-12-06 (~00:40 CET) - issues look stuck; autoshelve thrash
 
-**Symptom:** ~12 open GitHub issues (`#512`–`#524`, plus parked `#468`) looked idle. Labels said `agent:wip` / `agent:planned` / `agent:untested`, but the live queue on amvara3 had almost no matching task files.
+**Symptom:** ~12 open GitHub issues (`#512`-`#524`, plus parked `#468`) looked idle. Labels said `agent:wip` / `agent:planned` / `agent:untested`, but the live queue on amvara3 had almost no matching task files.
 
 **Loop health:** Process **alive** (legacy `nohup`, not systemd). `git_sync_block=no`. `AGENT_PROMOTE=1` in `tmp/pos-cursor-loop.env`. Feature coder **was** running (e.g. `#516`, `#524`).
 
@@ -80,7 +80,7 @@ Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 d
 
 **Fix applied 2026-12-06:**
 1. Stopped the legacy loop.
-2. Restored the tip autoshelve (`wip/agent-host-autoshelve-20261205T2337Z`) onto `development` and reattached missing UNTESTED/WIP shells from earlier shelves (`#513`–`#516`, `#518`, `#520`–`#522`, `#524`, FEAT `#517`).
+2. Restored the tip autoshelve (`wip/agent-host-autoshelve-20261205T2337Z`) onto `development` and reattached missing UNTESTED/WIP shells from earlier shelves (`#513`-`#516`, `#518`, `#520`-`#522`, `#524`, FEAT `#517`).
 3. Committed and pushed: `f6b5043ff` (*Recover agent autoshelve work…*).
 4. Raised host thresholds in `tmp/pos-cursor-loop.env`: `AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD=80`, `AGENT_GIT_SYNC_AUTOSHELVE_CHANGELOG_MIN=35`.
 5. Restarted the background loop.

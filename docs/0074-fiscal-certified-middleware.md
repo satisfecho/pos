@@ -107,7 +107,7 @@ Localhost smoke (2026-11-30): managed Unit key + taxpayer + signer + client → 
 
 - Fiskaly runs **EU cloud** services (Trust Center: [fiskaly.com/information-security](https://www.fiskaly.com/information-security)); ISO 27001 includes fiskaly Iberia.
 - POS calls `test.es.sign.fiskaly.com` / `live.es.sign.fiskaly.com`; signing/remisión is not on amvara3/amvara9.
-- Customer **contract/DPA** should list Fiskaly as subprocessor when Live is offered. Public product copy: short “EU-hosted certified middleware” only — exact DC cities need counsel/vendor confirmation.
+- Customer **contract/DPA** should list Fiskaly as subprocessor when Live is offered. Public product copy: short “EU-hosted certified middleware” only - exact DC cities need counsel/vendor confirmation.
 
 ### Multi-restaurant model (POS provider)
 

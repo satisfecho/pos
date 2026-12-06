@@ -5,7 +5,7 @@
 - **539**
 
 ## Status
-- **Implemented** 2026-12-06 (agent 010) — left canvas + right dual-panel rail; tenant-scoped collapse prefs; docs + smoke updated
+- **Implemented** 2026-12-06 (agent 010) - left canvas + right dual-panel rail; tenant-scoped collapse prefs; docs + smoke updated
 
 ## Problem / goal
 On Waiter floor (`/waiter`), staff need a large floor map on the left and a right rail with two independently collapsible panels (Upcoming reservations + kitchen/orders strip). One panel should be open by default on first visit; later visits restore last expand/collapse. Narrow viewports stack map above panels.

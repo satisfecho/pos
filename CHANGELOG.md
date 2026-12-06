@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Markdown ASCII-hyphen gate (#540):** `scripts/check-markdown-no-long-dashes.py` rejects em/en/figure dashes and Unicode minus in `.md`/`.mdc`; pre-commit runs it on staged files after the secret scan. Live docs and agent prompts swept to ASCII `-`.
 - **Weekly browser console reviewer (#533):** Agent loop step **014** + `npm run test:console-clean` scan public/staff pages for console/page errors; opens labeled `console-error` issues (skips while any such issue is still open to avoid duplicates).
 
 ### Changed

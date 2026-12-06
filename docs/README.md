@@ -2,7 +2,7 @@
 
 This folder contains deployment guides, feature documentation, implementation plans, and reference notes. The main [README.md](../README.md) and [ROADMAP.md](../ROADMAP.md) in the repo root link to specific docs below.
 
-**Style:** Use plain ASCII hyphens (`-`) in Markdown - no em/en dashes. See [`.cursor/rules/markdown-no-long-dashes.mdc`](../.cursor/rules/markdown-no-long-dashes.mdc).
+**Style:** Use plain ASCII hyphens (`-`) in Markdown - no em/en dashes. See [`.cursor/rules/markdown-no-long-dashes.mdc`](../.cursor/rules/markdown-no-long-dashes.mdc). Check: `python3 scripts/check-markdown-no-long-dashes.py` (also runs `--staged` from the pre-commit hook).
 
 ---
 
@@ -54,9 +54,9 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0027-amvara9-menu-images-troubleshooting.md](0027-amvara9-menu-images-troubleshooting.md) | amvara9 public menu/catalog image 404s on `/api/uploads/…` - **ops guide; upload routes shipped**; JSON `Image not found` → missing file / orphan DB ref (not StaticFiles redeploy). |
 | [0029-deployment-images-plan-next-month.md](0029-deployment-images-plan-next-month.md) | **Deferred / not scheduled:** Future deploy-via-images plan (CI → registry → pull, two-slot). Current production path remains [0001](0001-ci-cd-amvara9.md) / [0004](0004-deployment.md). |
 | [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md) | Night promote window **shipped** (02:00-05:00 Europe/Madrid); blue/green still deferred. |
-| [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md) | SEO Phase 2 epic #512 and children #513–#516 (prod gate, localized meta, indexability, exhaustive tests). |
+| [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md) | SEO Phase 2 epic #512 and children #513-#516 (prod gate, localized meta, indexability, exhaustive tests). |
 | [0115-passkeys-webauthn.md](0115-passkeys-webauthn.md) | Passkeys / WebAuthn keyless signup-login MVP (#517); not reservation client fingerprint. |
-| [0116-waiter-floor-design.md](0116-waiter-floor-design.md) | Waiter floor feature list (service plan, reservations, no giant QR); epic #519 (#520–#523). |
+| [0116-waiter-floor-design.md](0116-waiter-floor-design.md) | Waiter floor feature list (service plan, reservations, no giant QR); epic #519 (#520-#523). |
 | [0119-waiter-service-run.md](0119-waiter-service-run.md) | Configurable waiter service-run checklist (VIP/allergies, Done audit); #555. |
 
 ---

@@ -174,10 +174,22 @@ def scan_text(path: str, text: str) -> list[str]:
     return hits
 
 
+def run_markdown_dash_check() -> int:
+    """Block staged .md/.mdc that reintroduce typographic long dashes (#540)."""
+    check = Path(__file__).resolve().parent.parent / "check-markdown-no-long-dashes.py"
+    if not check.is_file():
+        return 0
+    proc = subprocess.run(
+        [sys.executable, str(check), "--staged"],
+        cwd=Path.cwd(),
+    )
+    return int(proc.returncode)
+
+
 def main() -> int:
     staged = git_staged_names()
     if not staged:
-        return 0
+        return run_markdown_dash_check()
 
     problems: list[str] = []
     for path in staged:
@@ -199,19 +211,19 @@ def main() -> int:
             continue
         problems.extend(scan_text(path, text))
 
-    if not problems:
-        return 0
+    if problems:
+        sys.stderr.write("pre-commit: blocked possible secrets in staged files:\n")
+        for p in problems[:40]:
+            sys.stderr.write(f"  - {p}\n")
+        if len(problems) > 40:
+            sys.stderr.write(f"  ... and {len(problems) - 40} more\n")
+        sys.stderr.write(
+            "\nRemove secrets from the commit. Keep them in config.env / .secrets (gitignored).\n"
+            "If this is a false positive, shorten/placeholder the value or unstage the file.\n"
+        )
+        return 1
 
-    sys.stderr.write("pre-commit: blocked possible secrets in staged files:\n")
-    for p in problems[:40]:
-        sys.stderr.write(f"  - {p}\n")
-    if len(problems) > 40:
-        sys.stderr.write(f"  ... and {len(problems) - 40} more\n")
-    sys.stderr.write(
-        "\nRemove secrets from the commit. Keep them in config.env / .secrets (gitignored).\n"
-        "If this is a false positive, shorten/placeholder the value or unstage the file.\n"
-    )
-    return 1
+    return run_markdown_dash_check()
 
 
 if __name__ == "__main__":

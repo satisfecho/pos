@@ -17,7 +17,7 @@ Configure under **Settings → Taxes**. Exposed on `GET/PUT /tenant/settings`, Q
 
 ## Payable totals
 
-`order_payment_service.order_due_cents` is the single payable path (lines − loyalty + tip + delivery fee when channel is Satisfecho Delivery). Staff order list `total_cents`, receipts, and courier summaries use that path so they match `amount_due_cents`.
+`order_payment_service.order_due_cents` is the single payable path (lines - loyalty + tip + delivery fee when channel is Satisfecho Delivery). Staff order list `total_cents`, receipts, and courier summaries use that path so they match `amount_due_cents`.
 
 ## Tests
 

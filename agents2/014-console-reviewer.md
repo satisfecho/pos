@@ -21,7 +21,7 @@ You do **not** implement product fixes in this role (no large `back/` / `front/`
   BASE_URL="${BASE_URL:-http://127.0.0.1:4202}" \
   node front/scripts/test-console-clean.mjs
   ```
-  Prefer host URL from env when on amvara3 (e.g. `http://127.0.0.1:14202` or the sslip.io origin). Load credentials from env / `.env` (DEMO_LOGIN_* / LOGIN_*) — never print them.
+  Prefer host URL from env when on amvara3 (e.g. `http://127.0.0.1:14202` or the sslip.io origin). Load credentials from env / `.env` (DEMO_LOGIN_* / LOGIN_*) - never print them.
 - Issues: `gh issue list --repo satisfecho/pos --label console-error --state open`
 - Create: label **`console-error`**, body must include `console-review: <fingerprint>` from the report.
 

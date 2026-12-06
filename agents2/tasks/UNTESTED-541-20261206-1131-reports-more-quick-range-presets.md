@@ -32,8 +32,8 @@ Docs: `docs/0016-reports.md`.
 1. Login as owner/admin with `report:read`. Open `/reports`.
 2. Confirm Quick range bar (`data-testid="reports-date-presets"`) shows 12 presets including Yesterday, Last 30 days, This/Previous quarter, YTD, This/Last year (plus existing five).
 3. Click **YTD**: From = `YYYY-01-01`, To = today; report reloads.
-4. Click **This quarter** on a date in April (or set system/local date mentally): From = Apr 1, To = Jun 30 of that year; **Previous quarter** = Jan 1–Mar 31.
-5. Click **This year** / **Last year**: full Jan 1–Dec 31 ranges; existing Today / Last 7 / week / month presets still behave as before.
+4. Click **This quarter** on a date in April (or set system/local date mentally): From = Apr 1, To = Jun 30 of that year; **Previous quarter** = Jan 1-Mar 31.
+5. Click **This year** / **Last year**: full Jan 1-Dec 31 ranges; existing Today / Last 7 / week / month presets still behave as before.
 6. Unit: `npx ng test --include=src/app/reports/reports-date-presets.spec.ts` (needs Chrome in the environment).
 7. Smoke: `BASE_URL=http://127.0.0.1:14202 PUPPETEER_EXECUTABLE_PATH=… npm run test:reports --prefix front` (or host equivalent) - expects ≥12 preset buttons.
 8. Docs updated: `docs/0016-reports.md` (Quick range presets row). i18n: `REPORTS.PRESET_*` in all `front/public/i18n/*.json`.
