@@ -30,6 +30,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
 import { PermissionService } from '../services/permission.service';
 import {
+  WaiterFloorThemeId,
   WaiterFloorViewPreferenceService,
   WaiterFloorViewState,
 } from '../services/waiter-floor-view-preference.service';
@@ -115,10 +116,10 @@ const WAITER_COLORS = [
 const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway', 'take-away']);
 
 /**
- * Waiter floor hub (#520/#521/#528/#539/#547/#548/#551/#554): live table status, left canvas + right
- * dual collapsible panels (reservations + waitlist + kitchen/orders), table detail + New order /
- * recent history + compact edit-order / Delivered (dine-in) + Picked up (takeaway). No layout edit,
- * shape palette, or QR print chrome.
+ * Waiter floor hub (#520/#521/#528/#539/#547/#548/#551/#554/#531): live table status, themed floor
+ * canvas + overflow chrome, left canvas + right dual collapsible panels (reservations + waitlist +
+ * kitchen/orders), table detail + New order / recent history + compact edit-order / Delivered
+ * (dine-in) + Picked up (takeaway). No layout edit, shape palette, or QR print chrome.
  */
 @Component({
   selector: 'app-waiter-floor',
@@ -192,11 +193,6 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
               <p class="subtitle">{{ 'WAITER_FLOOR.SUBTITLE' | translate }}</p>
             </div>
             <div class="header-actions">
-              @if (canManageLayout()) {
-                <a routerLink="/tables/canvas" class="btn btn-ghost btn-sm" data-testid="waiter-floor-setup-link">
-                  {{ 'WAITER_FLOOR.OPEN_SETUP' | translate }}
-                </a>
-              }
               <button
                 type="button"
                 class="btn btn-ghost btn-sm"
@@ -230,19 +226,110 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 </button>
               }
             </div>
+          } @else {
+            <div class="floor-toolbar-spacer"></div>
           }
-          <div class="legend" data-testid="waiter-floor-legend">
-            @for (leg of floorLegendItems; track leg.key) {
-              <span class="legend-item">
-                <span class="legend-swatch" [style.background]="leg.swatch"></span>
-                {{ leg.labelKey | translate }}
-              </span>
-            }
-            @for (leg of floorPaymentLegendItems; track leg.key) {
-              <span class="legend-item">
-                <span class="legend-swatch legend-swatch--chip" [style.background]="leg.swatch"></span>
-                {{ leg.labelKey | translate }}
-              </span>
+          <div class="chrome-overflow" data-testid="waiter-floor-chrome-overflow">
+            <button
+              type="button"
+              class="chrome-overflow-btn"
+              (click)="toggleChromeMenu($event)"
+              [attr.aria-expanded]="chromeMenuOpen()"
+              [attr.aria-controls]="'waiter-floor-chrome-menu'"
+              [attr.aria-label]="'WAITER_FLOOR.OVERFLOW_MENU_ARIA' | translate"
+              data-testid="waiter-floor-overflow"
+            >
+              <span aria-hidden="true">⋯</span>
+            </button>
+            @if (chromeMenuOpen()) {
+              <div
+                id="waiter-floor-chrome-menu"
+                class="chrome-overflow-menu"
+                role="menu"
+                data-testid="waiter-floor-overflow-menu"
+                (click)="$event.stopPropagation()"
+              >
+                <div class="chrome-menu-section" role="none">
+                  <div class="chrome-menu-label">{{ 'WAITER_FLOOR.THEME_SECTION' | translate }}</div>
+                  <div class="chrome-theme-list" role="listbox" [attr.aria-label]="'WAITER_FLOOR.THEME_SECTION' | translate">
+                    @for (theme of floorThemeOptions; track theme.id) {
+                      <button
+                        type="button"
+                        role="option"
+                        class="chrome-theme-btn"
+                        [class.active]="floorTheme() === theme.id"
+                        [attr.aria-selected]="floorTheme() === theme.id"
+                        (click)="setFloorTheme(theme.id)"
+                        [attr.data-testid]="'waiter-floor-theme-' + theme.id"
+                      >
+                        {{ theme.labelKey | translate }}
+                      </button>
+                    }
+                  </div>
+                </div>
+                <div class="chrome-menu-section" role="none">
+                  <div class="chrome-menu-label">{{ 'WAITER_FLOOR.LEGEND_SECTION' | translate }}</div>
+                  <div class="legend legend--menu" data-testid="waiter-floor-legend">
+                    @for (leg of floorLegendItems; track leg.key) {
+                      <span class="legend-item">
+                        <span class="legend-swatch" [style.background]="leg.swatch"></span>
+                        {{ leg.labelKey | translate }}
+                      </span>
+                    }
+                    @for (leg of floorPaymentLegendItems; track leg.key) {
+                      <span class="legend-item">
+                        <span class="legend-swatch legend-swatch--chip" [style.background]="leg.swatch"></span>
+                        {{ leg.labelKey | translate }}
+                      </span>
+                    }
+                  </div>
+                </div>
+                <div class="chrome-menu-section" role="none">
+                  <div class="chrome-menu-label">{{ 'WAITER_FLOOR.ZOOM_SECTION' | translate }}</div>
+                  <div class="chrome-zoom-row" data-testid="waiter-floor-zoom">
+                    <button
+                      type="button"
+                      class="zoom-btn zoom-btn--menu"
+                      (click)="zoomIn()"
+                      [title]="'TABLES.ZOOM_IN' | translate"
+                      data-testid="waiter-floor-zoom-in"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      class="zoom-btn zoom-btn--menu"
+                      (click)="zoomOut()"
+                      [title]="'TABLES.ZOOM_OUT' | translate"
+                      data-testid="waiter-floor-zoom-out"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      class="zoom-btn zoom-btn--menu"
+                      (click)="resetView()"
+                      [title]="'TABLES.RESET_ZOOM' | translate"
+                      data-testid="waiter-floor-zoom-reset"
+                    >
+                      ⟳
+                    </button>
+                  </div>
+                </div>
+                @if (canManageLayout()) {
+                  <div class="chrome-menu-section" role="none">
+                    <a
+                      routerLink="/tables/canvas"
+                      class="chrome-menu-link"
+                      role="menuitem"
+                      data-testid="waiter-floor-setup-link"
+                      (click)="closeChromeMenu()"
+                    >
+                      {{ 'WAITER_FLOOR.OPEN_SETUP' | translate }}
+                    </a>
+                  </div>
+                }
+              </div>
             }
           </div>
         </div>
@@ -252,6 +339,7 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
         <div
           class="canvas-area"
           #canvasArea
+          [attr.data-theme]="floorTheme()"
           (pointerdown)="onCanvasPointerDown($event)"
           (wheel)="onCanvasWheel($event)"
           data-testid="waiter-floor-canvas"
@@ -278,8 +366,8 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
               preserveAspectRatio="xMidYMid meet"
             >
               <defs>
-                <filter id="wfTableShadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="2" dy="3" stdDeviation="3" flood-opacity="0.18" />
+                <filter id="wfTableShadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="1.5" dy="3" stdDeviation="3.5" flood-opacity="0.28" />
                 </filter>
               </defs>
               @for (decor of decorationsOnCurrentFloor(); track decor.id) {
@@ -398,35 +486,6 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 </g>
               }
             </svg>
-            <div class="zoom-controls" data-testid="waiter-floor-zoom">
-              <button
-                type="button"
-                class="zoom-btn"
-                (click)="zoomIn()"
-                [title]="'TABLES.ZOOM_IN' | translate"
-                data-testid="waiter-floor-zoom-in"
-              >
-                +
-              </button>
-              <button
-                type="button"
-                class="zoom-btn"
-                (click)="zoomOut()"
-                [title]="'TABLES.ZOOM_OUT' | translate"
-                data-testid="waiter-floor-zoom-out"
-              >
-                −
-              </button>
-              <button
-                type="button"
-                class="zoom-btn"
-                (click)="resetView()"
-                [title]="'TABLES.RESET_ZOOM' | translate"
-                data-testid="waiter-floor-zoom-reset"
-              >
-                ⟳
-              </button>
-            </div>
           }
         </div>
 
@@ -1143,10 +1202,16 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       align-items: center;
       justify-content: space-between;
     }
+    .floor-toolbar-spacer {
+      flex: 1;
+      min-width: 0;
+    }
     .floor-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 0.35rem;
+      flex: 1;
+      min-width: 0;
     }
     .floor-tab {
       border: 1px solid var(--color-border, #d1d5db);
@@ -1156,11 +1221,116 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       padding: 0.35rem 0.85rem;
       font-size: 0.85rem;
       cursor: pointer;
+      min-height: 2.25rem;
     }
     .floor-tab.active {
       background: var(--color-primary, #2563eb);
       border-color: var(--color-primary, #2563eb);
       color: var(--color-on-primary, #fff);
+    }
+    .chrome-overflow {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .chrome-overflow-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111827);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chrome-overflow-btn:hover,
+    .chrome-overflow-btn[aria-expanded='true'] {
+      border-color: var(--color-primary, #2563eb);
+      color: var(--color-primary, #2563eb);
+    }
+    .chrome-overflow-menu {
+      position: absolute;
+      top: calc(100% + 0.35rem);
+      right: 0;
+      z-index: 40;
+      width: min(20rem, calc(100vw - 2rem));
+      max-height: min(70vh, 28rem);
+      overflow: auto;
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      background: var(--color-surface, #fff);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .chrome-menu-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .chrome-menu-label {
+      font-size: 0.7rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .chrome-theme-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+    }
+    .chrome-theme-btn {
+      border: 1px solid var(--color-border, #d1d5db);
+      background: var(--color-subtle, #f9fafb);
+      color: var(--color-text, #111827);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 550;
+      cursor: pointer;
+      min-height: 2.25rem;
+      text-align: left;
+    }
+    .chrome-theme-btn.active {
+      border-color: var(--color-primary, #2563eb);
+      background: color-mix(in srgb, var(--color-primary, #2563eb) 14%, #fff);
+      color: var(--color-primary, #1d4ed8);
+    }
+    .chrome-zoom-row {
+      display: flex;
+      gap: 0.4rem;
+    }
+    .zoom-btn--menu {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      background: var(--color-subtle, #f9fafb);
+      color: var(--color-text, #111827);
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+    .chrome-menu-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.35rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      color: var(--color-text, #111827);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 550;
+    }
+    .chrome-menu-link:hover {
+      border-color: var(--color-primary, #2563eb);
+      color: var(--color-primary, #2563eb);
     }
     .legend {
       display: flex;
@@ -1168,6 +1338,9 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       gap: 0.55rem 0.85rem;
       font-size: 0.75rem;
       color: var(--color-text-muted, #6b7280);
+    }
+    .legend--menu {
+      gap: 0.4rem 0.7rem;
     }
     .legend-item {
       display: inline-flex;
@@ -1192,15 +1365,77 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       min-height: 420px;
     }
     .canvas-area {
+      --wf-floor-base: #172033;
+      --wf-floor-mid: #243247;
+      --wf-floor-edge: rgba(2, 6, 23, 0.55);
+      --wf-floor-glow: rgba(96, 165, 250, 0.08);
+      --wf-floor-grid: transparent;
+      --wf-empty-fg: #d1d5db;
+      --wf-empty-title: #f9fafb;
+      --wf-empty-muted: #9ca3af;
       position: relative;
       flex: 1;
       min-height: 420px;
       border-radius: 12px;
       border: 1px solid var(--color-border, #d1d5db);
-      background: #1f2937;
+      background:
+        radial-gradient(ellipse 85% 70% at 50% 42%, var(--wf-floor-glow), transparent 62%),
+        radial-gradient(ellipse 120% 100% at 50% 50%, transparent 48%, var(--wf-floor-edge) 100%),
+        linear-gradient(165deg, var(--wf-floor-mid) 0%, var(--wf-floor-base) 55%, #111827 100%);
       overflow: hidden;
       touch-action: none;
       cursor: grab;
+      transition: background 180ms ease;
+    }
+    .canvas-area[data-theme='day'] {
+      --wf-floor-base: #d7e2ec;
+      --wf-floor-mid: #eef3f7;
+      --wf-floor-edge: rgba(148, 163, 184, 0.35);
+      --wf-floor-glow: rgba(255, 255, 255, 0.55);
+      --wf-empty-fg: #334155;
+      --wf-empty-title: #0f172a;
+      --wf-empty-muted: #64748b;
+      background:
+        radial-gradient(ellipse 90% 75% at 50% 35%, var(--wf-floor-glow), transparent 65%),
+        radial-gradient(ellipse 120% 100% at 50% 50%, transparent 55%, var(--wf-floor-edge) 100%),
+        linear-gradient(160deg, #f8fafc 0%, var(--wf-floor-mid) 42%, var(--wf-floor-base) 100%);
+    }
+    .canvas-area[data-theme='grid'] {
+      --wf-floor-base: #1b2536;
+      --wf-floor-mid: #243247;
+      --wf-floor-edge: rgba(2, 6, 23, 0.5);
+      --wf-floor-glow: rgba(125, 211, 252, 0.07);
+      --wf-floor-grid: rgba(226, 232, 240, 0.11);
+      --wf-empty-fg: #d1d5db;
+      --wf-empty-title: #f8fafc;
+      --wf-empty-muted: #94a3b8;
+      background-color: var(--wf-floor-base);
+      background-image:
+        linear-gradient(to right, var(--wf-floor-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--wf-floor-grid) 1px, transparent 1px),
+        radial-gradient(ellipse 85% 70% at 50% 42%, var(--wf-floor-glow), transparent 62%),
+        radial-gradient(ellipse 120% 100% at 50% 50%, transparent 48%, var(--wf-floor-edge) 100%),
+        linear-gradient(165deg, var(--wf-floor-mid) 0%, var(--wf-floor-base) 55%, #111827 100%);
+      background-size:
+        32px 32px,
+        32px 32px,
+        auto,
+        auto,
+        auto;
+      background-position: center center;
+    }
+    .canvas-area[data-theme='soft'] {
+      --wf-floor-base: #3a2c24;
+      --wf-floor-mid: #4a382c;
+      --wf-floor-edge: rgba(28, 18, 12, 0.5);
+      --wf-floor-glow: rgba(251, 191, 36, 0.08);
+      --wf-empty-fg: #e7e0d6;
+      --wf-empty-title: #faf6f1;
+      --wf-empty-muted: #c4b5a5;
+      background:
+        radial-gradient(ellipse 80% 65% at 35% 30%, var(--wf-floor-glow), transparent 58%),
+        radial-gradient(ellipse 120% 100% at 50% 50%, transparent 50%, var(--wf-floor-edge) 100%),
+        linear-gradient(155deg, #5a4334 0%, var(--wf-floor-mid) 40%, var(--wf-floor-base) 100%);
     }
     .canvas-area:active {
       cursor: grabbing;
@@ -1233,35 +1468,18 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       justify-content: center;
       gap: 0.5rem;
       min-height: 420px;
-      color: #e5e7eb;
+      color: var(--wf-empty-fg, #e5e7eb);
       text-align: center;
       padding: 1.5rem;
     }
     .empty-state h3 {
       margin: 0;
-      color: #f9fafb;
+      color: var(--wf-empty-title, #f9fafb);
     }
     .empty-state p {
       margin: 0;
       max-width: 28rem;
-      color: #d1d5db;
-    }
-    .zoom-controls {
-      position: absolute;
-      right: 0.75rem;
-      bottom: 0.75rem;
-      display: flex;
-      gap: 0.35rem;
-    }
-    .zoom-btn {
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 0.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(17, 24, 39, 0.85);
-      color: #f9fafb;
-      font-size: 1.1rem;
-      cursor: pointer;
+      color: var(--wf-empty-muted, #d1d5db);
     }
     .alert-error {
       background: #fef2f2;
@@ -2049,6 +2267,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   /** Defaults match first-visit (#539): reservations open, strip collapsed. */
   reservationsCollapsed = signal(false);
   stripCollapsed = signal(true);
+  /** Floor atmosphere theme (#531); default night. */
+  floorTheme = signal<WaiterFloorThemeId>('night');
+  /** Overflow menu for secondary chrome (#531). */
+  chromeMenuOpen = signal(false);
   loading = signal(false);
   error = signal('');
   private nowTick = signal(Date.now());
@@ -2103,6 +2325,13 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   readonly floorPaymentLegendItems: { key: 'pending' | 'paid'; swatch: string; labelKey: string }[] = [
     { key: 'pending', swatch: '#ea580c', labelKey: 'TABLES.LEGEND_PAYMENT_PENDING' },
     { key: 'paid', swatch: '#059669', labelKey: 'TABLES.LEGEND_PAYMENT_PAID' },
+  ];
+
+  readonly floorThemeOptions: { id: WaiterFloorThemeId; labelKey: string }[] = [
+    { id: 'night', labelKey: 'WAITER_FLOOR.THEME_NIGHT' },
+    { id: 'day', labelKey: 'WAITER_FLOOR.THEME_DAY' },
+    { id: 'grid', labelKey: 'WAITER_FLOOR.THEME_GRID' },
+    { id: 'soft', labelKey: 'WAITER_FLOOR.THEME_SOFT' },
   ];
 
   tablesOnCurrentFloor = computed(() => {
@@ -2346,6 +2575,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.restorePanelPrefs();
+    this.restoreThemePref();
     this.api.getTenantSettings().subscribe({
       next: (s) => {
         this.tenantTimezone.set(s.timezone?.trim() || null);
@@ -2384,8 +2614,19 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
+    if (this.chromeMenuOpen()) {
+      this.closeChromeMenu();
+      return;
+    }
     if (this.editOrderOpen()) {
       this.closeEditOrder();
+    }
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    if (this.chromeMenuOpen()) {
+      this.closeChromeMenu();
     }
   }
 
@@ -2402,6 +2643,27 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       reservationsCollapsed: this.reservationsCollapsed(),
       stripCollapsed: this.stripCollapsed(),
     });
+  }
+
+  private restoreThemePref(): void {
+    const { tenantId, userId } = this.prefScope();
+    this.floorTheme.set(this.viewPrefs.readTheme(tenantId, userId));
+  }
+
+  setFloorTheme(theme: WaiterFloorThemeId): void {
+    if (this.floorTheme() === theme) return;
+    this.floorTheme.set(theme);
+    const { tenantId, userId } = this.prefScope();
+    this.viewPrefs.writeTheme(tenantId, userId, theme);
+  }
+
+  toggleChromeMenu(event?: Event): void {
+    event?.stopPropagation();
+    this.chromeMenuOpen.update((open) => !open);
+  }
+
+  closeChromeMenu(): void {
+    this.chromeMenuOpen.set(false);
   }
 
   toggleReservationsCollapsed(): void {

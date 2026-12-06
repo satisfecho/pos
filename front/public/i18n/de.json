@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "Neue Bestellung",
     "NEW_ORDER_OPENING": "Öffnen…",
     "RECENT_ORDERS": "Letzte Bestellungen",
-    "RECENT_ORDERS_EMPTY": "Noch keine früheren Bestellungen für diesen Tisch."
+    "RECENT_ORDERS_EMPTY": "Noch keine früheren Bestellungen für diesen Tisch.",
+    "OVERFLOW_MENU_ARIA": "Weitere Flächenoptionen",
+    "THEME_SECTION": "Flächenthema",
+    "THEME_NIGHT": "Nacht",
+    "THEME_DAY": "Tag",
+    "THEME_GRID": "Raster",
+    "THEME_SOFT": "Weicher Raum",
+    "LEGEND_SECTION": "Statuslegende",
+    "ZOOM_SECTION": "Zoom"
   }
 }

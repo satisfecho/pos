@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "Нова поръчка",
     "NEW_ORDER_OPENING": "Отваряне…",
     "RECENT_ORDERS": "Скорошни поръчки",
-    "RECENT_ORDERS_EMPTY": "Все още няма минали поръчки за тази маса."
+    "RECENT_ORDERS_EMPTY": "Все още няма минали поръчки за тази маса.",
+    "OVERFLOW_MENU_ARIA": "Още опции за залата",
+    "THEME_SECTION": "Тема на залата",
+    "THEME_NIGHT": "Нощ",
+    "THEME_DAY": "Ден",
+    "THEME_GRID": "Мрежа",
+    "THEME_SOFT": "Мека зала",
+    "LEGEND_SECTION": "Легенда на статусите",
+    "ZOOM_SECTION": "Мащаб"
   }
 }

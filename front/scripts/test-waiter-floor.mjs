@@ -858,8 +858,57 @@ async function main() {
       process.exit(1);
     }
 
-    // Pan/zoom persistence (#530): zoom in, leave route, return, assert viewBox restored.
-    const zoomIn = await page.$('[data-testid="waiter-floor-zoom-in"]');
+    // Themes + overflow chrome (#531), then pan/zoom persistence (#530) via overflow menu.
+    const overflowBtn = await page.$('[data-testid="waiter-floor-overflow"]');
+    const canvasRoot = await page.$('[data-testid="waiter-floor-canvas"]');
+    if (!overflowBtn || !canvasRoot) {
+      console.log('FAIL: Missing overflow control or canvas for #531 check.');
+      await browser.close();
+      process.exit(1);
+    }
+    const themeBefore = await page.$eval(
+      '[data-testid="waiter-floor-canvas"]',
+      (el) => el.getAttribute('data-theme')
+    );
+    if (themeBefore !== 'night') {
+      console.log('FAIL: Default floor theme should be night.', { themeBefore });
+      await browser.close();
+      process.exit(1);
+    }
+    await overflowBtn.click();
+    await sleep(200);
+    const dayThemeBtn = await page.$('[data-testid="waiter-floor-theme-day"]');
+    if (!dayThemeBtn) {
+      console.log('FAIL: Theme picker missing inside overflow menu.');
+      await browser.close();
+      process.exit(1);
+    }
+    await dayThemeBtn.click();
+    await sleep(200);
+    const themeAfterDay = await page.$eval(
+      '[data-testid="waiter-floor-canvas"]',
+      (el) => el.getAttribute('data-theme')
+    );
+    if (themeAfterDay !== 'day') {
+      console.log('FAIL: Day theme did not apply.', { themeAfterDay });
+      await browser.close();
+      process.exit(1);
+    }
+    const themeStored = await page.evaluate(() =>
+      Object.keys(localStorage).some((k) => k.startsWith('waiter-floor.theme.v1.'))
+    );
+    if (!themeStored) {
+      console.log('FAIL: Theme preference was not persisted.');
+      await browser.close();
+      process.exit(1);
+    }
+    // Ensure overflow is open for zoom controls (menu may still be open after theme click).
+    let zoomIn = await page.$('[data-testid="waiter-floor-zoom-in"]');
+    if (!zoomIn) {
+      await overflowBtn.click();
+      await sleep(200);
+      zoomIn = await page.$('[data-testid="waiter-floor-zoom-in"]');
+    }
     const canvasSvg = await page.$('svg.canvas-svg');
     if (!zoomIn || !canvasSvg) {
       console.log('FAIL: Missing zoom controls or canvas SVG for #530 check.');
@@ -899,6 +948,15 @@ async function main() {
     });
     await page.waitForSelector('svg.canvas-svg', { timeout: 15000 });
     await sleep(400);
+    const themeRestored = await page.$eval(
+      '[data-testid="waiter-floor-canvas"]',
+      (el) => el.getAttribute('data-theme')
+    );
+    if (themeRestored !== 'day') {
+      console.log('FAIL: Floor theme not restored after leave/return.', { themeRestored });
+      await browser.close();
+      process.exit(1);
+    }
     const viewBoxRestored = await page.$eval('svg.canvas-svg', (el) => el.getAttribute('viewBox'));
     const parseVb = (vb) => (vb || '').split(/\s+/).map(Number);
     const a = parseVb(viewBoxZoomed);
@@ -919,9 +977,17 @@ async function main() {
       process.exit(1);
     }
 
+    const overflowAfterReturn = await page.$('[data-testid="waiter-floor-overflow"]');
+    if (!overflowAfterReturn) {
+      console.log('FAIL: Overflow control missing after return.');
+      await browser.close();
+      process.exit(1);
+    }
+    await overflowAfterReturn.click();
+    await sleep(200);
     const resetBtn = await page.$('[data-testid="waiter-floor-zoom-reset"]');
     if (!resetBtn) {
-      console.log('FAIL: Missing zoom reset control.');
+      console.log('FAIL: Missing zoom reset control in overflow.');
       await browser.close();
       process.exit(1);
     }
@@ -935,12 +1001,13 @@ async function main() {
     }
 
     console.log(
-      'PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, edit-order (#548), takeaway picked-up (#554), deselect restores panels, pan/zoom persists (#530).',
+      'PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, edit-order (#548), takeaway picked-up (#554), deselect restores panels, themes/overflow (#531), pan/zoom persists (#530).',
       {
         escapeLinkPresentWhileSelected: hubWhileSelected.escape,
         editOrderChecked,
         deliveredApiOk,
         pickedUpApiOk,
+        themeRestored,
         viewBoxZoomed,
         viewBoxRestored,
       }

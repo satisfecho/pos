@@ -4230,6 +4230,14 @@
     "NEW_ORDER": "طلب جديد",
     "NEW_ORDER_OPENING": "جاري الفتح…",
     "RECENT_ORDERS": "الطلبات الأخيرة",
-    "RECENT_ORDERS_EMPTY": "لا توجد طلبات سابقة لهذه الطاولة بعد."
+    "RECENT_ORDERS_EMPTY": "لا توجد طلبات سابقة لهذه الطاولة بعد.",
+    "OVERFLOW_MENU_ARIA": "المزيد من خيارات القاعة",
+    "THEME_SECTION": "سمة القاعة",
+    "THEME_NIGHT": "ليلي",
+    "THEME_DAY": "نهاري",
+    "THEME_GRID": "شبكة",
+    "THEME_SOFT": "قاعة دافئة",
+    "LEGEND_SECTION": "مفتاح الحالات",
+    "ZOOM_SECTION": "تكبير"
   }
 }

@@ -70,4 +70,18 @@ describe('WaiterFloorViewPreferenceService', () => {
       stripCollapsed: true,
     });
   });
+
+  it('persists floor theme per tenant/user and rejects unknown ids (#531)', () => {
+    expect(svc.themeKey(1, 4)).toBe('waiter-floor.theme.v1.t1.u4');
+    expect(svc.defaultTheme()).toBe('night');
+    expect(svc.readTheme(1, 4)).toBe('night');
+    svc.writeTheme(1, 4, 'day');
+    expect(svc.readTheme(1, 4)).toBe('day');
+    expect(svc.readTheme(2, 4)).toBe('night');
+    expect(svc.normalizeTheme('grid')).toBe('grid');
+    expect(svc.normalizeTheme('soft')).toBe('soft');
+    expect(svc.normalizeTheme('neon')).toBeNull();
+    store['waiter-floor.theme.v1.t1.u4'] = 'bogus';
+    expect(svc.readTheme(1, 4)).toBe('night');
+  });
 });

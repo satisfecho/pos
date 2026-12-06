@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "新订单",
     "NEW_ORDER_OPENING": "正在打开…",
     "RECENT_ORDERS": "近期订单",
-    "RECENT_ORDERS_EMPTY": "此桌尚无历史订单。"
+    "RECENT_ORDERS_EMPTY": "此桌尚无历史订单。",
+    "OVERFLOW_MENU_ARIA": "更多楼面选项",
+    "THEME_SECTION": "楼面主题",
+    "THEME_NIGHT": "夜间",
+    "THEME_DAY": "日间",
+    "THEME_GRID": "网格",
+    "THEME_SOFT": "柔和厅堂",
+    "LEGEND_SECTION": "状态图例",
+    "ZOOM_SECTION": "缩放"
   }
 }

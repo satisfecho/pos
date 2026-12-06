@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "New order",
     "NEW_ORDER_OPENING": "Opening…",
     "RECENT_ORDERS": "Recent orders",
-    "RECENT_ORDERS_EMPTY": "No past orders for this table yet."
+    "RECENT_ORDERS_EMPTY": "No past orders for this table yet.",
+    "OVERFLOW_MENU_ARIA": "More floor options",
+    "THEME_SECTION": "Floor theme",
+    "THEME_NIGHT": "Night",
+    "THEME_DAY": "Day",
+    "THEME_GRID": "Grid",
+    "THEME_SOFT": "Soft room",
+    "LEGEND_SECTION": "Status legend",
+    "ZOOM_SECTION": "Zoom"
   }
 }

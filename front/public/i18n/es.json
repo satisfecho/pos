@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "Nuevo pedido",
     "NEW_ORDER_OPENING": "Abriendo…",
     "RECENT_ORDERS": "Pedidos recientes",
-    "RECENT_ORDERS_EMPTY": "Aún no hay pedidos anteriores en esta mesa."
+    "RECENT_ORDERS_EMPTY": "Aún no hay pedidos anteriores en esta mesa.",
+    "OVERFLOW_MENU_ARIA": "Más opciones del piso",
+    "THEME_SECTION": "Tema del piso",
+    "THEME_NIGHT": "Noche",
+    "THEME_DAY": "Día",
+    "THEME_GRID": "Cuadrícula",
+    "THEME_SOFT": "Sala suave",
+    "LEGEND_SECTION": "Leyenda de estados",
+    "ZOOM_SECTION": "Zoom"
   }
 }

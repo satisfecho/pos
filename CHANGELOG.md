@@ -33,6 +33,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 - **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
 
+## [2.3.42] - 2026-12-06
+
+### Added
+
+- **Waiter floor themes + chrome declutter (#531):** On `/waiter`, pick Night, Day, Grid, or Soft room floor themes (remembered in the browser). Day-to-day chrome keeps floor tabs and Refresh; theme picker, status legend, zoom, and Tables setup live under the **⋯** overflow so the map stays clear. Docs, handbook EN/ES, i18n, and `test:waiter-floor` updated.
+
 ## [2.3.41] - 2026-12-06
 
 ### Changed

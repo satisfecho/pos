@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "नया ऑर्डर",
     "NEW_ORDER_OPENING": "खुल रहा है…",
     "RECENT_ORDERS": "हाल के ऑर्डर",
-    "RECENT_ORDERS_EMPTY": "इस टेबल के लिए अभी तक कोई पिछला ऑर्डर नहीं।"
+    "RECENT_ORDERS_EMPTY": "इस टेबल के लिए अभी तक कोई पिछला ऑर्डर नहीं।",
+    "OVERFLOW_MENU_ARIA": "और फ़्लोर विकल्प",
+    "THEME_SECTION": "फ़्लोर थीम",
+    "THEME_NIGHT": "रात",
+    "THEME_DAY": "दिन",
+    "THEME_GRID": "ग्रिड",
+    "THEME_SOFT": "नरम कमरा",
+    "LEGEND_SECTION": "स्थिति लेजेंड",
+    "ZOOM_SECTION": "ज़ूम"
   }
 }

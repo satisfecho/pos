@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "Nova comanda",
     "NEW_ORDER_OPENING": "Obrint…",
     "RECENT_ORDERS": "Comandes recents",
-    "RECENT_ORDERS_EMPTY": "Encara no hi ha comandes anteriors en aquesta taula."
+    "RECENT_ORDERS_EMPTY": "Encara no hi ha comandes anteriors en aquesta taula.",
+    "OVERFLOW_MENU_ARIA": "Més opcions del pis",
+    "THEME_SECTION": "Tema del pis",
+    "THEME_NIGHT": "Nit",
+    "THEME_DAY": "Dia",
+    "THEME_GRID": "Quadrícula",
+    "THEME_SOFT": "Sala càlida",
+    "LEGEND_SECTION": "Llegenda d'estats",
+    "ZOOM_SECTION": "Zoom"
   }
 }

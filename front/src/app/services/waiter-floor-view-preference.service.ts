@@ -13,8 +13,12 @@ export interface WaiterFloorPanelState {
   stripCollapsed: boolean;
 }
 
+/** Floor canvas atmosphere themes (#531). Status colours stay separate. */
+export type WaiterFloorThemeId = 'night' | 'day' | 'grid' | 'soft';
+
 const STORAGE_PREFIX = 'waiter-floor.view.v1';
 const PANELS_PREFIX = 'waiter-floor.panels.v1';
+const THEME_PREFIX = 'waiter-floor.theme.v1';
 /** Legacy unscoped keys from #528 (migrated once into tenant-scoped prefs). */
 const LEGACY_RESERVATIONS_COLLAPSED = 'waiter-floor.reservationsCollapsed';
 const LEGACY_STRIP_COLLAPSED = 'waiter-floor.stripCollapsed';
@@ -25,12 +29,16 @@ const DEFAULT_PANELS: WaiterFloorPanelState = {
   reservationsCollapsed: false,
   stripCollapsed: true,
 };
+/** Default matches the original dark canvas (#531). */
+const DEFAULT_THEME: WaiterFloorThemeId = 'night';
+const THEME_IDS: readonly WaiterFloorThemeId[] = ['night', 'day', 'grid', 'soft'];
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 2.5;
 
 /**
- * Per-browser local prefs for Waiter floor pan/zoom (and last floor) plus
- * side-rail panel collapse (#530/#539). Scoped by tenant_id (+ optional user_id).
+ * Per-browser local prefs for Waiter floor pan/zoom (and last floor),
+ * side-rail panel collapse (#530/#539), and floor theme (#531).
+ * Scoped by tenant_id (+ optional user_id).
  */
 @Injectable({ providedIn: 'root' })
 export class WaiterFloorViewPreferenceService {
@@ -40,6 +48,14 @@ export class WaiterFloorViewPreferenceService {
 
   defaultPanels(): WaiterFloorPanelState {
     return { ...DEFAULT_PANELS };
+  }
+
+  defaultTheme(): WaiterFloorThemeId {
+    return DEFAULT_THEME;
+  }
+
+  themeIds(): readonly WaiterFloorThemeId[] {
+    return THEME_IDS;
   }
 
   /** Storage key for one tenant/user/floor. Exported shape for tests. */
@@ -56,6 +72,11 @@ export class WaiterFloorViewPreferenceService {
   panelsKey(tenantId: number, userId: number | null | undefined): string {
     const userPart = userId != null && userId > 0 ? `u${userId}` : 'uanon';
     return `${PANELS_PREFIX}.t${tenantId}.${userPart}`;
+  }
+
+  themeKey(tenantId: number, userId: number | null | undefined): string {
+    const userPart = userId != null && userId > 0 ? `u${userId}` : 'uanon';
+    return `${THEME_PREFIX}.t${tenantId}.${userPart}`;
   }
 
   readView(
@@ -203,6 +224,44 @@ export class WaiterFloorViewPreferenceService {
     } catch {
       /* ignore quota / private mode */
     }
+  }
+
+  readTheme(
+    tenantId: number | null | undefined,
+    userId: number | null | undefined
+  ): WaiterFloorThemeId {
+    const fallback = this.defaultTheme();
+    if (tenantId == null) return fallback;
+    try {
+      if (typeof localStorage === 'undefined') return fallback;
+      const raw = localStorage.getItem(this.themeKey(tenantId, userId));
+      return this.normalizeTheme(raw) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  writeTheme(
+    tenantId: number | null | undefined,
+    userId: number | null | undefined,
+    theme: WaiterFloorThemeId
+  ): void {
+    if (tenantId == null) return;
+    const normalized = this.normalizeTheme(theme);
+    if (!normalized) return;
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(this.themeKey(tenantId, userId), normalized);
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  normalizeTheme(value: string | null | undefined): WaiterFloorThemeId | null {
+    if (!value) return null;
+    return (THEME_IDS as readonly string[]).includes(value)
+      ? (value as WaiterFloorThemeId)
+      : null;
   }
 
   private readLegacyBool(key: string): boolean | null {

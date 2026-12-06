@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "نیا آرڈر",
     "NEW_ORDER_OPENING": "کھل رہا ہے…",
     "RECENT_ORDERS": "حالیہ آرڈرز",
-    "RECENT_ORDERS_EMPTY": "اس ٹیبل کے لیے ابھی تک کوئی پرانا آرڈر نہیں۔"
+    "RECENT_ORDERS_EMPTY": "اس ٹیبل کے لیے ابھی تک کوئی پرانا آرڈر نہیں۔",
+    "OVERFLOW_MENU_ARIA": "مزید فلور اختیارات",
+    "THEME_SECTION": "فلور تھیم",
+    "THEME_NIGHT": "رات",
+    "THEME_DAY": "دن",
+    "THEME_GRID": "گرڈ",
+    "THEME_SOFT": "نرم کمرہ",
+    "LEGEND_SECTION": "اسٹیٹس لیجنڈ",
+    "ZOOM_SECTION": "زوم"
   }
 }

@@ -4261,6 +4261,14 @@
     "NEW_ORDER": "Nouvelle commande",
     "NEW_ORDER_OPENING": "Ouverture…",
     "RECENT_ORDERS": "Commandes récentes",
-    "RECENT_ORDERS_EMPTY": "Pas encore de commandes passées pour cette table."
+    "RECENT_ORDERS_EMPTY": "Pas encore de commandes passées pour cette table.",
+    "OVERFLOW_MENU_ARIA": "Plus d'options de salle",
+    "THEME_SECTION": "Thème de salle",
+    "THEME_NIGHT": "Nuit",
+    "THEME_DAY": "Jour",
+    "THEME_GRID": "Grille",
+    "THEME_SOFT": "Salle douce",
+    "LEGEND_SECTION": "Légende des statuts",
+    "ZOOM_SECTION": "Zoom"
   }
 }
