@@ -114,6 +114,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#560](https://github.com/satisfecho/pos/issues/560) | P2 | Assign waiter on selected table (instant save + toast) |
 | [#561](https://github.com/satisfecho/pos/issues/561) | P1 | Waitlist Seat dialog must pick table |
 | [#562](https://github.com/satisfecho/pos/issues/562) | P2 | Email invoice: search customers + fullscreen guest form |
+| [#563](https://github.com/satisfecho/pos/issues/563) | P2 | Global compact staff toast (fix waitlist remove feedback) |
 
 ## Related enhancements
 
@@ -129,4 +130,5 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Pay dialog from selected table / order (reuse staff settle path): [#559](https://github.com/satisfecho/pos/issues/559).
 - Assign waiter on selected table (instant API + toast, no Save): [#560](https://github.com/satisfecho/pos/issues/560).
 - Email invoice search + fullscreen guest form (extends #549): [#562](https://github.com/satisfecho/pos/issues/562).
+- Global staff toast (same compact look everywhere; fix weird/big waitlist remove feedback): [#563](https://github.com/satisfecho/pos/issues/563).
 
