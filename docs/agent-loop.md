@@ -367,6 +367,24 @@ mac-stats-reviewer’s **`agents/autoresearch/README.md`** describes **Track A**
 
 ---
 
+## Documentation ownership (docs + user handbook)
+
+Keep **`docs/`**, **`ROADMAP.md`**, **`CHANGELOG.md`**, and the public handbook **`/manual-usuario`** (`front/public/manual-usuario/`) aligned with shipped behaviour. Tracking issue: **[#556](https://github.com/satisfecho/pos/issues/556)**.
+
+| Who | Owns |
+|-----|------|
+| **Coder (002 / 010)** | **Writes** feature docs and handbook updates with the feature (user-visible staff/public UX). List paths in Testing instructions. |
+| **Tester (020)** | **Gates** - FAIL if required docs/handbook checks in Testing instructions are missing or clearly stale. Does not author the handbook. |
+| **Closer (030)** | Archives only - **not** a docs/handbook author. |
+| **Committer (040)** | **`CHANGELOG.md`** / version - not full handbook chapters. |
+| **008 enhancement reviewer** | **Weekly catch-up** for docs/ROADMAP/CHANGELOG **and** handbook (and optional Features pages) drift → small **`FEAT-0-*`**. |
+| **015 code reviewer** | **Not** for handbook freshness - stay on security / bugs / dedupe. |
+| **013 weekly blog** | News digest from CHANGELOG - does not replace the handbook. |
+
+**Rule:** Coder writes with the ship. Tester checks. **008** sweeps weekly. Do not put handbook authorship on the closer or on **015**.
+
+---
+
 ## Related POS documentation
 
 - **`AGENTS.md`** - Docker, smoke tests, **`development` / `master`**, frontend log checks.
@@ -376,6 +394,7 @@ mac-stats-reviewer’s **`agents/autoresearch/README.md`** describes **Track A**
 - **`docs/testing.md`** - Puppeteer scripts, **`go-ahead-loop.sh`**.
 - **`.cursor/rules/error-investigation-workflow.mdc`** - log order for incidents.
 - **`.cursor/rules/commit-changelog-version.mdc`** - changelog and version bump when cutting work.
+- Public handbook: **`/manual-usuario`** (`front/public/manual-usuario/`); process: section **Documentation ownership** above.
 
 ---
 
