@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "尚无楼层",
     "NO_FLOORS_HINT": "请让店主或管理员在桌台设置中创建楼层并摆放桌台。",
     "NO_TABLES": "该楼层没有桌台",
-    "NO_TABLES_HINT": "切换楼层，或在桌台设置中摆放桌台。"
+    "NO_TABLES_HINT": "切换楼层，或在桌台设置中摆放桌台。",
+    "RESERVATIONS_TITLE": "即将到来的预订",
+    "RESERVATIONS_WINDOW_HINT": "未来 4 小时，含最多 60 分钟迟到",
+    "RESERVATIONS_LOADING": "正在加载预订…",
+    "RESERVATIONS_EMPTY": "该时间窗口内没有即将到来的预订。",
+    "URGENCY_LATE": "迟到",
+    "URGENCY_DUE": "即将",
+    "URGENCY_SOON": "稍后",
+    "PARTY_SIZE": "{{count}} 位客人",
+    "TABLE_NONE": "未分桌",
+    "TABLE_ID": "桌 {{id}}",
+    "SEATING": "入座中…"
   }
 }

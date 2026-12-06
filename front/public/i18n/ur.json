@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "ابھی کوئی فلور نہیں",
     "NO_FLOORS_HINT": "مالک یا ایڈمن سے کہیں کہ ٹیبل سیٹ اپ میں فلور بنائیں اور ٹیبل رکھیں۔",
     "NO_TABLES": "اس فلور پر کوئی ٹیبل نہیں",
-    "NO_TABLES_HINT": "فلور بدلیں، یا ٹیبل سیٹ اپ میں ٹیبل رکھیں۔"
+    "NO_TABLES_HINT": "فلور بدلیں، یا ٹیبل سیٹ اپ میں ٹیبل رکھیں۔",
+    "RESERVATIONS_TITLE": "آنے والی بکنگز",
+    "RESERVATIONS_WINDOW_HINT": "اگلے 4 گھنٹے، 60 منٹ دیری سمیت",
+    "RESERVATIONS_LOADING": "بکنگز لوڈ ہو رہی ہیں…",
+    "RESERVATIONS_EMPTY": "اس ونڈو میں کوئی آنے والی بکنگ نہیں۔",
+    "URGENCY_LATE": "دیر",
+    "URGENCY_DUE": "ابھی",
+    "URGENCY_SOON": "جلد",
+    "PARTY_SIZE": "{{count}} مہمان",
+    "TABLE_NONE": "کوئی میز نہیں",
+    "TABLE_ID": "میز {{id}}",
+    "SEATING": "بٹھا رہے ہیں…"
   }
 }

@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "अभी कोई फ्लोर नहीं",
     "NO_FLOORS_HINT": "मालिक या एडमिन से टेबल सेटअप में फ्लोर बनाकर टेबल रखने को कहें।",
     "NO_TABLES": "इस फ्लोर पर कोई टेबल नहीं",
-    "NO_TABLES_HINT": "फ्लोर बदलें, या टेबल सेटअप में टेबल रखें।"
+    "NO_TABLES_HINT": "फ्लोर बदलें, या टेबल सेटअप में टेबल रखें।",
+    "RESERVATIONS_TITLE": "आगामी आरक्षण",
+    "RESERVATIONS_WINDOW_HINT": "अगले 4 घंटे, 60 मिनट देरी तक सहित",
+    "RESERVATIONS_LOADING": "आरक्षण लोड हो रहे हैं…",
+    "RESERVATIONS_EMPTY": "इस विंडो में कोई आगामी बुकिंग नहीं।",
+    "URGENCY_LATE": "देर",
+    "URGENCY_DUE": "अभी",
+    "URGENCY_SOON": "जल्द",
+    "PARTY_SIZE": "{{count}} अतिथि",
+    "TABLE_NONE": "कोई टेबल नहीं",
+    "TABLE_ID": "टेबल {{id}}",
+    "SEATING": "बैठा रहे हैं…"
   }
 }

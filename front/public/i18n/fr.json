@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "Aucun étage pour le moment",
     "NO_FLOORS_HINT": "Demandez à un propriétaire ou admin de créer un étage et de placer des tables dans la config Tables.",
     "NO_TABLES": "Aucune table sur cet étage",
-    "NO_TABLES_HINT": "Changez d'étage ou placez des tables dans la config Tables."
+    "NO_TABLES_HINT": "Changez d'étage ou placez des tables dans la config Tables.",
+    "RESERVATIONS_TITLE": "Réservations à venir",
+    "RESERVATIONS_WINDOW_HINT": "Prochaines 4 heures, y compris jusqu’à 60 minutes de retard",
+    "RESERVATIONS_LOADING": "Chargement des réservations…",
+    "RESERVATIONS_EMPTY": "Aucune réservation dans cette fenêtre.",
+    "URGENCY_LATE": "En retard",
+    "URGENCY_DUE": "Imminent",
+    "URGENCY_SOON": "Bientôt",
+    "PARTY_SIZE": "{{count}} convives",
+    "TABLE_NONE": "Sans table",
+    "TABLE_ID": "Table {{id}}",
+    "SEATING": "Installation…"
   }
 }

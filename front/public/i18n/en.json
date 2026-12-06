@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "No floors yet",
     "NO_FLOORS_HINT": "Ask an owner or admin to create a floor and place tables in Tables setup.",
     "NO_TABLES": "No tables on this floor",
-    "NO_TABLES_HINT": "Switch floor, or place tables in Tables setup."
+    "NO_TABLES_HINT": "Switch floor, or place tables in Tables setup.",
+    "RESERVATIONS_TITLE": "Upcoming reservations",
+    "RESERVATIONS_WINDOW_HINT": "Next 4 hours, including up to 60 minutes late",
+    "RESERVATIONS_LOADING": "Loading reservations…",
+    "RESERVATIONS_EMPTY": "No upcoming bookings in this window.",
+    "URGENCY_LATE": "Late",
+    "URGENCY_DUE": "Due",
+    "URGENCY_SOON": "Soon",
+    "PARTY_SIZE": "{{count}} guests",
+    "TABLE_NONE": "No table",
+    "TABLE_ID": "Table {{id}}",
+    "SEATING": "Seating…"
   }
 }

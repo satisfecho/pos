@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "Encara no hi ha plantes",
     "NO_FLOORS_HINT": "Demana a un propietari o admin que creï una planta i col·loqui taules a la configuració de Taules.",
     "NO_TABLES": "No hi ha taules en aquesta planta",
-    "NO_TABLES_HINT": "Canvia de planta o col·loca taules a la configuració de Taules."
+    "NO_TABLES_HINT": "Canvia de planta o col·loca taules a la configuració de Taules.",
+    "RESERVATIONS_TITLE": "Properes reserves",
+    "RESERVATIONS_WINDOW_HINT": "Properes 4 hores, incloent fins a 60 minuts de retard",
+    "RESERVATIONS_LOADING": "Carregant reserves…",
+    "RESERVATIONS_EMPTY": "No hi ha reserves properes en aquesta finestra.",
+    "URGENCY_LATE": "Retard",
+    "URGENCY_DUE": "Ara",
+    "URGENCY_SOON": "Aviat",
+    "PARTY_SIZE": "{{count}} comensals",
+    "TABLE_NONE": "Sense taula",
+    "TABLE_ID": "Taula {{id}}",
+    "SEATING": "Asseguts…"
   }
 }

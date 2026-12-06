@@ -12,10 +12,12 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import {
   ApiService,
   CanvasTable,
   Floor,
+  Reservation,
   TableOperationalStatus,
   TablePaymentStatus,
 } from '../services/api.service';
@@ -30,6 +32,19 @@ import {
   normalizeFloorDecorations,
 } from './floor-decorations.util';
 import { formatElapsedActiveDuration } from './table-active-duration.util';
+
+/** Upcoming booked window on Waiter floor (#521). */
+const RESERVATION_WINDOW_HOURS = 4;
+const RESERVATION_LATE_MINUTES = 60;
+const RESERVATION_DUE_MINUTES = 15;
+
+type ReservationUrgency = 'late' | 'due' | 'soon';
+
+interface UpcomingReservationRow {
+  reservation: Reservation;
+  startMs: number;
+  urgency: ReservationUrgency;
+}
 
 /** Same roles as `orderAccessGuard` — staff who may use /staff/orders */
 const STAFF_ORDERS_ROLES = new Set([
@@ -53,7 +68,8 @@ const WAITER_COLORS = [
 ];
 
 /**
- * Read-only Waiter floor (#520): live table status + tap to open/start order.
+ * Read-only Waiter floor (#520/#521): live table status + upcoming reservations panel.
+ * Tap table to open/start order; Seat from a due booking with an assigned table.
  * No layout edit, shape palette, or QR print chrome (setup stays on /tables*).
  */
 @Component({
@@ -128,6 +144,7 @@ const WAITER_COLORS = [
           </div>
         </div>
 
+        <div class="body-row">
         <div
           class="canvas-area"
           #canvasArea
@@ -190,10 +207,12 @@ const WAITER_COLORS = [
               @for (table of tablesOnCurrentFloor(); track table.id) {
                 <g
                   class="table-group"
+                  [class.table-group--highlight]="isTableHighlighted(table)"
                   [attr.transform]="tableGroupTransform(table)"
                   [attr.data-testid]="'waiter-floor-table-' + table.id"
                   [attr.data-table-id]="table.id"
                   [attr.data-op-status]="operationalKey(table)"
+                  [attr.data-highlighted]="isTableHighlighted(table) ? 'true' : null"
                   (click)="onTableTap($event, table)"
                   (keydown.enter)="onTableTap($event, table)"
                   (keydown.space)="onTableTap($event, table)"
@@ -280,6 +299,88 @@ const WAITER_COLORS = [
               <button type="button" class="zoom-btn" (click)="resetView()" [title]="'TABLES.RESET_ZOOM' | translate">⟳</button>
             </div>
           }
+        </div>
+
+        <aside
+          class="reservations-panel"
+          data-testid="waiter-floor-reservations"
+          aria-labelledby="waiter-floor-reservations-title"
+        >
+          <div class="reservations-panel-header">
+            <h2 id="waiter-floor-reservations-title">{{ 'WAITER_FLOOR.RESERVATIONS_TITLE' | translate }}</h2>
+            <span class="reservations-window-hint">{{ 'WAITER_FLOOR.RESERVATIONS_WINDOW_HINT' | translate }}</span>
+          </div>
+          @if (reservationsLoading() && upcomingReservations().length === 0) {
+            <p class="reservations-empty" data-testid="waiter-floor-reservations-loading">
+              {{ 'WAITER_FLOOR.RESERVATIONS_LOADING' | translate }}
+            </p>
+          } @else if (upcomingReservations().length === 0) {
+            <p class="reservations-empty" data-testid="waiter-floor-reservations-empty">
+              {{ 'WAITER_FLOOR.RESERVATIONS_EMPTY' | translate }}
+            </p>
+          } @else {
+            <ul class="reservations-list" data-testid="waiter-floor-reservations-list">
+              @for (row of upcomingReservations(); track row.reservation.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="reservation-row"
+                    [class.reservation-row--selected]="selectedReservationId() === row.reservation.id"
+                    [class.reservation-row--late]="row.urgency === 'late'"
+                    [class.reservation-row--due]="row.urgency === 'due'"
+                    [class.reservation-row--soon]="row.urgency === 'soon'"
+                    (click)="selectReservation(row)"
+                    [attr.data-testid]="'waiter-floor-reservation-' + row.reservation.id"
+                    [attr.data-urgency]="row.urgency"
+                  >
+                    <div class="reservation-row-main">
+                      <span class="reservation-time">{{ formatReservationTime(row.reservation) }}</span>
+                      <span
+                        class="reservation-urgency"
+                        [attr.data-testid]="'waiter-floor-reservation-urgency-' + row.reservation.id"
+                      >
+                        {{ urgencyLabelKey(row.urgency) | translate }}
+                      </span>
+                    </div>
+                    <div class="reservation-name">{{ row.reservation.customer_name }}</div>
+                    <div class="reservation-meta">
+                      <span>{{ 'WAITER_FLOOR.PARTY_SIZE' | translate: { count: row.reservation.party_size } }}</span>
+                      <span class="reservation-table">
+                        @if (row.reservation.table_name) {
+                          {{ row.reservation.table_name }}
+                        } @else if (row.reservation.table_id) {
+                          {{ 'WAITER_FLOOR.TABLE_ID' | translate: { id: row.reservation.table_id } }}
+                        } @else {
+                          {{ 'WAITER_FLOOR.TABLE_NONE' | translate }}
+                        }
+                      </span>
+                    </div>
+                  </button>
+                  @if (canSeatReservation(row.reservation)) {
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm reservation-seat-btn"
+                      (click)="seatReservation(row.reservation, $event)"
+                      [disabled]="seatingReservationId() === row.reservation.id"
+                      [attr.data-testid]="'waiter-floor-seat-' + row.reservation.id"
+                    >
+                      @if (seatingReservationId() === row.reservation.id) {
+                        {{ 'WAITER_FLOOR.SEATING' | translate }}
+                      } @else {
+                        {{ 'RESERVATIONS.SEAT' | translate }}
+                      }
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (seatError()) {
+            <div class="alert alert-error reservations-seat-error" role="alert" data-testid="waiter-floor-seat-error">
+              {{ seatError() }}
+            </div>
+          }
+        </aside>
         </div>
       </div>
     </app-sidebar>
@@ -443,6 +544,154 @@ const WAITER_COLORS = [
       border-radius: 0.5rem;
       padding: 0.65rem 0.85rem;
     }
+    .body-row {
+      display: flex;
+      flex: 1;
+      gap: 0.75rem;
+      min-height: 420px;
+      align-items: stretch;
+    }
+    .body-row .canvas-area {
+      flex: 1;
+      min-width: 0;
+    }
+    .table-group--highlight :is(ellipse, rect) {
+      stroke: #fbbf24;
+      stroke-width: 4.5;
+    }
+    .table-group--highlight {
+      filter: brightness(1.12);
+    }
+    .reservations-panel {
+      width: min(320px, 100%);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 12px;
+      background: var(--color-surface, #fff);
+      padding: 0.75rem;
+      box-sizing: border-box;
+      max-height: min(70vh, 720px);
+      overflow: auto;
+    }
+    .reservations-panel-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--color-text, #111827);
+    }
+    .reservations-window-hint {
+      display: block;
+      margin-top: 0.15rem;
+      font-size: 0.75rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .reservations-empty {
+      margin: 0.5rem 0 0;
+      font-size: 0.875rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .reservations-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .reservations-list > li {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .reservation-row {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.65rem;
+      background: var(--color-subtle, #f9fafb);
+      padding: 0.55rem 0.65rem;
+      cursor: pointer;
+      color: var(--color-text, #111827);
+    }
+    .reservation-row:hover {
+      border-color: #93c5fd;
+    }
+    .reservation-row--selected {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+    .reservation-row--late {
+      border-left: 4px solid #dc2626;
+    }
+    .reservation-row--due {
+      border-left: 4px solid #d97706;
+    }
+    .reservation-row--soon {
+      border-left: 4px solid #2563eb;
+    }
+    .reservation-row-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .reservation-time {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .reservation-urgency {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.15rem 0.4rem;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .reservation-row--late .reservation-urgency {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .reservation-row--due .reservation-urgency {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+    .reservation-row--soon .reservation-urgency {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .reservation-name {
+      margin-top: 0.2rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .reservation-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.15rem;
+      font-size: 0.78rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .reservation-seat-btn {
+      align-self: stretch;
+    }
+    .reservations-seat-error {
+      margin-top: 0.25rem;
+      font-size: 0.8rem;
+    }
+    @media (max-width: 900px) {
+      .body-row {
+        flex-direction: column;
+      }
+      .reservations-panel {
+        width: 100%;
+        max-height: 280px;
+      }
+    }
     @media (max-width: 720px) {
       .waiter-floor {
         padding: 0.5rem;
@@ -471,6 +720,15 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   private nowTick = signal(Date.now());
   private durationTimer: ReturnType<typeof setInterval> | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
+
+  /** Tenant IANA timezone for reservation window (fallback: browser local). */
+  private tenantTimezone = signal<string | null>(null);
+  private bookedToday = signal<Reservation[]>([]);
+  reservationsLoading = signal(false);
+  selectedReservationId = signal<number | null>(null);
+  seatingReservationId = signal<number | null>(null);
+  seatError = signal('');
+  private wsSub?: Subscription;
 
   private panX = signal(0);
   private panY = signal(0);
@@ -508,6 +766,28 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return normalizeFloorDecorations(floor?.decorations);
   });
 
+  upcomingReservations = computed((): UpcomingReservationRow[] => {
+    const now = this.nowTick();
+    const tz = this.tenantTimezone();
+    const windowEnd = now + RESERVATION_WINDOW_HOURS * 60 * 60 * 1000;
+    const lateStart = now - RESERVATION_LATE_MINUTES * 60 * 1000;
+    const dueEnd = now + RESERVATION_DUE_MINUTES * 60 * 1000;
+    const rows: UpcomingReservationRow[] = [];
+    for (const r of this.bookedToday()) {
+      if (r.status !== 'booked') continue;
+      const startMs = this.reservationStartMs(r, tz);
+      if (Number.isNaN(startMs)) continue;
+      if (startMs < lateStart || startMs > windowEnd) continue;
+      let urgency: ReservationUrgency;
+      if (startMs < now) urgency = 'late';
+      else if (startMs <= dueEnd) urgency = 'due';
+      else urgency = 'soon';
+      rows.push({ reservation: r, startMs, urgency });
+    }
+    rows.sort((a, b) => a.startMs - b.startMs);
+    return rows;
+  });
+
   viewBox = computed(() => {
     const z = this.zoom();
     const w = FLOOR_CANVAS_WIDTH / z;
@@ -518,14 +798,31 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.api.getTenantSettings().subscribe({
+      next: (s) => {
+        this.tenantTimezone.set(s.timezone?.trim() || null);
+        this.loadReservations(true);
+      },
+      error: () => {
+        this.tenantTimezone.set(null);
+        this.loadReservations(true);
+      },
+    });
     this.refresh();
     this.durationTimer = setInterval(() => this.nowTick.set(Date.now()), 30_000);
     this.pollTimer = setInterval(() => this.refresh(true), 20_000);
+    try {
+      this.api.connectWebSocket();
+      this.wsSub = this.api.reservationUpdates$.subscribe(() => this.loadReservations(true));
+    } catch {
+      // continue without WebSocket
+    }
   }
 
   ngOnDestroy(): void {
     if (this.durationTimer) clearInterval(this.durationTimer);
     if (this.pollTimer) clearInterval(this.pollTimer);
+    this.wsSub?.unsubscribe();
   }
 
   canManageLayout(): boolean {
@@ -535,6 +832,14 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   canOpenStaffOrders(): boolean {
     const role = this.api.getCurrentUser()?.role;
     return role != null && STAFF_ORDERS_ROLES.has(role);
+  }
+
+  canWriteReservations(): boolean {
+    return this.permissions.hasPermission(this.api.getCurrentUser(), 'reservation:write');
+  }
+
+  canSeatReservation(r: Reservation): boolean {
+    return this.canWriteReservations() && r.table_id != null && r.table_id > 0 && r.status === 'booked';
   }
 
   selectFloor(id: number): void {
@@ -579,6 +884,150 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
           this.error.set(this.apiErr.fromHttpError(err, 'COMMON.API_REQUEST_FAILED'));
         }
         this.loading.set(false);
+      },
+    });
+    this.loadReservations(quiet);
+  }
+
+  private loadReservations(quiet = false): void {
+    if (!quiet) this.reservationsLoading.set(true);
+    const date = this.tenantTodayYyyyMmDd();
+    this.api.getReservations({ date, status: 'booked' }).subscribe({
+      next: (list) => {
+        this.bookedToday.set(list);
+        this.reservationsLoading.set(false);
+        const selected = this.selectedReservationId();
+        if (selected != null && !list.some((r) => r.id === selected)) {
+          this.selectedReservationId.set(null);
+        }
+      },
+      error: () => {
+        if (!quiet) this.bookedToday.set([]);
+        this.reservationsLoading.set(false);
+      },
+    });
+  }
+
+  private tenantTodayYyyyMmDd(d = new Date()): string {
+    const tz = this.tenantTimezone()?.trim();
+    if (tz) {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(d);
+      } catch {
+        // invalid TZ → local
+      }
+    }
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** Epoch ms for reservation_date + reservation_time interpreted in tenant TZ. */
+  private reservationStartMs(r: Reservation, tz: string | null): number {
+    const ymd = (r.reservation_date || '').slice(0, 10);
+    const hms = (r.reservation_time || '00:00').slice(0, 8);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return NaN;
+    const time = hms.length >= 5 ? hms : '00:00:00';
+    const [ys, ms, ds] = ymd.split('-').map(Number);
+    const [hs, mins, secs] = (time.length === 5 ? time + ':00' : time).split(':').map(Number);
+    if (!tz) {
+      return new Date(ys, ms - 1, ds, hs || 0, mins || 0, secs || 0).getTime();
+    }
+    return this.zonedLocalToUtcMs(ys, ms, ds, hs || 0, mins || 0, secs || 0, tz);
+  }
+
+  private zonedLocalToUtcMs(
+    year: number,
+    month: number,
+    day: number,
+    hour: number,
+    minute: number,
+    second: number,
+    timeZone: string,
+  ): number {
+    let t = Date.UTC(year, month - 1, day, hour, minute, second);
+    for (let i = 0; i < 3; i++) {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        hourCycle: 'h23',
+      }).formatToParts(new Date(t));
+      const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+      let h = get('hour');
+      if (h === 24) h = 0;
+      const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), h, get('minute'), get('second'));
+      const desired = Date.UTC(year, month - 1, day, hour, minute, second);
+      t += desired - asUtc;
+    }
+    return t;
+  }
+
+  formatReservationTime(r: Reservation): string {
+    const t = (r.reservation_time || '').slice(0, 5);
+    return t || '--:--';
+  }
+
+  urgencyLabelKey(u: ReservationUrgency): string {
+    if (u === 'late') return 'WAITER_FLOOR.URGENCY_LATE';
+    if (u === 'due') return 'WAITER_FLOOR.URGENCY_DUE';
+    return 'WAITER_FLOOR.URGENCY_SOON';
+  }
+
+  selectReservation(row: UpcomingReservationRow): void {
+    const id = row.reservation.id;
+    if (this.selectedReservationId() === id) {
+      this.selectedReservationId.set(null);
+      return;
+    }
+    this.selectedReservationId.set(id);
+    this.seatError.set('');
+    const tableId = row.reservation.table_id;
+    if (tableId == null) return;
+    const table = this.tables().find((t) => t.id === tableId);
+    if (!table) return;
+    if (table.floor_id != null && table.floor_id !== this.selectedFloorId()) {
+      this.selectFloor(table.floor_id);
+    }
+  }
+
+  isTableHighlighted(table: CanvasTable): boolean {
+    const selId = this.selectedReservationId();
+    if (selId == null || table.id == null) return false;
+    const row = this.upcomingReservations().find((r) => r.reservation.id === selId);
+    return row?.reservation.table_id === table.id;
+  }
+
+  seatReservation(r: Reservation, event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.canSeatReservation(r) || r.table_id == null) return;
+    this.seatError.set('');
+    this.seatingReservationId.set(r.id);
+    const tableId = r.table_id;
+    this.api.seatReservation(r.id, tableId).subscribe({
+      next: () => {
+        this.seatingReservationId.set(null);
+        this.selectedReservationId.set(null);
+        this.loadReservations(true);
+        this.refresh(true);
+        if (this.canOpenStaffOrders()) {
+          void this.router.navigate(['/staff/orders'], {
+            queryParams: { focusTableId: tableId, table: tableId },
+          });
+        }
+      },
+      error: (err) => {
+        this.seatingReservationId.set(null);
+        this.seatError.set(this.apiErr.fromHttpError(err, 'RESERVATIONS.ERROR_FAILED_SEAT'));
       },
     });
   }

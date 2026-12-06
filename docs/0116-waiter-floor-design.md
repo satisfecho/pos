@@ -1,11 +1,11 @@
 # Waiter floor (pantalla de waiter)
 
-**Status:** MVP + service cards (`/waiter`, issues [#520](https://github.com/satisfecho/pos/issues/520) / [#522](https://github.com/satisfecho/pos/issues/522))  
+**Status:** MVP + service cards + upcoming reservations (`/waiter`, issues [#520](https://github.com/satisfecho/pos/issues/520) / [#521](https://github.com/satisfecho/pos/issues/521) / [#522](https://github.com/satisfecho/pos/issues/522))  
 **GitHub:** epic [#519](https://github.com/satisfecho/pos/issues/519); [#520](https://github.com/satisfecho/pos/issues/520), [#521](https://github.com/satisfecho/pos/issues/521), [#522](https://github.com/satisfecho/pos/issues/522), [#523](https://github.com/satisfecho/pos/issues/523)
 
 Staff screen for running the dining room during service. Layout edit and QR print stay in tables setup for owners and admins.
 
-**Shipped:** route `/waiter` (sidebar **Waiter floor**), read-only SVG plan from `GET /tables/with-status`, status colours + covers + open duration + waiter initials + payment chips, tap → `/staff/orders`. No QR on Waiter floor. `/tables` tiles hide large QR for roles without `table:write` (status-first service tiles); owners/admins keep QR print on setup tiles. Smoke: `npm run test:waiter-floor`.
+**Shipped:** route `/waiter` (sidebar **Waiter floor**), read-only SVG plan from `GET /tables/with-status`, status colours + covers + open duration + waiter initials + payment chips, tap → `/staff/orders`. Side panel **Upcoming reservations** (`data-testid="waiter-floor-reservations"`): today's booked rows in the next 4 hours plus 60 minutes late grace (tenant timezone); soon/due/late; select highlights assigned table; **Seat** (when `table_id` + `reservation:write`) calls `PUT /reservations/{id}/seat` then opens `/staff/orders`. No QR on Waiter floor. `/tables` tiles hide large QR for roles without `table:write` (status-first service tiles); owners/admins keep QR print on setup tiles. Smoke: `npm run test:waiter-floor`.
 
 ## Features
 

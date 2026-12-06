@@ -25,6 +25,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 
+## [2.3.18] - 2026-12-06
+
+### Added
+
+- **Waiter floor upcoming reservations (#521):** Side panel on `/waiter` lists today's booked reservations in the next 4 hours (plus 60 minutes late). Rows show time, guest, party, table, and soon/due/late; selecting highlights the assigned table; Seat uses the existing seat API then opens staff orders. Smoke: `npm run test:waiter-floor`.
+
 ## [2.3.17] - 2026-12-06
 
 ### Changed

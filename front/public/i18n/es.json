@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "Aún no hay plantas",
     "NO_FLOORS_HINT": "Pide a un propietario o admin que cree una planta y coloque mesas en la configuración de Mesas.",
     "NO_TABLES": "No hay mesas en esta planta",
-    "NO_TABLES_HINT": "Cambia de planta o coloca mesas en la configuración de Mesas."
+    "NO_TABLES_HINT": "Cambia de planta o coloca mesas en la configuración de Mesas.",
+    "RESERVATIONS_TITLE": "Próximas reservas",
+    "RESERVATIONS_WINDOW_HINT": "Próximas 4 horas, incluyendo hasta 60 minutos de retraso",
+    "RESERVATIONS_LOADING": "Cargando reservas…",
+    "RESERVATIONS_EMPTY": "No hay reservas próximas en esta ventana.",
+    "URGENCY_LATE": "Retraso",
+    "URGENCY_DUE": "Ahora",
+    "URGENCY_SOON": "Pronto",
+    "PARTY_SIZE": "{{count}} comensales",
+    "TABLE_NONE": "Sin mesa",
+    "TABLE_ID": "Mesa {{id}}",
+    "SEATING": "Sentando…"
   }
 }

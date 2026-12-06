@@ -878,7 +878,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-qr-labels` | `scripts/test-tables-qr-labels.mjs` |
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
-| `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: no QR/setup chrome; tap table → `/staff/orders`; status-first service cards #520/#522) |
+| `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: upcoming reservations panel #521; no QR/setup chrome; tap table → `/staff/orders`; status-first service cards #520/#522) |
 | `test:floor-decorations` | `scripts/test-floor-decorations.mjs` (Floor décor #524: API save wall/plant, visible on Tables canvas + Waiter floor) |
 | `test:service-table-cards` | `scripts/test-service-table-cards-no-giant-qr.mjs` (Assert no QR on `/waiter`; owner/admin `/tables` tiles still show print QR; #522) |
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |

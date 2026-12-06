@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor MVP (#520) — read-only plan, no QR/setup chrome, tap → staff orders.
+ * Puppeteer: Waiter floor (#520/#521) — read-only plan, upcoming reservations panel,
+ * no QR/setup chrome, tap → staff orders.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -130,6 +131,14 @@ async function main() {
       process.exit(1);
     }
 
+    await page.waitForSelector('[data-testid="waiter-floor-reservations"]', { timeout: 15000 });
+    const reservationsPanel = await page.$('[data-testid="waiter-floor-reservations"]');
+    if (!reservationsPanel) {
+      console.log('FAIL: Missing upcoming reservations panel (#521).');
+      await browser.close();
+      process.exit(1);
+    }
+
     // No QR chrome / layout edit controls on this screen.
     const forbidden = await page.evaluate(() => {
       const qr = document.querySelector('qrcode, canvas.qr, [data-testid*="qr"], .table-qr, app-qrcode');
@@ -196,7 +205,7 @@ async function main() {
       process.exit(1);
     }
 
-    console.log('PASS: Waiter floor read-only; tap opened staff orders with', {
+    console.log('PASS: Waiter floor read-only + reservations panel; tap opened staff orders with', {
       focusOrder,
       focusTableId,
       tableId,

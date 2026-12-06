@@ -4074,6 +4074,17 @@
     "NO_FLOORS": "Noch keine Etagen",
     "NO_FLOORS_HINT": "Bitten Sie einen Inhaber oder Admin, in der Tisch-Einrichtung eine Etage anzulegen und Tische zu platzieren.",
     "NO_TABLES": "Keine Tische auf dieser Etage",
-    "NO_TABLES_HINT": "Etage wechseln oder Tische in der Tisch-Einrichtung platzieren."
+    "NO_TABLES_HINT": "Etage wechseln oder Tische in der Tisch-Einrichtung platzieren.",
+    "RESERVATIONS_TITLE": "Kommende Reservierungen",
+    "RESERVATIONS_WINDOW_HINT": "Nächste 4 Stunden, inkl. bis 60 Minuten Verspätung",
+    "RESERVATIONS_LOADING": "Reservierungen werden geladen…",
+    "RESERVATIONS_EMPTY": "Keine kommenden Buchungen in diesem Zeitraum.",
+    "URGENCY_LATE": "Verspätet",
+    "URGENCY_DUE": "Fällig",
+    "URGENCY_SOON": "Bald",
+    "PARTY_SIZE": "{{count}} Gäste",
+    "TABLE_NONE": "Kein Tisch",
+    "TABLE_ID": "Tisch {{id}}",
+    "SEATING": "Einsetzen…"
   }
 }
