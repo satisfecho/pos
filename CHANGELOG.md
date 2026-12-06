@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Security advisory GHSA-x42g-6676-69cj published (#508):** Public advisory lists affected `< 2.3.12` and patched `2.3.12`; CVE requested; credit Intelliapp AS (skeetd). See `docs/SECURITY-REVIEW.md`.
+
 ## [2.3.52] - 2026-12-06
 
 ### Added
