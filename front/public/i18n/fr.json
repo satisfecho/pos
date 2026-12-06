@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "Installer le client",
     "WAITLIST_SEAT_TABLE": "Table",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Choisir une table…",
-    "WAITLIST_SEAT_CONFIRM": "Confirmer l'installation"
+    "WAITLIST_SEAT_CONFIRM": "Confirmer l'installation",
+    "EMAIL_INVOICE_SEARCHING": "Recherche…",
+    "EMAIL_INVOICE_NO_MATCHES": "Aucun client correspondant",
+    "EMAIL_INVOICE_SELECTED": "Sélectionné : {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "Effacer la sélection",
+    "EMAIL_INVOICE_CHIP_ORDER": "E-mail de la commande",
+    "EMAIL_INVOICE_GUEST_ADD": "Client absent ? Ajouter les détails",
+    "EMAIL_INVOICE_GUEST_TITLE": "Vos coordonnées pour la facture",
+    "EMAIL_INVOICE_GUEST_HINT": "Saisissez votre nom et e-mail pour la facture.",
+    "EMAIL_INVOICE_GUEST_DONE": "Terminé",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Saisissez un nom",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Saisissez un numéro de téléphone valide",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Impossible d’enregistrer les données client",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Client enregistré, mais liaison à la commande impossible"
   }
 }

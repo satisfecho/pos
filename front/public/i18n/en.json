@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "Seat guest",
     "WAITLIST_SEAT_TABLE": "Table",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Select a table…",
-    "WAITLIST_SEAT_CONFIRM": "Confirm seat"
+    "WAITLIST_SEAT_CONFIRM": "Confirm seat",
+    "EMAIL_INVOICE_SEARCHING": "Searching…",
+    "EMAIL_INVOICE_NO_MATCHES": "No matching customers",
+    "EMAIL_INVOICE_SELECTED": "Selected: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "Clear selection",
+    "EMAIL_INVOICE_CHIP_ORDER": "Order email",
+    "EMAIL_INVOICE_GUEST_ADD": "Guest not listed? Add details",
+    "EMAIL_INVOICE_GUEST_TITLE": "Your details for the invoice",
+    "EMAIL_INVOICE_GUEST_HINT": "Please enter your name and email for the invoice.",
+    "EMAIL_INVOICE_GUEST_DONE": "Done",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Enter a name",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Enter a valid phone number",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Could not save customer details",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Customer saved, but could not link to the order"
   }
 }

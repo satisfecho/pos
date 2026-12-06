@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "Настаняване на гост",
     "WAITLIST_SEAT_TABLE": "Маса",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Изберете маса…",
-    "WAITLIST_SEAT_CONFIRM": "Потвърди настаняване"
+    "WAITLIST_SEAT_CONFIRM": "Потвърди настаняване",
+    "EMAIL_INVOICE_SEARCHING": "Търсене…",
+    "EMAIL_INVOICE_NO_MATCHES": "Няма съвпадащи клиенти",
+    "EMAIL_INVOICE_SELECTED": "Избрано: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "Изчисти избора",
+    "EMAIL_INVOICE_CHIP_ORDER": "Имейл на поръчката",
+    "EMAIL_INVOICE_GUEST_ADD": "Гостът липсва? Добавете данни",
+    "EMAIL_INVOICE_GUEST_TITLE": "Вашите данни за фактурата",
+    "EMAIL_INVOICE_GUEST_HINT": "Моля, въведете име и имейл за фактурата.",
+    "EMAIL_INVOICE_GUEST_DONE": "Готово",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Въведете име",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Въведете валиден телефон",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Неуспешно записване на клиентските данни",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Клиентът е записан, но не е свързан с поръчката"
   }
 }

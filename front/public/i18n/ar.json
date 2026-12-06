@@ -4251,6 +4251,19 @@
     "WAITLIST_SEAT_TITLE": "إجلاس الضيف",
     "WAITLIST_SEAT_TABLE": "الطاولة",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "اختر طاولة…",
-    "WAITLIST_SEAT_CONFIRM": "تأكيد الإجلاس"
+    "WAITLIST_SEAT_CONFIRM": "تأكيد الإجلاس",
+    "EMAIL_INVOICE_SEARCHING": "جاري البحث…",
+    "EMAIL_INVOICE_NO_MATCHES": "لا يوجد عملاء مطابقون",
+    "EMAIL_INVOICE_SELECTED": "المحدد: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "مسح التحديد",
+    "EMAIL_INVOICE_CHIP_ORDER": "بريد الطلب",
+    "EMAIL_INVOICE_GUEST_ADD": "الضيف غير مدرج؟ أضف التفاصيل",
+    "EMAIL_INVOICE_GUEST_TITLE": "بياناتك للفاتورة",
+    "EMAIL_INVOICE_GUEST_HINT": "يرجى إدخال اسمك وبريدك للفاتورة.",
+    "EMAIL_INVOICE_GUEST_DONE": "تم",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "أدخل اسماً",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "أدخل رقم هاتف صالحاً",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "تعذر حفظ بيانات العميل",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "تم حفظ العميل لكن تعذر ربطه بالطلب"
   }
 }

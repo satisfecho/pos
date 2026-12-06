@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.47",
+  "version": "2.3.48",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -27,6 +27,7 @@
     "test:tables-canvas-view-options": "node scripts/test-tables-canvas-view-options.mjs",
     "test:tables-canvas-open-orders": "node scripts/test-tables-canvas-open-orders.mjs",
     "test:waiter-floor": "node scripts/test-waiter-floor.mjs",
+    "test:waiter-email-invoice": "node scripts/test-waiter-email-invoice.mjs",
     "test:staff-pos-header-alignment": "node scripts/test-staff-pos-header-alignment.mjs",
     "test:floor-decorations": "node scripts/test-floor-decorations.mjs",
     "test:service-table-cards": "node scripts/test-service-table-cards-no-giant-qr.mjs",

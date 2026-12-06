@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "Seure comensal",
     "WAITLIST_SEAT_TABLE": "Taula",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Tria una taula…",
-    "WAITLIST_SEAT_CONFIRM": "Confirmar seient"
+    "WAITLIST_SEAT_CONFIRM": "Confirmar seient",
+    "EMAIL_INVOICE_SEARCHING": "S’està cercant…",
+    "EMAIL_INVOICE_NO_MATCHES": "No hi ha clients coincidents",
+    "EMAIL_INVOICE_SELECTED": "Seleccionat: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "Esborra la selecció",
+    "EMAIL_INVOICE_CHIP_ORDER": "Correu de la comanda",
+    "EMAIL_INVOICE_GUEST_ADD": "Convidat no llistat? Afegeix dades",
+    "EMAIL_INVOICE_GUEST_TITLE": "Les teves dades per a la factura",
+    "EMAIL_INVOICE_GUEST_HINT": "Introdueix el nom i el correu per a la factura.",
+    "EMAIL_INVOICE_GUEST_DONE": "Fet",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Introdueix un nom",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Introdueix un telèfon vàlid",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "No s’han pogut desar les dades del client",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Client desat, però no s’ha pogut enllaçar a la comanda"
   }
 }

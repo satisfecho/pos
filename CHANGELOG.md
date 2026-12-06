@@ -13,6 +13,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Markdown ASCII-hyphen gate (#540):** `scripts/check-markdown-no-long-dashes.py` rejects em/en/figure dashes and Unicode minus in `.md`/`.mdc`; pre-commit runs it on staged files after the secret scan. Live docs and agent prompts swept to ASCII `-`.
 - **Weekly browser console reviewer (#533):** Agent loop step **014** + `npm run test:console-clean` scan public/staff pages for console/page errors; opens labeled `console-error` issues (skips while any such issue is still open to avoid duplicates).
 
+## [2.3.48] - 2026-12-06
+
+### Added
+
+- **Waiter floor email invoice search + guest form (#562):** On `/waiter` Email invoice, staff can search billing customers (name/email/tax id), tap an order-email chip when set, or open a tenant-branded fullscreen guest form (name + email required) that creates/links a BillingCustomer before send. Typed email-only send remains. Docs `0017`/`0116`, handbook EN/ES, i18n, and `test:waiter-email-invoice`.
+
 ## [2.3.47] - 2026-12-06
 
 ### Added

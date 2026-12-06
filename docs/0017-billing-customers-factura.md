@@ -35,7 +35,7 @@ Restaurants often need to issue **tax invoices (Factura)** to B2B customers or a
 Staff can **email** the invoice HTML to a guest mailbox without opening the browser print dialog:
 
 1. From **Orders** → **Print Factura** modal: enter or confirm **Send invoice to**, then **Email invoice**.
-2. From **Waiter floor** table detail: **Email invoice** opens a compact modal with the same send path.
+2. From **Waiter floor** table detail: **Email invoice** opens a modal with the same send path, plus **#562** search / guest form (below).
 3. Prefill order: `order.invoice_email` → linked billing customer email → empty (staff paste/type).
 4. Optional billing customer in the Factura modal still sets the “Bill to” block and can link the customer on the order.
 5. Server builds HTML (same line/totals idea as print), sends via tenant/global SMTP (`Settings → Email`). Clear **400** if SMTP is missing; **502** if send fails.
@@ -44,7 +44,15 @@ Staff can **email** the invoice HTML to a guest mailbox without opening the brow
 
 Guest display still only **stores** `order.invoice_email` (`docs/0078-customer-facing-display.md`); it does not auto-send.
 
-**Planned UX (#562):** Waiter floor email dialog should **search** billing customers and, when none match, open a **fullscreen guest form** so the customer can enter their data before send.
+### Waiter floor: search + fullscreen guest form (#562)
+
+On `/waiter` **Email invoice**:
+
+1. **Search** (debounced) against tenant billing customers (`GET /billing-customers?search=…`) by name, company, tax id, or email. Picking a row fills `to_email` and sets `billing_customer_id` for send.
+2. Optional **Order email** chip when `order.invoice_email` is set (one tap to fill the address without creating a customer).
+3. Staff can still type/paste an email only (quick B2C path; no customer create).
+4. **Guest not listed? Add details** opens a **tenant-branded fullscreen** form (large inputs: name + email required; optional phone, company, tax id, address). **Done** creates a new `BillingCustomer` when the user has `billing_customer:write`, links `order.billing_customer_id`, and returns to the send dialog with values filled. Without write permission, Done only fills the email field.
+5. Staff confirms **Send** (`POST /orders/{id}/invoice-email`). Cancel / Escape closes guest form or modal at every step.
 
 ---
 

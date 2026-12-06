@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "مہمان بٹھائیں",
     "WAITLIST_SEAT_TABLE": "میز",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "میز منتخب کریں…",
-    "WAITLIST_SEAT_CONFIRM": "سیٹ کی تصدیق"
+    "WAITLIST_SEAT_CONFIRM": "سیٹ کی تصدیق",
+    "EMAIL_INVOICE_SEARCHING": "تلاش ہو رہی ہے…",
+    "EMAIL_INVOICE_NO_MATCHES": "کوئی مماثل گاہک نہیں",
+    "EMAIL_INVOICE_SELECTED": "منتخب: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "انتخاب صاف کریں",
+    "EMAIL_INVOICE_CHIP_ORDER": "آرڈر ای میل",
+    "EMAIL_INVOICE_GUEST_ADD": "مہمان فہرست میں نہیں؟ تفصیلات شامل کریں",
+    "EMAIL_INVOICE_GUEST_TITLE": "انوائس کے لیے آپ کی تفصیلات",
+    "EMAIL_INVOICE_GUEST_HINT": "براہ کرم انوائس کے لیے اپنا نام اور ای میل درج کریں۔",
+    "EMAIL_INVOICE_GUEST_DONE": "مکمل",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "نام درج کریں",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "درست فون نمبر درج کریں",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "گاہک کی تفصیلات محفوظ نہیں ہو سکیں",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "گاہک محفوظ ہو گیا، مگر آرڈر سے منسلک نہیں ہو سکا"
   }
 }

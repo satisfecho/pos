@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "मेहमान बैठाएँ",
     "WAITLIST_SEAT_TABLE": "टेबल",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "टेबल चुनें…",
-    "WAITLIST_SEAT_CONFIRM": "सीट पुष्टि करें"
+    "WAITLIST_SEAT_CONFIRM": "सीट पुष्टि करें",
+    "EMAIL_INVOICE_SEARCHING": "खोज रहे हैं…",
+    "EMAIL_INVOICE_NO_MATCHES": "कोई मेल खाता ग्राहक नहीं",
+    "EMAIL_INVOICE_SELECTED": "चयनित: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "चयन हटाएँ",
+    "EMAIL_INVOICE_CHIP_ORDER": "ऑर्डर ईमेल",
+    "EMAIL_INVOICE_GUEST_ADD": "अतिथि सूची में नहीं? विवरण जोड़ें",
+    "EMAIL_INVOICE_GUEST_TITLE": "इनवॉइस के लिए आपके विवरण",
+    "EMAIL_INVOICE_GUEST_HINT": "कृपया इनवॉइस के लिए अपना नाम और ईमेल दर्ज करें।",
+    "EMAIL_INVOICE_GUEST_DONE": "हो गया",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "नाम दर्ज करें",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "मान्य फ़ोन नंबर दर्ज करें",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "ग्राहक विवरण सहेजे नहीं जा सके",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "ग्राहक सहेजा गया, पर ऑर्डर से लिंक नहीं हो सका"
   }
 }

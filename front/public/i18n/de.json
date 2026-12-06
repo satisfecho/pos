@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "Gast setzen",
     "WAITLIST_SEAT_TABLE": "Tisch",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Tisch wählen…",
-    "WAITLIST_SEAT_CONFIRM": "Platzierung bestätigen"
+    "WAITLIST_SEAT_CONFIRM": "Platzierung bestätigen",
+    "EMAIL_INVOICE_SEARCHING": "Suche…",
+    "EMAIL_INVOICE_NO_MATCHES": "Keine passenden Kunden",
+    "EMAIL_INVOICE_SELECTED": "Ausgewählt: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "Auswahl löschen",
+    "EMAIL_INVOICE_CHIP_ORDER": "Bestell-E-Mail",
+    "EMAIL_INVOICE_GUEST_ADD": "Gast nicht gelistet? Daten hinzufügen",
+    "EMAIL_INVOICE_GUEST_TITLE": "Ihre Daten für die Rechnung",
+    "EMAIL_INVOICE_GUEST_HINT": "Bitte Name und E-Mail für die Rechnung eingeben.",
+    "EMAIL_INVOICE_GUEST_DONE": "Fertig",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Namen eingeben",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Gültige Telefonnummer eingeben",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Kundendaten konnten nicht gespeichert werden",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Kunde gespeichert, aber nicht mit der Bestellung verknüpft"
   }
 }

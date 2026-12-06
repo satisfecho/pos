@@ -17,6 +17,7 @@ import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import {
   ApiService,
+  BillingCustomer,
   CanvasTable,
   Floor,
   Order,
@@ -160,6 +161,74 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
               <p class="email-invoice-meta">
                 {{ 'ORDERS.ORDER_ID' | translate }}{{ emailOrder.id }} · {{ formatCents(emailOrder.total_cents) }}
               </p>
+              <label for="waiter-email-invoice-search">{{ 'CUSTOMERS.SEARCH_PLACEHOLDER' | translate }}</label>
+              <input
+                id="waiter-email-invoice-search"
+                type="search"
+                class="form-input"
+                [(ngModel)]="emailInvoiceSearch"
+                name="waiterEmailInvoiceSearch"
+                autocomplete="off"
+                data-testid="waiter-floor-email-invoice-search"
+                (ngModelChange)="onEmailInvoiceSearchChange($event)"
+                [placeholder]="'CUSTOMERS.SEARCH_PLACEHOLDER' | translate"
+              />
+              @if (emailInvoiceSearching()) {
+                <p class="hint" data-testid="waiter-floor-email-invoice-searching">
+                  {{ 'WAITER_FLOOR.EMAIL_INVOICE_SEARCHING' | translate }}
+                </p>
+              }
+              @if (emailInvoiceSearchResults().length > 0) {
+                <ul class="email-invoice-results" data-testid="waiter-floor-email-invoice-results">
+                  @for (c of emailInvoiceSearchResults(); track c.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="email-invoice-result"
+                        (click)="selectEmailInvoiceCustomer(c)"
+                        [attr.data-testid]="'waiter-floor-email-invoice-result-' + c.id"
+                      >
+                        <span class="email-invoice-result-name">{{ c.name }}</span>
+                        @if (c.company_name) {
+                          <span class="email-invoice-result-meta">{{ c.company_name }}</span>
+                        }
+                        @if (emailInvoiceCustomerMeta(c); as meta) {
+                          <span class="email-invoice-result-meta">{{ meta }}</span>
+                        }
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else if ((emailInvoiceSearch || '').trim().length >= 2 && !emailInvoiceSearching()) {
+                <p class="hint" data-testid="waiter-floor-email-invoice-no-matches">
+                  {{ 'WAITER_FLOOR.EMAIL_INVOICE_NO_MATCHES' | translate }}
+                </p>
+              }
+              @if (emailInvoiceSelectedCustomer(); as selCust) {
+                <div class="email-invoice-selected" data-testid="waiter-floor-email-invoice-selected">
+                  <span>{{ 'WAITER_FLOOR.EMAIL_INVOICE_SELECTED' | translate: { name: selCust.name } }}</span>
+                  <button
+                    type="button"
+                    class="btn-link"
+                    (click)="clearEmailInvoiceCustomer()"
+                    data-testid="waiter-floor-email-invoice-clear-customer"
+                  >
+                    {{ 'WAITER_FLOOR.EMAIL_INVOICE_CLEAR_CUSTOMER' | translate }}
+                  </button>
+                </div>
+              }
+              @if ((emailOrder.invoice_email || '').trim()) {
+                <div class="email-invoice-chips">
+                  <button
+                    type="button"
+                    class="email-invoice-chip"
+                    (click)="applyOrderInvoiceEmailChip(emailOrder)"
+                    data-testid="waiter-floor-email-invoice-chip"
+                  >
+                    {{ 'WAITER_FLOOR.EMAIL_INVOICE_CHIP_ORDER' | translate }}: {{ emailOrder.invoice_email }}
+                  </button>
+                </div>
+              }
               <label for="waiter-email-invoice-to">{{ 'ORDERS.EMAIL_INVOICE_TO' | translate }}</label>
               <input
                 id="waiter-email-invoice-to"
@@ -174,6 +243,14 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
               @if (emailOrder.invoice_email_sent_at) {
                 <p class="hint">{{ 'ORDERS.EMAIL_INVOICE_ALREADY_SENT_HINT' | translate }}</p>
               }
+              <button
+                type="button"
+                class="btn-link email-invoice-guest-link"
+                (click)="openEmailInvoiceGuestForm()"
+                data-testid="waiter-floor-email-invoice-guest-open"
+              >
+                {{ 'WAITER_FLOOR.EMAIL_INVOICE_GUEST_ADD' | translate }}
+              </button>
               <div class="modal-actions">
                 <button type="button" class="btn btn-secondary btn-sm" (click)="closeEmailInvoiceModal()">
                   {{ 'COMMON.CANCEL' | translate }}
@@ -189,6 +266,123 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 </button>
               </div>
             </div>
+          </div>
+        }
+        @if (emailInvoiceGuestOpen()) {
+          <div
+            class="guest-invoice-overlay"
+            data-testid="waiter-floor-email-invoice-guest-form"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="'WAITER_FLOOR.EMAIL_INVOICE_GUEST_TITLE' | translate"
+          >
+            <header class="guest-invoice-header">
+              @if (emailInvoiceGuestLogoUrl(); as logoUrl) {
+                <img [src]="logoUrl" alt="" class="guest-invoice-logo" />
+              }
+              <div class="guest-invoice-brand">
+                <p class="guest-invoice-tenant">{{ emailInvoiceGuestTenantName() }}</p>
+                <h2>{{ 'WAITER_FLOOR.EMAIL_INVOICE_GUEST_TITLE' | translate }}</h2>
+                <p class="guest-invoice-hint">{{ 'WAITER_FLOOR.EMAIL_INVOICE_GUEST_HINT' | translate }}</p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm guest-invoice-close"
+                (click)="closeEmailInvoiceGuestForm()"
+                data-testid="waiter-floor-email-invoice-guest-cancel"
+                [attr.aria-label]="'COMMON.CANCEL' | translate"
+              >
+                {{ 'COMMON.CANCEL' | translate }}
+              </button>
+            </header>
+            <form class="guest-invoice-form" (ngSubmit)="submitEmailInvoiceGuestForm()">
+              <label for="waiter-guest-name">{{ 'CUSTOMERS.NAME' | translate }}</label>
+              <input
+                id="waiter-guest-name"
+                type="text"
+                class="form-input guest-invoice-input"
+                [(ngModel)]="guestFormName"
+                name="waiterGuestName"
+                required
+                autocomplete="name"
+                data-testid="waiter-floor-email-invoice-guest-name"
+              />
+              <label for="waiter-guest-email">{{ 'CUSTOMERS.EMAIL' | translate }}</label>
+              <input
+                id="waiter-guest-email"
+                type="email"
+                class="form-input guest-invoice-input"
+                [(ngModel)]="guestFormEmail"
+                name="waiterGuestEmail"
+                required
+                autocomplete="email"
+                data-testid="waiter-floor-email-invoice-guest-email"
+              />
+              <label for="waiter-guest-phone">{{ 'CUSTOMERS.PHONE' | translate }}</label>
+              <input
+                id="waiter-guest-phone"
+                type="tel"
+                class="form-input guest-invoice-input"
+                [(ngModel)]="guestFormPhone"
+                name="waiterGuestPhone"
+                autocomplete="tel"
+                data-testid="waiter-floor-email-invoice-guest-phone"
+              />
+              <label for="waiter-guest-company">{{ 'CUSTOMERS.COMPANY' | translate }}</label>
+              <input
+                id="waiter-guest-company"
+                type="text"
+                class="form-input guest-invoice-input"
+                [(ngModel)]="guestFormCompany"
+                name="waiterGuestCompany"
+                autocomplete="organization"
+                data-testid="waiter-floor-email-invoice-guest-company"
+              />
+              <label for="waiter-guest-tax">{{ 'CUSTOMERS.TAX_ID' | translate }}</label>
+              <input
+                id="waiter-guest-tax"
+                type="text"
+                class="form-input guest-invoice-input"
+                [(ngModel)]="guestFormTaxId"
+                name="waiterGuestTax"
+                data-testid="waiter-floor-email-invoice-guest-tax"
+              />
+              <label for="waiter-guest-address">{{ 'CUSTOMERS.ADDRESS' | translate }}</label>
+              <input
+                id="waiter-guest-address"
+                type="text"
+                class="form-input guest-invoice-input"
+                [(ngModel)]="guestFormAddress"
+                name="waiterGuestAddress"
+                autocomplete="street-address"
+                data-testid="waiter-floor-email-invoice-guest-address"
+              />
+              @if (emailInvoiceGuestError(); as guestErr) {
+                <p class="guest-invoice-error" data-testid="waiter-floor-email-invoice-guest-error">{{ guestErr }}</p>
+              }
+              <div class="guest-invoice-actions">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="closeEmailInvoiceGuestForm()"
+                  [disabled]="emailInvoiceGuestSaving()"
+                >
+                  {{ 'COMMON.CANCEL' | translate }}
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  [disabled]="emailInvoiceGuestSaving()"
+                  data-testid="waiter-floor-email-invoice-guest-done"
+                >
+                  {{
+                    emailInvoiceGuestSaving()
+                      ? ('COMMON.LOADING' | translate)
+                      : ('WAITER_FLOOR.EMAIL_INVOICE_GUEST_DONE' | translate)
+                  }}
+                </button>
+              </div>
+            </form>
           </div>
         }
         @if (waitlistToSeat(); as seatGuest) {
@@ -2236,7 +2430,9 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       color: var(--color-text, #111827);
       border-radius: 0.75rem;
       padding: 1rem 1.1rem;
-      width: min(100%, 360px);
+      width: min(100%, 420px);
+      max-height: min(90vh, 640px);
+      overflow: auto;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -2257,17 +2453,191 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       border: 1px solid var(--color-border, #d1d5db);
       border-radius: 0.5rem;
       font-size: 0.95rem;
+      box-sizing: border-box;
     }
     .email-invoice-modal .hint {
       margin: 0;
       font-size: 0.8rem;
       color: var(--color-text-muted, #6b7280);
     }
+    .email-invoice-results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 10rem;
+      overflow: auto;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.5rem;
+    }
+    .email-invoice-result {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.1rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.55rem 0.7rem;
+      border: 0;
+      border-bottom: 1px solid var(--color-border, #e5e7eb);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+    }
+    .email-invoice-result:last-child {
+      border-bottom: 0;
+    }
+    .email-invoice-result:hover,
+    .email-invoice-result:focus-visible {
+      background: var(--color-subtle, #f3f4f6);
+      outline: none;
+    }
+    .email-invoice-result-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .email-invoice-result-meta {
+      font-size: 0.78rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .email-invoice-selected {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: 0.5rem;
+      background: var(--color-subtle, #f3f4f6);
+    }
+    .email-invoice-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .email-invoice-chip {
+      border: 1px solid var(--color-border, #d1d5db);
+      background: var(--color-subtle, #f3f4f6);
+      color: var(--color-text, #111827);
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .email-invoice-chip:hover,
+    .email-invoice-chip:focus-visible {
+      border-color: var(--color-primary, #2563eb);
+      outline: none;
+    }
+    .btn-link {
+      border: 0;
+      background: transparent;
+      color: var(--color-primary, #2563eb);
+      padding: 0;
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: underline;
+    }
+    .email-invoice-guest-link {
+      margin-top: 0.15rem;
+    }
     .email-invoice-modal .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 0.5rem;
       margin-top: 0.35rem;
+    }
+    .guest-invoice-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111827);
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 1.25rem 1.5rem;
+      overflow: auto;
+    }
+    .guest-invoice-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .guest-invoice-logo {
+      width: 3.5rem;
+      height: 3.5rem;
+      object-fit: contain;
+      border-radius: 0.5rem;
+      background: var(--color-subtle, #f3f4f6);
+    }
+    .guest-invoice-brand {
+      flex: 1 1 12rem;
+      min-width: 0;
+    }
+    .guest-invoice-tenant {
+      margin: 0 0 0.2rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .guest-invoice-brand h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+    .guest-invoice-hint {
+      margin: 0.35rem 0 0;
+      font-size: 0.95rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .guest-invoice-close {
+      margin-left: auto;
+    }
+    .guest-invoice-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      width: min(100%, 36rem);
+      margin: 0 auto;
+      flex: 1;
+    }
+    .guest-invoice-form label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+    .guest-invoice-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.85rem 0.9rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.65rem;
+      font-size: 1.15rem;
+      min-height: 3rem;
+    }
+    .guest-invoice-error {
+      margin: 0.35rem 0 0;
+      color: #b91c1c;
+      font-size: 0.95rem;
+    }
+    .guest-invoice-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      padding-bottom: 0.5rem;
+    }
+    .guest-invoice-actions .btn {
+      min-height: 2.75rem;
+      padding: 0.65rem 1.25rem;
+      font-size: 1.05rem;
     }
     .waitlist-seat-modal {
       background: var(--color-surface, #fff);
@@ -2526,10 +2896,26 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   newOrderOpening = signal(false);
   /** Tenant setting: recent history rows on table detail (#547); 0 hides. */
   recentOrdersLimit = signal(5);
-  /** Email invoice modal for selected table order (#549). */
+  /** Email invoice modal for selected table order (#549 / #562). */
   emailInvoiceOrder = signal<Order | null>(null);
   emailInvoiceTo = '';
   emailInvoiceSending = signal(false);
+  emailInvoiceSearch = '';
+  emailInvoiceSearchResults = signal<BillingCustomer[]>([]);
+  emailInvoiceSearching = signal(false);
+  emailInvoiceSelectedCustomer = signal<BillingCustomer | null>(null);
+  emailInvoiceBillingCustomerId: number | null = null;
+  emailInvoiceGuestOpen = signal(false);
+  emailInvoiceGuestSaving = signal(false);
+  emailInvoiceGuestError = signal<string | null>(null);
+  guestFormName = '';
+  guestFormEmail = '';
+  guestFormPhone = '';
+  guestFormCompany = '';
+  guestFormTaxId = '';
+  guestFormAddress = '';
+  private emailInvoiceSearchTimer: ReturnType<typeof setTimeout> | null = null;
+  private emailInvoiceSearchSub?: Subscription;
   /** Shared staff payment dialog (#559). */
   orderToMarkPaid = signal<Order | null>(null);
   paymentModalFinishMode = signal(false);
@@ -2920,11 +3306,21 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (this.durationTimer) clearInterval(this.durationTimer);
     if (this.pollTimer) clearInterval(this.pollTimer);
     if (this.toastTimeout) clearTimeout(this.toastTimeout);
+    if (this.emailInvoiceSearchTimer) clearTimeout(this.emailInvoiceSearchTimer);
+    this.emailInvoiceSearchSub?.unsubscribe();
     this.wsSub?.unsubscribe();
   }
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
+    if (this.emailInvoiceGuestOpen()) {
+      this.closeEmailInvoiceGuestForm();
+      return;
+    }
+    if (this.emailInvoiceOrder()) {
+      this.closeEmailInvoiceModal();
+      return;
+    }
     if (this.orderToMarkPaid()) {
       this.closePaymentModal();
       return;
@@ -2937,6 +3333,16 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       this.closeEditOrder();
     }
   }
+
+  emailInvoiceGuestLogoUrl = computed((): string | null => {
+    const s = this.tenantSettingsCache();
+    if (!s?.logo_filename || s.id == null) return null;
+    return this.api.getTenantLogoUrl(s.logo_filename, s.id);
+  });
+
+  emailInvoiceGuestTenantName = computed((): string => {
+    return (this.tenantSettingsCache()?.name || '').trim();
+  });
 
   @HostListener('document:click')
   onDocumentClick(): void {
@@ -3569,7 +3975,11 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   openEmailInvoiceModal(order: Order): void {
     if (order.id == null) return;
+    this.resetEmailInvoiceSearchState();
+    this.emailInvoiceGuestOpen.set(false);
     this.emailInvoiceOrder.set(order);
+    this.emailInvoiceBillingCustomerId = order.billing_customer_id ?? null;
+    this.emailInvoiceSelectedCustomer.set(order.billing_customer ?? null);
     this.emailInvoiceTo = (
       order.invoice_email ||
       order.billing_customer?.email ||
@@ -3579,28 +3989,204 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   closeEmailInvoiceModal(): void {
+    this.closeEmailInvoiceGuestForm();
+    this.resetEmailInvoiceSearchState();
     this.emailInvoiceOrder.set(null);
     this.emailInvoiceTo = '';
+    this.emailInvoiceBillingCustomerId = null;
+    this.emailInvoiceSelectedCustomer.set(null);
     this.emailInvoiceSending.set(false);
+  }
+
+  emailInvoiceCustomerMeta(c: BillingCustomer): string {
+    const parts = [c.email, c.tax_id].map((p) => (p || '').trim()).filter(Boolean);
+    return parts.join(' · ');
+  }
+
+  onEmailInvoiceSearchChange(value: string): void {
+    this.emailInvoiceSearch = value;
+    if (this.emailInvoiceSearchTimer) clearTimeout(this.emailInvoiceSearchTimer);
+    this.emailInvoiceSearchSub?.unsubscribe();
+    const term = (value || '').trim();
+    if (term.length < 2) {
+      this.emailInvoiceSearchResults.set([]);
+      this.emailInvoiceSearching.set(false);
+      return;
+    }
+    this.emailInvoiceSearching.set(true);
+    this.emailInvoiceSearchTimer = setTimeout(() => {
+      this.emailInvoiceSearchSub = this.api.getBillingCustomers(term).subscribe({
+        next: (list) => {
+          this.emailInvoiceSearchResults.set(list.slice(0, 12));
+          this.emailInvoiceSearching.set(false);
+        },
+        error: () => {
+          this.emailInvoiceSearchResults.set([]);
+          this.emailInvoiceSearching.set(false);
+        },
+      });
+    }, 280);
+  }
+
+  selectEmailInvoiceCustomer(c: BillingCustomer): void {
+    this.emailInvoiceSelectedCustomer.set(c);
+    this.emailInvoiceBillingCustomerId = c.id;
+    const email = (c.email || '').trim();
+    if (email) this.emailInvoiceTo = email;
+    this.emailInvoiceSearch = '';
+    this.emailInvoiceSearchResults.set([]);
+    this.emailInvoiceSearching.set(false);
+  }
+
+  clearEmailInvoiceCustomer(): void {
+    this.emailInvoiceSelectedCustomer.set(null);
+    this.emailInvoiceBillingCustomerId = null;
+  }
+
+  applyOrderInvoiceEmailChip(order: Order): void {
+    const email = (order.invoice_email || '').trim();
+    if (!email) return;
+    this.emailInvoiceTo = email;
+  }
+
+  openEmailInvoiceGuestForm(): void {
+    const order = this.emailInvoiceOrder();
+    if (!order) return;
+    const selected = this.emailInvoiceSelectedCustomer();
+    this.guestFormName = (selected?.name || '').trim();
+    this.guestFormEmail = (this.emailInvoiceTo || selected?.email || order.invoice_email || '').trim();
+    this.guestFormPhone = (selected?.phone || '').trim();
+    this.guestFormCompany = (selected?.company_name || '').trim();
+    this.guestFormTaxId = (selected?.tax_id || '').trim();
+    this.guestFormAddress = (selected?.address || '').trim();
+    this.emailInvoiceGuestError.set(null);
+    this.emailInvoiceGuestSaving.set(false);
+    this.emailInvoiceGuestOpen.set(true);
+  }
+
+  closeEmailInvoiceGuestForm(): void {
+    this.emailInvoiceGuestOpen.set(false);
+    this.emailInvoiceGuestSaving.set(false);
+    this.emailInvoiceGuestError.set(null);
+  }
+
+  submitEmailInvoiceGuestForm(): void {
+    const order = this.emailInvoiceOrder();
+    if (!order?.id) return;
+    const name = (this.guestFormName || '').trim();
+    const email = (this.guestFormEmail || '').trim();
+    if (!name) {
+      this.emailInvoiceGuestError.set(this.translate.instant('WAITER_FLOOR.EMAIL_INVOICE_GUEST_NAME_REQUIRED'));
+      return;
+    }
+    if (!contactEmailValid(email)) {
+      this.emailInvoiceGuestError.set(this.translate.instant('ORDERS.EMAIL_INVOICE_INVALID'));
+      return;
+    }
+    const phone = (this.guestFormPhone || '').trim();
+    if (phone && !contactPhoneValid(phone)) {
+      this.emailInvoiceGuestError.set(this.translate.instant('WAITER_FLOOR.EMAIL_INVOICE_GUEST_PHONE_INVALID'));
+      return;
+    }
+
+    const applyLocalOnly = () => {
+      this.emailInvoiceTo = email;
+      this.emailInvoiceSelectedCustomer.set(null);
+      this.emailInvoiceBillingCustomerId = null;
+      this.closeEmailInvoiceGuestForm();
+    };
+
+    const user = this.api.getCurrentUser();
+    const canWrite = this.permissions.hasPermission(user, 'billing_customer:write');
+    if (!canWrite) {
+      applyLocalOnly();
+      return;
+    }
+
+    this.emailInvoiceGuestSaving.set(true);
+    this.emailInvoiceGuestError.set(null);
+    const payload = {
+      name,
+      email,
+      phone: phone || undefined,
+      company_name: (this.guestFormCompany || '').trim() || undefined,
+      tax_id: (this.guestFormTaxId || '').trim() || undefined,
+      address: (this.guestFormAddress || '').trim() || undefined,
+    };
+
+    const afterCustomer = (customer: BillingCustomer) => {
+      this.api.setOrderBillingCustomer(order.id!, customer.id).subscribe({
+        next: () => {
+          this.emailInvoiceGuestSaving.set(false);
+          this.emailInvoiceSelectedCustomer.set(customer);
+          this.emailInvoiceBillingCustomerId = customer.id;
+          this.emailInvoiceTo = (customer.email || email).trim();
+          this.openOrders.update((list) =>
+            list.map((o) =>
+              o.id === order.id
+                ? { ...o, billing_customer_id: customer.id, billing_customer: customer }
+                : o,
+            ),
+          );
+          this.closeEmailInvoiceGuestForm();
+        },
+        error: () => {
+          // Customer saved; still return to send dialog even if order link failed.
+          this.emailInvoiceGuestSaving.set(false);
+          this.emailInvoiceSelectedCustomer.set(customer);
+          this.emailInvoiceBillingCustomerId = customer.id;
+          this.emailInvoiceTo = (customer.email || email).trim();
+          this.showToast(this.translate.instant('WAITER_FLOOR.EMAIL_INVOICE_GUEST_LINK_FAIL'), 'error');
+          this.closeEmailInvoiceGuestForm();
+        },
+      });
+    };
+
+    // Guest form is the "not listed" path: always create a new billing customer.
+    this.api.createBillingCustomer(payload).subscribe({
+      next: (customer) => afterCustomer(customer),
+      error: (err: unknown) => {
+        this.emailInvoiceGuestSaving.set(false);
+        const detail = (err as { error?: { detail?: unknown } })?.error?.detail;
+        this.emailInvoiceGuestError.set(
+          typeof detail === 'string' && detail.trim()
+            ? detail
+            : this.translate.instant('WAITER_FLOOR.EMAIL_INVOICE_GUEST_SAVE_FAIL'),
+        );
+      },
+    });
+  }
+
+  private resetEmailInvoiceSearchState(): void {
+    if (this.emailInvoiceSearchTimer) clearTimeout(this.emailInvoiceSearchTimer);
+    this.emailInvoiceSearchTimer = null;
+    this.emailInvoiceSearchSub?.unsubscribe();
+    this.emailInvoiceSearchSub = undefined;
+    this.emailInvoiceSearch = '';
+    this.emailInvoiceSearchResults.set([]);
+    this.emailInvoiceSearching.set(false);
   }
 
   sendEmailInvoice(): void {
     const order = this.emailInvoiceOrder();
     if (!order?.id) return;
     const toEmail = (this.emailInvoiceTo || '').trim();
-    if (!toEmail || !toEmail.includes('@')) {
+    if (!contactEmailValid(toEmail)) {
       this.showToast(this.translate.instant('ORDERS.EMAIL_INVOICE_INVALID'), 'error');
       return;
     }
     this.emailInvoiceSending.set(true);
+    const billingCustomerId =
+      this.emailInvoiceBillingCustomerId ?? order.billing_customer_id ?? null;
     this.api
       .sendOrderInvoiceEmail(order.id, {
         to_email: toEmail,
-        billing_customer_id: order.billing_customer_id ?? null,
+        billing_customer_id: billingCustomerId,
       })
       .subscribe({
         next: (res) => {
           this.emailInvoiceSending.set(false);
+          const selected = this.emailInvoiceSelectedCustomer();
           this.openOrders.update((list) =>
             list.map((o) =>
               o.id === order.id
@@ -3608,6 +4194,8 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
                     ...o,
                     invoice_email: res.to_email,
                     invoice_email_sent_at: res.sent_at,
+                    billing_customer_id: billingCustomerId ?? o.billing_customer_id,
+                    billing_customer: selected ?? o.billing_customer,
                   }
                 : o,
             ),

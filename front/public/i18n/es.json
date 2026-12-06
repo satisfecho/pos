@@ -4282,6 +4282,19 @@
     "WAITLIST_SEAT_TITLE": "Sentar comensal",
     "WAITLIST_SEAT_TABLE": "Mesa",
     "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Elige una mesa…",
-    "WAITLIST_SEAT_CONFIRM": "Confirmar asiento"
+    "WAITLIST_SEAT_CONFIRM": "Confirmar asiento",
+    "EMAIL_INVOICE_SEARCHING": "Buscando…",
+    "EMAIL_INVOICE_NO_MATCHES": "No hay clientes coincidentes",
+    "EMAIL_INVOICE_SELECTED": "Seleccionado: {{name}}",
+    "EMAIL_INVOICE_CLEAR_CUSTOMER": "Quitar selección",
+    "EMAIL_INVOICE_CHIP_ORDER": "Email del pedido",
+    "EMAIL_INVOICE_GUEST_ADD": "¿Huésped no listado? Añadir datos",
+    "EMAIL_INVOICE_GUEST_TITLE": "Tus datos para la factura",
+    "EMAIL_INVOICE_GUEST_HINT": "Introduce tu nombre y email para la factura.",
+    "EMAIL_INVOICE_GUEST_DONE": "Listo",
+    "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Introduce un nombre",
+    "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Introduce un teléfono válido",
+    "EMAIL_INVOICE_GUEST_SAVE_FAIL": "No se pudieron guardar los datos del cliente",
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Cliente guardado, pero no se pudo vincular al pedido"
   }
 }
