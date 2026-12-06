@@ -79,9 +79,14 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#528](https://github.com/satisfecho/pos/issues/528) | P1 | Hub: collapsible panels + table detail on `/waiter` |
 | [#530](https://github.com/satisfecho/pos/issues/530) | P2 | Remember pan/zoom (+ last floor) between visits |
 | [#539](https://github.com/satisfecho/pos/issues/539) | P1 | Left canvas + right dual collapsible panels |
+| [#545](https://github.com/satisfecho/pos/issues/545) | P1 | Sticky ~60/40 canvas/rail (no jump on collapse) |
+| [#546](https://github.com/satisfecho/pos/issues/546) | P2 | Strip cues: waiting time + table |
+| [#547](https://github.com/satisfecho/pos/issues/547) | P2 | Table detail: New order + recent history (configurable N) |
+| [#548](https://github.com/satisfecho/pos/issues/548) | P2 | Edit-order popover + Delivered on floor |
 
 ## Related enhancements
 
 - Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable).
 - Pan/zoom persistence: [#530](https://github.com/satisfecho/pos/issues/530) - shipped on Waiter floor (`WaiterFloorViewPreferenceService`).
+- Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.
 
