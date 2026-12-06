@@ -64,6 +64,9 @@ const DISCOVERY = [
   { path: '/llms.txt', expectCtype: /text\/plain/i },
 ];
 
+/** Hard JSON 404 for agent discovery probes (#565) - never soft HTML via error_page. */
+const AGENT_JSON_404 = ['/.well-known/ard.json', '/.well-known/ai-catalog.json'];
+
 let failed = false;
 
 function fail(msg) {
@@ -200,6 +203,25 @@ async function checkHost(host) {
   for (const asset of DISCOVERY) {
     const { res, text, ctype } = await fetchWithRetry(`${host}${asset.path}`);
     assertDiscovery(host, asset.path, res, text, ctype, asset.expectCtype);
+  }
+
+  for (const path of AGENT_JSON_404) {
+    const { res, text, ctype } = await fetchWithRetry(`${host}${path}`);
+    if (res.status !== 404) {
+      fail(`${host}${path} expected HTTP 404 got ${res.status}`);
+    }
+    if (!ctype || !/application\/json/i.test(ctype)) {
+      fail(`${host}${path} expected application/json 404 (not soft HTML); got ${ctype || '(missing)'}`);
+    }
+    if (/<!DOCTYPE|<html[\s>]/i.test(text)) {
+      fail(`${host}${path} soft HTML 404 body (must be JSON)`);
+    }
+    try {
+      JSON.parse(text);
+    } catch {
+      fail(`${host}${path} body must be JSON`);
+    }
+    console.log(`  ${path}: 404 application/json OK`);
   }
 
   // Sitemap sample locs reachable on this host

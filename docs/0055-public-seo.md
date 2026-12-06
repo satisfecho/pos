@@ -22,6 +22,7 @@ Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 | Marketing URL list (indexable registry × en|de|es + xhtml hreflang) | `front/public/sitemap.xml` via `npm run generate:sitemap` (#504/#506) |
 | Locale marketing paths + reciprocal hreflang | `/{en|de|es}/…` routes, `SeoService` + nginx/`serve:seo-static` redirects (#506) |
 | Agent / LLM listing | `front/public/llms.txt` (also `/.well-known/llms.txt` via nginx) |
+| ARD / ai-catalog probes (#565) | nginx + `serve-seo-static`: hard **JSON 404** for `/.well-known/ard.json` and `/.well-known/ai-catalog.json` (never soft HTML via `404.html`) |
 | Prod nginx: crawl files as real assets; prerendered HTML; real 404 (+ static `404.html` body, noindex); `/blog` → `/news` 301; CSR `index.csr.html` for app prefixes | `front/nginx.conf`, `front/public/404.html` |
 | Local STRICT_404 smoke without prod image | `npm run build -- --configuration production-static` then `npm run serve:seo-static` + `STRICT_404=1 npm run test:seo-prerender` |
 | JS-off CI helper (#505) | `npm run test:seo-js-off` (serves dist + STRICT_404 smoke + exhaustive sitemap crawl). GHA: `.github/workflows/seo-js-off.yml` |

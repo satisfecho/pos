@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Security advisory GHSA-x42g-6676-69cj published (#508):** Public advisory lists affected `< 2.3.12` and patched `2.3.12`; CVE requested; credit Intelliapp AS (skeetd). See `docs/SECURITY-REVIEW.md`.
 
+## [2.3.53] - 2026-12-06
+
+### Fixed
+
+- **Marketing home mobile LCP/CLS and Agentic soft-404 (#565):** Landing hero ships responsive AVIF/WebP/JPEG `srcset` sizes with LCP preload, self-hosted Instrument Serif (`font-display: optional`), deferred hero motion, and a `<main>` landmark. nginx and `serve:seo-static` return hard JSON 404 for `/.well-known/ard.json` and `ai-catalog.json` (no HTML soft-404). SEO acceptance asserts those 404s; docs `0117`/`0055` updated. Production lab re-measure still needs promote + amvara9 deploy.
+
 ## [2.3.52] - 2026-12-06
 
 ### Added

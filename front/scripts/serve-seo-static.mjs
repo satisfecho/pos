@@ -32,10 +32,17 @@ const TYPES = {
   '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.md': 'text/markdown; charset=utf-8',
 };
+
+/** Hard JSON 404 for agent discovery probes (#565) - never soft HTML 404. */
+const HARD_JSON_404 = new Set([
+  '/.well-known/ard.json',
+  '/.well-known/ai-catalog.json',
+]);
 
 function safeJoin(root, reqPath) {
   const decoded = decodeURIComponent(reqPath.split('?')[0].split('#')[0] || '/');
@@ -89,6 +96,20 @@ function preferredLocale(acceptLanguage) {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+
+  if (HARD_JSON_404.has(urlPath)) {
+    res.writeHead(404, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=300',
+    });
+    res.end(
+      JSON.stringify({
+        error: 'not_found',
+        message: 'No ARD catalog published for this origin',
+      }),
+    );
+    return;
+  }
 
   // Match nginx (#506): `/` → 302 /{lang}/ ; legacy unprefixed → /en/…
   if (urlPath === '/' || urlPath === '') {

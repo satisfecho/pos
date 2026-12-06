@@ -59,7 +59,7 @@ print('score', d['lighthouseResult']['categories']['performance']['score'])"
 - Exhaustive SEO content checks: `npm run test:seo-sitemap` / `npm run test:seo-js-off` ([#516](https://github.com/satisfecho/pos/issues/516)).
 - Lighthouse CI may be added later; do not block deploys on a single lab score without a documented budget.
 
-## Snapshot - 2026-12-06 (lab UI)
+## Snapshot - 2026-12-06 (lab UI) - baseline before #565
 
 Manual **PageSpeed Insights / Lighthouse** on apex home (emulated **Moto G Power**, **Slow 4G**, Lighthouse 13.6.0). Screenshot: [`screenshots/lighthouse-satisfecho-de-mobile-2026-12-06.jpg`](screenshots/lighthouse-satisfecho-de-mobile-2026-12-06.jpg). Tracking fix: **[#565](https://github.com/satisfecho/pos/issues/565)**.
 
@@ -68,6 +68,19 @@ Manual **PageSpeed Insights / Lighthouse** on apex home (emulated **Moto G Power
 | `https://satisfecho.de/` (marketing home) | mobile Slow 4G | Lighthouse UI | **5.9 s** | TBT 20 ms | **0.594** | **56** | FCP 0.8 s; Speed Index 1.3 s; A11y 98 / BP 100 / SEO 100. **Agentic 1/3** (must pass - see #565). Hero JPEG opportunity: `hero-pos-restaurant.jpg` ~251 KiB / 1152×864 vs ~362×272 display (~235 KiB savings). Soft HTML 404 on `/.well-known/ai-catalog.json`. A11y: **no main landmark** (`<html lang="en" dir="ltr">` / landing has no `<main>`). |
 
 **Field (CrUX / GSC):** not pulled in this pass. Prefer field for real-user claims after fixes land.
+
+## Fix shipped on development (#565) - 2026-12-06
+
+Code on **`development`** (needs promote + amvara9 deploy before production lab re-run):
+
+- Hero: AVIF/WebP/JPEG `srcset` + `sizes`, compressed display widths (384-1152), `fetchpriority="high"`, LCP preload in landing head.
+- CLS: self-hosted Instrument Serif with `font-display: optional`; system UI stack on landing (no Inter remote FOUT); defer orb/tilt motion until after first paint; reserved 4:3 hero box.
+- A11y: landing primary content wrapped in `<main id="main-content">`.
+- Agentic soft-404: nginx + `serve-seo-static` return **hard JSON 404** for `/.well-known/ard.json` and `/.well-known/ai-catalog.json` (no HTML `error_page` body). No invented WebMCP/ARD catalog.
+
+| URL | Strategy | Tool | LCP | INP / TBT | CLS | Perf score | Notes |
+|-----|----------|------|-----|-----------|-----|------------|-------|
+| `https://satisfecho.de/en/` (marketing home) | mobile | PSI / Lighthouse UI | *re-measure after deploy* | - | *target ≤0.1* | *target ≥90* | Re-run mobile lab after amvara9 ships this commit; attach screenshot under `docs/screenshots/` and fill this row. |
 
 ## Snapshot - 2026-12-05
 
