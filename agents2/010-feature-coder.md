@@ -42,6 +42,14 @@ Adhere to **`agents2/TASKS-README.md`**.
 
 Append before **UNTESTED-** rename.
 
+### Docs and handbook screenshots (#556)
+
+For **user-visible** staff/public UX (especially layout changes):
+
+1. Update the relevant **`docs/*.md`** and, when owners/staff use the surface, **`front/public/manual-usuario/`** (copy + images).
+2. Re-capture PNGs for changed screens (`docs/screenshots/` and/or **`front/public/manual-usuario/img/`**). Follow **`docs/screenshots/how-to-capture-screenshots-automatically.md`**: ~**24-48px** margin, crop to the **relevant** UI (not over-cropped, not huge empty desktop), demo data only, **no secrets / live PII**.
+3. List every updated doc path and image path in **Testing instructions** so the tester can gate them.
+
 ### Prefer config over parking
 
 When the open question is **which of several product options** (modes, surfaces, thresholds, providers with a clear default):

@@ -112,3 +112,5 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 ## Capturing screenshots
 
 For automatic (Puppeteer) and manual capture steps, see [how-to-capture-screenshots-automatically.md](how-to-capture-screenshots-automatically.md).
+
+**Handbook + layout (#556):** When a feature changes on-screen layout, refresh matching images here and under **`front/public/manual-usuario/img/`**. Keep ~24-48px margin, crop to the relevant UI, avoid huge empty chrome, and never commit secrets or live PII. Details live in the capture guide.

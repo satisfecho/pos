@@ -383,6 +383,19 @@ Keep **`docs/`**, **`ROADMAP.md`**, **`CHANGELOG.md`**, and the public handbook 
 
 **Rule:** Coder writes with the ship. Tester checks. **008** sweeps weekly. Do not put handbook authorship on the closer or on **015**.
 
+### Screenshots (layout + handbook)
+
+When a ship **changes layout or a user-visible screen**, update the matching PNGs in **`docs/screenshots/`** and/or **`front/public/manual-usuario/img/`**, and refresh the handbook/doc caption so text matches the new UI. Capture guide: **`docs/screenshots/how-to-capture-screenshots-automatically.md`** (framing + privacy).
+
+| Do | Do not |
+|----|--------|
+| Crop to the **relevant** panel/section with **~24-48px margin** so controls are not clipped | Ultra-tight crops that cut labels, buttons, or edges |
+| Prefer ~**1200-1600px** wide product shots; section crops over whole-desktop dumps | Huge full-desktop captures that add empty chrome or unrelated side panels |
+| Use **demo** data; redact secrets, real emails/phones, tax IDs, tokens, live PII | Ship screenshots that show production secrets or identifiable guest data |
+| Replace stale handbook images when Waiter floor / orders / settings layout changes | Leave May-era (or older) shots that contradict the live UI |
+
+Coder lists replaced image paths in Testing instructions. Tester spot-checks that new shots exist and are not obviously over-cropped or leaking secrets. **008** may queue a small **`FEAT-0-…-handbook-screenshots-…`** when layout drift is clear.
+
 ---
 
 ## Related POS documentation

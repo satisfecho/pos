@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **Docs / handbook ownership + screenshots (#556):** Agent-loop RACI for docs and `/manual-usuario`; layout changes require re-captured PNGs with ~24-48px margin, relevant crop, and no secrets/PII (`docs/agent-loop.md`, screenshot capture guide, coder/tester/008 prompts).
 - **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
 - **Autoshelve branch housekeeping:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest 2 `wip/agent-host-autoshelve-*` remotes; runs after each autoshelve and once per agent loop cycle.
 - **GitHub label `needs-human`:** Created on satisfecho/pos; documented in `docs/agent-loop.md`; 001 skips FEAT planning while the label is present (agents must not invent missing human decisions).
