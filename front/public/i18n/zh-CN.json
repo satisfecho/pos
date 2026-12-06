@@ -757,9 +757,19 @@
     "SIGN_IN_PASSKEY": "使用通行密钥登录",
     "CONTINUE_WITH_PASSKEY": "使用通行密钥继续",
     "PASSKEY_SIGNUP_HINT": "通过 Touch ID、Face ID 或 Windows Hello 创建账户。密码可选。",
-    "PASSKEY_NONE_FOR_EMAIL": "此邮箱未注册通行密钥。请使用密码或在设置中添加。",
+    "PASSKEY_NONE_FOR_EMAIL": "此邮箱尚未注册通行密钥。请用密码登录后设置，或在设置中添加。",
     "PASSKEY_CANCELLED": "已取消通行密钥提示。",
-    "PASSKEY_LOGIN_FAILED": "通行密钥登录失败。请重试或使用密码。"
+    "PASSKEY_LOGIN_FAILED": "通行密钥登录失败。请重试或使用密码。",
+    "PASSKEY_NONE_USE_PASSWORD": "此邮箱尚无通行密钥。请用密码登录，随后可注册通行密钥。",
+    "PASSKEY_SETUP_TITLE": "设置通行密钥？",
+    "PASSKEY_SETUP_HINT": "使用 Touch ID、Face ID 或 Windows Hello，下次登录更快。可跳过，稍后在设置中管理。",
+    "PASSKEY_SETUP_REGISTER": "设置通行密钥",
+    "PASSKEY_SETUP_REGISTERING": "正在等待身份验证器…",
+    "PASSKEY_SETUP_SKIP": "暂时跳过",
+    "PASSKEY_SETUP_SUCCESS": "通行密钥已保存。下次可使用通行密钥登录。",
+    "PASSKEY_SETUP_CONTINUE": "继续",
+    "PASSKEY_SETUP_FAILED": "无法注册此通行密钥。请重试或跳过继续。",
+    "PASSKEY_SETUP_SOFT_BANNER": "设置通行密钥，下次登录更快。"
   },
   "PAYWALL": {
     "TITLE": "选择套餐以继续",

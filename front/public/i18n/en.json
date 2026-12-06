@@ -791,9 +791,19 @@
     "SIGN_IN_PASSKEY": "Sign in with passkey",
     "CONTINUE_WITH_PASSKEY": "Continue with passkey",
     "PASSKEY_SIGNUP_HINT": "Creates your account with Touch ID, Face ID, or Windows Hello. Password is optional.",
-    "PASSKEY_NONE_FOR_EMAIL": "No passkey is registered for this email. Use your password or add a passkey in Settings.",
+    "PASSKEY_NONE_FOR_EMAIL": "No passkey is registered for this email. Sign in with your password to set one up, or add a passkey in Settings.",
     "PASSKEY_CANCELLED": "Passkey prompt was cancelled.",
-    "PASSKEY_LOGIN_FAILED": "Passkey sign-in failed. Try again or use your password."
+    "PASSKEY_LOGIN_FAILED": "Passkey sign-in failed. Try again or use your password.",
+    "PASSKEY_NONE_USE_PASSWORD": "No passkey yet for this email. Sign in with your password — you can register a passkey next.",
+    "PASSKEY_SETUP_TITLE": "Set up a passkey?",
+    "PASSKEY_SETUP_HINT": "Use Touch ID, Face ID, or Windows Hello to sign in faster next time. You can skip and manage passkeys later in Settings.",
+    "PASSKEY_SETUP_REGISTER": "Set up passkey",
+    "PASSKEY_SETUP_REGISTERING": "Waiting for authenticator…",
+    "PASSKEY_SETUP_SKIP": "Not now",
+    "PASSKEY_SETUP_SUCCESS": "Passkey saved. You can use Sign in with passkey next time.",
+    "PASSKEY_SETUP_CONTINUE": "Continue",
+    "PASSKEY_SETUP_FAILED": "Could not register this passkey. Try again or continue without one.",
+    "PASSKEY_SETUP_SOFT_BANNER": "Set up a passkey for faster sign-in next time."
   },
   "PAYWALL": {
     "TITLE": "Choose a plan to continue",

@@ -627,9 +627,19 @@
     "SIGN_IN_PASSKEY": "Mit Passkey anmelden",
     "CONTINUE_WITH_PASSKEY": "Mit Passkey fortfahren",
     "PASSKEY_SIGNUP_HINT": "Erstellt Ihr Konto mit Touch ID, Face ID oder Windows Hello. Passwort ist optional.",
-    "PASSKEY_NONE_FOR_EMAIL": "Für diese E-Mail ist kein Passkey hinterlegt. Passwort nutzen oder unter Einstellungen hinzufügen.",
+    "PASSKEY_NONE_FOR_EMAIL": "Für diese E-Mail ist kein Passkey registriert. Melden Sie sich mit dem Passwort an, um einen einzurichten, oder fügen Sie einen unter Einstellungen hinzu.",
     "PASSKEY_CANCELLED": "Passkey-Abfrage wurde abgebrochen.",
-    "PASSKEY_LOGIN_FAILED": "Passkey-Anmeldung fehlgeschlagen. Erneut versuchen oder Passwort nutzen."
+    "PASSKEY_LOGIN_FAILED": "Passkey-Anmeldung fehlgeschlagen. Erneut versuchen oder Passwort nutzen.",
+    "PASSKEY_NONE_USE_PASSWORD": "Noch kein Passkey für diese E-Mail. Melden Sie sich mit dem Passwort an — danach können Sie einen Passkey registrieren.",
+    "PASSKEY_SETUP_TITLE": "Passkey einrichten?",
+    "PASSKEY_SETUP_HINT": "Nutzen Sie Touch ID, Face ID oder Windows Hello für die nächste Anmeldung. Sie können überspringen und Passkeys später in den Einstellungen verwalten.",
+    "PASSKEY_SETUP_REGISTER": "Passkey einrichten",
+    "PASSKEY_SETUP_REGISTERING": "Warte auf Authenticator…",
+    "PASSKEY_SETUP_SKIP": "Nicht jetzt",
+    "PASSKEY_SETUP_SUCCESS": "Passkey gespeichert. Beim nächsten Mal können Sie sich mit Passkey anmelden.",
+    "PASSKEY_SETUP_CONTINUE": "Weiter",
+    "PASSKEY_SETUP_FAILED": "Passkey konnte nicht registriert werden. Erneut versuchen oder ohne fortfahren.",
+    "PASSKEY_SETUP_SOFT_BANNER": "Richten Sie einen Passkey für die nächste Anmeldung ein."
   },
   "MENU": {
     "TITLE": "Speisekarte",

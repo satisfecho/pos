@@ -627,9 +627,19 @@
     "SIGN_IN_PASSKEY": "پاس کی کے ساتھ سائن ان کریں",
     "CONTINUE_WITH_PASSKEY": "پاس کی کے ساتھ جاری رکھیں",
     "PASSKEY_SIGNUP_HINT": "Touch ID، Face ID یا Windows Hello سے اکاؤنٹ بناتا ہے۔ پاس ورڈ اختیاری ہے۔",
-    "PASSKEY_NONE_FOR_EMAIL": "اس ای میل کے لیے کوئی پاس کی نہیں۔ پاس ورڈ استعمال کریں یا سیٹنگز میں شامل کریں۔",
+    "PASSKEY_NONE_FOR_EMAIL": "اس ای میل کے لیے کوئی پاس کی رجسٹر نہیں۔ سیٹ اپ کے لیے پاس ورڈ سے سائن ان کریں، یا سیٹنگز میں شامل کریں۔",
     "PASSKEY_CANCELLED": "پاس کی کی درخواست منسوخ ہو گئی۔",
-    "PASSKEY_LOGIN_FAILED": "پاس کی سائن ان ناکام۔ دوبارہ کوشش کریں یا پاس ورڈ استعمال کریں۔"
+    "PASSKEY_LOGIN_FAILED": "پاس کی سائن ان ناکام۔ دوبارہ کوشش کریں یا پاس ورڈ استعمال کریں۔",
+    "PASSKEY_NONE_USE_PASSWORD": "اس ای میل کے لیے ابھی پاس کی نہیں۔ پاس ورڈ سے سائن ان کریں — پھر آپ پاس کی رجسٹر کر سکتے ہیں۔",
+    "PASSKEY_SETUP_TITLE": "پاس کی سیٹ اپ کریں؟",
+    "PASSKEY_SETUP_HINT": "اگلی بار تیز سائن ان کے لیے Touch ID، Face ID یا Windows Hello استعمال کریں۔ چھوڑ سکتے ہیں اور بعد میں سیٹنگز میں منظم کر سکتے ہیں۔",
+    "PASSKEY_SETUP_REGISTER": "پاس کی سیٹ کریں",
+    "PASSKEY_SETUP_REGISTERING": "توثیق کار کا انتظار…",
+    "PASSKEY_SETUP_SKIP": "ابھی نہیں",
+    "PASSKEY_SETUP_SUCCESS": "پاس کی محفوظ ہو گئی۔ اگلی بار پاس کی سے سائن ان کر سکتے ہیں۔",
+    "PASSKEY_SETUP_CONTINUE": "جاری رکھیں",
+    "PASSKEY_SETUP_FAILED": "یہ پاس کی رجسٹر نہیں ہو سکی۔ دوبارہ کوشش کریں یا بغیر جاری رکھیں۔",
+    "PASSKEY_SETUP_SOFT_BANNER": "اگلی بار تیز سائن ان کے لیے پاس کی سیٹ کریں۔"
   },
   "MENU": {
     "TITLE": "مینو",

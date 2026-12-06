@@ -627,9 +627,19 @@
     "SIGN_IN_PASSKEY": "Вход с passkey",
     "CONTINUE_WITH_PASSKEY": "Продължете с passkey",
     "PASSKEY_SIGNUP_HINT": "Създава акаунта ви с Touch ID, Face ID или Windows Hello. Паролата е по желание.",
-    "PASSKEY_NONE_FOR_EMAIL": "Няма passkey за този имейл. Използвайте парола или добавете в Настройки.",
+    "PASSKEY_NONE_FOR_EMAIL": "Няма регистриран passkey за този имейл. Влезте с парола, за да го настроите, или го добавете в Настройки.",
     "PASSKEY_CANCELLED": "Заявката за passkey беше отменена.",
-    "PASSKEY_LOGIN_FAILED": "Входът с passkey неуспешен. Опитайте отново или използвайте парола."
+    "PASSKEY_LOGIN_FAILED": "Входът с passkey неуспешен. Опитайте отново или използвайте парола.",
+    "PASSKEY_NONE_USE_PASSWORD": "Все още няма passkey за този имейл. Влезте с парола — след това можете да регистрирате passkey.",
+    "PASSKEY_SETUP_TITLE": "Да настроим passkey?",
+    "PASSKEY_SETUP_HINT": "Използвайте Touch ID, Face ID или Windows Hello за по-бърз вход следващия път. Можете да пропуснете и да управлявате passkeys по-късно в Настройки.",
+    "PASSKEY_SETUP_REGISTER": "Настрой passkey",
+    "PASSKEY_SETUP_REGISTERING": "Изчакване на автентикатора…",
+    "PASSKEY_SETUP_SKIP": "Не сега",
+    "PASSKEY_SETUP_SUCCESS": "Passkey е запазен. Следващия път можете да влезете с passkey.",
+    "PASSKEY_SETUP_CONTINUE": "Продължи",
+    "PASSKEY_SETUP_FAILED": "Неуспешна регистрация на passkey. Опитайте отново или продължете без.",
+    "PASSKEY_SETUP_SOFT_BANNER": "Настройте passkey за по-бърз вход следващия път."
   },
   "MENU": {
     "TITLE": "Меню",

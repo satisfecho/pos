@@ -627,9 +627,19 @@
     "SIGN_IN_PASSKEY": "Iniciar sesión con passkey",
     "CONTINUE_WITH_PASSKEY": "Continuar con passkey",
     "PASSKEY_SIGNUP_HINT": "Crea tu cuenta con Touch ID, Face ID o Windows Hello. La contraseña es opcional.",
-    "PASSKEY_NONE_FOR_EMAIL": "No hay passkey para este correo. Usa la contraseña o añade una en Ajustes.",
+    "PASSKEY_NONE_FOR_EMAIL": "No hay passkey registrada para este correo. Inicia sesión con tu contraseña para configurarla, o añádela en Ajustes.",
     "PASSKEY_CANCELLED": "Se canceló el aviso de passkey.",
-    "PASSKEY_LOGIN_FAILED": "Falló el inicio de sesión con passkey. Inténtalo de nuevo o usa la contraseña."
+    "PASSKEY_LOGIN_FAILED": "Falló el inicio de sesión con passkey. Inténtalo de nuevo o usa la contraseña.",
+    "PASSKEY_NONE_USE_PASSWORD": "Aún no hay passkey para este correo. Inicia sesión con tu contraseña; después podrás registrar una passkey.",
+    "PASSKEY_SETUP_TITLE": "¿Configurar una passkey?",
+    "PASSKEY_SETUP_HINT": "Usa Touch ID, Face ID o Windows Hello para iniciar sesión más rápido la próxima vez. Puedes omitirlo y gestionar passkeys más tarde en Ajustes.",
+    "PASSKEY_SETUP_REGISTER": "Configurar passkey",
+    "PASSKEY_SETUP_REGISTERING": "Esperando al autenticador…",
+    "PASSKEY_SETUP_SKIP": "Ahora no",
+    "PASSKEY_SETUP_SUCCESS": "Passkey guardada. Podrás usar Iniciar sesión con passkey la próxima vez.",
+    "PASSKEY_SETUP_CONTINUE": "Continuar",
+    "PASSKEY_SETUP_FAILED": "No se pudo registrar esta passkey. Inténtalo de nuevo o continúa sin ella.",
+    "PASSKEY_SETUP_SOFT_BANNER": "Configura una passkey para iniciar sesión más rápido la próxima vez."
   },
   "MENU": {
     "TITLE": "Menú",

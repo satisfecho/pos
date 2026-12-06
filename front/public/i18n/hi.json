@@ -757,9 +757,19 @@
     "SIGN_IN_PASSKEY": "पासकी से साइन इन करें",
     "CONTINUE_WITH_PASSKEY": "पासकी से जारी रखें",
     "PASSKEY_SIGNUP_HINT": "Touch ID, Face ID या Windows Hello से खाता बनाता है। पासवर्ड वैकल्पिक है।",
-    "PASSKEY_NONE_FOR_EMAIL": "इस ईमेल के लिए कोई पासकी नहीं। पासवर्ड उपयोग करें या सेटिंग्स में जोड़ें।",
+    "PASSKEY_NONE_FOR_EMAIL": "इस ईमेल के लिए कोई पासकी पंजीकृत नहीं है। सेटअप के लिए पासवर्ड से साइन इन करें, या सेटिंग्स में जोड़ें।",
     "PASSKEY_CANCELLED": "पासकी प्रॉम्प्ट रद्द कर दिया गया।",
-    "PASSKEY_LOGIN_FAILED": "पासकी साइन-इन विफल। फिर कोशिश करें या पासवर्ड उपयोग करें।"
+    "PASSKEY_LOGIN_FAILED": "पासकी साइन-इन विफल। फिर कोशिश करें या पासवर्ड उपयोग करें।",
+    "PASSKEY_NONE_USE_PASSWORD": "इस ईमेल के लिए अभी पासकी नहीं है। पासवर्ड से साइन इन करें — फिर आप पासकी रजिस्टर कर सकते हैं।",
+    "PASSKEY_SETUP_TITLE": "पासकी सेट अप करें?",
+    "PASSKEY_SETUP_HINT": "अगली बार तेज़ साइन-इन के लिए Touch ID, Face ID या Windows Hello उपयोग करें। छोड़ सकते हैं और बाद में सेटिंग्स में प्रबंधित कर सकते हैं।",
+    "PASSKEY_SETUP_REGISTER": "पासकी सेट करें",
+    "PASSKEY_SETUP_REGISTERING": "प्रमाणक की प्रतीक्षा…",
+    "PASSKEY_SETUP_SKIP": "अभी नहीं",
+    "PASSKEY_SETUP_SUCCESS": "पासकी सहेजी गई। अगली बार पासकी से साइन इन कर सकते हैं।",
+    "PASSKEY_SETUP_CONTINUE": "जारी रखें",
+    "PASSKEY_SETUP_FAILED": "यह पासकी रजिस्टर नहीं हो सकी। पुनः प्रयास करें या बिना जारी रखें।",
+    "PASSKEY_SETUP_SOFT_BANNER": "अगली बार तेज़ साइन-इन के लिए पासकी सेट करें।"
   },
   "PAYWALL": {
     "TITLE": "जारी रखने के लिए एक प्लान चुनें",

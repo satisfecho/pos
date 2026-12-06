@@ -2,6 +2,10 @@
  * Browser WebAuthn helpers (no third-party SDK) for passkey create/get (#517).
  */
 
+/** Soft prompt after password login with no passkeys (#537 Flow B); staff shell reads this. */
+export const PASSKEY_SETUP_OFFER_KEY = 'pos_passkey_setup_offer';
+export const PASSKEY_SETUP_SKIP_KEY = 'pos_passkey_setup_skipped';
+
 function bufferToBase64url(buffer: ArrayBuffer | ArrayBufferView): string {
   const bytes =
     buffer instanceof ArrayBuffer
