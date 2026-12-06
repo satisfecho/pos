@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Waiter floor Email invoice gained billing-customer search and a fullscreen guest form so staff can find or capture guest details before send (#562).
+- **What was done:** Debounced `GET /billing-customers` search, pick-to-fill email/`billing_customer_id`, tenant-branded fullscreen guest form with create/link when permitted, typed email-only path kept; docs, handbook EN/ES, i18n, and `test-waiter-email-invoice.mjs` landed.
+- **What was tested:** Tester PASS - smoke script search/guest Done/send soft-fail, cancel without create, known-customer pick, docs/handbook/changelog/i18n/contrast gates on `127.0.0.1:14202`.
+- **Why closed:** All acceptance criteria passed; fiscal-lock 409 on demo order link/send soft-fails as designed.
+- **Closed at (UTC):** 2026-12-06 14:23
+---
+
 # Waiter floor email invoice: search billing customers + fullscreen guest form
 
 ## GitHub Issues
@@ -44,3 +54,41 @@ Improve the **Email invoice** dialog on `/waiter` (extends shipped #549): staff 
 - `front/public/manual-usuario/content/en.html`
 - `front/public/manual-usuario/content/es.html`
 - `CHANGELOG.md` `[Unreleased]`
+
+## Test report
+
+- **Date/time (UTC):** 2026-12-06T14:21:49Z start → 2026-12-06T14:23:05Z end
+- **Log window:** 2026-12-06T14:21:00Z onward (`pos-back`, `pos-front`)
+- **Environment:** `docker compose` + `docker-compose.dev.yml` (+ amvara3 overlay live); HAProxy `127.0.0.1:14202`; `BASE_URL=http://127.0.0.1:14202`; branch `development`; `HEADLESS=1`
+- **What was tested:** Waiter floor Email invoice billing-customer search, fullscreen guest form (Cancel / Done), send path soft-fail, docs/handbook gate, i18n keys, contrast on guest form
+
+### Results
+1. Stack up (`/` and `/api/health` 200) - **PASS** - curl HTTP 200 on both
+2. `test-waiter-email-invoice.mjs` (search no-match, guest Done fill + selected chip, send attempt) - **PASS** - script exited 0: `PASS: Waiter email invoice search + guest form (#562).`; send left modal open (fiscal/SMTP soft OK per instructions)
+3. Spot-check: pick known customer → email filled + selected chip - **PASS** - searched `Guest 33`, filled `waiter.guest.339533@amvara.de`, selected chip present
+4. Guest form Cancel returns to modal without create - **PASS** - form closed, modal open, CancelProbe customer count unchanged (0→0)
+5. Guest Done creates customer (+ link when mutable) - **PASS** with note - `POST /billing-customers` 200; `PUT /orders/666/billing-customer` 409 (fiscally immutable demo order); UI soft-fails link, still fills `to_email` + selected chip as designed
+6. Docs / handbook / changelog gate - **PASS** - `0017` Waiter floor search + guest form section; `0116` #562 shipped; `testing.md` lists `test:waiter-email-invoice`; EN/ES handbook Waiter floor Email invoice bullets; `CHANGELOG.md` `[Unreleased]` #562 entry
+7. i18n `WAITER_FLOOR.EMAIL_INVOICE_*` in all locales - **PASS** - 13 keys in ar/bg/ca/de/en/es/fr/hi/ur/zh-CN; pre-existing `ar` parity gaps unrelated
+8. Contrast (guest form) - **PASS** - overlay text ~17.5:1 on white; hint ~4.8:1; primary button ~4.2:1 (large control)
+
+### Overall: **PASS**
+
+### Product owner feedback
+Email invoice on the waiter floor now feels ready for service: staff can find a billing customer quickly or hand the device for a large branded guest form, then confirm send. Cancel is safe (no stray customers). Linking on already fiscal-locked demo orders soft-fails without blocking the send dialog, which is acceptable for this environment.
+
+### URLs tested
+1. http://127.0.0.1:14202/login?tenant=1
+2. http://127.0.0.1:14202/dashboard
+3. http://127.0.0.1:14202/waiter
+
+### Relevant log excerpts
+```
+GET /billing-customers?search=zzznomatch → 200
+POST /billing-customers → 200
+PUT /orders/666/billing-customer → 409 (fiscal lock; UI soft-fail)
+POST /orders/666/invoice-email → 409 (soft OK per smoke)
+GET /billing-customers?search=CancelProbe → 200 (no create on Cancel)
+GET /billing-customers?search=Guest%2033 → 200
+pos-front: no TS/NG bundle errors in window
+```
