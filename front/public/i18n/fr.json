@@ -627,12 +627,12 @@
     "SIGN_IN_PASSKEY": "Se connecter avec une clé d’accès",
     "CONTINUE_WITH_PASSKEY": "Continuer avec une clé d’accès",
     "PASSKEY_SIGNUP_HINT": "Crée votre compte avec Touch ID, Face ID ou Windows Hello. Le mot de passe est facultatif.",
-    "PASSKEY_NONE_FOR_EMAIL": "Aucune passkey n’est enregistrée pour cet e-mail. Connectez-vous avec votre mot de passe pour en créer une, ou ajoutez-en une dans Paramètres.",
+    "PASSKEY_NONE_FOR_EMAIL": "Aucune passkey n’est enregistrée pour cet e-mail. Connectez-vous avec votre mot de passe pour en créer une, ou ajoutez-en une dans Sécurité du compte.",
     "PASSKEY_CANCELLED": "Invite de clé d’accès annulée.",
     "PASSKEY_LOGIN_FAILED": "Échec de la connexion par clé d’accès. Réessayez ou utilisez le mot de passe.",
     "PASSKEY_NONE_USE_PASSWORD": "Pas encore de passkey pour cet e-mail. Connectez-vous avec votre mot de passe — vous pourrez en enregistrer une ensuite.",
     "PASSKEY_SETUP_TITLE": "Configurer une passkey ?",
-    "PASSKEY_SETUP_HINT": "Utilisez Touch ID, Face ID ou Windows Hello pour vous connecter plus vite la prochaine fois. Vous pouvez ignorer et gérer les passkeys plus tard dans Paramètres.",
+    "PASSKEY_SETUP_HINT": "Utilisez Touch ID, Face ID ou Windows Hello pour vous connecter plus vite la prochaine fois. Vous pouvez ignorer et gérer les passkeys plus tard dans Sécurité du compte.",
     "PASSKEY_SETUP_REGISTER": "Configurer la passkey",
     "PASSKEY_SETUP_REGISTERING": "En attente de l’authentificateur…",
     "PASSKEY_SETUP_SKIP": "Pas maintenant",
@@ -2792,7 +2792,10 @@
     "SEARCH_LABEL": "Rechercher dans les paramètres",
     "SEARCH_PLACEHOLDER": "Rechercher des paramètres…",
     "SEARCH_NO_RESULTS": "Aucun paramètre correspondant",
-    "SEARCH_RESULTS_ARIA": "Résultats de recherche des paramètres"
+    "SEARCH_RESULTS_ARIA": "Résultats de recherche des paramètres",
+    "ACCOUNT_SECURITY_TITLE": "Sécurité du compte",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "Les clés d’accès appartiennent à votre compte utilisateur, pas au restaurant. Gérez-les dans Sécurité du compte.",
+    "PASSKEYS_ACCOUNT_LINK": "Gérer les clés d’accès dans votre compte"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

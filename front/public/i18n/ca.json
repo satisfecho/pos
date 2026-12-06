@@ -757,12 +757,12 @@
     "SIGN_IN_PASSKEY": "Inicia la sessió amb passkey",
     "CONTINUE_WITH_PASSKEY": "Continua amb passkey",
     "PASSKEY_SIGNUP_HINT": "Crea el compte amb Touch ID, Face ID o Windows Hello. La contrasenya és opcional.",
-    "PASSKEY_NONE_FOR_EMAIL": "No hi ha passkey registrada per a aquest correu. Inicia la sessió amb la contrasenya per configurar-ne una, o afegeix-la a Configuració.",
+    "PASSKEY_NONE_FOR_EMAIL": "No hi ha passkey registrada per a aquest correu. Inicia la sessió amb la contrasenya per configurar-ne una, o afegeix-la a Seguretat del compte.",
     "PASSKEY_CANCELLED": "S’ha cancel·lat el missatge de passkey.",
     "PASSKEY_LOGIN_FAILED": "Ha fallat l’inici de sessió amb passkey. Torna-ho a provar o usa la contrasenya.",
     "PASSKEY_NONE_USE_PASSWORD": "Encara no hi ha passkey per a aquest correu. Inicia la sessió amb la contrasenya; després podràs registrar una passkey.",
     "PASSKEY_SETUP_TITLE": "Vols configurar una passkey?",
-    "PASSKEY_SETUP_HINT": "Fes servir Touch ID, Face ID o Windows Hello per iniciar sessió més ràpid la propera vegada. Pots ometre-ho i gestionar les passkeys més tard a Configuració.",
+    "PASSKEY_SETUP_HINT": "Fes servir Touch ID, Face ID o Windows Hello per iniciar sessió més ràpid la pròxima vegada. Pots ometre-ho i gestionar passkeys després a Seguretat del compte.",
     "PASSKEY_SETUP_REGISTER": "Configurar passkey",
     "PASSKEY_SETUP_REGISTERING": "Esperant l’autenticador…",
     "PASSKEY_SETUP_SKIP": "Ara no",
@@ -2988,7 +2988,10 @@
     "SEARCH_LABEL": "Cercar a la configuració",
     "SEARCH_PLACEHOLDER": "Cercar configuració…",
     "SEARCH_NO_RESULTS": "Cap configuració coincident",
-    "SEARCH_RESULTS_ARIA": "Resultats de cerca de configuració"
+    "SEARCH_RESULTS_ARIA": "Resultats de cerca de configuració",
+    "ACCOUNT_SECURITY_TITLE": "Seguretat del compte",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "Les passkeys pertanyen al teu compte d’usuari, no al restaurant. Gestiona-les a Seguretat del compte.",
+    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys al teu compte"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

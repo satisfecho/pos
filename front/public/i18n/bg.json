@@ -627,12 +627,12 @@
     "SIGN_IN_PASSKEY": "Вход с passkey",
     "CONTINUE_WITH_PASSKEY": "Продължете с passkey",
     "PASSKEY_SIGNUP_HINT": "Създава акаунта ви с Touch ID, Face ID или Windows Hello. Паролата е по желание.",
-    "PASSKEY_NONE_FOR_EMAIL": "Няма регистриран passkey за този имейл. Влезте с парола, за да го настроите, или го добавете в Настройки.",
+    "PASSKEY_NONE_FOR_EMAIL": "Няма регистриран passkey за този имейл. Влезте с парола, за да го настроите, или го добавете в Сигурност на акаунта.",
     "PASSKEY_CANCELLED": "Заявката за passkey беше отменена.",
     "PASSKEY_LOGIN_FAILED": "Входът с passkey неуспешен. Опитайте отново или използвайте парола.",
     "PASSKEY_NONE_USE_PASSWORD": "Все още няма passkey за този имейл. Влезте с парола — след това можете да регистрирате passkey.",
     "PASSKEY_SETUP_TITLE": "Да настроим passkey?",
-    "PASSKEY_SETUP_HINT": "Използвайте Touch ID, Face ID или Windows Hello за по-бърз вход следващия път. Можете да пропуснете и да управлявате passkeys по-късно в Настройки.",
+    "PASSKEY_SETUP_HINT": "Използвайте Touch ID, Face ID или Windows Hello за по-бърз вход следващия път. Можете да пропуснете и да управлявате passkeys по-късно в Сигурност на акаунта.",
     "PASSKEY_SETUP_REGISTER": "Настрой passkey",
     "PASSKEY_SETUP_REGISTERING": "Изчакване на автентикатора…",
     "PASSKEY_SETUP_SKIP": "Не сега",
@@ -2845,7 +2845,10 @@
     "SEARCH_LABEL": "Търсене в настройките",
     "SEARCH_PLACEHOLDER": "Търсене в настройките…",
     "SEARCH_NO_RESULTS": "Няма съвпадащи настройки",
-    "SEARCH_RESULTS_ARIA": "Резултати от търсене в настройките"
+    "SEARCH_RESULTS_ARIA": "Резултати от търсене в настройките",
+    "ACCOUNT_SECURITY_TITLE": "Сигурност на акаунта",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "Passkeys принадлежат на вашия потребителски акаунт, не на ресторанта. Управлявайте ги в Сигурност на акаунта.",
+    "PASSKEYS_ACCOUNT_LINK": "Управление на passkeys в акаунта"
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

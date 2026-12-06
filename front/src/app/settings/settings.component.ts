@@ -36,7 +36,6 @@ import { ContractTemplatesSettingsComponent } from './contract-templates-setting
 import { PermissionService } from '../services/permission.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upload-limits';
-import { createPasskey, webauthnSupported } from '../auth/webauthn.util';
 import {
   SETTINGS_SECTION_ALIASES,
   SETTINGS_SECTION_HASH,
@@ -1124,46 +1123,15 @@ import {
               data-settings-anchor="passkeys"
             >
               <h3>{{ 'SETTINGS.PASSKEYS_TITLE' | translate }}</h3>
-              <p class="hint">{{ 'SETTINGS.PASSKEYS_HINT' | translate }}</p>
-              @if (passkeysLoading()) {
-                <p class="muted">{{ 'COMMON.LOADING' | translate }}</p>
-              } @else if (!passkeysSupported()) {
-                <p class="muted">{{ 'SETTINGS.PASSKEYS_UNSUPPORTED' | translate }}</p>
-              } @else {
-                @if (passkeys().length === 0) {
-                  <p class="muted">{{ 'SETTINGS.PASSKEYS_EMPTY' | translate }}</p>
-                } @else {
-                  <ul class="passkey-list" data-testid="passkeys-list">
-                    @for (pk of passkeys(); track pk.id) {
-                      <li class="passkey-row">
-                        <span>{{ pk.friendly_name || ('SETTINGS.PASSKEY_DEFAULT_NAME' | translate) }}</span>
-                        <button
-                          type="button"
-                          class="btn btn-secondary"
-                          data-testid="passkey-remove"
-                          [disabled]="passkeyBusy()"
-                          (click)="removePasskey(pk.id)"
-                        >
-                          {{ 'COMMON.DELETE' | translate }}
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                }
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  data-testid="passkey-add"
-                  style="margin-top: 0.75rem;"
-                  [disabled]="passkeyBusy()"
-                  (click)="addPasskey()"
-                >
-                  {{ passkeyBusy() ? ('COMMON.SAVING' | translate) : ('SETTINGS.PASSKEYS_ADD' | translate) }}
-                </button>
-                @if (passkeyError()) {
-                  <p class="field-error">{{ passkeyError() }}</p>
-                }
-              }
+              <p class="hint">{{ 'SETTINGS.PASSKEYS_MANAGE_IN_ACCOUNT' | translate }}</p>
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-testid="settings-passkeys-account-link"
+                (click)="goToAccountSecurity()"
+              >
+                {{ 'SETTINGS.PASSKEYS_ACCOUNT_LINK' | translate }}
+              </button>
             </div>
             @if (isTenantOwnerOrAdmin()) {
               <div class="form-card" style="margin-top: 1.5rem;" data-testid="settings-activity-audit">
@@ -4138,20 +4106,6 @@ import {
       font-size: 0.9375rem;
       letter-spacing: 0.04em;
     }
-    .passkey-list {
-      list-style: none;
-      padding: 0;
-      margin: 0.75rem 0 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-    .passkey-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
     .activity-audit-filters {
       display: flex;
       flex-wrap: wrap;
@@ -4558,10 +4512,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   otpSecretCopied = signal(false);
   private otpSecretCopiedClearTimer: ReturnType<typeof setTimeout> | null = null;
 
-  passkeysSupported = signal(false);
-  passkeysLoading = signal(false);
-  passkeyBusy = signal(false);
-  passkeyError = signal<string | null>(null);
   /** Owner/admin security & login activity (#543). */
   activityEvents = signal<TenantActivityEvent[]>([]);
   activityEventsLoading = signal(false);
@@ -4569,17 +4519,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   activityFilterCategory = signal('');
   activityFromDate = signal('');
   activityToDate = signal('');
-  passkeys = signal<
-    {
-      id: number;
-      friendly_name: string | null;
-      device_type: string | null;
-      backed_up: boolean;
-      created_at: string | null;
-      last_used_at: string | null;
-      transports: string[] | null;
-    }[]
-  >([]);
 
   clockQrBusy = signal(false);
   clockQrDownloadBusy = signal(false);
@@ -4817,7 +4756,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.loadProviders();
     } else if (section === 'security') {
       this.loadOtpStatus();
-      this.loadPasskeys();
       this.ensureActivityDateDefaults();
       this.loadActivityEvents();
     } else if (section === 'setup') {
@@ -5559,87 +5497,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadPasskeys() {
-    this.passkeyError.set(null);
-    const supported = webauthnSupported();
-    this.passkeysSupported.set(supported);
-    if (!supported) {
-      this.passkeys.set([]);
-      this.passkeysLoading.set(false);
-      return;
-    }
-    this.passkeysLoading.set(true);
-    this.api.getWebAuthnConfig().subscribe({
-      next: (cfg) => {
-        if (!cfg.enabled) {
-          this.passkeysSupported.set(false);
-          this.passkeysLoading.set(false);
-          return;
-        }
-        this.api.listWebAuthnCredentials().subscribe({
-          next: (rows) => {
-            this.passkeys.set(rows || []);
-            this.passkeysLoading.set(false);
-          },
-          error: () => {
-            this.passkeys.set([]);
-            this.passkeysLoading.set(false);
-          },
-        });
-      },
-      error: () => {
-        this.passkeysSupported.set(false);
-        this.passkeysLoading.set(false);
-      },
-    });
-  }
-
-  async addPasskey(): Promise<void> {
-    this.passkeyError.set(null);
-    this.passkeyBusy.set(true);
-    try {
-      const opts = await new Promise<{ challenge_id: string; publicKey: Record<string, unknown> }>(
-        (resolve, reject) => {
-          this.api.webAuthnRegisterOptions().subscribe({ next: resolve, error: reject });
-        },
-      );
-      const credential = await createPasskey(opts.publicKey);
-      await new Promise<void>((resolve, reject) => {
-        this.api.webAuthnRegisterVerify(opts.challenge_id, credential).subscribe({
-          next: () => resolve(),
-          error: reject,
-        });
-      });
-      this.loadPasskeys();
-    } catch (err: unknown) {
-      if (err instanceof DOMException && err.name === 'NotAllowedError') {
-        this.passkeyError.set(this.translate.instant('AUTH.PASSKEY_CANCELLED'));
-      } else {
-        this.passkeyError.set(this.translate.instant('SETTINGS.PASSKEYS_ADD_FAILED'));
-      }
-    } finally {
-      this.passkeyBusy.set(false);
-    }
-  }
-
-  removePasskey(id: number): void {
-    this.passkeyError.set(null);
-    this.passkeyBusy.set(true);
-    this.api.deleteWebAuthnCredential(id).subscribe({
-      next: () => {
-        this.passkeyBusy.set(false);
-        this.loadPasskeys();
-      },
-      error: (err) => {
-        this.passkeyBusy.set(false);
-        const code = err?.error?.detail?.code;
-        this.passkeyError.set(
-          code === 'webauthn_last_credential'
-            ? this.translate.instant('SETTINGS.PASSKEYS_LAST_BLOCKED')
-            : this.translate.instant('SETTINGS.PASSKEYS_REMOVE_FAILED'),
-        );
-      },
-    });
+  goToAccountSecurity(): void {
+    void this.router.navigateByUrl('/account/security');
   }
 
   startOtpSetup() {

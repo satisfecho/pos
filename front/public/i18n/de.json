@@ -627,12 +627,12 @@
     "SIGN_IN_PASSKEY": "Mit Passkey anmelden",
     "CONTINUE_WITH_PASSKEY": "Mit Passkey fortfahren",
     "PASSKEY_SIGNUP_HINT": "Erstellt Ihr Konto mit Touch ID, Face ID oder Windows Hello. Passwort ist optional.",
-    "PASSKEY_NONE_FOR_EMAIL": "Für diese E-Mail ist kein Passkey registriert. Melden Sie sich mit dem Passwort an, um einen einzurichten, oder fügen Sie einen unter Einstellungen hinzu.",
+    "PASSKEY_NONE_FOR_EMAIL": "Für diese E-Mail ist kein Passkey registriert. Melden Sie sich mit dem Passwort an, um einen einzurichten, oder fügen Sie einen unter Kontosicherheit hinzu.",
     "PASSKEY_CANCELLED": "Passkey-Abfrage wurde abgebrochen.",
     "PASSKEY_LOGIN_FAILED": "Passkey-Anmeldung fehlgeschlagen. Erneut versuchen oder Passwort nutzen.",
     "PASSKEY_NONE_USE_PASSWORD": "Noch kein Passkey für diese E-Mail. Melden Sie sich mit dem Passwort an — danach können Sie einen Passkey registrieren.",
     "PASSKEY_SETUP_TITLE": "Passkey einrichten?",
-    "PASSKEY_SETUP_HINT": "Nutzen Sie Touch ID, Face ID oder Windows Hello für die nächste Anmeldung. Sie können überspringen und Passkeys später in den Einstellungen verwalten.",
+    "PASSKEY_SETUP_HINT": "Mit Touch ID, Face ID oder Windows Hello beim nächsten Mal schneller anmelden. Sie können überspringen und Passkeys später unter Kontosicherheit verwalten.",
     "PASSKEY_SETUP_REGISTER": "Passkey einrichten",
     "PASSKEY_SETUP_REGISTERING": "Warte auf Authenticator…",
     "PASSKEY_SETUP_SKIP": "Nicht jetzt",
@@ -2786,7 +2786,10 @@
     "SEARCH_LABEL": "Einstellungen durchsuchen",
     "SEARCH_PLACEHOLDER": "Einstellungen suchen…",
     "SEARCH_NO_RESULTS": "Keine passenden Einstellungen",
-    "SEARCH_RESULTS_ARIA": "Suchergebnisse der Einstellungen"
+    "SEARCH_RESULTS_ARIA": "Suchergebnisse der Einstellungen",
+    "ACCOUNT_SECURITY_TITLE": "Kontosicherheit",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "Passkeys gehören zu Ihrem Benutzerkonto, nicht zum Restaurant. Verwalten Sie sie unter Kontosicherheit.",
+    "PASSKEYS_ACCOUNT_LINK": "Passkeys im Konto verwalten"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

@@ -627,12 +627,12 @@
     "SIGN_IN_PASSKEY": "Iniciar sesión con passkey",
     "CONTINUE_WITH_PASSKEY": "Continuar con passkey",
     "PASSKEY_SIGNUP_HINT": "Crea tu cuenta con Touch ID, Face ID o Windows Hello. La contraseña es opcional.",
-    "PASSKEY_NONE_FOR_EMAIL": "No hay passkey registrada para este correo. Inicia sesión con tu contraseña para configurarla, o añádela en Ajustes.",
+    "PASSKEY_NONE_FOR_EMAIL": "No hay passkey registrada para este correo. Inicia sesión con tu contraseña para configurarla, o añádela en Seguridad de la cuenta.",
     "PASSKEY_CANCELLED": "Se canceló el aviso de passkey.",
     "PASSKEY_LOGIN_FAILED": "Falló el inicio de sesión con passkey. Inténtalo de nuevo o usa la contraseña.",
     "PASSKEY_NONE_USE_PASSWORD": "Aún no hay passkey para este correo. Inicia sesión con tu contraseña; después podrás registrar una passkey.",
     "PASSKEY_SETUP_TITLE": "¿Configurar una passkey?",
-    "PASSKEY_SETUP_HINT": "Usa Touch ID, Face ID o Windows Hello para iniciar sesión más rápido la próxima vez. Puedes omitirlo y gestionar passkeys más tarde en Ajustes.",
+    "PASSKEY_SETUP_HINT": "Usa Touch ID, Face ID o Windows Hello para iniciar sesión más rápido la próxima vez. Puedes omitirlo y gestionar passkeys después en Seguridad de la cuenta.",
     "PASSKEY_SETUP_REGISTER": "Configurar passkey",
     "PASSKEY_SETUP_REGISTERING": "Esperando al autenticador…",
     "PASSKEY_SETUP_SKIP": "Ahora no",
@@ -2845,7 +2845,10 @@
     "SEARCH_LABEL": "Buscar en ajustes",
     "SEARCH_PLACEHOLDER": "Buscar ajustes…",
     "SEARCH_NO_RESULTS": "No hay ajustes coincidentes",
-    "SEARCH_RESULTS_ARIA": "Resultados de búsqueda de ajustes"
+    "SEARCH_RESULTS_ARIA": "Resultados de búsqueda de ajustes",
+    "ACCOUNT_SECURITY_TITLE": "Seguridad de la cuenta",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "Las passkeys pertenecen a tu cuenta de usuario, no al restaurante. Gestiónalas en Seguridad de la cuenta.",
+    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys en tu cuenta"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

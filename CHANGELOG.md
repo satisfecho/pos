@@ -34,6 +34,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 - **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
 
+## [2.3.40] - 2026-12-06
+
+### Changed
+
+- **Passkeys under Account security (#536):** Move passkey list / add / remove from Settings → Security to `/account/security` (per user, not per restaurant). Settings → Security keeps a link; login soft-banner CTA opens Account security. Docs and i18n updated.
+
 ## [2.3.39] - 2026-12-06
 
 ### Added

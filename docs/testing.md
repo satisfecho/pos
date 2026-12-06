@@ -342,7 +342,7 @@ npm run test:settings-vertical-nav --prefix front
 
 ### 2d2b. Settings search (#535)
 
-Smoke for the Settings nav search box. Logs in, opens `/settings`, types `passkey`, asserts a Security hit appears, selecting it opens Security (`?section=security` / `#security`) including the passkeys card. Clearing the query restores the full nav; a nonsense query shows the empty state; Escape clears the input.
+Smoke for the Settings nav search box. Logs in, opens `/settings`, types `passkey`, asserts a Security hit appears, selecting it opens Security (`?section=security` / `#security`) including the passkeys card (link to Account security, #536). Clearing the query restores the full nav; a nonsense query shows the empty state; Escape clears the input.
 
 Keyword registry: `front/src/app/settings/settings-search-registry.ts` (add synonyms when adding a settings section).
 

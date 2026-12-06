@@ -627,12 +627,12 @@
     "SIGN_IN_PASSKEY": "پاس کی کے ساتھ سائن ان کریں",
     "CONTINUE_WITH_PASSKEY": "پاس کی کے ساتھ جاری رکھیں",
     "PASSKEY_SIGNUP_HINT": "Touch ID، Face ID یا Windows Hello سے اکاؤنٹ بناتا ہے۔ پاس ورڈ اختیاری ہے۔",
-    "PASSKEY_NONE_FOR_EMAIL": "اس ای میل کے لیے کوئی پاس کی رجسٹر نہیں۔ سیٹ اپ کے لیے پاس ورڈ سے سائن ان کریں، یا سیٹنگز میں شامل کریں۔",
+    "PASSKEY_NONE_FOR_EMAIL": "اس ای میل کے لیے کوئی پاس کی رجسٹر نہیں۔ سیٹ اپ کے لیے پاس ورڈ سے سائن ان کریں، یا اکاؤنٹ سیکیورٹی میں شامل کریں۔",
     "PASSKEY_CANCELLED": "پاس کی کی درخواست منسوخ ہو گئی۔",
     "PASSKEY_LOGIN_FAILED": "پاس کی سائن ان ناکام۔ دوبارہ کوشش کریں یا پاس ورڈ استعمال کریں۔",
     "PASSKEY_NONE_USE_PASSWORD": "اس ای میل کے لیے ابھی پاس کی نہیں۔ پاس ورڈ سے سائن ان کریں — پھر آپ پاس کی رجسٹر کر سکتے ہیں۔",
     "PASSKEY_SETUP_TITLE": "پاس کی سیٹ اپ کریں؟",
-    "PASSKEY_SETUP_HINT": "اگلی بار تیز سائن ان کے لیے Touch ID، Face ID یا Windows Hello استعمال کریں۔ چھوڑ سکتے ہیں اور بعد میں سیٹنگز میں منظم کر سکتے ہیں۔",
+    "PASSKEY_SETUP_HINT": "اگلی بار تیز سائن ان کے لیے Touch ID، Face ID یا Windows Hello استعمال کریں۔ آپ چھوڑ سکتے ہیں اور بعد میں اکاؤنٹ سیکیورٹی میں پاس کیز منظم کر سکتے ہیں۔",
     "PASSKEY_SETUP_REGISTER": "پاس کی سیٹ کریں",
     "PASSKEY_SETUP_REGISTERING": "توثیق کار کا انتظار…",
     "PASSKEY_SETUP_SKIP": "ابھی نہیں",
@@ -2845,7 +2845,10 @@
     "SEARCH_LABEL": "ترتیبات تلاش کریں",
     "SEARCH_PLACEHOLDER": "ترتیبات تلاش کریں…",
     "SEARCH_NO_RESULTS": "کوئی مماثل ترتیب نہیں",
-    "SEARCH_RESULTS_ARIA": "ترتیبات تلاش کے نتائج"
+    "SEARCH_RESULTS_ARIA": "ترتیبات تلاش کے نتائج",
+    "ACCOUNT_SECURITY_TITLE": "اکاؤنٹ سیکیورٹی",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "پاس کیز آپ کے صارف اکاؤنٹ سے تعلق رکھتی ہیں، ریسٹورنٹ سے نہیں۔ انہیں اکاؤنٹ سیکیورٹی میں منظم کریں۔",
+    "PASSKEYS_ACCOUNT_LINK": "اپنے اکاؤنٹ میں پاس کیز منظم کریں"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

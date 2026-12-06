@@ -595,7 +595,7 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
   openPasskeySetupFromBanner(): void {
     this.clearPasskeyOfferFlag();
     this.showPasskeySetupBanner.set(false);
-    void this.router.navigate(['/settings'], { queryParams: { section: 'security' } });
+    void this.router.navigateByUrl('/account/security');
   }
 
   dismissPasskeySetupBanner(): void {

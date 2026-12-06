@@ -757,12 +757,12 @@
     "SIGN_IN_PASSKEY": "पासकी से साइन इन करें",
     "CONTINUE_WITH_PASSKEY": "पासकी से जारी रखें",
     "PASSKEY_SIGNUP_HINT": "Touch ID, Face ID या Windows Hello से खाता बनाता है। पासवर्ड वैकल्पिक है।",
-    "PASSKEY_NONE_FOR_EMAIL": "इस ईमेल के लिए कोई पासकी पंजीकृत नहीं है। सेटअप के लिए पासवर्ड से साइन इन करें, या सेटिंग्स में जोड़ें।",
+    "PASSKEY_NONE_FOR_EMAIL": "इस ईमेल के लिए कोई पासकी पंजीकृत नहीं है। सेटअप के लिए पासवर्ड से साइन इन करें, या खाता सुरक्षा में जोड़ें।",
     "PASSKEY_CANCELLED": "पासकी प्रॉम्प्ट रद्द कर दिया गया।",
     "PASSKEY_LOGIN_FAILED": "पासकी साइन-इन विफल। फिर कोशिश करें या पासवर्ड उपयोग करें।",
     "PASSKEY_NONE_USE_PASSWORD": "इस ईमेल के लिए अभी पासकी नहीं है। पासवर्ड से साइन इन करें — फिर आप पासकी रजिस्टर कर सकते हैं।",
     "PASSKEY_SETUP_TITLE": "पासकी सेट अप करें?",
-    "PASSKEY_SETUP_HINT": "अगली बार तेज़ साइन-इन के लिए Touch ID, Face ID या Windows Hello उपयोग करें। छोड़ सकते हैं और बाद में सेटिंग्स में प्रबंधित कर सकते हैं।",
+    "PASSKEY_SETUP_HINT": "अगली बार तेज़ साइन-इन के लिए Touch ID, Face ID या Windows Hello उपयोग करें। आप छोड़ सकते हैं और बाद में खाता सुरक्षा में पासकी प्रबंधित कर सकते हैं।",
     "PASSKEY_SETUP_REGISTER": "पासकी सेट करें",
     "PASSKEY_SETUP_REGISTERING": "प्रमाणक की प्रतीक्षा…",
     "PASSKEY_SETUP_SKIP": "अभी नहीं",
@@ -2988,7 +2988,10 @@
     "SEARCH_LABEL": "सेटिंग्स खोजें",
     "SEARCH_PLACEHOLDER": "सेटिंग्स खोजें…",
     "SEARCH_NO_RESULTS": "कोई मिलती सेटिंग नहीं",
-    "SEARCH_RESULTS_ARIA": "सेटिंग्स खोज परिणाम"
+    "SEARCH_RESULTS_ARIA": "सेटिंग्स खोज परिणाम",
+    "ACCOUNT_SECURITY_TITLE": "खाता सुरक्षा",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "पासकी आपके उपयोगकर्ता खाते से जुड़ी हैं, रेस्तरां से नहीं। उन्हें खाता सुरक्षा में प्रबंधित करें।",
+    "PASSKEYS_ACCOUNT_LINK": "अपने खाते में पासकी प्रबंधित करें"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

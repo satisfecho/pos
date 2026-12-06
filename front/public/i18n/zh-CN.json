@@ -757,12 +757,12 @@
     "SIGN_IN_PASSKEY": "使用通行密钥登录",
     "CONTINUE_WITH_PASSKEY": "使用通行密钥继续",
     "PASSKEY_SIGNUP_HINT": "通过 Touch ID、Face ID 或 Windows Hello 创建账户。密码可选。",
-    "PASSKEY_NONE_FOR_EMAIL": "此邮箱尚未注册通行密钥。请用密码登录后设置，或在设置中添加。",
+    "PASSKEY_NONE_FOR_EMAIL": "此邮箱尚未注册通行密钥。请用密码登录后设置，或在账户安全中添加。",
     "PASSKEY_CANCELLED": "已取消通行密钥提示。",
     "PASSKEY_LOGIN_FAILED": "通行密钥登录失败。请重试或使用密码。",
     "PASSKEY_NONE_USE_PASSWORD": "此邮箱尚无通行密钥。请用密码登录，随后可注册通行密钥。",
     "PASSKEY_SETUP_TITLE": "设置通行密钥？",
-    "PASSKEY_SETUP_HINT": "使用 Touch ID、Face ID 或 Windows Hello，下次登录更快。可跳过，稍后在设置中管理。",
+    "PASSKEY_SETUP_HINT": "使用 Touch ID、Face ID 或 Windows Hello 下次更快登录。可跳过，稍后在账户安全中管理通行密钥。",
     "PASSKEY_SETUP_REGISTER": "设置通行密钥",
     "PASSKEY_SETUP_REGISTERING": "正在等待身份验证器…",
     "PASSKEY_SETUP_SKIP": "暂时跳过",
@@ -2988,7 +2988,10 @@
     "SEARCH_LABEL": "搜索设置",
     "SEARCH_PLACEHOLDER": "搜索设置…",
     "SEARCH_NO_RESULTS": "没有匹配的设置",
-    "SEARCH_RESULTS_ARIA": "设置搜索结果"
+    "SEARCH_RESULTS_ARIA": "设置搜索结果",
+    "ACCOUNT_SECURITY_TITLE": "账户安全",
+    "PASSKEYS_MANAGE_IN_ACCOUNT": "通行密钥属于您的用户账户，不属于餐厅。请在账户安全中管理。",
+    "PASSKEYS_ACCOUNT_LINK": "在账户中管理通行密钥"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
