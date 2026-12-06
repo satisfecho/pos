@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Waiter floor needed a one-tap Free now control on paid selected tables so staff can close the session without leaving `/waiter`.
+- **What was done:** Added Free now under New order (paid open session only), wired to `POST /tables/{id}/close` with staff toast and floor refresh; i18n, docs/0116, handbook, and smoke coverage.
+- **What was tested:** `test-waiter-floor.mjs` PASS on hide-on-free and tap-on-paid (T07 close 200 + toast); hidden on non-paid; docs/handbook and front build PASS.
+- **Why closed:** All acceptance criteria passed; scoped Free now for payment-chip `paid` delivered (follow-up noted for completed/`paid_at` with-status chip).
+- **Closed at (UTC):** 2026-12-06 16:03
+---
+
 # Waiter floor: Free now on paid selected table
 
 ## GitHub Issues
@@ -35,3 +45,25 @@ On `/waiter`, when a **paid** table is selected, show a **Free now** button **be
 3. Manual: free table and unpaid open check must **not** show Free now.
 4. Docs/handbook gate: `docs/0116-waiter-floor-design.md` mentions Free now (#564); `front/public/manual-usuario/content/en.html` and `es.html` Waiter floor list includes Free now / Liberar ahora.
 5. Front build: no TS/NG errors in `docker logs --since 10m pos-front` after the change.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-06T16:01:18Z; end 2026-12-06T16:03:20Z. Log window ~15:46-16:03 UTC (includes mid-implement compile, then successful bundle).
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml` (amvara3-style; HAProxy `127.0.0.1:14202`). `BASE_URL=http://127.0.0.1:14202`, `HEADLESS=1`. Branch `development` @ `3c31cebb1`.
+3. **What was tested:** Free now hidden on free table; Free now under New order on paid open session; one-tap close + toast + floor free; hidden on non-paid active; docs/handbook #564; front build clean after change.
+4. **Results:**
+   - Smoke `test-waiter-floor.mjs` (1st run, no paid seed): Free now hidden on free **PASS**; tap path soft-warn (no paid) per instructions.
+   - Seeded pre-pay `payment_status=paid` open session (T07 / order 697) + retest: Free now below New order, tap frees table, toast "Table freed" **PASS** (`POST /tables/7/close` 200).
+   - Non-paid active (T08 payment `none` with linked paid-at/completed order 666): Free now must stay hidden - `canFreeNow` requires chip `paid` **PASS** (API state + UI logic).
+   - Docs `0116` Free now (#564) + handbook en/es Free now / Liberar ahora **PASS**.
+   - Front build: transient TS2339 during implement (~15:46); last successful `Application bundle generation complete` 15:49:10Z; no current TS/NG errors in recent window **PASS**.
+   - Contrast: no new colour/theme tokens; reuses existing waiter CTA chrome **N/A / pass**.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Free now works for tables whose payment chip is `paid` (pre-pay / `OrderStatus.paid` while session open): one tap closes via existing close API, toast, floor refresh, no confirm. Note for follow-up: after full delivery settlement (`status=completed` + `paid_at`), `/tables/with-status` keeps `payment_status=none`, so Free now does not appear in that common post-pay case - waiters may still need Tables close until with-status treats paid_at+open session as paid.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/login?tenant=1
+   2. http://127.0.0.1:14202/waiter
+8. **Relevant log excerpts:**
+   - `POST /tables/7/close status=200` (Free now retest)
+   - `Application bundle generation complete. [1.213 seconds] - 2026-12-06T15:49:10.948Z`
+   - Smoke: `Free now on paid table OK (#564): Table freed` then suite `PASS`
