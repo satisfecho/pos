@@ -188,7 +188,7 @@ async function main() {
       process.exit(1);
     }
 
-    // Collapse toggles (#528/#539) + persistence.
+    // Collapse toggles (#528/#539/#550) + persistence: icon buttons with aria-label.
     const resToggle = await page.$('[data-testid="waiter-floor-reservations-toggle"]');
     const stripToggle = await page.$('[data-testid="waiter-floor-orders-strip-toggle"]');
     if (!resToggle || !stripToggle) {
@@ -196,6 +196,31 @@ async function main() {
       await browser.close();
       process.exit(1);
     }
+    const iconToggleOk = await page.evaluate(() => {
+      const res = document.querySelector('[data-testid="waiter-floor-reservations-toggle"]');
+      const strip = document.querySelector('[data-testid="waiter-floor-orders-strip-toggle"]');
+      const cue = document.querySelector('[data-testid="waiter-floor-reservations-cue"]');
+      return {
+        resAria: !!(res && res.getAttribute('aria-label')?.trim()),
+        stripAria: !!(strip && strip.getAttribute('aria-label')?.trim()),
+        resSvg: !!(res && res.querySelector('svg')),
+        stripSvg: !!(strip && strip.querySelector('svg')),
+        cue: !!cue,
+        cueState: cue?.getAttribute('data-cue-state') || null,
+      };
+    });
+    if (
+      !iconToggleOk.resAria ||
+      !iconToggleOk.stripAria ||
+      !iconToggleOk.resSvg ||
+      !iconToggleOk.stripSvg ||
+      !iconToggleOk.cue
+    ) {
+      console.log('FAIL: Icon collapse / reservations cue missing (#550):', iconToggleOk);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   Icon toggles + reservations cue OK (#550):', iconToggleOk.cueState);
     const widthsBefore = await page.evaluate(() => {
       const canvas = document.querySelector('[data-testid="waiter-floor-canvas"]');
       const rail = document.querySelector('[data-testid="waiter-floor-side-rail"]');
@@ -213,6 +238,13 @@ async function main() {
     );
     if (!resCollapsed) {
       console.log('FAIL: Reservations panel did not collapse.');
+      await browser.close();
+      process.exit(1);
+    }
+    // Cue stays under the title when collapsed (#550).
+    const cueWhenCollapsed = await page.$('[data-testid="waiter-floor-reservations-cue"]');
+    if (!cueWhenCollapsed) {
+      console.log('FAIL: Reservations cue missing while panel collapsed (#550).');
       await browser.close();
       process.exit(1);
     }

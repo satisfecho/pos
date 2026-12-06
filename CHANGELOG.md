@@ -33,6 +33,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 - **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
 
+## [2.3.29] - 2026-12-06
+
+### Changed
+
+- **Waiter floor icon collapse + reservations cue (#550):** Reservations and kitchen/orders panel toggles use accessible chevron icons instead of Collapse/Expand text. A one-line cue under Upcoming reservations stays visible when collapsed: “none upcoming”, or free-table summary with OK / Tight / Overbooked vs current free capacity. Docs and `test:waiter-floor` updated.
+
 ## [2.3.28] - 2026-12-06
 
 ### Added
