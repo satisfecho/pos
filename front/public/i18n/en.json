@@ -3018,7 +3018,11 @@
     "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
     "WAITER_FLOOR_RECENT_ORDERS": "Waiter floor order history",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "How many past orders to show on Waiter floor table detail. Default 5. Set 0 to hide the list. Maximum 20.",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Recent orders to show (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Recent orders to show (0-20)",
+    "SEARCH_LABEL": "Search settings",
+    "SEARCH_PLACEHOLDER": "Search settings…",
+    "SEARCH_NO_RESULTS": "No matching settings",
+    "SEARCH_RESULTS_ARIA": "Settings search results"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

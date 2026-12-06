@@ -2788,7 +2788,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Save steps",
     "WAITER_FLOOR_RECENT_ORDERS": "Historique des commandes (plan serveur)",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "Nombre de commandes passées affichées dans le détail de table du plan serveur. Défaut 5. 0 masque la liste. Maximum 20.",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Commandes récentes à afficher (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Commandes récentes à afficher (0-20)",
+    "SEARCH_LABEL": "Rechercher dans les paramètres",
+    "SEARCH_PLACEHOLDER": "Rechercher des paramètres…",
+    "SEARCH_NO_RESULTS": "Aucun paramètre correspondant",
+    "SEARCH_RESULTS_ARIA": "Résultats de recherche des paramètres"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

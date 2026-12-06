@@ -2984,7 +2984,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Save steps",
     "WAITER_FLOOR_RECENT_ORDERS": "वेटर फ्लोर ऑर्डर इतिहास",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "वेटर फ्लोर टेबल विवरण पर कितने पिछले ऑर्डर दिखाएँ। डिफ़ॉल्ट 5। 0 सूची छिपाता है। अधिकतम 20।",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "दिखाने योग्य हाल के ऑर्डर (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "दिखाने योग्य हाल के ऑर्डर (0-20)",
+    "SEARCH_LABEL": "सेटिंग्स खोजें",
+    "SEARCH_PLACEHOLDER": "सेटिंग्स खोजें…",
+    "SEARCH_NO_RESULTS": "कोई मिलती सेटिंग नहीं",
+    "SEARCH_RESULTS_ARIA": "सेटिंग्स खोज परिणाम"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

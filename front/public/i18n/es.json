@@ -2841,7 +2841,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Guardar pasos",
     "WAITER_FLOOR_RECENT_ORDERS": "Historial de pedidos en planta de camarero",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "Cuántos pedidos anteriores mostrar en el detalle de mesa de la planta de camarero. Por defecto 5. 0 oculta la lista. Máximo 20.",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Pedidos recientes a mostrar (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Pedidos recientes a mostrar (0-20)",
+    "SEARCH_LABEL": "Buscar en ajustes",
+    "SEARCH_PLACEHOLDER": "Buscar ajustes…",
+    "SEARCH_NO_RESULTS": "No hay ajustes coincidentes",
+    "SEARCH_RESULTS_ARIA": "Resultados de búsqueda de ajustes"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

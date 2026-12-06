@@ -340,6 +340,21 @@ npm run test:settings-vertical-nav --prefix front
 
 ---
 
+### 2d2b. Settings search (#535)
+
+Smoke for the Settings nav search box. Logs in, opens `/settings`, types `passkey`, asserts a Security hit appears, selecting it opens Security (`?section=security` / `#security`) including the passkeys card. Clearing the query restores the full nav; a nonsense query shows the empty state; Escape clears the input.
+
+Keyword registry: `front/src/app/settings/settings-search-registry.ts` (add synonyms when adding a settings section).
+
+```bash
+npm run test:settings-search --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 npm run test:settings-search --prefix front
+```
+
+- **Env:** `BASE_URL`, `LOGIN_EMAIL`/`LOGIN_PASSWORD` or `DEMO_LOGIN_*`. `HEADLESS`.
+
+---
+
 ### 2d2. Settings → Newsletter
 
 Smoke for **Settings → Newsletter** (#435): logs in, opens `?section=newsletter`, asserts tab + compose section (`newsletter-subject`, consent checkbox). Does not send SMTP mail. See `docs/0079-newsletter.md`.
@@ -921,6 +936,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:sidebar-logout` | `scripts/test-sidebar-logout.mjs` (sidebar logout icon left of POS → `/login`; #383) |
 | `test:settings-providers` | `scripts/test-settings-providers.mjs` (Settings → Providers tab; personal providers smoke; uses .env, tenant=1) |
 | `test:settings-vertical-nav` | `scripts/test-settings-vertical-nav.mjs` (Settings vertical section menu + `?section=` / `#hash` deep links; #395, #365) |
+| `test:settings-search` | `scripts/test-settings-search.mjs` (Settings nav keyword search → section; #535) |
 | `test:newsletter-settings` | `scripts/test-newsletter-settings.mjs` (Settings → Newsletter tab + compose UI; #435) |
 | `test:settings-printing-docs` | `scripts/test-settings-printing-docs.mjs` (Settings → Printing runbook link to docs/0070 on GitHub; #397) |
 | `test:settings-loyalty-docs` | `scripts/test-settings-loyalty-docs.mjs` (Settings → Loyalty club runbook link to docs/0066 on GitHub; #394) |

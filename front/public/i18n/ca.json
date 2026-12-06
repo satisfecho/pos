@@ -2984,7 +2984,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Save steps",
     "WAITER_FLOOR_RECENT_ORDERS": "Historial de comandes a la planta de cambrer",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "Quantes comandes anteriors mostrar al detall de taula de la planta de cambrer. Per defecte 5. 0 amaga la llista. Màxim 20.",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Comandes recents a mostrar (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Comandes recents a mostrar (0-20)",
+    "SEARCH_LABEL": "Cercar a la configuració",
+    "SEARCH_PLACEHOLDER": "Cercar configuració…",
+    "SEARCH_NO_RESULTS": "Cap configuració coincident",
+    "SEARCH_RESULTS_ARIA": "Resultats de cerca de configuració"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

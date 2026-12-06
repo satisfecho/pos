@@ -2984,7 +2984,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Save steps",
     "WAITER_FLOOR_RECENT_ORDERS": "服务员平面图订单历史",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "在服务员平面图桌台详情中显示多少条历史订单。默认 5。设为 0 可隐藏列表。最多 20。",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "显示的近期订单数（0-20）"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "显示的近期订单数（0-20）",
+    "SEARCH_LABEL": "搜索设置",
+    "SEARCH_PLACEHOLDER": "搜索设置…",
+    "SEARCH_NO_RESULTS": "没有匹配的设置",
+    "SEARCH_RESULTS_ARIA": "设置搜索结果"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

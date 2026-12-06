@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.38",
+  "version": "2.3.39",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -65,6 +65,7 @@
     "test:otp-recovery-codes": "node scripts/test-otp-recovery-codes.mjs",
     "test:settings-providers": "node scripts/test-settings-providers.mjs",
     "test:settings-vertical-nav": "node scripts/test-settings-vertical-nav.mjs",
+    "test:settings-search": "node scripts/test-settings-search.mjs",
     "test:newsletter-settings": "node scripts/test-newsletter-settings.mjs",
     "test:settings-printing-docs": "node scripts/test-settings-printing-docs.mjs",
     "test:settings-loyalty-docs": "node scripts/test-settings-loyalty-docs.mjs",

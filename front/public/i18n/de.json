@@ -2782,7 +2782,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Schritte speichern",
     "WAITER_FLOOR_RECENT_ORDERS": "Kellner-Grundriss Bestellverlauf",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "Wie viele frühere Bestellungen in der Tischdetailansicht des Kellner-Grundrisses angezeigt werden. Standard 5. 0 blendet die Liste aus. Maximum 20.",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Anzuzeigende letzte Bestellungen (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Anzuzeigende letzte Bestellungen (0-20)",
+    "SEARCH_LABEL": "Einstellungen durchsuchen",
+    "SEARCH_PLACEHOLDER": "Einstellungen suchen…",
+    "SEARCH_NO_RESULTS": "Keine passenden Einstellungen",
+    "SEARCH_RESULTS_ARIA": "Suchergebnisse der Einstellungen"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

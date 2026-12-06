@@ -37,74 +37,15 @@ import { PermissionService } from '../services/permission.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upload-limits';
 import { createPasskey, webauthnSupported } from '../auth/webauthn.util';
-
-type SettingsSectionId =
-  | 'general'
-  | 'setup'
-  | 'navigation'
-  | 'access-rights'
-  | 'contact'
-  | 'hours'
-  | 'payments'
-  | 'delivery'
-  | 'email'
-  | 'reservations'
-  | 'taxes'
-  | 'kitchen-stations'
-  | 'service-run'
-  | 'loyalty'
-  | 'printing'
-  | 'mcp'
-  | 'promos'
-  | 'restaurant-group'
-  | 'social-posts'
-  | 'newsletter'
-  | 'contract-templates'
-  | 'providers'
-  | 'translations'
-  | 'security'
-  | 'data-privacy';
-
-/**
- * Extra deep-link ids (query `?section=` or hash `#…`) → canonical section.
- * Legacy: delivery-integrations (#396). Docs-friendly: openinghours (#365).
- */
-const SETTINGS_SECTION_ALIASES: Record<string, SettingsSectionId> = {
-  'delivery-integrations': 'delivery',
-  openinghours: 'hours',
-  'opening-hours': 'hours',
-  integrations: 'mcp',
-  'api-mcp': 'mcp',
-};
-
-/** Public hash slug per section (e.g. `/settings#openinghours`). */
-const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
-  general: 'general',
-  setup: 'setup',
-  navigation: 'navigation',
-  'access-rights': 'access-rights',
-  contact: 'contact',
-  hours: 'openinghours',
-  payments: 'payments',
-  delivery: 'delivery',
-  email: 'email',
-  reservations: 'reservations',
-  taxes: 'taxes',
-  'kitchen-stations': 'kitchen-stations',
-  'service-run': 'service-run',
-  loyalty: 'loyalty',
-  printing: 'printing',
-  mcp: 'mcp',
-  promos: 'promos',
-  'restaurant-group': 'restaurant-group',
-  'social-posts': 'social-posts',
-  newsletter: 'newsletter',
-  'contract-templates': 'contract-templates',
-  providers: 'providers',
-  translations: 'translations',
-  security: 'security',
-  'data-privacy': 'data-privacy',
-};
+import {
+  SETTINGS_SECTION_ALIASES,
+  SETTINGS_SECTION_HASH,
+  SETTINGS_SECTION_IDS,
+  searchSettingsRegistry,
+  type SettingsSearchHit,
+  type SettingsSearchRegistryEntry,
+  type SettingsSectionId,
+} from './settings-search-registry';
 
 @Component({
   selector: 'app-settings',
@@ -137,6 +78,52 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       <div class="settings-layout" data-testid="settings-layout">
       <!-- Vertical settings menu (desktop sidebar; stacked/scrollable on narrow viewports) -->
       <nav class="settings-nav" data-testid="settings-nav" [attr.aria-label]="'SETTINGS.SECTION_NAV_ARIA' | translate">
+        <div class="settings-nav-search" data-testid="settings-search">
+          <label class="settings-nav-search-label" for="settings-search-input">{{ 'SETTINGS.SEARCH_LABEL' | translate }}</label>
+          <input
+            id="settings-search-input"
+            type="search"
+            class="settings-nav-search-input"
+            data-testid="settings-search-input"
+            autocomplete="off"
+            [attr.aria-controls]="'settings-search-results'"
+            [attr.aria-expanded]="settingsSearchActive()"
+            [placeholder]="'SETTINGS.SEARCH_PLACEHOLDER' | translate"
+            [ngModel]="settingsSearchInput()"
+            (ngModelChange)="onSettingsSearchInput($event)"
+            (keydown)="onSettingsSearchKeydown($event)"
+            name="settingsSearch"
+          />
+        </div>
+        @if (settingsSearchActive()) {
+          <div
+            id="settings-search-results"
+            class="settings-nav-results"
+            data-testid="settings-search-results"
+            role="listbox"
+            [attr.aria-label]="'SETTINGS.SEARCH_RESULTS_ARIA' | translate"
+          >
+            @if (settingsSearchResults().length === 0) {
+              <p class="settings-nav-empty" data-testid="settings-search-empty">{{ 'SETTINGS.SEARCH_NO_RESULTS' | translate }}</p>
+            } @else {
+              @for (hit of settingsSearchResults(); track hit.trackId; let i = $index) {
+                <button
+                  type="button"
+                  class="settings-nav-item settings-nav-result"
+                  role="option"
+                  [class.active]="i === 0 && activeSection() === hit.sectionId"
+                  [attr.data-testid]="'settings-search-hit-' + hit.sectionId"
+                  (click)="selectSearchHit(hit)"
+                >
+                  <span class="settings-search-hit-title">{{ hit.titleKey | translate }}</span>
+                  @if (hit.fieldLabelKey) {
+                    <span class="settings-search-hit-field">{{ hit.fieldLabelKey | translate }}</span>
+                  }
+                </button>
+              }
+            }
+          </div>
+        } @else {
         <div class="settings-nav-list">
           <button 
             type="button" 
@@ -453,6 +440,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           </button>
           }
         </div>
+        }
       </nav>
 
       <div class="content">
@@ -1129,7 +1117,12 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                 }
               </div>
             }
-            <div class="form-card" style="margin-top: 1.5rem;" data-testid="settings-passkeys-card">
+            <div
+              class="form-card"
+              style="margin-top: 1.5rem;"
+              data-testid="settings-passkeys-card"
+              data-settings-anchor="passkeys"
+            >
               <h3>{{ 'SETTINGS.PASSKEYS_TITLE' | translate }}</h3>
               <p class="hint">{{ 'SETTINGS.PASSKEYS_HINT' | translate }}</p>
               @if (passkeysLoading()) {
@@ -2907,9 +2900,48 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
 
     .settings-nav {
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
     }
 
-    .settings-nav-list {
+    .settings-nav-search {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .settings-nav-search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .settings-nav-search-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.875rem;
+      min-height: 44px;
+    }
+
+    .settings-nav-search-input:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 1px;
+    }
+
+    .settings-nav-list,
+    .settings-nav-results {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
@@ -2920,6 +2952,35 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
+    }
+
+    .settings-nav-empty {
+      margin: 0;
+      padding: var(--space-3);
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+    }
+
+    .settings-nav-result {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+      white-space: normal;
+    }
+
+    .settings-search-hit-title {
+      font-weight: 500;
+    }
+
+    .settings-search-hit-field {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .settings-field-highlight {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 4px;
+      transition: outline-color 0.2s ease;
     }
 
     .settings-nav-item {
@@ -2978,8 +3039,9 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         top: var(--space-4);
       }
 
-      .settings-nav-list {
-        max-height: calc(100vh - 6rem);
+      .settings-nav-list,
+      .settings-nav-results {
+        max-height: calc(100vh - 8.5rem);
       }
     }
 
@@ -4344,31 +4406,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
   newTaxValidTo = '';
   activeSection = signal<SettingsSectionId>('general');
 
-  private static readonly SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
-    'general',
-    'setup',
-    'navigation',
-    'access-rights',
-    'contact',
-    'hours',
-    'payments',
-    'email',
-    'reservations',
-    'taxes',
-    'kitchen-stations',
-    'loyalty',
-    'printing',
-    'promos',
-    'restaurant-group',
-    'delivery',
-    'social-posts',
-    'newsletter',
-    'contract-templates',
-    'providers',
-    'translations',
-    'security',
-    'data-privacy',
-  ];
+  /** Raw search box value (updates immediately). */
+  settingsSearchInput = signal('');
+  /** Debounced query used for filtering. */
+  settingsSearchQuery = signal('');
+  settingsSearchResults = signal<SettingsSearchHit[]>([]);
+  private settingsSearchDebounce: ReturnType<typeof setTimeout> | undefined;
+  private settingsFieldHighlightClear: ReturnType<typeof setTimeout> | undefined;
 
   onboardingChecklist = signal<OnboardingChecklist | null>(null);
 
@@ -4805,10 +4849,106 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
     return (
       SETTINGS_SECTION_ALIASES[key] ??
-      ((SettingsComponent.SETTINGS_SECTION_IDS as readonly string[]).includes(key)
-        ? (key as SettingsSectionId)
-        : null)
+      ((SETTINGS_SECTION_IDS as readonly string[]).includes(key) ? (key as SettingsSectionId) : null)
     );
+  }
+
+  settingsSearchActive(): boolean {
+    return this.settingsSearchQuery().trim().length > 0;
+  }
+
+  onSettingsSearchInput(value: string): void {
+    this.settingsSearchInput.set(value ?? '');
+    if (this.settingsSearchDebounce !== undefined) {
+      clearTimeout(this.settingsSearchDebounce);
+    }
+    this.settingsSearchDebounce = setTimeout(() => {
+      this.settingsSearchDebounce = undefined;
+      this.applySettingsSearchQuery(this.settingsSearchInput());
+    }, 180);
+  }
+
+  onSettingsSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.clearSettingsSearch();
+      return;
+    }
+    if (event.key === 'Enter') {
+      const hits = this.settingsSearchResults();
+      if (!this.settingsSearchActive() || hits.length === 0) {
+        return;
+      }
+      event.preventDefault();
+      this.selectSearchHit(hits[0]);
+    }
+  }
+
+  clearSettingsSearch(): void {
+    if (this.settingsSearchDebounce !== undefined) {
+      clearTimeout(this.settingsSearchDebounce);
+      this.settingsSearchDebounce = undefined;
+    }
+    this.settingsSearchInput.set('');
+    this.settingsSearchQuery.set('');
+    this.settingsSearchResults.set([]);
+  }
+
+  selectSearchHit(hit: SettingsSearchHit): void {
+    this.selectSection(hit.sectionId, true);
+    this.clearSettingsSearch();
+    if (hit.fieldSelector) {
+      this.scrollToSettingsField(hit.fieldSelector);
+    }
+  }
+
+  private applySettingsSearchQuery(raw: string): void {
+    const q = (raw || '').trim();
+    this.settingsSearchQuery.set(q);
+    if (!q) {
+      this.settingsSearchResults.set([]);
+      return;
+    }
+    const hits = searchSettingsRegistry(q, {
+      isVisible: (entry) => this.isSettingsSearchEntryVisible(entry),
+      resolveTitle: (titleKey) => this.translate.instant(titleKey) || titleKey,
+    });
+    this.settingsSearchResults.set(hits);
+  }
+
+  private isSettingsSearchEntryVisible(entry: SettingsSearchRegistryEntry): boolean {
+    switch (entry.visibility) {
+      case 'kitchen_bar_module':
+        return this.settingsModuleTabVisible('kitchen_bar');
+      case 'providers_module':
+        return this.settingsModuleTabVisible('providers');
+      case 'contract_templates':
+        return this.contractTemplatesTabVisible();
+      case 'owner_or_admin':
+        return this.isTenantOwnerOrAdmin();
+      case 'owner_only':
+        return this.isTenantOwner();
+      default:
+        return true;
+    }
+  }
+
+  private scrollToSettingsField(selector: string): void {
+    queueMicrotask(() => {
+      setTimeout(() => {
+        const el = document.querySelector<HTMLElement>(selector);
+        if (!el) return;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.classList.add('settings-field-highlight');
+        if (this.settingsFieldHighlightClear !== undefined) {
+          clearTimeout(this.settingsFieldHighlightClear);
+        }
+        this.settingsFieldHighlightClear = setTimeout(() => {
+          el.classList.remove('settings-field-highlight');
+          this.settingsFieldHighlightClear = undefined;
+        }, 2200);
+      }, 80);
+    });
   }
 
   private applySectionFromUrl(raw: string | null | undefined, scroll: boolean): void {
@@ -6237,6 +6377,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.clearSuccessDismissTimer();
     this.clearErrorDismissTimer();
+    if (this.settingsSearchDebounce !== undefined) {
+      clearTimeout(this.settingsSearchDebounce);
+      this.settingsSearchDebounce = undefined;
+    }
+    if (this.settingsFieldHighlightClear !== undefined) {
+      clearTimeout(this.settingsFieldHighlightClear);
+      this.settingsFieldHighlightClear = undefined;
+    }
   }
 
   private clearSuccessDismissTimer(): void {

@@ -2841,7 +2841,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Save steps",
     "WAITER_FLOOR_RECENT_ORDERS": "ویٹر فلور آرڈر کی تاریخ",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "ویٹر فلور ٹیبل تفصیل پر کتنے پرانے آرڈر دکھائیں۔ ڈیفالٹ 5۔ 0 فہرست چھپاتا ہے۔ زیادہ سے زیادہ 20۔",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "دکھانے والے حالیہ آرڈر (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "دکھانے والے حالیہ آرڈر (0-20)",
+    "SEARCH_LABEL": "ترتیبات تلاش کریں",
+    "SEARCH_PLACEHOLDER": "ترتیبات تلاش کریں…",
+    "SEARCH_NO_RESULTS": "کوئی مماثل ترتیب نہیں",
+    "SEARCH_RESULTS_ARIA": "ترتیبات تلاش کے نتائج"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

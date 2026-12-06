@@ -2841,7 +2841,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Save steps",
     "WAITER_FLOOR_RECENT_ORDERS": "История на поръчките на плана за сервитьор",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "Колко минали поръчки да се показват в детайла на масата на плана за сервитьор. По подразбиране 5. 0 скрива списъка. Максимум 20.",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Скорошни поръчки за показване (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Скорошни поръчки за показване (0-20)",
+    "SEARCH_LABEL": "Търсене в настройките",
+    "SEARCH_PLACEHOLDER": "Търсене в настройките…",
+    "SEARCH_NO_RESULTS": "Няма съвпадащи настройки",
+    "SEARCH_RESULTS_ARIA": "Резултати от търсене в настройките"
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

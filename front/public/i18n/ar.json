@@ -3156,7 +3156,11 @@
     "SERVICE_RUN_SAVE_STEPS": "Save steps",
     "WAITER_FLOOR_RECENT_ORDERS": "سجل طلبات طابق النادل",
     "WAITER_FLOOR_RECENT_ORDERS_HINT": "عدد الطلبات السابقة المعروضة في تفاصيل الطاولة بطابق النادل. الافتراضي 5. القيمة 0 تخفي القائمة. الحد الأقصى 20.",
-    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "الطلبات الأخيرة المعروضة (0-20)"
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "الطلبات الأخيرة المعروضة (0-20)",
+    "SEARCH_LABEL": "البحث في الإعدادات",
+    "SEARCH_PLACEHOLDER": "البحث في الإعدادات…",
+    "SEARCH_NO_RESULTS": "لا توجد إعدادات مطابقة",
+    "SEARCH_RESULTS_ARIA": "نتائج البحث في الإعدادات"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",
