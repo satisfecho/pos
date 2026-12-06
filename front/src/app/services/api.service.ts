@@ -1752,6 +1752,8 @@ export interface OrderItem {
   /** Human-readable remove/add/sub snapshot for kitchen and invoices */
   line_modifiers_summary?: string | null;
   status?: string;  // pending, preparing, ready, delivered, cancelled
+  /** When status/held last changed (ISO); used for strip waiting age (#546). */
+  status_updated_at?: string | null;
   removed_by_customer?: boolean;
   removed_at?: string;
   removed_reason?: string;

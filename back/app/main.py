@@ -16498,6 +16498,11 @@ def list_orders(
                     "line_modifiers": getattr(oi, "line_modifiers", None) or None,
                     "line_modifiers_summary": getattr(oi, "line_modifiers_summary", None) or None,
                     "status": oi.status.value if hasattr(oi.status, "value") else str(oi.status),
+                    "status_updated_at": (
+                        oi.status_updated_at.isoformat()
+                        if getattr(oi, "status_updated_at", None)
+                        else None
+                    ),
                     "removed_by_customer": oi.removed_by_customer,
                     "removed_at": oi.removed_at.isoformat() if oi.removed_at else None,
                     "removed_reason": oi.removed_reason,

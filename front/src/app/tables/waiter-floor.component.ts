@@ -77,9 +77,13 @@ interface StripCue {
   id: string;
   kind: StripCueKind;
   tableId: number | null;
+  /** Table name, or "—" when the cue has no table. */
   tableName: string;
   orderId: number | null;
   title: string;
+  /** Compact age label (e.g. "5m", "1h 2m"); "—" when unknown. */
+  waitingLabel: string;
+  /** Optional secondary meta (station, open line count). */
   meta: string;
 }
 
@@ -833,7 +837,23 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                       >
                         <span class="strip-cue-kind">{{ stripKindLabelKey(cue.kind) | translate }}</span>
                         <span class="strip-cue-title">{{ cue.title }}</span>
-                        <span class="strip-cue-meta">{{ cue.tableName }}{{ cue.meta ? ' · ' + cue.meta : '' }}</span>
+                        <span class="strip-cue-meta">
+                          <span
+                            class="strip-cue-table"
+                            data-testid="waiter-floor-strip-cue-table"
+                            >{{ cue.tableName }}</span
+                          >
+                          <span class="strip-cue-sep" aria-hidden="true">·</span>
+                          <span
+                            class="strip-cue-waiting"
+                            data-testid="waiter-floor-strip-cue-waiting"
+                            >{{ cue.waitingLabel }}</span
+                          >
+                          @if (cue.meta) {
+                            <span class="strip-cue-sep" aria-hidden="true">·</span>
+                            <span class="strip-cue-extra">{{ cue.meta }}</span>
+                          }
+                        </span>
                       </button>
                     </li>
                   }
@@ -1490,8 +1510,20 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       font-weight: 600;
     }
     .strip-cue-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem;
       font-size: 0.75rem;
       color: var(--color-text-muted, #6b7280);
+    }
+    .strip-cue-sep {
+      opacity: 0.7;
+    }
+    .strip-cue-waiting {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--color-text, #111827);
     }
     @media (max-width: 900px) {
       .body-row {
@@ -1707,16 +1739,23 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return this.openOrders().find((o) => o.id === target.orderId) ?? null;
   });
 
-  /** Compact waiting/next cues for the kitchen/bar/orders strip (#528 v1). */
+  /** Compact waiting/next cues for the kitchen/bar/orders strip (#528 / #546). */
   stripCues = computed((): StripCue[] => {
+    const nowMs = this.nowTick();
     const cues: StripCue[] = [];
     const seenOpen = new Set<number>();
     for (const order of this.openOrders()) {
       if (order.status === 'cancelled' || order.status === 'paid') continue;
-      const tableName = order.table_group_label || order.table_name || (order.table_id != null ? `#${order.table_id}` : '—');
+      const tableName =
+        order.table_group_label ||
+        order.table_name ||
+        (order.table_id != null ? `#${order.table_id}` : '—');
       for (const item of order.items || []) {
-        if (item.removed_by_customer || item.status === 'cancelled' || item.status === 'delivered') continue;
+        if (item.removed_by_customer || item.status === 'cancelled' || item.status === 'delivered') {
+          continue;
+        }
         if (item.status === 'ready') {
+          // Age = time since marked ready (status_updated_at); fallback order created_at.
           cues.push({
             id: `ready-${order.id}-${item.id ?? item.product_name}`,
             kind: 'ready',
@@ -1724,9 +1763,14 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
             tableName,
             orderId: order.id,
             title: `${item.quantity}× ${item.product_name}`,
+            waitingLabel: this.stripWaitingLabel(
+              item.status_updated_at || order.created_at,
+              nowMs,
+            ),
             meta: item.kitchen_station_name || item.category || '',
           });
         } else if (item.held) {
+          // Age = time since held / last status change; fallback order created_at.
           cues.push({
             id: `held-${order.id}-${item.id ?? item.product_name}`,
             kind: 'held',
@@ -1734,6 +1778,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
             tableName,
             orderId: order.id,
             title: `${item.quantity}× ${item.product_name}`,
+            waitingLabel: this.stripWaitingLabel(
+              item.status_updated_at || order.created_at,
+              nowMs,
+            ),
             meta: item.kitchen_station_name || item.category || '',
           });
         }
@@ -1744,6 +1792,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         );
         if (active.length > 0) {
           seenOpen.add(order.id);
+          // Age = time since order opened (created_at).
           cues.push({
             id: `open-${order.id}`,
             kind: 'open_check',
@@ -1751,6 +1800,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
             tableName,
             orderId: order.id,
             title: `Order #${order.id}`,
+            waitingLabel: this.stripWaitingLabel(order.created_at, nowMs),
             meta: `${active.length} open`,
           });
         }
@@ -1759,6 +1809,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     for (const table of this.tables()) {
       if (table.id == null) continue;
       if (table.payment_status === 'pending') {
+        // Age = table open duration (activated_at).
         cues.push({
           id: `pay-${table.id}`,
           kind: 'payment',
@@ -1766,6 +1817,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
           tableName: table.name || `#${table.id}`,
           orderId: table.active_order_id ?? null,
           title: table.name || `#${table.id}`,
+          waitingLabel: this.stripWaitingLabel(table.activated_at, nowMs),
           meta: '',
         });
       }
@@ -2100,6 +2152,11 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (kind === 'held') return 'WAITER_FLOOR.STRIP_HELD';
     if (kind === 'payment') return 'WAITER_FLOOR.STRIP_PAYMENT';
     return 'WAITER_FLOOR.STRIP_OPEN_CHECK';
+  }
+
+  /** Compact age for strip meta (#546); "—" when timestamp missing/invalid. */
+  stripWaitingLabel(iso: string | null | undefined, nowMs: number = this.nowTick()): string {
+    return formatElapsedActiveDuration(iso, nowMs) ?? '—';
   }
 
   selectReservation(row: UpcomingReservationRow): void {

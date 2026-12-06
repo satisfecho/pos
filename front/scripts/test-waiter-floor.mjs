@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#548/#554) - left canvas + right dual panels,
- * collapsible reservations + kitchen/orders, table select stays on /waiter, edit-order /
- * Delivered (dine-in) + takeaway Picked up, pan/zoom restore.
+ * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#548/#554/#546) - left canvas + right dual panels,
+ * collapsible reservations + kitchen/orders (table + waiting meta), table select stays on /waiter,
+ * edit-order / Delivered (dine-in) + takeaway Picked up, pan/zoom restore.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -259,6 +259,41 @@ async function main() {
       console.log('FAIL: Orders strip did not expand.');
       await browser.close();
       process.exit(1);
+    }
+
+    // Strip cues (#546): when any cue exists, each shows table + waiting age in meta.
+    const stripCueMeta = await page.evaluate(() => {
+      const list = document.querySelector('[data-testid="waiter-floor-orders-strip-list"]');
+      const empty = document.querySelector('[data-testid="waiter-floor-orders-strip-empty"]');
+      if (!list) {
+        return { hasCues: false, empty: !!empty, bad: [] };
+      }
+      const cues = [...list.querySelectorAll('.strip-cue')];
+      const bad = [];
+      for (const cue of cues) {
+        const table = cue.querySelector('[data-testid="waiter-floor-strip-cue-table"]');
+        const waiting = cue.querySelector('[data-testid="waiter-floor-strip-cue-waiting"]');
+        const tableText = (table?.textContent || '').trim();
+        const waitingText = (waiting?.textContent || '').trim();
+        if (!tableText || !waitingText) {
+          bad.push({
+            kind: cue.getAttribute('data-kind'),
+            tableText,
+            waitingText,
+          });
+        }
+      }
+      return { hasCues: cues.length > 0, empty: !!empty, cueCount: cues.length, bad };
+    });
+    if (stripCueMeta.hasCues && stripCueMeta.bad.length > 0) {
+      console.log('FAIL: Strip cues missing table/waiting meta (#546):', stripCueMeta.bad);
+      await browser.close();
+      process.exit(1);
+    }
+    if (stripCueMeta.hasCues) {
+      console.log('   Strip cue table+waiting OK (#546):', stripCueMeta.cueCount, 'cues');
+    } else {
+      console.log('   Strip empty (no cues to assert table+waiting; #546 soft-pass)');
     }
 
     // Both collapsed (res already collapsed; collapse strip): column widths stay sticky (#545).
