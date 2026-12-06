@@ -119,6 +119,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#561](https://github.com/satisfecho/pos/issues/561) | P1 | Waitlist Seat dialog must pick table - shipped |
 | [#562](https://github.com/satisfecho/pos/issues/562) | P2 | Email invoice: search customers + fullscreen guest form - shipped |
 | [#563](https://github.com/satisfecho/pos/issues/563) | P2 | Global compact staff toast (fix waitlist remove feedback) - shipped |
+| [#564](https://github.com/satisfecho/pos/issues/564) | P2 | Free now on paid selected table (below New order) |
 
 ## Global staff toast (#563)
 
@@ -143,4 +144,5 @@ Staff feedback for transient success/error uses one compact corner toast on the 
 - Assign waiter on selected table (instant API + toast, no Save): [#560](https://github.com/satisfecho/pos/issues/560).
 - Email invoice search + fullscreen guest form (extends #549): [#562](https://github.com/satisfecho/pos/issues/562) - shipped on Waiter floor (billing-customer search, order-email chip, tenant-branded guest form → create/link + send). See `docs/0017-billing-customers-factura.md`.
 - Global staff toast (same compact look everywhere; fix weird/big waitlist remove feedback): [#563](https://github.com/satisfecho/pos/issues/563) - shipped (`StaffToastService` + shell host; Orders + Waiter floor).
+- **Free now** on paid selected table (below New order; reuse `POST /tables/{id}/close`): [#564](https://github.com/satisfecho/pos/issues/564).
 
