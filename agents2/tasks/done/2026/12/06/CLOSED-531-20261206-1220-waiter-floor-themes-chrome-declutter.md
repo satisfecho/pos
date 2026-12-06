@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Waiter floor looked like a flat dark square with too much day-to-day chrome, so staff needed selectable room themes and a decluttered toolbar.
+- **What was done:** Shipped Night/Day/Grid/Soft themes (`data-theme` + localStorage prefs), moved theme/legend/zoom/Tables setup under overflow **⋯**, and updated docs/handbook/i18n/smoke.
+- **What was tested:** Manual + `test:waiter-floor` PASS for default Night, overflow chrome, theme/zoom restore, sticky layout, docs gate, and clean front logs.
+- **Why closed:** All acceptance criteria passed.
+- **Closed at (UTC):** 2026-12-06 17:35
+---
+
 # Waiter floor: beautiful floor themes + day-to-day chrome declutter
 
 ## GitHub Issues
@@ -48,3 +58,29 @@ Waiter floor (`/waiter`) reads as a flat dark square with weak room atmosphere a
 - `docs/0116-waiter-floor-design.md`
 - `front/public/manual-usuario/content/en.html`
 - `front/public/manual-usuario/content/es.html`
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-06 17:33:29 start; finished ~17:35:00. Log window: `docker logs --since 15m` on `pos-front` / `pos-back`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3). `BASE_URL=http://127.0.0.1:14202`. Branch `development` (synced). Headless Chromium via `PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser`.
+3. **What was tested:** Waiter floor themes (Night/Day/Grid/Soft), overflow chrome declutter, theme + pan/zoom persistence, sticky ~60/40 layout, docs/handbook gate, contrast of theme empty-text tokens, automated `test-waiter-floor.mjs`.
+4. **Results:**
+   - Default **Night** + vignette (not flat grey): **PASS** - `data-theme="night"`; `backgroundImage` radial vignette + linear gradient.
+   - Overflow **⋯** has themes, legend, zoom, Tables setup; legend not in main strip: **PASS** - all four `waiter-floor-theme-*`, zoom in/out/reset, tables setup present; `legendInMainToolbarGuess=false`.
+   - Theme persist Day / Grid / Soft; theme change does not wipe zoom: **PASS** - after leave `/waiter`→`/orders`→`/waiter`, theme stayed `day`; Grid showed faint `1px` grid layers; official smoke `themeRestored: 'day'` with viewBox restored after zoom.
+   - Zoom via overflow + reset (#530): **PASS** - smoke reported `viewBoxZoomed` then `viewBoxRestored` matching; zoom controls under overflow.
+   - Sticky ~60/40 + dual panels; clean front logs: **PASS** - layout grid `578px / 386px` (~60/40); smoke sticky widths OK; `pos-front` logs in window had no Angular/TS compile errors.
+   - Automated `test:waiter-floor`: **PASS** - exit 0; PASS line includes themes/overflow (#531).
+   - Docs gate: **PASS** - `docs/0116-waiter-floor-design.md` cites #531 themes + overflow; handbook EN/ES Waiter floor list item documents **⋯** themes.
+   - Contrast (theme empty-text tokens vs `--wf-floor-base`): **PASS** - Night title 15.57 / muted 6.41; Day title 13.58 / muted 3.62 (secondary); Grid title 14.71; Soft title 12.47. Status fills remain distinct colour chips on the floor (not used as body text on the wash).
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Floor atmosphere is clearly better than a flat dark slab, and tucking theme/legend/zoom behind **⋯** keeps the map usable during service. Theme memory and zoom memory both behaved correctly on return to `/waiter`. Docs and handbook already match what staff will see.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/login
+   2. http://127.0.0.1:14202/waiter
+   3. http://127.0.0.1:14202/orders
+   4. http://127.0.0.1:14202/waiter (return for theme restore)
+8. **Relevant log excerpts:**
+   - Official smoke: `PASS: Waiter floor hub - ... themes/overflow (#531), pan/zoom persists (#530). { themeRestored: 'day', viewBoxZoomed: '...', viewBoxRestored: '...' }`
+   - Focused check: `INITIAL.theme=night`, `MENU.themes=[true,true,true,true]`, `AFTER_NAV_THEME=day`, Grid `bgImage` includes `1px` grid lines.
+   - `pos-front`: no TS/NG error lines in the 15m window after the runs; `pos-back` access logs only (e.g. `/waiting-list` 200).
