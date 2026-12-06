@@ -29,6 +29,7 @@ ENH_REVIEW_FILE="${SCRIPTDIR}/008-enhancement-reviewer/time-of-last-review.txt"
 ENH_PREFLIGHT="${REPO_ROOT}/scripts/enhancement-reviewer-preflight.sh"
 UPSTREAM_PREFLIGHT="${REPO_ROOT}/scripts/upstream-repos-preflight.sh"
 WEEKLY_BLOG_PREFLIGHT="${REPO_ROOT}/scripts/weekly-blog-preflight.sh"
+CONSOLE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/console-reviewer-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
@@ -567,6 +568,8 @@ committer_paths_all_local_stamp_allowlist() {
       agents2/011-upstream-monitor/last-scan.json) ;;
       agents2/013-weekly-blog/time-of-last-review.txt) ;;
       agents2/013-weekly-blog/last-scan.json) ;;
+      agents2/014-console-reviewer/time-of-last-review.txt) ;;
+      agents2/014-console-reviewer/last-scan.json) ;;
       *) return 1 ;;
     esac
   done < <(committer_changed_paths)
@@ -603,6 +606,8 @@ non_stamp_dirty_path_count() {
       agents2/011-upstream-monitor/last-scan.json) continue ;;
       agents2/013-weekly-blog/time-of-last-review.txt) continue ;;
       agents2/013-weekly-blog/last-scan.json) continue ;;
+      agents2/014-console-reviewer/time-of-last-review.txt) continue ;;
+      agents2/014-console-reviewer/last-scan.json) continue ;;
     esac
     n=$((n + 1))
   done < <(committer_changed_paths)
@@ -1056,6 +1061,84 @@ Then follow 013-weekly-blog.md — if material, publish at most one English post
   fi
 }
 
+# G014_* set by scripts/console-reviewer-preflight.sh
+prepare_014_preflight_context() {
+  local ctx="$1"
+  G014_OK=0
+  G014_DAYS_SINCE_LAST_REVIEW=999
+  G014_WEEKLY_DUE=0
+  G014_OPEN_CONSOLE_ISSUES=0
+  G014_SKIP_OPEN=0
+  mkdir -p "$(dirname "$ctx")"
+  if [[ ! -f "$CONSOLE_REVIEW_PREFLIGHT" ]]; then
+    echo "G014 preflight script missing: $CONSOLE_REVIEW_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  CONSOLE_REVIEWER_PREFLIGHT_READONLY="${2:-1}" POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" bash "$CONSOLE_REVIEW_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line; do
+    case "$line" in
+      G014_OK=*) eval "$line" 2>/dev/null || true ;;
+      G014_DAYS_SINCE_LAST_REVIEW=*) eval "$line" 2>/dev/null || true ;;
+      G014_WEEKLY_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G014_OPEN_CONSOLE_ISSUES=*) eval "$line" 2>/dev/null || true ;;
+      G014_SKIP_OPEN=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G014_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_014_cursor_agent() {
+  [[ "${AGENT_CONSOLE_REVIEWER_ALWAYS:-0}" == "1" ]] && {
+    [[ "${G014_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${AGENT_014_SKIP_PREFLIGHT:-0}" == "1" ]] && {
+    [[ "${G014_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${G014_OK:-0}" != "1" ]] && return 1
+  [[ "${G014_SKIP_OPEN:-0}" == "1" ]] && return 1
+  [[ "${G014_WEEKLY_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_console_reviewer() {
+  echo "-----> console reviewer (014) <----"
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/014-latest-context.txt"
+  prepare_014_preflight_context "$ctx" 1
+  echo "----- 014 preflight digest: $ctx"
+  if [[ "${G014_SKIP_OPEN:-0}" == "1" ]]; then
+    echo "----- console reviewer (014) (skip: ${G014_OPEN_CONSOLE_ISSUES:-?} open console-error issue(s) — avoid duplicates)"
+    echo "----- Override only with AGENT_014_ALLOW_WITH_OPEN=1 (still prefer fixing open issues first)"
+    return 0
+  fi
+  if should_run_014_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- console reviewer (014) (skip: cursor-agent not on PATH)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- console reviewer (014) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 014: Read the preflight digest first (absolute path): $ctx
+Then follow 014-console-reviewer.md — if open console-error issues, stop (dedupe). Else run front/scripts/test-console-clean.mjs with CONSOLE_CLEAN_JSON under tmp/, open at most 3 console-error issues for new fingerprints (body key console-review: <fp>), or stamp CLEAN. Stamp agents2/014-console-reviewer/time-of-last-review.txt. Do your job."
+    run_agent "console reviewer (014)" \
+      "true" \
+      "014-console-reviewer.md" \
+      "$msg" \
+      "console"
+  else
+    if [[ "${G014_WEEKLY_DUE:-0}" != "1" ]]; then
+      echo "----- console reviewer (014) (skip: weekly not due; days=${G014_DAYS_SINCE_LAST_REVIEW:-?})"
+    else
+      echo "----- console reviewer (014) (skip: preflight not OK)"
+    fi
+    echo "----- Override: AGENT_CONSOLE_REVIEWER_ALWAYS=1 or AGENT_014_SKIP_PREFLIGHT=1"
+  fi
+}
+
 step_feat() {
   if ! any_root_task_glob 'FEAT-*.md'; then
     echo "----- feature coding (FEAT) (skip: no FEAT-*.md — no sync, no agent)"
@@ -1324,6 +1407,7 @@ run_full_cycle() {
   run_step "008 enhancement reviewer" step_enhancement_reviewer
   run_step "011 upstream monitor" step_upstream_monitor
   run_step "013 weekly blog" step_weekly_blog
+  run_step "014 console reviewer" step_console_reviewer
   run_step "006b feat stale-reject" step_feat_stale_reject
   local i=0
   local has_feat has_actionable_feat
@@ -1382,6 +1466,7 @@ Usage: $(basename "$0") [COMMAND]
     enhancement, enhance, 008  Enhancement reviewer (weekly docs/demo/queue sweep → FEAT-0 / NEW-0)
     upstream, 011            Upstream monitor (URY, FloCafe, OrderRestro, TastyIgniter → POS issues)
     blog, weekly-blog, 013   Weekly CHANGELOG digest → front/public/news/ (or needs-human ask)
+    console, console-review, 014  Weekly browser console scan → console-error issues (skip if any open)
     feat, feature   Feature coder (FEAT-*.md in agents2/tasks/)
     feat-stale-reject, stale-reject, 006b  Reject waiting FEATs with no human reply ≥ AGENT_FEAT_WAITING_REJECT_DAYS
     coder           Coder (NEW-*.md or WIP-*.md; prompt agents2/002-coder/CODER.md)
@@ -1446,7 +1531,7 @@ Docker / app stack: start separately from repo root with ./run.sh -dev
 
 Git: FEAT/NEW-WIP/tester/closing/committer run scripts/git-sync-development.sh only when that step has work (queue or uncommitted changes). 001 syncs when its gate opens.
 
-Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
+Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
 EOF
 }
 
@@ -1461,6 +1546,7 @@ if [[ -n "${1:-}" ]]; then
     enhancement | enhance | 008) step_enhancement_reviewer ;;
     upstream | 011) step_upstream_monitor ;;
     blog | weekly-blog | 013) step_weekly_blog ;;
+    console | console-review | 014) step_console_reviewer ;;
     feat | feature) step_feat ;;
     feat-stale-reject | stale-reject | 006b) step_feat_stale_reject ;;
     coder) step_coder ;;

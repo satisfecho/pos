@@ -99,6 +99,7 @@
     "test:order-comments": "node scripts/test-order-comments.mjs",
     "test:api-docs": "node scripts/test-api-docs.mjs",
     "test:websocket": "node scripts/test-websocket.mjs",
+    "test:console-clean": "node scripts/test-console-clean.mjs",
     "test:amvara9-smoke": "node scripts/test-amvara9-smoke.mjs",
     "test:menu-logo": "node scripts/test-menu-logo.mjs",
     "test:settings-contact-tax": "node scripts/test-settings-contact-tax-dropdown.mjs",
