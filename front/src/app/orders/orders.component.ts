@@ -6,7 +6,6 @@ import {
   ApiService,
   Order,
   OrderItem,
-  OrderGuestSessionGroup,
   TenantSettings,
   BillingCustomer,
   TenantProduct,
@@ -29,6 +28,7 @@ import { SidebarComponent } from '../shared/sidebar.component';
 import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { OfflineCashSaleComponent } from './offline-cash-sale.component';
+import { OrderPaymentModalComponent } from './order-payment-modal.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { intlLocaleFromTranslate } from '../shared/intl-locale';
 import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
@@ -53,7 +53,7 @@ ModuleRegistry.registerModules([
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent],
+  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>
@@ -1321,282 +1321,19 @@ ModuleRegistry.registerModules([
           </div>
         }
 
-        <!-- Mark as Paid / Finish order Modal -->
-        @if (orderToMarkPaid()) {
-          <div class="modal-overlay">
-            <div
-              class="modal modal-payment"
-              (click)="$event.stopPropagation()"
-              appFocusFirstInput
-              data-testid="payment-modal"
-            >
-              <div class="modal-header">
-                <h3>{{ paymentModalFinishMode() ? ('ORDERS.FINISH_ORDER_TITLE' | translate) : ('ORDERS.MARK_ORDER_AS_PAID' | translate) }}</h3>
-                <button class="icon-btn" (click)="closePaymentModal()">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M18 6L6 18M6 6l12 12"/>
-                  </svg>
-                </button>
-              </div>
-              <div class="modal-body">
-                <p>{{ 'ORDERS.ORDER_ID' | translate }}{{ orderToMarkPaid()!.id }}</p>
-                <p class="payment-amount-line">
-                  {{ 'ORDERS.SUBTOTAL' | translate }}: {{ formatPrice(orderPaymentSubtotal(orderToMarkPaid()!)) }}
-                </p>
-                @if ((orderToMarkPaid()!.delivery_fee_cents || 0) > 0) {
-                  <p class="payment-amount-line" data-testid="delivery-fee-line">
-                    {{ 'ORDERS.DELIVERY_FEE' | translate }}:
-                    {{ formatPrice(orderToMarkPaid()!.delivery_fee_cents || 0) }}
-                  </p>
-                }
-                @if ((orderToMarkPaid()!.floor_surcharge_cents || 0) > 0) {
-                  <p class="payment-amount-line" data-testid="floor-surcharge-line">
-                    {{
-                      'ORDERS.FLOOR_SURCHARGE'
-                        | translate
-                          : {
-                              percent:
-                                orderToMarkPaid()!.floor_surcharge_percent != null
-                                  ? orderToMarkPaid()!.floor_surcharge_percent
-                                  : ''
-                            }
-                    }}:
-                    {{ formatPrice(orderToMarkPaid()!.floor_surcharge_cents || 0) }}
-                  </p>
-                }
-                @if ((orderToMarkPaid()!.loyalty_discount_cents || 0) > 0) {
-                  <p class="payment-amount-line" data-testid="loyalty-discount-line">
-                    {{ 'ORDERS.LOYALTY_DISCOUNT' | translate }}:
-                    −{{ formatPrice(orderToMarkPaid()!.loyalty_discount_cents || 0) }}
-                  </p>
-                }
-                @if (canRedeemLoyalty() && !(orderToMarkPaid()!.loyalty_units_redeemed)) {
-                  <div class="form-group" data-testid="loyalty-redeem-block">
-                    <label for="loyalty-member-token">{{ 'ORDERS.LOYALTY_MEMBER_TOKEN' | translate }}</label>
-                    <input
-                      id="loyalty-member-token"
-                      type="text"
-                      class="form-control"
-                      [(ngModel)]="loyaltyRedeemToken"
-                      name="loyaltyRedeemToken"
-                      [placeholder]="'ORDERS.LOYALTY_MEMBER_TOKEN_HINT' | translate"
-                    />
-                    <button
-                      type="button"
-                      class="btn btn-secondary"
-                      style="margin-top: 0.5rem"
-                      [disabled]="!loyaltyRedeemToken.trim() || loyaltyRedeeming()"
-                      (click)="redeemLoyaltyForPaymentOrder()"
-                    >
-                      {{ 'ORDERS.LOYALTY_REDEEM' | translate }}
-                    </button>
-                    @if (loyaltyRedeemError()) {
-                      <p class="modal-hint" style="color:#b00020">{{ loyaltyRedeemError() }}</p>
-                    }
-                  </div>
-                }
-                @if (tipEntryModeOverpayment()) {
-                  <p class="modal-hint">{{ 'ORDERS.OVERPAYMENT_PAYMENT_HINT' | translate }}</p>
-                  <div class="form-group">
-                    <label for="payment-amount-charged">{{ 'ORDERS.AMOUNT_CHARGED' | translate }}</label>
-                    <input
-                      id="payment-amount-charged"
-                      type="text"
-                      inputmode="decimal"
-                      class="form-control"
-                      [(ngModel)]="paymentAmountPaidInput"
-                      (ngModelChange)="onPaymentAmountPaidChange()"
-                      name="paymentAmountPaid"
-                    />
-                  </div>
-                  <div class="form-group">
-                    <label for="payment-tip-amount">{{ 'ORDERS.TIP_AMOUNT_EDIT' | translate }}</label>
-                    <input
-                      id="payment-tip-amount"
-                      type="text"
-                      inputmode="decimal"
-                      class="form-control"
-                      [(ngModel)]="paymentTipAmountInput"
-                      name="paymentTipAmount"
-                    />
-                  </div>
-                  <p class="modal-hint payment-tip-preview">
-                    {{ 'ORDERS.TIP_AMOUNT' | translate }}: {{ formatPrice(paymentTipAmountDisplayCents()) }}
-                    — {{ 'ORDERS.AMOUNT_DUE' | translate }}: {{ formatPrice(paymentOverpaymentGrandTotalCents()) }}
-                  </p>
-                } @else if (tipPresetsForPayment().length > 0) {
-                  <div class="form-group payment-tip-group">
-                    <span class="form-label-text">{{ 'ORDERS.TIP' | translate }}</span>
-                    <div class="tip-preset-buttons">
-                      <button type="button" class="btn btn-sm" [class.btn-primary]="paymentTipPercent === 0" [class.btn-secondary]="paymentTipPercent !== 0" (click)="paymentTipPercent = 0">
-                        {{ 'ORDERS.TIP_NONE' | translate }}
-                      </button>
-                      @for (p of tipPresetsForPayment(); track p) {
-                        <button type="button" class="btn btn-sm" [class.btn-primary]="paymentTipPercent === p" [class.btn-secondary]="paymentTipPercent !== p" (click)="paymentTipPercent = p">
-                          {{ p }}%
-                        </button>
-                      }
-                    </div>
-                    @if (paymentTipPercent > 0) {
-                      <p class="modal-hint payment-tip-preview">
-                        {{ 'ORDERS.TIP_AMOUNT' | translate }}: {{ formatPrice(paymentTipPreviewCents(orderToMarkPaid()!)) }}
-                        — {{ 'ORDERS.AMOUNT_DUE' | translate }}: {{ formatPrice(paymentGrandTotalCents(orderToMarkPaid()!)) }}
-                      </p>
-                    }
-                  </div>
-                }
-                @if (paymentModalFinishMode()) {
-                  <p class="modal-hint">{{ 'ORDERS.FINISH_ORDER_HELP' | translate }}</p>
-                } @else {
-                  <p class="modal-hint">{{ 'ORDERS.PAY_NOW_HELP' | translate }}</p>
-                }
-                @if (orderToMarkPaid(); as payOrder) {
-                  <div class="split-pay-summary" data-testid="split-pay-summary">
-                    <p class="modal-hint">
-                      {{ 'ORDERS.AMOUNT_DUE' | translate }}: {{ formatPrice(paymentAmountDueCents(payOrder)) }}
-                      @if ((payOrder.amount_paid_cents || 0) > 0) {
-                        — {{ 'ORDERS.AMOUNT_PAID' | translate }}: {{ formatPrice(payOrder.amount_paid_cents || 0) }}
-                        — {{ 'ORDERS.AMOUNT_REMAINING' | translate }}: {{ formatPrice(paymentAmountRemainingCents(payOrder)) }}
-                      }
-                    </p>
-                    @if (payOrder.payments && payOrder.payments.length > 0) {
-                      <ul class="split-pay-list" data-testid="split-pay-list">
-                        @for (p of payOrder.payments; track p.id) {
-                          <li>
-                            {{ formatPrice(p.amount_cents) }} · {{ p.payment_method }}
-                            @if (p.payer_label) { ({{ p.payer_label }}) }
-                            @if (payOrder.paid_at && fiscalInvoicingEnabled()) {
-                              <button
-                                type="button"
-                                class="btn btn-sm btn-secondary"
-                                style="margin-left: 0.5rem;"
-                                [attr.data-testid]="'issue-payer-factura-' + p.id"
-                                (click)="issuePayerFactura(payOrder, p.id)"
-                                [disabled]="processingPayment()"
-                              >
-                                {{ 'ORDERS.ISSUE_PAYER_FACTURA' | translate }}
-                              </button>
-                            }
-                          </li>
-                        }
-                      </ul>
-                    }
-                    @if (!paymentModalFinishMode() && paymentAmountRemainingCents(payOrder) > 0) {
-                      @if (guestSessionGroups(payOrder).length > 0) {
-                        <div class="form-group" data-testid="split-by-guest-session">
-                          <label>{{ 'ORDERS.SPLIT_BY_GUEST_SESSION' | translate }}</label>
-                          <p class="modal-hint">{{ 'ORDERS.SPLIT_BY_GUEST_SESSION_HINT' | translate }}</p>
-                          <ul class="split-line-list">
-                            @for (g of guestSessionGroups(payOrder); track guestSessionTrack(g)) {
-                              <li class="split-line-row" style="justify-content: space-between; gap: 0.5rem;">
-                                <span>
-                                  {{ guestSessionLabel(g) }}
-                                  — {{ formatPrice(g.amount_cents) }}
-                                  ({{ g.item_count }})
-                                </span>
-                                <button
-                                  type="button"
-                                  class="btn btn-sm btn-secondary"
-                                  [attr.data-testid]="'pay-guest-session-' + guestSessionTrack(g)"
-                                  (click)="confirmGuestSessionPayment(g)"
-                                  [disabled]="processingPayment()"
-                                >
-                                  {{ 'ORDERS.PAY_GUEST_SESSION' | translate }}
-                                </button>
-                              </li>
-                            }
-                          </ul>
-                        </div>
-                      }
-                      <div class="form-group" data-testid="split-by-line">
-                        <label>{{ 'ORDERS.SPLIT_BY_LINE' | translate }}</label>
-                        <p class="modal-hint">{{ 'ORDERS.SPLIT_BY_LINE_HINT' | translate }}</p>
-                        <ul class="split-line-list">
-                          @for (item of payableSplitLines(payOrder); track item.id) {
-                            <li>
-                              <label class="split-line-row">
-                                <input
-                                  type="checkbox"
-                                  [checked]="isSplitLineSelected(item.id)"
-                                  (change)="toggleSplitLine(item.id)"
-                                  [attr.data-testid]="'split-line-' + item.id"
-                                />
-                                <span>
-                                  {{ item.quantity }}× {{ item.product_name }}
-                                  — {{ formatPrice((item.price_cents || 0) * (item.quantity || 0)) }}
-                                </span>
-                              </label>
-                            </li>
-                          }
-                        </ul>
-                        @if (selectedSplitLineTotalCents(payOrder) > 0) {
-                          <p class="modal-hint" data-testid="split-line-total">
-                            {{ 'ORDERS.SPLIT_LINE_TOTAL' | translate }}:
-                            {{ formatPrice(selectedSplitLineTotalCents(payOrder)) }}
-                          </p>
-                        }
-                      </div>
-                      <div class="form-group">
-                        <label for="partial-pay-amount">{{ 'ORDERS.PARTIAL_PAYMENT_AMOUNT' | translate }}</label>
-                        <input
-                          id="partial-pay-amount"
-                          type="text"
-                          inputmode="decimal"
-                          class="form-control"
-                          [(ngModel)]="partialPaymentAmountInput"
-                          name="partialPaymentAmount"
-                          data-testid="partial-pay-amount"
-                          [disabled]="selectedSplitLineIds.size > 0"
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label for="partial-pay-label">{{ 'ORDERS.PAYER_LABEL' | translate }}</label>
-                        <input
-                          id="partial-pay-label"
-                          type="text"
-                          class="form-control"
-                          [(ngModel)]="partialPaymentPayerLabel"
-                          name="partialPaymentPayerLabel"
-                          data-testid="partial-pay-label"
-                          [placeholder]="'ORDERS.PAYER_LABEL_HINT' | translate"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        class="btn btn-secondary"
-                        data-testid="record-partial-payment"
-                        (click)="confirmPartialPayment()"
-                        [disabled]="processingPayment()"
-                      >
-                        {{ 'ORDERS.RECORD_PARTIAL_PAYMENT' | translate }}
-                      </button>
-                    }
-                  </div>
-                }
-                <div class="form-group">
-                  <label for="payment-method">{{ 'ORDERS.PAYMENT_METHOD' | translate }}</label>
-                  <select id="payment-method" [(ngModel)]="paymentMethod" class="form-select">
-                    <option value="cash">{{ 'ORDERS.CASH' | translate }}</option>
-                    <option value="terminal">{{ 'ORDERS.CARD_TERMINAL' | translate }}</option>
-                    <option value="stripe">{{ 'ORDERS.STRIPE_ONLINE' | translate }}</option>
-                    <option value="other">{{ 'ORDERS.OTHER' | translate }}</option>
-                  </select>
-                </div>
-              </div>
-              <div class="modal-actions">
-                <button class="btn btn-secondary" (click)="closePaymentModal()">{{ 'ORDERS.CANCEL' | translate }}</button>
-                <button class="btn btn-primary" (click)="confirmMarkAsPaid()" [disabled]="processingPayment()">
-                  @if (processingPayment()) {
-                    {{ 'ORDERS.PROCESSING' | translate }}
-                  } @else if (paymentModalFinishMode()) {
-                    {{ 'ORDERS.FINISH_ORDER_CONFIRM' | translate }}
-                  } @else {
-                    {{ 'ORDERS.MARK_AS_PAID' | translate }}
-                  }
-                </button>
-              </div>
-            </div>
-          </div>
+        <!-- Mark as Paid / Finish order Modal (shared #559) -->
+        @if (orderToMarkPaid(); as payOrder) {
+          <app-order-payment-modal
+            [order]="payOrder"
+            [finishMode]="paymentModalFinishMode()"
+            [currency]="currency()"
+            [currencyCode]="currencyCode()"
+            [tenantSettings]="tenantSettings()"
+            (closed)="closePaymentModal()"
+            (settled)="onPaymentModalSettled()"
+            (orderPatched)="onPaymentOrderPatched($event)"
+            (toast)="showToast($event.message, $event.type)"
+          />
         }
 
         <!-- Order change audit (#473) -->
@@ -2823,9 +2560,6 @@ export class OrdersComponent implements OnInit, OnDestroy {
 
   /** Soft-delete paid/completed (#472); null until policy loaded. */
   private canDeletePaidOrdersPolicy = signal<boolean | null>(null);
-  canRedeemLoyalty = computed(() =>
-    this.permissions.hasPermission(this.api.getCurrentUser(), 'loyalty:redeem'),
-  );
   /** Finish (deliver all + pay) needs both status updates and mark-paid (same as backend). */
   canFinishOrder = computed(() =>
     this.permissions.hasPermission(this.api.getCurrentUser(), 'order:update_status') &&
@@ -2907,22 +2641,6 @@ export class OrdersComponent implements OnInit, OnDestroy {
   orderToMarkPaid = signal<Order | null>(null);
   /** When true, payment modal confirms finish (deliver all + pay) instead of pay-only. */
   paymentModalFinishMode = signal(false);
-  paymentMethod = 'cash';
-  /** Selected POS tip preset percent; 0 = no tip */
-  paymentTipPercent = 0;
-  loyaltyRedeemToken = '';
-  loyaltyRedeeming = signal(false);
-  loyaltyRedeemError = signal('');
-  /** When tip_entry_mode is overpayment: amount charged on card/terminal (major units, locale decimal) */
-  paymentAmountPaidInput = '';
-  /** Editable tip in major units (defaults from amount − subtotal) */
-  paymentTipAmountInput = '';
-  /** Split-bill partial payment amount (major units) */
-  partialPaymentAmountInput = '';
-  partialPaymentPayerLabel = '';
-  /** Split-by-line: selected order item ids in the payment modal (#331). */
-  selectedSplitLineIds = new Set<number>();
-  processingPayment = signal(false);
   statusDropdownOpen = signal<number | null>(null); // Order ID for which dropdown is open
   itemStatusDropdownOpen = signal<string | null>(null); // "orderId-itemId" for which dropdown is open
   facturaOrder = signal<Order | null>(null);
@@ -3823,22 +3541,12 @@ export class OrdersComponent implements OnInit, OnDestroy {
 
   markEditOrderAsPaid(order: Order) {
     this.closeOrderEdit();
-    this.paymentModalFinishMode.set(false);
-    this.orderToMarkPaid.set(order);
-    this.paymentMethod = 'cash';
-    this.paymentTipPercent = 0;
-    this.paymentAmountPaidInput = '';
-    this.paymentTipAmountInput = '';
+    this.markAsPaid(order);
   }
 
   markEditOrderFinish(order: Order) {
     this.closeOrderEdit();
-    this.paymentModalFinishMode.set(true);
-    this.orderToMarkPaid.set(order);
-    this.paymentMethod = 'cash';
-    this.paymentTipPercent = 0;
-    this.paymentAmountPaidInput = '';
-    this.paymentTipAmountInput = '';
+    this.openFinishPaymentModal(order);
   }
 
   getStatusLabel(status: string): string {
@@ -5253,436 +4961,32 @@ export class OrdersComponent implements OnInit, OnDestroy {
   }
 
   markAsPaid(order: Order) {
-    this.statusDropdownOpen.set(null); // Close dropdown
+    this.statusDropdownOpen.set(null);
     this.paymentModalFinishMode.set(false);
     this.orderToMarkPaid.set(order);
-    this.paymentMethod = 'cash'; // Reset to default
-    this.paymentTipPercent = 0;
-    this.paymentAmountPaidInput = '';
-    this.paymentTipAmountInput = '';
-    this.partialPaymentAmountInput = '';
-    this.partialPaymentPayerLabel = '';
-    this.selectedSplitLineIds = new Set();
   }
 
   openFinishPaymentModal(order: Order) {
     this.statusDropdownOpen.set(null);
     this.paymentModalFinishMode.set(true);
     this.orderToMarkPaid.set(order);
-    this.paymentMethod = 'cash';
-    this.paymentTipPercent = 0;
-    this.paymentAmountPaidInput = '';
-    this.paymentTipAmountInput = '';
-    this.partialPaymentAmountInput = '';
-    this.partialPaymentPayerLabel = '';
-    this.selectedSplitLineIds = new Set();
   }
 
   closePaymentModal() {
     this.orderToMarkPaid.set(null);
     this.paymentModalFinishMode.set(false);
-    this.processingPayment.set(false);
-    this.paymentTipPercent = 0;
-    this.paymentAmountPaidInput = '';
-    this.paymentTipAmountInput = '';
-    this.partialPaymentAmountInput = '';
-    this.partialPaymentPayerLabel = '';
-    this.selectedSplitLineIds = new Set();
   }
 
-  paymentAmountDueCents(order: Order): number {
-    if (order.amount_due_cents != null && order.amount_due_cents >= 0) {
-      return order.amount_due_cents;
+  onPaymentModalSettled(): void {
+    this.closePaymentModal();
+    this.loadOrders();
+  }
+
+  onPaymentOrderPatched(order: Order): void {
+    // Keep modal working copy authoritative; refresh list only.
+    if (this.orderToMarkPaid()?.id === order.id) {
+      this.orderToMarkPaid.set(order);
     }
-    return this.paymentGrandTotalCents(order);
-  }
-
-  paymentAmountRemainingCents(order: Order): number {
-    if (order.amount_remaining_cents != null && order.amount_remaining_cents >= 0) {
-      return order.amount_remaining_cents;
-    }
-    const paid = order.amount_paid_cents || 0;
-    return Math.max(0, this.paymentAmountDueCents(order) - paid);
-  }
-
-  payableSplitLines(order: Order): OrderItem[] {
-    const allocated = new Set<number>();
-    for (const p of order.payments || []) {
-      for (const id of p.order_item_ids || []) {
-        allocated.add(id);
-      }
-    }
-    return (order.items || []).filter(
-      (i) =>
-        i.id != null &&
-        !i.removed_by_customer &&
-        i.status !== 'cancelled' &&
-        !allocated.has(i.id),
-    );
-  }
-
-  guestSessionGroups(order: Order): OrderGuestSessionGroup[] {
-    return (order.guest_sessions || []).filter((g) => (g.amount_cents || 0) > 0 && (g.item_count || 0) > 0);
-  }
-
-  guestSessionTrack(g: OrderGuestSessionGroup): string {
-    return g.guest_session_id || '__none__';
-  }
-
-  guestSessionLabel(g: OrderGuestSessionGroup): string {
-    if (!g.guest_session_id) {
-      return this.translate.instant('ORDERS.GUEST_SESSION_UNKNOWN');
-    }
-    return this.translate.instant('ORDERS.GUEST_SESSION_LABEL', {
-      shortId: g.guest_session_id.slice(0, 8),
-    });
-  }
-
-  confirmGuestSessionPayment(g: OrderGuestSessionGroup) {
-    const order = this.orderToMarkPaid();
-    if (!order || !this.paymentMethod) return;
-    const sid = g.guest_session_id || '__none__';
-    this.processingPayment.set(true);
-    this.api
-      .recordOrderPayment(order.id, {
-        guest_session_id: sid,
-        payment_method: this.paymentMethod,
-        payer_label: this.partialPaymentPayerLabel.trim() || null,
-      })
-      .subscribe({
-        next: (res) => {
-          this.processingPayment.set(false);
-          this.partialPaymentPayerLabel = '';
-          this.selectedSplitLineIds = new Set();
-          if (res.status === 'paid' || res.paid_at) {
-            this.showToast(this.translate.instant('COMMON.SUCCESS'), 'success');
-            this.closePaymentModal();
-            this.loadOrders();
-            return;
-          }
-          const updated: Order = {
-            ...order,
-            amount_due_cents: res.amount_due_cents,
-            amount_paid_cents: res.amount_paid_cents,
-            amount_remaining_cents: res.amount_remaining_cents,
-            payments: res.payments,
-            guest_sessions: res.guest_sessions,
-          };
-          this.orderToMarkPaid.set(updated);
-          this.showToast(this.translate.instant('ORDERS.PARTIAL_PAYMENT_RECORDED'), 'success');
-          this.loadOrders();
-        },
-        error: (err) => {
-          this.processingPayment.set(false);
-          const detail = err?.error?.detail || this.translate.instant('ORDERS.FAILED_TO_MARK_PAID');
-          this.showToast(
-            typeof detail === 'string' ? detail : this.translate.instant('ORDERS.FAILED_TO_MARK_PAID'),
-            'error',
-          );
-        },
-      });
-  }
-
-  issuePayerFactura(order: Order, paymentId: number) {
-    if (!order?.id || !paymentId || !this.fiscalInvoicingEnabled()) return;
-    this.processingPayment.set(true);
-    this.api.issuePaymentFiscalInvoice(order.id, paymentId).subscribe({
-      next: (fi) => {
-        this.processingPayment.set(false);
-        this.showToast(
-          `${this.translate.instant('ORDERS.PAYER_FACTURA_ISSUED')} ${fi.full_number}`,
-          'success',
-        );
-      },
-      error: (err) => {
-        this.processingPayment.set(false);
-        const detail = err?.error?.detail || this.translate.instant('ORDERS.FAILED_TO_MARK_PAID');
-        this.showToast(typeof detail === 'string' ? detail : 'Factura error', 'error');
-      },
-    });
-  }
-
-  isSplitLineSelected(itemId: number | undefined | null): boolean {
-    return itemId != null && this.selectedSplitLineIds.has(itemId);
-  }
-
-  toggleSplitLine(itemId: number | undefined | null): void {
-    if (itemId == null) return;
-    if (this.selectedSplitLineIds.has(itemId)) {
-      this.selectedSplitLineIds.delete(itemId);
-    } else {
-      this.selectedSplitLineIds.add(itemId);
-    }
-    // Force change detection for Set mutations.
-    this.selectedSplitLineIds = new Set(this.selectedSplitLineIds);
-    if (this.selectedSplitLineIds.size > 0) {
-      this.partialPaymentAmountInput = '';
-    }
-  }
-
-  selectedSplitLineTotalCents(order: Order): number {
-    const selected = this.selectedSplitLineIds;
-    if (selected.size === 0) return 0;
-    return this.payableSplitLines(order)
-      .filter((i) => i.id != null && selected.has(i.id))
-      .reduce((s, i) => s + (i.price_cents || 0) * (i.quantity || 0), 0);
-  }
-
-  confirmPartialPayment() {
-    const order = this.orderToMarkPaid();
-    if (!order || !this.paymentMethod) return;
-    const lineIds = Array.from(this.selectedSplitLineIds);
-    const remaining = this.paymentAmountRemainingCents(order);
-    let body: {
-      amount_cents?: number;
-      payment_method: string;
-      payer_label?: string | null;
-      order_item_ids?: number[];
-    };
-    if (lineIds.length > 0) {
-      const lineTotal = this.selectedSplitLineTotalCents(order);
-      if (lineTotal < 1) {
-        this.showToast(this.translate.instant('ORDERS.PARTIAL_PAYMENT_AMOUNT_REQUIRED'), 'error');
-        return;
-      }
-      if (lineTotal > remaining) {
-        this.showToast(this.translate.instant('ORDERS.PARTIAL_PAYMENT_EXCEEDS'), 'error');
-        return;
-      }
-      body = {
-        order_item_ids: lineIds,
-        payment_method: this.paymentMethod,
-        payer_label: this.partialPaymentPayerLabel.trim() || null,
-      };
-    } else {
-      const cents = this.parseMoneyMajorToCents(this.partialPaymentAmountInput);
-      if (cents < 1) {
-        this.showToast(this.translate.instant('ORDERS.PARTIAL_PAYMENT_AMOUNT_REQUIRED'), 'error');
-        return;
-      }
-      if (cents > remaining) {
-        this.showToast(this.translate.instant('ORDERS.PARTIAL_PAYMENT_EXCEEDS'), 'error');
-        return;
-      }
-      body = {
-        amount_cents: cents,
-        payment_method: this.paymentMethod,
-        payer_label: this.partialPaymentPayerLabel.trim() || null,
-      };
-    }
-    this.processingPayment.set(true);
-    this.api.recordOrderPayment(order.id, body).subscribe({
-      next: (res) => {
-        this.processingPayment.set(false);
-        this.partialPaymentAmountInput = '';
-        this.partialPaymentPayerLabel = '';
-        this.selectedSplitLineIds = new Set();
-        if (res.status === 'paid' || res.paid_at) {
-          this.showToast(this.translate.instant('COMMON.SUCCESS'), 'success');
-          this.closePaymentModal();
-          this.loadOrders();
-          return;
-        }
-        const updated: Order = {
-          ...order,
-          amount_due_cents: res.amount_due_cents,
-          amount_paid_cents: res.amount_paid_cents,
-          amount_remaining_cents: res.amount_remaining_cents,
-          payments: res.payments,
-          guest_sessions: res.guest_sessions,
-        };
-        this.orderToMarkPaid.set(updated);
-        this.showToast(this.translate.instant('ORDERS.PARTIAL_PAYMENT_RECORDED'), 'success');
-        this.loadOrders();
-      },
-      error: (err) => {
-        this.processingPayment.set(false);
-        const detail = err?.error?.detail || this.translate.instant('ORDERS.FAILED_TO_MARK_PAID');
-        this.showToast(
-          typeof detail === 'string' ? detail : this.translate.instant('ORDERS.FAILED_TO_MARK_PAID'),
-          'error',
-        );
-      },
-    });
-  }
-
-  orderPaymentSubtotal(order: Order): number {
-    if (order.subtotal_cents != null && order.subtotal_cents >= 0) {
-      return order.subtotal_cents;
-    }
-    const items = (order.items || []).filter(
-      i => !i.removed_by_customer && i.status !== 'cancelled'
-    );
-    return items.reduce((s, i) => s + (i.price_cents || 0) * (i.quantity || 0), 0);
-  }
-
-  tipEntryModeOverpayment(): boolean {
-    return this.tenantSettings()?.tip_entry_mode === 'overpayment';
-  }
-
-  /** Exposed for payment modal template */
-  paymentTipAmountDisplayCents(): number {
-    return this.parseMoneyMajorToCents(this.paymentTipAmountInput);
-  }
-
-  private parseMoneyMajorToCents(s: string): number {
-    const t = (s || '').replace(',', '.').trim();
-    if (!t) return 0;
-    const n = parseFloat(t);
-    if (Number.isNaN(n) || n < 0) return 0;
-    return Math.round(n * 100);
-  }
-
-  onPaymentAmountPaidChange(): void {
-    const order = this.orderToMarkPaid();
-    if (!order) return;
-    const sub = this.orderPaymentSubtotal(order);
-    const paid = this.parseMoneyMajorToCents(this.paymentAmountPaidInput);
-    const tip = Math.max(0, paid - sub);
-    this.paymentTipAmountInput = (tip / 100).toFixed(2);
-  }
-
-  tipPresetsForPayment(): number[] {
-    const s = this.tenantSettings();
-    const raw = s?.tip_preset_percents;
-    if (raw == null) {
-      return [5, 10, 15, 20];
-    }
-    if (raw.length === 0) {
-      return [];
-    }
-    const seen = new Set<number>();
-    const out: number[] = [];
-    for (const p of raw) {
-      const v = Math.floor(Number(p));
-      if (v > 0 && v <= 100 && !seen.has(v)) {
-        seen.add(v);
-        out.push(v);
-      }
-      if (out.length >= 4) {
-        break;
-      }
-    }
-    return out;
-  }
-
-  paymentTipPreviewCents(order: Order | null | undefined): number {
-    if (!order) return 0;
-    const sub = this.orderPaymentSubtotal(order);
-    const p = this.paymentTipPercent;
-    if (!p || sub <= 0) return 0;
-    return Math.floor((sub * p + 50) / 100);
-  }
-
-  paymentGrandTotalCents(order: Order | null | undefined): number {
-    if (!order) return 0;
-    const discount = Math.max(0, order.loyalty_discount_cents || 0);
-    return Math.max(0, this.orderPaymentSubtotal(order) - discount) + this.paymentTipPreviewCents(order);
-  }
-
-  paymentOverpaymentGrandTotalCents(): number {
-    const order = this.orderToMarkPaid();
-    if (!order) return 0;
-    const discount = Math.max(0, order.loyalty_discount_cents || 0);
-    return (
-      Math.max(0, this.orderPaymentSubtotal(order) - discount) +
-      this.parseMoneyMajorToCents(this.paymentTipAmountInput)
-    );
-  }
-
-  redeemLoyaltyForPaymentOrder(): void {
-    const order = this.orderToMarkPaid();
-    const token = this.loyaltyRedeemToken.trim();
-    if (!order || !token || this.loyaltyRedeeming()) return;
-    this.loyaltyRedeeming.set(true);
-    this.loyaltyRedeemError.set('');
-    this.api.redeemLoyaltyOnOrder(order.id, { member_token: token }).subscribe({
-      next: (res) => {
-        this.loyaltyRedeeming.set(false);
-        order.loyalty_discount_cents = res.discount_cents;
-        order.loyalty_units_redeemed = res.units_redeemed;
-        order.loyalty_membership_id = res.membership_id;
-        order.total_cents = Math.max(
-          0,
-          this.orderPaymentSubtotal(order) - (res.discount_cents || 0),
-        ) + (order.tip_amount_cents || 0);
-        this.loyaltyRedeemToken = '';
-        this.orderToMarkPaid.set({ ...order });
-      },
-      error: (err) => {
-        this.loyaltyRedeeming.set(false);
-        this.loyaltyRedeemError.set(err?.error?.detail || 'Redeem failed');
-      },
-    });
-  }
-
-  confirmMarkAsPaid() {
-    const order = this.orderToMarkPaid();
-    if (!order || !this.paymentMethod) return;
-
-    if (this.tipEntryModeOverpayment()) {
-      const sub = this.orderPaymentSubtotal(order);
-      const paid = this.parseMoneyMajorToCents(this.paymentAmountPaidInput);
-      const tip = this.parseMoneyMajorToCents(this.paymentTipAmountInput);
-      if (paid < sub + tip) {
-        this.showToast(
-          this.translate.instant('ORDERS.OVERPAYMENT_VALIDATE') || 'Amount charged must cover subtotal and tip',
-          'error'
-        );
-        return;
-      }
-      this.processingPayment.set(true);
-      const opts = {
-        tipEntryMode: 'overpayment' as const,
-        tipAmountCents: tip,
-        amountPaidCents: paid > 0 ? paid : undefined,
-      };
-      const req = this.paymentModalFinishMode()
-        ? this.api.finishOrder(order.id, this.paymentMethod, opts)
-        : this.api.markOrderPaid(order.id, this.paymentMethod, opts);
-      req.subscribe({
-        next: () => {
-          this.processingPayment.set(false);
-          this.closePaymentModal();
-          this.loadOrders();
-        },
-        error: () => {
-          this.processingPayment.set(false);
-          this.showToast(
-            this.translate.instant(
-              this.paymentModalFinishMode() ? 'ORDERS.FAILED_TO_FINISH' : 'ORDERS.FAILED_TO_MARK_PAID'
-            ),
-            'error'
-          );
-        }
-      });
-      return;
-    }
-
-    this.processingPayment.set(true);
-    const tip =
-      this.paymentTipPercent > 0 && this.tipPresetsForPayment().includes(this.paymentTipPercent)
-        ? this.paymentTipPercent
-        : null;
-    const presetOpts = { tipEntryMode: 'preset' as const, tipPercent: tip };
-    const req = this.paymentModalFinishMode()
-      ? this.api.finishOrder(order.id, this.paymentMethod, presetOpts)
-      : this.api.markOrderPaid(order.id, this.paymentMethod, presetOpts);
-    req.subscribe({
-      next: () => {
-        this.processingPayment.set(false);
-        this.closePaymentModal();
-        this.loadOrders();
-      },
-      error: () => {
-        this.processingPayment.set(false);
-        this.showToast(
-          this.translate.instant(
-            this.paymentModalFinishMode() ? 'ORDERS.FAILED_TO_FINISH' : 'ORDERS.FAILED_TO_MARK_PAID'
-          ),
-          'error'
-        );
-      }
-    });
+    this.loadOrders();
   }
 }

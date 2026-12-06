@@ -25,6 +25,7 @@ import {
   TableOperationalStatus,
   TablePaymentStatus,
   WaitingListEntry,
+  TenantSettings,
 } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
@@ -44,6 +45,7 @@ import {
 } from './floor-decorations.util';
 import { formatElapsedActiveDuration } from './table-active-duration.util';
 import { WaiterFloorServiceRunComponent } from './waiter-floor-service-run.component';
+import { OrderPaymentModalComponent } from '../orders/order-payment-modal.component';
 
 /** Upcoming booked window on Waiter floor (#521). */
 const RESERVATION_WINDOW_HOURS = 4;
@@ -132,6 +134,7 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
     TranslateModule,
     FormsModule,
     WaiterFloorServiceRunComponent,
+    OrderPaymentModalComponent,
   ],
   template: `
     <app-sidebar>
@@ -186,6 +189,19 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
               </div>
             </div>
           </div>
+        }
+        @if (orderToMarkPaid(); as payOrder) {
+          <app-order-payment-modal
+            [order]="payOrder"
+            [finishMode]="paymentModalFinishMode()"
+            [currency]="currencySymbol()"
+            [currencyCode]="currencyCode()"
+            [tenantSettings]="tenantSettingsCache()"
+            (closed)="closePaymentModal()"
+            (settled)="onPaymentModalSettled()"
+            (orderPatched)="onPaymentOrderPatched($event)"
+            (toast)="showToast($event.message, $event.type)"
+          />
         }
         <app-staff-pos-page-header>
             <div class="header-left">
@@ -634,6 +650,16 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                       }
                     </button>
                   }
+                  @if (canPayOrder(order)) {
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      (click)="openPayOrder(order)"
+                      data-testid="waiter-floor-pay"
+                    >
+                      {{ 'ORDERS.PAY_NOW' | translate }}
+                    </button>
+                  }
                 </div>
               } @else {
                 <div class="table-detail-order" data-testid="waiter-floor-table-detail-order">
@@ -667,6 +693,26 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                         } @else {
                           {{ 'WAITER_FLOOR.PICKED_UP' | translate }}
                         }
+                      </button>
+                    }
+                    @if (canPayOrder(order)) {
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        (click)="openPayOrder(order)"
+                        data-testid="waiter-floor-pay"
+                      >
+                        {{ 'ORDERS.PAY_NOW' | translate }}
+                      </button>
+                    }
+                    @if (canFinishPayOrder(order)) {
+                      <button
+                        type="button"
+                        class="btn btn-success btn-sm"
+                        (click)="openFinishPayOrder(order)"
+                        data-testid="waiter-floor-finish-pay"
+                      >
+                        {{ 'ORDERS.FINISH_ORDER' | translate }}
                       </button>
                     }
                     <button
@@ -2312,6 +2358,12 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   emailInvoiceOrder = signal<Order | null>(null);
   emailInvoiceTo = '';
   emailInvoiceSending = signal(false);
+  /** Shared staff payment dialog (#559). */
+  orderToMarkPaid = signal<Order | null>(null);
+  paymentModalFinishMode = signal(false);
+  currencySymbol = signal('€');
+  currencyCode = signal<string | null>(null);
+  tenantSettingsCache = signal<TenantSettings | null>(null);
   deliveringItemId = signal<number | null>(null);
   deliveringAll = signal(false);
   markingPickedUp = signal(false);
@@ -2633,12 +2685,29 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     this.restoreThemePref();
     this.api.getTenantSettings().subscribe({
       next: (s) => {
+        this.tenantSettingsCache.set(s);
         this.tenantTimezone.set(s.timezone?.trim() || null);
         this.recentOrdersLimit.set(this.clampRecentOrdersLimit(s.waiter_floor_recent_orders_limit));
+        const code = (s.currency_code || '').trim() || null;
+        this.currencyCode.set(code);
+        if (code) {
+          try {
+            const parts = new Intl.NumberFormat(undefined, {
+              style: 'currency',
+              currency: code,
+              currencyDisplay: 'symbol',
+            }).formatToParts(0);
+            const sym = parts.find((p) => p.type === 'currency')?.value;
+            if (sym) this.currencySymbol.set(sym);
+          } catch {
+            /* keep default */
+          }
+        }
         this.loadReservations(true);
         this.loadWaitlist(true);
       },
       error: () => {
+        this.tenantSettingsCache.set(null);
         this.tenantTimezone.set(null);
         this.recentOrdersLimit.set(5);
         this.loadReservations(true);
@@ -2669,6 +2738,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
+    if (this.orderToMarkPaid()) {
+      this.closePaymentModal();
+      return;
+    }
     if (this.chromeMenuOpen()) {
       this.closeChromeMenu();
       return;
@@ -2742,6 +2815,58 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   canUpdateItemStatus(): boolean {
     return this.permissions.hasPermission(this.api.getCurrentUser(), 'order:item_status');
+  }
+
+  canMarkPaid(): boolean {
+    return this.permissions.hasPermission(this.api.getCurrentUser(), 'order:mark_paid');
+  }
+
+  canFinishOrder(): boolean {
+    return (
+      this.permissions.hasPermission(this.api.getCurrentUser(), 'order:update_status') &&
+      this.permissions.hasPermission(this.api.getCurrentUser(), 'order:mark_paid')
+    );
+  }
+
+  canPayOrder(order: Order | null | undefined): boolean {
+    if (!order || !this.canMarkPaid()) return false;
+    const s = (order.status || '').toLowerCase();
+    return s !== 'paid' && s !== 'cancelled';
+  }
+
+  canFinishPayOrder(order: Order | null | undefined): boolean {
+    if (!order || !this.canFinishOrder()) return false;
+    const s = (order.status || '').toLowerCase();
+    return s !== 'paid' && s !== 'cancelled';
+  }
+
+  openPayOrder(order: Order): void {
+    if (!this.canPayOrder(order)) return;
+    this.editOrderOpen.set(false);
+    this.paymentModalFinishMode.set(false);
+    this.orderToMarkPaid.set(order);
+  }
+
+  openFinishPayOrder(order: Order): void {
+    if (!this.canFinishPayOrder(order)) return;
+    this.editOrderOpen.set(false);
+    this.paymentModalFinishMode.set(true);
+    this.orderToMarkPaid.set(order);
+  }
+
+  closePaymentModal(): void {
+    this.orderToMarkPaid.set(null);
+    this.paymentModalFinishMode.set(false);
+  }
+
+  onPaymentModalSettled(): void {
+    this.closePaymentModal();
+    this.refresh(true);
+  }
+
+  onPaymentOrderPatched(order: Order): void {
+    this.orderToMarkPaid.set(order);
+    this.refresh(true);
   }
 
   canUpdateOrderStatus(): boolean {
@@ -3274,6 +3399,13 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     }
     if (cue.kind === 'ready' || cue.kind === 'held' || cue.kind === 'open_check') {
       this.editOrderOpen.set(true);
+    } else if (cue.kind === 'payment') {
+      const target = this.staffOrderTarget(table);
+      const order =
+        target != null ? this.openOrders().find((o) => o.id === target.orderId) ?? null : null;
+      if (order && this.canPayOrder(order)) {
+        this.openPayOrder(order);
+      }
     }
   }
 
