@@ -112,6 +112,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#558](https://github.com/satisfecho/pos/issues/558) | P2 | Waitlist: show phone, WhatsApp link, soft-delete Remove |
 | [#559](https://github.com/satisfecho/pos/issues/559) | P2 | Pay dialog for selected table / order on `/waiter` |
 | [#560](https://github.com/satisfecho/pos/issues/560) | P2 | Assign waiter on selected table (instant save + toast) |
+| [#561](https://github.com/satisfecho/pos/issues/561) | P1 | Waitlist Seat dialog must pick table |
 
 ## Related enhancements
 
@@ -121,6 +122,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.
 - Waitlist on floor (thin integration of existing waitlist APIs): [#551](https://github.com/satisfecho/pos/issues/551) - shipped.
 - Waitlist phone + WhatsApp deep link + soft-delete Remove: [#558](https://github.com/satisfecho/pos/issues/558).
+- Waitlist Seat must choose table (dialog): [#561](https://github.com/satisfecho/pos/issues/561).
 - Takeaway / counter **Picked up** on floor (not dine-in Delivered #548): [#554](https://github.com/satisfecho/pos/issues/554) - shipped.
 - Service run checklist (tenant/flow/table config, VIP name, allergies, fulfillment log): [#555](https://github.com/satisfecho/pos/issues/555) - **shipped** (Settings → Service run; table detail block; append-only events). See `docs/0119-waiter-service-run.md`.
 - Pay dialog from selected table / order (reuse staff settle path): [#559](https://github.com/satisfecho/pos/issues/559).
