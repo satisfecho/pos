@@ -57,6 +57,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md) | SEO Phase 2 epic #512 and children #513–#516 (prod gate, localized meta, indexability, exhaustive tests). |
 | [0115-passkeys-webauthn.md](0115-passkeys-webauthn.md) | Passkeys / WebAuthn keyless signup-login MVP (#517); not reservation client fingerprint. |
 | [0116-waiter-floor-design.md](0116-waiter-floor-design.md) | Waiter floor feature list (service plan, reservations, no giant QR); epic #519 (#520–#523). |
+| [0119-waiter-service-run.md](0119-waiter-service-run.md) | Configurable waiter service-run checklist (VIP/allergies, Done audit); #555. |
 
 ---
 

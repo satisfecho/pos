@@ -88,6 +88,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#550](https://github.com/satisfecho/pos/issues/550) | P2 | Icon collapse + reservations empty/overbook one-line cues |
 | [#551](https://github.com/satisfecho/pos/issues/551) | P2 | Add to waitlist + show queue inside Reservations on `/waiter` |
 | [#554](https://github.com/satisfecho/pos/issues/554) | P2 | Picked up button only for takeaway / counter delivery orders |
+| [#555](https://github.com/satisfecho/pos/issues/555) | P2 | Configurable service run checklist + VIP/allergies + Done audit |
 
 ## Related enhancements
 
@@ -96,4 +97,5 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.
 - Waitlist on floor (thin integration of existing waitlist APIs): [#551](https://github.com/satisfecho/pos/issues/551).
 - Takeaway / counter **Picked up** on floor (not dine-in Delivered #548): [#554](https://github.com/satisfecho/pos/issues/554).
+- Service run checklist (tenant/flow/table config, VIP name, allergies, fulfillment log): [#555](https://github.com/satisfecho/pos/issues/555) - see `docs/0119-waiter-service-run.md`.
 
