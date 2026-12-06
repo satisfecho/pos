@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #556 asked for docs/handbook ownership gates and a Dec 2026 handbook refresh for Waiter floor, delivery, and service-run.
+- **What was done:** Ownership RACI and agent prompt cross-links were added; handbook chips, en/es content, locale fallbacks, and waiter-floor screenshots were updated.
+- **What was tested:** Tester PASS on ownership/prompts, Dec 2026 freshness, waiter-floor PNG, and `/manual-usuario` HTTP 200 on amvara3 (`127.0.0.1:14202`).
+- **Why closed:** All acceptance criteria passed.
+- **Closed at (UTC):** 2026-12-06 17:25
+---
+
 # Docs + user handbook stay current (coder/tester gates + weekly 008)
 
 ## GitHub Issues
@@ -67,3 +77,33 @@ Keep contributor docs (`docs/`, `ROADMAP.md`, `CHANGELOG.md`) and the public use
 ### Pass / fail
 - **PASS** if handbook route + waiter-floor image return 200, en/es show Dec 2026 + Waiter/delivery/service-run text, ownership/prompt cross-links present, screenshot is usable demo UI without secrets.
 - **FAIL** if chip still says May 2026, Waiter floor section/image missing, or required ownership/008 gate language absent.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-06 17:25:04 start - 17:25:40 end. Log window: `docker logs --since 15m` (pos-haproxy / pos-front / pos-back).
+2. **Environment:** amvara3 compose (`docker-compose.yml` + `docker-compose.dev.yml` + amvara3 overlay). `BASE_URL=http://127.0.0.1:14202`. Branch: `development` (synced via `./scripts/git-sync-development.sh` before claim).
+3. **What was tested:** Documentation ownership RACI + agent prompt cross-links; handbook Dec 2026 freshness (en/es Waiter floor / Satisfecho Delivery / Service run); locale fallback notes + chips; waiter-floor PNG gate; `/manual-usuario` HTTP smoke.
+4. **Results:**
+   - Ownership RACI in `docs/agent-loop.md` (coder authors, tester gates, 008 weekly, not closer/015): **PASS** - section `## Documentation ownership` present with matching table + rule.
+   - Agent prompts 002 / 010 / 020 / 008 reference ownership: **PASS** - CODER.md / 010-feature-coder.md / 020-test.md `#556` sections; 008-enhancement-reviewer.md + findings-template handbook drift checklist.
+   - Handbook chip December 2026 (all locales): **PASS** - en `Updated: December 2026`; es `Actualizado: diciembre de 2026`; ca/de/fr/bg/hi/ur/zh-CN chips also Dec 2026; no May 2026 chips remain.
+   - en+es Waiter floor / delivery / service-run: **PASS** - en `#waiter-floor`, Satisfecho Delivery, Service run bullets; es `Piso waiter` + same topics; img `waiter-floor.png` referenced.
+   - Locale EN/ES fallback notes: **PASS** - `data-note="handbook-en-es-fallback"` on ca/de/fr/bg/hi/ur/zh-CN.
+   - Waiter floor PNG exists, loads, demo-only (no secrets/PII): **PASS** - file 1136x665 / 54507 bytes; HTTP 200 `image/png`; identical under `docs/screenshots/` and `manual-usuario/img/`; demo waitlist names (Jonas Berg, Claire Dupont, …); plan + rail visible, not empty desktop.
+   - `/manual-usuario` + image HTTP 200: **PASS** - route and PNG both 200 (haproxy access log confirms).
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Ownership and weekly 008 drift catch-up are documented where agents look, and the public handbook no longer looks stuck in May 2026. Waiter floor screenshot is clear enough for the handbook figure. Ongoing freshness still depends on coders listing paths and 008 sweeping - this slice correctly sets that gate.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/manual-usuario/
+   2. http://127.0.0.1:14202/manual-usuario
+   3. http://127.0.0.1:14202/manual-usuario/img/waiter-floor.png
+   4. http://127.0.0.1:14202/manual-usuario/content/en.html
+   5. http://127.0.0.1:14202/manual-usuario/content/es.html
+8. **Relevant log excerpts:**
+```
+haproxy: GET /manual-usuario/ HTTP/1.1 -> 200
+haproxy: GET /manual-usuario/img/waiter-floor.png HTTP/1.1 -> 200 (54733)
+haproxy: GET /manual-usuario/content/en.html HTTP/1.1 -> 200
+haproxy: GET /manual-usuario/content/es.html HTTP/1.1 -> 200
+curl -sI .../waiter-floor.png -> HTTP/1.1 200 OK content-type: image/png content-length: 54507
+```
