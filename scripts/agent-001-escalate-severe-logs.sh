@@ -11,6 +11,8 @@
 #                                     re-create for this many hours (default 48; 0 = off).
 #                                     Prevents false re-file when Docker still holds a fixed
 #                                     Exception in ASGI line (#492 after #491).
+#                                     Related ASGI/ISE fingerprints share one family (#518):
+#                                     asgi-exception, internal-server, asgi-exception+internal-server.
 #
 # Exit: 0 always (non-fatal for the loop). Prints ISSUE_CREATED=<n>, ISSUE_EXISTS=<n>,
 # ISSUE_COOLDOWN=<n>, or SKIP=...
@@ -76,24 +78,43 @@ fi
 host_short=$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo unknown)
 utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-# fingerprint is only from our class tags (asgi-exception / internal-server); safe to embed.
+# Related ASGI / Internal Server family (#518): sibling digests share one open/cooldown key
+# so closed asgi-exception blocks asgi-exception+internal-server (and vice versa).
+# contains("fingerprint: asgi-exception") also matches asgi-exception+internal-server.
+asgi_family=0
+case "$fingerprint" in
+  asgi-exception|internal-server|asgi-exception+internal-server) asgi_family=1 ;;
+esac
+
+# fingerprint is only from our class tags (asgi-exception / internal-server); safe via --arg.
 existing="$(
   gh issue list --repo "$GH_REPO" --state open --limit 40 \
-    --json number,body \
-    --jq ".[] | select((.body // \"\") | contains(\"agent-log-incident: severe\")) | select((.body // \"\") | contains(\"fingerprint: ${fingerprint}\")) | .number" \
-  2>/dev/null | head -1 || true
+    --json number,body 2>/dev/null \
+  | jq -r --arg fp "$fingerprint" --argjson family "$asgi_family" '
+      .[]
+      | select((.body // "") | contains("agent-log-incident: severe"))
+      | select(
+          if $family == 1 then
+            ((.body // "") | contains("fingerprint: asgi-exception"))
+            or ((.body // "") | contains("fingerprint: internal-server"))
+          else
+            ((.body // "") | contains("fingerprint: " + $fp))
+          end
+        )
+      | .number
+    ' 2>/dev/null | head -1 || true
 )"
 if [[ -n "${existing:-}" ]]; then
   echo "ISSUE_EXISTS=${existing}"
   {
     echo ""
     echo "=== 001 severe log escalate (deterministic) ==="
-    echo "Open issue already exists #${existing} for fingerprint=${fingerprint}"
+    echo "Open issue already exists #${existing} for fingerprint=${fingerprint} (related ASGI/ISE family match when applicable)"
   } >>"$ctx"
   exit 0
 fi
 
-# Cooldown: do not re-open the same fingerprint immediately after close (#492).
+# Cooldown: do not re-open the same (or related ASGI/ISE) fingerprint immediately after close (#492 / #518).
 cooldown_h="${AGENT_001_SEVERE_COOLDOWN_HOURS:-48}"
 if [[ "$cooldown_h" =~ ^[0-9]+$ ]] && (( cooldown_h > 0 )); then
   cooldown_cutoff=$(date -u -d "${cooldown_h} hours ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
@@ -102,20 +123,28 @@ if [[ "$cooldown_h" =~ ^[0-9]+$ ]] && (( cooldown_h > 0 )); then
   if [[ -n "${cooldown_cutoff:-}" ]]; then
     recent_closed="$(
       gh issue list --repo "$GH_REPO" --state closed --limit 40 \
-        --json number,body,closedAt \
-        --jq ".[]
-          | select((.body // \"\") | contains(\"agent-log-incident: severe\"))
-          | select((.body // \"\") | contains(\"fingerprint: ${fingerprint}\"))
-          | select((.closedAt // \"\") >= \"${cooldown_cutoff}\")
-          | .number" \
-        2>/dev/null | head -1 || true
+        --json number,body,closedAt 2>/dev/null \
+      | jq -r --arg fp "$fingerprint" --argjson family "$asgi_family" --arg cut "$cooldown_cutoff" '
+          .[]
+          | select((.body // "") | contains("agent-log-incident: severe"))
+          | select(
+              if $family == 1 then
+                ((.body // "") | contains("fingerprint: asgi-exception"))
+                or ((.body // "") | contains("fingerprint: internal-server"))
+              else
+                ((.body // "") | contains("fingerprint: " + $fp))
+              end
+            )
+          | select((.closedAt // "") >= $cut)
+          | .number
+        ' 2>/dev/null | head -1 || true
     )"
     if [[ -n "${recent_closed:-}" ]]; then
       echo "ISSUE_COOLDOWN=${recent_closed}"
       {
         echo ""
         echo "=== 001 severe log escalate (deterministic) ==="
-        echo "Cooldown: closed #${recent_closed} for fingerprint=${fingerprint} within ${cooldown_h}h; skip re-create"
+        echo "Cooldown: closed #${recent_closed} for fingerprint=${fingerprint} (related ASGI/ISE family when applicable) within ${cooldown_h}h; skip re-create"
       } >>"$ctx"
       exit 0
     fi
