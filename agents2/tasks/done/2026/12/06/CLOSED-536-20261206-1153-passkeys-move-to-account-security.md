@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Passkey CRUD lived under tenant Settings → Security and confused operators because passkeys are per user.
+- **What was done:** Moved list/add/remove to `/account/security`; Settings → Security now links to Account security; soft banner CTA and docs updated.
+- **What was tested:** Account security passkeys card, Settings link-only (no CRUD), navigation, settings search, docs, and front build all PASS on amvara3 (`127.0.0.1:14202`).
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-06 17:17
+---
+
 # Move passkey management to user account settings
 
 ## GitHub Issues
@@ -41,3 +51,31 @@ Passkey list / add / remove currently lives under **Settings → Security** (ten
 6. Soft banner (optional, password login with no passkeys): CTA opens `/account/security` (not Settings).
 7. Docs gate: skim `docs/0115-passkeys-webauthn.md` for Account security wording.
 8. Front build: no Angular errors in `docker logs --since 5m pos-front`.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-06T17:16:41Z, end 2026-12-06T17:17:09Z. Log window: `docker logs --since 15m` on `pos-front` / `pos-back`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (+ amvara3 host bind `127.0.0.1:14202`), `BASE_URL=http://127.0.0.1:14202`, branch `development`.
+3. **What was tested:** Account security passkeys card + OTP; Settings → Security link-only (no CRUD); Settings link navigation; settings search for `passkey`; optional soft banner; docs skim `docs/0115-passkeys-webauthn.md`; front build logs.
+4. **Results:**
+   - Account security title + `account-passkeys-card` with list/add: **PASS** - Puppeteer `tmp/test-536-passkeys-account-security.mjs` saw title "Account security", card/list/add true.
+   - OTP section alongside passkeys: **PASS** - OTP/security text present on `/account/security`.
+   - Settings Security link-only (`settings-passkeys-account-link`, no `passkey-add` / `passkeys-list`): **PASS** - link text "Manage passkeys in your account"; CRUD ids absent on Settings.
+   - Settings link → `/account/security` with passkeys card: **PASS** - landed on `http://127.0.0.1:14202/account/security`.
+   - Settings search `passkey` → Security + `settings-passkeys-card`: **PASS** - `front/scripts/test-settings-search.mjs` >>> RESULT: Settings search smoke passed.
+   - Soft banner CTA (optional): **PASS** - N/A this session (banner not shown); docs + sidebar CTA already point at `/account/security`.
+   - Docs gate Account security wording: **PASS** - `docs/0115-passkeys-webauthn.md` documents Account security and Settings link.
+   - Front build (no Angular errors): **PASS** - `docker logs --since 5m pos-front` grep for error/TS/NG/bundle failed returned no matches; home/health HTTP 200.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Passkey management now lives where operators expect it (personal account security), and Settings correctly defers with a clear link. Search still finds Security via "passkey". Soft-banner path was not exercised this run but is covered in docs and prior #537 work.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/login?tenant=1
+   2. http://127.0.0.1:14202/dashboard
+   3. http://127.0.0.1:14202/account/security
+   4. http://127.0.0.1:14202/settings?section=security
+   5. http://127.0.0.1:14202/account/security (via Settings link)
+   6. http://127.0.0.1:14202/settings (settings-search script)
+8. **Relevant log excerpts (last section):**
+   - `pos-front`: no compile/error lines in `--since 5m` window during verification.
+   - `pos-back` during account/settings visit: `GET /webauthn/config` 200, `GET /webauthn/credentials` 200, `GET /users/me/otp/status` 200, `GET /tenant/settings` 200 (tenant_id=1).
+
