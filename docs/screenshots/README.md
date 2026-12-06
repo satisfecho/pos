@@ -119,7 +119,8 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 
 | File | Use |
 |------|-----|
-| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Mobile lab snapshot (Performance 56; LCP 5.9s; CLS 0.594) - `docs/0117-seo-core-web-vitals.md` |
+| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Mobile lab snapshot (Performance 56; LCP 5.9s; CLS 0.594; Agentic 1/3) - `docs/0117` / #565 |
+| `lighthouse-satisfecho-de-image-delivery-2026-12-06.jpg` | Opportunity: hero `/landing/hero-pos-restaurant.jpg` oversized + not modern format (~235 KiB) - #565 |
 
 ## Capturing screenshots
 
