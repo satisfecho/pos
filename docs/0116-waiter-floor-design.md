@@ -48,7 +48,7 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 - Same Reservations rail: **Add to waitlist** mini form (`data-testid="waiter-floor-add-waitlist"`) for name, party size, phone and/or email, WhatsApp/email notify prefs.
 - Compact active queue under upcoming bookings (`data-testid="waiter-floor-waitlist"`): name, party, wait age, channels, status; phone + `tel:` and WhatsApp `https://wa.me/<digits>` when a number is set; **Notify** / **Seat** / **Remove** when `reservation:write`.
 - **Seat** opens a compact dialog (`data-testid="waiter-floor-wl-seat-modal"`): guest name, party size, **required table** select (prefers free tables that fit covers). Confirm calls `PUT /waiting-list/{id}/status` with `{ status: "seated", table_id }`, persists `table_id` + `seated_at`, toasts success, refreshes waitlist + floor, and selects that table. Cancel leaves the queue unchanged. Soft-deleted / cancelled entries cannot be seated.
-- **Remove** soft-deletes (`deleted_at` + `deleted_by_user_id` via `DELETE /waiting-list/{id}`); active `GET /waiting-list` omits those rows. Soft-fail toast if WhatsApp digits are invalid.
+- **Remove** soft-deletes (`deleted_at` + `deleted_by_user_id` via `DELETE /waiting-list/{id}`); active `GET /waiting-list` omits those rows. Success/error use the global compact staff toast (`StaffToastService`, short i18n - never raw API JSON). Soft-fail toast if WhatsApp digits are invalid.
 - Reuses staff `POST /waiting-list`, `GET /waiting-list`, `POST /waiting-list/{id}/notify`, status updates (seat requires `table_id`), and soft-delete. Full power-user tab stays on `/reservations`.
 
 ### Kitchen / bar / orders strip
@@ -118,7 +118,15 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#560](https://github.com/satisfecho/pos/issues/560) | P2 | Assign waiter on selected table (instant save + toast) - shipped |
 | [#561](https://github.com/satisfecho/pos/issues/561) | P1 | Waitlist Seat dialog must pick table - shipped |
 | [#562](https://github.com/satisfecho/pos/issues/562) | P2 | Email invoice: search customers + fullscreen guest form - shipped |
-| [#563](https://github.com/satisfecho/pos/issues/563) | P2 | Global compact staff toast (fix waitlist remove feedback) |
+| [#563](https://github.com/satisfecho/pos/issues/563) | P2 | Global compact staff toast (fix waitlist remove feedback) - shipped |
+
+## Global staff toast (#563)
+
+Staff feedback for transient success/error uses one compact corner toast on the staff shell (`app-sidebar` → `app-staff-toast`, `data-testid="staff-toast"`).
+
+- **Service:** `StaffToastService` (`front/src/app/services/staff-toast.service.ts`) - replace-in-place, auto-dismiss ~3.5s, close control, message capped (no raw JSON dumps).
+- **Do not** add new per-page `.toast` CSS. Inject `StaffToastService` (or keep a thin `showToast` wrapper) and call `success` / `error` / `show`.
+- Waiter floor waitlist **Remove** / **Notify** / **Seat** success and Remove/Notify failures use the global toast (short i18n). Seat form validation stays inline in the seat dialog. Orders migrated to the same host.
 
 ## Related enhancements
 
@@ -134,5 +142,5 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Pay dialog from selected table / order (reuse staff settle path): [#559](https://github.com/satisfecho/pos/issues/559) - shipped (`OrderPaymentModalComponent`).
 - Assign waiter on selected table (instant API + toast, no Save): [#560](https://github.com/satisfecho/pos/issues/560).
 - Email invoice search + fullscreen guest form (extends #549): [#562](https://github.com/satisfecho/pos/issues/562) - shipped on Waiter floor (billing-customer search, order-email chip, tenant-branded guest form → create/link + send). See `docs/0017-billing-customers-factura.md`.
-- Global staff toast (same compact look everywhere; fix weird/big waitlist remove feedback): [#563](https://github.com/satisfecho/pos/issues/563).
+- Global staff toast (same compact look everywhere; fix weird/big waitlist remove feedback): [#563](https://github.com/satisfecho/pos/issues/563) - shipped (`StaffToastService` + shell host; Orders + Waiter floor).
 

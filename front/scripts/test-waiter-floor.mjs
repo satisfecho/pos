@@ -322,7 +322,7 @@ async function main() {
       }
       console.log('   Waitlist Seat dialog (required table + cancel) OK (#561)');
       // Dismiss toast so it cannot intercept panel collapse clicks.
-      const toastClose = await page.$('[data-testid="waiter-floor-toast"] .toast-close');
+      const toastClose = await page.$('[data-testid="staff-toast-close"]');
       if (toastClose) await toastClose.click();
       await sleep(150);
     } else {
@@ -676,8 +676,8 @@ async function main() {
       // Wait for toast or select to settle.
       for (let i = 0; i < 40; i++) {
         await new Promise((r) => setTimeout(r, 100));
-        const toast = document.querySelector('[data-testid="waiter-floor-toast"]');
-        if (toast && toast.classList.contains('success')) {
+        const toast = document.querySelector('[data-testid="staff-toast"]');
+        if (toast && toast.classList.contains('staff-toast--success')) {
           return {
             ok: true,
             skipped: false,
@@ -686,7 +686,7 @@ async function main() {
             prev,
           };
         }
-        if (toast && toast.classList.contains('error')) {
+        if (toast && toast.classList.contains('staff-toast--error')) {
           return { ok: false, reason: 'toast-error', toast: toast.textContent?.trim() || '' };
         }
       }

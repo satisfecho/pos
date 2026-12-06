@@ -13,6 +13,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Markdown ASCII-hyphen gate (#540):** `scripts/check-markdown-no-long-dashes.py` rejects em/en/figure dashes and Unicode minus in `.md`/`.mdc`; pre-commit runs it on staged files after the secret scan. Live docs and agent prompts swept to ASCII `-`.
 - **Weekly browser console reviewer (#533):** Agent loop step **014** + `npm run test:console-clean` scan public/staff pages for console/page errors; opens labeled `console-error` issues (skips while any such issue is still open to avoid duplicates).
 
+## [2.3.49] - 2026-12-06
+
+### Added
+
+- **Global compact staff toast (#563):** One shell-wide corner toast (`StaffToastService` + `app-staff-toast` on the sidebar) for staff success/error feedback. Waiter floor waitlist Remove/Notify/Seat and Orders use it instead of per-page toast CSS; short i18n copy, auto-dismiss, no raw API JSON. Docs `0116` and `test:waiter-floor` updated.
+
 ## [2.3.48] - 2026-12-06
 
 ### Added

@@ -30,6 +30,7 @@ import {
   User,
 } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
+import { StaffToastService } from '../services/staff-toast.service';
 import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
 import { PermissionService } from '../services/permission.service';
 import {
@@ -141,19 +142,6 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
   template: `
     <app-sidebar>
       <div class="waiter-floor" data-testid="waiter-floor-root">
-        @if (toast(); as t) {
-          <div class="toast" [class]="t.type" data-testid="waiter-floor-toast" role="status">
-            <span>{{ t.message }}</span>
-            <button
-              type="button"
-              class="toast-close"
-              (click)="dismissToast()"
-              [attr.aria-label]="'COMMON.CLOSE' | translate"
-            >
-              ×
-            </button>
-          </div>
-        }
         @if (emailInvoiceOrder(); as emailOrder) {
           <div class="modal-overlay" data-testid="waiter-floor-email-invoice-modal" (click)="closeEmailInvoiceModal()">
             <div class="modal email-invoice-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
@@ -1436,15 +1424,6 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                     }
                   </ul>
                 }
-                @if (waitlistActionError()) {
-                  <div
-                    class="alert alert-error waitlist-action-error"
-                    role="alert"
-                    data-testid="waiter-floor-waitlist-error"
-                  >
-                    {{ waitlistActionError() }}
-                  </div>
-                }
               </div>
             }
           </aside>
@@ -2234,10 +2213,6 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
     .waitlist-remove {
       color: #b91c1c;
     }
-    .waitlist-action-error {
-      margin-top: 0.35rem;
-      font-size: 0.75rem;
-    }
     .reservations-seat-error {
       margin-top: 0.25rem;
       font-size: 0.8rem;
@@ -2740,39 +2715,6 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
     .edit-order-picked-up {
       width: 100%;
     }
-    .toast {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      z-index: 1200;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      max-width: min(22rem, calc(100vw - 2rem));
-      padding: 0.75rem 1rem;
-      border-radius: 0.65rem;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
-      font-size: 0.9rem;
-    }
-    .toast.success {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-    }
-    .toast.error {
-      background: #fef2f2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
-    }
-    .toast-close {
-      border: none;
-      background: transparent;
-      color: inherit;
-      font-size: 1.25rem;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 0.15rem;
-    }
     .orders-strip--collapsed {
       overflow: visible;
     }
@@ -2878,6 +2820,7 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
 export class WaiterFloorComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private apiErr = inject(ApiErrorMessageService);
+  private staffToast = inject(StaffToastService);
   private permissions = inject(PermissionService);
   private viewPrefs = inject(WaiterFloorViewPreferenceService);
   private translate = inject(TranslateService);
@@ -2928,8 +2871,6 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   /** Waiters for table assign picker (#560). */
   waiters = signal<User[]>([]);
   assigningWaiter = signal(false);
-  toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
-  private toastTimeout?: ReturnType<typeof setTimeout>;
   /** Defaults match first-visit (#539): reservations open, strip collapsed. */
   reservationsCollapsed = signal(false);
   stripCollapsed = signal(true);
@@ -2957,7 +2898,6 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   waitlistSubmitting = signal(false);
   waitlistFormError = signal<string | null>(null);
   waitlistActionId = signal<number | null>(null);
-  waitlistActionError = signal<string | null>(null);
   /** Seat dialog guest (#561). */
   waitlistToSeat = signal<WaitingListEntry | null>(null);
   waitlistSeatTableId: number | null = null;
@@ -3305,7 +3245,6 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     this.flushViewPreference();
     if (this.durationTimer) clearInterval(this.durationTimer);
     if (this.pollTimer) clearInterval(this.pollTimer);
-    if (this.toastTimeout) clearTimeout(this.toastTimeout);
     if (this.emailInvoiceSearchTimer) clearTimeout(this.emailInvoiceSearchTimer);
     this.emailInvoiceSearchSub?.unsubscribe();
     this.wsSub?.unsubscribe();
@@ -3716,7 +3655,6 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   notifyWaitlistEntry(w: WaitingListEntry): void {
-    this.waitlistActionError.set(null);
     this.waitlistActionId.set(w.id);
     this.api.notifyWaitingListEntry(w.id).subscribe({
       next: (res) => {
@@ -3728,11 +3666,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         }
         this.loadWaitlist(true);
       },
-      error: (err) => {
+      error: () => {
         this.waitlistActionId.set(null);
-        this.waitlistActionError.set(
-          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_NOTIFY_FAIL'),
-        );
+        this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_NOTIFY_FAIL'), 'error');
       },
     });
   }
@@ -3765,7 +3701,6 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   });
 
   seatWaitlistEntry(w: WaitingListEntry): void {
-    this.waitlistActionError.set(null);
     this.waitlistSeatError.set(null);
     this.waitlistSeatTableId = null;
     this.waitlistToSeat.set(w);
@@ -3824,7 +3759,6 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   removeWaitlistEntry(w: WaitingListEntry): void {
-    this.waitlistActionError.set(null);
     this.waitlistActionId.set(w.id);
     this.api.softDeleteWaitingListEntry(w.id).subscribe({
       next: () => {
@@ -3833,11 +3767,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_REMOVED_OK'), 'success');
         this.loadWaitlist(true);
       },
-      error: (err) => {
+      error: () => {
         this.waitlistActionId.set(null);
-        this.waitlistActionError.set(
-          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_REMOVE_FAIL'),
-        );
+        this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_REMOVE_FAIL'), 'error');
       },
     });
   }
@@ -4599,18 +4531,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Thin wrapper around shell `StaffToastService` (#563). */
   showToast(message: string, type: 'success' | 'error'): void {
-    if (this.toastTimeout) clearTimeout(this.toastTimeout);
-    this.toast.set({ message, type });
-    this.toastTimeout = setTimeout(() => this.dismissToast(), 4000);
-  }
-
-  dismissToast(): void {
-    if (this.toastTimeout) {
-      clearTimeout(this.toastTimeout);
-      this.toastTimeout = undefined;
-    }
-    this.toast.set(null);
+    this.staffToast.show(message, type);
   }
 
   fullOrdersQueryParams(table: CanvasTable): Record<string, number> {

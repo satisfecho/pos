@@ -8,6 +8,7 @@ import { PermissionService, Permission } from '../services/permission.service';
 import { environment } from '../../environments/environment';
 import { ChangelogModalComponent } from './changelog-modal.component';
 import { LanguagePickerComponent } from './language-picker.component';
+import { StaffToastComponent } from './staff-toast.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { StaffLayoutService } from '../services/staff-layout.service';
@@ -25,7 +26,14 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, LanguagePickerComponent, ChangelogModalComponent, TranslateModule],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    LanguagePickerComponent,
+    ChangelogModalComponent,
+    StaffToastComponent,
+    TranslateModule,
+  ],
   template: `
     <div class="layout" [class.sidebar-open]="sidebarOpen()" [class.layout--nav-collapsed]="staffLayout.sidebarCollapsed()">
       <header class="mobile-header">
@@ -416,6 +424,7 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
         }
         <ng-content></ng-content>
       </main>
+      <app-staff-toast />
       <app-changelog-modal #changelogModal />
     </div>
   `,

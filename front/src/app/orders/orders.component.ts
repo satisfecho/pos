@@ -22,6 +22,7 @@ import { AudioService } from '../services/audio.service';
 import { WaiterAlertService, WaiterAlertItem } from '../services/waiter-alert.service';
 import { PermissionService, Permission } from '../services/permission.service';
 import { PrintBridgeService } from '../services/print-bridge.service';
+import { StaffToastService } from '../services/staff-toast.service';
 import { Subscription } from 'rxjs';
 import { AgGridAngular } from 'ag-grid-angular';
 import { SidebarComponent } from '../shared/sidebar.component';
@@ -1410,18 +1411,6 @@ ModuleRegistry.registerModules([
           </div>
         }
 
-        <!-- Toast Notification -->
-        @if (toast()) {
-          <div class="toast" [class]="toast()!.type">
-            <span>{{ toast()!.message }}</span>
-            <button class="toast-close" type="button" (click)="dismissToast()" [attr.aria-label]="'COMMON.CLOSE' | translate">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 6L6 18M6 6l12 12"/>
-              </svg>
-            </button>
-          </div>
-        }
-
         <!-- Waiter Alert Banner -->
         @if (waiterAlert()) {
           <div class="waiter-alert-banner" [class.payment]="waiterAlert()!.type === 'payment_requested'">
@@ -2364,52 +2353,6 @@ ModuleRegistry.registerModules([
       }
     }
 
-    /* Toast Notification */
-    .toast {
-      position: fixed;
-      bottom: var(--space-6);
-      right: var(--space-6);
-      padding: var(--space-4) var(--space-5);
-      background: var(--color-surface);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      z-index: 1100;
-      animation: slideInUp 0.3s ease;
-      max-width: 400px;
-      border-left: 4px solid var(--color-text-muted);
-    }
-    .toast.success {
-      border-left-color: var(--color-success);
-    }
-    .toast.error {
-      border-left-color: var(--color-error);
-    }
-    .toast-close {
-      background: none;
-      border: none;
-      color: var(--color-text-muted);
-      cursor: pointer;
-      padding: 4px;
-      display: flex;
-      transition: color 0.15s;
-    }
-    .toast-close:hover {
-      color: var(--color-text);
-    }
-    @keyframes slideInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
     /* Waiter Alert Banner */
     .waiter-alert-banner {
       position: fixed;
@@ -2538,6 +2481,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
   private waiterAlerts = inject(WaiterAlertService);
   private permissions = inject(PermissionService);
   private printBridge = inject(PrintBridgeService);
+  private staffToast = inject(StaffToastService);
 
   // Permission checks for UI
   canUpdateStatus = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:update_status'));
@@ -2606,7 +2550,6 @@ export class OrdersComponent implements OnInit, OnDestroy {
   }
   private wsSub?: Subscription;
   private tableScopeQuerySub?: Subscription;
-  private toastTimeout?: ReturnType<typeof setTimeout>;
   private quantityDebounceTimeout?: ReturnType<typeof setTimeout>;
 
   orders = signal<Order[]>([]);
@@ -2677,8 +2620,6 @@ export class OrdersComponent implements OnInit, OnDestroy {
   modifierEditSubstitute = '';
   savingItemModifiers = signal(false);
 
-  // Toast notification system (replaces native alerts)
-  toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
   waiterAlert = signal<WaiterAlertItem | null>(null);
 
   // Confirmation modal (replaces native confirm)
@@ -3027,10 +2968,6 @@ export class OrdersComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.wsSub?.unsubscribe();
     this.tableScopeQuerySub?.unsubscribe();
-    if (this.toastTimeout) {
-      clearTimeout(this.toastTimeout);
-      this.toastTimeout = undefined;
-    }
   }
 
   clearTableScope() {
@@ -3732,18 +3669,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
     }
   }
 
-  dismissToast() {
-    if (this.toastTimeout) {
-      clearTimeout(this.toastTimeout);
-      this.toastTimeout = undefined;
-    }
-    this.toast.set(null);
-  }
-
+  /** Shell-wide compact toast (#563); do not add per-page toast CSS. */
   showToast(message: string, type: 'success' | 'error') {
-    this.dismissToast();
-    this.toast.set({ message, type });
-    this.toastTimeout = setTimeout(() => this.dismissToast(), 4000);
+    this.staffToast.show(message, type);
   }
 
   /** Open staff menu for the scoped table so waiters can start / edit an order. */
