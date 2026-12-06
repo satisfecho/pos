@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.19",
+  "version": "2.3.20",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -31,6 +31,7 @@
     "test:floor-decorations": "node scripts/test-floor-decorations.mjs",
     "test:service-table-cards": "node scripts/test-service-table-cards-no-giant-qr.mjs",
     "test:tables-join-hint-layout": "node scripts/test-tables-join-hint-layout.mjs",
+    "test:tables-canvas-edge-drag": "node scripts/test-tables-canvas-edge-drag.mjs",
     "test:landing-version": "node scripts/test-landing-version.mjs",
     "test:landing-provider-links": "node scripts/test-landing-provider-links.mjs",
     "test:features": "node scripts/test-features.mjs",

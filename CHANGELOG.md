@@ -25,6 +25,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 
+## [2.3.20] - 2026-12-06
+
+### Fixed
+
+- **Tables canvas edge drag (#527):** Floor plan drag/drop no longer stops ~50px short of the black edge. Table and décor centers clamp by footprint with a small inset, so operators can place shapes into the top and side margins. Smoke: `npm run test:tables-canvas-edge-drag`.
+
 ## [2.3.19] - 2026-12-06
 
 ### Changed

@@ -35,6 +35,7 @@ Each item:
 - Palette section **Add décor** under table shapes.
 - Place by drag/drop or tap-to-place; move by drag; select for rotate (15°) or delete.
 - Saved with layout autosave via `PUT /floors/{id}` `{ "decorations": [...] }` alongside table position updates.
+- **Edge clamp (#527):** décor and tables share footprint clamping with a small inset (`CANVAS_EDGE_INSET` in `table-floor-layout.util.ts`, currently 8 SVG units) so centers can sit near the black floor edges while the shape stays inside the viewBox.
 
 ## Waiter floor
 

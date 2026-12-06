@@ -2,6 +2,8 @@ import { Component, inject, signal, computed, OnInit, OnDestroy, ElementRef, Vie
 import {
   FLOOR_CANVAS_HEIGHT,
   FLOOR_CANVAS_WIDTH,
+  clampCenterToCanvas,
+  clampTableCenterToCanvas,
   dockTableBesideTarget,
   findNonOverlappingDefaultPosition,
   tableCanvasBounds,
@@ -3121,16 +3123,30 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     if (!shapeId || !this.selectedFloorId()) return;
     const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
     if (!svgPoint) return;
-    const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-    const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
     const decor = this.decorPalette.find(d => d.id === shapeId);
     if (decor) {
+      const { x, y } = clampCenterToCanvas(
+        svgPoint.x,
+        svgPoint.y,
+        decor.width,
+        decor.height,
+        this.canvasWidth,
+        this.canvasHeight
+      );
       this.addDecorationAtPosition(decor, x, y);
       this.draggedDecorId = null;
       return;
     }
     const shape = this.tableShapes.find(s => s.id === shapeId);
     if (!shape) return;
+    const { x, y } = clampCenterToCanvas(
+      svgPoint.x,
+      svgPoint.y,
+      shape.width,
+      shape.height,
+      this.canvasWidth,
+      this.canvasHeight
+    );
     this.addTableAtPosition(shape, x, y);
     this.draggedShapeId = null;
   }
@@ -3198,8 +3214,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       }
       const svgPoint = this.getSvgPoint(t.clientX, t.clientY);
       if (svgPoint) {
-        const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-        const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
+        const { x, y } = clampCenterToCanvas(
+          svgPoint.x,
+          svgPoint.y,
+          decor.width,
+          decor.height,
+          this.canvasWidth,
+          this.canvasHeight
+        );
         this.addDecorationAtPosition(decor, x, y);
       }
       this.draggedDecorId = null;
@@ -3326,8 +3348,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
             t.clientY >= rect.top && t.clientY <= rect.bottom) {
           const svgPoint = this.getSvgPoint(t.clientX, t.clientY);
           if (svgPoint) {
-            const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-            const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
+            const { x, y } = clampCenterToCanvas(
+              svgPoint.x,
+              svgPoint.y,
+              shape.width,
+              shape.height,
+              this.canvasWidth,
+              this.canvasHeight
+            );
             this.addTableAtPosition(shape, x, y);
           }
         }
@@ -3519,8 +3547,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     if (this.isDraggingDecoration && this.draggedDecoration) {
       const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
       if (!svgPoint) return;
-      const x = Math.max(20, Math.min(this.canvasWidth - 20, svgPoint.x - this.decorDragOffset.x));
-      const y = Math.max(20, Math.min(this.canvasHeight - 20, svgPoint.y - this.decorDragOffset.y));
+      const { x, y } = clampCenterToCanvas(
+        svgPoint.x - this.decorDragOffset.x,
+        svgPoint.y - this.decorDragOffset.y,
+        this.draggedDecoration.width,
+        this.draggedDecoration.height,
+        this.canvasWidth,
+        this.canvasHeight
+      );
       const id = this.draggedDecoration.id;
       this.setDecorationsOnCurrentFloor(
         this.decorationsOnCurrentFloor().map(d => (d.id === id ? { ...d, x, y } : d))
@@ -3535,12 +3569,13 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
     if (!svgPoint) return;
 
-    const x = svgPoint.x - this.dragOffset.x;
-    const y = svgPoint.y - this.dragOffset.y;
-
-    // Clamp to canvas bounds
-    const clampedX = Math.max(50, Math.min(this.canvasWidth - 50, x));
-    const clampedY = Math.max(50, Math.min(this.canvasHeight - 50, y));
+    const { x: clampedX, y: clampedY } = clampTableCenterToCanvas(
+      this.draggedTable,
+      svgPoint.x - this.dragOffset.x,
+      svgPoint.y - this.dragOffset.y,
+      this.canvasWidth,
+      this.canvasHeight
+    );
 
     const tid = this.draggedTable.id;
     if (tid != null) {
@@ -3598,8 +3633,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       const touch = event.touches[0];
       const svgPoint = this.getSvgPoint(touch.clientX, touch.clientY);
       if (!svgPoint) return;
-      const x = Math.max(20, Math.min(this.canvasWidth - 20, svgPoint.x - this.decorDragOffset.x));
-      const y = Math.max(20, Math.min(this.canvasHeight - 20, svgPoint.y - this.decorDragOffset.y));
+      const { x, y } = clampCenterToCanvas(
+        svgPoint.x - this.decorDragOffset.x,
+        svgPoint.y - this.decorDragOffset.y,
+        this.draggedDecoration.width,
+        this.draggedDecoration.height,
+        this.canvasWidth,
+        this.canvasHeight
+      );
       const id = this.draggedDecoration.id;
       this.setDecorationsOnCurrentFloor(
         this.decorationsOnCurrentFloor().map(d => (d.id === id ? { ...d, x, y } : d))
@@ -3618,12 +3659,13 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const svgPoint = this.getSvgPoint(touch.clientX, touch.clientY);
     if (!svgPoint) return;
 
-    const x = svgPoint.x - this.dragOffset.x;
-    const y = svgPoint.y - this.dragOffset.y;
-
-    // Clamp to canvas bounds
-    const clampedX = Math.max(50, Math.min(this.canvasWidth - 50, x));
-    const clampedY = Math.max(50, Math.min(this.canvasHeight - 50, y));
+    const { x: clampedX, y: clampedY } = clampTableCenterToCanvas(
+      this.draggedTable,
+      svgPoint.x - this.dragOffset.x,
+      svgPoint.y - this.dragOffset.y,
+      this.canvasWidth,
+      this.canvasHeight
+    );
 
     const tid = this.draggedTable.id;
     if (tid != null) {
@@ -3657,9 +3699,16 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     if (this.pendingPlacementShape) {
       const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
       if (svgPoint) {
-        const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-        const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
-        this.addTableAtPosition(this.pendingPlacementShape, x, y);
+        const shape = this.pendingPlacementShape;
+        const { x, y } = clampCenterToCanvas(
+          svgPoint.x,
+          svgPoint.y,
+          shape.width,
+          shape.height,
+          this.canvasWidth,
+          this.canvasHeight
+        );
+        this.addTableAtPosition(shape, x, y);
       }
       this.pendingPlacementShape = null;
       return;
@@ -3667,9 +3716,16 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     if (this.pendingPlacementDecor) {
       const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
       if (svgPoint) {
-        const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-        const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
-        this.addDecorationAtPosition(this.pendingPlacementDecor, x, y);
+        const decor = this.pendingPlacementDecor;
+        const { x, y } = clampCenterToCanvas(
+          svgPoint.x,
+          svgPoint.y,
+          decor.width,
+          decor.height,
+          this.canvasWidth,
+          this.canvasHeight
+        );
+        this.addDecorationAtPosition(decor, x, y);
       }
       this.pendingPlacementDecor = null;
       return;
