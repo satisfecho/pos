@@ -72,6 +72,16 @@ def _effective_smtp_config(tenant: Optional["Tenant"] = None) -> dict[str, Any]:
     }
 
 
+def snapshot_smtp_config(tenant: Optional["Tenant"] = None) -> dict[str, Any]:
+    """
+    Plain-dict SMTP snapshot safe to use after Session commit/close (#549 / #490).
+
+    Call while the Tenant ORM instance is still attached (or with tenant=None for
+    global SMTP). Do not pass a Tenant that was expired then expunged.
+    """
+    return dict(_effective_smtp_config(tenant))
+
+
 def _global_smtp_fallback_config(from_name: Optional[str] = None) -> Optional[dict[str, Any]]:
     """Second global SMTP host from SMTP_FALLBACK_*; None when not fully configured."""
     host = (settings.smtp_fallback_host or "").strip()

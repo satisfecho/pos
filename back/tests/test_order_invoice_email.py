@@ -207,6 +207,25 @@ class TestOrderInvoiceEmail(PgClientTestCase):
         html_body = mock_send.await_args.kwargs.get("html_content") or ""
         self.assertIn("ACME", html_body)
 
+    @patch("app.email_service._aiosmtp_send", new_callable=AsyncMock)
+    def test_send_survives_session_commit_without_detached_tenant(self, mock_smtp: AsyncMock):
+        """Regression #549: real send path after commit must not touch expired Tenant ORM attrs."""
+        mock_smtp.return_value = None
+        h = _bearer_headers(self.waiter)
+        r = self.client.post(
+            f"/orders/{self.order_id}/invoice-email",
+            headers=h,
+            json={"to_email": "ralf.roeber@amvara.de"},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertTrue(body["ok"])
+        self.assertFalse(body["already_sent"])
+        mock_smtp.assert_awaited()
+        order = self.session.get(models.Order, self.order_id)
+        self.session.refresh(order)
+        self.assertIsNotNone(order.invoice_email_sent_at)
+
 
 if __name__ == "__main__":
     import unittest

@@ -17901,17 +17901,21 @@ async def send_order_invoice_email_endpoint(
         include_fiscal=True,
     )
 
-    session.commit()
-    session.expunge(tenant)
+    # Snapshot SMTP while Tenant is still attached. commit() + expire_on_commit
+    # then expunge would leave smtp_* expired and DetachedInstanceError on send (#549).
+    smtp_cfg = email_svc.snapshot_smtp_config(tenant)
     order_pk = int(order.id) if order.id is not None else order_id
     tenant_id = int(current_user.tenant_id) if current_user.tenant_id is not None else 0
 
+    session.commit()
+
     ok = await invoice_email_svc.send_order_invoice_email(
         to_email=to_email,
-        tenant=tenant,
+        tenant=None,
         subject=subject,
         html_content=html_content,
         text_content=text_content,
+        smtp_cfg=smtp_cfg,
     )
     if not ok:
         raise HTTPException(

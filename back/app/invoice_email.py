@@ -330,18 +330,25 @@ def build_order_invoice_email_payload(
 async def send_order_invoice_email(
     *,
     to_email: str,
-    tenant: models.Tenant,
     subject: str,
     html_content: str,
     text_content: str,
+    tenant: models.Tenant | None = None,
+    smtp_cfg: dict[str, Any] | None = None,
 ) -> bool:
-    """Send via tenant/global SMTP stack. Returns True on success."""
+    """Send via tenant/global SMTP stack. Returns True on success.
+
+    Prefer ``smtp_cfg`` (plain dict snapshot) when the caller already closed or
+    committed the DB session: after ``commit`` + ``expire_on_commit``, a detached
+    Tenant raises DetachedInstanceError if SMTP attrs are read lazily (#549).
+    """
     return await email_svc.send_email(
         to_email,
         subject,
         html_content,
         text_content=text_content,
         tenant=tenant,
+        smtp_cfg=smtp_cfg,
     )
 
 
