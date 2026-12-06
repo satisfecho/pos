@@ -4138,6 +4138,17 @@
     "TABLE_DETAIL_ORDER_SUMMARY": "Commande #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} prêts",
     "SIDE_RAIL_ARIA": "Panneaux de service",
-    "OPEN_FULL_ORDERS": "Ouvrir les commandes complètes"
+    "OPEN_FULL_ORDERS": "Ouvrir les commandes complètes",
+    "EDIT_ORDER": "Modifier la commande",
+    "EDIT_ORDER_TITLE": "Commande #{{id}}",
+    "EDIT_ORDER_HINT": "Marquer les plats prêts comme livrés sans quitter le plan de salle",
+    "EDIT_ORDER_CLOSE": "Fermer",
+    "DELIVERED": "Servi",
+    "DELIVERING": "Mise à jour…",
+    "DELIVER_ALL_READY": "Servir tous les prêts ({{count}})",
+    "DELIVERED_OK": "Article marqué comme servi",
+    "DELIVERED_ALL_OK": "{{count}} articles marqués comme servis",
+    "DELIVERED_PARTIAL": "{{ok}} servis, {{failed}} en échec",
+    "DELIVERED_FAIL": "Impossible de marquer comme servi"
   }
 }

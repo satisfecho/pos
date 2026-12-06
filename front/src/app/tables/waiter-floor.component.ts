@@ -11,13 +11,15 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subscription, forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import {
   ApiService,
   CanvasTable,
   Floor,
   Order,
+  OrderItem,
   Reservation,
   TableOperationalStatus,
   TablePaymentStatus,
@@ -88,9 +90,9 @@ const WAITER_COLORS = [
 ];
 
 /**
- * Waiter floor hub (#520/#521/#528/#539): live table status, left canvas + right
- * dual collapsible panels (reservations + kitchen/orders), table detail takeover.
- * No layout edit, shape palette, or QR print chrome (setup stays on /tables*).
+ * Waiter floor hub (#520/#521/#528/#539/#548): live table status, left canvas + right
+ * dual collapsible panels (reservations + kitchen/orders), table detail + compact
+ * edit-order / Delivered surface. No layout edit, shape palette, or QR print chrome.
  */
 @Component({
   selector: 'app-waiter-floor',
@@ -100,6 +102,19 @@ const WAITER_COLORS = [
   template: `
     <app-sidebar>
       <div class="waiter-floor" data-testid="waiter-floor-root">
+        @if (toast(); as t) {
+          <div class="toast" [class]="t.type" data-testid="waiter-floor-toast" role="status">
+            <span>{{ t.message }}</span>
+            <button
+              type="button"
+              class="toast-close"
+              (click)="dismissToast()"
+              [attr.aria-label]="'COMMON.CLOSE' | translate"
+            >
+              ×
+            </button>
+          </div>
+        }
         <app-staff-pos-page-header>
             <div class="header-left">
               <h1 data-testid="waiter-floor-title">{{ 'WAITER_FLOOR.TITLE' | translate }}</h1>
@@ -402,24 +417,107 @@ const WAITER_COLORS = [
               }
             </dl>
             @if (selectedOrder(); as order) {
-              <div class="table-detail-order" data-testid="waiter-floor-table-detail-order">
-                <div class="table-detail-order-title">
-                  {{ 'WAITER_FLOOR.TABLE_DETAIL_ORDER_SUMMARY' | translate: { id: order.id } }}
-                </div>
-                <p class="table-detail-order-meta">
-                  {{ order.status }}
-                  · {{ formatCents(order.total_cents) }}
-                  · {{ 'WAITER_FLOOR.TABLE_DETAIL_ITEMS_READY' | translate: { ready: readyItemCount(order), total: activeItemCount(order) } }}
-                </p>
-                <ul class="table-detail-lines">
-                  @for (item of orderLinesPreview(order); track item.id ?? item.product_name) {
-                    <li [attr.data-item-status]="item.status">
-                      <span>{{ item.quantity }}× {{ item.product_name }}</span>
-                      <span class="line-status">{{ item.status || '—' }}</span>
-                    </li>
+              @if (editOrderOpen()) {
+                <div
+                  class="table-detail-order-edit"
+                  data-testid="waiter-floor-edit-order"
+                  role="region"
+                  [attr.aria-label]="'WAITER_FLOOR.EDIT_ORDER_TITLE' | translate: { id: order.id }"
+                >
+                  <div class="side-panel-header">
+                    <div>
+                      <h3 class="edit-order-title">
+                        {{ 'WAITER_FLOOR.EDIT_ORDER_TITLE' | translate: { id: order.id } }}
+                      </h3>
+                      <span class="side-panel-hint">{{ 'WAITER_FLOOR.EDIT_ORDER_HINT' | translate }}</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      (click)="closeEditOrder()"
+                      data-testid="waiter-floor-edit-order-close"
+                    >
+                      {{ 'WAITER_FLOOR.EDIT_ORDER_CLOSE' | translate }}
+                    </button>
+                  </div>
+                  <ul class="edit-order-lines" data-testid="waiter-floor-edit-order-lines">
+                    @for (item of orderLinesEditable(order); track item.id ?? item.product_name) {
+                      <li
+                        class="edit-order-line"
+                        [attr.data-item-status]="item.status"
+                        [attr.data-testid]="'waiter-floor-edit-line-' + (item.id ?? 'x')"
+                      >
+                        <div class="edit-order-line-main">
+                          <span class="edit-order-line-name">{{ item.quantity }}× {{ item.product_name }}</span>
+                          <span class="line-status" [attr.data-status]="item.status">
+                            {{ itemStatusLabel(item.status) }}
+                          </span>
+                        </div>
+                        @if (item.notes) {
+                          <div class="edit-order-line-notes">{{ item.notes }}</div>
+                        }
+                        @if (canDeliverItem(item)) {
+                          <button
+                            type="button"
+                            class="btn btn-primary btn-sm edit-order-deliver"
+                            (click)="markItemDelivered(order.id, item)"
+                            [disabled]="deliveringItemId() === item.id || deliveringAll()"
+                            [attr.data-testid]="'waiter-floor-deliver-item-' + item.id"
+                          >
+                            @if (deliveringItemId() === item.id) {
+                              {{ 'WAITER_FLOOR.DELIVERING' | translate }}
+                            } @else {
+                              {{ 'WAITER_FLOOR.DELIVERED' | translate }}
+                            }
+                          </button>
+                        }
+                      </li>
+                    }
+                  </ul>
+                  @if (canUpdateItemStatus() && readyItemCount(order) > 0) {
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm edit-order-deliver-all"
+                      (click)="markAllReadyDelivered(order)"
+                      [disabled]="deliveringAll() || deliveringItemId() != null"
+                      data-testid="waiter-floor-deliver-all-ready"
+                    >
+                      @if (deliveringAll()) {
+                        {{ 'WAITER_FLOOR.DELIVERING' | translate }}
+                      } @else {
+                        {{ 'WAITER_FLOOR.DELIVER_ALL_READY' | translate: { count: readyItemCount(order) } }}
+                      }
+                    </button>
                   }
-                </ul>
-              </div>
+                </div>
+              } @else {
+                <div class="table-detail-order" data-testid="waiter-floor-table-detail-order">
+                  <div class="table-detail-order-title">
+                    {{ 'WAITER_FLOOR.TABLE_DETAIL_ORDER_SUMMARY' | translate: { id: order.id } }}
+                  </div>
+                  <p class="table-detail-order-meta">
+                    {{ order.status }}
+                    · {{ formatCents(order.total_cents) }}
+                    · {{ 'WAITER_FLOOR.TABLE_DETAIL_ITEMS_READY' | translate: { ready: readyItemCount(order), total: activeItemCount(order) } }}
+                  </p>
+                  <ul class="table-detail-lines">
+                    @for (item of orderLinesPreview(order); track item.id ?? item.product_name) {
+                      <li [attr.data-item-status]="item.status">
+                        <span>{{ item.quantity }}× {{ item.product_name }}</span>
+                        <span class="line-status">{{ itemStatusLabel(item.status) }}</span>
+                      </li>
+                    }
+                  </ul>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm table-detail-edit-btn"
+                    (click)="openEditOrder()"
+                    data-testid="waiter-floor-open-edit-order"
+                  >
+                    {{ 'WAITER_FLOOR.EDIT_ORDER' | translate }}
+                  </button>
+                </div>
+              }
             } @else {
               <p class="side-panel-empty" data-testid="waiter-floor-table-detail-no-order">
                 {{ 'WAITER_FLOOR.TABLE_DETAIL_NO_ORDER' | translate }}
@@ -997,6 +1095,99 @@ const WAITER_COLORS = [
       text-align: center;
       text-decoration: none;
     }
+    .table-detail-edit-btn {
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+    .table-detail-order-edit {
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.65rem;
+      padding: 0.55rem 0.65rem;
+      background: var(--color-subtle, #f9fafb);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .edit-order-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-text, #111827);
+    }
+    .edit-order-lines {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .edit-order-line {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.4rem 0.45rem;
+      border: 1px solid var(--color-border, #e5e7eb);
+      border-radius: 0.5rem;
+      background: var(--color-surface, #fff);
+    }
+    .edit-order-line[data-item-status='ready'] {
+      border-left: 3px solid #7c3aed;
+    }
+    .edit-order-line[data-item-status='delivered'] {
+      opacity: 0.7;
+    }
+    .edit-order-line-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .edit-order-line-name {
+      font-weight: 600;
+      color: var(--color-text, #111827);
+    }
+    .edit-order-line-notes {
+      font-size: 0.75rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .edit-order-deliver,
+    .edit-order-deliver-all {
+      width: 100%;
+    }
+    .toast {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: min(22rem, calc(100vw - 2rem));
+      padding: 0.75rem 1rem;
+      border-radius: 0.65rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      font-size: 0.9rem;
+    }
+    .toast.success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .toast.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .toast-close {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 0.15rem;
+    }
     .orders-strip--collapsed {
       overflow: visible;
     }
@@ -1092,6 +1283,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   private apiErr = inject(ApiErrorMessageService);
   private permissions = inject(PermissionService);
   private viewPrefs = inject(WaiterFloorViewPreferenceService);
+  private translate = inject(TranslateService);
 
   @ViewChild('canvasArea') canvasArea?: ElementRef<HTMLElement>;
 
@@ -1100,6 +1292,12 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   openOrders = signal<Order[]>([]);
   selectedFloorId = signal<number | null>(null);
   selectedTableId = signal<number | null>(null);
+  /** Compact in-rail edit surface for open order (#548). */
+  editOrderOpen = signal(false);
+  deliveringItemId = signal<number | null>(null);
+  deliveringAll = signal(false);
+  toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
+  private toastTimeout?: ReturnType<typeof setTimeout>;
   /** Defaults match first-visit (#539): reservations open, strip collapsed. */
   reservationsCollapsed = signal(false);
   stripCollapsed = signal(true);
@@ -1305,7 +1503,15 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     this.flushViewPreference();
     if (this.durationTimer) clearInterval(this.durationTimer);
     if (this.pollTimer) clearInterval(this.pollTimer);
+    if (this.toastTimeout) clearTimeout(this.toastTimeout);
     this.wsSub?.unsubscribe();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.editOrderOpen()) {
+      this.closeEditOrder();
+    }
   }
 
   private restorePanelPrefs(): void {
@@ -1340,6 +1546,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   canOpenStaffOrders(): boolean {
     const role = this.api.getCurrentUser()?.role;
     return role != null && STAFF_ORDERS_ROLES.has(role);
+  }
+
+  canUpdateItemStatus(): boolean {
+    return this.permissions.hasPermission(this.api.getCurrentUser(), 'order:item_status');
   }
 
   canWriteReservations(): boolean {
@@ -1403,6 +1613,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         this.loading.set(false);
         const sel = this.selectedTableId();
         if (sel != null && !tables.some((t) => t.id === sel)) {
+          this.editOrderOpen.set(false);
           this.selectedTableId.set(null);
         }
       },
@@ -1552,22 +1763,42 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   clearTableSelection(): void {
+    this.editOrderOpen.set(false);
     this.selectedTableId.set(null);
+  }
+
+  openEditOrder(): void {
+    if (!this.selectedOrder()) return;
+    this.editOrderOpen.set(true);
+  }
+
+  closeEditOrder(): void {
+    this.editOrderOpen.set(false);
   }
 
   onStripCueClick(cue: StripCue): void {
     if (cue.tableId == null) return;
     const table = this.tables().find((t) => t.id === cue.tableId);
-    if (!table) return;
-    this.selectTable(table);
+    if (!table || table.id == null) return;
+    // Avoid toggle-off when already selected so ready cues can open the editor.
+    this.selectedTableId.set(table.id);
+    this.selectedReservationId.set(null);
+    if (table.floor_id != null && table.floor_id !== this.selectedFloorId()) {
+      this.selectFloor(table.floor_id);
+    }
+    if (cue.kind === 'ready' || cue.kind === 'held' || cue.kind === 'open_check') {
+      this.editOrderOpen.set(true);
+    }
   }
 
   selectTable(table: CanvasTable): void {
     if (table.id == null) return;
     if (this.selectedTableId() === table.id) {
+      this.editOrderOpen.set(false);
       this.selectedTableId.set(null);
       return;
     }
+    this.editOrderOpen.set(false);
     this.selectedTableId.set(table.id);
     this.selectedReservationId.set(null);
     if (table.floor_id != null && table.floor_id !== this.selectedFloorId()) {
@@ -1764,6 +1995,99 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       .slice(0, 8);
   }
 
+  orderLinesEditable(order: Order): OrderItem[] {
+    return (order.items || []).filter((i) => !i.removed_by_customer && i.status !== 'cancelled');
+  }
+
+  itemStatusLabel(status: string | null | undefined): string {
+    if (!status) return '—';
+    const key = `ITEM_STATUS.${status}`;
+    const translated = this.translate.instant(key);
+    return translated !== key ? translated : status;
+  }
+
+  canDeliverItem(item: OrderItem): boolean {
+    return (
+      this.canUpdateItemStatus() &&
+      item.id != null &&
+      item.status === 'ready' &&
+      !item.held &&
+      !item.removed_by_customer
+    );
+  }
+
+  markItemDelivered(orderId: number, item: OrderItem): void {
+    if (!this.canDeliverItem(item) || item.id == null) return;
+    this.deliveringItemId.set(item.id);
+    this.api.updateOrderItemStatus(orderId, item.id, 'delivered').subscribe({
+      next: () => {
+        this.deliveringItemId.set(null);
+        this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_OK'), 'success');
+        this.refresh(true);
+      },
+      error: (err) => {
+        this.deliveringItemId.set(null);
+        this.showToast(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.DELIVERED_FAIL'),
+          'error',
+        );
+      },
+    });
+  }
+
+  markAllReadyDelivered(order: Order): void {
+    if (!this.canUpdateItemStatus() || order.id == null) return;
+    const ready = this.orderLinesEditable(order).filter(
+      (i) => i.id != null && i.status === 'ready' && !i.held,
+    );
+    if (ready.length === 0) return;
+    this.deliveringAll.set(true);
+    const calls = ready.map((item) =>
+      this.api.updateOrderItemStatus(order.id!, item.id!, 'delivered').pipe(
+        catchError(() => of({ error: true as const })),
+      ),
+    );
+    forkJoin(calls).subscribe({
+      next: (results) => {
+        this.deliveringAll.set(false);
+        const failed = results.filter((r) => r && typeof r === 'object' && 'error' in r).length;
+        const ok = results.length - failed;
+        if (failed === 0) {
+          this.showToast(
+            this.translate.instant('WAITER_FLOOR.DELIVERED_ALL_OK', { count: ok }),
+            'success',
+          );
+        } else if (ok === 0) {
+          this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_FAIL'), 'error');
+        } else {
+          this.showToast(
+            this.translate.instant('WAITER_FLOOR.DELIVERED_PARTIAL', { ok, failed }),
+            'error',
+          );
+        }
+        this.refresh(true);
+      },
+      error: () => {
+        this.deliveringAll.set(false);
+        this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_FAIL'), 'error');
+      },
+    });
+  }
+
+  showToast(message: string, type: 'success' | 'error'): void {
+    if (this.toastTimeout) clearTimeout(this.toastTimeout);
+    this.toast.set({ message, type });
+    this.toastTimeout = setTimeout(() => this.dismissToast(), 4000);
+  }
+
+  dismissToast(): void {
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+      this.toastTimeout = undefined;
+    }
+    this.toast.set(null);
+  }
+
   fullOrdersQueryParams(table: CanvasTable): Record<string, number> {
     const target = this.staffOrderTarget(table);
     if (target) {
@@ -1829,6 +2153,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   onPointerUp(): void {
     if (this.isPanning && Date.now() >= this.suppressTapUntil && this.selectedTableId() != null) {
       // Plain background click (no drag) clears selection.
+      this.editOrderOpen.set(false);
       this.selectedTableId.set(null);
     }
     if (this.isPanning) {

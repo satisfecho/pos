@@ -4138,6 +4138,17 @@
     "TABLE_DETAIL_ORDER_SUMMARY": "Order #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} ready",
     "SIDE_RAIL_ARIA": "Service panels",
-    "OPEN_FULL_ORDERS": "Open full orders"
+    "OPEN_FULL_ORDERS": "Open full orders",
+    "EDIT_ORDER": "Edit order",
+    "EDIT_ORDER_TITLE": "Order #{{id}}",
+    "EDIT_ORDER_HINT": "Mark ready items delivered without leaving Waiter floor",
+    "EDIT_ORDER_CLOSE": "Close",
+    "DELIVERED": "Delivered",
+    "DELIVERING": "Updating…",
+    "DELIVER_ALL_READY": "Deliver all ready ({{count}})",
+    "DELIVERED_OK": "Item marked delivered",
+    "DELIVERED_ALL_OK": "{{count}} items marked delivered",
+    "DELIVERED_PARTIAL": "{{ok}} delivered, {{failed}} failed",
+    "DELIVERED_FAIL": "Could not mark delivered"
   }
 }

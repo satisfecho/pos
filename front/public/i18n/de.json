@@ -4138,6 +4138,17 @@
     "TABLE_DETAIL_ORDER_SUMMARY": "Bestellung #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} fertig",
     "SIDE_RAIL_ARIA": "Service-Panels",
-    "OPEN_FULL_ORDERS": "Vollständige Bestellungen öffnen"
+    "OPEN_FULL_ORDERS": "Vollständige Bestellungen öffnen",
+    "EDIT_ORDER": "Bestellung bearbeiten",
+    "EDIT_ORDER_TITLE": "Bestellung #{{id}}",
+    "EDIT_ORDER_HINT": "Fertige Positionen als serviert markieren, ohne die Kellner-Ansicht zu verlassen",
+    "EDIT_ORDER_CLOSE": "Schließen",
+    "DELIVERED": "Serviert",
+    "DELIVERING": "Wird aktualisiert…",
+    "DELIVER_ALL_READY": "Alle fertigen servieren ({{count}})",
+    "DELIVERED_OK": "Position als serviert markiert",
+    "DELIVERED_ALL_OK": "{{count}} Positionen als serviert markiert",
+    "DELIVERED_PARTIAL": "{{ok}} serviert, {{failed}} fehlgeschlagen",
+    "DELIVERED_FAIL": "Konnte nicht als serviert markieren"
   }
 }

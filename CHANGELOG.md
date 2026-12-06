@@ -33,6 +33,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 - **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
 
+## [2.3.27] - 2026-12-06
+
+### Added
+
+- **Waiter floor edit order + Delivered (#548):** From table detail or kitchen/orders strip cues on `/waiter`, open a compact in-rail editor to view lines and mark ready items delivered (same item-status API as staff Orders). Escape/Close returns to table detail without clearing selection. Docs and `test:waiter-floor` updated.
+
 ## [2.3.26] - 2026-12-06
 
 ### Changed

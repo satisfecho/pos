@@ -4138,6 +4138,17 @@
     "TABLE_DETAIL_ORDER_SUMMARY": "Pedido #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} listos",
     "SIDE_RAIL_ARIA": "Paneles de servicio",
-    "OPEN_FULL_ORDERS": "Abrir pedidos completos"
+    "OPEN_FULL_ORDERS": "Abrir pedidos completos",
+    "EDIT_ORDER": "Editar pedido",
+    "EDIT_ORDER_TITLE": "Pedido #{{id}}",
+    "EDIT_ORDER_HINT": "Marca como entregados los platos listos sin salir del suelo de camarero",
+    "EDIT_ORDER_CLOSE": "Cerrar",
+    "DELIVERED": "Entregado",
+    "DELIVERING": "Actualizando…",
+    "DELIVER_ALL_READY": "Entregar todos los listos ({{count}})",
+    "DELIVERED_OK": "Artículo marcado como entregado",
+    "DELIVERED_ALL_OK": "{{count}} artículos marcados como entregados",
+    "DELIVERED_PARTIAL": "{{ok}} entregados, {{failed}} fallaron",
+    "DELIVERED_FAIL": "No se pudo marcar como entregado"
   }
 }

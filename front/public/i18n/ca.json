@@ -4138,6 +4138,17 @@
     "TABLE_DETAIL_ORDER_SUMMARY": "Comanda #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} a punt",
     "SIDE_RAIL_ARIA": "Panells de servei",
-    "OPEN_FULL_ORDERS": "Obrir comandes completes"
+    "OPEN_FULL_ORDERS": "Obrir comandes completes",
+    "EDIT_ORDER": "Editar comanda",
+    "EDIT_ORDER_TITLE": "Comanda #{{id}}",
+    "EDIT_ORDER_HINT": "Marca com a lliurats els plats a punt sense sortir del terra de cambrer",
+    "EDIT_ORDER_CLOSE": "Tancar",
+    "DELIVERED": "Lliurat",
+    "DELIVERING": "Actualitzant…",
+    "DELIVER_ALL_READY": "Lliurar tots els a punt ({{count}})",
+    "DELIVERED_OK": "Article marcat com a lliurat",
+    "DELIVERED_ALL_OK": "{{count}} articles marcats com a lliurats",
+    "DELIVERED_PARTIAL": "{{ok}} lliurats, {{failed}} han fallat",
+    "DELIVERED_FAIL": "No s'ha pogut marcar com a lliurat"
   }
 }

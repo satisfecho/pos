@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521/#528/#530/#539) — left canvas + right dual panels,
- * collapsible reservations + kitchen/orders, table select stays on /waiter, pan/zoom restore.
+ * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#548) - left canvas + right dual panels,
+ * collapsible reservations + kitchen/orders, table select stays on /waiter, edit-order /
+ * Delivered surface, pan/zoom restore.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -330,8 +331,29 @@ async function main() {
       process.exit(1);
     }
 
-    // Tap table → stay on /waiter with detail panel (#528).
-    await table.click();
+    // Prefer a table with an active order so edit-order UI (#548) can be exercised.
+    const occupiedTableId = await page.evaluate(async () => {
+      try {
+        const res = await fetch('/api/tables/with-status', { credentials: 'include' });
+        if (!res.ok) return null;
+        const tables = await res.json();
+        const hit = (tables || []).find((t) => t.active_order_id != null && t.active_order_id > 0);
+        return hit?.id ?? null;
+      } catch {
+        return null;
+      }
+    });
+    if (occupiedTableId != null) {
+      const occupiedSel = `[data-testid="waiter-floor-table-${occupiedTableId}"]`;
+      const occupiedEl = await page.$(occupiedSel);
+      if (occupiedEl) {
+        await occupiedEl.click();
+      } else {
+        await table.click();
+      }
+    } else {
+      await table.click();
+    }
     await sleep(800);
     const afterTap = page.url();
     if (!afterTap.includes('/waiter') || afterTap.includes('/staff/orders')) {
@@ -356,6 +378,145 @@ async function main() {
       console.log('FAIL: Reservations/strip still visible while table selected:', hubWhileSelected);
       await browser.close();
       process.exit(1);
+    }
+
+    // Edit-order surface (#548): open from table detail when an order exists; Escape closes editor.
+    // Run before the deliver API so we do not clear the last open lines first.
+    let editOrderChecked = false;
+    const openEditBtn = await page.$('[data-testid="waiter-floor-open-edit-order"]');
+    if (openEditBtn) {
+      await openEditBtn.click();
+      await sleep(400);
+      const editPanel = await page.$('[data-testid="waiter-floor-edit-order"]');
+      if (!editPanel) {
+        console.log('FAIL: Edit-order panel missing after open (#548).');
+        await browser.close();
+        process.exit(1);
+      }
+      await page.keyboard.press('Escape');
+      await sleep(300);
+      const afterEsc = await page.evaluate(() => ({
+        edit: !!document.querySelector('[data-testid="waiter-floor-edit-order"]'),
+        detail: !!document.querySelector('[data-testid="waiter-floor-table-detail"]'),
+        openBtn: !!document.querySelector('[data-testid="waiter-floor-open-edit-order"]'),
+        path: location.pathname,
+      }));
+      if (afterEsc.edit || !afterEsc.detail || !afterEsc.openBtn || afterEsc.path !== '/waiter') {
+        console.log('FAIL: Escape did not return to table detail on /waiter (#548):', afterEsc);
+        await browser.close();
+        process.exit(1);
+      }
+      editOrderChecked = true;
+      console.log('   Edit-order open + Escape close OK (#548)');
+    } else {
+      console.log(
+        'WARN: No open order on selected table; skipped edit-order UI check (#548). Seed an open order for full coverage.'
+      );
+    }
+
+    // Delivered path (#548): API ready → delivered (same endpoint the UI uses).
+    let deliveredApiOk = false;
+    {
+      const api = new URL('/api', baseUrl).href.replace(/\/$/, '');
+      const loginRes = await fetch(`${api}/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          username: loginEmail,
+          password: loginPassword,
+        }),
+      });
+      if (loginRes.ok) {
+        let cookieHeader = '';
+        if (typeof loginRes.headers.getSetCookie === 'function') {
+          cookieHeader = loginRes.headers
+            .getSetCookie()
+            .map((c) => c.split(';')[0].trim())
+            .filter(Boolean)
+            .join('; ');
+        } else {
+          const single = loginRes.headers.get('set-cookie');
+          if (single) {
+            cookieHeader = single
+              .split(',')
+              .map((c) => c.split(';')[0].trim())
+              .join('; ');
+          }
+        }
+        if (cookieHeader.includes('access_token=')) {
+          const auth = { Cookie: cookieHeader };
+          const ordersRes = await fetch(`${api}/orders`, { headers: auth });
+          if (ordersRes.ok) {
+            const orders = await ordersRes.json();
+            let target = null;
+            for (const o of orders || []) {
+              if (o.status === 'cancelled' || o.status === 'paid') continue;
+              const item = (o.items || []).find(
+                (i) =>
+                  i.id &&
+                  !i.removed_by_customer &&
+                  !i.held &&
+                  i.status !== 'cancelled' &&
+                  i.status !== 'delivered'
+              );
+              if (item) {
+                target = { orderId: o.id, itemId: item.id, status: item.status };
+                break;
+              }
+            }
+            if (target) {
+              if (target.status !== 'ready') {
+                const readyRes = await fetch(
+                  `${api}/orders/${target.orderId}/items/${target.itemId}/status`,
+                  {
+                    method: 'PUT',
+                    headers: { ...auth, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'ready' }),
+                  }
+                );
+                if (!readyRes.ok) {
+                  console.log(
+                    'WARN: Could not set item ready for deliver smoke:',
+                    readyRes.status,
+                    await readyRes.text()
+                  );
+                } else {
+                  target.status = 'ready';
+                }
+              }
+              if (target.status === 'ready') {
+                const delRes = await fetch(
+                  `${api}/orders/${target.orderId}/items/${target.itemId}/status`,
+                  {
+                    method: 'PUT',
+                    headers: { ...auth, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'delivered' }),
+                  }
+                );
+                if (!delRes.ok) {
+                  console.log('FAIL: Deliver API failed (#548):', delRes.status, await delRes.text());
+                  await browser.close();
+                  process.exit(1);
+                }
+                const body = await delRes.json();
+                if (body.item_status !== 'delivered') {
+                  console.log('FAIL: Deliver API did not return delivered (#548):', body);
+                  await browser.close();
+                  process.exit(1);
+                }
+                deliveredApiOk = true;
+                console.log(
+                  `   Deliver API OK (#548): order ${target.orderId} item ${target.itemId} → delivered`
+                );
+              }
+            } else {
+              console.log(
+                'WARN: No open order items for deliver API smoke (#548); seed demo orders for coverage.'
+              );
+            }
+          }
+        }
+      }
     }
 
     const closeBtn = await page.$('[data-testid="waiter-floor-table-detail-close"]');
@@ -460,9 +621,11 @@ async function main() {
     }
 
     console.log(
-      'PASS: Waiter floor hub — collapse toggles, table select stays on /waiter, deselect restores panels, pan/zoom persists (#530).',
+      'PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, edit-order (#548), deselect restores panels, pan/zoom persists (#530).',
       {
         escapeLinkPresentWhileSelected: hubWhileSelected.escape,
+        editOrderChecked,
+        deliveredApiOk,
         viewBoxZoomed,
         viewBoxRestored,
       }
