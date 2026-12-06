@@ -1147,7 +1147,9 @@
     "COMBINE_FOR_PAYMENT": "{{count}} zur Zahlung verbinden",
     "COMBINE_CONFIRM_MESSAGE": "{{count}} offene unbezahlt ({{ids}}, Summe {{total}}) zu einer Rechnung verbinden? Inkl. Aktiv und Noch nicht bezahlt. Positionen landen auf einer Bestellung. Danach Vorrechnung / Factura und eine Zahlung. Mit Teilzahlungen nicht möglich.",
     "COMBINE_SUCCESS": "Verbunden zu Bestellung #{{id}}. Mit Jetzt zahlen abschließen.",
-    "COMBINE_FAILED": "Tischbestellungen konnten nicht verbunden werden"
+    "COMBINE_FAILED": "Tischbestellungen konnten nicht verbunden werden",
+    "PRINT_POPUP_BLOCKED": "Pop-ups erlauben, um die Rechnung zu drucken, und erneut versuchen.",
+    "PRINT_BRIDGE_ALSO_SENT": "Zusätzlich in der Druckwarteschlange des Agents."
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",

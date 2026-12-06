@@ -1324,7 +1324,9 @@
     "COMBINE_FOR_PAYMENT": "Combine {{count}} for payment",
     "COMBINE_CONFIRM_MESSAGE": "Merge {{count}} unpaid orders ({{ids}}, total {{total}}) into one bill? Includes Active and Not Paid Yet. Lines move onto one order. Then print one pre-cuenta / Factura and take one payment. Orders with partial payments cannot be merged.",
     "COMBINE_SUCCESS": "Combined into order #{{id}}. Open Pay now to settle.",
-    "COMBINE_FAILED": "Could not combine table orders"
+    "COMBINE_FAILED": "Could not combine table orders",
+    "PRINT_POPUP_BLOCKED": "Allow pop-ups to print the invoice, then try again.",
+    "PRINT_BRIDGE_ALSO_SENT": "Also queued on the print agent."
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",

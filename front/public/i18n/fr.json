@@ -1147,7 +1147,9 @@
     "COMBINE_FOR_PAYMENT": "Fusionner {{count}} pour payer",
     "COMBINE_CONFIRM_MESSAGE": "Fusionner {{count}} commandes non payées ({{ids}}, total {{total}}) en une addition ? Inclut Actives et Non payées. Les lignes passent sur une commande. Ensuite pré-addition / Factura et un paiement. Impossible avec paiements partiels.",
     "COMBINE_SUCCESS": "Fusionné dans la commande #{{id}}. Ouvrez Payer maintenant.",
-    "COMBINE_FAILED": "Impossible de fusionner les commandes de la table"
+    "COMBINE_FAILED": "Impossible de fusionner les commandes de la table",
+    "PRINT_POPUP_BLOCKED": "Autorisez les pop-ups pour imprimer la facture, puis réessayez.",
+    "PRINT_BRIDGE_ALSO_SENT": "Également mis en file sur l’agent d’impression."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",

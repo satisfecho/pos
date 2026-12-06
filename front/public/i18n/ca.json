@@ -1290,7 +1290,9 @@
     "COMBINE_FOR_PAYMENT": "Uneix {{count}} per pagar",
     "COMBINE_CONFIRM_MESSAGE": "Uneixes {{count}} comandes sense pagar ({{ids}}, total {{total}}) en un compte? Inclou Actives i No pagades. Les línies passen a una comanda. Després pre-compte / Factura i un pagament. No es poden unir amb pagaments parcials.",
     "COMBINE_SUCCESS": "Unit al comanda #{{id}}. Obriu Paga ara.",
-    "COMBINE_FAILED": "No s'han pogut unir les comandes de la taula"
+    "COMBINE_FAILED": "No s'han pogut unir les comandes de la taula",
+    "PRINT_POPUP_BLOCKED": "Permet finestres emergents per imprimir la factura i torna-ho a provar.",
+    "PRINT_BRIDGE_ALSO_SENT": "També encuat a l’agent d’impressió."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",

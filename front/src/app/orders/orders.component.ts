@@ -4413,22 +4413,14 @@ export class OrdersComponent implements OnInit, OnDestroy {
       }
     }
 
-    const needBrowserFiscalOrTse = !!(fiscalMeta || tseMeta);
-    if (order.id != null && !needBrowserFiscalOrTse) {
+    // Invoice / Factura is always a browser HTML print (#529). Optionally also enqueue a
+    // thermal receipt when a LAN agent is online — never skip the browser dialog on bridge success.
+    if (order.id != null) {
       const result = await this.printBridge.tryEnqueue('receipt', order.id, 'receipt');
       if (result.ok) {
-        this.showToast(this.translate.instant('ORDERS.PRINT_BRIDGE_SENT'), 'success');
-        return;
+        this.showToast(this.translate.instant('ORDERS.PRINT_BRIDGE_ALSO_SENT'), 'success');
       }
-      this.showToast(this.translate.instant('ORDERS.PRINT_BRIDGE_OFFLINE'), 'error');
-    } else if (order.id != null && needBrowserFiscalOrTse) {
-      // Still enqueue a receipt job when bridge is up; also open browser for QR/fiscal/TSE text.
-      const result = await this.printBridge.tryEnqueue('receipt', order.id, 'receipt');
-      if (result.ok) {
-        this.showToast(this.translate.instant('ORDERS.PRINT_BRIDGE_SENT'), 'success');
-      } else {
-        this.showToast(this.translate.instant('ORDERS.PRINT_BRIDGE_OFFLINE'), 'error');
-      }
+      // Offline / error: continue to browser invoice without a bridge toast.
     }
 
     const settings = this.tenantSettings();
@@ -4680,6 +4672,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
     if (w) {
       w.document.write(html);
       w.document.close();
+    } else {
+      this.showToast(this.translate.instant('ORDERS.PRINT_POPUP_BLOCKED'), 'error');
     }
   }
 

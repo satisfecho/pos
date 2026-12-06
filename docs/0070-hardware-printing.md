@@ -95,8 +95,8 @@ python scripts\print-agent\print_agent.py
 3. On start, the agent prints the resolved **kitchen**, **bar**, and **receipt** targets (host:port and which env var was used). Confirm those match your LAN printers.
 4. Confirm **online** in Settings → Printing (`last_seen` within ~60s). The agent heartbeat also reports hosts / model probe into the agent list.
 5. In Settings → Printing, set **thermal paper width** (58 mm = 32 columns, 80 mm = 48 columns). Use **Test kitchen / bar / receipt** to enqueue sample jobs (`POST /print-jobs/test`).
-6. From Orders, print Factura / kitchen ticket - agent should claim the job without a browser print dialog.
-7. If agent is offline, UI falls back to `window.print()` and shows a bridge-offline warning.
+6. From Orders, **Print invoice / Factura** always opens the **browser** HTML invoice (`window.print()`). If an agent is online, a thermal **receipt** job may also enqueue (#529). Kitchen tickets prefer the agent; if the agent is offline, kitchen falls back to `window.print()` with a bridge-offline warning.
+7. If the invoice popup is blocked, the UI shows a clear toast (`ORDERS.PRINT_POPUP_BLOCKED`).
 
 ### Why printer IPs are env on the agent (not the cloud DB)
 

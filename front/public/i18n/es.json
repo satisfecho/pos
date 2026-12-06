@@ -1147,7 +1147,9 @@
     "COMBINE_FOR_PAYMENT": "Unir {{count}} para pagar",
     "COMBINE_CONFIRM_MESSAGE": "¿Unir {{count}} pedidos sin pagar ({{ids}}, total {{total}}) en una sola cuenta? Incluye Activos y No pagados. Las líneas pasan a un pedido. Luego una pre-cuenta / Factura y un cobro. No se pueden unir pedidos con pagos parciales.",
     "COMBINE_SUCCESS": "Unido en el pedido #{{id}}. Abra Pagar ahora para cobrar.",
-    "COMBINE_FAILED": "No se pudieron unir los pedidos de la mesa"
+    "COMBINE_FAILED": "No se pudieron unir los pedidos de la mesa",
+    "PRINT_POPUP_BLOCKED": "Permite ventanas emergentes para imprimir la factura e inténtalo de nuevo.",
+    "PRINT_BRIDGE_ALSO_SENT": "También encolado en el agente de impresión."
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",

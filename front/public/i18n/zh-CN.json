@@ -1290,7 +1290,9 @@
     "COMBINE_FOR_PAYMENT": "合并 {{count}} 笔以便收款",
     "COMBINE_CONFIRM_MESSAGE": "将 {{count}} 笔未付款订单（{{ids}}，合计 {{total}}）合并为一张账单？含进行中与未付款。明细并入一笔订单。然后打印预账单 / Factura 并一次收款。已有部分付款的订单不能合并。",
     "COMBINE_SUCCESS": "已合并为订单 #{{id}}。打开立即付款结算。",
-    "COMBINE_FAILED": "无法合并桌台订单"
+    "COMBINE_FAILED": "无法合并桌台订单",
+    "PRINT_POPUP_BLOCKED": "请允许弹出窗口以打印发票，然后重试。",
+    "PRINT_BRIDGE_ALSO_SENT": "已同时加入打印代理队列。"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",
