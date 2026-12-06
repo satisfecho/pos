@@ -109,6 +109,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#551](https://github.com/satisfecho/pos/issues/551) | P2 | Add to waitlist + show queue inside Reservations on `/waiter` - shipped |
 | [#554](https://github.com/satisfecho/pos/issues/554) | P2 | Picked up button only for takeaway / counter delivery orders - shipped |
 | [#555](https://github.com/satisfecho/pos/issues/555) | P2 | Configurable service run checklist + VIP/allergies + Done audit - shipped |
+| [#558](https://github.com/satisfecho/pos/issues/558) | P2 | Waitlist: show phone, WhatsApp link, soft-delete Remove |
 
 ## Related enhancements
 
@@ -117,6 +118,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Floor themes + overflow chrome: [#531](https://github.com/satisfecho/pos/issues/531) - shipped (`data-theme` tokens + `waiter-floor.theme.v1` prefs).
 - Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.
 - Waitlist on floor (thin integration of existing waitlist APIs): [#551](https://github.com/satisfecho/pos/issues/551) - shipped.
+- Waitlist phone + WhatsApp deep link + soft-delete Remove: [#558](https://github.com/satisfecho/pos/issues/558).
 - Takeaway / counter **Picked up** on floor (not dine-in Delivered #548): [#554](https://github.com/satisfecho/pos/issues/554) - shipped.
 - Service run checklist (tenant/flow/table config, VIP name, allergies, fulfillment log): [#555](https://github.com/satisfecho/pos/issues/555) - **shipped** (Settings → Service run; table detail block; append-only events). See `docs/0119-waiter-service-run.md`.
 
