@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.15",
+  "version": "2.3.16",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -10,6 +10,7 @@
     "test:seo-prerender": "node scripts/test-seo-prerender.mjs",
     "test:seo-sitemap": "node scripts/test-seo-sitemap-exhaustive.mjs",
     "test:seo-js-off": "node scripts/run-seo-js-off-ci.mjs",
+    "test:seo-production-acceptance": "node scripts/test-seo-production-acceptance.mjs",
     "serve:seo-static": "node scripts/serve-seo-static.mjs",
     "indexnow:submit": "node scripts/indexnow-submit.mjs",
     "watch": "ng build --watch --configuration development",

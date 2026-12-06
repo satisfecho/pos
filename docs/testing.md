@@ -430,6 +430,7 @@ BASE_URL=http://127.0.0.1:8765 npm run test:seo-sitemap --prefix front
 - `test:seo-sitemap` (#516) reads `/sitemap.xml` and asserts every canonical (200, lang, self-canonical, reciprocal hreflang, unique meta, JSON-LD parse, no private/alias URLs, internal links not 404). Included at the end of `test:seo-js-off`.
 - CWV measurement (not automated pass/fail): `docs/0117-seo-core-web-vitals.md`.
 - GHA: `.github/workflows/seo-js-off.yml` on front changes to `development` / `master`.
+- Live post-deploy gate (#513, public URLs only): `./scripts/seo-production-acceptance.sh` (or `npm run test:seo-production-acceptance --prefix front`). Host checks by default; tip registry nesting via `SEO_RUN_PRERENDER_SMOKE=1`.
 
 **Version in footer:**
 
@@ -884,6 +885,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
 | `test:seo-prerender` | `scripts/test-seo-prerender.mjs` (JS-off crawl smoke; set `STRICT_404=1` for prod-like 404) |
+| `test:seo-production-acceptance` | `scripts/test-seo-production-acceptance.mjs` (#513 live apex+www gate; wrapper `./scripts/seo-production-acceptance.sh`) |
 | `test:seo-sitemap` | `scripts/test-seo-sitemap-exhaustive.mjs` (#516: every sitemap `<loc>` en\|de\|es) |
 | `test:seo-js-off` | `scripts/run-seo-js-off-ci.mjs` (#505/#516: serve production-static dist + STRICT_404 smoke + exhaustive sitemap) |
 | `indexnow:submit` | `scripts/indexnow-submit.mjs` (optional IndexNow notify: explicit URLs only, dedupe, max 50, retries; `INDEXNOW_KEY` / `DRY_RUN=1`; runbook `docs/0110-seo-webmaster-submission-runbook.md` #507) |

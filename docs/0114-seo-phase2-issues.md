@@ -28,6 +28,7 @@ Related docs: [0055-public-seo.md](0055-public-seo.md), [0110-seo-webmaster-subm
 ```bash
 ./scripts/seo-production-acceptance.sh
 # Deploy CI: EXPECTED_COMMIT + EXPECTED_VERSION set from the shipped commit
+# Optional tip-of-tree nested STRICT_404 (after #514/#515 live): SEO_RUN_PRERENDER_SMOKE=1
 ```
 
-Wired in `.github/workflows/deploy-amvara9.yml` after the landing/API smoke step.
+Wired in `.github/workflows/deploy-amvara9.yml` after the landing/API smoke step. Default gate is host checks only; tip registry smoke stays in `test:seo-js-off`.

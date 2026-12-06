@@ -56,3 +56,7 @@ Same pattern: marketing paths return **200** with the SPA shell (`app-root` empt
 - `/blog` → `/news` 301 on nginx / `serve:seo-static`.
 - Local check without Docker prod rebuild: `production-static` dist + `npm run serve:seo-static` + `STRICT_404=1 npm run test:seo-prerender`.
 - Live `satisfecho.de` may still show the empty SPA shell until the prod front image is rebuilt from `development`.
+
+## Post-prerender production check (2026-12-05, #513)
+
+Direct `curl` to `/en/` on apex and www shows prerendered title, H1, and non-empty `app-root`. HTML is `no-cache`. Empty-shell rows above are historical. Use `./scripts/seo-production-acceptance.sh` as the ongoing gate; see `docs/0055-public-seo.md` (*Stale title / empty body*).

@@ -220,6 +220,13 @@ Platform signup monetization (`SAAS_PAYWALL_ENABLED`) defaults to **false** on a
 
 Once the GitHub Actions deploy job has finished, run smoke tests from a machine that can reach the production URL (e.g. your laptop, or a runner with network access to amvara9 / satisfecho.de).
 
+The Deploy workflow already runs a curl landing/API smoke plus the **SEO production acceptance gate** (#513: apex + www, discovery assets, JS-off HTML, optional `EXPECTED_COMMIT`). Re-run locally anytime:
+
+```bash
+# From repo root (public URLs only)
+./scripts/seo-production-acceptance.sh
+```
+
 **1. Landing (no credentials):**
 ```bash
 cd pos/front

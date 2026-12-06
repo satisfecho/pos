@@ -22,6 +22,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **SEO exhaustive sitemap regression (#516):** `npm run test:seo-sitemap` crawls every sitemap canonical (en/de/es) for JS-off HTML, lang/canonical/hreflang, uniqueness, JSON-LD parse, and internal-link 404s; wired into `test:seo-js-off`. CWV measurement procedure + dated snapshot: `docs/0117-seo-core-web-vitals.md`.
 - **Signup canonical (#515/#516):** `/signup` and `/{en\|de\|es}/signup` 301 to register (nginx + `serve:seo-static` + Angular `redirectTo`); signup removed from prerender and regenerated sitemap.
 
+## [2.3.16] - 2026-12-06
+
+### Added
+
+- **SEO production acceptance gate (#513):** After Deploy to amvara9 smoke, `./scripts/seo-production-acceptance.sh` (and `npm run test:seo-production-acceptance`) checks apex + www for discovery Content-Types, JS-off title/H1/app-root, real 404, Googlebot parity, and release fingerprints. Tip-of-tree prerender nesting stays opt-in (`SEO_RUN_PRERENDER_SMOKE=1`) so the default live gate can pass before later locale/canonical slices ship.
+
 ## [2.3.15] - 2026-12-06
 
 ### Added

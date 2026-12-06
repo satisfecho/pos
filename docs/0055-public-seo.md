@@ -109,7 +109,7 @@ BASE_URL=https://satisfecho.de STRICT_404=1 npm run test:seo-prerender --prefix 
 Post-deploy (and any time against live public URLs only):
 
 ```bash
-# Both apex + www; discovery assets; JS-off HTML; 404; UA parity; then STRICT_404 prerender smoke on apex
+# Both apex + www; discovery assets; JS-off HTML; 404; UA parity; release fingerprints
 ./scripts/seo-production-acceptance.sh
 
 # After a ship, pin the release (Deploy to amvara9 does this automatically):
@@ -118,6 +118,12 @@ EXPECTED_COMMIT=$(git rev-parse --short HEAD) EXPECTED_VERSION=$(node -p "requir
 ```
 
 Equivalent npm script: `npm run test:seo-production-acceptance --prefix front`.
+
+The gate asserts **live host** health (not tip-of-tree registry copy). Tip assertions (localized H1/meta, signup→register, etc.) stay in `npm run test:seo-js-off` against the built artifact. Optionally nest that smoke on live hosts after those slices ship:
+
+```bash
+SEO_RUN_PRERENDER_SMOKE=1 ./scripts/seo-production-acceptance.sh
+```
 
 The **Deploy to amvara9** workflow runs this after the basic landing/API smoke so a bad SEO deploy fails the job.
 

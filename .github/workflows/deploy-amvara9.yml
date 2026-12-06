@@ -9,6 +9,7 @@
 # expired Actions artifacts — refresh with scripts/refresh-expired-marketing-artifacts.sh).
 # CI rsync runs after git reset so bundles are not wiped (--delete removes dropped slugs).
 # Smoke test uses SMOKE_TEST_BASE_URL (default https://www.satisfecho.de) so SSL validates.
+# After basic smoke, SEO production acceptance (#513) hits apex + www and fails the deploy on critical SEO regressions.
 
 name: Deploy to amvara9
 
@@ -145,3 +146,21 @@ jobs:
           done
           [ -n "$HEALTH_OK" ] || (echo "API health failed after retries"; exit 1)
           echo "Smoke test passed."
+
+      - name: SEO production acceptance (apex + www)
+        env:
+          SEO_PROD_HOSTS: https://satisfecho.de,https://www.satisfecho.de
+          SEO_CANONICAL_ORIGIN: https://satisfecho.de
+          EXPECTED_COMMIT: ${{ github.sha }}
+          SEO_FEATURE_LIMIT: "3"
+          SEO_ACCEPTANCE_RETRIES: "6"
+          SEO_ACCEPTANCE_RETRY_MS: "15000"
+        run: |
+          # Short SHA matches landing footer (git rev-parse --short); full sha also prefix-matches.
+          SHORT="$(echo "${EXPECTED_COMMIT}" | cut -c1-9)"
+          export EXPECTED_COMMIT="$SHORT"
+          if [[ -f front/package.json ]]; then
+            export EXPECTED_VERSION="$(node -p "require('./front/package.json').version")"
+          fi
+          echo "SEO acceptance EXPECTED_COMMIT=$EXPECTED_COMMIT EXPECTED_VERSION=${EXPECTED_VERSION:-unset}"
+          bash scripts/seo-production-acceptance.sh
