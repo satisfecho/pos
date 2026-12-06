@@ -30,9 +30,9 @@ LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:4202 \
 # Or: npm run capture-reports-payment --prefix front
 ```
 
-### MCP / Claude settings only (#495)
+### MCP / Agents settings only (#495, #538)
 
-Captures Settings → MCP / Claude and redacts `smcp_…` secrets in the DOM before saving:
+Captures Settings → MCP / Agents and redacts `smcp_…` secrets in the DOM before saving:
 
 ```bash
 LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:14202 \

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Capture Settings → MCP / Claude screenshots for docs/0108 (#495).
+ * Capture Settings → MCP / Agents screenshots for docs/0108 (#495, #538).
  * Redacts smcp_ secrets and long Bearer tokens in the DOM before capture.
  *
  * Usage (from repo root):
@@ -157,7 +157,7 @@ async function main() {
     } else {
       await page.evaluate(() => {
         const el = [...document.querySelectorAll('button, a')].find((b) =>
-          /mcp\s*\/\s*claude|mcp|claude/i.test(b.textContent || ''),
+          /mcp\s*\/\s*(agents|claude)|mcp|agents/i.test(b.textContent || ''),
         );
         el?.click();
       });

@@ -27,7 +27,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md), support WhatsApp [0106](0106-platform-support-whatsapp-contacts.md) |
 | Manage multi-location restaurant groups | [0054-restaurant-groups.md](0054-restaurant-groups.md) |
 | Rate limits (production) | [0020-rate-limiting-production.md](0020-rate-limiting-production.md) |
-| Tenant MCP / Claude API keys (#494) | [0108-tenant-mcp.md](0108-tenant-mcp.md) |
+| Tenant MCP / agent API keys (#494, #538) | [0108-tenant-mcp.md](0108-tenant-mcp.md) |
 | Capture screenshots | [screenshots/how-to-capture-screenshots-automatically.md](screenshots/how-to-capture-screenshots-automatically.md) |
 | Screenshot inventory | [screenshots/README.md](screenshots/README.md) |
 | Record short promo videos (Puppeteer + copyleft bed) | [0075-promo-videos.md](0075-promo-videos.md) |

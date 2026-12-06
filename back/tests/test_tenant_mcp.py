@@ -380,6 +380,31 @@ class TestTenantMcp(PgClientTestCase):
         blob = str(events)
         self.assertNotIn(raw, blob)
 
+    def test_list_keys_active_before_revoked_and_client_config_neutral(self) -> None:
+        """#538: revoked keys sort last; client_config exposes agent-neutral mcp_remote."""
+        headers = _bearer_headers(self.owner_a)
+        older = self._create_key(headers=headers)
+        newer = self._create_key(headers=headers)
+        self.assertIn("mcp_remote", newer.get("client_config") or {})
+        self.assertIn("claude_desktop_mcp_remote", newer.get("client_config") or {})
+        rev = self.client.delete(f"/tenant/mcp/keys/{newer['id']}", headers=headers)
+        self.assertEqual(rev.status_code, 200, rev.text)
+
+        listed = self.client.get("/tenant/mcp/keys", headers=headers)
+        self.assertEqual(listed.status_code, 200, listed.text)
+        rows = listed.json()
+        self.assertGreaterEqual(len(rows), 2)
+        actives = [r for r in rows if r.get("active")]
+        revoked = [r for r in rows if not r.get("active")]
+        self.assertTrue(actives)
+        self.assertTrue(revoked)
+        # All active ids appear before any revoked id in the response order
+        first_revoked_idx = next(i for i, r in enumerate(rows) if not r.get("active"))
+        self.assertTrue(all(r.get("active") for r in rows[:first_revoked_idx]))
+        self.assertTrue(all(not r.get("active") for r in rows[first_revoked_idx:]))
+        self.assertIn(older["id"], {r["id"] for r in actives})
+        self.assertIn(newer["id"], {r["id"] for r in revoked})
+
 
 if __name__ == "__main__":
     unittest.main()

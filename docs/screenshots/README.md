@@ -72,9 +72,9 @@ Operator dashboard at `/platform`. See [docs/0059-platform-operator-portal.md](.
 
 ![Platform operator dashboard](platform.png)
 
-### MCP / Claude (Settings)
+### MCP / Agents (Settings)
 
-Settings → MCP / Claude (`/settings#mcp`). Secrets (`smcp_…`) are redacted in captures. See [docs/0108-tenant-mcp.md](../0108-tenant-mcp.md) (#495).
+Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted in captures. See [docs/0108-tenant-mcp.md](../0108-tenant-mcp.md) (#495, #538).
 
 ![MCP settings overview](mcp-settings-overview.png)
 

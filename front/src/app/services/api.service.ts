@@ -1099,15 +1099,20 @@ export interface McpSettings {
   rate_limits?: McpRateLimits;
 }
 
+export interface McpRemoteSnippet {
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+}
+
 export interface McpClientConfig {
   transport: string;
   url: string;
   headers: Record<string, string>;
-  claude_desktop_mcp_remote?: {
-    command: string;
-    args: string[];
-    env: Record<string, string>;
-  };
+  /** Agent-neutral mcp-remote bridge snippet */
+  mcp_remote?: McpRemoteSnippet;
+  /** Alias of mcp_remote for older clients / docs */
+  claude_desktop_mcp_remote?: McpRemoteSnippet;
   rate_limits?: McpRateLimits;
 }
 

@@ -29,6 +29,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 
+## [2.3.25] - 2026-12-06
+
+### Changed
+
+- **MCP settings agent-neutral copy and key order (#538):** Settings → MCP / Agents lists active keys first and revoked keys under a separate heading; copy and supported-agents list are vendor-neutral (open-source clients first, then commercial including Claude and Cursor/Grok). Client config exposes `mcp_remote` (Claude Desktop name kept as alias). Docs and i18n updated.
+
 ## [2.3.24] - 2026-12-06
 
 ### Fixed

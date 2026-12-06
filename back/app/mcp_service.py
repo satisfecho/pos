@@ -123,10 +123,19 @@ def audit_to_dict(row: models.TenantMcpAudit) -> dict[str, Any]:
 
 
 def list_keys(session: Session, tenant_id: int, *, include_revoked: bool = True) -> list[models.TenantMcpKey]:
+    """List keys with active (non-revoked) first, then revoked.
+
+    Secondary order: last_used_at desc (nulls last), then created_at desc.
+    """
     stmt = select(models.TenantMcpKey).where(models.TenantMcpKey.tenant_id == tenant_id)
     if not include_revoked:
         stmt = stmt.where(models.TenantMcpKey.revoked_at.is_(None))
-    stmt = stmt.order_by(models.TenantMcpKey.created_at.desc())
+    # revoked_at IS NOT NULL → True sorts after False (active first)
+    stmt = stmt.order_by(
+        models.TenantMcpKey.revoked_at.is_not(None).asc(),
+        models.TenantMcpKey.last_used_at.desc().nulls_last(),
+        models.TenantMcpKey.created_at.desc(),
+    )
     return list(session.exec(stmt).all())
 
 
@@ -302,21 +311,25 @@ def mcp_server_url() -> str:
 def client_config_snippet(raw_secret: str | None = None) -> dict[str, Any]:
     url = mcp_server_url()
     token_placeholder = raw_secret or "<YOUR_MCP_KEY>"
+    mcp_remote = {
+        "command": "npx",
+        "args": [
+            "-y",
+            "mcp-remote",
+            url,
+            "--header",
+            "Authorization:${AUTH_HEADER}",
+        ],
+        "env": {"AUTH_HEADER": f"Bearer {token_placeholder}"},
+    }
     return {
         "transport": "streamable-http",
         "url": url,
         "headers": {"Authorization": f"Bearer {token_placeholder}"},
-        "claude_desktop_mcp_remote": {
-            "command": "npx",
-            "args": [
-                "-y",
-                "mcp-remote",
-                url,
-                "--header",
-                "Authorization:${AUTH_HEADER}",
-            ],
-            "env": {"AUTH_HEADER": f"Bearer {token_placeholder}"},
-        },
+        # Agent-neutral bridge snippet (any MCP client that can spawn mcp-remote)
+        "mcp_remote": mcp_remote,
+        # Alias kept for older docs / snippets that used the Claude Desktop name
+        "claude_desktop_mcp_remote": mcp_remote,
         "rate_limits": {
             "per_key_per_minute": settings.rate_limit_mcp_per_key_per_minute,
             "per_key_per_hour": settings.rate_limit_mcp_per_key_per_hour,
