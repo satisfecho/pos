@@ -2838,7 +2838,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Comma-separated short reminders",
     "SERVICE_RUN_REMOVE_STEP": "Remove step",
     "SERVICE_RUN_ADD_STEP": "Add step",
-    "SERVICE_RUN_SAVE_STEPS": "Save steps"
+    "SERVICE_RUN_SAVE_STEPS": "Save steps",
+    "WAITER_FLOOR_RECENT_ORDERS": "ویٹر فلور آرڈر کی تاریخ",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "ویٹر فلور ٹیبل تفصیل پر کتنے پرانے آرڈر دکھائیں۔ ڈیفالٹ 5۔ 0 فہرست چھپاتا ہے۔ زیادہ سے زیادہ 20۔",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "دکھانے والے حالیہ آرڈر (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "e.g. nuts, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Save allergies",
     "SERVICE_RUN_FAIL": "Could not update service step",
-    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies"
+    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies",
+    "NEW_ORDER": "نیا آرڈر",
+    "NEW_ORDER_OPENING": "کھل رہا ہے…",
+    "RECENT_ORDERS": "حالیہ آرڈرز",
+    "RECENT_ORDERS_EMPTY": "اس ٹیبل کے لیے ابھی تک کوئی پرانا آرڈر نہیں۔"
   }
 }

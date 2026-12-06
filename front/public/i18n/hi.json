@@ -2981,7 +2981,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Comma-separated short reminders",
     "SERVICE_RUN_REMOVE_STEP": "Remove step",
     "SERVICE_RUN_ADD_STEP": "Add step",
-    "SERVICE_RUN_SAVE_STEPS": "Save steps"
+    "SERVICE_RUN_SAVE_STEPS": "Save steps",
+    "WAITER_FLOOR_RECENT_ORDERS": "वेटर फ्लोर ऑर्डर इतिहास",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "वेटर फ्लोर टेबल विवरण पर कितने पिछले ऑर्डर दिखाएँ। डिफ़ॉल्ट 5। 0 सूची छिपाता है। अधिकतम 20।",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "दिखाने योग्य हाल के ऑर्डर (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "e.g. nuts, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Save allergies",
     "SERVICE_RUN_FAIL": "Could not update service step",
-    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies"
+    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies",
+    "NEW_ORDER": "नया ऑर्डर",
+    "NEW_ORDER_OPENING": "खुल रहा है…",
+    "RECENT_ORDERS": "हाल के ऑर्डर",
+    "RECENT_ORDERS_EMPTY": "इस टेबल के लिए अभी तक कोई पिछला ऑर्डर नहीं।"
   }
 }

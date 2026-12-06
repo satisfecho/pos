@@ -5131,8 +5131,12 @@ def get_tenant_settings(
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
     from .staff_home import tenant_staff_home_mode
+    from .waiter_floor_settings import tenant_waiter_floor_recent_orders_limit
 
     tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
+    tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
+        tenant
+    )
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -5849,6 +5853,13 @@ def update_tenant_settings(
             )
         tenant.staff_home_mode = normalize_staff_home_mode(raw_home)
 
+    if tenant_update.waiter_floor_recent_orders_limit is not None:
+        from .waiter_floor_settings import clamp_waiter_floor_recent_orders_limit
+
+        tenant.waiter_floor_recent_orders_limit = clamp_waiter_floor_recent_orders_limit(
+            tenant_update.waiter_floor_recent_orders_limit
+        )
+
     if tenant_update.billing_customer_import_match is not None:
         from .billing_customers_csv_import import (
             VALID_MATCH_MODES,
@@ -5974,8 +5985,12 @@ def update_tenant_settings(
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
     from .staff_home import tenant_staff_home_mode
+    from .waiter_floor_settings import tenant_waiter_floor_recent_orders_limit
 
     tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
+    tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
+        tenant
+    )
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)

@@ -295,6 +295,8 @@ class Tenant(SQLModel, table=True):
     price_display_mode: str = Field(default="inclusive", max_length=16)
     # Staff landing after login / brand home (#510/#523): dashboard | tables_canvas | waiter_floor
     staff_home_mode: str = Field(default="dashboard", max_length=32)
+    # Waiter floor table detail: recent order history rows (#547); 0 hides; clamp 0-20
+    waiter_floor_recent_orders_limit: int = Field(default=5)
     # Billing customer CSV import match precedence (#467): email_then_tax_id (default) | tax_id_then_email
     billing_customer_import_match: str = Field(default="email_then_tax_id", max_length=32)
 
@@ -2383,6 +2385,8 @@ class TenantUpdate(SQLModel):
     price_display_mode: str | None = None
     # dashboard (default) | tables_canvas | waiter_floor — staff login / brand home (#510/#523)
     staff_home_mode: str | None = None
+    # Waiter floor recent order history rows (#547); 0-20; default 5
+    waiter_floor_recent_orders_limit: int | None = None
     # email_then_tax_id (default) | tax_id_then_email — billing customer CSV upsert (#467)
     billing_customer_import_match: str | None = None
 

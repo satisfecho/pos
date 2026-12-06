@@ -11,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -115,9 +115,9 @@ const WAITER_COLORS = [
 const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway', 'take-away']);
 
 /**
- * Waiter floor hub (#520/#521/#528/#539/#548/#551/#554): live table status, left canvas + right
- * dual collapsible panels (reservations + waitlist + kitchen/orders), table detail + compact
- * edit-order / Delivered (dine-in) + Picked up (takeaway) surface. No layout edit,
+ * Waiter floor hub (#520/#521/#528/#539/#547/#548/#551/#554): live table status, left canvas + right
+ * dual collapsible panels (reservations + waitlist + kitchen/orders), table detail + New order /
+ * recent history + compact edit-order / Delivered (dine-in) + Picked up (takeaway). No layout edit,
  * shape palette, or QR print chrome.
  */
 @Component({
@@ -630,13 +630,60 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 </div>
               }
             } @else {
-              <p class="side-panel-empty" data-testid="waiter-floor-table-detail-no-order">
-                {{ 'WAITER_FLOOR.TABLE_DETAIL_NO_ORDER' | translate }}
-              </p>
+              <div class="table-detail-no-order" data-testid="waiter-floor-table-detail-no-order">
+                <p class="side-panel-empty">{{ 'WAITER_FLOOR.TABLE_DETAIL_NO_ORDER' | translate }}</p>
+                @if (canOpenStaffOrders()) {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm table-detail-new-order"
+                    (click)="startNewOrder(sel)"
+                    [disabled]="newOrderOpening() || sel.id == null"
+                    data-testid="waiter-floor-new-order"
+                  >
+                    @if (newOrderOpening()) {
+                      {{ 'WAITER_FLOOR.NEW_ORDER_OPENING' | translate }}
+                    } @else {
+                      {{ 'WAITER_FLOOR.NEW_ORDER' | translate }}
+                    }
+                  </button>
+                }
+              </div>
+            }
+            @if (recentOrdersLimit() > 0) {
+              <div class="table-detail-history" data-testid="waiter-floor-recent-orders">
+                <div class="table-detail-history-title">{{ 'WAITER_FLOOR.RECENT_ORDERS' | translate }}</div>
+                @if (recentOrdersForSelected().length === 0) {
+                  <p class="side-panel-empty table-detail-history-empty" data-testid="waiter-floor-recent-orders-empty">
+                    {{ 'WAITER_FLOOR.RECENT_ORDERS_EMPTY' | translate }}
+                  </p>
+                } @else {
+                  <ul class="table-detail-history-list" data-testid="waiter-floor-recent-orders-list">
+                    @for (hist of recentOrdersForSelected(); track hist.id) {
+                      <li>
+                        <button
+                          type="button"
+                          class="table-detail-history-row"
+                          (click)="openRecentOrder(hist, sel)"
+                          [attr.data-testid]="'waiter-floor-recent-order-' + hist.id"
+                        >
+                          <span class="history-row-main">
+                            <span class="history-time">{{ formatOrderShortTime(hist.created_at) }}</span>
+                            <span class="history-status">{{ hist.status }}</span>
+                          </span>
+                          <span class="history-row-meta">
+                            <span class="history-amount">{{ formatCents(hist.total_cents) }}</span>
+                            <span class="history-summary">{{ orderHistorySummary(hist) }}</span>
+                          </span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
             }
             @if (canOpenStaffOrders()) {
               <a
-                class="btn btn-primary btn-sm table-detail-escape"
+                class="btn btn-secondary btn-sm table-detail-escape"
                 [routerLink]="['/staff/orders']"
                 [queryParams]="fullOrdersQueryParams(sel)"
                 data-testid="waiter-floor-open-full-orders"
@@ -1640,6 +1687,86 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       text-align: center;
       text-decoration: none;
     }
+    .table-detail-no-order {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .table-detail-new-order {
+      width: 100%;
+    }
+    .table-detail-history {
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.65rem;
+      padding: 0.55rem 0.65rem;
+      background: var(--color-subtle, #f9fafb);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .table-detail-history-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--color-text, #111827);
+    }
+    .table-detail-history-empty {
+      margin: 0;
+      font-size: 0.78rem;
+    }
+    .table-detail-history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .table-detail-history-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.15rem;
+      padding: 0.4rem 0.45rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.45rem;
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111827);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+    .table-detail-history-row:hover,
+    .table-detail-history-row:focus-visible {
+      border-color: var(--color-primary, #2563eb);
+      outline: none;
+    }
+    .history-row-main,
+    .history-row-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+    }
+    .history-time {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-status {
+      text-transform: lowercase;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .history-amount {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-summary {
+      color: var(--color-text-muted, #6b7280);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 55%;
+    }
     .table-detail-order-actions {
       margin-top: 0.5rem;
       display: flex;
@@ -1895,6 +2022,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   private permissions = inject(PermissionService);
   private viewPrefs = inject(WaiterFloorViewPreferenceService);
   private translate = inject(TranslateService);
+  private router = inject(Router);
 
   @ViewChild('canvasArea') canvasArea?: ElementRef<HTMLElement>;
 
@@ -1905,6 +2033,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   selectedTableId = signal<number | null>(null);
   /** Compact in-rail edit surface for open order (#548). */
   editOrderOpen = signal(false);
+  /** Opening staff menu for New order (#547). */
+  newOrderOpening = signal(false);
+  /** Tenant setting: recent history rows on table detail (#547); 0 hides. */
+  recentOrdersLimit = signal(5);
   /** Email invoice modal for selected table order (#549). */
   emailInvoiceOrder = signal<Order | null>(null);
   emailInvoiceTo = '';
@@ -2089,6 +2221,24 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return this.openOrders().find((o) => o.id === target.orderId) ?? null;
   });
 
+  /** Recent orders for the selected table (excludes current open order); newest first (#547). */
+  recentOrdersForSelected = computed((): Order[] => {
+    const table = this.selectedTable();
+    const limit = this.recentOrdersLimit();
+    if (!table?.id || limit <= 0) return [];
+    const activeId = this.selectedOrder()?.id ?? null;
+    const tableId = table.id;
+    return this.openOrders()
+      .filter((o) => o.table_id === tableId && o.id !== activeId)
+      .slice()
+      .sort((a, b) => {
+        const ta = a.created_at || '';
+        const tb = b.created_at || '';
+        return tb.localeCompare(ta);
+      })
+      .slice(0, limit);
+  });
+
   /** Compact waiting/next cues for the kitchen/bar/orders strip (#528 / #546). */
   stripCues = computed((): StripCue[] => {
     const nowMs = this.nowTick();
@@ -2199,11 +2349,13 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     this.api.getTenantSettings().subscribe({
       next: (s) => {
         this.tenantTimezone.set(s.timezone?.trim() || null);
+        this.recentOrdersLimit.set(this.clampRecentOrdersLimit(s.waiter_floor_recent_orders_limit));
         this.loadReservations(true);
         this.loadWaitlist(true);
       },
       error: () => {
         this.tenantTimezone.set(null);
+        this.recentOrdersLimit.set(5);
         this.loadReservations(true);
         this.loadWaitlist(true);
       },
@@ -3101,6 +3253,64 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       return { focusOrder: target.orderId, table: table.id! };
     }
     return { focusTableId: table.id!, table: table.id! };
+  }
+
+  private clampRecentOrdersLimit(raw: number | null | undefined): number {
+    const n = typeof raw === 'number' && Number.isFinite(raw) ? Math.trunc(raw) : 5;
+    return Math.max(0, Math.min(20, n));
+  }
+
+  /**
+   * New order for empty table (#547): same staff-menu create flow as Tables / Orders.
+   * Opens menu in a new tab so Waiter floor stays open.
+   */
+  startNewOrder(table: CanvasTable): void {
+    if (!this.canOpenStaffOrders() || table.id == null || this.newOrderOpening()) return;
+    this.newOrderOpening.set(true);
+    this.api.getStaffMenuToken(table.id).subscribe({
+      next: (res) => {
+        this.newOrderOpening.set(false);
+        const url = `${window.location.origin}/menu/${res.table_token}?staff_access=${encodeURIComponent(res.token)}`;
+        window.open(url, '_blank');
+      },
+      error: (err) => {
+        this.newOrderOpening.set(false);
+        this.showToast(this.apiErr.fromHttpError(err, 'ORDERS.OPEN_MENU_ERROR'), 'error');
+      },
+    });
+  }
+
+  formatOrderShortTime(iso: string | null | undefined): string {
+    if (!iso) return '—';
+    try {
+      const raw =
+        iso.endsWith('Z') || iso.includes('+') || iso.includes('-', 10) ? iso : `${iso}Z`;
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+    } catch {
+      return '—';
+    }
+  }
+
+  orderHistorySummary(order: Order): string {
+    const lines = (order.items || [])
+      .filter((i) => !i.removed_by_customer && i.status !== 'cancelled')
+      .slice(0, 2)
+      .map((i) => `${i.quantity}× ${i.product_name}`);
+    if (lines.length === 0) return `#${order.id}`;
+    const more =
+      (order.items || []).filter((i) => !i.removed_by_customer && i.status !== 'cancelled')
+        .length > 2;
+    return more ? `${lines.join(', ')}…` : lines.join(', ');
+  }
+
+  /** History row tap: staff Orders with focus (edit popover covers the active open order) (#547/#548). */
+  openRecentOrder(order: Order, table: CanvasTable): void {
+    if (!this.canOpenStaffOrders() || table.id == null || order.id == null) return;
+    void this.router.navigate(['/staff/orders'], {
+      queryParams: { focusOrder: order.id, table: table.id },
+    });
   }
 
   private staffOrderTarget(table: CanvasTable): { orderId: number; tableId: number } | null {

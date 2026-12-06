@@ -2981,7 +2981,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Comma-separated short reminders",
     "SERVICE_RUN_REMOVE_STEP": "Remove step",
     "SERVICE_RUN_ADD_STEP": "Add step",
-    "SERVICE_RUN_SAVE_STEPS": "Save steps"
+    "SERVICE_RUN_SAVE_STEPS": "Save steps",
+    "WAITER_FLOOR_RECENT_ORDERS": "Historial de comandes a la planta de cambrer",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "Quantes comandes anteriors mostrar al detall de taula de la planta de cambrer. Per defecte 5. 0 amaga la llista. Màxim 20.",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Comandes recents a mostrar (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "e.g. nuts, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Save allergies",
     "SERVICE_RUN_FAIL": "Could not update service step",
-    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies"
+    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies",
+    "NEW_ORDER": "Nova comanda",
+    "NEW_ORDER_OPENING": "Obrint…",
+    "RECENT_ORDERS": "Comandes recents",
+    "RECENT_ORDERS_EMPTY": "Encara no hi ha comandes anteriors en aquesta taula."
   }
 }

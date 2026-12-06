@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#548/#554/#546) - left canvas + right dual panels,
+ * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#547/#548/#554/#546) - left canvas + right dual panels,
  * collapsible reservations + kitchen/orders (table + waiting meta), table select stays on /waiter,
- * edit-order / Delivered (dine-in) + takeaway Picked up, pan/zoom restore.
+ * New order CTA + recent history when empty, edit-order / Delivered (dine-in) + takeaway Picked up, pan/zoom restore.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -481,6 +481,90 @@ async function main() {
       console.log('FAIL: Reservations/strip still visible while table selected:', hubWhileSelected);
       await browser.close();
       process.exit(1);
+    }
+
+    // New order CTA + recent history (#547): empty open-order state shows New order; history block when limit > 0.
+    const newOrderHistory = await page.evaluate(() => {
+      const noOrder = !!document.querySelector('[data-testid="waiter-floor-table-detail-no-order"]');
+      const newOrderBtn = !!document.querySelector('[data-testid="waiter-floor-new-order"]');
+      const openOrder = !!document.querySelector('[data-testid="waiter-floor-table-detail-order"]');
+      const editOrder = !!document.querySelector('[data-testid="waiter-floor-edit-order"]');
+      const history = !!document.querySelector('[data-testid="waiter-floor-recent-orders"]');
+      const historyList = !!document.querySelector('[data-testid="waiter-floor-recent-orders-list"]');
+      const historyEmpty = !!document.querySelector('[data-testid="waiter-floor-recent-orders-empty"]');
+      return { noOrder, newOrderBtn, openOrder, editOrder, history, historyList, historyEmpty };
+    });
+    if (newOrderHistory.noOrder && !newOrderHistory.newOrderBtn) {
+      console.log('FAIL: Empty table detail missing New order CTA (#547):', newOrderHistory);
+      await browser.close();
+      process.exit(1);
+    }
+    if (newOrderHistory.history && !(newOrderHistory.historyList || newOrderHistory.historyEmpty)) {
+      console.log('FAIL: Recent orders block has neither list nor empty (#547):', newOrderHistory);
+      await browser.close();
+      process.exit(1);
+    }
+    if (newOrderHistory.noOrder) {
+      console.log('   New order CTA OK on empty table (#547)');
+    } else {
+      console.log('   Table has open order (New order CTA N/A); history block:', newOrderHistory.history);
+    }
+    // Also probe a free table when the first tap landed on an occupied one.
+    if (!newOrderHistory.noOrder) {
+      const freeTableId = await page.evaluate(async () => {
+        try {
+          const res = await fetch('/api/tables/with-status', { credentials: 'include' });
+          if (!res.ok) return null;
+          const tables = await res.json();
+          const hit = (tables || []).find(
+            (t) =>
+              t.id != null &&
+              (t.active_order_id == null || t.active_order_id <= 0) &&
+              (t.operational_status === 'free' || t.operational_status === 'available' || !t.is_active)
+          );
+          return hit?.id ?? null;
+        } catch {
+          return null;
+        }
+      });
+      if (freeTableId != null) {
+        const freeSel = `[data-testid="waiter-floor-table-${freeTableId}"]`;
+        const freeEl = await page.$(freeSel);
+        if (freeEl) {
+          await freeEl.click();
+          await sleep(600);
+          const emptyCta = await page.evaluate(() => ({
+            noOrder: !!document.querySelector('[data-testid="waiter-floor-table-detail-no-order"]'),
+            newOrderBtn: !!document.querySelector('[data-testid="waiter-floor-new-order"]'),
+            history: !!document.querySelector('[data-testid="waiter-floor-recent-orders"]'),
+            path: location.pathname,
+          }));
+          if (emptyCta.path !== '/waiter') {
+            console.log('FAIL: Free-table tap left /waiter (#547):', emptyCta);
+            await browser.close();
+            process.exit(1);
+          }
+          if (emptyCta.noOrder && !emptyCta.newOrderBtn) {
+            console.log('FAIL: Free table missing New order CTA (#547):', emptyCta);
+            await browser.close();
+            process.exit(1);
+          }
+          if (emptyCta.noOrder) {
+            console.log('   Free-table New order CTA OK (#547)');
+          }
+          // Reselect occupied table for subsequent edit-order checks when available.
+          if (occupiedTableId != null) {
+            const reSel = `[data-testid="waiter-floor-table-${occupiedTableId}"]`;
+            const reEl = await page.$(reSel);
+            if (reEl) {
+              await reEl.click();
+              await sleep(500);
+            }
+          }
+        }
+      } else {
+        console.log('   No free table to assert New order CTA (#547 soft-pass)');
+      }
     }
 
     // Service run checklist (#555): when feature is on and visit is active, Done advances the step.

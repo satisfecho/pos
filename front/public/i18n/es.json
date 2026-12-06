@@ -2838,7 +2838,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Separados por comas",
     "SERVICE_RUN_REMOVE_STEP": "Quitar paso",
     "SERVICE_RUN_ADD_STEP": "Añadir paso",
-    "SERVICE_RUN_SAVE_STEPS": "Guardar pasos"
+    "SERVICE_RUN_SAVE_STEPS": "Guardar pasos",
+    "WAITER_FLOOR_RECENT_ORDERS": "Historial de pedidos en planta de camarero",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "Cuántos pedidos anteriores mostrar en el detalle de mesa de la planta de camarero. Por defecto 5. 0 oculta la lista. Máximo 20.",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Pedidos recientes a mostrar (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "p. ej. frutos secos, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Guardar alergias",
     "SERVICE_RUN_FAIL": "No se pudo actualizar el paso",
-    "SERVICE_RUN_ALLERGY_FAIL": "No se pudieron guardar las alergias"
+    "SERVICE_RUN_ALLERGY_FAIL": "No se pudieron guardar las alergias",
+    "NEW_ORDER": "Nuevo pedido",
+    "NEW_ORDER_OPENING": "Abriendo…",
+    "RECENT_ORDERS": "Pedidos recientes",
+    "RECENT_ORDERS_EMPTY": "Aún no hay pedidos anteriores en esta mesa."
   }
 }

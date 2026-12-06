@@ -2981,7 +2981,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Comma-separated short reminders",
     "SERVICE_RUN_REMOVE_STEP": "Remove step",
     "SERVICE_RUN_ADD_STEP": "Add step",
-    "SERVICE_RUN_SAVE_STEPS": "Save steps"
+    "SERVICE_RUN_SAVE_STEPS": "Save steps",
+    "WAITER_FLOOR_RECENT_ORDERS": "服务员平面图订单历史",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "在服务员平面图桌台详情中显示多少条历史订单。默认 5。设为 0 可隐藏列表。最多 20。",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "显示的近期订单数（0-20）"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "e.g. nuts, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Save allergies",
     "SERVICE_RUN_FAIL": "Could not update service step",
-    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies"
+    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies",
+    "NEW_ORDER": "新订单",
+    "NEW_ORDER_OPENING": "正在打开…",
+    "RECENT_ORDERS": "近期订单",
+    "RECENT_ORDERS_EMPTY": "此桌尚无历史订单。"
   }
 }

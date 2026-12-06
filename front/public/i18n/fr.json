@@ -2785,7 +2785,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Comma-separated short reminders",
     "SERVICE_RUN_REMOVE_STEP": "Remove step",
     "SERVICE_RUN_ADD_STEP": "Add step",
-    "SERVICE_RUN_SAVE_STEPS": "Save steps"
+    "SERVICE_RUN_SAVE_STEPS": "Save steps",
+    "WAITER_FLOOR_RECENT_ORDERS": "Historique des commandes (plan serveur)",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "Nombre de commandes passées affichées dans le détail de table du plan serveur. Défaut 5. 0 masque la liste. Maximum 20.",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Commandes récentes à afficher (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "e.g. nuts, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Save allergies",
     "SERVICE_RUN_FAIL": "Could not update service step",
-    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies"
+    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies",
+    "NEW_ORDER": "Nouvelle commande",
+    "NEW_ORDER_OPENING": "Ouverture…",
+    "RECENT_ORDERS": "Commandes récentes",
+    "RECENT_ORDERS_EMPTY": "Pas encore de commandes passées pour cette table."
   }
 }

@@ -3015,7 +3015,10 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "WAITER_FLOOR_RECENT_ORDERS": "Waiter floor order history",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "How many past orders to show on Waiter floor table detail. Default 5. Set 0 to hide the list. Maximum 20.",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Recent orders to show (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "e.g. nuts, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Save allergies",
     "SERVICE_RUN_FAIL": "Could not update service step",
-    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies"
+    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies",
+    "NEW_ORDER": "New order",
+    "NEW_ORDER_OPENING": "Opening…",
+    "RECENT_ORDERS": "Recent orders",
+    "RECENT_ORDERS_EMPTY": "No past orders for this table yet."
   }
 }

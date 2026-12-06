@@ -2779,7 +2779,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Kommagetrennt",
     "SERVICE_RUN_REMOVE_STEP": "Schritt entfernen",
     "SERVICE_RUN_ADD_STEP": "Schritt hinzufügen",
-    "SERVICE_RUN_SAVE_STEPS": "Schritte speichern"
+    "SERVICE_RUN_SAVE_STEPS": "Schritte speichern",
+    "WAITER_FLOOR_RECENT_ORDERS": "Kellner-Grundriss Bestellverlauf",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "Wie viele frühere Bestellungen in der Tischdetailansicht des Kellner-Grundrisses angezeigt werden. Standard 5. 0 blendet die Liste aus. Maximum 20.",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Anzuzeigende letzte Bestellungen (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "z. B. Nüsse, Gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Allergien speichern",
     "SERVICE_RUN_FAIL": "Schritt konnte nicht aktualisiert werden",
-    "SERVICE_RUN_ALLERGY_FAIL": "Allergien konnten nicht gespeichert werden"
+    "SERVICE_RUN_ALLERGY_FAIL": "Allergien konnten nicht gespeichert werden",
+    "NEW_ORDER": "Neue Bestellung",
+    "NEW_ORDER_OPENING": "Öffnen…",
+    "RECENT_ORDERS": "Letzte Bestellungen",
+    "RECENT_ORDERS_EMPTY": "Noch keine früheren Bestellungen für diesen Tisch."
   }
 }

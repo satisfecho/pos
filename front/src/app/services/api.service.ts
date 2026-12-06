@@ -2262,6 +2262,8 @@ export interface TenantSettings {
   price_display_mode?: 'inclusive' | 'exclusive' | string | null;
   /** dashboard (default) | tables_canvas | waiter_floor — staff login / brand home (#510/#523) */
   staff_home_mode?: 'dashboard' | 'tables_canvas' | 'waiter_floor' | string | null;
+  /** Waiter floor table detail: recent order history rows (#547). 0-20; default 5; 0 hides. */
+  waiter_floor_recent_orders_limit?: number | null;
   /** Billing customer CSV upsert key order (#467). Default email_then_tax_id. */
   billing_customer_import_match?: 'email_then_tax_id' | 'tax_id_then_email' | string | null;
   logo_filename?: string | null;

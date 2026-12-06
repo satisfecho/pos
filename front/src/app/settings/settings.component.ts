@@ -501,6 +501,24 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                   <option value="waiter_floor">{{ 'SETTINGS.STAFF_HOME_WAITER_FLOOR' | translate }}</option>
                 </select>
               </div>
+              <div class="divider"></div>
+              <h3 class="subsection-title">{{ 'SETTINGS.WAITER_FLOOR_RECENT_ORDERS' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.WAITER_FLOOR_RECENT_ORDERS_HINT' | translate }}</p>
+              <div class="form-group">
+                <label for="waiter_floor_recent_orders_limit">{{
+                  'SETTINGS.WAITER_FLOOR_RECENT_ORDERS_LIMIT' | translate
+                }}</label>
+                <input
+                  type="number"
+                  id="waiter_floor_recent_orders_limit"
+                  name="waiter_floor_recent_orders_limit"
+                  class="form-input"
+                  min="0"
+                  max="20"
+                  [(ngModel)]="formData.waiter_floor_recent_orders_limit"
+                  data-testid="settings-waiter-floor-recent-orders-limit"
+                />
+              </div>
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="cancel()">{{ 'SETTINGS.CANCEL' | translate }}</button>
                 <button type="submit" class="btn btn-primary" [disabled]="saving()">
@@ -4389,6 +4407,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.formData.unmark_paid_roles = this.normalizeUnmarkPaidRoles([...set], true);
   }
 
+  /** Waiter floor recent history rows (#547): clamp 0-20; default 5. */
+  clampWaiterFloorRecentOrdersLimit(raw: number | null | undefined): number {
+    const n = typeof raw === 'number' && Number.isFinite(raw) ? Math.trunc(raw) : 5;
+    return Math.max(0, Math.min(20, n));
+  }
+
   readonly uiModuleRows: { key: TenantUiModuleKey; labelKey: string; descKey: string }[] = [
     { key: 'tables', labelKey: 'SETTINGS.UI_MODULE_TABLES', descKey: 'SETTINGS.UI_MODULE_TABLES_DESC' },
     {
@@ -4608,6 +4632,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     default_tax_id: null,
     price_display_mode: 'inclusive' as 'inclusive' | 'exclusive',
     staff_home_mode: 'dashboard' as 'dashboard' | 'tables_canvas' | 'waiter_floor',
+    waiter_floor_recent_orders_limit: 5,
     billing_customer_import_match: 'email_then_tax_id' as 'email_then_tax_id' | 'tax_id_then_email',
     opening_hours: null,
     currency_code: 'EUR',
@@ -4987,6 +5012,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
               : settings.staff_home_mode === 'tables_canvas'
                 ? 'tables_canvas'
                 : 'dashboard',
+          waiter_floor_recent_orders_limit: this.clampWaiterFloorRecentOrdersLimit(
+            settings.waiter_floor_recent_orders_limit,
+          ),
           clock_qr_active: settings.clock_qr_active ?? false,
           clock_qr_location_verify: settings.clock_qr_location_verify ?? false,
           fiscal_mode:
@@ -6473,6 +6501,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
         : this.formData.staff_home_mode === 'tables_canvas'
           ? 'tables_canvas'
           : 'dashboard';
+    updateData.waiter_floor_recent_orders_limit = this.clampWaiterFloorRecentOrdersLimit(
+      this.formData.waiter_floor_recent_orders_limit,
+    );
 
     if (updateData.stripe_secret_key === '') {
       delete updateData.stripe_secret_key;
@@ -6524,6 +6555,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
             : updatedSettings.staff_home_mode === 'tables_canvas'
               ? 'tables_canvas'
               : 'dashboard';
+        this.formData.waiter_floor_recent_orders_limit = this.clampWaiterFloorRecentOrdersLimit(
+          updatedSettings.waiter_floor_recent_orders_limit,
+        );
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();

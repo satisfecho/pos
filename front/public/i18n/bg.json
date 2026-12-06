@@ -2838,7 +2838,10 @@
     "SERVICE_RUN_STEP_REMINDERS_HINT": "Comma-separated short reminders",
     "SERVICE_RUN_REMOVE_STEP": "Remove step",
     "SERVICE_RUN_ADD_STEP": "Add step",
-    "SERVICE_RUN_SAVE_STEPS": "Save steps"
+    "SERVICE_RUN_SAVE_STEPS": "Save steps",
+    "WAITER_FLOOR_RECENT_ORDERS": "История на поръчките на плана за сервитьор",
+    "WAITER_FLOOR_RECENT_ORDERS_HINT": "Колко минали поръчки да се показват в детайла на масата на плана за сервитьор. По подразбиране 5. 0 скрива списъка. Максимум 20.",
+    "WAITER_FLOOR_RECENT_ORDERS_LIMIT": "Скорошни поръчки за показване (0-20)"
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",
@@ -4247,6 +4250,10 @@
     "SERVICE_RUN_ALLERGY_PLACEHOLDER": "e.g. nuts, gluten",
     "SERVICE_RUN_ALLERGY_SAVE": "Save allergies",
     "SERVICE_RUN_FAIL": "Could not update service step",
-    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies"
+    "SERVICE_RUN_ALLERGY_FAIL": "Could not save allergies",
+    "NEW_ORDER": "Нова поръчка",
+    "NEW_ORDER_OPENING": "Отваряне…",
+    "RECENT_ORDERS": "Скорошни поръчки",
+    "RECENT_ORDERS_EMPTY": "Все още няма минали поръчки за тази маса."
   }
 }
