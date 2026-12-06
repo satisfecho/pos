@@ -8,6 +8,12 @@ services:
     environment:
       - PRODUCTION=true
 
+  # Same PRODUCTION gate as back: refuse CHANGE_THIS… SECRET_KEY so JWT verify cannot
+  # silently diverge from /api/ws-token signing (#532).
+  ws-bridge:
+    environment:
+      PRODUCTION: "true"
+
   front:
     build:
       context: ./front

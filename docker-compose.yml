@@ -131,10 +131,14 @@ services:
       - pos2_net
     environment:
       REDIS_URL: redis://redis:6379
+      # Must match pos-back exactly (same --env-file config.env). Placeholder + PRODUCTION=true refuses boot (#532).
       SECRET_KEY: ${SECRET_KEY:-CHANGE_THIS_IN_PRODUCTION}
       ALGORITHM: ${ALGORITHM:-HS256}
       API_URL: http://pos-back:8020
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4202,http://127.0.0.1:4202,http://localhost:4200,http://127.0.0.1:4200}
+    # Same file as back so a recreate without --env-file can still pick up a real SECRET_KEY (#532).
+    volumes:
+      - ./config.env:/app/config.env:ro
     depends_on:
       redis:
         condition: service_healthy

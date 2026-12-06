@@ -2563,6 +2563,12 @@ export class ApiService {
   private orderUpdates = new Subject<any>();
   private reservationUpdates = new Subject<any>();
   private ws: WebSocket | null = null;
+  /**
+   * Sticky latch after WS close 1008 (auth / SECRET_KEY mismatch). Prevents every
+   * staff page that calls connectWebSocket() from re-opening and spamming the console (#532).
+   * Cleared on logout / disconnectWebSocket().
+   */
+  private wsAuthFailed = false;
 
   user$ = this.userSubject.asObservable();
   orderUpdates$ = this.orderUpdates.asObservable();
@@ -5300,7 +5306,7 @@ export class ApiService {
   // WebSocket for real-time updates (restaurant owners only)
   connectWebSocket(): void {
     const user = this.getCurrentUser();
-    if (!user || this.ws) return;
+    if (!user || this.ws || this.wsAuthFailed) return;
 
     // Fetch token so we can pass it in the URL; cookie may not be sent on WebSocket upgrade (e.g. cross-origin)
     this.getWsToken().subscribe({
@@ -5313,7 +5319,7 @@ export class ApiService {
   }
 
   private connectWebSocketWithToken(tenantId: number, token: string | null): void {
-    if (this.ws) return;
+    if (this.ws || this.wsAuthFailed) return;
 
     let wsUrl = this.wsUrl;
     
@@ -5363,7 +5369,7 @@ export class ApiService {
         }
 
         // Only reconnect if it wasn't a normal closure (code 1000)
-        // Don't reconnect on authentication errors (code 1008)
+        // Don't reconnect on authentication errors (code 1008) - latch so other pages don't spam (#532)
         if (event.code !== 1000 && event.code !== 1008) {
           if (!environment.production) {
             console.log('WebSocket will reconnect in 3 seconds...');
@@ -5371,7 +5377,12 @@ export class ApiService {
           // Reconnect after 3 seconds
           setTimeout(() => this.connectWebSocket(), 3000);
         } else if (event.code === 1008) {
-          console.warn('WebSocket connection closed due to authentication error:', event.reason);
+          this.wsAuthFailed = true;
+          console.warn(
+            'WebSocket auth failed (1008); live updates paused until logout/relogin.',
+            event.reason || 'Invalid authentication token',
+            'If HTTP still works, check that pos-ws-bridge and pos-back share the same SECRET_KEY.'
+          );
         } else if (event.code === 1000) {
           if (!environment.production) {
             console.log('WebSocket closed normally');
@@ -5379,15 +5390,10 @@ export class ApiService {
         }
       };
 
-      this.ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        console.error('WebSocket URL attempted:', wsEndpoint);
-        console.error('Tenant id:', tenantId);
-        // Try to get more error details
-        if (this.ws) {
-          console.error('WebSocket readyState:', this.ws.readyState);
-          console.error('WebSocket protocol:', this.ws.protocol);
-          console.error('WebSocket url:', this.ws.url);
+      this.ws.onerror = () => {
+        // Browser fires error then close; avoid multi-line spam when auth will close with 1008 (#532)
+        if (!environment.production && !this.wsAuthFailed) {
+          console.warn('WebSocket error (see close event for code/reason); URL:', wsEndpoint);
         }
         this.ws?.close();
       };
@@ -5405,6 +5411,7 @@ export class ApiService {
   }
 
   disconnectWebSocket(): void {
+    this.wsAuthFailed = false;
     if (this.ws) {
       this.ws.close();
       this.ws = null;

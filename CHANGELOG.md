@@ -14,7 +14,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
-
 - **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
 - **Autoshelve branch housekeeping:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest 2 `wip/agent-host-autoshelve-*` remotes; runs after each autoshelve and once per agent loop cycle.
 - **GitHub label `needs-human`:** Created on satisfecho/pos; documented in `docs/agent-loop.md`; 001 skips FEAT planning while the label is present (agents must not invent missing human decisions).
@@ -29,6 +28,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Fixed
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
+
+## [2.3.24] - 2026-12-06
+
+### Fixed
+
+- **Staff WebSocket auth / SECRET_KEY parity (#532):** `pos-ws-bridge` resolves the same JWT `SECRET_KEY` as `pos-back` (Compose env, with fallback to mounted `config.env`), refuses placeholder keys when `PRODUCTION=true`, and exposes `secret_key_is_placeholder` on `/health`. The front latches close code **1008** so staff pages stop reconnect spam when keys mismatch. Deploy and amvara3 docs note that both services must share one `--env-file config.env`.
+- **Console-clean Chromium path:** `test-console-clean.mjs` prefers Linux Chromium binaries before the macOS Chrome path so the weekly scan runs on amvara3.
 
 ## [2.3.23] - 2026-12-06
 

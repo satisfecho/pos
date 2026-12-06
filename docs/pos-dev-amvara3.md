@@ -36,6 +36,8 @@ On the host itself: `http://127.0.0.1:14202/` (HAProxy container publish).
 
 **Env file:** Use one file. `config.env` holds secrets (including `SMTP_*` and optional `SMTP_FALLBACK_*`). `.env` is a symlink to `config.env` (do not keep a separate conflicting `.env`, and do not leave an empty `.env` directory). See `docs/0098-smtp-fallback-and-env.md`.
 
+**WebSocket / SECRET_KEY (#532):** `pos-back` signs `/api/ws-token` with `SECRET_KEY`; `pos-ws-bridge` verifies the same JWT. Always bring the stack up with the same `--env-file config.env` (as `run.sh` / agent compose wrappers do). Recreating only `ws-bridge` without that env file can leave the bridge on a placeholder or stale key while HTTP still works - staff live updates then fail with close code **1008**. The bridge also mounts `./config.env` read-only and prefers a non-placeholder file value when the process env is still `CHANGE_THIS…`. Check bridge `/health` JSON: `config.secret_key_is_placeholder` (and `status: degraded` when true). HTTP status stays 200 so HAProxy checks keep the backend up.
+
 ## Demo data
 
 Tenant 1 is **Demo Restaurant**. It has tables T01-T10 and the demo products. Register on the site to join that tenant.

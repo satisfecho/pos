@@ -47,7 +47,13 @@ if (existsSync(envPath) && statSync(envPath).isFile()) {
 
 const CHROME_PATH =
   process.env.PUPPETEER_EXECUTABLE_PATH ||
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  (existsSync('/usr/bin/chromium-browser')
+    ? '/usr/bin/chromium-browser'
+    : existsSync('/usr/bin/chromium')
+      ? '/usr/bin/chromium'
+      : existsSync('/snap/bin/chromium')
+        ? '/snap/bin/chromium'
+        : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
