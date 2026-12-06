@@ -30,6 +30,10 @@ Restaurants often need to issue **tax invoices (Factura)** to B2B customers or a
   4. Click **Print invoice**. A new window opens with the invoice; if a customer was selected, a **Bill to** block shows company name, tax ID, address, and email. The browser print dialog opens.
   5. If you selected a customer, the order is updated to link that billing customer so next time it is pre-selected.
 
+### Email invoice (not shipped yet)
+
+Staff can **print** Factura today. Guests can leave an email on the customer display (`order.invoice_email`). **Sending** the invoice by email to the guest mailbox is tracked as GitHub **#549** (waiter one-tap send).
+
 ---
 
 ## Backend
