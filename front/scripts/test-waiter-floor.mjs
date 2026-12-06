@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521/#528) — read-only plan, collapsible reservations +
- * kitchen/bar/orders strip, table select stays on /waiter (detail panel).
+ * Puppeteer: Waiter floor (#520/#521/#528/#530) — read-only plan, collapsible reservations +
+ * kitchen/bar/orders strip, table select stays on /waiter (detail panel), pan/zoom restore.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -271,9 +271,90 @@ async function main() {
       process.exit(1);
     }
 
-    console.log('PASS: Waiter floor hub — collapse toggles, table select stays on /waiter, deselect restores panels.', {
-      escapeLinkPresentWhileSelected: hubWhileSelected.escape,
+    // Pan/zoom persistence (#530): zoom in, leave route, return, assert viewBox restored.
+    const zoomIn = await page.$('[data-testid="waiter-floor-zoom-in"]');
+    const canvasSvg = await page.$('svg.canvas-svg');
+    if (!zoomIn || !canvasSvg) {
+      console.log('FAIL: Missing zoom controls or canvas SVG for #530 check.');
+      await browser.close();
+      process.exit(1);
+    }
+    const viewBoxBeforeZoom = await page.$eval('svg.canvas-svg', (el) => el.getAttribute('viewBox'));
+    await zoomIn.click();
+    await sleep(50);
+    await zoomIn.click();
+    await sleep(50);
+    await zoomIn.click();
+    await sleep(500); // debounce persist
+    const viewBoxZoomed = await page.$eval('svg.canvas-svg', (el) => el.getAttribute('viewBox'));
+    if (!viewBoxZoomed || viewBoxZoomed === viewBoxBeforeZoom) {
+      console.log('FAIL: Zoom in did not change viewBox.', { viewBoxBeforeZoom, viewBoxZoomed });
+      await browser.close();
+      process.exit(1);
+    }
+    const storedKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter((k) => k.startsWith('waiter-floor.view.v1.'))
+    );
+    if (storedKeys.length === 0) {
+      console.log('FAIL: No waiter-floor.view.v1 localStorage keys after zoom.');
+      await browser.close();
+      process.exit(1);
+    }
+
+    await page.goto(new URL('/tables', baseUrl).href, {
+      waitUntil: 'networkidle2',
+      timeout: 20000,
     });
+    await sleep(500);
+    await page.goto(new URL('/waiter', baseUrl).href, {
+      waitUntil: 'networkidle2',
+      timeout: 20000,
+    });
+    await page.waitForSelector('svg.canvas-svg', { timeout: 15000 });
+    await sleep(400);
+    const viewBoxRestored = await page.$eval('svg.canvas-svg', (el) => el.getAttribute('viewBox'));
+    const parseVb = (vb) => (vb || '').split(/\s+/).map(Number);
+    const a = parseVb(viewBoxZoomed);
+    const b = parseVb(viewBoxRestored);
+    const within = (x, y, eps = 0.05) => Math.abs(x - y) <= eps;
+    if (
+      a.length !== 4 ||
+      b.length !== 4 ||
+      !a.every(Number.isFinite) ||
+      !b.every(Number.isFinite) ||
+      !a.every((v, i) => within(v, b[i]))
+    ) {
+      console.log('FAIL: Pan/zoom viewBox not restored after leave/return.', {
+        viewBoxZoomed,
+        viewBoxRestored,
+      });
+      await browser.close();
+      process.exit(1);
+    }
+
+    const resetBtn = await page.$('[data-testid="waiter-floor-zoom-reset"]');
+    if (!resetBtn) {
+      console.log('FAIL: Missing zoom reset control.');
+      await browser.close();
+      process.exit(1);
+    }
+    await resetBtn.click();
+    await sleep(400);
+    const viewBoxAfterReset = await page.$eval('svg.canvas-svg', (el) => el.getAttribute('viewBox'));
+    if (viewBoxAfterReset === viewBoxZoomed) {
+      console.log('FAIL: Reset view did not change viewBox back from zoomed state.');
+      await browser.close();
+      process.exit(1);
+    }
+
+    console.log(
+      'PASS: Waiter floor hub — collapse toggles, table select stays on /waiter, deselect restores panels, pan/zoom persists (#530).',
+      {
+        escapeLinkPresentWhileSelected: hubWhileSelected.escape,
+        viewBoxZoomed,
+        viewBoxRestored,
+      }
+    );
     await browser.close();
     process.exit(0);
   } catch (err) {

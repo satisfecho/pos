@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+
 - **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
 - **Autoshelve branch housekeeping:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest 2 `wip/agent-host-autoshelve-*` remotes; runs after each autoshelve and once per agent loop cycle.
 - **GitHub label `needs-human`:** Created on satisfecho/pos; documented in `docs/agent-loop.md`; 001 skips FEAT planning while the label is present (agents must not invent missing human decisions).
@@ -28,6 +29,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Fixed
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
+
+## [2.3.23] - 2026-12-06
+
+### Added
+
+- **Waiter floor remembers pan/zoom (#530):** Leaving and returning to `/waiter` restores the last canvas zoom, pan, and floor for that tenant/user in the browser. Reset view clears the saved position for the current floor. Docs: `docs/0116-waiter-floor-design.md`. Smoke: `npm run test:waiter-floor`.
 
 ## [2.3.22] - 2026-12-06
 

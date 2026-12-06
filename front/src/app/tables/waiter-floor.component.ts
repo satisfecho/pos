@@ -24,6 +24,10 @@ import {
 } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { PermissionService } from '../services/permission.service';
+import {
+  WaiterFloorViewPreferenceService,
+  WaiterFloorViewState,
+} from '../services/waiter-floor-view-preference.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { FLOOR_CANVAS_HEIGHT, FLOOR_CANVAS_WIDTH, tableCenter } from './table-floor-layout.util';
@@ -42,6 +46,9 @@ const RESERVATION_DUE_MINUTES = 15;
 /** Local UI prefs for collapsible hub panels (#528). */
 const LS_RESERVATIONS_COLLAPSED = 'waiter-floor.reservationsCollapsed';
 const LS_STRIP_COLLAPSED = 'waiter-floor.stripCollapsed';
+
+/** Debounce pan/zoom writes so drag/wheel do not thrash localStorage (#530). */
+const VIEW_PREF_DEBOUNCE_MS = 300;
 
 type ReservationUrgency = 'late' | 'due' | 'soon';
 
@@ -310,9 +317,33 @@ const WAITER_COLORS = [
               }
             </svg>
             <div class="zoom-controls" data-testid="waiter-floor-zoom">
-              <button type="button" class="zoom-btn" (click)="zoomIn()" [title]="'TABLES.ZOOM_IN' | translate">+</button>
-              <button type="button" class="zoom-btn" (click)="zoomOut()" [title]="'TABLES.ZOOM_OUT' | translate">−</button>
-              <button type="button" class="zoom-btn" (click)="resetView()" [title]="'TABLES.RESET_ZOOM' | translate">⟳</button>
+              <button
+                type="button"
+                class="zoom-btn"
+                (click)="zoomIn()"
+                [title]="'TABLES.ZOOM_IN' | translate"
+                data-testid="waiter-floor-zoom-in"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                class="zoom-btn"
+                (click)="zoomOut()"
+                [title]="'TABLES.ZOOM_OUT' | translate"
+                data-testid="waiter-floor-zoom-out"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                class="zoom-btn"
+                (click)="resetView()"
+                [title]="'TABLES.RESET_ZOOM' | translate"
+                data-testid="waiter-floor-zoom-reset"
+              >
+                ⟳
+              </button>
             </div>
           }
         </div>
@@ -1040,6 +1071,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private apiErr = inject(ApiErrorMessageService);
   private permissions = inject(PermissionService);
+  private viewPrefs = inject(WaiterFloorViewPreferenceService);
 
   @ViewChild('canvasArea') canvasArea?: ElementRef<HTMLElement>;
 
@@ -1074,6 +1106,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   private panOriginX = 0;
   private panOriginY = 0;
   private suppressTapUntil = 0;
+  /** True after first floor selection applied restored prefs (avoid overwrite before restore). */
+  private viewRestored = false;
+  private viewPersistTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly floorLegendItems: { key: TableOperationalStatus; swatch: string; labelKey: string }[] = [
     { key: 'available', swatch: '#4b5563', labelKey: 'TABLES.OP_AVAILABLE' },
@@ -1247,6 +1282,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.flushViewPreference();
     if (this.durationTimer) clearInterval(this.durationTimer);
     if (this.pollTimer) clearInterval(this.pollTimer);
     this.wsSub?.unsubscribe();
@@ -1303,8 +1339,11 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   selectFloor(id: number): void {
+    if (this.selectedFloorId() === id) return;
+    this.flushViewPreference();
     this.selectedFloorId.set(id);
-    this.resetView();
+    this.applyRestoredViewForFloor(id);
+    this.persistLastFloor(id);
   }
 
   refresh(quiet = false): void {
@@ -1318,13 +1357,25 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
             decorations: normalizeFloorDecorations(f.decorations),
           }))
         );
-        if (this.selectedFloorId() == null && floors.length > 0) {
-          this.selectedFloorId.set(floors[0].id ?? null);
-        } else if (
-          this.selectedFloorId() != null &&
-          !floors.some((f) => f.id === this.selectedFloorId())
-        ) {
-          this.selectedFloorId.set(floors[0]?.id ?? null);
+        const ids = floors.map((f) => f.id).filter((id): id is number => id != null);
+        const current = this.selectedFloorId();
+        if (current != null && ids.includes(current)) {
+          if (!this.viewRestored) {
+            this.applyRestoredViewForFloor(current);
+          }
+          return;
+        }
+        const { tenantId, userId } = this.prefScope();
+        const remembered =
+          tenantId != null ? this.viewPrefs.readLastFloorId(tenantId, userId) : null;
+        const pick =
+          remembered != null && ids.includes(remembered)
+            ? remembered
+            : (ids[0] ?? null);
+        this.selectedFloorId.set(pick);
+        if (pick != null) {
+          this.applyRestoredViewForFloor(pick);
+          this.persistLastFloor(pick);
         }
       },
       error: (err) => {
@@ -1768,6 +1819,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       // Plain background click (no drag) clears selection.
       this.selectedTableId.set(null);
     }
+    if (this.isPanning) {
+      this.schedulePersistView();
+    }
     this.isPanning = false;
   }
 
@@ -1775,19 +1829,79 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     event.preventDefault();
     const delta = event.deltaY > 0 ? -0.1 : 0.1;
     this.zoom.set(Math.min(2.5, Math.max(0.5, this.zoom() + delta)));
+    this.schedulePersistView();
   }
 
   zoomIn(): void {
     this.zoom.set(Math.min(2.5, this.zoom() + 0.15));
+    this.schedulePersistView();
   }
 
   zoomOut(): void {
     this.zoom.set(Math.max(0.5, this.zoom() - 0.15));
+    this.schedulePersistView();
   }
 
+  /** Reset zoom/pan to default and clear saved position for the current floor (#530). */
   resetView(): void {
-    this.zoom.set(1);
-    this.panX.set(0);
-    this.panY.set(0);
+    const def = this.viewPrefs.defaultView();
+    this.applyView(def);
+    const floorId = this.selectedFloorId();
+    const { tenantId, userId } = this.prefScope();
+    this.clearPersistTimer();
+    this.viewPrefs.clearView(tenantId, userId, floorId);
+  }
+
+  private prefScope(): { tenantId: number | null; userId: number | null } {
+    const user = this.api.getCurrentUser();
+    return {
+      tenantId: user?.tenant_id ?? null,
+      userId: user?.id ?? null,
+    };
+  }
+
+  private applyView(view: WaiterFloorViewState): void {
+    this.panX.set(view.panX);
+    this.panY.set(view.panY);
+    this.zoom.set(view.zoom);
+  }
+
+  private applyRestoredViewForFloor(floorId: number): void {
+    const { tenantId, userId } = this.prefScope();
+    const saved = this.viewPrefs.readView(tenantId, userId, floorId);
+    this.applyView(saved ?? this.viewPrefs.defaultView());
+    this.viewRestored = true;
+  }
+
+  private persistLastFloor(floorId: number): void {
+    const { tenantId, userId } = this.prefScope();
+    this.viewPrefs.writeLastFloorId(tenantId, userId, floorId);
+  }
+
+  private currentView(): WaiterFloorViewState {
+    return { panX: this.panX(), panY: this.panY(), zoom: this.zoom() };
+  }
+
+  private schedulePersistView(): void {
+    if (!this.viewRestored) return;
+    this.clearPersistTimer();
+    this.viewPersistTimer = setTimeout(() => this.flushViewPreference(), VIEW_PREF_DEBOUNCE_MS);
+  }
+
+  private clearPersistTimer(): void {
+    if (this.viewPersistTimer != null) {
+      clearTimeout(this.viewPersistTimer);
+      this.viewPersistTimer = null;
+    }
+  }
+
+  private flushViewPreference(): void {
+    this.clearPersistTimer();
+    if (!this.viewRestored) return;
+    const floorId = this.selectedFloorId();
+    if (floorId == null) return;
+    const { tenantId, userId } = this.prefScope();
+    this.viewPrefs.writeView(tenantId, userId, floorId, this.currentView());
+    this.persistLastFloor(floorId);
   }
 }

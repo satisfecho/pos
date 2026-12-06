@@ -1,11 +1,11 @@
 # Waiter floor (pantalla de waiter)
 
-**Status:** MVP + service cards + upcoming reservations + hub panels (`/waiter`, issues [#520](https://github.com/satisfecho/pos/issues/520) / [#521](https://github.com/satisfecho/pos/issues/521) / [#522](https://github.com/satisfecho/pos/issues/522) / [#528](https://github.com/satisfecho/pos/issues/528))  
-**GitHub:** epic [#519](https://github.com/satisfecho/pos/issues/519); [#520](https://github.com/satisfecho/pos/issues/520), [#521](https://github.com/satisfecho/pos/issues/521), [#522](https://github.com/satisfecho/pos/issues/522), [#523](https://github.com/satisfecho/pos/issues/523), [#528](https://github.com/satisfecho/pos/issues/528)
+**Status:** MVP + service cards + upcoming reservations + hub panels + pan/zoom memory (`/waiter`, issues [#520](https://github.com/satisfecho/pos/issues/520) / [#521](https://github.com/satisfecho/pos/issues/521) / [#522](https://github.com/satisfecho/pos/issues/522) / [#528](https://github.com/satisfecho/pos/issues/528) / [#530](https://github.com/satisfecho/pos/issues/530))  
+**GitHub:** epic [#519](https://github.com/satisfecho/pos/issues/519); [#520](https://github.com/satisfecho/pos/issues/520), [#521](https://github.com/satisfecho/pos/issues/521), [#522](https://github.com/satisfecho/pos/issues/522), [#523](https://github.com/satisfecho/pos/issues/523), [#528](https://github.com/satisfecho/pos/issues/528), [#530](https://github.com/satisfecho/pos/issues/530)
 
 Staff screen for running the dining room during service. Layout edit and QR print stay in tables setup for owners and admins.
 
-**Shipped:** route `/waiter` (sidebar **Waiter floor**), read-only SVG plan from `GET /tables/with-status`, status colours + covers + open duration + waiter initials + payment chips. **Table tap** selects the table on `/waiter` and shows an in-place **table detail** panel (name, covers, duration, status, order line summary); primary path stays on Waiter floor; secondary **Open full orders** links to `/staff/orders`. Side panel **Upcoming reservations** (`data-testid="waiter-floor-reservations"`): today's booked rows in the next 4 hours plus 60 minutes late grace (tenant timezone); soon/due/late; select highlights assigned table; **Seat** (when `table_id` + `reservation:write`) calls `PUT /reservations/{id}/seat` then selects that table on `/waiter`. Collapsible **kitchen / bar / orders strip** (`data-testid="waiter-floor-orders-strip"`): compact ready / held / open-check / payment cues from `GET /orders` + table payment status (not a full KDS). Collapse prefs stored in `localStorage` (`waiter-floor.reservationsCollapsed`, `waiter-floor.stripCollapsed`). While a table is selected, reservations + strip hide; deselect restores them. No QR on Waiter floor. `/tables` tiles hide large QR for roles without `table:write` (status-first service tiles); owners/admins keep QR print on setup tiles. Smoke: `npm run test:waiter-floor`.
+**Shipped:** route `/waiter` (sidebar **Waiter floor**), read-only SVG plan from `GET /tables/with-status`, status colours + covers + open duration + waiter initials + payment chips. **Table tap** selects the table on `/waiter` and shows an in-place **table detail** panel (name, covers, duration, status, order line summary); primary path stays on Waiter floor; secondary **Open full orders** links to `/staff/orders`. Side panel **Upcoming reservations** (`data-testid="waiter-floor-reservations"`): today's booked rows in the next 4 hours plus 60 minutes late grace (tenant timezone); soon/due/late; select highlights assigned table; **Seat** (when `table_id` + `reservation:write`) calls `PUT /reservations/{id}/seat` then selects that table on `/waiter`. Collapsible **kitchen / bar / orders strip** (`data-testid="waiter-floor-orders-strip"`): compact ready / held / open-check / payment cues from `GET /orders` + table payment status (not a full KDS). Collapse prefs stored in `localStorage` (`waiter-floor.reservationsCollapsed`, `waiter-floor.stripCollapsed`). **Pan/zoom** (and last floor when multi-floor) remembered per browser in `localStorage` via `WaiterFloorViewPreferenceService` (`waiter-floor.view.v1.t{tenant}.u{user|anon}.f{floor}`), scoped by `tenant_id` + optional `user_id`; debounced on change and flushed on leave. **Reset view** clears the saved position for the current floor and returns to zoom 1 / pan 0,0. While a table is selected, reservations + strip hide; deselect restores them. No QR on Waiter floor. `/tables` tiles hide large QR for roles without `table:write` (status-first service tiles); owners/admins keep QR print on setup tiles. Smoke: `npm run test:waiter-floor`.
 
 ## Features
 
@@ -15,6 +15,7 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 - Clear free vs occupied (and payment / awaiting states when available).
 - On each table: name, covers, open duration, spend when available, assigned server cue.
 - Floor / area switcher; pan and zoom when useful on tablet or handheld.
+- Pan/zoom (and last floor) restored on return to `/waiter` for the same tenant/user in that browser; Reset clears the saved view for the current floor (#530).
 - Optional filter: my tables vs all tables.
 
 ### Open and start orders
@@ -76,9 +77,10 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#522](https://github.com/satisfecho/pos/issues/522) | P1 | Service cards / no giant QR |
 | [#523](https://github.com/satisfecho/pos/issues/523) | P2 | Waiter default home |
 | [#528](https://github.com/satisfecho/pos/issues/528) | P1 | Hub: collapsible panels + table detail on `/waiter` |
+| [#530](https://github.com/satisfecho/pos/issues/530) | P2 | Remember pan/zoom (+ last floor) between visits |
 
 ## Related enhancements
 
 - Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable).
-- Pan/zoom persistence: [#530](https://github.com/satisfecho/pos/issues/530).
+- Pan/zoom persistence: [#530](https://github.com/satisfecho/pos/issues/530) - shipped on Waiter floor (`WaiterFloorViewPreferenceService`).
 
