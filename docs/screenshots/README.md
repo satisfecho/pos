@@ -115,6 +115,12 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 
 ---
 
+### Lighthouse / CWV lab (#565)
+
+| File | Use |
+|------|-----|
+| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Mobile lab snapshot (Performance 56; LCP 5.9s; CLS 0.594) - `docs/0117-seo-core-web-vitals.md` |
+
 ## Capturing screenshots
 
 For automatic (Puppeteer) and manual capture steps, see [how-to-capture-screenshots-automatically.md](how-to-capture-screenshots-automatically.md).

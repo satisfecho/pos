@@ -59,6 +59,16 @@ print('score', d['lighthouseResult']['categories']['performance']['score'])"
 - Exhaustive SEO content checks: `npm run test:seo-sitemap` / `npm run test:seo-js-off` ([#516](https://github.com/satisfecho/pos/issues/516)).
 - Lighthouse CI may be added later; do not block deploys on a single lab score without a documented budget.
 
+## Snapshot - 2026-12-06 (lab UI)
+
+Manual **PageSpeed Insights / Lighthouse** on apex home (emulated **Moto G Power**, **Slow 4G**, Lighthouse 13.6.0). Screenshot: [`screenshots/lighthouse-satisfecho-de-mobile-2026-12-06.jpg`](screenshots/lighthouse-satisfecho-de-mobile-2026-12-06.jpg). Tracking fix: **[#565](https://github.com/satisfecho/pos/issues/565)**.
+
+| URL | Strategy | Tool | LCP | INP / TBT | CLS | Perf score | Notes |
+|-----|----------|------|-----|-----------|-----|------------|-------|
+| `https://satisfecho.de/` (marketing home) | mobile Slow 4G | Lighthouse UI | **5.9 s** | TBT 20 ms | **0.594** | **56** | FCP 0.8 s; Speed Index 1.3 s; A11y 98 / BP 100 / SEO 100 OK. Agentic Browsing 1/3 secondary. |
+
+**Field (CrUX / GSC):** not pulled in this pass. Prefer field for real-user claims after fixes land.
+
 ## Snapshot - 2026-12-05
 
 Recorded while implementing #516. **PageSpeed Insights API** returned HTTP **429** (daily query quota exceeded for the default consumer project). No lab or field numbers are invented below.
@@ -69,9 +79,7 @@ Recorded while implementing #516. **PageSpeed Insights API** returned HTTP **429
 | `https://satisfecho.de/en/features` | mobile | PSI API | - | - | - | - | Same |
 | `https://satisfecho.de/en/pricing` | mobile | PSI API | - | - | - | - | Same |
 
-**Field (CrUX / GSC):** not pulled automatically (property access is human-only). Operator: paste the latest GSC CWV summary here on the next measurement pass.
-
-**Content / crawl sanity (same day, not CWV):** JS-off HTML and sitemap membership are covered by `npm run test:seo-js-off` (includes `test:seo-sitemap`). Live gate after deploy: `./scripts/seo-production-acceptance.sh` when that script is present (#513).
+**Content / crawl sanity:** JS-off HTML and sitemap membership are covered by `npm run test:seo-js-off` (includes `test:seo-sitemap`). Live gate after deploy: `./scripts/seo-production-acceptance.sh` when that script is present (#513).
 
 ## Interpretation rules
 
