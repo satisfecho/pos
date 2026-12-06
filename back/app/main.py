@@ -3187,13 +3187,10 @@ async def register(
         )
 
     # Virgin deployment: if exactly one tenant exists and has no users, first registrant becomes its owner
-    tenant_count = session.exec(select(models.Tenant)).all()
-    user_count = session.exec(select(models.User)).all()
     from .saas_billing import initial_status_for_new_tenant
 
-    if len(user_count) == 0 and len(tenant_count) == 1:
-        tenant = tenant_count[0]
-    else:
+    tenant = owner_signup_svc.get_virgin_bootstrap_tenant(session)
+    if tenant is None:
         tenant = models.Tenant(
             name=tenant_name,
             ui_modules=new_tenant_ui_modules_stored(),

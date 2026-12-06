@@ -125,11 +125,8 @@ def _create_owner_tenant(
     maps_url: str | None,
     lang: str,
 ) -> models.User:
-    tenant_count = session.exec(select(models.Tenant)).all()
-    user_count = session.exec(select(models.User)).all()
-    if len(user_count) == 0 and len(tenant_count) == 1:
-        tenant = tenant_count[0]
-    else:
+    tenant = owner_signup_svc.get_virgin_bootstrap_tenant(session)
+    if tenant is None:
         tenant = models.Tenant(
             name=tenant_name,
             ui_modules=new_tenant_ui_modules_stored(),
