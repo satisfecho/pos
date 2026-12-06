@@ -114,40 +114,6 @@ def _set_session_cookies(response: JSONResponse, user: models.User) -> None:
     )
 
 
-def _record_login(session: Session, user: models.User) -> None:
-    """Mirror main._record_login_event without importing main (circular)."""
-    from . import inactive_tenant_housekeeping as inactive_tenant_svc
-    from . import tenant_activity as tenant_activity_svc
-
-    now = datetime.now(timezone.utc)
-    user.last_login_at = now
-    session.add(user)
-    event = models.LoginEvent(
-        user_id=user.id,
-        role=user.role,
-        tenant_id=user.tenant_id,
-        provider_id=user.provider_id,
-        login_scope="tenant",
-    )
-    session.add(event)
-    if user.tenant_id is not None:
-        tenant_activity_svc.record_activity(
-            session,
-            tenant_id=user.tenant_id,
-            actor_user_id=user.id,
-            action=tenant_activity_svc.ACTION_LOGIN_OK,
-            summary="Login OK (webauthn)",
-            payload={
-                "scope": "tenant",
-                "role": user.role.value if user.role else None,
-                "email_hint": tenant_activity_svc.mask_email(user.email),
-                "method": "webauthn",
-            },
-        )
-    session.commit()
-    inactive_tenant_svc.clear_inactivity_warning_on_login(session, user)
-
-
 def _create_owner_tenant(
     session: Session,
     *,
@@ -584,7 +550,9 @@ def login_verify(
     session.commit()
 
     # Passkey is phishing-resistant; skip TOTP second factor for this path.
-    _record_login(session, user)
+    from . import login_events as login_events_svc
+
+    login_events_svc.record_login_success(session, user, method="webauthn")
     response = JSONResponse(content={"status": "success", "message": "Logged in", "auth_method": "webauthn"})
     _set_session_cookies(response, user)
     return response

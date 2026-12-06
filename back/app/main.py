@@ -3538,45 +3538,13 @@ def _token_data_for_user(user: models.User) -> dict:
     }
 
 
-def _login_scope_label(user: models.User, scope: str | None) -> str:
-    if scope:
-        return scope
-    if user.role == models.UserRole.platform_operator:
-        return "platform"
-    if user.provider_id is not None:
-        return "provider"
-    if user.role == models.UserRole.courier:
-        return "courier"
-    return "tenant"
-
-
 def _record_login_event(session: Session, user: models.User, scope: str | None) -> None:
-    now = datetime.now(timezone.utc)
-    user.last_login_at = now
-    session.add(user)
-    event = models.LoginEvent(
-        user_id=user.id,
-        role=user.role,
-        tenant_id=user.tenant_id,
-        provider_id=user.provider_id,
-        login_scope=_login_scope_label(user, scope),
+    """Password / OTP success path; delegates to shared login_events helper (#552)."""
+    from . import login_events as login_events_svc
+
+    login_events_svc.record_login_success(
+        session, user, scope=scope, method="password"
     )
-    session.add(event)
-    if user.tenant_id is not None:
-        tenant_activity_svc.record_activity(
-            session,
-            tenant_id=user.tenant_id,
-            actor_user_id=user.id,
-            action=tenant_activity_svc.ACTION_LOGIN_OK,
-            summary=f"Login OK ({_login_scope_label(user, scope)})",
-            payload={
-                "scope": _login_scope_label(user, scope),
-                "role": user.role.value if user.role else None,
-                "email_hint": tenant_activity_svc.mask_email(user.email),
-            },
-        )
-    session.commit()
-    inactive_tenant_svc.clear_inactivity_warning_on_login(session, user)
 
 
 def _record_login_failure(

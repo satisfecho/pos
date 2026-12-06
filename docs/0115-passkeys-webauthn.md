@@ -17,6 +17,7 @@ Password email/JWT auth remains supported. Deferred social OAuth notes: [0022-oa
 
 - Table `user_webauthn_credential` (migration `20261205234500_user_webauthn_credential.sql`).
 - Routes under `/webauthn/*` (`back/app/webauthn_routes.py`): config, signup/login/register ceremonies, credential CRUD.
+- Successful passkey login records `login_event` / `last_login_at` / tenant activity via shared **`login_events.record_login_success`** (same helper as password `/token`; activity payload includes `method=webauthn`).
 - Dependency: `webauthn` (py_webauthn) in `back/requirements.txt`.
 - Passkey-only users store an unusable password hash (`security.make_unusable_password()`).
 - Challenges live in Redis (memory fallback), TTL via `WEBAUTHN_CHALLENGE_TTL_SECONDS`.
