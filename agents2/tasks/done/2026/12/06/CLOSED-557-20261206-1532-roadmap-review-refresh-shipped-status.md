@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Docs-only roadmap refresh so ROADMAP and docs/0032 match Dec 2026 shipped reality instead of a false #459-#468 backlog.
+- **What was done:** Updated ROADMAP.md and docs/0032-github-issues-roadmap.md (refresh 2026-12-06); moved #459-#467 to Shipped; listed current open tracks as awaiting test; kept #468 as ops waiting-human.
+- **What was tested:** Docs-only rg/package/CHANGELOG/gh checks - overall PASS (no browser).
+- **Why closed:** All testing criteria passed; roadmap now reflects shipped vs current tracks.
+- **Closed at (UTC):** 2026-12-06 16:22
+---
+
 # Roadmap review: refresh ROADMAP vs shipped (Dec 2026)
 
 ## GitHub Issues
@@ -5,7 +15,8 @@
 - **557**
 
 ## Status
-- **Implemented** 2026-12-06 (docs-only). Awaiting tester.
+- **Implemented** 2026-12-06 (docs-only).
+- **CLOSED** since 2026-12-06T16:21:45Z (agent 020) - overall PASS
 
 ## Problem / goal
 Human asked on #557 to review the product roadmap against what is actually implemented. Root **`ROADMAP.md`** (and **`docs/0032-github-issues-roadmap.md`**) still say **Last refresh: 2026-11-29** and list **#459-#468** as In progress / Queued / WIP, but those GitHub issues are all **CLOSED** and the product work largely shipped (evidence: `CHANGELOG.md` through **2.3.x**, Angular **22.3.0**, closed tasks under `agents2/tasks/done/`). Contributors reading ROADMAP get a false backlog.
@@ -56,3 +67,21 @@ rg -n "waiting on human|FEAT-468|awaiting test" ROADMAP.md
 3. Confirm no new Deferred child issues were filed for Uber Eats / WMS / MFA / SMS as part of this task.
 
 4. Optional: `python3 scripts/check-markdown-no-long-dashes.py` should not flag new long dashes in the two roadmap files (ASCII hyphens only).
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-06T16:21:18Z; end 2026-12-06T16:21:45Z. Log window N/A (docs-only).
+2. **Environment:** repo root on branch `development` @ `60c381f75`. Docs-only verification (`rg`, `package.json`, CHANGELOG, `gh issue list`, markdown long-dash scan). No `BASE_URL` / browser.
+3. **What was tested:** ROADMAP / docs/0032 refresh dates; #459-#467 no longer Queued/WIP in In progress; stale #52 wording gone; #468 waiting-human + current tracks awaiting test; Angular 22.3.0 + CHANGELOG 2.3.x evidence; no new Deferred child issues; ASCII hyphens in roadmap files.
+4. **Results:**
+   - Refresh dates 2026-12-06 in `ROADMAP.md` and `docs/0032-github-issues-roadmap.md`: **PASS** - both files show Last (roadmap) refresh 2026-12-06.
+   - #459-#467 only under Shipped / shipped narrative (not Queued/WIP In progress rows): **PASS** - matches are Shipped table + "Nov 2026 batch #459-#467 is shipped"; no Queued/WIP pairing for those ids.
+   - Stale #52 wording in docs/0032: **PASS** - `rg` for `tables/customers queued|Next: SW + IndexedDB|MVP started (#319` returned no matches.
+   - #468 ops waiting-human + FEAT-468 + awaiting test tracks: **PASS** - Billing/fiscal row and In progress table (#531 family, passkeys, #553, #556, #557, #468); `FEAT-468-…` still parked in `agents2/tasks/`.
+   - Angular `22.3.0` + CHANGELOG **2.3.x**: **PASS** - `front/package.json` `@angular/core` = 22.3.0; latest section `## [2.3.52] - 2026-12-06`.
+   - No new Deferred Uber Eats / WMS / MFA / SMS child issues from this task: **PASS** - open-issue search returned only #557 itself.
+   - Markdown long dashes in roadmap files: **PASS** - full-tree check reported no hits for `ROADMAP.md` / `0032`.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Roadmap now matches Dec 2026 reality: closed Nov batch is Shipped, current open tracks are listed as awaiting test, and #468 stays correctly parked as ops/human. Contributors will no longer see a false #459-#468 backlog.
+7. **URLs tested:** N/A - no browser
+8. **Relevant log excerpts:** N/A - docs-only; evidence is `rg` / `gh` / package + CHANGELOG spot-checks above.
