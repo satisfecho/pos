@@ -20,11 +20,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Prod HAProxy front check:** Health-check `/en/` instead of `/` so locale SEO 302 on `/` does not mark `frontend_backend` DOWN (503 after #506 deploy).
 - **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
 - **SEO exhaustive sitemap regression (#516):** `npm run test:seo-sitemap` crawls every sitemap canonical (en/de/es) for JS-off HTML, lang/canonical/hreflang, uniqueness, JSON-LD parse, and internal-link 404s; wired into `test:seo-js-off`. CWV measurement procedure + dated snapshot: `docs/0117-seo-core-web-vitals.md`.
-- **Signup canonical (#515/#516):** `/signup` and `/{en\|de\|es}/signup` 301 to register (nginx + `serve:seo-static` + Angular `redirectTo`); signup removed from prerender and regenerated sitemap.
 
 ### Fixed
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
+
+## [2.3.17] - 2026-12-06
+
+### Changed
+
+- **Signup canonical (#515):** `/signup` and `/{en|de|es}/signup` 301 to register (nginx + `serve:seo-static` + Angular `redirectTo`); signup removed from prerender and regenerated sitemap.
+- **Prod nginx transactional noindex (#515):** Split CSR locations so staff/auth/token paths (`/reservation`, `/menu/…`, `/loyalty/card/…`, delivery `payment-success`/`track`, portals) send `X-Robots-Tag: noindex, nofollow`; published storefronts (`/book`, `/delivery`, `/waitlist`, …) stay without that header.
 
 ## [2.3.16] - 2026-12-06
 
