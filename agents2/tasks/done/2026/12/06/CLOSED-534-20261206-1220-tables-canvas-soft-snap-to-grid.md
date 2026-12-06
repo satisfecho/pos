@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Optional soft snap-to-grid on `/tables/canvas` was implemented so operators can align tables magnetically while keeping free placement.
+- **What was done:** Soft snap helper, canvas chrome (toggle + grid size prefs), drag guides for tables/décor, docs/handbook/i18n, and Puppeteer smoke `test:tables-canvas-soft-snap`.
+- **What was tested:** Soft snap, Alt free-drag, snap-off prefs, front build clean, soft-snap + edge-drag smokes, docs/handbook gate - overall PASS.
+- **Why closed:** All acceptance criteria passed; tester handed off as CLOSED.
+- **Closed at (UTC):** 2026-12-06 17:44
+---
+
 # Tables canvas: optional soft snap-to-grid with free placement
 
 ## GitHub Issues
