@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Reports By payment method layout (#542):** Removed the oversized standalone bar chart; gave the 5-column payment-method table its own width template so the share **%** is no longer crushed to 0 width / hidden behind horizontal scroll; share uses an inline bar like By product.
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 
 ## [2.3.26] - 2026-12-06

@@ -37,7 +37,7 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | **By category** | Category, quantity, revenue. Table + bar chart. |
 | **By table** | Table name, revenue, order count. Table + bar chart. |
 | **By waiter** | Waiter name (table’s assigned waiter or floor default), revenue, order count. Table + bar chart. |
-| **By payment method (#470)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Includes daily series plus optional breakdowns by category and by table. See screenshot above (`reports-payment-method.png`). |
+| **By payment method (#470, #542)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Primary UI is one compact table with inline share bar and **%** (no duplicate standalone chart). Includes daily series plus optional breakdowns by category and by table. See screenshot above (`reports-payment-method.png`). |
 | **Export CSV** | Downloads the summary daily data as CSV (or choose `report=payment_method` / `payment_method_daily` / `payment_method_category` / `payment_method_table`). |
 | **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter, By payment method, Payment method daily, Payment method by category, Payment method by table. |
 | **Order change audit** | Owner/admin: who marked paid, unmarked, deleted, or edited items. See [0096](0096-order-change-audit.md). |

@@ -165,6 +165,75 @@ async function main() {
       console.log('   By product section not shown (no orders) – layout check skipped.');
     }
 
+    console.log('5. Checking "By payment method": single table, share % inline, no duplicate chart...');
+    const byPaymentLayout = await page.evaluate(() => {
+      const section = document.querySelector('[data-testid="reports-by-payment-method"]');
+      if (!section) return { present: false, ok: true, reason: 'section not rendered (no payment data)' };
+      const wraps = section.querySelectorAll(':scope > .data-table-wrap');
+      const firstWrap = wraps[0];
+      if (!firstWrap) return { present: true, ok: false, reason: 'primary data-table-wrap not found' };
+      const table = firstWrap.querySelector('table.data-table');
+      const standaloneChart = section.querySelector(':scope > .chart-block .bar-chart');
+      const shareBars = firstWrap.querySelectorAll('td.share-with-bar .bar-track.inline');
+      const shareValues = firstWrap.querySelectorAll('td.share-with-bar .share-value');
+      const shareTd = firstWrap.querySelector('td.share-with-bar');
+      const shareWidth = shareTd ? shareTd.getBoundingClientRect().width : 0;
+      const overflowX = firstWrap.scrollWidth > firstWrap.clientWidth + 1;
+      const ok =
+        !!table &&
+        !standaloneChart &&
+        shareBars.length > 0 &&
+        shareValues.length === shareBars.length &&
+        shareWidth >= 48 &&
+        !overflowX;
+      return {
+        present: true,
+        ok,
+        hasTable: !!table,
+        hasStandaloneChart: !!standaloneChart,
+        shareBarCount: shareBars.length,
+        shareValueCount: shareValues.length,
+        shareWidth: Math.round(shareWidth),
+        overflowX,
+        reason: !table
+          ? 'table not found'
+          : standaloneChart
+            ? 'standalone bar chart still present (should be removed)'
+            : shareBars.length === 0
+              ? 'no inline bar in share column'
+              : shareValues.length !== shareBars.length
+                ? 'share % missing on some rows'
+                : shareWidth < 48
+                  ? 'share column width crushed (percentage not visible)'
+                  : overflowX
+                    ? 'primary payment-method table requires horizontal scroll'
+                    : 'ok',
+      };
+    });
+
+    if (byPaymentLayout.present && !byPaymentLayout.ok) {
+      console.log('   FAIL:', byPaymentLayout.reason);
+      console.log(
+        '   hasTable:',
+        byPaymentLayout.hasTable,
+        'hasStandaloneChart:',
+        byPaymentLayout.hasStandaloneChart,
+        'shareBarCount:',
+        byPaymentLayout.shareBarCount,
+        'shareValueCount:',
+        byPaymentLayout.shareValueCount,
+        'overflowX:',
+        byPaymentLayout.overflowX
+      );
+      await browser.close();
+      process.exit(1);
+    }
+    if (byPaymentLayout.present) {
+      console.log('   By payment method: single table with inline share % (no duplicate chart, no h-scroll).');
+    } else {
+      console.log('   By payment method section not shown – layout check skipped.');
+    }
+
     await browser.close();
     console.log('\n>>> RESULT: Reports smoke test passed.');
     process.exit(0);

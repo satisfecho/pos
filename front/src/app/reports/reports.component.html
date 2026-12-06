@@ -306,24 +306,8 @@
         <section class="report-section" data-testid="reports-by-payment-method">
           <h2>{{ 'REPORTS.BY_PAYMENT_METHOD' | translate }}</h2>
           <p class="muted section-hint">{{ 'REPORTS.BY_PAYMENT_METHOD_HINT' | translate }}</p>
-          <div class="chart-block">
-            <div class="bar-chart">
-              @for (row of r.by_payment_method!; track row.payment_method) {
-                <div class="bar-row">
-                  <span class="bar-label">{{ getPaymentMethodLabel(row.payment_method) }}</span>
-                  <div class="bar-track">
-                    <div
-                      class="bar-fill payment-method"
-                      [style.width.%]="(row.amount_cents / maxPaymentMethodAmount()) * 100"
-                    ></div>
-                  </div>
-                  <span class="bar-value">{{ formatCurrency(row.amount_cents) }}</span>
-                </div>
-              }
-            </div>
-          </div>
           <div class="data-table-wrap">
-            <table class="data-table">
+            <table class="data-table payment-method-table">
               <thead>
                 <tr>
                   <th>{{ 'REPORTS.PAYMENT_METHOD' | translate }}</th>
@@ -340,7 +324,21 @@
                     <td>{{ row.order_count }}</td>
                     <td class="num">{{ formatCurrency(row.amount_cents) }}</td>
                     <td class="num">{{ formatCurrency(row.tips_cents ?? 0) }}</td>
-                    <td class="num">{{ formatPct(row.amount_cents, totalPaymentMethodAmount()) }}</td>
+                    <td class="num share-with-bar">
+                      <div class="bar-track inline">
+                        <div
+                          class="bar-fill payment-method"
+                          [style.width.%]="
+                            totalPaymentMethodAmount()
+                              ? (row.amount_cents / totalPaymentMethodAmount()) * 100
+                              : 0
+                          "
+                        ></div>
+                      </div>
+                      <span class="share-value">{{
+                        formatPct(row.amount_cents, totalPaymentMethodAmount())
+                      }}</span>
+                    </td>
                   </tr>
                 }
               </tbody>

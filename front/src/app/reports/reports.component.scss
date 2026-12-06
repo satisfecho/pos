@@ -573,19 +573,18 @@
     }
   }
 
+  // Keep table-cell display (flex on td forces horizontal overflow and hides %).
   td.share-with-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-width: 160px;
-    min-height: 3.25rem;
-    box-sizing: border-box;
+    white-space: nowrap;
     vertical-align: middle;
+    box-sizing: border-box;
 
     .bar-track.inline {
-      flex: 1;
-      min-width: 48px;
+      display: inline-block;
+      vertical-align: middle;
+      width: 3.75rem;
       height: 14px;
+      margin-right: var(--space-2);
       background: var(--color-bg);
       border-radius: 7px;
       overflow: hidden;
@@ -607,14 +606,18 @@
         &.waiter {
           background: linear-gradient(90deg, #ea580c 0%, #fb923c 100%);
         }
+        &.payment-method {
+          background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+        }
       }
     }
 
     .share-value {
+      display: inline-block;
+      vertical-align: middle;
       font-weight: 600;
       color: var(--color-success);
       white-space: nowrap;
-      flex-shrink: 0;
       min-width: 4.5ch;
       text-align: right;
     }
@@ -640,6 +643,30 @@
   th:nth-child(4),
   td:nth-child(4) {
     width: 40%;
+  }
+}
+
+/* 5-col payment method: method, orders, amount, tips, share (4-col template crushed share to 0) */
+.report-section .data-table.payment-method-table {
+  th:nth-child(1),
+  td:nth-child(1) {
+    width: 24%;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 12%;
+  }
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 18%;
+  }
+  th:nth-child(4),
+  td:nth-child(4) {
+    width: 16%;
+  }
+  th:nth-child(5),
+  td:nth-child(5) {
+    width: 30%;
   }
 }
 

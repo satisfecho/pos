@@ -142,12 +142,6 @@ export class ReportsComponent implements OnInit {
     return r.by_payment_method.reduce((sum, row) => sum + row.amount_cents, 0);
   });
 
-  maxPaymentMethodAmount = computed(() => {
-    const r = this.report();
-    if (!r?.by_payment_method?.length) return 1;
-    return Math.max(1, ...r.by_payment_method.map((row) => row.amount_cents));
-  });
-
   /** Bumps when UI language changes so currency/date formatting refreshes. */
   private reportIntlRevision = signal(0);
 
