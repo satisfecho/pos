@@ -4271,6 +4271,11 @@
     "THEME_GRID": "Мрежа",
     "THEME_SOFT": "Мека зала",
     "LEGEND_SECTION": "Легенда на статусите",
-    "ZOOM_SECTION": "Мащаб"
+    "ZOOM_SECTION": "Мащаб",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "Phone number is not valid for WhatsApp",
+    "WAITLIST_REMOVE": "Remove",
+    "WAITLIST_REMOVED_OK": "Guest removed from waitlist",
+    "WAITLIST_REMOVE_FAIL": "Could not remove guest"
   }
 }

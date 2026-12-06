@@ -1036,6 +1036,24 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                           <span>{{ formatWaitlistWait(w.created_at) }}</span>
                           <span class="waitlist-channels">{{ waitlistChannelsLabel(w) }}</span>
                         </div>
+                        @if (w.customer_phone) {
+                          <div class="waitlist-contact" [attr.data-testid]="'waiter-floor-wl-phone-' + w.id">
+                            <a
+                              class="waitlist-phone"
+                              [href]="'tel:' + w.customer_phone"
+                              [attr.data-testid]="'waiter-floor-wl-tel-' + w.id"
+                            >{{ w.customer_phone }}</a>
+                            <a
+                              class="waitlist-whatsapp"
+                              [href]="waitlistWhatsAppUrl(w.customer_phone) || '#'"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              (click)="openWaitlistWhatsApp($event, w)"
+                              [attr.data-testid]="'waiter-floor-wl-whatsapp-' + w.id"
+                              [attr.aria-label]="'WAITER_FLOOR.WAITLIST_WHATSAPP' | translate"
+                            >{{ 'WAITER_FLOOR.WAITLIST_WHATSAPP' | translate }}</a>
+                          </div>
+                        }
                         @if (canWriteReservations()) {
                           <div class="waitlist-actions">
                             @if (w.status === 'waiting') {
@@ -1060,6 +1078,15 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                                 {{ 'WAITER_FLOOR.WAITLIST_SEAT' | translate }}
                               </button>
                             }
+                            <button
+                              type="button"
+                              class="btn btn-ghost btn-sm waitlist-remove"
+                              (click)="removeWaitlistEntry(w)"
+                              [disabled]="waitlistActionId() === w.id"
+                              [attr.data-testid]="'waiter-floor-wl-remove-' + w.id"
+                            >
+                              {{ 'WAITER_FLOOR.WAITLIST_REMOVE' | translate }}
+                            </button>
                           </div>
                         }
                       </li>
@@ -1832,11 +1859,37 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       color: var(--color-text-muted, #6b7280);
       margin-top: 0.15rem;
     }
+    .waitlist-contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.55rem;
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+    }
+    .waitlist-phone {
+      color: var(--color-text, #111);
+      text-decoration: none;
+    }
+    .waitlist-phone:hover {
+      text-decoration: underline;
+    }
+    .waitlist-whatsapp {
+      font-weight: 600;
+      color: #15803d;
+      text-decoration: none;
+    }
+    .waitlist-whatsapp:hover {
+      text-decoration: underline;
+    }
     .waitlist-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.25rem;
       margin-top: 0.3rem;
+    }
+    .waitlist-remove {
+      color: #b91c1c;
     }
     .waitlist-action-error {
       margin-top: 0.35rem;
@@ -2350,7 +2403,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   activeWaitlist = computed((): WaitingListEntry[] => {
     // Touch nowTick so wait-time labels stay fresh with the duration timer.
     void this.nowTick();
-    return this.waitlistEntries().filter((w) => w.status === 'waiting' || w.status === 'notified');
+    return this.waitlistEntries().filter(
+      (w) => !w.deleted_at && (w.status === 'waiting' || w.status === 'notified'),
+    );
   });
 
   upcomingReservations = computed((): UpcomingReservationRow[] => {
@@ -2972,6 +3027,40 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         this.waitlistActionId.set(null);
         this.waitlistActionError.set(
           this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_SEAT_FAIL'),
+        );
+      },
+    });
+  }
+
+  /** Digits-only wa.me URL; null when phone has no usable digits (#558). */
+  waitlistWhatsAppUrl(phone: string | null | undefined): string | null {
+    const digits = (phone || '').replace(/\D/g, '');
+    if (digits.length < 8) return null;
+    return `https://wa.me/${digits}`;
+  }
+
+  openWaitlistWhatsApp(event: Event, w: WaitingListEntry): void {
+    const url = this.waitlistWhatsAppUrl(w.customer_phone);
+    if (!url) {
+      event.preventDefault();
+      this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_WHATSAPP_INVALID'), 'error');
+    }
+  }
+
+  removeWaitlistEntry(w: WaitingListEntry): void {
+    this.waitlistActionError.set(null);
+    this.waitlistActionId.set(w.id);
+    this.api.softDeleteWaitingListEntry(w.id).subscribe({
+      next: () => {
+        this.waitlistActionId.set(null);
+        this.waitlistEntries.update((list) => list.filter((e) => e.id !== w.id));
+        this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_REMOVED_OK'), 'success');
+        this.loadWaitlist(true);
+      },
+      error: (err) => {
+        this.waitlistActionId.set(null);
+        this.waitlistActionError.set(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_REMOVE_FAIL'),
         );
       },
     });

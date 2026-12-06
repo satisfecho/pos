@@ -13,6 +13,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Markdown ASCII-hyphen gate (#540):** `scripts/check-markdown-no-long-dashes.py` rejects em/en/figure dashes and Unicode minus in `.md`/`.mdc`; pre-commit runs it on staged files after the secret scan. Live docs and agent prompts swept to ASCII `-`.
 - **Weekly browser console reviewer (#533):** Agent loop step **014** + `npm run test:console-clean` scan public/staff pages for console/page errors; opens labeled `console-error` issues (skips while any such issue is still open to avoid duplicates).
 
+## [2.3.44] - 2026-12-06
+
+### Added
+
+- **Waiter floor waitlist phone, WhatsApp, Remove (#558):** On `/waiter` Reservations waitlist, show guest phone with `tel:` and a WhatsApp deep link when a number is present. **Remove** soft-deletes the row (`deleted_at` / `deleted_by_user_id`) so it leaves the active queue but stays for audit. Staff `GET /waiting-list` omits soft-deleted rows; migration, pytest, docs, i18n, and `test:waiter-floor` cover the path.
+
 ### Changed
 
 - **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).

@@ -4271,6 +4271,11 @@
     "THEME_GRID": "Grid",
     "THEME_SOFT": "Soft room",
     "LEGEND_SECTION": "Status legend",
-    "ZOOM_SECTION": "Zoom"
+    "ZOOM_SECTION": "Zoom",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "Phone number is not valid for WhatsApp",
+    "WAITLIST_REMOVE": "Remove",
+    "WAITLIST_REMOVED_OK": "Guest removed from waitlist",
+    "WAITLIST_REMOVE_FAIL": "Could not remove guest"
   }
 }

@@ -18,6 +18,7 @@ MESSAGES = {
         "waiting_list_notify_failed": "Could not notify the guest on the selected channels",
         "waiting_list_entry_not_found": "Waiting list entry not found",
         "waiting_list_not_waiting": "Only waiting guests can be notified this way",
+        "waiting_list_already_deleted": "Waiting list entry is already removed",
         "email_waiting_list_ready_subject": "Your table is ready at {restaurant_name}",
         "email_waiting_list_ready_heading": "Your table is ready",
         "email_waiting_list_ready_greeting": "Hi {customer_name},",

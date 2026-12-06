@@ -1250,6 +1250,9 @@ class WaitingListEntry(TenantMixin, table=True):
     client_user_agent: str | None = Field(default=None, max_length=512)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    # Soft-delete (#558): hidden from active/staff lists; kept for audit
+    deleted_at: datetime | None = Field(default=None)
+    deleted_by_user_id: int | None = Field(default=None, foreign_key="user.id")
 
 
 class GuestFeedback(TenantMixin, table=True):

@@ -189,8 +189,8 @@ async function main() {
     }
 
     // Collapse toggles (#528/#539/#550) + persistence: icon buttons with aria-label.
-    const resToggle = await page.$('[data-testid="waiter-floor-reservations-toggle"]');
-    const stripToggle = await page.$('[data-testid="waiter-floor-orders-strip-toggle"]');
+    let resToggle = await page.$('[data-testid="waiter-floor-reservations-toggle"]');
+    let stripToggle = await page.$('[data-testid="waiter-floor-orders-strip-toggle"]');
     if (!resToggle || !stripToggle) {
       console.log('FAIL: Missing collapse toggles for reservations/strip.');
       await browser.close();
@@ -397,6 +397,85 @@ async function main() {
     // Restore open reservations for later hub checks.
     await page.click('[data-testid="waiter-floor-reservations-toggle"]');
     await sleep(200);
+
+    // Phone + WhatsApp + soft-delete Remove (#558) - after panel persist so reload does not break #539.
+    {
+      const addBtn = await page.$('[data-testid="waiter-floor-add-waitlist"]');
+      if (addBtn) {
+        const wlPhone = `+34611${String(Date.now()).slice(-6)}`;
+        const createdWl = await page.evaluate(async (phone) => {
+          const res = await fetch('/api/waiting-list', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customer_name: 'Agent WL SoftDelete',
+              customer_phone: phone,
+              party_size: 2,
+            }),
+          });
+          const text = await res.text();
+          let body = null;
+          try {
+            body = JSON.parse(text);
+          } catch {
+            body = text;
+          }
+          return { ok: res.ok, status: res.status, body };
+        }, wlPhone);
+        if (!createdWl.ok || !createdWl.body?.id) {
+          console.log('FAIL: Could not create waitlist entry for #558:', createdWl);
+          await browser.close();
+          process.exit(1);
+        }
+        const wlId = createdWl.body.id;
+        await page.goto(new URL('/waiter', baseUrl).href, {
+          waitUntil: 'networkidle2',
+          timeout: 60000,
+        });
+        await sleep(1200);
+        const resCollapsed558 = await page.$eval(
+          '[data-testid="waiter-floor-reservations"]',
+          (el) => el.classList.contains('side-panel--collapsed')
+        ).catch(() => false);
+        if (resCollapsed558) {
+          await page.click('[data-testid="waiter-floor-reservations-toggle"]');
+          await sleep(400);
+        }
+        const phoneEl = await page.$(`[data-testid="waiter-floor-wl-phone-${wlId}"]`);
+        const waEl = await page.$(`[data-testid="waiter-floor-wl-whatsapp-${wlId}"]`);
+        const removeEl = await page.$(`[data-testid="waiter-floor-wl-remove-${wlId}"]`);
+        if (!phoneEl || !waEl || !removeEl) {
+          console.log('FAIL: Waitlist phone/WhatsApp/Remove missing (#558)', {
+            phone: !!phoneEl,
+            wa: !!waEl,
+            remove: !!removeEl,
+          });
+          await browser.close();
+          process.exit(1);
+        }
+        const waHref = await page.$eval(
+          `[data-testid="waiter-floor-wl-whatsapp-${wlId}"]`,
+          (el) => el.getAttribute('href') || ''
+        );
+        if (!waHref.includes('wa.me/') || !/\d{8,}/.test(waHref)) {
+          console.log('FAIL: WhatsApp href invalid (#558):', waHref);
+          await browser.close();
+          process.exit(1);
+        }
+        await removeEl.click();
+        await sleep(800);
+        const gone = await page.$(`[data-testid="waiter-floor-waitlist-${wlId}"]`);
+        if (gone) {
+          console.log('FAIL: Waitlist row still visible after Remove (#558)');
+          await browser.close();
+          process.exit(1);
+        }
+        console.log('   Waitlist phone + WhatsApp + Remove OK (#558)');
+      } else {
+        console.log('   Skip waitlist phone/Remove (#558): no write permission');
+      }
+    }
 
     // No QR chrome / layout edit controls on this screen.
     const forbidden = await page.evaluate(() => {

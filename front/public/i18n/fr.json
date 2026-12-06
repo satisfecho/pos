@@ -4271,6 +4271,11 @@
     "THEME_GRID": "Grille",
     "THEME_SOFT": "Salle douce",
     "LEGEND_SECTION": "Légende des statuts",
-    "ZOOM_SECTION": "Zoom"
+    "ZOOM_SECTION": "Zoom",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "Numéro non valide pour WhatsApp",
+    "WAITLIST_REMOVE": "Retirer",
+    "WAITLIST_REMOVED_OK": "Client retiré de la liste d'attente",
+    "WAITLIST_REMOVE_FAIL": "Impossible de retirer le client"
   }
 }

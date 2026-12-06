@@ -4271,6 +4271,11 @@
     "THEME_GRID": "ग्रिड",
     "THEME_SOFT": "नरम कमरा",
     "LEGEND_SECTION": "स्थिति लेजेंड",
-    "ZOOM_SECTION": "ज़ूम"
+    "ZOOM_SECTION": "ज़ूम",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "Phone number is not valid for WhatsApp",
+    "WAITLIST_REMOVE": "Remove",
+    "WAITLIST_REMOVED_OK": "Guest removed from waitlist",
+    "WAITLIST_REMOVE_FAIL": "Could not remove guest"
   }
 }

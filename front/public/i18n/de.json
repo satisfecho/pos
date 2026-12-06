@@ -4271,6 +4271,11 @@
     "THEME_GRID": "Raster",
     "THEME_SOFT": "Weicher Raum",
     "LEGEND_SECTION": "Statuslegende",
-    "ZOOM_SECTION": "Zoom"
+    "ZOOM_SECTION": "Zoom",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "Telefonnummer ist für WhatsApp ungültig",
+    "WAITLIST_REMOVE": "Entfernen",
+    "WAITLIST_REMOVED_OK": "Gast von der Warteliste entfernt",
+    "WAITLIST_REMOVE_FAIL": "Gast konnte nicht entfernt werden"
   }
 }

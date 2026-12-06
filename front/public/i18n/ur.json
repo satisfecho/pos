@@ -4271,6 +4271,11 @@
     "THEME_GRID": "گرڈ",
     "THEME_SOFT": "نرم کمرہ",
     "LEGEND_SECTION": "اسٹیٹس لیجنڈ",
-    "ZOOM_SECTION": "زوم"
+    "ZOOM_SECTION": "زوم",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "Phone number is not valid for WhatsApp",
+    "WAITLIST_REMOVE": "Remove",
+    "WAITLIST_REMOVED_OK": "Guest removed from waitlist",
+    "WAITLIST_REMOVE_FAIL": "Could not remove guest"
   }
 }

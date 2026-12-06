@@ -4271,6 +4271,11 @@
     "THEME_GRID": "Quadrícula",
     "THEME_SOFT": "Sala càlida",
     "LEGEND_SECTION": "Llegenda d'estats",
-    "ZOOM_SECTION": "Zoom"
+    "ZOOM_SECTION": "Zoom",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "El telèfon no és vàlid per a WhatsApp",
+    "WAITLIST_REMOVE": "Treure",
+    "WAITLIST_REMOVED_OK": "Convidat tret de la llista d'espera",
+    "WAITLIST_REMOVE_FAIL": "No s'ha pogut treure el convidat"
   }
 }

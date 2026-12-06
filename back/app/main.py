@@ -2278,10 +2278,12 @@ def _waiting_list_entry_to_dict(
         "notified_at": entry.notified_at.isoformat() if entry.notified_at else None,
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
         "updated_at": entry.updated_at.isoformat() if entry.updated_at else None,
+        "deleted_at": entry.deleted_at.isoformat() if getattr(entry, "deleted_at", None) else None,
     }
     if include_client_tech:
         out["client_ip"] = entry.client_ip
         out["client_user_agent"] = entry.client_user_agent
+        out["deleted_by_user_id"] = getattr(entry, "deleted_by_user_id", None)
     return out
 
 
@@ -12655,9 +12657,10 @@ def list_waiting_list(
     phone: str | None = Query(None, description="Search by phone (partial)"),
     active_only: bool = Query(True, description="When true, exclude seated/cancelled/no_show"),
 ) -> list[dict]:
-    """List waiting-list entries for the tenant. Staff only."""
+    """List waiting-list entries for the tenant. Staff only. Soft-deleted rows are omitted (#558)."""
     q = select(models.WaitingListEntry).where(
-        models.WaitingListEntry.tenant_id == current_user.tenant_id
+        models.WaitingListEntry.tenant_id == current_user.tenant_id,
+        models.WaitingListEntry.deleted_at.is_(None),
     )
     if status:
         q = q.where(models.WaitingListEntry.status == status)
@@ -12718,16 +12721,20 @@ def update_waiting_list_status(
     body: models.WaitingListStatusUpdate,
     current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
     session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
 ) -> dict:
     """Update waiting-list entry status. Staff only."""
     entry = session.exec(
         select(models.WaitingListEntry).where(
             models.WaitingListEntry.id == entry_id,
             models.WaitingListEntry.tenant_id == current_user.tenant_id,
+            models.WaitingListEntry.deleted_at.is_(None),
         )
     ).first()
     if not entry:
-        raise HTTPException(status_code=404, detail="Waiting list entry not found")
+        raise HTTPException(
+            status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+        )
     now = datetime.now(timezone.utc)
     entry.status = body.status
     if body.status == models.WaitingListStatus.notified:
@@ -12738,6 +12745,42 @@ def update_waiting_list_status(
     session.refresh(entry)
     out = _waiting_list_entry_to_dict(entry, include_client_tech=True)
     publish_reservation_update(current_user.tenant_id, {"type": "waiting_list_update", "entry": out})
+    return out
+
+
+@app.delete("/waiting-list/{entry_id}")
+def soft_delete_waiting_list_entry(
+    entry_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
+) -> dict:
+    """Soft-delete a waiting-list entry (staff Remove on /waiter). Keeps row for audit (#558)."""
+    entry = session.exec(
+        select(models.WaitingListEntry).where(
+            models.WaitingListEntry.id == entry_id,
+            models.WaitingListEntry.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not entry:
+        raise HTTPException(
+            status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+        )
+    if entry.deleted_at is not None:
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("waiting_list_already_deleted", lang)
+        )
+    now = datetime.now(timezone.utc)
+    entry.deleted_at = now
+    entry.deleted_by_user_id = current_user.id
+    entry.updated_at = now
+    session.add(entry)
+    session.commit()
+    session.refresh(entry)
+    out = _waiting_list_entry_to_dict(entry, include_client_tech=True)
+    publish_reservation_update(
+        current_user.tenant_id, {"type": "waiting_list_update", "entry": out, "removed": True}
+    )
     return out
 
 
@@ -12756,6 +12799,7 @@ async def notify_waiting_list_entry(
         select(models.WaitingListEntry).where(
             models.WaitingListEntry.id == entry_id,
             models.WaitingListEntry.tenant_id == current_user.tenant_id,
+            models.WaitingListEntry.deleted_at.is_(None),
         )
     ).first()
     if not entry:

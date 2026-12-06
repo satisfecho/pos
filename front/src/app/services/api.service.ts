@@ -1794,6 +1794,8 @@ export interface WaitingListEntry {
   notified_at: string | null;
   created_at: string | null;
   updated_at: string | null;
+  deleted_at?: string | null;
+  deleted_by_user_id?: number | null;
   client_ip?: string | null;
   client_user_agent?: string | null;
 }
@@ -3460,6 +3462,11 @@ export class ApiService {
   /** Notify waiting guest (WhatsApp/email when opted in) and mark notified (#551). */
   notifyWaitingListEntry(id: number): Observable<WaitingListNotifyResult> {
     return this.http.post<WaitingListNotifyResult>(`${this.apiUrl}/waiting-list/${id}/notify`, {});
+  }
+
+  /** Soft-delete waiting-list entry (staff Remove; kept for audit) (#558). */
+  softDeleteWaitingListEntry(id: number): Observable<WaitingListEntry> {
+    return this.http.delete<WaitingListEntry>(`${this.apiUrl}/waiting-list/${id}`);
   }
 
   /** Get most recent reservation by phone for pre-filling new reservation form. Returns null if none found. */

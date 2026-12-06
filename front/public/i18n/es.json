@@ -4271,6 +4271,11 @@
     "THEME_GRID": "Cuadrícula",
     "THEME_SOFT": "Sala suave",
     "LEGEND_SECTION": "Leyenda de estados",
-    "ZOOM_SECTION": "Zoom"
+    "ZOOM_SECTION": "Zoom",
+    "WAITLIST_WHATSAPP": "WhatsApp",
+    "WAITLIST_WHATSAPP_INVALID": "El teléfono no es válido para WhatsApp",
+    "WAITLIST_REMOVE": "Quitar",
+    "WAITLIST_REMOVED_OK": "Invitado quitado de la lista de espera",
+    "WAITLIST_REMOVE_FAIL": "No se pudo quitar al invitado"
   }
 }
