@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Passkeys / WebAuthn MVP for owner signup and login was implemented and verified on development.
+- **What was done:** Schema and `/webauthn/*` ceremony APIs with Origin/RP checks and rate limits; login/register and Settings passkey UI with i18n; docs `docs/0115-passkeys-webauthn.md` and CHANGELOG.
+- **What was tested:** Tester overall PASS - 9 pytest cases, config/Origin allowlist curls, front build clean, landing smoke, UI entry points, Settings passkeys card, Chrome virtual authenticator create ceremony; full mailbox-backed e2e login assertion left to real-device smoke per Headless/CI note.
+- **Why closed:** All automated and virtual-authenticator pass/fail criteria met; MVP ready for real-device smoke on configured Origins.
+- **Closed at (UTC):** 2026-12-06 01:45
+---
+
 # Passkeys / WebAuthn: keyless signup and login
 
 ## GitHub Issues
@@ -18,7 +28,7 @@ Related notes (separate from this issue): `docs/0022-oauth-social-login-notes.md
 - Docs + CHANGELOG; work on **development**. Tester notes should cover browser/OS support (or virtual authenticator / documented HEADLESS skip with API ceremony tests).
 
 ## Status
-- **UNTESTED** - implementation complete; waiting for tester.
+- **CLOSED** - tester overall **PASS** (2026-12-06 UTC).
 - Implemented slices A+B+C on `development`.
 
 ## What was implemented
@@ -63,3 +73,44 @@ Related notes (separate from this issue): `docs/0022-oauth-social-login-notes.md
 
 ### Headless / CI note
 Full create/get ceremonies need a real or virtual authenticator. API unit tests cover options shape, challenge store, Origin rejection, and config. Do not fail CI solely because HEADLESS cannot show the OS biometric prompt. Browser matrix: see `docs/0115-passkeys-webauthn.md`.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-06T01:42:21Z; end 2026-12-06T01:44:26Z. Log window: pos-back / pos-front ~01:42-01:44Z.
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml` on amvara3; `BASE_URL=http://127.0.0.1:14202`; HTTPS Origin host `https://pos-dev.157.90.66.148.sslip.io`; branch `development`.
+3. **What was tested:** Automated pytest + config/Origin curl checks; front build cleanliness; landing smoke; login/register passkey UI; Settings → Security passkeys card; Chrome CDP virtual authenticator `credentials.create` after signup/options; docs `docs/0115-passkeys-webauthn.md` accuracy. Full end-to-end signup verify + login assertion with email verify was not completed in headless (no mailbox); covered by API tests + virtual create + UI presence per Headless/CI note.
+4. **Results:**
+   - pytest `tests/test_webauthn_auth.py`: **PASS** - 9 passed in ~2s.
+   - `GET /api/webauthn/config`: **PASS** - `{"enabled":true,"rp_name":"Satisfecho"}`.
+   - login/options matching Origin (`https://pos-dev.157.90.66.148.sslip.io`): **PASS** - HTTP 200 + `challenge_id` / `publicKey`.
+   - login/options wrong Origin (`https://evil.example`): **PASS** - HTTP 400 `webauthn_origin_invalid`.
+   - Front compile (pos-front last 25m): **PASS** - no `Application bundle generation failed` / TS errors.
+   - Landing smoke `test-landing-version.mjs`: **PASS** - landing version OK; password demo login + sidebar OK.
+   - Login UI passkey button (`data-testid=login-passkey`) + password field: **PASS** on http://127.0.0.1:14202/login and HTTPS host.
+   - Register UI passkey button after Get started (step 1): **PASS** - `register-passkey` + password fields present.
+   - Settings → Security passkeys card after password login: **PASS** - `settings-passkeys-card` + `passkey-add`; `GET /webauthn/credentials` 200 for demo user.
+   - Last-passkey guard (code + unit unusable-password): **PASS** - `delete_credential` returns `webauthn_last_credential` when password unusable; `test_unusable_never_verifies` green.
+   - Virtual authenticator create ceremony (CDP on HTTPS host): **PASS** - signup/options 200; `navigator.credentials.create` returned `public-key` credential.
+   - Docs `docs/0115-passkeys-webauthn.md`: **PASS** - routes, config, UI, browser matrix, fail-closed Origin notes match implementation.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Passkeys MVP is ready for real-device smoke (Touch ID / Face ID / Windows Hello) on an Origin listed in CORS/WEBAUTHN_ORIGINS. Automated and virtual-authenticator checks show Origin allowlisting, UI entry points, Settings management surface, and ceremony option plumbing work. Production still needs explicit `WEBAUTHN_RP_ID` / Origins for the live host before relying on satisfecho.de ceremonies.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/
+   2. http://127.0.0.1:14202/login
+   3. http://127.0.0.1:14202/login?tenant=1
+   4. http://127.0.0.1:14202/register (and /en/register step 1)
+   5. http://127.0.0.1:14202/dashboard
+   6. http://127.0.0.1:14202/settings?section=security#security
+   7. https://pos-dev.157.90.66.148.sslip.io/login
+   8. http://127.0.0.1:14202/api/webauthn/config
+   9. http://127.0.0.1:14202/api/webauthn/login/options (POST)
+8. **Relevant log excerpts:**
+   ```
+   GET /webauthn/config HTTP/1.1" 200 OK
+   POST /webauthn/login/options ... 200 OK   (allowed Origin)
+   POST /webauthn/login/options ... 400 Bad Request  (webauthn_origin_invalid)
+   GET /webauthn/credentials ... tenant_id=1 user=ralf@roeber.de 200 OK
+   POST /webauthn/signup/options ... 200 OK
+   FRONT_ERR_COUNT:0 (pos-front, no TS/bundle failures in window)
+   pytest: 9 passed
+   ```
