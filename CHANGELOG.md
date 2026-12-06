@@ -23,8 +23,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
-- **Print invoice on `/staff/orders` (#529):** Always open the browser invoice dialog; do not return early when the LAN print bridge is online. Toast if the print popup is blocked.
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
+
+## [2.3.21] - 2026-12-06
+
+### Fixed
+
+- **Print invoice on `/staff/orders` (#529):** Always open the browser invoice dialog; do not return early when the LAN print bridge is online. Toast if the print popup is blocked.
 
 ## [2.3.20] - 2026-12-06
 
