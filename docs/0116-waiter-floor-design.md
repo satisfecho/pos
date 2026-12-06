@@ -111,6 +111,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#555](https://github.com/satisfecho/pos/issues/555) | P2 | Configurable service run checklist + VIP/allergies + Done audit - shipped |
 | [#558](https://github.com/satisfecho/pos/issues/558) | P2 | Waitlist: show phone, WhatsApp link, soft-delete Remove |
 | [#559](https://github.com/satisfecho/pos/issues/559) | P2 | Pay dialog for selected table / order on `/waiter` |
+| [#560](https://github.com/satisfecho/pos/issues/560) | P2 | Assign waiter on selected table (instant save + toast) |
 
 ## Related enhancements
 
@@ -123,4 +124,5 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Takeaway / counter **Picked up** on floor (not dine-in Delivered #548): [#554](https://github.com/satisfecho/pos/issues/554) - shipped.
 - Service run checklist (tenant/flow/table config, VIP name, allergies, fulfillment log): [#555](https://github.com/satisfecho/pos/issues/555) - **shipped** (Settings → Service run; table detail block; append-only events). See `docs/0119-waiter-service-run.md`.
 - Pay dialog from selected table / order (reuse staff settle path): [#559](https://github.com/satisfecho/pos/issues/559).
+- Assign waiter on selected table (instant API + toast, no Save): [#560](https://github.com/satisfecho/pos/issues/560).
 
