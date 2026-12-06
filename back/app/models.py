@@ -1495,6 +1495,8 @@ class Order(TenantMixin, table=True):
     billing_customer_id: int | None = Field(default=None, foreign_key="billing_customer.id", index=True)  # For Factura
     # Guest email from customer display (#434); invoice send may use BillingCustomer.email when linked
     invoice_email: str | None = Field(default=None, max_length=255, index=True)
+    # Last successful staff invoice email send (#549); resend allowed with already-sent hint
+    invoice_email_sent_at: datetime | None = Field(default=None)
     # End-user account (Customer); optional — distinct from billing_customer_id
     customer_id: int | None = Field(default=None, foreign_key="customer.id", index=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -2185,6 +2187,13 @@ class OfflineCashOrderCreate(SQLModel):
 
 class OrderBillingCustomerSet(SQLModel):
     """Set or clear the billing customer (Factura) for an order."""
+    billing_customer_id: int | None = None
+
+
+class OrderInvoiceEmailBody(SQLModel):
+    """Staff send invoice / Factura HTML email to guest mailbox (#549)."""
+
+    to_email: str
     billing_customer_id: int | None = None
 
 

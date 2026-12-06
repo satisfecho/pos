@@ -1930,6 +1930,7 @@ export interface Order {
   customer_name?: string;
   /** Guest email from customer display (#434). */
   invoice_email?: string | null;
+  invoice_email_sent_at?: string | null;
   billing_customer_id?: number | null;
   billing_customer?: BillingCustomer | null;
   created_at: string;
@@ -4067,6 +4068,28 @@ export class ApiService {
       `${this.apiUrl}/orders/${orderId}/billing-customer`,
       { billing_customer_id: billingCustomerId }
     );
+  }
+
+  /** Staff email invoice / Factura HTML to guest mailbox (#549). */
+  sendOrderInvoiceEmail(
+    orderId: number,
+    body: { to_email: string; billing_customer_id?: number | null },
+  ): Observable<{
+    ok: boolean;
+    order_id: number;
+    to_email: string;
+    already_sent: boolean;
+    previous_sent_at?: string | null;
+    sent_at: string;
+  }> {
+    return this.http.post<{
+      ok: boolean;
+      order_id: number;
+      to_email: string;
+      already_sent: boolean;
+      previous_sent_at?: string | null;
+      sent_at: string;
+    }>(`${this.apiUrl}/orders/${orderId}/invoice-email`, body);
   }
 
   issueOrderFiscalInvoice(orderId: number): Observable<FiscalInvoicePublic> {

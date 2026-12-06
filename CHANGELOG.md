@@ -33,6 +33,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 - **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
 
+## [2.3.28] - 2026-12-06
+
+### Added
+
+- **Email invoice / Factura (#549):** Staff can email invoice HTML to a guest mailbox from Orders (Factura modal) and Waiter floor table detail. Prefills `order.invoice_email` then billing-customer email; uses tenant SMTP; clear error when SMTP is missing; resend with already-sent hint (`invoice_email_sent_at`). API: `POST /orders/{id}/invoice-email`.
+
 ## [2.3.27] - 2026-12-06
 
 ### Added

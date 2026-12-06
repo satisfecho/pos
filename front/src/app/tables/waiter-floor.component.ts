@@ -10,6 +10,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription, forkJoin, of } from 'rxjs';
@@ -98,7 +99,7 @@ const WAITER_COLORS = [
   selector: 'app-waiter-floor',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule],
+  imports: [SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, FormsModule],
   template: `
     <app-sidebar>
       <div class="waiter-floor" data-testid="waiter-floor-root">
@@ -113,6 +114,44 @@ const WAITER_COLORS = [
             >
               ×
             </button>
+          </div>
+        }
+        @if (emailInvoiceOrder(); as emailOrder) {
+          <div class="modal-overlay" data-testid="waiter-floor-email-invoice-modal" (click)="closeEmailInvoiceModal()">
+            <div class="modal email-invoice-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+              <h3>{{ 'ORDERS.EMAIL_INVOICE' | translate }}</h3>
+              <p class="email-invoice-meta">
+                {{ 'ORDERS.ORDER_ID' | translate }}{{ emailOrder.id }} · {{ formatCents(emailOrder.total_cents) }}
+              </p>
+              <label for="waiter-email-invoice-to">{{ 'ORDERS.EMAIL_INVOICE_TO' | translate }}</label>
+              <input
+                id="waiter-email-invoice-to"
+                type="email"
+                class="form-input"
+                [(ngModel)]="emailInvoiceTo"
+                name="waiterEmailInvoiceTo"
+                autocomplete="email"
+                data-testid="waiter-floor-email-invoice-to"
+                [placeholder]="'ORDERS.EMAIL_INVOICE_PLACEHOLDER' | translate"
+              />
+              @if (emailOrder.invoice_email_sent_at) {
+                <p class="hint">{{ 'ORDERS.EMAIL_INVOICE_ALREADY_SENT_HINT' | translate }}</p>
+              }
+              <div class="modal-actions">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="closeEmailInvoiceModal()">
+                  {{ 'COMMON.CANCEL' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  (click)="sendEmailInvoice()"
+                  [disabled]="emailInvoiceSending()"
+                  data-testid="waiter-floor-email-invoice-send"
+                >
+                  {{ emailInvoiceSending() ? ('COMMON.LOADING' | translate) : ('ORDERS.EMAIL_INVOICE' | translate) }}
+                </button>
+              </div>
+            </div>
           </div>
         }
         <app-staff-pos-page-header>
@@ -508,14 +547,24 @@ const WAITER_COLORS = [
                       </li>
                     }
                   </ul>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-sm table-detail-edit-btn"
-                    (click)="openEditOrder()"
-                    data-testid="waiter-floor-open-edit-order"
-                  >
-                    {{ 'WAITER_FLOOR.EDIT_ORDER' | translate }}
-                  </button>
+                  <div class="table-detail-order-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm table-detail-edit-btn"
+                      (click)="openEditOrder()"
+                      data-testid="waiter-floor-open-edit-order"
+                    >
+                      {{ 'WAITER_FLOOR.EDIT_ORDER' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      (click)="openEmailInvoiceModal(order)"
+                      data-testid="waiter-floor-email-invoice"
+                    >
+                      {{ 'ORDERS.EMAIL_INVOICE' | translate }}
+                    </button>
+                  </div>
                 </div>
               }
             } @else {
@@ -1095,9 +1144,62 @@ const WAITER_COLORS = [
       text-align: center;
       text-decoration: none;
     }
-    .table-detail-edit-btn {
+    .table-detail-order-actions {
       margin-top: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .table-detail-edit-btn {
       width: 100%;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .email-invoice-modal {
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111827);
+      border-radius: 0.75rem;
+      padding: 1rem 1.1rem;
+      width: min(100%, 360px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+    }
+    .email-invoice-modal h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    .email-invoice-meta {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .email-invoice-modal .form-input {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .email-invoice-modal .hint {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .email-invoice-modal .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
     }
     .table-detail-order-edit {
       border: 1px solid var(--color-border, #d1d5db);
@@ -1294,6 +1396,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   selectedTableId = signal<number | null>(null);
   /** Compact in-rail edit surface for open order (#548). */
   editOrderOpen = signal(false);
+  /** Email invoice modal for selected table order (#549). */
+  emailInvoiceOrder = signal<Order | null>(null);
+  emailInvoiceTo = '';
+  emailInvoiceSending = signal(false);
   deliveringItemId = signal<number | null>(null);
   deliveringAll = signal(false);
   toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -1774,6 +1880,71 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   closeEditOrder(): void {
     this.editOrderOpen.set(false);
+  }
+
+  openEmailInvoiceModal(order: Order): void {
+    if (order.id == null) return;
+    this.emailInvoiceOrder.set(order);
+    this.emailInvoiceTo = (
+      order.invoice_email ||
+      order.billing_customer?.email ||
+      ''
+    ).trim();
+    this.emailInvoiceSending.set(false);
+  }
+
+  closeEmailInvoiceModal(): void {
+    this.emailInvoiceOrder.set(null);
+    this.emailInvoiceTo = '';
+    this.emailInvoiceSending.set(false);
+  }
+
+  sendEmailInvoice(): void {
+    const order = this.emailInvoiceOrder();
+    if (!order?.id) return;
+    const toEmail = (this.emailInvoiceTo || '').trim();
+    if (!toEmail || !toEmail.includes('@')) {
+      this.showToast(this.translate.instant('ORDERS.EMAIL_INVOICE_INVALID'), 'error');
+      return;
+    }
+    this.emailInvoiceSending.set(true);
+    this.api
+      .sendOrderInvoiceEmail(order.id, {
+        to_email: toEmail,
+        billing_customer_id: order.billing_customer_id ?? null,
+      })
+      .subscribe({
+        next: (res) => {
+          this.emailInvoiceSending.set(false);
+          this.openOrders.update((list) =>
+            list.map((o) =>
+              o.id === order.id
+                ? {
+                    ...o,
+                    invoice_email: res.to_email,
+                    invoice_email_sent_at: res.sent_at,
+                  }
+                : o,
+            ),
+          );
+          this.showToast(
+            this.translate.instant(
+              res.already_sent ? 'ORDERS.EMAIL_INVOICE_RESENT' : 'ORDERS.EMAIL_INVOICE_SENT',
+            ),
+            'success',
+          );
+          this.closeEmailInvoiceModal();
+        },
+        error: (err: unknown) => {
+          this.emailInvoiceSending.set(false);
+          const detail = (err as { error?: { detail?: unknown } })?.error?.detail;
+          const msg =
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('ORDERS.EMAIL_INVOICE_FAILED');
+          this.showToast(msg, 'error');
+        },
+      });
   }
 
   onStripCueClick(cue: StripCue): void {

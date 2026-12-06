@@ -1261,12 +1261,28 @@ ModuleRegistry.registerModules([
                 <p class="order-summary">{{ 'ORDERS.ORDER_ID' | translate }}{{ facturaOrder()!.id }} — {{ facturaOrder()!.table_name }} — {{ formatPrice(facturaOrder()!.total_cents) }}</p>
                 <div class="form-group">
                   <label for="factura-customer">{{ 'CUSTOMERS.SELECT_FOR_FACTURA' | translate }}</label>
-                  <select id="factura-customer" class="form-select" [(ngModel)]="facturaCustomerId" name="facturaCustomer">
+                  <select id="factura-customer" class="form-select" [(ngModel)]="facturaCustomerId" name="facturaCustomer" (ngModelChange)="onFacturaCustomerChange()">
                     <option [ngValue]="null">{{ 'COMMON.NONE' | translate }}</option>
                     @for (c of facturaCustomers(); track c.id) {
                       <option [ngValue]="c.id">{{ c.company_name || c.name }}{{ c.tax_id ? ' (' + c.tax_id + ')' : '' }}</option>
                     }
                   </select>
+                </div>
+                <div class="form-group">
+                  <label for="factura-email-to">{{ 'ORDERS.EMAIL_INVOICE_TO' | translate }}</label>
+                  <input
+                    id="factura-email-to"
+                    type="email"
+                    class="form-input"
+                    [(ngModel)]="facturaEmailTo"
+                    name="facturaEmailTo"
+                    autocomplete="email"
+                    data-testid="factura-email-to"
+                    [placeholder]="'ORDERS.EMAIL_INVOICE_PLACEHOLDER' | translate"
+                  />
+                  @if (facturaOrder()?.invoice_email_sent_at) {
+                    <p class="hint" data-testid="factura-email-already-sent">{{ 'ORDERS.EMAIL_INVOICE_ALREADY_SENT_HINT' | translate }}</p>
+                  }
                 </div>
                 @if (fiscalInvoicingEnabled() && hasActiveFiscalAlta(facturaFiscalInvoice())) {
                   <div class="fiscal-anulacion-block">
@@ -1279,6 +1295,15 @@ ModuleRegistry.registerModules([
               </div>
               <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" (click)="closeFacturaModal()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="emailFacturaAndClose()"
+                  [disabled]="emailingFactura()"
+                  data-testid="factura-email-send"
+                >
+                  {{ emailingFactura() ? ('COMMON.LOADING' | translate) : ('ORDERS.EMAIL_INVOICE' | translate) }}
+                </button>
                 @if (facturaModalEditMode()) {
                   <button type="button" class="btn btn-secondary" (click)="printFacturaAndClose()">
                     {{ 'ORDERS.PRINT_INVOICE' | translate }}
@@ -2903,6 +2928,9 @@ export class OrdersComponent implements OnInit, OnDestroy {
   facturaOrder = signal<Order | null>(null);
   facturaCustomers = signal<BillingCustomer[]>([]);
   facturaCustomerId: number | null = null;
+  /** Prefill: order.invoice_email → billing customer email → empty (#549). */
+  facturaEmailTo = '';
+  emailingFactura = signal(false);
   /** When true, modal is in "Edit order" mode (Save primary); when false, "Print Factura" mode (Print primary). */
   facturaModalEditMode = signal<boolean>(false);
   /** Active fiscal alta for Factura modal (null if none / cancelled). */
@@ -4178,12 +4206,46 @@ export class OrdersComponent implements OnInit, OnDestroy {
     this.facturaModalEditMode.set(false);
     this.facturaOrder.set(order);
     this.facturaCustomerId = order.billing_customer_id ?? null;
+    this.facturaEmailTo = this.prefillFacturaEmail(order);
+    this.emailingFactura.set(false);
     this.facturaFiscalInvoice.set(null);
     this.api.getBillingCustomers().subscribe({
-      next: list => this.facturaCustomers.set(list),
+      next: list => {
+        this.facturaCustomers.set(list);
+        if (!this.facturaEmailTo.trim()) {
+          this.facturaEmailTo = this.prefillFacturaEmail(order, list);
+        }
+      },
       error: () => this.facturaCustomers.set([])
     });
     this.loadFiscalAltaForOrder(order.id, 'factura');
+  }
+
+  private prefillFacturaEmail(order: Order, customers?: BillingCustomer[]): string {
+    const stored = (order.invoice_email || '').trim();
+    if (stored) return stored;
+    const fromOrderBc = (order.billing_customer?.email || '').trim();
+    if (fromOrderBc) return fromOrderBc;
+    const cid = order.billing_customer_id ?? this.facturaCustomerId;
+    if (cid != null) {
+      const list = customers ?? this.facturaCustomers();
+      const match = list.find(c => c.id === cid);
+      const fromList = (match?.email || '').trim();
+      if (fromList) return fromList;
+    }
+    return '';
+  }
+
+  onFacturaCustomerChange(): void {
+    const order = this.facturaOrder();
+    if (!order) return;
+    // Only auto-fill when the input is empty so staff typing is not overwritten.
+    if (this.facturaEmailTo.trim()) return;
+    const cid = this.facturaCustomerId;
+    if (cid == null) return;
+    const match = this.facturaCustomers().find(c => c.id === cid);
+    const email = (match?.email || '').trim();
+    if (email) this.facturaEmailTo = email;
   }
 
   openOrderEdit(order: Order) {
@@ -4240,6 +4302,61 @@ export class OrdersComponent implements OnInit, OnDestroy {
     this.facturaCustomers.set([]);
     this.facturaFiscalInvoice.set(null);
     this.facturaModalEditMode.set(false);
+    this.facturaEmailTo = '';
+    this.emailingFactura.set(false);
+  }
+
+  emailFacturaAndClose() {
+    const order = this.facturaOrder();
+    if (!order?.id) return;
+    const toEmail = (this.facturaEmailTo || '').trim();
+    if (!toEmail || !toEmail.includes('@')) {
+      this.showToast(this.translate.instant('ORDERS.EMAIL_INVOICE_INVALID'), 'error');
+      return;
+    }
+    this.emailingFactura.set(true);
+    this.api
+      .sendOrderInvoiceEmail(order.id, {
+        to_email: toEmail,
+        billing_customer_id: this.facturaCustomerId,
+      })
+      .subscribe({
+        next: (res) => {
+          this.emailingFactura.set(false);
+          const customer =
+            this.facturaCustomerId != null
+              ? this.facturaCustomers().find((c) => c.id === this.facturaCustomerId)
+              : null;
+          this.orders.update((list) =>
+            list.map((o) =>
+              o.id === order.id
+                ? {
+                    ...o,
+                    invoice_email: res.to_email,
+                    invoice_email_sent_at: res.sent_at,
+                    billing_customer_id: this.facturaCustomerId,
+                    billing_customer: customer ?? o.billing_customer,
+                  }
+                : o,
+            ),
+          );
+          if (res.already_sent) {
+            this.showToast(this.translate.instant('ORDERS.EMAIL_INVOICE_RESENT'), 'success');
+          } else {
+            this.showToast(this.translate.instant('ORDERS.EMAIL_INVOICE_SENT'), 'success');
+          }
+          this.closeFacturaModal();
+        },
+        error: (err: { status?: number; error?: { detail?: unknown } }) => {
+          this.emailingFactura.set(false);
+          const detail = err?.error?.detail;
+          const msg =
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('ORDERS.EMAIL_INVOICE_FAILED');
+          this.showToast(msg, 'error');
+        },
+      });
   }
 
   onGridClick(event: Event) {

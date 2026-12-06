@@ -16573,6 +16573,11 @@ def list_orders(
             "session_id": order.session_id,
             "customer_name": order.customer_name,
             "invoice_email": getattr(order, "invoice_email", None),
+            "invoice_email_sent_at": (
+                order.invoice_email_sent_at.isoformat()
+                if getattr(order, "invoice_email_sent_at", None)
+                else None
+            ),
             "billing_customer_id": order.billing_customer_id,
             "billing_customer": billing_customer,
             "created_at": order.created_at.isoformat(),
@@ -17580,6 +17585,131 @@ def set_order_billing_customer(
     session.add(order)
     session.commit()
     return {"order_id": order.id, "billing_customer_id": order.billing_customer_id}
+
+
+@app.post("/orders/{order_id}/invoice-email")
+async def send_order_invoice_email_endpoint(
+    order_id: int,
+    body: models.OrderInvoiceEmailBody,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_READ))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Email invoice / Factura HTML to a guest mailbox (#549). Allows resend with already-sent hint."""
+    from . import invoice_email as invoice_email_svc
+
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    if not email_svc.smtp_credentials_configured(tenant):
+        raise HTTPException(
+            status_code=400,
+            detail="SMTP is not configured. Set credentials under Settings → Email, or configure server SMTP.",
+        )
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order or order.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    try:
+        to_email = normalize_email_address(body.to_email)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Invalid email address")
+
+    billing_customer: models.BillingCustomer | None = None
+    customer_id = body.billing_customer_id
+    if customer_id is not None:
+        customer = session.get(models.BillingCustomer, customer_id)
+        if not customer or not rg.billing_customer_accessible(session, current_user.tenant_id, customer):
+            raise HTTPException(status_code=404, detail="Billing customer not found")
+        billing_customer = customer
+        if order.billing_customer_id != customer_id:
+            assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
+            order.billing_customer_id = customer_id
+            session.add(order)
+    elif order.billing_customer_id:
+        bc = session.get(models.BillingCustomer, order.billing_customer_id)
+        if bc and rg.billing_customer_accessible(session, current_user.tenant_id, bc):
+            billing_customer = bc
+
+    # Keep guest-facing stored email in sync when staff types a recipient.
+    if (order.invoice_email or "").strip().lower() != to_email.lower():
+        order.invoice_email = to_email
+        session.add(order)
+
+    fiscal_mode = (getattr(tenant, "fiscal_mode", None) or "off").strip().lower()
+    if fiscal_mode in ("test", "live"):
+        try:
+            issue_or_get_fiscal_invoice(session, tenant, order)
+        except HTTPException:
+            raise
+        except Exception as exc:
+            logger.warning("Fiscal issue before invoice email failed for order %s: %s", order_id, exc)
+            raise HTTPException(
+                status_code=400,
+                detail="Could not issue fiscal invoice before email. Fix fiscal settings or print Factura first.",
+            ) from exc
+
+    previous_sent_at = getattr(order, "invoice_email_sent_at", None)
+    already_sent = previous_sent_at is not None
+    previous_iso = previous_sent_at.isoformat() if previous_sent_at else None
+
+    subject, html_content, text_content = invoice_email_svc.build_order_invoice_email_payload(
+        session,
+        tenant,
+        order,
+        billing_customer=billing_customer,
+        include_fiscal=True,
+    )
+
+    session.commit()
+    session.expunge(tenant)
+    order_pk = int(order.id) if order.id is not None else order_id
+    tenant_id = int(current_user.tenant_id) if current_user.tenant_id is not None else 0
+
+    ok = await invoice_email_svc.send_order_invoice_email(
+        to_email=to_email,
+        tenant=tenant,
+        subject=subject,
+        html_content=html_content,
+        text_content=text_content,
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to send invoice email. Check SMTP host, port, TLS, and credentials.",
+        )
+
+    # Stamp on the same request session (works with PgClientTestCase savepoints).
+    stamped = session.get(models.Order, order_pk)
+    if stamped is not None and stamped.tenant_id == tenant_id:
+        sent_at = invoice_email_svc.mark_invoice_email_sent(stamped)
+        session.add(stamped)
+        session.commit()
+        sent_iso = sent_at.isoformat()
+    else:
+        sent_iso = datetime.now(timezone.utc).isoformat()
+
+    logger.info(
+        "Invoice email sent order_id=%s tenant_id=%s already_sent=%s",
+        order_pk,
+        tenant_id,
+        already_sent,
+    )
+    return {
+        "ok": True,
+        "order_id": order_pk,
+        "to_email": to_email,
+        "already_sent": already_sent,
+        "previous_sent_at": previous_iso,
+        "sent_at": sent_iso,
+    }
 
 
 @app.get("/orders/{order_id}/fiscal-invoice")
