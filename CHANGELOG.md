@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Prod HAProxy front check:** Health-check `/en/` instead of `/` so locale SEO 302 on `/` does not mark `frontend_backend` DOWN (503 after #506 deploy).
 - **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
 - **SEO exhaustive sitemap regression (#516):** `npm run test:seo-sitemap` crawls every sitemap canonical (en/de/es) for JS-off HTML, lang/canonical/hreflang, uniqueness, JSON-LD parse, and internal-link 404s; wired into `test:seo-js-off`. CWV measurement procedure + dated snapshot: `docs/0117-seo-core-web-vitals.md`.
+- **Login & security activity location (#543):** Moved owner/admin login history and security activity from Reports to **Settings → Security** (Sales & revenue stays revenue-focused).
 
 ### Fixed
 

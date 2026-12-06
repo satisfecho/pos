@@ -61,6 +61,7 @@
     "test:settings-logo": "node scripts/test-settings-logo-upload.mjs",
     "test:settings-otp-copy": "node scripts/test-settings-otp-copy.mjs",
     "test:settings-otp-disable-password": "node scripts/test-settings-otp-disable-password.mjs",
+    "test:settings-activity-audit": "node scripts/test-settings-activity-audit.mjs",
     "test:otp-recovery-codes": "node scripts/test-otp-recovery-codes.mjs",
     "test:settings-providers": "node scripts/test-settings-providers.mjs",
     "test:settings-vertical-nav": "node scripts/test-settings-vertical-nav.mjs",

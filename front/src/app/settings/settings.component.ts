@@ -12,6 +12,7 @@ import {
   ProviderProduct,
   ProviderProductCreate,
   Tax,
+  TenantActivityEvent,
   TenantSettings,
   DEFAULT_TENANT_UI_MODULES,
   TenantUiModuleKey,
@@ -1136,6 +1137,96 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                 }
               }
             </div>
+            @if (isTenantOwnerOrAdmin()) {
+              <div class="form-card" style="margin-top: 1.5rem;" data-testid="settings-activity-audit">
+                <h3>{{ 'SETTINGS.ACTIVITY_AUDIT_TITLE' | translate }}</h3>
+                <p class="hint">{{ 'SETTINGS.ACTIVITY_AUDIT_HINT' | translate }}</p>
+                <div class="activity-audit-filters">
+                  <div class="form-group">
+                    <label for="settings-activity-from">{{ 'REPORTS.FROM' | translate }}</label>
+                    <input
+                      id="settings-activity-from"
+                      type="date"
+                      [ngModel]="activityFromDate()"
+                      (ngModelChange)="activityFromDate.set($event)"
+                      name="activityFromDate"
+                      data-testid="settings-activity-from"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-activity-to">{{ 'REPORTS.TO' | translate }}</label>
+                    <input
+                      id="settings-activity-to"
+                      type="date"
+                      [ngModel]="activityToDate()"
+                      (ngModelChange)="activityToDate.set($event)"
+                      name="activityToDate"
+                      data-testid="settings-activity-to"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-activity-category">{{ 'SETTINGS.ACTIVITY_AUDIT_CATEGORY' | translate }}</label>
+                    <select
+                      id="settings-activity-category"
+                      [ngModel]="activityFilterCategory()"
+                      (ngModelChange)="activityFilterCategory.set($event); loadActivityEvents()"
+                      name="activityFilterCategory"
+                      data-testid="settings-activity-category"
+                    >
+                      <option value="">{{ 'SETTINGS.ACTIVITY_CAT_ALL' | translate }}</option>
+                      <option value="login">{{ 'SETTINGS.ACTIVITY_CAT_LOGIN' | translate }}</option>
+                      <option value="staff">{{ 'SETTINGS.ACTIVITY_CAT_STAFF' | translate }}</option>
+                      <option value="floor">{{ 'SETTINGS.ACTIVITY_CAT_FLOOR' | translate }}</option>
+                      <option value="cash">{{ 'SETTINGS.ACTIVITY_CAT_CASH' | translate }}</option>
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    data-testid="settings-activity-refresh"
+                    (click)="loadActivityEvents()"
+                    [disabled]="activityEventsLoading()"
+                  >
+                    {{
+                      activityEventsLoading()
+                        ? ('COMMON.LOADING' | translate)
+                        : ('SETTINGS.ACTIVITY_AUDIT_REFRESH' | translate)
+                    }}
+                  </button>
+                </div>
+                @if (activityEventsError()) {
+                  <p class="field-error">{{ activityEventsError() }}</p>
+                }
+                @if (activityEventsLoading()) {
+                  <p class="muted">{{ 'COMMON.LOADING' | translate }}</p>
+                } @else if (activityEvents().length === 0) {
+                  <p class="muted">{{ 'SETTINGS.ACTIVITY_AUDIT_EMPTY' | translate }}</p>
+                } @else {
+                  <div class="activity-audit-table-wrap">
+                    <table class="activity-audit-table" data-testid="settings-activity-table">
+                      <thead>
+                        <tr>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_WHEN' | translate }}</th>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_ACTION' | translate }}</th>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_ACTOR' | translate }}</th>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_SUMMARY' | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (ev of activityEvents(); track ev.id) {
+                          <tr>
+                            <td>{{ formatActivityTime(ev.created_at) }}</td>
+                            <td>{{ formatActivityAction(ev.action) }}</td>
+                            <td>{{ ev.actor_name || ('SETTINGS.ACTIVITY_ACTOR_UNKNOWN' | translate) }}</td>
+                            <td>{{ ev.summary }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </div>
+            }
             <div class="form-card clock-qr-card" style="margin-top: 1.5rem;" data-testid="settings-clock-qr-card">
               <h3>{{ 'SETTINGS.CLOCK_QR_TITLE' | translate }}</h3>
               <p class="hint">{{ 'SETTINGS.CLOCK_QR_DESC' | translate }}</p>
@@ -3964,6 +4055,42 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       justify-content: space-between;
       gap: 0.75rem;
     }
+    .activity-audit-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+      margin: 0.75rem 0 1rem;
+    }
+    .activity-audit-filters .form-group {
+      margin: 0;
+      min-width: 8rem;
+    }
+    .activity-audit-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .activity-audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .activity-audit-table th,
+    .activity-audit-table td {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+    .activity-audit-table th {
+      background: var(--color-bg);
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+    .activity-audit-table tr:last-child td {
+      border-bottom: none;
+    }
 
     /* Security / OTP: separate explanatory copy from actions (GitHub #83) */
     [data-testid='settings-security-section'] .form-card > p.hint {
@@ -4350,6 +4477,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
   passkeysLoading = signal(false);
   passkeyBusy = signal(false);
   passkeyError = signal<string | null>(null);
+  /** Owner/admin security & login activity (#543). */
+  activityEvents = signal<TenantActivityEvent[]>([]);
+  activityEventsLoading = signal(false);
+  activityEventsError = signal<string | null>(null);
+  activityFilterCategory = signal('');
+  activityFromDate = signal('');
+  activityToDate = signal('');
   passkeys = signal<
     {
       id: number;
@@ -4598,6 +4732,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     } else if (section === 'security') {
       this.loadOtpStatus();
       this.loadPasskeys();
+      this.ensureActivityDateDefaults();
+      this.loadActivityEvents();
     } else if (section === 'setup') {
       this.loadOnboardingChecklist();
     }
@@ -5598,6 +5734,70 @@ export class SettingsComponent implements OnInit, OnDestroy {
   isTenantOwnerOrAdmin(): boolean {
     const role = this.api.getCurrentUser()?.role;
     return role === 'owner' || role === 'admin';
+  }
+
+  private fmtLocalDate(d: Date): string {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  ensureActivityDateDefaults(): void {
+    if (this.activityFromDate() && this.activityToDate()) return;
+    const to = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - 30);
+    this.activityFromDate.set(this.fmtLocalDate(from));
+    this.activityToDate.set(this.fmtLocalDate(to));
+  }
+
+  loadActivityEvents(): void {
+    if (!this.isTenantOwnerOrAdmin()) {
+      this.activityEvents.set([]);
+      this.activityEventsError.set(null);
+      return;
+    }
+    this.ensureActivityDateDefaults();
+    const from = this.activityFromDate();
+    const to = this.activityToDate();
+    if (!from || !to) return;
+    this.activityEventsLoading.set(true);
+    this.activityEventsError.set(null);
+    const category = (this.activityFilterCategory() || '').trim();
+    this.api
+      .listTenantActivityEvents({
+        fromDate: from,
+        toDate: to,
+        category: category || undefined,
+        limit: 200,
+      })
+      .subscribe({
+        next: (body) => {
+          this.activityEvents.set(body.events || []);
+          this.activityEventsLoading.set(false);
+        },
+        error: () => {
+          this.activityEvents.set([]);
+          this.activityEventsLoading.set(false);
+          this.activityEventsError.set(this.translate.instant('SETTINGS.ACTIVITY_AUDIT_LOAD_ERROR'));
+        },
+      });
+  }
+
+  formatActivityAction(action: string): string {
+    const key = `SETTINGS.ACTIVITY_ACTION_${(action || '').toUpperCase()}`;
+    const translated = this.translate.instant(key);
+    if (translated !== key) return translated;
+    const legacy = `REPORTS.ACTIVITY_ACTION_${(action || '').toUpperCase()}`;
+    const legacyTranslated = this.translate.instant(legacy);
+    return legacyTranslated !== legacy ? legacyTranslated : action;
+  }
+
+  formatActivityTime(iso: string | null): string {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? iso : d.toLocaleString();
   }
 
   downloadTenantDataExport(): void {

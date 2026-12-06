@@ -165,6 +165,17 @@ async function main() {
       console.log('   By product section not shown (no orders) – layout check skipped.');
     }
 
+    console.log('4b. Checking Security & activity is not on Reports (moved to Settings #543)...');
+    const activityOnReports = await page.evaluate(() => {
+      return !!document.querySelector('[data-testid="reports-activity-audit"]');
+    });
+    if (activityOnReports) {
+      console.log('   FAIL: reports-activity-audit still present on /reports (should be Settings > Security).');
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   Reports no longer shows Security & activity block.');
+
     console.log('5. Checking "By payment method": single table, share % inline, no duplicate chart...');
     const byPaymentLayout = await page.evaluate(() => {
       const section = document.querySelector('[data-testid="reports-by-payment-method"]');

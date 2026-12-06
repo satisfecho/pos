@@ -23,7 +23,6 @@ import {
   ApiService,
   OrderChangeEvent,
   SalesReport,
-  TenantActivityEvent,
   User,
   WorkSession,
   workSessionNetWorkSeconds,
@@ -69,10 +68,6 @@ export class ReportsComponent implements OnInit {
   orderChangeEventsLoading = signal(false);
   orderChangeEventsError = signal<string | null>(null);
   orderChangeFilterOrderId = signal('');
-  activityEvents = signal<TenantActivityEvent[]>([]);
-  activityEventsLoading = signal(false);
-  activityEventsError = signal<string | null>(null);
-  activityFilterCategory = signal('');
   workSessionsLive = signal<WorkSession[]>([]);
   workSessionsLiveLoading = signal(false);
   workSessionsLiveError = signal<string | null>(null);
@@ -262,14 +257,12 @@ export class ReportsComponent implements OnInit {
         this.loading.set(false);
         this.loadWorkSessions();
         this.loadOrderChangeEvents();
-        this.loadActivityEvents();
       },
       error: (err) => {
         this.error.set(err?.message || 'Failed to load report');
         this.loading.set(false);
         this.loadWorkSessions();
         this.loadOrderChangeEvents();
-        this.loadActivityEvents();
       },
     });
   }
@@ -281,46 +274,6 @@ export class ReportsComponent implements OnInit {
   /** Order change audit is owner/admin only (#473). */
   canViewOrderAudit(): boolean {
     return this.permissions.isAdmin(this.api.getCurrentUser());
-  }
-
-  canViewActivityAudit(): boolean {
-    return this.canViewOrderAudit();
-  }
-
-  loadActivityEvents(): void {
-    if (!this.canViewActivityAudit()) {
-      this.activityEvents.set([]);
-      this.activityEventsError.set(null);
-      return;
-    }
-    const from = this.fromDate();
-    const to = this.toDate();
-    if (!from || !to) return;
-    this.activityEventsLoading.set(true);
-    this.activityEventsError.set(null);
-    const category = (this.activityFilterCategory() || '').trim();
-    this.api.listTenantActivityEvents({
-      fromDate: from,
-      toDate: to,
-      category: category || undefined,
-      limit: 200,
-    }).subscribe({
-      next: (body) => {
-        this.activityEvents.set(body.events || []);
-        this.activityEventsLoading.set(false);
-      },
-      error: () => {
-        this.activityEvents.set([]);
-        this.activityEventsLoading.set(false);
-        this.activityEventsError.set(this.translate.instant('REPORTS.ACTIVITY_AUDIT_LOAD_ERROR'));
-      },
-    });
-  }
-
-  formatActivityAction(action: string): string {
-    const key = `REPORTS.ACTIVITY_ACTION_${(action || '').toUpperCase()}`;
-    const translated = this.translate.instant(key);
-    return translated !== key ? translated : action;
   }
 
   loadOrderChangeEvents(): void {
