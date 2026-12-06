@@ -1600,7 +1600,8 @@
     "WL_JOINED": "Beigetreten",
     "WL_NOTIFIED": "Benachrichtigt um",
     "WL_BOOK_TABLE": "Tisch buchen",
-    "BIRTHDAY": "Geburtstag"
+    "BIRTHDAY": "Geburtstag",
+    "WL_NOTIFY": "Benachrichtigen"
   },
   "MY_SHIFT": {
     "TITLE": "Meine Schicht",
@@ -3382,7 +3383,7 @@
   },
   "WAITLIST": {
     "TITLE": "Warteliste",
-    "INTRO": "Gerade kein Tisch frei? Hinterlassen Sie Name, Personenzahl und Telefonnummer — wir melden uns, sobald ein Tisch frei ist.",
+    "INTRO": "Kein Tisch frei? Hinterlassen Sie Name, Gruppengröße und Telefon oder E-Mail – wir melden uns, wenn ein Tisch bereit ist.",
     "SUBMIT": "Zur Warteliste",
     "SUBMITTING": "Wird gesendet…",
     "SUCCESS_TITLE": "Sie stehen auf der Warteliste",
@@ -3390,7 +3391,12 @@
     "LINK_BOOK_TABLE": "Stattdessen Tisch reservieren",
     "INVALID_PHONE": "Bitte geben Sie eine gültige Telefonnummer ein (ggf. mit Ländervorwahl).",
     "ERROR_INVALID_LINK": "Ungültiger Link. Bitte den Link des Restaurants verwenden.",
-    "ERROR_FAILED": "Warteliste konnte nicht beigetragen werden. Bitte erneut versuchen."
+    "ERROR_FAILED": "Warteliste konnte nicht beigetragen werden. Bitte erneut versuchen.",
+    "CUSTOMER_EMAIL": "E-Mail",
+    "NOTIFY_WHATSAPP": "Per WhatsApp benachrichtigen",
+    "NOTIFY_EMAIL": "Per E-Mail benachrichtigen",
+    "CONTACT_REQUIRED": "Telefonnummer oder E-Mail eingeben",
+    "INVALID_EMAIL": "Gültige E-Mail eingeben"
   },
   "PAYWALL": {
     "TITLE": "Wähle einen Plan, um fortzufahren",
@@ -4167,6 +4173,26 @@
     "PICKED_UP": "Abgeholt",
     "PICKING_UP": "Aktualisiere…",
     "PICKED_UP_OK": "Bestellung als abgeholt markiert",
-    "PICKED_UP_FAIL": "Konnte nicht als abgeholt markieren"
+    "PICKED_UP_FAIL": "Konnte nicht als abgeholt markieren",
+    "ADD_WAITLIST": "Zur Warteliste",
+    "WAITLIST_TITLE": "Warteliste",
+    "WAITLIST_LOADING": "Warteliste wird geladen…",
+    "WAITLIST_NONE": "Niemand wartet",
+    "WAITLIST_SUBMIT": "Gast hinzufügen",
+    "WAITLIST_ADDING": "Wird hinzugefügt…",
+    "WAITLIST_ADDED": "Gast zur Warteliste hinzugefügt",
+    "WAITLIST_ADD_FAIL": "Konnte nicht zur Warteliste hinzufügen",
+    "WAITLIST_CONTACT_REQUIRED": "Telefonnummer oder E-Mail eingeben",
+    "WAITLIST_INVALID_EMAIL": "Gültige E-Mail eingeben",
+    "NOTIFY_WHATSAPP": "WhatsApp",
+    "NOTIFY_EMAIL": "E-Mail",
+    "WAITLIST_CHANNELS_NONE": "Keine Benachrichtigung",
+    "WAITLIST_NOTIFY": "Benachrichtigen",
+    "WAITLIST_SEAT": "Platzieren",
+    "WAITLIST_NOTIFIED_OK": "Gast benachrichtigt",
+    "WAITLIST_MARKED_NOTIFIED": "Als benachrichtigt markiert",
+    "WAITLIST_NOTIFY_FAIL": "Gast konnte nicht benachrichtigt werden",
+    "WAITLIST_SEATED_OK": "Als platziert markiert",
+    "WAITLIST_SEAT_FAIL": "Konnte nicht als platziert markieren"
   }
 }

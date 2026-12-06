@@ -1125,9 +1125,12 @@ class WaitingListEntry(TenantMixin, table=True):
     __tablename__ = "waiting_list_entry"
     id: int | None = Field(default=None, primary_key=True)
     customer_name: str = Field(max_length=200)
-    customer_phone: str = Field(max_length=40)
+    customer_phone: str | None = Field(default=None, max_length=40)
+    customer_email: str | None = Field(default=None, max_length=320)
     party_size: int = Field(ge=1, le=99)
     status: WaitingListStatus = Field(default=WaitingListStatus.waiting, index=True)
+    notify_whatsapp: bool = Field(default=False)
+    notify_email: bool = Field(default=False)
     notified_at: datetime | None = Field(default=None)
     client_ip: str | None = Field(default=None, max_length=45)
     client_user_agent: str | None = Field(default=None, max_length=512)
@@ -1832,8 +1835,11 @@ class ReservationSeat(SQLModel):
 
 class WaitingListEntryCreate(SQLModel):
     customer_name: str
-    customer_phone: str
+    customer_phone: str | None = None
+    customer_email: str | None = None
     party_size: int = Field(ge=1, le=99)
+    notify_whatsapp: bool = False
+    notify_email: bool = False
     tenant_id: int | None = None  # Required for public create; staff use tenant from auth
 
 

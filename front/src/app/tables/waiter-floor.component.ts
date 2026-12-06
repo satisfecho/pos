@@ -24,8 +24,10 @@ import {
   Reservation,
   TableOperationalStatus,
   TablePaymentStatus,
+  WaitingListEntry,
 } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
+import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
 import { PermissionService } from '../services/permission.service';
 import {
   WaiterFloorViewPreferenceService,
@@ -112,8 +114,8 @@ const WAITER_COLORS = [
 const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway', 'take-away']);
 
 /**
- * Waiter floor hub (#520/#521/#528/#539/#548/#554): live table status, left canvas + right
- * dual collapsible panels (reservations + kitchen/orders), table detail + compact
+ * Waiter floor hub (#520/#521/#528/#539/#548/#551/#554): live table status, left canvas + right
+ * dual collapsible panels (reservations + waitlist + kitchen/orders), table detail + compact
  * edit-order / Delivered (dine-in) + Picked up (takeaway) surface. No layout edit,
  * shape palette, or QR print chrome.
  */
@@ -715,67 +717,250 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 </svg>
               </button>
             </div>
-            @if (!reservationsCollapsed() && upcomingReservations().length > 0) {
-              <ul class="reservations-list" data-testid="waiter-floor-reservations-list">
-                @for (row of upcomingReservations(); track row.reservation.id) {
-                  <li>
+            @if (!reservationsCollapsed()) {
+              @if (canWriteReservations()) {
+                <div class="waitlist-add-bar" data-testid="waiter-floor-waitlist-add-bar">
+                  @if (!waitlistFormOpen()) {
                     <button
                       type="button"
-                      class="reservation-row"
-                      [class.reservation-row--selected]="selectedReservationId() === row.reservation.id"
-                      [class.reservation-row--late]="row.urgency === 'late'"
-                      [class.reservation-row--due]="row.urgency === 'due'"
-                      [class.reservation-row--soon]="row.urgency === 'soon'"
-                      (click)="selectReservation(row)"
-                      [attr.data-testid]="'waiter-floor-reservation-' + row.reservation.id"
-                      [attr.data-urgency]="row.urgency"
+                      class="btn btn-ghost btn-sm waitlist-add-btn"
+                      (click)="openWaitlistForm()"
+                      data-testid="waiter-floor-add-waitlist"
                     >
-                      <div class="reservation-row-main">
-                        <span class="reservation-time">{{ formatReservationTime(row.reservation) }}</span>
-                        <span
-                          class="reservation-urgency"
-                          [attr.data-testid]="'waiter-floor-reservation-urgency-' + row.reservation.id"
-                        >
-                          {{ urgencyLabelKey(row.urgency) | translate }}
-                        </span>
-                      </div>
-                      <div class="reservation-name">{{ row.reservation.customer_name }}</div>
-                      <div class="reservation-meta">
-                        <span>{{ 'WAITER_FLOOR.PARTY_SIZE' | translate: { count: row.reservation.party_size } }}</span>
-                        <span class="reservation-table">
-                          @if (row.reservation.table_name) {
-                            {{ row.reservation.table_name }}
-                          } @else if (row.reservation.table_id) {
-                            {{ 'WAITER_FLOOR.TABLE_ID' | translate: { id: row.reservation.table_id } }}
-                          } @else {
-                            {{ 'WAITER_FLOOR.TABLE_NONE' | translate }}
-                          }
-                        </span>
-                      </div>
+                      {{ 'WAITER_FLOOR.ADD_WAITLIST' | translate }}
                     </button>
-                    @if (canSeatReservation(row.reservation)) {
-                      <button
-                        type="button"
-                        class="btn btn-primary btn-sm reservation-seat-btn"
-                        (click)="seatReservation(row.reservation, $event)"
-                        [disabled]="seatingReservationId() === row.reservation.id"
-                        [attr.data-testid]="'waiter-floor-seat-' + row.reservation.id"
-                      >
-                        @if (seatingReservationId() === row.reservation.id) {
-                          {{ 'WAITER_FLOOR.SEATING' | translate }}
-                        } @else {
-                          {{ 'RESERVATIONS.SEAT' | translate }}
-                        }
-                      </button>
-                    }
-                  </li>
-                }
-              </ul>
-              @if (seatError()) {
-                <div class="alert alert-error reservations-seat-error" role="alert" data-testid="waiter-floor-seat-error">
-                  {{ seatError() }}
+                  } @else {
+                    <form
+                      class="waitlist-mini-form"
+                      data-testid="waiter-floor-waitlist-form"
+                      (ngSubmit)="submitWaitlistForm()"
+                    >
+                      <div class="waitlist-form-row">
+                        <label class="sr-only" for="wf-wl-name">{{ 'RESERVATIONS.CUSTOMER_NAME' | translate }}</label>
+                        <input
+                          id="wf-wl-name"
+                          type="text"
+                          name="wlName"
+                          required
+                          maxlength="200"
+                          [(ngModel)]="wlFormName"
+                          [placeholder]="'RESERVATIONS.CUSTOMER_NAME' | translate"
+                          data-testid="waiter-floor-wl-name"
+                        />
+                        <label class="sr-only" for="wf-wl-party">{{ 'RESERVATIONS.PARTY_SIZE' | translate }}</label>
+                        <input
+                          id="wf-wl-party"
+                          type="number"
+                          name="wlParty"
+                          min="1"
+                          max="99"
+                          required
+                          [(ngModel)]="wlFormPartySize"
+                          [attr.aria-label]="'RESERVATIONS.PARTY_SIZE' | translate"
+                          data-testid="waiter-floor-wl-party"
+                        />
+                      </div>
+                      <div class="waitlist-form-row">
+                        <label class="sr-only" for="wf-wl-phone">{{ 'RESERVATIONS.CUSTOMER_PHONE' | translate }}</label>
+                        <input
+                          id="wf-wl-phone"
+                          type="tel"
+                          name="wlPhone"
+                          [(ngModel)]="wlFormPhone"
+                          [placeholder]="'RESERVATIONS.CUSTOMER_PHONE' | translate"
+                          data-testid="waiter-floor-wl-phone"
+                        />
+                        <label class="sr-only" for="wf-wl-email">{{ 'RESERVATIONS.CUSTOMER_EMAIL' | translate }}</label>
+                        <input
+                          id="wf-wl-email"
+                          type="email"
+                          name="wlEmail"
+                          [(ngModel)]="wlFormEmail"
+                          [placeholder]="'RESERVATIONS.CUSTOMER_EMAIL' | translate"
+                          data-testid="waiter-floor-wl-email"
+                        />
+                      </div>
+                      <div class="waitlist-form-prefs">
+                        <label class="waitlist-pref">
+                          <input
+                            type="checkbox"
+                            name="wlNotifyWa"
+                            [(ngModel)]="wlFormNotifyWhatsapp"
+                            [disabled]="!wlFormPhone.trim()"
+                            data-testid="waiter-floor-wl-notify-wa"
+                          />
+                          {{ 'WAITER_FLOOR.NOTIFY_WHATSAPP' | translate }}
+                        </label>
+                        <label class="waitlist-pref">
+                          <input
+                            type="checkbox"
+                            name="wlNotifyEmail"
+                            [(ngModel)]="wlFormNotifyEmail"
+                            [disabled]="!wlFormEmail.trim()"
+                            data-testid="waiter-floor-wl-notify-email"
+                          />
+                          {{ 'WAITER_FLOOR.NOTIFY_EMAIL' | translate }}
+                        </label>
+                      </div>
+                      @if (waitlistFormError()) {
+                        <p class="waitlist-form-error" role="alert" data-testid="waiter-floor-wl-form-error">
+                          {{ waitlistFormError() }}
+                        </p>
+                      }
+                      <div class="waitlist-form-actions">
+                        <button
+                          type="submit"
+                          class="btn btn-primary btn-sm"
+                          [disabled]="waitlistSubmitting()"
+                          data-testid="waiter-floor-wl-submit"
+                        >
+                          {{
+                            waitlistSubmitting()
+                              ? ('WAITER_FLOOR.WAITLIST_ADDING' | translate)
+                              : ('WAITER_FLOOR.WAITLIST_SUBMIT' | translate)
+                          }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-sm"
+                          (click)="closeWaitlistForm()"
+                          [disabled]="waitlistSubmitting()"
+                          data-testid="waiter-floor-wl-cancel"
+                        >
+                          {{ 'COMMON.CANCEL' | translate }}
+                        </button>
+                      </div>
+                    </form>
+                  }
                 </div>
               }
+              @if (upcomingReservations().length > 0) {
+                <ul class="reservations-list" data-testid="waiter-floor-reservations-list">
+                  @for (row of upcomingReservations(); track row.reservation.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="reservation-row"
+                        [class.reservation-row--selected]="selectedReservationId() === row.reservation.id"
+                        [class.reservation-row--late]="row.urgency === 'late'"
+                        [class.reservation-row--due]="row.urgency === 'due'"
+                        [class.reservation-row--soon]="row.urgency === 'soon'"
+                        (click)="selectReservation(row)"
+                        [attr.data-testid]="'waiter-floor-reservation-' + row.reservation.id"
+                        [attr.data-urgency]="row.urgency"
+                      >
+                        <div class="reservation-row-main">
+                          <span class="reservation-time">{{ formatReservationTime(row.reservation) }}</span>
+                          <span
+                            class="reservation-urgency"
+                            [attr.data-testid]="'waiter-floor-reservation-urgency-' + row.reservation.id"
+                          >
+                            {{ urgencyLabelKey(row.urgency) | translate }}
+                          </span>
+                        </div>
+                        <div class="reservation-name">{{ row.reservation.customer_name }}</div>
+                        <div class="reservation-meta">
+                          <span>{{ 'WAITER_FLOOR.PARTY_SIZE' | translate: { count: row.reservation.party_size } }}</span>
+                          <span class="reservation-table">
+                            @if (row.reservation.table_name) {
+                              {{ row.reservation.table_name }}
+                            } @else if (row.reservation.table_id) {
+                              {{ 'WAITER_FLOOR.TABLE_ID' | translate: { id: row.reservation.table_id } }}
+                            } @else {
+                              {{ 'WAITER_FLOOR.TABLE_NONE' | translate }}
+                            }
+                          </span>
+                        </div>
+                      </button>
+                      @if (canSeatReservation(row.reservation)) {
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm reservation-seat-btn"
+                          (click)="seatReservation(row.reservation, $event)"
+                          [disabled]="seatingReservationId() === row.reservation.id"
+                          [attr.data-testid]="'waiter-floor-seat-' + row.reservation.id"
+                        >
+                          @if (seatingReservationId() === row.reservation.id) {
+                            {{ 'WAITER_FLOOR.SEATING' | translate }}
+                          } @else {
+                            {{ 'RESERVATIONS.SEAT' | translate }}
+                          }
+                        </button>
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (seatError()) {
+                  <div class="alert alert-error reservations-seat-error" role="alert" data-testid="waiter-floor-seat-error">
+                    {{ seatError() }}
+                  </div>
+                }
+              }
+              <div class="waitlist-section" data-testid="waiter-floor-waitlist">
+                <h3 class="waitlist-section-title">{{ 'WAITER_FLOOR.WAITLIST_TITLE' | translate }}</h3>
+                @if (waitlistLoading() && activeWaitlist().length === 0) {
+                  <p class="waitlist-empty" data-testid="waiter-floor-waitlist-loading">
+                    {{ 'WAITER_FLOOR.WAITLIST_LOADING' | translate }}
+                  </p>
+                } @else if (activeWaitlist().length === 0) {
+                  <p class="waitlist-empty" data-testid="waiter-floor-waitlist-empty">
+                    {{ 'WAITER_FLOOR.WAITLIST_NONE' | translate }}
+                  </p>
+                } @else {
+                  <ul class="waitlist-list" data-testid="waiter-floor-waitlist-list">
+                    @for (w of activeWaitlist(); track w.id) {
+                      <li class="waitlist-row" [attr.data-testid]="'waiter-floor-waitlist-' + w.id">
+                        <div class="waitlist-row-main">
+                          <span class="waitlist-name">{{ w.customer_name }}</span>
+                          <span class="waitlist-status" [attr.data-status]="w.status">{{
+                            waitlistStatusLabelKey(w.status) | translate
+                          }}</span>
+                        </div>
+                        <div class="waitlist-meta">
+                          <span>{{ 'WAITER_FLOOR.PARTY_SIZE' | translate: { count: w.party_size } }}</span>
+                          <span>{{ formatWaitlistWait(w.created_at) }}</span>
+                          <span class="waitlist-channels">{{ waitlistChannelsLabel(w) }}</span>
+                        </div>
+                        @if (canWriteReservations()) {
+                          <div class="waitlist-actions">
+                            @if (w.status === 'waiting') {
+                              <button
+                                type="button"
+                                class="btn btn-ghost btn-sm"
+                                (click)="notifyWaitlistEntry(w)"
+                                [disabled]="waitlistActionId() === w.id"
+                                [attr.data-testid]="'waiter-floor-wl-notify-' + w.id"
+                              >
+                                {{ 'WAITER_FLOOR.WAITLIST_NOTIFY' | translate }}
+                              </button>
+                            }
+                            @if (w.status === 'waiting' || w.status === 'notified') {
+                              <button
+                                type="button"
+                                class="btn btn-primary btn-sm"
+                                (click)="seatWaitlistEntry(w)"
+                                [disabled]="waitlistActionId() === w.id"
+                                [attr.data-testid]="'waiter-floor-wl-seat-' + w.id"
+                              >
+                                {{ 'WAITER_FLOOR.WAITLIST_SEAT' | translate }}
+                              </button>
+                            }
+                          </div>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+                @if (waitlistActionError()) {
+                  <div
+                    class="alert alert-error waitlist-action-error"
+                    role="alert"
+                    data-testid="waiter-floor-waitlist-error"
+                  >
+                    {{ waitlistActionError() }}
+                  </div>
+                }
+              </div>
             }
           </aside>
 
@@ -1248,6 +1433,141 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
     .reservation-seat-btn {
       align-self: stretch;
     }
+    .waitlist-add-bar {
+      padding: 0.35rem 0.65rem 0.25rem;
+      flex-shrink: 0;
+    }
+    .waitlist-add-btn {
+      width: 100%;
+    }
+    .waitlist-mini-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .waitlist-form-row {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .waitlist-form-row input {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.8rem;
+      padding: 0.35rem 0.45rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 6px;
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111);
+    }
+    .waitlist-form-row input[type='number'] {
+      flex: 0 0 3.5rem;
+    }
+    .waitlist-form-prefs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .waitlist-pref {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+    .waitlist-form-error {
+      margin: 0;
+      font-size: 0.75rem;
+      color: #b91c1c;
+    }
+    .waitlist-form-actions {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .waitlist-section {
+      padding: 0.35rem 0.65rem 0.5rem;
+      border-top: 1px solid var(--color-border, #e5e7eb);
+      flex-shrink: 0;
+      min-height: 0;
+      overflow: auto;
+    }
+    .waitlist-section-title {
+      margin: 0 0 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .waitlist-empty {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .waitlist-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .waitlist-row {
+      padding: 0.35rem 0.4rem;
+      border-radius: 6px;
+      background: var(--color-subtle, #f9fafb);
+    }
+    .waitlist-row-main {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.35rem;
+      align-items: baseline;
+    }
+    .waitlist-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text, #111);
+    }
+    .waitlist-status {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .waitlist-status[data-status='waiting'] {
+      color: #b45309;
+    }
+    .waitlist-status[data-status='notified'] {
+      color: #1d4ed8;
+    }
+    .waitlist-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.55rem;
+      font-size: 0.72rem;
+      color: var(--color-text-muted, #6b7280);
+      margin-top: 0.15rem;
+    }
+    .waitlist-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-top: 0.3rem;
+    }
+    .waitlist-action-error {
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+    }
     .reservations-seat-error {
       margin-top: 0.25rem;
       font-size: 0.8rem;
@@ -1600,6 +1920,21 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   reservationsLoading = signal(false);
   selectedReservationId = signal<number | null>(null);
   seatingReservationId = signal<number | null>(null);
+
+  /** Active waitlist queue inside Reservations rail (#551). */
+  private waitlistEntries = signal<WaitingListEntry[]>([]);
+  waitlistLoading = signal(false);
+  waitlistFormOpen = signal(false);
+  waitlistSubmitting = signal(false);
+  waitlistFormError = signal<string | null>(null);
+  waitlistActionId = signal<number | null>(null);
+  waitlistActionError = signal<string | null>(null);
+  wlFormName = '';
+  wlFormPartySize = 2;
+  wlFormPhone = '';
+  wlFormEmail = '';
+  wlFormNotifyWhatsapp = false;
+  wlFormNotifyEmail = false;
   seatError = signal('');
   private wsSub?: Subscription;
 
@@ -1640,6 +1975,12 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (floorId == null) return [];
     const floor = this.floors().find((f) => f.id === floorId);
     return normalizeFloorDecorations(floor?.decorations);
+  });
+
+  activeWaitlist = computed((): WaitingListEntry[] => {
+    // Touch nowTick so wait-time labels stay fresh with the duration timer.
+    void this.nowTick();
+    return this.waitlistEntries().filter((w) => w.status === 'waiting' || w.status === 'notified');
   });
 
   upcomingReservations = computed((): UpcomingReservationRow[] => {
@@ -1850,10 +2191,12 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       next: (s) => {
         this.tenantTimezone.set(s.timezone?.trim() || null);
         this.loadReservations(true);
+        this.loadWaitlist(true);
       },
       error: () => {
         this.tenantTimezone.set(null);
         this.loadReservations(true);
+        this.loadWaitlist(true);
       },
     });
     this.refresh();
@@ -1861,7 +2204,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     this.pollTimer = setInterval(() => this.refresh(true), 20_000);
     try {
       this.api.connectWebSocket();
-      this.wsSub = this.api.reservationUpdates$.subscribe(() => this.loadReservations(true));
+      this.wsSub = this.api.reservationUpdates$.subscribe(() => {
+        this.loadReservations(true);
+        this.loadWaitlist(true);
+      });
     } catch {
       // continue without WebSocket
     }
@@ -2037,6 +2383,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     });
     this.loadOrders(quiet);
     this.loadReservations(quiet);
+    this.loadWaitlist(quiet);
   }
 
   private loadOrders(_quiet = false): void {
@@ -2063,6 +2410,146 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       error: () => {
         if (!quiet) this.bookedToday.set([]);
         this.reservationsLoading.set(false);
+      },
+    });
+  }
+
+  private loadWaitlist(quiet = false): void {
+    if (!quiet) this.waitlistLoading.set(true);
+    this.api.getWaitingList({ active_only: true }).subscribe({
+      next: (list) => {
+        this.waitlistEntries.set(list || []);
+        this.waitlistLoading.set(false);
+      },
+      error: () => {
+        if (!quiet) this.waitlistEntries.set([]);
+        this.waitlistLoading.set(false);
+      },
+    });
+  }
+
+  openWaitlistForm(): void {
+    this.waitlistFormError.set(null);
+    this.waitlistFormOpen.set(true);
+  }
+
+  closeWaitlistForm(): void {
+    this.waitlistFormOpen.set(false);
+    this.waitlistFormError.set(null);
+    this.wlFormName = '';
+    this.wlFormPartySize = 2;
+    this.wlFormPhone = '';
+    this.wlFormEmail = '';
+    this.wlFormNotifyWhatsapp = false;
+    this.wlFormNotifyEmail = false;
+  }
+
+  submitWaitlistForm(): void {
+    this.waitlistFormError.set(null);
+    const name = this.wlFormName.trim();
+    if (!name) {
+      this.waitlistFormError.set(this.translate.instant('RESERVATIONS.CUSTOMER_NAME'));
+      return;
+    }
+    const phone = this.wlFormPhone.trim();
+    const email = this.wlFormEmail.trim();
+    if (!phone && !email) {
+      this.waitlistFormError.set(this.translate.instant('WAITER_FLOOR.WAITLIST_CONTACT_REQUIRED'));
+      return;
+    }
+    if (phone && !contactPhoneValid(phone)) {
+      this.waitlistFormError.set(this.translate.instant('WAITLIST.INVALID_PHONE'));
+      return;
+    }
+    if (email && !contactEmailValid(email)) {
+      this.waitlistFormError.set(this.translate.instant('WAITER_FLOOR.WAITLIST_INVALID_EMAIL'));
+      return;
+    }
+    if (this.wlFormPartySize < 1 || this.wlFormPartySize > 99) {
+      this.waitlistFormError.set(this.translate.instant('RESERVATIONS.ERROR_PARTY_SIZE_RANGE'));
+      return;
+    }
+    const notifyWa = !!(this.wlFormNotifyWhatsapp && phone);
+    const notifyEmail = !!(this.wlFormNotifyEmail && email);
+    this.waitlistSubmitting.set(true);
+    this.api
+      .createWaitingListEntry({
+        customer_name: name,
+        customer_phone: phone || null,
+        customer_email: email || null,
+        party_size: this.wlFormPartySize,
+        notify_whatsapp: notifyWa,
+        notify_email: notifyEmail,
+      })
+      .subscribe({
+        next: () => {
+          this.waitlistSubmitting.set(false);
+          this.closeWaitlistForm();
+          this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_ADDED'), 'success');
+          this.loadWaitlist(true);
+        },
+        error: (err) => {
+          this.waitlistSubmitting.set(false);
+          this.waitlistFormError.set(
+            this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_ADD_FAIL'),
+          );
+        },
+      });
+  }
+
+  waitlistStatusLabelKey(status: string): string {
+    if (status === 'notified') return 'RESERVATIONS.WL_STATUS_NOTIFIED';
+    return 'RESERVATIONS.WL_STATUS_WAITING';
+  }
+
+  formatWaitlistWait(iso: string | null | undefined): string {
+    return this.stripWaitingLabel(iso, this.nowTick());
+  }
+
+  waitlistChannelsLabel(w: WaitingListEntry): string {
+    const parts: string[] = [];
+    if (w.notify_whatsapp) parts.push(this.translate.instant('WAITER_FLOOR.NOTIFY_WHATSAPP'));
+    if (w.notify_email) parts.push(this.translate.instant('WAITER_FLOOR.NOTIFY_EMAIL'));
+    if (parts.length === 0) return this.translate.instant('WAITER_FLOOR.WAITLIST_CHANNELS_NONE');
+    return parts.join(' · ');
+  }
+
+  notifyWaitlistEntry(w: WaitingListEntry): void {
+    this.waitlistActionError.set(null);
+    this.waitlistActionId.set(w.id);
+    this.api.notifyWaitingListEntry(w.id).subscribe({
+      next: (res) => {
+        this.waitlistActionId.set(null);
+        if (res.marked_only) {
+          this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_MARKED_NOTIFIED'), 'success');
+        } else {
+          this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_NOTIFIED_OK'), 'success');
+        }
+        this.loadWaitlist(true);
+      },
+      error: (err) => {
+        this.waitlistActionId.set(null);
+        this.waitlistActionError.set(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_NOTIFY_FAIL'),
+        );
+      },
+    });
+  }
+
+  seatWaitlistEntry(w: WaitingListEntry): void {
+    this.waitlistActionError.set(null);
+    this.waitlistActionId.set(w.id);
+    this.api.updateWaitingListStatus(w.id, 'seated').subscribe({
+      next: () => {
+        this.waitlistActionId.set(null);
+        this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_SEATED_OK'), 'success');
+        this.loadWaitlist(true);
+      },
+      error: (err) => {
+        this.waitlistActionId.set(null);
+        this.waitlistActionError.set(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_SEAT_FAIL'),
+        );
       },
     });
   }

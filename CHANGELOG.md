@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+
 - **Docs / handbook ownership + screenshots (#556):** Agent-loop RACI for docs and `/manual-usuario`; layout changes require re-captured PNGs with ~24-48px margin, relevant crop, and no secrets/PII (`docs/agent-loop.md`, screenshot capture guide, coder/tester/008 prompts).
 - **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
 - **Autoshelve branch housekeeping:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest 2 `wip/agent-host-autoshelve-*` remotes; runs after each autoshelve and once per agent loop cycle.
@@ -33,6 +34,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Reports By payment method layout (#542):** Removed the oversized standalone bar chart; gave the 5-column payment-method table its own width template so the share **%** is no longer crushed to 0 width / hidden behind horizontal scroll; share uses an inline bar like By product.
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 - **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
+
+## [2.3.34] - 2026-12-06
+
+### Added
+
+- **Waiter floor waitlist in Reservations (#551):** On `/waiter`, add guests to the waitlist from the Reservations rail (name, party, phone and/or email, optional WhatsApp/email notify prefs), see the active queue next to upcoming bookings, and Notify or Seat without leaving the floor. Public `/waitlist` and staff Waitlist share the same contact and notify prefs; notify sends only opted-in channels when configured.
 
 ## [2.3.33] - 2026-12-06
 

@@ -203,7 +203,25 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
                 </div>
                 <div class="card-body">
                   <div>{{ 'RESERVATIONS.PARTY_SIZE' | translate }}: {{ w.party_size }}</div>
-                  <div>{{ w.customer_phone }}</div>
+                  @if (w.customer_phone) {
+                    <div>{{ w.customer_phone }}</div>
+                  }
+                  @if (w.customer_email) {
+                    <div>{{ w.customer_email }}</div>
+                  }
+                  @if (w.notify_whatsapp || w.notify_email) {
+                    <div class="res-meta">
+                      @if (w.notify_whatsapp) {
+                        <span>{{ 'WAITER_FLOOR.NOTIFY_WHATSAPP' | translate }}</span>
+                      }
+                      @if (w.notify_whatsapp && w.notify_email) {
+                        <span> · </span>
+                      }
+                      @if (w.notify_email) {
+                        <span>{{ 'WAITER_FLOOR.NOTIFY_EMAIL' | translate }}</span>
+                      }
+                    </div>
+                  }
                   @if (w.created_at) {
                     <div class="res-meta">{{ 'RESERVATIONS.WL_JOINED' | translate }}: {{ formatWaitlistTime(w.created_at) }}</div>
                   }
@@ -214,6 +232,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
                 @if (canWrite() && (w.status === 'waiting' || w.status === 'notified')) {
                   <div class="card-actions">
                     @if (w.status === 'waiting') {
+                      <button class="btn btn-ghost btn-sm" (click)="notifyWaitlistEntry(w)">{{ 'RESERVATIONS.WL_NOTIFY' | translate }}</button>
                       <button class="btn btn-ghost btn-sm" (click)="updateWaitlistStatus(w, 'notified')">{{ 'RESERVATIONS.WL_MARK_NOTIFIED' | translate }}</button>
                     }
                     <button class="btn btn-ghost btn-sm" (click)="convertWaitlistToReservation(w)">{{ 'RESERVATIONS.WL_BOOK_TABLE' | translate }}</button>
@@ -735,11 +754,18 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     });
   }
 
+  notifyWaitlistEntry(entry: WaitingListEntry) {
+    this.api.notifyWaitingListEntry(entry.id).subscribe({
+      next: () => this.loadWaitlist(),
+      error: () => {},
+    });
+  }
+
   convertWaitlistToReservation(entry: WaitingListEntry) {
     this.setViewTab('reservations');
     this.openCreate();
     this.formName = entry.customer_name;
-    this.formPhone = entry.customer_phone;
+    this.formPhone = entry.customer_phone || '';
     this.formPartySize = entry.party_size;
     this.api.updateWaitingListStatus(entry.id, 'seated').subscribe({
       next: () => this.loadWaitlist(),

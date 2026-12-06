@@ -4,6 +4,20 @@
   line-height: 1.5;
 }
 
+.waitlist-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.waitlist-pref {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 .waitlist-alt-link {
   margin-top: 1.25rem;
   text-align: center;

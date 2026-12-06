@@ -1850,7 +1850,8 @@
     "WL_JOINED": "Joined",
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
-    "BIRTHDAY": "Рожден ден"
+    "BIRTHDAY": "Рожден ден",
+    "WL_NOTIFY": "Notify"
   },
   "WORKING_PLAN": {
     "TITLE": "Работен план",
@@ -3382,7 +3383,7 @@
   },
   "WAITLIST": {
     "TITLE": "Списък на чакане",
-    "INTRO": "Няма свободна маса? Оставете име, брой гости и телефон — ще се свържем, когато има маса.",
+    "INTRO": "No table available right now? Leave your name, party size, and phone or email and we will contact you when a table is ready.",
     "SUBMIT": "Запиши се в списъка",
     "SUBMITTING": "Изпращане…",
     "SUCCESS_TITLE": "Вие сте в списъка на чакане",
@@ -3390,7 +3391,12 @@
     "LINK_BOOK_TABLE": "Резервирай маса вместо това",
     "INVALID_PHONE": "Въведете валиден телефонен номер (с код на държавата при нужда).",
     "ERROR_INVALID_LINK": "Невалиден линк. Използвайте линка от ресторанта.",
-    "ERROR_FAILED": "Неуспешно записване в списъка. Опитайте отново."
+    "ERROR_FAILED": "Неуспешно записване в списъка. Опитайте отново.",
+    "CUSTOMER_EMAIL": "Email",
+    "NOTIFY_WHATSAPP": "Notify via WhatsApp",
+    "NOTIFY_EMAIL": "Notify via email",
+    "CONTACT_REQUIRED": "Enter a phone number or email",
+    "INVALID_EMAIL": "Enter a valid email address"
   },
   "PAYWALL": {
     "TITLE": "Изберете план, за да продължите",
@@ -4167,6 +4173,26 @@
     "PICKED_UP": "Взета",
     "PICKING_UP": "Обновяване…",
     "PICKED_UP_OK": "Поръчката е маркирана като взета",
-    "PICKED_UP_FAIL": "Неуспешно маркиране като взета"
+    "PICKED_UP_FAIL": "Неуспешно маркиране като взета",
+    "ADD_WAITLIST": "Add to waitlist",
+    "WAITLIST_TITLE": "Waiting list",
+    "WAITLIST_LOADING": "Loading waitlist…",
+    "WAITLIST_NONE": "No one waiting",
+    "WAITLIST_SUBMIT": "Add guest",
+    "WAITLIST_ADDING": "Adding…",
+    "WAITLIST_ADDED": "Guest added to waitlist",
+    "WAITLIST_ADD_FAIL": "Could not add to waitlist",
+    "WAITLIST_CONTACT_REQUIRED": "Enter a phone number or email",
+    "WAITLIST_INVALID_EMAIL": "Enter a valid email address",
+    "NOTIFY_WHATSAPP": "WhatsApp",
+    "NOTIFY_EMAIL": "Email",
+    "WAITLIST_CHANNELS_NONE": "No notify prefs",
+    "WAITLIST_NOTIFY": "Notify",
+    "WAITLIST_SEAT": "Seat",
+    "WAITLIST_NOTIFIED_OK": "Guest notified",
+    "WAITLIST_MARKED_NOTIFIED": "Marked notified",
+    "WAITLIST_NOTIFY_FAIL": "Could not notify guest",
+    "WAITLIST_SEATED_OK": "Marked seated",
+    "WAITLIST_SEAT_FAIL": "Could not mark seated"
   }
 }

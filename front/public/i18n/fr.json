@@ -1797,7 +1797,8 @@
     "WL_JOINED": "Joined",
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
-    "BIRTHDAY": "Anniversaire"
+    "BIRTHDAY": "Anniversaire",
+    "WL_NOTIFY": "Prévenir"
   },
   "WORKING_PLAN": {
     "TITLE": "Plan de travail",
@@ -3382,7 +3383,7 @@
   },
   "WAITLIST": {
     "TITLE": "Liste d'attente",
-    "INTRO": "Pas de table disponible ? Laissez votre nom, le nombre de convives et votre téléphone ; nous vous contacterons dès qu'une table se libère.",
+    "INTRO": "Pas de table maintenant ? Laissez votre nom, la taille du groupe et un téléphone ou e-mail — nous vous préviendrons quand une table sera prête.",
     "SUBMIT": "Rejoindre la liste d'attente",
     "SUBMITTING": "Envoi…",
     "SUCCESS_TITLE": "Vous êtes sur la liste d'attente",
@@ -3390,7 +3391,12 @@
     "LINK_BOOK_TABLE": "Réserver une table à la place",
     "INVALID_PHONE": "Saisissez un numéro de téléphone valide (indicatif pays si nécessaire).",
     "ERROR_INVALID_LINK": "Lien invalide. Utilisez le lien fourni par le restaurant.",
-    "ERROR_FAILED": "Impossible de rejoindre la liste d'attente. Réessayez."
+    "ERROR_FAILED": "Impossible de rejoindre la liste d'attente. Réessayez.",
+    "CUSTOMER_EMAIL": "E-mail",
+    "NOTIFY_WHATSAPP": "Prévenir par WhatsApp",
+    "NOTIFY_EMAIL": "Prévenir par e-mail",
+    "CONTACT_REQUIRED": "Saisissez un téléphone ou un e-mail",
+    "INVALID_EMAIL": "Saisissez un e-mail valide"
   },
   "PAYWALL": {
     "TITLE": "Choisissez une offre pour continuer",
@@ -4167,6 +4173,26 @@
     "PICKED_UP": "Récupéré",
     "PICKING_UP": "Mise à jour…",
     "PICKED_UP_OK": "Commande marquée comme récupérée",
-    "PICKED_UP_FAIL": "Impossible de marquer comme récupéré"
+    "PICKED_UP_FAIL": "Impossible de marquer comme récupéré",
+    "ADD_WAITLIST": "Ajouter à la liste d'attente",
+    "WAITLIST_TITLE": "Liste d'attente",
+    "WAITLIST_LOADING": "Chargement de la liste d'attente…",
+    "WAITLIST_NONE": "Personne en attente",
+    "WAITLIST_SUBMIT": "Ajouter un client",
+    "WAITLIST_ADDING": "Ajout…",
+    "WAITLIST_ADDED": "Client ajouté à la liste d'attente",
+    "WAITLIST_ADD_FAIL": "Impossible d'ajouter à la liste d'attente",
+    "WAITLIST_CONTACT_REQUIRED": "Saisissez un téléphone ou un e-mail",
+    "WAITLIST_INVALID_EMAIL": "Saisissez un e-mail valide",
+    "NOTIFY_WHATSAPP": "WhatsApp",
+    "NOTIFY_EMAIL": "E-mail",
+    "WAITLIST_CHANNELS_NONE": "Pas de préférence d'avis",
+    "WAITLIST_NOTIFY": "Prévenir",
+    "WAITLIST_SEAT": "Installer",
+    "WAITLIST_NOTIFIED_OK": "Client prévenu",
+    "WAITLIST_MARKED_NOTIFIED": "Marqué comme prévenu",
+    "WAITLIST_NOTIFY_FAIL": "Impossible de prévenir le client",
+    "WAITLIST_SEATED_OK": "Marqué comme installé",
+    "WAITLIST_SEAT_FAIL": "Impossible de marquer comme installé"
   }
 }

@@ -1713,9 +1713,12 @@ export interface WaitingListEntry {
   id: number;
   tenant_id: number;
   customer_name: string;
-  customer_phone: string;
+  customer_phone: string | null;
+  customer_email?: string | null;
   party_size: number;
   status: WaitingListStatus;
+  notify_whatsapp?: boolean;
+  notify_email?: boolean;
   notified_at: string | null;
   created_at: string | null;
   updated_at: string | null;
@@ -1725,9 +1728,19 @@ export interface WaitingListEntry {
 
 export interface WaitingListEntryCreate {
   customer_name: string;
-  customer_phone: string;
+  customer_phone?: string | null;
+  customer_email?: string | null;
   party_size: number;
+  notify_whatsapp?: boolean;
+  notify_email?: boolean;
   tenant_id?: number;
+}
+
+export interface WaitingListNotifyResult {
+  entry: WaitingListEntry;
+  email_sent: boolean;
+  whatsapp_sent: boolean;
+  marked_only: boolean;
 }
 
 /** Structured pizza-style modifiers (remove / add / substitute); optional with product questions */
@@ -3368,6 +3381,11 @@ export class ApiService {
 
   updateWaitingListStatus(id: number, status: WaitingListStatus): Observable<WaitingListEntry> {
     return this.http.put<WaitingListEntry>(`${this.apiUrl}/waiting-list/${id}/status`, { status });
+  }
+
+  /** Notify waiting guest (WhatsApp/email when opted in) and mark notified (#551). */
+  notifyWaitingListEntry(id: number): Observable<WaitingListNotifyResult> {
+    return this.http.post<WaitingListNotifyResult>(`${this.apiUrl}/waiting-list/${id}/notify`, {});
   }
 
   /** Get most recent reservation by phone for pre-filling new reservation form. Returns null if none found. */

@@ -8,7 +8,7 @@ import { PublicGuestHeaderComponent } from '../shared/public-guest-header.compon
 import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
 import { publicBookRouterLink } from '../shared/public-book-path';
 import { LegalLinksComponent } from '../shared/legal-links.component';
-import { contactPhoneValid } from '../shared/contact-validators';
+import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 
 @Component({
@@ -38,6 +38,9 @@ export class WaitlistPublicComponent implements OnInit {
   formName = '';
   formPartySize = 2;
   formPhone = '';
+  formEmail = '';
+  formNotifyWhatsapp = false;
+  formNotifyEmail = false;
 
   termsOfServiceUrl = signal<string | null>(null);
   privacyPolicyUrl = signal<string | null>(null);
@@ -99,8 +102,18 @@ export class WaitlistPublicComponent implements OnInit {
       this.error.set(this.translate.instant('RESERVATIONS.CUSTOMER_NAME'));
       return;
     }
-    if (!contactPhoneValid(this.formPhone)) {
+    const phone = this.formPhone.trim();
+    const email = this.formEmail.trim();
+    if (!phone && !email) {
+      this.error.set(this.translate.instant('WAITLIST.CONTACT_REQUIRED'));
+      return;
+    }
+    if (phone && !contactPhoneValid(phone)) {
       this.error.set(this.translate.instant('WAITLIST.INVALID_PHONE'));
+      return;
+    }
+    if (email && !contactEmailValid(email)) {
+      this.error.set(this.translate.instant('WAITLIST.INVALID_EMAIL'));
       return;
     }
     if (this.formPartySize < 1 || this.formPartySize > 99) {
@@ -110,8 +123,11 @@ export class WaitlistPublicComponent implements OnInit {
     this.submitting.set(true);
     this.api.submitPublicWaitingList(tid, {
       customer_name: name,
-      customer_phone: this.formPhone.trim(),
+      customer_phone: phone || null,
+      customer_email: email || null,
       party_size: this.formPartySize,
+      notify_whatsapp: !!(this.formNotifyWhatsapp && phone),
+      notify_email: !!(this.formNotifyEmail && email),
     }).subscribe({
       next: () => {
         this.success.set(true);

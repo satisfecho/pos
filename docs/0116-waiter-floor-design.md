@@ -37,6 +37,12 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 - Select a booking to highlight its table on the plan when assigned.
 - Seat a due reservation without leaving Waiter floor (selects the seated table for detail).
 
+### Waiting list on the floor (#551)
+
+- Same Reservations rail: **Add to waitlist** mini form (`data-testid="waiter-floor-add-waitlist"`) for name, party size, phone and/or email, WhatsApp/email notify prefs.
+- Compact active queue under upcoming bookings (`data-testid="waiter-floor-waitlist"`): name, party, wait age, channels, status; **Notify** / **Seat** when `reservation:write`.
+- Reuses staff `POST /waiting-list`, `GET /waiting-list`, `POST /waiting-list/{id}/notify`, and status updates. Full power-user tab stays on `/reservations`.
+
 ### Kitchen / bar / orders strip
 
 - Collapsible section in the **right rail** (under reservations) with compact **waiting / next** cues (v1: ready items, held courses, open checks, payment-pending tables).
@@ -75,7 +81,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 ## Out of scope (first release)
 
 - Replacing kitchen or bar display.
-- Full host-stand waitlist product (SMS paging, multi-day host calendar). Thin floor add/list is tracked separately: [#551](https://github.com/satisfecho/pos/issues/551).
+- Full host-stand waitlist product (SMS paging, multi-day host calendar). Thin floor add/list (#551) is shipped in the Reservations rail.
 - Redesigning owner tables setup beyond keeping it off the waiter path.
 
 ## Issue map
@@ -95,7 +101,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#547](https://github.com/satisfecho/pos/issues/547) | P2 | Table detail: New order + recent history (configurable N) |
 | [#548](https://github.com/satisfecho/pos/issues/548) | P2 | Edit-order popover + Delivered on floor - shipped |
 | [#550](https://github.com/satisfecho/pos/issues/550) | P2 | Icon collapse + reservations empty/overbook one-line cues - shipped |
-| [#551](https://github.com/satisfecho/pos/issues/551) | P2 | Add to waitlist + show queue inside Reservations on `/waiter` |
+| [#551](https://github.com/satisfecho/pos/issues/551) | P2 | Add to waitlist + show queue inside Reservations on `/waiter` - shipped |
 | [#554](https://github.com/satisfecho/pos/issues/554) | P2 | Picked up button only for takeaway / counter delivery orders - shipped |
 | [#555](https://github.com/satisfecho/pos/issues/555) | P2 | Configurable service run checklist + VIP/allergies + Done audit |
 
@@ -104,7 +110,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable).
 - Pan/zoom persistence: [#530](https://github.com/satisfecho/pos/issues/530) - shipped on Waiter floor (`WaiterFloorViewPreferenceService`).
 - Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.
-- Waitlist on floor (thin integration of existing waitlist APIs): [#551](https://github.com/satisfecho/pos/issues/551).
+- Waitlist on floor (thin integration of existing waitlist APIs): [#551](https://github.com/satisfecho/pos/issues/551) - shipped.
 - Takeaway / counter **Picked up** on floor (not dine-in Delivered #548): [#554](https://github.com/satisfecho/pos/issues/554) - shipped.
 - Service run checklist (tenant/flow/table config, VIP name, allergies, fulfillment log): [#555](https://github.com/satisfecho/pos/issues/555) - see `docs/0119-waiter-service-run.md`.
 

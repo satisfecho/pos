@@ -1,4 +1,4 @@
-<div class="book-page" [style.--color-bg]="tenant()?.public_background_color ?? null" [style.--hero-header-bg]="tenant()?.public_background_color ?? null" [style.--color-primary]="resolvePublicPrimaryColor($safeNavigationMigration(tenant()?.public_primary_color))">
+<div class="book-page" [style.--color-bg]="tenant()?.public_background_color ?? null" [style.--hero-header-bg]="tenant()?.public_background_color ?? null" [style.--color-primary]="resolvePublicPrimaryColor(tenant()?.public_primary_color)">
   <app-public-guest-header
     [tenantId]="tenantId()"
     [publicMenuRef]="tenant()?.public_slug?.trim() || tenantId()"
@@ -68,7 +68,21 @@
           </div>
           <div class="form-group">
             <label for="wl-phone">{{ 'RESERVATIONS.CUSTOMER_PHONE' | translate }}</label>
-            <input id="wl-phone" type="tel" name="phone" required [(ngModel)]="formPhone" />
+            <input id="wl-phone" type="tel" name="phone" [(ngModel)]="formPhone" />
+          </div>
+          <div class="form-group">
+            <label for="wl-email">{{ 'WAITLIST.CUSTOMER_EMAIL' | translate }}</label>
+            <input id="wl-email" type="email" name="email" [(ngModel)]="formEmail" />
+          </div>
+          <div class="form-group waitlist-prefs">
+            <label class="waitlist-pref">
+              <input type="checkbox" name="notifyWa" [(ngModel)]="formNotifyWhatsapp" [disabled]="!formPhone.trim()" />
+              {{ 'WAITLIST.NOTIFY_WHATSAPP' | translate }}
+            </label>
+            <label class="waitlist-pref">
+              <input type="checkbox" name="notifyEmail" [(ngModel)]="formNotifyEmail" [disabled]="!formEmail.trim()" />
+              {{ 'WAITLIST.NOTIFY_EMAIL' | translate }}
+            </label>
           </div>
           @if (error()) {
             <p class="form-error">{{ error() }}</p>

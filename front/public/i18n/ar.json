@@ -1154,7 +1154,8 @@
     "WL_JOINED": "انضم في",
     "WL_NOTIFIED": "تم الإبلاغ في",
     "WL_BOOK_TABLE": "حجز طاولة",
-    "BIRTHDAY": "عيد الميلاد"
+    "BIRTHDAY": "عيد الميلاد",
+    "WL_NOTIFY": "Notify"
   },
   "CUSTOMERS": {
     "TITLE": "العملاء (الفواتير)",
@@ -1574,7 +1575,7 @@
   },
   "WAITLIST": {
     "TITLE": "الانضمام لقائمة الانتظار",
-    "INTRO": "لا توجد طاولة متاحة حاليًا؟ اترك اسمك وعدد الأشخاص ورقم هاتفك وسنتواصل معك عندما تصبح الطاولة جاهزة.",
+    "INTRO": "No table available right now? Leave your name, party size, and phone or email and we will contact you when a table is ready.",
     "SUBMIT": "الانضمام لقائمة الانتظار",
     "SUBMITTING": "جاري الإرسال…",
     "SUCCESS_TITLE": "أنت الآن في قائمة الانتظار",
@@ -1582,7 +1583,12 @@
     "LINK_BOOK_TABLE": "احجز طاولة بدلًا من ذلك",
     "INVALID_PHONE": "أدخل رقم هاتف صالح (شامل رمز الدولة إذا لزم).",
     "ERROR_INVALID_LINK": "رابط غير صالح. يرجى استخدام الرابط المُقدَّم من المطعم.",
-    "ERROR_FAILED": "تعذر الانضمام لقائمة الانتظار. يرجى المحاولة مرة أخرى."
+    "ERROR_FAILED": "تعذر الانضمام لقائمة الانتظار. يرجى المحاولة مرة أخرى.",
+    "CUSTOMER_EMAIL": "Email",
+    "NOTIFY_WHATSAPP": "Notify via WhatsApp",
+    "NOTIFY_EMAIL": "Notify via email",
+    "CONTACT_REQUIRED": "Enter a phone number or email",
+    "INVALID_EMAIL": "Enter a valid email address"
   },
   "OFFLINE": {
     "CASH_SALE_TITLE": "بيع أوفلاين",
@@ -4136,6 +4142,26 @@
     "PICKED_UP": "تم الاستلام",
     "PICKING_UP": "جاري التحديث…",
     "PICKED_UP_OK": "تم تعليم الطلب كمستلم",
-    "PICKED_UP_FAIL": "تعذر تعليم الطلب كمستلم"
+    "PICKED_UP_FAIL": "تعذر تعليم الطلب كمستلم",
+    "ADD_WAITLIST": "Add to waitlist",
+    "WAITLIST_TITLE": "Waiting list",
+    "WAITLIST_LOADING": "Loading waitlist…",
+    "WAITLIST_NONE": "No one waiting",
+    "WAITLIST_SUBMIT": "Add guest",
+    "WAITLIST_ADDING": "Adding…",
+    "WAITLIST_ADDED": "Guest added to waitlist",
+    "WAITLIST_ADD_FAIL": "Could not add to waitlist",
+    "WAITLIST_CONTACT_REQUIRED": "Enter a phone number or email",
+    "WAITLIST_INVALID_EMAIL": "Enter a valid email address",
+    "NOTIFY_WHATSAPP": "WhatsApp",
+    "NOTIFY_EMAIL": "Email",
+    "WAITLIST_CHANNELS_NONE": "No notify prefs",
+    "WAITLIST_NOTIFY": "Notify",
+    "WAITLIST_SEAT": "Seat",
+    "WAITLIST_NOTIFIED_OK": "Guest notified",
+    "WAITLIST_MARKED_NOTIFIED": "Marked notified",
+    "WAITLIST_NOTIFY_FAIL": "Could not notify guest",
+    "WAITLIST_SEATED_OK": "Marked seated",
+    "WAITLIST_SEAT_FAIL": "Could not mark seated"
   }
 }

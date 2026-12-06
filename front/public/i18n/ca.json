@@ -1993,7 +1993,8 @@
     "WL_JOINED": "Joined",
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
-    "BIRTHDAY": "Aniversari"
+    "BIRTHDAY": "Aniversari",
+    "WL_NOTIFY": "Avisar"
   },
   "WORKING_PLAN": {
     "TITLE": "Pla de treball",
@@ -3410,7 +3411,7 @@
   },
   "WAITLIST": {
     "TITLE": "Llista d'espera",
-    "INTRO": "No hi ha taula disponible? Deixeu el nom, el nombre de comensals i el telèfon; us contactarem quan hi hagi taula.",
+    "INTRO": "No hi ha taula ara? Deixa el nom, mida del grup i telèfon o correu i t'avisarem quan hi hagi taula.",
     "SUBMIT": "Unir-se a la llista d'espera",
     "SUBMITTING": "S'està enviant…",
     "SUCCESS_TITLE": "Sou a la llista d'espera",
@@ -3418,7 +3419,12 @@
     "LINK_BOOK_TABLE": "Reservar taula en comptes d'això",
     "INVALID_PHONE": "Introduïu un número de telèfon vàlid (amb prefix internacional si cal).",
     "ERROR_INVALID_LINK": "Enllaç no vàlid. Utilitzeu l'enllaç del restaurant.",
-    "ERROR_FAILED": "No s'ha pogut unir a la llista d'espera. Torneu-ho a provar."
+    "ERROR_FAILED": "No s'ha pogut unir a la llista d'espera. Torneu-ho a provar.",
+    "CUSTOMER_EMAIL": "Correu",
+    "NOTIFY_WHATSAPP": "Avisar per WhatsApp",
+    "NOTIFY_EMAIL": "Avisar per correu",
+    "CONTACT_REQUIRED": "Introdueix un telèfon o un correu",
+    "INVALID_EMAIL": "Introdueix un correu vàlid"
   },
   "OFFLINE": {
     "CASH_SALE_TITLE": "Offline sale",
@@ -4167,6 +4173,26 @@
     "PICKED_UP": "Recollit",
     "PICKING_UP": "Actualitzant…",
     "PICKED_UP_OK": "Comanda marcada com a recollida",
-    "PICKED_UP_FAIL": "No s'ha pogut marcar com a recollit"
+    "PICKED_UP_FAIL": "No s'ha pogut marcar com a recollit",
+    "ADD_WAITLIST": "Afegir a la llista d'espera",
+    "WAITLIST_TITLE": "Llista d'espera",
+    "WAITLIST_LOADING": "Carregant llista d'espera…",
+    "WAITLIST_NONE": "Ningú en espera",
+    "WAITLIST_SUBMIT": "Afegir client",
+    "WAITLIST_ADDING": "Afegint…",
+    "WAITLIST_ADDED": "Client afegit a la llista d'espera",
+    "WAITLIST_ADD_FAIL": "No s'ha pogut afegir a la llista d'espera",
+    "WAITLIST_CONTACT_REQUIRED": "Introdueix un telèfon o un correu",
+    "WAITLIST_INVALID_EMAIL": "Introdueix un correu vàlid",
+    "NOTIFY_WHATSAPP": "WhatsApp",
+    "NOTIFY_EMAIL": "Correu",
+    "WAITLIST_CHANNELS_NONE": "Sense preferències d'avís",
+    "WAITLIST_NOTIFY": "Avisar",
+    "WAITLIST_SEAT": "Seure",
+    "WAITLIST_NOTIFIED_OK": "Client avisat",
+    "WAITLIST_MARKED_NOTIFIED": "Marcat com a avisat",
+    "WAITLIST_NOTIFY_FAIL": "No s'ha pogut avisar el client",
+    "WAITLIST_SEATED_OK": "Marcat com a assegut",
+    "WAITLIST_SEAT_FAIL": "No s'ha pogut marcar com a assegut"
   }
 }

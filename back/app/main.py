@@ -2141,6 +2141,55 @@ def submit_public_guest_feedback(
     return {"ok": True, "id": row.id}
 
 
+def _waiting_list_create_fields(
+    body: models.WaitingListEntryCreate,
+    lang: str,
+) -> tuple[str, str | None, str | None, int, bool, bool]:
+    """Validate waiting-list create body: name, party, phone and/or email, notify prefs."""
+    name = str(body.customer_name or "").replace("\x00", "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail=api_error_payload("customer_name_required", lang))
+    if len(name) > 200:
+        name = name[:200]
+
+    party_size = int(body.party_size)
+    if party_size < 1 or party_size > 99:
+        raise HTTPException(status_code=400, detail=api_error_payload("invalid_party_size", lang))
+
+    phone_raw = (body.customer_phone or "").strip()
+    email_raw = (body.customer_email or "").strip()
+    phone_e164: str | None = None
+    email_norm: str | None = None
+    if phone_raw:
+        try:
+            phone_e164 = normalize_phone_e164(phone_raw, settings.default_phone_country)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+    if email_raw:
+        try:
+            email_norm = normalize_email_address(email_raw)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
+    if not phone_e164 and not email_norm:
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("waiting_list_contact_required", lang)
+        )
+
+    notify_whatsapp = bool(body.notify_whatsapp)
+    notify_email = bool(body.notify_email)
+    if notify_whatsapp and not phone_e164:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_whatsapp_needs_phone", lang),
+        )
+    if notify_email and not email_norm:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_email_needs_email", lang),
+        )
+    return name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email
+
+
 @app.post("/public/tenants/{tenant_id}/waiting-list")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_waiting_list_per_hour', 10)}/hour",
@@ -2154,25 +2203,14 @@ def submit_public_waiting_list(
     session: Session = Depends(get_session),
     lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Public waiting-list signup: name, party size, phone (no login)."""
+    """Public waiting-list signup: name, party size, phone and/or email (no login)."""
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail=api_error_payload("tenant_not_found", lang))
 
-    name = str(body.customer_name or "").replace("\x00", "").strip()
-    if not name:
-        raise HTTPException(status_code=400, detail=api_error_payload("customer_name_required", lang))
-    if len(name) > 200:
-        name = name[:200]
-
-    try:
-        phone_e164 = normalize_phone_e164(body.customer_phone, settings.default_phone_country)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
-
-    party_size = int(body.party_size)
-    if party_size < 1 or party_size > 99:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_party_size", lang))
+    name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email = (
+        _waiting_list_create_fields(body, lang)
+    )
 
     client_ip = _client_ip_from_request(request)
     user_agent = (request.headers.get("user-agent") or "")[:512]
@@ -2182,8 +2220,11 @@ def submit_public_waiting_list(
         tenant_id=tenant_id,
         customer_name=name,
         customer_phone=phone_e164,
+        customer_email=email_norm,
         party_size=party_size,
         status=models.WaitingListStatus.waiting,
+        notify_whatsapp=notify_whatsapp,
+        notify_email=notify_email,
         client_ip=client_ip,
         client_user_agent=user_agent or None,
         created_at=now,
@@ -2227,8 +2268,11 @@ def _waiting_list_entry_to_dict(
         "tenant_id": entry.tenant_id,
         "customer_name": entry.customer_name,
         "customer_phone": entry.customer_phone,
+        "customer_email": entry.customer_email,
         "party_size": entry.party_size,
         "status": entry.status.value,
+        "notify_whatsapp": bool(getattr(entry, "notify_whatsapp", False)),
+        "notify_email": bool(getattr(entry, "notify_email", False)),
         "notified_at": entry.notified_at.isoformat() if entry.notified_at else None,
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
         "updated_at": entry.updated_at.isoformat() if entry.updated_at else None,
@@ -12625,23 +12669,19 @@ def create_waiting_list_entry_staff(
     lang: str = Depends(_get_requested_language),
 ) -> dict:
     """Staff creates a waiting-list entry."""
-    name = str(body.customer_name or "").replace("\x00", "").strip()
-    if not name:
-        raise HTTPException(status_code=400, detail=api_error_payload("customer_name_required", lang))
-    try:
-        phone_e164 = normalize_phone_e164(body.customer_phone, settings.default_phone_country)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
-    party_size = int(body.party_size)
-    if party_size < 1 or party_size > 99:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_party_size", lang))
+    name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email = (
+        _waiting_list_create_fields(body, lang)
+    )
     now = datetime.now(timezone.utc)
     row = models.WaitingListEntry(
         tenant_id=current_user.tenant_id,
-        customer_name=name[:200],
+        customer_name=name,
         customer_phone=phone_e164,
+        customer_email=email_norm,
         party_size=party_size,
         status=models.WaitingListStatus.waiting,
+        notify_whatsapp=notify_whatsapp,
+        notify_email=notify_email,
         client_ip=_client_ip_from_request(request),
         client_user_agent=(request.headers.get("user-agent") or "")[:512] or None,
         created_at=now,
@@ -12682,6 +12722,125 @@ def update_waiting_list_status(
     out = _waiting_list_entry_to_dict(entry, include_client_tech=True)
     publish_reservation_update(current_user.tenant_id, {"type": "waiting_list_update", "entry": out})
     return out
+
+
+@app.post("/waiting-list/{entry_id}/notify")
+async def notify_waiting_list_entry(
+    entry_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
+) -> dict:
+    """
+    Notify a waiting guest via opted-in WhatsApp and/or email, then mark notified (#551).
+    When no channel prefs are set, marks notified only (staff verbal contact).
+    """
+    entry = session.exec(
+        select(models.WaitingListEntry).where(
+            models.WaitingListEntry.id == entry_id,
+            models.WaitingListEntry.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not entry:
+        raise HTTPException(
+            status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+        )
+    if entry.status != models.WaitingListStatus.waiting:
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("waiting_list_not_waiting", lang)
+        )
+
+    want_wa = bool(entry.notify_whatsapp)
+    want_email = bool(entry.notify_email)
+    phone = (entry.customer_phone or "").strip() or None
+    email = (entry.customer_email or "").strip() or None
+    whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    email_ok = email_svc.smtp_credentials_configured(tenant)
+
+    if want_wa and not phone:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_whatsapp_needs_phone", lang),
+        )
+    if want_wa and not whatsapp_ok:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_whatsapp_not_configured", lang),
+        )
+    if want_email and not email:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_email_needs_email", lang),
+        )
+    if want_email and not email_ok:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_email_not_configured", lang),
+        )
+
+    tenant_name = tenant.name if tenant else "Restaurant"
+    customer_name = entry.customer_name
+    party_size = entry.party_size
+    entry_id_int = int(entry.id)
+    tid = int(current_user.tenant_id) if current_user.tenant_id is not None else None
+    if tenant is not None:
+        session.expunge(tenant)
+    release_db_session(session)
+
+    email_sent = False
+    whatsapp_sent = False
+    if want_email and email:
+        email_sent = await email_svc.send_waiting_list_ready(
+            to_email=email,
+            customer_name=customer_name,
+            party_size=party_size,
+            tenant_name=tenant_name,
+            tenant=tenant,
+            lang=lang,
+        )
+    if want_wa and phone:
+        whatsapp_sent = await whatsapp_svc.send_waiting_list_ready_whatsapp_async(
+            to_phone=phone,
+            customer_name=customer_name,
+            party_size=party_size,
+            tenant_name=tenant_name,
+            default_country=settings.default_phone_country or "ES",
+        )
+
+    if (want_email or want_wa) and not (email_sent or whatsapp_sent):
+        raise HTTPException(
+            status_code=503, detail=api_error_payload("waiting_list_notify_failed", lang)
+        )
+
+    now = datetime.now(timezone.utc)
+    with Session(engine) as mark_session:
+        row = mark_session.exec(
+            select(models.WaitingListEntry).where(
+                models.WaitingListEntry.id == entry_id_int,
+                models.WaitingListEntry.tenant_id == tid,
+            )
+        ).first()
+        if row is None:
+            raise HTTPException(
+                status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+            )
+        row.status = models.WaitingListStatus.notified
+        row.notified_at = now
+        row.updated_at = now
+        mark_session.add(row)
+        mark_session.commit()
+        mark_session.refresh(row)
+        out = _waiting_list_entry_to_dict(row, include_client_tech=True)
+        if tid is not None:
+            publish_reservation_update(tid, {"type": "waiting_list_update", "entry": out})
+
+    return {
+        "entry": out,
+        "email_sent": email_sent,
+        "whatsapp_sent": whatsapp_sent,
+        "marked_only": not (want_email or want_wa),
+    }
 
 
 @app.get("/reservations/prefill-by-phone")

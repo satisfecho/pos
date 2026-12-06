@@ -631,6 +631,48 @@ async def send_reservation_reminder(
     return await send_email(to_email, subject, html_content, text_content, tenant=tenant)
 
 
+async def send_waiting_list_ready(
+    to_email: str,
+    customer_name: str,
+    party_size: int,
+    tenant_name: str,
+    tenant: Optional["Tenant"] = None,
+    lang: str = "en",
+) -> bool:
+    """Notify a waiting-list guest that a table is ready (#551)."""
+    subject = get_message(
+        "email_waiting_list_ready_subject", lang, restaurant_name=tenant_name
+    )
+    heading = get_message("email_waiting_list_ready_heading", lang)
+    greeting = get_message(
+        "email_waiting_list_ready_greeting", lang, customer_name=customer_name
+    )
+    body = get_message(
+        "email_waiting_list_ready_body",
+        lang,
+        party_size=party_size,
+        restaurant_name=tenant_name,
+    )
+    automated = get_message("email_waiting_list_ready_automated_footer", lang)
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"></head>
+    <body>
+        <div style="max-width:600px;margin:0 auto;padding:20px;font-family:Arial,sans-serif;color:#333;">
+            <h1>{html.escape(heading)}</h1>
+            <p>{html.escape(greeting)}</p>
+            <p>{html.escape(body)}</p>
+            <hr>
+            <p style="font-size:12px;color:#666;">{html.escape(automated)}</p>
+        </div>
+    </body>
+    </html>
+    """
+    text_content = f"{greeting}\n\n{body}\n\n{automated}"
+    return await send_email(to_email, subject, html_content, text_content, tenant=tenant)
+
+
 async def send_post_visit_thank_you(
     to_email: str,
     customer_name: str,

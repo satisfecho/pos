@@ -221,6 +221,42 @@ async function main() {
       process.exit(1);
     }
     console.log('   Icon toggles + reservations cue OK (#550):', iconToggleOk.cueState);
+
+    // Waitlist section in Reservations rail (#551).
+    const waitlistUi = await page.evaluate(() => {
+      const section = document.querySelector('[data-testid="waiter-floor-waitlist"]');
+      const empty = document.querySelector('[data-testid="waiter-floor-waitlist-empty"]');
+      const list = document.querySelector('[data-testid="waiter-floor-waitlist-list"]');
+      const loading = document.querySelector('[data-testid="waiter-floor-waitlist-loading"]');
+      const addBtn = document.querySelector('[data-testid="waiter-floor-add-waitlist"]');
+      return {
+        section: !!section,
+        emptyOrList: !!(empty || list || loading),
+        addBtn: !!addBtn,
+      };
+    });
+    if (!waitlistUi.section || !waitlistUi.emptyOrList) {
+      console.log('FAIL: Waitlist section missing in Reservations rail (#551):', waitlistUi);
+      await browser.close();
+      process.exit(1);
+    }
+    if (waitlistUi.addBtn) {
+      await page.click('[data-testid="waiter-floor-add-waitlist"]');
+      await sleep(300);
+      const form = await page.$('[data-testid="waiter-floor-waitlist-form"]');
+      if (!form) {
+        console.log('FAIL: Add to waitlist form did not open (#551).');
+        await browser.close();
+        process.exit(1);
+      }
+      const cancel = await page.$('[data-testid="waiter-floor-wl-cancel"]');
+      if (cancel) await cancel.click();
+      await sleep(200);
+      console.log('   Waitlist add form OK (#551)');
+    } else {
+      console.log('   Waitlist section visible (no write permission for add button) (#551)');
+    }
+
     const widthsBefore = await page.evaluate(() => {
       const canvas = document.querySelector('[data-testid="waiter-floor-canvas"]');
       const rail = document.querySelector('[data-testid="waiter-floor-side-rail"]');

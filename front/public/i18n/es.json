@@ -1850,7 +1850,8 @@
     "WL_JOINED": "Registrado",
     "WL_NOTIFIED": "Avisado a las",
     "WL_BOOK_TABLE": "Reservar mesa",
-    "BIRTHDAY": "Cumpleaños"
+    "BIRTHDAY": "Cumpleaños",
+    "WL_NOTIFY": "Avisar"
   },
   "WORKING_PLAN": {
     "TITLE": "Plan de trabajo",
@@ -3382,7 +3383,7 @@
   },
   "WAITLIST": {
     "TITLE": "Lista de espera",
-    "INTRO": "¿No hay mesa disponible? Deje su nombre, número de comensales y teléfono; le contactaremos cuando haya mesa.",
+    "INTRO": "¿No hay mesa ahora? Deja tu nombre, tamaño del grupo y teléfono o email y te avisaremos cuando haya mesa.",
     "SUBMIT": "Unirse a la lista de espera",
     "SUBMITTING": "Enviando…",
     "SUCCESS_TITLE": "Está en la lista de espera",
@@ -3390,7 +3391,12 @@
     "LINK_BOOK_TABLE": "Reservar mesa en su lugar",
     "INVALID_PHONE": "Introduzca un número de teléfono válido (con prefijo internacional si hace falta).",
     "ERROR_INVALID_LINK": "Enlace no válido. Use el enlace del restaurante.",
-    "ERROR_FAILED": "No se pudo unir a la lista de espera. Inténtelo de nuevo."
+    "ERROR_FAILED": "No se pudo unir a la lista de espera. Inténtelo de nuevo.",
+    "CUSTOMER_EMAIL": "Email",
+    "NOTIFY_WHATSAPP": "Avisar por WhatsApp",
+    "NOTIFY_EMAIL": "Avisar por email",
+    "CONTACT_REQUIRED": "Introduce un teléfono o un email",
+    "INVALID_EMAIL": "Introduce un email válido"
   },
   "PAYWALL": {
     "TITLE": "Elige un plan para continuar",
@@ -4167,6 +4173,26 @@
     "PICKED_UP": "Recogido",
     "PICKING_UP": "Actualizando…",
     "PICKED_UP_OK": "Pedido marcado como recogido",
-    "PICKED_UP_FAIL": "No se pudo marcar como recogido"
+    "PICKED_UP_FAIL": "No se pudo marcar como recogido",
+    "ADD_WAITLIST": "Añadir a lista de espera",
+    "WAITLIST_TITLE": "Lista de espera",
+    "WAITLIST_LOADING": "Cargando lista de espera…",
+    "WAITLIST_NONE": "Nadie en espera",
+    "WAITLIST_SUBMIT": "Añadir cliente",
+    "WAITLIST_ADDING": "Añadiendo…",
+    "WAITLIST_ADDED": "Cliente añadido a la lista de espera",
+    "WAITLIST_ADD_FAIL": "No se pudo añadir a la lista de espera",
+    "WAITLIST_CONTACT_REQUIRED": "Introduce un teléfono o un email",
+    "WAITLIST_INVALID_EMAIL": "Introduce un email válido",
+    "NOTIFY_WHATSAPP": "WhatsApp",
+    "NOTIFY_EMAIL": "Email",
+    "WAITLIST_CHANNELS_NONE": "Sin preferencias de aviso",
+    "WAITLIST_NOTIFY": "Avisar",
+    "WAITLIST_SEAT": "Sentar",
+    "WAITLIST_NOTIFIED_OK": "Cliente avisado",
+    "WAITLIST_MARKED_NOTIFIED": "Marcado como avisado",
+    "WAITLIST_NOTIFY_FAIL": "No se pudo avisar al cliente",
+    "WAITLIST_SEATED_OK": "Marcado como sentado",
+    "WAITLIST_SEAT_FAIL": "No se pudo marcar como sentado"
   }
 }
