@@ -26,6 +26,7 @@ import {
   TablePaymentStatus,
   WaitingListEntry,
   TenantSettings,
+  User,
 } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
@@ -555,13 +556,37 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                   <dd>{{ paymentChipLabelKey(sel) | translate }}</dd>
                 </div>
               }
-              @if (sel.effective_waiter_name || sel.assigned_waiter_name; as waiterName) {
+              @if (!canManageTableAssignments() && (sel.effective_waiter_name || sel.assigned_waiter_name); as waiterName) {
                 <div>
                   <dt>{{ 'WAITER_FLOOR.TABLE_DETAIL_WAITER' | translate }}</dt>
                   <dd>{{ waiterName }}</dd>
                 </div>
               }
             </dl>
+            @if (canManageTableAssignments()) {
+              <div class="table-detail-assign-waiter" data-testid="waiter-floor-assign-waiter">
+                <label for="waiter-floor-assign-waiter-select">{{ 'TABLES.ASSIGNED_WAITER' | translate }}</label>
+                <select
+                  id="waiter-floor-assign-waiter-select"
+                  class="table-detail-assign-select"
+                  data-testid="waiter-floor-assign-waiter-select"
+                  [disabled]="assigningWaiter()"
+                  (change)="onWaiterAssign($event)"
+                >
+                  <option value="" [selected]="!sel.assigned_waiter_id">{{ 'TABLES.UNASSIGNED' | translate }}</option>
+                  @for (w of waiters(); track w.id) {
+                    <option [value]="w.id" [selected]="sel.assigned_waiter_id === w.id">
+                      {{ w.full_name || w.email }}
+                    </option>
+                  }
+                </select>
+                @if (!sel.assigned_waiter_id && sel.effective_waiter_name) {
+                  <div class="table-detail-assign-hint" data-testid="waiter-floor-assign-waiter-inherited">
+                    {{ 'TABLES.SECTION_DEFAULT' | translate }}: {{ sel.effective_waiter_name }}
+                  </div>
+                }
+              </div>
+            }
             <app-waiter-floor-service-run [tableId]="sel.id ?? null" />
             @if (selectedOrder(); as order) {
               @if (editOrderOpen()) {
@@ -1966,6 +1991,31 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       color: var(--color-text, #111827);
       text-align: right;
     }
+    .table-detail-assign-waiter {
+      display: grid;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+    .table-detail-assign-waiter label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .table-detail-assign-select {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.45rem;
+      font-size: 0.8125rem;
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111827);
+    }
+    .table-detail-assign-select:disabled {
+      opacity: 0.65;
+    }
+    .table-detail-assign-hint {
+      font-size: 0.75rem;
+      color: var(--color-text-muted, #6b7280);
+    }
     .table-detail-order {
       border: 1px solid var(--color-border, #d1d5db);
       border-radius: 0.65rem;
@@ -2367,6 +2417,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   deliveringItemId = signal<number | null>(null);
   deliveringAll = signal(false);
   markingPickedUp = signal(false);
+  /** Waiters for table assign picker (#560). */
+  waiters = signal<User[]>([]);
+  assigningWaiter = signal(false);
   toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
   private toastTimeout?: ReturnType<typeof setTimeout>;
   /** Defaults match first-visit (#539): reservations open, strip collapsed. */
@@ -2717,6 +2770,14 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     this.refresh();
     this.durationTimer = setInterval(() => this.nowTick.set(Date.now()), 30_000);
     this.pollTimer = setInterval(() => this.refresh(true), 20_000);
+    this.api.waitForInitialAuthCheck().subscribe(() => {
+      if (this.canManageTableAssignments()) {
+        this.api.getWaiters().subscribe({
+          next: (w) => this.waiters.set(w),
+          error: () => this.waiters.set([]),
+        });
+      }
+    });
     try {
       this.api.connectWebSocket();
       this.wsSub = this.api.reservationUpdates$.subscribe(() => {
@@ -2805,6 +2866,11 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   canManageLayout(): boolean {
+    return this.permissions.hasPermission(this.api.getCurrentUser(), 'table:write');
+  }
+
+  /** Same gate as Tables / canvas assign waiter (`table:write`). */
+  canManageTableAssignments(): boolean {
     return this.permissions.hasPermission(this.api.getCurrentUser(), 'table:write');
   }
 
@@ -3581,6 +3647,56 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   getWaiterColor(table: CanvasTable): string {
     const id = table.effective_waiter_id || table.assigned_waiter_id || 0;
     return WAITER_COLORS[id % WAITER_COLORS.length];
+  }
+
+  /** Instant-save assign/clear via PUT /tables/{id}/assign-waiter (#560). */
+  onWaiterAssign(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const waiterId = select.value ? Number(select.value) : null;
+    const table = this.selectedTable();
+    if (!table?.id || this.assigningWaiter()) return;
+    this.assigningWaiter.set(true);
+    this.api.assignWaiterToTable(table.id, waiterId).subscribe({
+      next: (res: {
+        assigned_waiter_id?: number | null;
+        assigned_waiter_name?: string | null;
+      }) => {
+        const assignedId = res.assigned_waiter_id ?? null;
+        const assignedName = res.assigned_waiter_name ?? null;
+        let effectiveId = assignedId;
+        let effectiveName = assignedName;
+        if (!assignedId) {
+          const floor = this.floors().find((f) => f.id === table.floor_id);
+          effectiveId = floor?.default_waiter_id ?? null;
+          effectiveName = floor?.default_waiter_name ?? null;
+        }
+        this.tables.update((tables) =>
+          tables.map((t) =>
+            t.id === table.id
+              ? {
+                  ...t,
+                  assigned_waiter_id: assignedId,
+                  assigned_waiter_name: assignedName,
+                  effective_waiter_id: effectiveId,
+                  effective_waiter_name: effectiveName,
+                }
+              : t,
+          ),
+        );
+        this.assigningWaiter.set(false);
+        this.showToast(this.translate.instant('WAITER_FLOOR.ASSIGN_WAITER_OK'), 'success');
+      },
+      error: (err: { error?: unknown; status?: number }) => {
+        this.assigningWaiter.set(false);
+        // Restore select to current assigned value after a failed change.
+        const current = this.selectedTable()?.assigned_waiter_id;
+        select.value = current != null ? String(current) : '';
+        this.showToast(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.ASSIGN_WAITER_FAIL'),
+          'error',
+        );
+      },
+    });
   }
 
   tableAriaLabel(table: CanvasTable): string {

@@ -563,6 +563,93 @@ async function main() {
       process.exit(1);
     }
 
+    // Assign waiter picker (#560): owners/admins with table:write see instant-save select.
+    const assignUi = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="waiter-floor-assign-waiter"]');
+      const select = document.querySelector('[data-testid="waiter-floor-assign-waiter-select"]');
+      return {
+        root: !!root,
+        select: !!select,
+        optionCount: select ? select.querySelectorAll('option').length : 0,
+      };
+    });
+    if (!assignUi.root || !assignUi.select) {
+      console.log('FAIL: Assign waiter picker missing on table detail (#560):', assignUi);
+      await browser.close();
+      process.exit(1);
+    }
+    if (assignUi.optionCount < 1) {
+      console.log('FAIL: Assign waiter select has no options (#560):', assignUi);
+      await browser.close();
+      process.exit(1);
+    }
+    // Instant assign via UI when at least one waiter option exists (beyond Unassigned).
+    const assignedViaUi = await page.evaluate(async () => {
+      const select = document.querySelector(
+        '[data-testid="waiter-floor-assign-waiter-select"]'
+      );
+      if (!(select instanceof HTMLSelectElement)) return { ok: false, reason: 'no-select' };
+      const waiterOpt = Array.from(select.options).find((o) => o.value !== '');
+      if (!waiterOpt) return { ok: true, skipped: true, reason: 'no-waiter-users' };
+      const prev = select.value;
+      select.value = waiterOpt.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      // Wait for toast or select to settle.
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        const toast = document.querySelector('[data-testid="waiter-floor-toast"]');
+        if (toast && toast.classList.contains('success')) {
+          return {
+            ok: true,
+            skipped: false,
+            toast: toast.textContent?.trim() || '',
+            value: select.value,
+            prev,
+          };
+        }
+        if (toast && toast.classList.contains('error')) {
+          return { ok: false, reason: 'toast-error', toast: toast.textContent?.trim() || '' };
+        }
+      }
+      // Fallback: verify API state matches selection.
+      try {
+        const res = await fetch('/api/tables/with-status', { credentials: 'include' });
+        if (!res.ok) return { ok: false, reason: 'refresh-failed' };
+        const tables = await res.json();
+        const selId = document
+          .querySelector('[data-testid="waiter-floor-table-detail"]')
+          ?.closest('[data-testid="waiter-floor-side-rail"]');
+        void selId;
+        const selectedG = document.querySelector('[data-selected="true"][data-testid^="waiter-floor-table-"]');
+        const tid = selectedG
+          ? Number(selectedG.getAttribute('data-testid')?.replace('waiter-floor-table-', ''))
+          : null;
+        const row = (tables || []).find((t) => t.id === tid);
+        if (row && String(row.assigned_waiter_id || '') === String(waiterOpt.value)) {
+          return { ok: true, skipped: false, via: 'api', value: select.value };
+        }
+        return {
+          ok: false,
+          reason: 'no-toast-or-mismatch',
+          value: select.value,
+          assigned: row?.assigned_waiter_id ?? null,
+          prev,
+        };
+      } catch (e) {
+        return { ok: false, reason: String(e) };
+      }
+    });
+    if (!assignedViaUi.ok) {
+      console.log('FAIL: Assign waiter instant save (#560):', assignedViaUi);
+      await browser.close();
+      process.exit(1);
+    }
+    if (assignedViaUi.skipped) {
+      console.log('WARN: No waiter users to assign; picker present (#560).');
+    } else {
+      console.log('OK: Assign waiter instant save (#560):', assignedViaUi);
+    }
+
     // New order CTA + recent history (#547): empty open-order state shows New order; history block when limit > 0.
     const newOrderHistory = await page.evaluate(() => {
       const noOrder = !!document.querySelector('[data-testid="waiter-floor-table-detail-no-order"]');

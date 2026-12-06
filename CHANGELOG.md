@@ -13,6 +13,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - **Markdown ASCII-hyphen gate (#540):** `scripts/check-markdown-no-long-dashes.py` rejects em/en/figure dashes and Unicode minus in `.md`/`.mdc`; pre-commit runs it on staged files after the secret scan. Live docs and agent prompts swept to ASCII `-`.
 - **Weekly browser console reviewer (#533):** Agent loop step **014** + `npm run test:console-clean` scan public/staff pages for console/page errors; opens labeled `console-error` issues (skips while any such issue is still open to avoid duplicates).
 
+## [2.3.46] - 2026-12-06
+
+### Added
+
+- **Waiter floor assign waiter (#560):** On `/waiter` table detail, staff with table edit permission get a compact waiter select that saves immediately (no Save button), toasts success/error, and updates floor initials. Clear falls back to the floor default; roles without permission see a readonly name. Docs, handbook EN/ES, i18n, and `test:waiter-floor` cover the path.
+
 ## [2.3.45] - 2026-12-06
 
 ### Added

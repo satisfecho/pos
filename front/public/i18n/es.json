@@ -4276,6 +4276,8 @@
     "WAITLIST_WHATSAPP_INVALID": "El teléfono no es válido para WhatsApp",
     "WAITLIST_REMOVE": "Quitar",
     "WAITLIST_REMOVED_OK": "Invitado quitado de la lista de espera",
-    "WAITLIST_REMOVE_FAIL": "No se pudo quitar al invitado"
+    "WAITLIST_REMOVE_FAIL": "No se pudo quitar al invitado",
+    "ASSIGN_WAITER_OK": "Asignación de camarero guardada",
+    "ASSIGN_WAITER_FAIL": "No se pudo asignar el camarero"
   }
 }

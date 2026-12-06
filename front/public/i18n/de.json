@@ -4276,6 +4276,8 @@
     "WAITLIST_WHATSAPP_INVALID": "Telefonnummer ist für WhatsApp ungültig",
     "WAITLIST_REMOVE": "Entfernen",
     "WAITLIST_REMOVED_OK": "Gast von der Warteliste entfernt",
-    "WAITLIST_REMOVE_FAIL": "Gast konnte nicht entfernt werden"
+    "WAITLIST_REMOVE_FAIL": "Gast konnte nicht entfernt werden",
+    "ASSIGN_WAITER_OK": "Kellnerzuweisung gespeichert",
+    "ASSIGN_WAITER_FAIL": "Kellner konnte nicht zugewiesen werden"
   }
 }

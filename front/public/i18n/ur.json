@@ -4276,6 +4276,8 @@
     "WAITLIST_WHATSAPP_INVALID": "Phone number is not valid for WhatsApp",
     "WAITLIST_REMOVE": "Remove",
     "WAITLIST_REMOVED_OK": "Guest removed from waitlist",
-    "WAITLIST_REMOVE_FAIL": "Could not remove guest"
+    "WAITLIST_REMOVE_FAIL": "Could not remove guest",
+    "ASSIGN_WAITER_OK": "Waiter assignment saved",
+    "ASSIGN_WAITER_FAIL": "Could not assign waiter"
   }
 }
