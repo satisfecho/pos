@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Introdueix un nom",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Introdueix un telèfon vàlid",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "No s’han pogut desar les dades del client",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Client desat, però no s’ha pogut enllaçar a la comanda"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Client desat, però no s’ha pogut enllaçar a la comanda",
+    "FREE_NOW": "Alliberar ara",
+    "FREEING": "Alliberant…",
+    "FREE_NOW_OK": "Taula alliberada",
+    "FREE_NOW_FAIL": "No s'ha pogut alliberar la taula"
   }
 }

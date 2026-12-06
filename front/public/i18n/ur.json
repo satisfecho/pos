@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "نام درج کریں",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "درست فون نمبر درج کریں",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "گاہک کی تفصیلات محفوظ نہیں ہو سکیں",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "گاہک محفوظ ہو گیا، مگر آرڈر سے منسلک نہیں ہو سکا"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "گاہک محفوظ ہو گیا، مگر آرڈر سے منسلک نہیں ہو سکا",
+    "FREE_NOW": "ابھی خالی کریں",
+    "FREEING": "خالی ہو رہا ہے…",
+    "FREE_NOW_OK": "میز خالی ہو گئی",
+    "FREE_NOW_FAIL": "میز خالی نہیں ہو سکی"
   }
 }

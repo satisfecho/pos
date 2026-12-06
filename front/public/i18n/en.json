@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Enter a name",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Enter a valid phone number",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Could not save customer details",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Customer saved, but could not link to the order"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Customer saved, but could not link to the order",
+    "FREE_NOW": "Free now",
+    "FREEING": "Freeing…",
+    "FREE_NOW_OK": "Table freed",
+    "FREE_NOW_FAIL": "Could not free table"
   }
 }

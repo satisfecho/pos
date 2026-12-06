@@ -121,10 +121,10 @@ const WAITER_COLORS = [
 const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway', 'take-away']);
 
 /**
- * Waiter floor hub (#520/#521/#528/#539/#547/#548/#551/#554/#531): live table status, themed floor
+ * Waiter floor hub (#520/#521/#528/#539/#547/#548/#551/#554/#531/#564): live table status, themed floor
  * canvas + overflow chrome, left canvas + right dual collapsible panels (reservations + waitlist +
- * kitchen/orders), table detail + New order / recent history + compact edit-order / Delivered
- * (dine-in) + Picked up (takeaway). No layout edit, shape palette, or QR print chrome.
+ * kitchen/orders), table detail + New order / Free now (paid) / recent history + compact edit-order /
+ * Delivered (dine-in) + Picked up (takeaway). No layout edit, shape palette, or QR print chrome.
  */
 @Component({
   selector: 'app-waiter-floor',
@@ -1034,6 +1034,21 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                       {{ 'WAITER_FLOOR.NEW_ORDER_OPENING' | translate }}
                     } @else {
                       {{ 'WAITER_FLOOR.NEW_ORDER' | translate }}
+                    }
+                  </button>
+                }
+                @if (canFreeNow(sel)) {
+                  <button
+                    type="button"
+                    class="btn btn-warning btn-sm table-detail-free-now"
+                    (click)="freeNow(sel)"
+                    [disabled]="freeingTable() || sel.id == null"
+                    data-testid="waiter-floor-free-now"
+                  >
+                    @if (freeingTable()) {
+                      {{ 'WAITER_FLOOR.FREEING' | translate }}
+                    } @else {
+                      {{ 'WAITER_FLOOR.FREE_NOW' | translate }}
                     }
                   </button>
                 }
@@ -2309,6 +2324,10 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
     .table-detail-new-order {
       width: 100%;
     }
+    .table-detail-free-now {
+      width: 100%;
+      margin-top: 0.4rem;
+    }
     .table-detail-history {
       border: 1px solid var(--color-border, #d1d5db);
       border-radius: 0.65rem;
@@ -2843,6 +2862,8 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   editOrderOpen = signal(false);
   /** Opening staff menu for New order (#547). */
   newOrderOpening = signal(false);
+  /** Closing paid table session via Free now (#564). */
+  freeingTable = signal(false);
   /** Tenant setting: recent history rows on table detail (#547); 0 hides. */
   recentOrdersLimit = signal(5);
   /** Email invoice modal for selected table order (#549 / #562). */
@@ -3066,13 +3087,15 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     const focusId = this.focusedOrderId();
     if (focusId != null) {
       const focused = this.openOrders().find((o) => o.id === focusId) ?? null;
-      if (focused && this.orderBelongsToTable(focused, table)) {
+      if (focused && this.orderBelongsToTable(focused, table) && this.isOpenCheckOrder(focused)) {
         return focused;
       }
     }
     const target = this.staffOrderTarget(table);
     if (!target) return null;
-    return this.openOrders().find((o) => o.id === target.orderId) ?? null;
+    const order = this.openOrders().find((o) => o.id === target.orderId) ?? null;
+    // Paid/cancelled sessions show New order + Free now, not the open-check panel (#564).
+    return order && this.isOpenCheckOrder(order) ? order : null;
   });
 
   /** Recent orders for the selected table (excludes current open order); newest first (#547). */
@@ -3366,6 +3389,21 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   canOpenStaffOrders(): boolean {
     const role = this.api.getCurrentUser()?.role;
     return role != null && STAFF_ORDERS_ROLES.has(role);
+  }
+
+  /** Same gate as Tables close session (`table:activate` → POST /tables/{id}/close). */
+  canCloseTableSession(): boolean {
+    return this.permissions.hasPermission(this.api.getCurrentUser(), 'table:activate');
+  }
+
+  /**
+   * Free now (#564): paid payment chip while the session is still open.
+   * Hidden when already free, unpaid open check (Pay first), or no close permission.
+   */
+  canFreeNow(table: CanvasTable | null | undefined): boolean {
+    if (!table?.id || !this.canCloseTableSession()) return false;
+    if (this.paymentStatusKey(table) !== 'paid') return false;
+    return !!(table.is_active || (table.active_order_id != null && table.active_order_id > 0));
   }
 
   canUpdateItemStatus(): boolean {
@@ -4589,6 +4627,47 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         this.showToast(this.apiErr.fromHttpError(err, 'ORDERS.OPEN_MENU_ERROR'), 'error');
       },
     });
+  }
+
+  /**
+   * Free now (#564): one tap closes a paid table session via POST /tables/{id}/close.
+   * No confirm when already paid; toast + floor refresh.
+   */
+  freeNow(table: CanvasTable): void {
+    if (!this.canFreeNow(table) || table.id == null || this.freeingTable()) return;
+    const tableId = table.id;
+    this.freeingTable.set(true);
+    this.api.closeTable(tableId).subscribe({
+      next: () => {
+        this.freeingTable.set(false);
+        this.tables.update((list) =>
+          list.map((t) =>
+            t.id === tableId
+              ? {
+                  ...t,
+                  is_active: false,
+                  order_pin: null,
+                  active_order_id: null,
+                  payment_status: 'none',
+                  activated_at: null,
+                }
+              : t,
+          ),
+        );
+        this.showToast(this.translate.instant('WAITER_FLOOR.FREE_NOW_OK'), 'success');
+        this.refresh(true);
+      },
+      error: (err) => {
+        this.freeingTable.set(false);
+        this.showToast(this.apiErr.fromHttpError(err, 'WAITER_FLOOR.FREE_NOW_FAIL'), 'error');
+      },
+    });
+  }
+
+  /** Open unpaid/in-flight check for table detail (excludes paid so Free now + New order show). */
+  private isOpenCheckOrder(order: Order): boolean {
+    const s = (order.status || '').toLowerCase();
+    return s !== 'paid' && s !== 'cancelled';
   }
 
   formatOrderShortTime(iso: string | null | undefined): string {

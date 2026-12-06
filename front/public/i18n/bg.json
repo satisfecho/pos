@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Въведете име",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Въведете валиден телефон",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Неуспешно записване на клиентските данни",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Клиентът е записан, но не е свързан с поръчката"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Клиентът е записан, но не е свързан с поръчката",
+    "FREE_NOW": "Освободи сега",
+    "FREEING": "Освобождаване…",
+    "FREE_NOW_OK": "Масата е освободена",
+    "FREE_NOW_FAIL": "Масата не можа да бъде освободена"
   }
 }

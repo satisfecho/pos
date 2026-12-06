@@ -4264,6 +4264,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "أدخل اسماً",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "أدخل رقم هاتف صالحاً",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "تعذر حفظ بيانات العميل",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "تم حفظ العميل لكن تعذر ربطه بالطلب"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "تم حفظ العميل لكن تعذر ربطه بالطلب",
+    "FREE_NOW": "تحرير الآن",
+    "FREEING": "جاري التحرير…",
+    "FREE_NOW_OK": "تم تحرير الطاولة",
+    "FREE_NOW_FAIL": "تعذر تحرير الطاولة"
   }
 }

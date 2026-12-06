@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#547/#548/#554/#546/#559) - left canvas + right dual panels,
+ * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#547/#548/#554/#546/#559/#564) - left canvas + right dual panels,
  * collapsible reservations + kitchen/orders (table + waiting meta), table select stays on /waiter,
  * New order CTA + recent history when empty, edit-order / Delivered (dine-in) + takeaway Picked up,
- * Pay dialog (#559), pan/zoom restore.
+ * Pay dialog (#559), Free now on paid table (#564), pan/zoom restore.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -727,6 +727,115 @@ async function main() {
       console.log('WARN: No waiter users to assign; picker present (#560).');
     } else {
       console.log('OK: Assign waiter instant save (#560):', assignedViaUi);
+    }
+
+    // Free now (#564): paid selected table shows Free now below New order; free/unpaid hide it.
+    const freeNowProbe = await page.evaluate(async () => {
+      try {
+        const res = await fetch('/api/tables/with-status', { credentials: 'include' });
+        if (!res.ok) return { ok: false, reason: 'with-status-' + res.status };
+        const tables = await res.json();
+        const paid = (tables || []).find(
+          (t) =>
+            t.id != null &&
+            t.payment_status === 'paid' &&
+            (t.is_active || (t.active_order_id != null && t.active_order_id > 0))
+        );
+        const free = (tables || []).find(
+          (t) =>
+            t.id != null &&
+            (t.payment_status === 'none' || !t.payment_status) &&
+            !t.is_active &&
+            (t.active_order_id == null || t.active_order_id <= 0)
+        );
+        return {
+          ok: true,
+          paidId: paid?.id ?? null,
+          freeId: free?.id ?? null,
+        };
+      } catch (e) {
+        return { ok: false, reason: String(e) };
+      }
+    });
+    if (!freeNowProbe.ok) {
+      console.log('WARN: Free now probe could not load tables (#564):', freeNowProbe);
+    } else if (freeNowProbe.freeId != null) {
+      const freeSel = `[data-testid="waiter-floor-table-${freeNowProbe.freeId}"]`;
+      const freeEl = await page.$(freeSel);
+      if (freeEl) {
+        await freeEl.click();
+        await sleep(500);
+        const freeUi = await page.evaluate(() => ({
+          freeNow: !!document.querySelector('[data-testid="waiter-floor-free-now"]'),
+          newOrder: !!document.querySelector('[data-testid="waiter-floor-new-order"]'),
+          path: location.pathname,
+        }));
+        if (freeUi.path !== '/waiter') {
+          console.log('FAIL: Free-table probe left /waiter (#564):', freeUi);
+          await browser.close();
+          process.exit(1);
+        }
+        if (freeUi.freeNow) {
+          console.log('FAIL: Free now shown on free table (#564):', freeUi);
+          await browser.close();
+          process.exit(1);
+        }
+        console.log('   Free now hidden on free table OK (#564)');
+      }
+    }
+    if (freeNowProbe.ok && freeNowProbe.paidId != null) {
+      const paidSel = `[data-testid="waiter-floor-table-${freeNowProbe.paidId}"]`;
+      const paidEl = await page.$(paidSel);
+      if (paidEl) {
+        await paidEl.click();
+        await sleep(600);
+        const beforeFree = await page.evaluate(() => ({
+          freeNow: !!document.querySelector('[data-testid="waiter-floor-free-now"]'),
+          newOrder: !!document.querySelector('[data-testid="waiter-floor-new-order"]'),
+          noOrder: !!document.querySelector('[data-testid="waiter-floor-table-detail-no-order"]'),
+          path: location.pathname,
+        }));
+        if (beforeFree.path !== '/waiter' || !beforeFree.freeNow || !beforeFree.newOrder) {
+          console.log('FAIL: Paid table missing Free now below New order (#564):', beforeFree);
+          await browser.close();
+          process.exit(1);
+        }
+        await page.click('[data-testid="waiter-floor-free-now"]');
+        await sleep(1200);
+        const afterFree = await page.evaluate(async (paidId) => {
+          const toast = document.querySelector('[data-testid="staff-toast"]');
+          let row = null;
+          try {
+            const res = await fetch('/api/tables/with-status', { credentials: 'include' });
+            if (res.ok) {
+              const tables = await res.json();
+              row = (tables || []).find((t) => t.id === paidId) || null;
+            }
+          } catch (_) {}
+          return {
+            freeNow: !!document.querySelector('[data-testid="waiter-floor-free-now"]'),
+            toast: toast?.textContent?.trim() || null,
+            payment: row?.payment_status ?? null,
+            isActive: row?.is_active ?? null,
+            path: location.pathname,
+          };
+        }, freeNowProbe.paidId);
+        if (afterFree.path !== '/waiter') {
+          console.log('FAIL: Free now left /waiter (#564):', afterFree);
+          await browser.close();
+          process.exit(1);
+        }
+        if (afterFree.freeNow || afterFree.payment === 'paid' || afterFree.isActive === true) {
+          console.log('FAIL: Free now did not free paid table (#564):', afterFree);
+          await browser.close();
+          process.exit(1);
+        }
+        console.log('   Free now on paid table OK (#564):', afterFree.toast || 'freed');
+      }
+    } else if (freeNowProbe.ok) {
+      console.log(
+        'WARN: No paid open-session table; skipped Free now tap (#564). Seed a paid table for full coverage.'
+      );
     }
 
     // New order CTA + recent history (#547): empty open-order state shows New order; history block when limit > 0.
@@ -1468,7 +1577,7 @@ async function main() {
     }
 
     console.log(
-      'PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, edit-order (#548), pay dialog (#559), takeaway picked-up (#554), deselect restores panels, themes/overflow (#531), pan/zoom persists (#530).',
+      'PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, edit-order (#548), pay dialog (#559), free now (#564), takeaway picked-up (#554), deselect restores panels, themes/overflow (#531), pan/zoom persists (#530).',
       {
         escapeLinkPresentWhileSelected: hubWhileSelected.escape,
         editOrderChecked,

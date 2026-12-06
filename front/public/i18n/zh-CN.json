@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "请输入姓名",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "请输入有效电话号码",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "无法保存客户详情",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "客户已保存，但未能关联到订单"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "客户已保存，但未能关联到订单",
+    "FREE_NOW": "立即空台",
+    "FREEING": "正在空台…",
+    "FREE_NOW_OK": "餐桌已空出",
+    "FREE_NOW_FAIL": "无法空出餐桌"
   }
 }

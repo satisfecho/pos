@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Namen eingeben",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Gültige Telefonnummer eingeben",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Kundendaten konnten nicht gespeichert werden",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Kunde gespeichert, aber nicht mit der Bestellung verknüpft"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Kunde gespeichert, aber nicht mit der Bestellung verknüpft",
+    "FREE_NOW": "Jetzt freigeben",
+    "FREEING": "Wird freigegeben…",
+    "FREE_NOW_OK": "Tisch freigegeben",
+    "FREE_NOW_FAIL": "Tisch konnte nicht freigegeben werden"
   }
 }

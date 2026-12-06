@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Saisissez un nom",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Saisissez un numéro de téléphone valide",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "Impossible d’enregistrer les données client",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Client enregistré, mais liaison à la commande impossible"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Client enregistré, mais liaison à la commande impossible",
+    "FREE_NOW": "Libérer maintenant",
+    "FREEING": "Libération…",
+    "FREE_NOW_OK": "Table libérée",
+    "FREE_NOW_FAIL": "Impossible de libérer la table"
   }
 }

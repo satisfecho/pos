@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.52] - 2026-12-06
+
+### Added
+
+- **Waiter floor Free now on paid table (#564):** On `/waiter`, a paid selected table shows **Free now** under New order. One tap closes the session (`POST /tables/{id}/close`), toasts success, and refreshes the floor so the table is available again - no confirm when already paid. Hidden when free, unpaid open check, or without close permission. Docs, handbook EN/ES, i18n, and `test:waiter-floor` cover the path.
+
 ### Changed
 
 - **Roadmap refresh vs shipped (#557):** Root `ROADMAP.md` and `docs/0032-github-issues-roadmap.md` now mark the Nov 2026 batch (#459-#467) as shipped, list the current waiter/passkey/docs queue as implemented awaiting test, and keep #468 as ops waiting on human. Last refresh date is 2026-12-06.

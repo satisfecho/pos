@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "नाम दर्ज करें",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "मान्य फ़ोन नंबर दर्ज करें",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "ग्राहक विवरण सहेजे नहीं जा सके",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "ग्राहक सहेजा गया, पर ऑर्डर से लिंक नहीं हो सका"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "ग्राहक सहेजा गया, पर ऑर्डर से लिंक नहीं हो सका",
+    "FREE_NOW": "अभी खाली करें",
+    "FREEING": "खाली हो रहा है…",
+    "FREE_NOW_OK": "टेबल खाली हो गई",
+    "FREE_NOW_FAIL": "टेबल खाली नहीं हो सकी"
   }
 }

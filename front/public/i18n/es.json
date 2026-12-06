@@ -4295,6 +4295,10 @@
     "EMAIL_INVOICE_GUEST_NAME_REQUIRED": "Introduce un nombre",
     "EMAIL_INVOICE_GUEST_PHONE_INVALID": "Introduce un teléfono válido",
     "EMAIL_INVOICE_GUEST_SAVE_FAIL": "No se pudieron guardar los datos del cliente",
-    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Cliente guardado, pero no se pudo vincular al pedido"
+    "EMAIL_INVOICE_GUEST_LINK_FAIL": "Cliente guardado, pero no se pudo vincular al pedido",
+    "FREE_NOW": "Liberar ahora",
+    "FREEING": "Liberando…",
+    "FREE_NOW_OK": "Mesa liberada",
+    "FREE_NOW_FAIL": "No se pudo liberar la mesa"
   }
 }
