@@ -1686,6 +1686,8 @@
     "ZOOM_IN": "Zoom In",
     "ZOOM_OUT": "Zoom Out",
     "RESET_ZOOM": "Reset Zoom",
+    "SNAP_TOGGLE": "Soft snap to grid (Alt disables while dragging)",
+    "SNAP_GRID_SIZE": "Snap grid size",
     "CANCEL": "Cancel",
     "SHAPE_SQUARE_4": "Square (4)",
     "SHAPE_RECT_4": "Rectangle (4)",

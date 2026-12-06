@@ -1509,6 +1509,8 @@
     "ZOOM_IN": "Acercar",
     "ZOOM_OUT": "Alejar",
     "RESET_ZOOM": "Restablecer Zoom",
+    "SNAP_TOGGLE": "Ajuste suave a la cuadrícula (Alt lo desactiva al arrastrar)",
+    "SNAP_GRID_SIZE": "Tamaño de cuadrícula",
     "CANCEL": "Cancelar",
     "SHAPE_SQUARE_4": "Cuadrada (4)",
     "SHAPE_RECT_4": "Rectangular (4)",

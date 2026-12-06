@@ -419,12 +419,15 @@ npm run test:tables-join-hint-layout --prefix front
 # Or: BASE_URL=http://127.0.0.1:14202 HEADLESS=1 node front/scripts/test-tables-join-hint-layout.mjs
 npm run test:tables-canvas-edge-drag --prefix front
 # Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-tables-canvas-edge-drag.mjs
+npm run test:tables-canvas-soft-snap --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-tables-canvas-soft-snap.mjs
 ```
 
 - **Env:** `BASE_URL`, `LOGIN_EMAIL`/`LOGIN_PASSWORD` or `DEMO_LOGIN_EMAIL`/`DEMO_LOGIN_PASSWORD` (from `.env`). `TENANT_ID` (default `1`). Demo tables must be seeded for tenant 1. `HEADLESS`.
 - **Asserts:** Login (tenant=1), open `/tables/canvas`; three view options visible; click “Add table”, options stay visible; switch to **Tiles** (click Tiles link → `/tables`, tiles view `.table-grid`); switch to **Table** (click Table button → `.tables-data-table`); switch back to **Floor plan** (click Floor plan link → `/tables/canvas`); switch to Table list again (click Table link from canvas → `/tables` with table view).
 - **Join hint layout (#480):** `test:tables-join-hint-layout` asserts `.canvas-status-hints` exists and injecting an overlap banner does not move `.canvas-area` top Y.
 - **Edge drag (#527):** `test:tables-canvas-edge-drag` drags a table toward the top of the floor and asserts a center Y below the old 50px barrier.
+- **Soft snap (#534):** `test:tables-canvas-soft-snap` asserts snap chrome, magnetic snap near a grid line, Alt-drag free placement, toggle-off free drag, and localStorage prefs.
 
 ---
 
@@ -902,6 +905,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:service-table-cards` | `scripts/test-service-table-cards-no-giant-qr.mjs` (Assert no QR on `/waiter`; owner/admin `/tables` tiles still show print QR; #522) |
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
 | `test:tables-canvas-edge-drag` | `scripts/test-tables-canvas-edge-drag.mjs` (Floor plan: drag table into top edge margin; center Y below old 50px barrier; #527) |
+| `test:tables-canvas-soft-snap` | `scripts/test-tables-canvas-soft-snap.mjs` (Floor plan: soft snap chrome, grid snap, Alt free, toggle off; #534) |
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
 | `test:seo-prerender` | `scripts/test-seo-prerender.mjs` (JS-off crawl smoke; set `STRICT_404=1` for prod-like 404) |

@@ -3,13 +3,20 @@ import {
   FLOOR_CANVAS_HEIGHT,
   FLOOR_CANVAS_WIDTH,
   clampCenterToCanvas,
-  clampTableCenterToCanvas,
   dockTableBesideTarget,
   findNonOverlappingDefaultPosition,
   tableCanvasBounds,
   tableCenter,
   tablesFootprintsOverlap,
 } from './table-floor-layout.util';
+import {
+  DEFAULT_SNAP_GRID_SIZE,
+  SNAP_GRID_SIZES,
+  SnapGuide,
+  SnapGridSize,
+  isValidSnapGridSize,
+  softSnapPosition,
+} from './table-floor-snap.util';
 import {
   DECOR_PALETTE,
   DecorPaletteItem,
@@ -244,7 +251,36 @@ const STAFF_ORDERS_ROLES = new Set([
               </div>
             }
           </div>
-          <div class="zoom-controls">
+          <div class="zoom-controls" data-testid="tables-canvas-chrome">
+            <button
+              type="button"
+              class="zoom-btn snap-toggle"
+              [class.active]="snapEnabled()"
+              (click)="toggleSnapEnabled()"
+              [attr.aria-pressed]="snapEnabled()"
+              [title]="'TABLES.SNAP_TOGGLE' | translate"
+              data-testid="tables-canvas-snap-toggle"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 3v6h6"/><path d="M21 3v6h-6"/><path d="M3 21v-6h6"/><path d="M21 21v-6h-6"/>
+                <path d="M9 9h6v6H9z"/>
+              </svg>
+            </button>
+            @if (snapEnabled()) {
+              <label class="snap-grid-label" [attr.title]="'TABLES.SNAP_GRID_SIZE' | translate">
+                <span class="sr-only">{{ 'TABLES.SNAP_GRID_SIZE' | translate }}</span>
+                <select
+                  class="snap-grid-select"
+                  [ngModel]="snapGridSize()"
+                  (ngModelChange)="setSnapGridSize($event)"
+                  data-testid="tables-canvas-snap-grid"
+                >
+                  @for (size of snapGridSizes; track size) {
+                    <option [ngValue]="size">{{ size }}px</option>
+                  }
+                </select>
+              </label>
+            }
             <button class="zoom-btn" (click)="zoomIn()" [title]="'TABLES.ZOOM_IN' | translate">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -268,6 +304,8 @@ const STAFF_ORDERS_ROLES = new Set([
           <div
             class="canvas-area"
             #canvasArea
+            [class.snap-grid-active]="snapEnabled()"
+            [style.background-size]="canvasGridBackgroundSize()"
             (mousedown)="onCanvasMouseDown($event)"
             (dragover)="onCanvasDragOver($event)"
             (drop)="onCanvasDrop($event)"
@@ -362,6 +400,33 @@ const STAFF_ORDERS_ROLES = new Set([
                         stroke-linecap="round"
                         opacity="0.75"
                       />
+                    }
+                  </g>
+                }
+
+                <!-- Soft-snap guides while dragging (#534) -->
+                @if (snapGuides().length > 0) {
+                  <g class="snap-guides" pointer-events="none" data-testid="tables-canvas-snap-guides">
+                    @for (guide of snapGuides(); track $index) {
+                      @if (guide.orientation === 'vertical') {
+                        <line
+                          [attr.x1]="guide.position"
+                          y1="0"
+                          [attr.x2]="guide.position"
+                          [attr.y2]="canvasHeight"
+                          class="snap-guide-line"
+                          [class.snap-guide-align]="guide.kind === 'align'"
+                        />
+                      } @else {
+                        <line
+                          x1="0"
+                          [attr.y1]="guide.position"
+                          [attr.x2]="canvasWidth"
+                          [attr.y2]="guide.position"
+                          class="snap-guide-line"
+                          [class.snap-guide-align]="guide.kind === 'align'"
+                        />
+                      }
                     }
                   </g>
                 }
@@ -1297,6 +1362,46 @@ const STAFF_ORDERS_ROLES = new Set([
       color: var(--color-text-muted);
     }
 
+    .zoom-btn.snap-toggle.active {
+      background: var(--color-bg);
+      color: var(--color-primary, #16a34a);
+    }
+    .snap-grid-label {
+      display: flex;
+      align-items: center;
+      margin: 0;
+    }
+    .snap-grid-select {
+      height: 36px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 0.75rem;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .snap-guide-line {
+      stroke: rgba(34, 197, 94, 0.55);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+    }
+    .snap-guide-line.snap-guide-align {
+      stroke: rgba(96, 165, 250, 0.7);
+      stroke-dasharray: 6 3;
+    }
+
     .empty-state {
       position: absolute;
       inset: 0;
@@ -1994,6 +2099,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   draggedTable: CanvasTable | null = null;
   private dragOffset = { x: 0, y: 0 };
 
+  // Soft snap prefs (#534) — device-local; default on with 20px grid
+  private static readonly SNAP_STORAGE_KEY = 'tables-canvas.snap.v1';
+  readonly snapGridSizes = SNAP_GRID_SIZES;
+  snapEnabled = signal(true);
+  snapGridSize = signal<SnapGridSize>(DEFAULT_SNAP_GRID_SIZE);
+  /** Active align/grid guides while dragging (cleared on drop). */
+  snapGuides = signal<SnapGuide[]>([]);
+
   // Zoom and pan state
   zoomLevel = 1;
   private panOffset = { x: 0, y: 0 };
@@ -2040,6 +2153,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.tablesArea.setArea('canvas');
+    this.restoreSnapPrefs();
     this.loadData();
     this.api.getTenantSettings().subscribe({
       next: s => this.tenantSettings.set(s),
@@ -3032,6 +3146,110 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     return `${x} ${y} ${viewWidth} ${viewHeight}`;
   }
 
+  /** CSS background-size for the floor grid; follows snap grid when snap is on (#534). */
+  canvasGridBackgroundSize(): string {
+    const px = this.snapEnabled() ? this.snapGridSize() : 48;
+    return `${px}px ${px}px, ${px}px ${px}px, auto`;
+  }
+
+  toggleSnapEnabled(): void {
+    this.snapEnabled.update(v => !v);
+    if (!this.snapEnabled()) {
+      this.snapGuides.set([]);
+    }
+    this.persistSnapPrefs();
+  }
+
+  setSnapGridSize(value: unknown): void {
+    const n = typeof value === 'string' ? Number(value) : value;
+    if (!isValidSnapGridSize(n)) return;
+    this.snapGridSize.set(n);
+    this.persistSnapPrefs();
+  }
+
+  private restoreSnapPrefs(): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      const raw = window.localStorage.getItem(TablesCanvasComponent.SNAP_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { enabled?: unknown; gridSize?: unknown };
+      if (typeof parsed.enabled === 'boolean') {
+        this.snapEnabled.set(parsed.enabled);
+      }
+      if (isValidSnapGridSize(parsed.gridSize)) {
+        this.snapGridSize.set(parsed.gridSize);
+      }
+    } catch {
+      /* ignore corrupt prefs */
+    }
+  }
+
+  private persistSnapPrefs(): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      window.localStorage.setItem(
+        TablesCanvasComponent.SNAP_STORAGE_KEY,
+        JSON.stringify({ enabled: this.snapEnabled(), gridSize: this.snapGridSize() })
+      );
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  private clearSnapGuides(): void {
+    if (this.snapGuides().length > 0) {
+      this.snapGuides.set([]);
+    }
+  }
+
+  /** Neighbour centers on the current floor (exclude the object being dragged). */
+  private snapAlignTargets(excludeTableId?: number | null, excludeDecorId?: string | null) {
+    const targets: Array<{ x: number; y: number }> = [];
+    for (const t of this.tablesOnCurrentFloor()) {
+      if (excludeTableId != null && t.id === excludeTableId) continue;
+      targets.push({ x: t.x_position ?? 0, y: t.y_position ?? 0 });
+    }
+    for (const d of this.decorationsOnCurrentFloor()) {
+      if (excludeDecorId != null && d.id === excludeDecorId) continue;
+      targets.push({ x: d.x, y: d.y });
+    }
+    return targets;
+  }
+
+  /**
+   * Soft-snap then clamp. Alt/Option disables snap for this move (mouse only).
+   */
+  private applySoftSnapAndClamp(
+    rawX: number,
+    rawY: number,
+    footprint: { width: number; height: number },
+    opts: {
+      altKey?: boolean;
+      excludeTableId?: number | null;
+      excludeDecorId?: string | null;
+    } = {}
+  ): { x: number; y: number } {
+    const snapOn = this.snapEnabled() && !opts.altKey;
+    const snapped = softSnapPosition({
+      x: rawX,
+      y: rawY,
+      enabled: snapOn,
+      gridSize: this.snapGridSize(),
+      alignTargets: snapOn
+        ? this.snapAlignTargets(opts.excludeTableId, opts.excludeDecorId)
+        : [],
+    });
+    this.snapGuides.set(snapped.guides);
+    return clampCenterToCanvas(
+      snapped.x,
+      snapped.y,
+      footprint.width,
+      footprint.height,
+      this.canvasWidth,
+      this.canvasHeight
+    );
+  }
+
   zoomIn() {
     this.setZoom(this.zoomLevel * 1.1);
   }
@@ -3547,13 +3765,11 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     if (this.isDraggingDecoration && this.draggedDecoration) {
       const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
       if (!svgPoint) return;
-      const { x, y } = clampCenterToCanvas(
+      const { x, y } = this.applySoftSnapAndClamp(
         svgPoint.x - this.decorDragOffset.x,
         svgPoint.y - this.decorDragOffset.y,
-        this.draggedDecoration.width,
-        this.draggedDecoration.height,
-        this.canvasWidth,
-        this.canvasHeight
+        { width: this.draggedDecoration.width, height: this.draggedDecoration.height },
+        { altKey: event.altKey, excludeDecorId: this.draggedDecoration.id }
       );
       const id = this.draggedDecoration.id;
       this.setDecorationsOnCurrentFloor(
@@ -3569,12 +3785,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
     if (!svgPoint) return;
 
-    const { x: clampedX, y: clampedY } = clampTableCenterToCanvas(
-      this.draggedTable,
+    const { x: clampedX, y: clampedY } = this.applySoftSnapAndClamp(
       svgPoint.x - this.dragOffset.x,
       svgPoint.y - this.dragOffset.y,
-      this.canvasWidth,
-      this.canvasHeight
+      {
+        width: this.draggedTable.width ?? 100,
+        height: this.draggedTable.height ?? 70,
+      },
+      { altKey: event.altKey, excludeTableId: this.draggedTable.id }
     );
 
     const tid = this.draggedTable.id;
@@ -3598,15 +3816,18 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     }
 
     if (this.isDraggingDecoration) {
+      this.clearSnapGuides();
       this.finishDecorationDrag();
       return;
     }
 
     if (this.isDragging && this.draggedTable) {
+      this.clearSnapGuides();
       this.finishTableDragInteraction();
       return;
     }
 
+    this.clearSnapGuides();
     this.setTableDragging(false);
   };
 
@@ -3633,13 +3854,11 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       const touch = event.touches[0];
       const svgPoint = this.getSvgPoint(touch.clientX, touch.clientY);
       if (!svgPoint) return;
-      const { x, y } = clampCenterToCanvas(
+      const { x, y } = this.applySoftSnapAndClamp(
         svgPoint.x - this.decorDragOffset.x,
         svgPoint.y - this.decorDragOffset.y,
-        this.draggedDecoration.width,
-        this.draggedDecoration.height,
-        this.canvasWidth,
-        this.canvasHeight
+        { width: this.draggedDecoration.width, height: this.draggedDecoration.height },
+        { excludeDecorId: this.draggedDecoration.id }
       );
       const id = this.draggedDecoration.id;
       this.setDecorationsOnCurrentFloor(
@@ -3659,12 +3878,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const svgPoint = this.getSvgPoint(touch.clientX, touch.clientY);
     if (!svgPoint) return;
 
-    const { x: clampedX, y: clampedY } = clampTableCenterToCanvas(
-      this.draggedTable,
+    const { x: clampedX, y: clampedY } = this.applySoftSnapAndClamp(
       svgPoint.x - this.dragOffset.x,
       svgPoint.y - this.dragOffset.y,
-      this.canvasWidth,
-      this.canvasHeight
+      {
+        width: this.draggedTable.width ?? 100,
+        height: this.draggedTable.height ?? 70,
+      },
+      { excludeTableId: this.draggedTable.id }
     );
 
     const tid = this.draggedTable.id;
@@ -3681,6 +3902,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
 
   // Touch end handler for mobile
   onTouchEnd = () => {
+    this.clearSnapGuides();
     if (this.isDraggingDecoration) {
       this.finishDecorationDrag();
     } else if (this.isDragging && this.draggedTable) {

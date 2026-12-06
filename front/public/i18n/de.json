@@ -1252,6 +1252,8 @@
     "ZOOM_IN": "Vergrößern",
     "ZOOM_OUT": "Verkleinern",
     "RESET_ZOOM": "Zoom zurücksetzen",
+    "SNAP_TOGGLE": "Weiches Einrasten am Raster (Alt deaktiviert beim Ziehen)",
+    "SNAP_GRID_SIZE": "Rastergröße",
     "CANCEL": "Abbrechen",
     "SHAPE_SQUARE_4": "Quadrat (4)",
     "SHAPE_RECT_4": "Rechteck (4)",

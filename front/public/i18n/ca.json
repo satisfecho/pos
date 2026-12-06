@@ -1652,6 +1652,8 @@
     "ZOOM_IN": "Ampliar",
     "ZOOM_OUT": "Reduir",
     "RESET_ZOOM": "Restablir zoom",
+    "SNAP_TOGGLE": "Ajust suau a la graella (Alt el desactiva en arrossegar)",
+    "SNAP_GRID_SIZE": "Mida de la graella",
     "CANCEL": "Cancel·lar",
     "SHAPE_SQUARE_4": "Quadrat (4)",
     "SHAPE_RECT_4": "Rectangle (4)",

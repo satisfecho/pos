@@ -1509,6 +1509,8 @@
     "ZOOM_IN": "Zoom avant",
     "ZOOM_OUT": "Zoom arrière",
     "RESET_ZOOM": "Réinitialiser le zoom",
+    "SNAP_TOGGLE": "Accrochage doux à la grille (Alt désactive pendant le glisser)",
+    "SNAP_GRID_SIZE": "Taille de la grille",
     "CANCEL": "Annuler",
     "SHAPE_SQUARE_4": "Carré (4)",
     "SHAPE_RECT_4": "Rectangle (4)",

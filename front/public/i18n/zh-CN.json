@@ -1652,6 +1652,8 @@
     "ZOOM_IN": "放大",
     "ZOOM_OUT": "缩小",
     "RESET_ZOOM": "重置缩放",
+    "SNAP_TOGGLE": "软吸附到网格（拖动时按 Alt 关闭）",
+    "SNAP_GRID_SIZE": "网格大小",
     "CANCEL": "取消",
     "SHAPE_SQUARE_4": "方形 (4)",
     "SHAPE_RECT_4": "矩形 (4)",
