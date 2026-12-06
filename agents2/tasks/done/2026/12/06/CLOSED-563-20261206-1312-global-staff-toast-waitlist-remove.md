@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Waitlist remove (and related staff) toast feedback was oversized and inconsistent across staff screens.
+- **What was done:** Added global `StaffToastService` + shell host; Waiter floor and Orders migrated; short waitlist-remove i18n; docs in `0116`.
+- **What was tested:** Tester PASS - compact top-right toast for Remove/Notify, Seat validation stays inline, Orders uses shell toast, smoke `test-waiter-floor.mjs` OK, contrast AA.
+- **Why closed:** All acceptance criteria passed; optional unit spec skipped (no Chrome in front container) but covered by Puppeteer.
+- **Closed at (UTC):** 2026-12-06 13:39
+---
+
 # Global staff toast: one compact look (fix waitlist remove feedback)
 
 ## GitHub Issues
