@@ -63,3 +63,45 @@ curl -s https://satisfecho.de/en/register | grep -E 'robots|canonical'
 
 ### Docs
 Confirm `docs/0055-public-seo.md` *Indexability rules (#515)* matches behaviour above.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-06 00:26:54 start – 00:27:45 end. Log window: `pos-front` / `pos-back` since 2026-12-06T00:26:00Z.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` on branch `development`. Local app `http://127.0.0.1:14202`. SEO static smoke `BASE_URL=http://127.0.0.1:8765` (`serve-seo-static.mjs` after `production-static` build). Prod spot-checks against `https://satisfecho.de` (not yet carrying this `development` nginx slice).
+3. **What was tested:** Required `test:seo-prerender` (signup→register, apex canonicals, sitemap/register); local sitemap/robots spot-checks; prod `/reservation` X-Robots-Tag + `/en/register` robots/canonical; docs `Indexability rules (#515)`; source review of `front/nginx.conf` CSR block vs claimed X-Robots-Tag.
+4. **Results:**
+   - Local JS-off / prerender smoke (`STRICT_404=1 test:seo-prerender`): **PASS** – “SEO prerender / JS-off smoke: OK”; `/signup` and `/{en|de|es}/signup` → 301 `/…/register`; marketing apex canonicals.
+   - Static `/reservation` initial HTML noindex via serve-seo-static: **PASS** – `<meta name="robots" content="noindex,nofollow">` + canonical `https://satisfecho.de/reservation`.
+   - Local sitemap excludes `/signup`, `/reservation` (token), `/login`; includes `/en|de|es/register`: **PASS**.
+   - Local `robots.txt` `Allow: /reservation` and `Disallow: /login`: **PASS**.
+   - Docs `docs/0055-public-seo.md` *Indexability rules (#515)*: **PASS** – matches signup→register, storefront vs transactional, ACL reminder, `SEO_CANONICAL_ORIGIN`.
+   - Prod `/en/register` indexable: **PASS** – `index,follow` + canonical `https://satisfecho.de/en/register`.
+   - Prod / local-prod nginx transactional `X-Robots-Tag` on `/reservation`: **FAIL** – `curl -sI https://satisfecho.de/reservation` has no `X-Robots-Tag`. Current `development` `front/nginx.conf` CSR `location` (lines ~74–77) only sets `Cache-Control`; `X-Robots-Tag` exists only on the internal `404.html` location. Claimed split (staff/transactional noindex vs indexable storefronts) is not present on HEAD (earlier autoshelve `42f01c948` had it; not recovered into this tree). Raw CSR shell still ships `robots=index,follow`, so without the header crawlers do not get server-side noindex for transactional CSR URLs.
+   - Prod signup→register (undeployed master): **FAIL (deploy lag)** – `/signup` → 301 `/en/signup`, `/en/signup` 200 with `index,follow` and canonical `/en/signup`. Development nginx already has signup→register rules; treat as deploy lag, not the primary fail.
+5. **Overall:** **FAIL** – missing prod-nginx `X-Robots-Tag` on transactional/staff CSR prefixes in `front/nginx.conf` on `development` (acceptance: noindex in initial HTML **or** headers for token/guest transactional URLs under real nginx CSR serving).
+6. **Product owner feedback:** Local SEO static path looks solid (redirects, sitemap, registry docs, SeoService HTML noindex under `serve-seo-static`). Production-shaped nginx still serves the generic CSR shell as indexable for `/reservation` and peers because the header was never landed on the CSR location. Coder should restore the autoshelve nginx split (noindex staff/transactional; leave published storefronts without that header) before retest.
+7. **URLs tested:**
+   1. `http://127.0.0.1:8765/en` (and features/about/pricing/news/register/orders/terms/privacy/manual-usuario + de/es locales via smoke)
+   2. `http://127.0.0.1:8765/signup`, `/en/signup`, `/de/signup`, `/es/signup`
+   3. `http://127.0.0.1:8765/reservation`
+   4. `http://127.0.0.1:8765/robots.txt`, `/sitemap.xml`
+   5. `http://127.0.0.1:14202/sitemap.xml`, `/robots.txt`, `/reservation`, `/signup`, `/en/signup`
+   6. `https://satisfecho.de/reservation`
+   7. `https://satisfecho.de/en/register`
+   8. `https://satisfecho.de/signup`, `/en/signup`
+8. **Relevant log excerpts:**
+```
+SEO prerender / JS-off smoke: OK
+  /signup: status=301 location=/en/register
+  /en/signup: status=301 location=/en/register
+```
+```
+# front/nginx.conf CSR block (development HEAD) – no X-Robots-Tag
+location ~ ^/(login|…|reservation|loyalty|careers|display|…)(/|$) {
+    try_files $uri $uri/index.html /index.csr.html /index.html;
+    add_header Cache-Control "no-cache, no-store, must-revalidate";
+}
+```
+```
+curl -sI https://satisfecho.de/reservation → HTTP/2 200; no X-Robots-Tag header
+```
