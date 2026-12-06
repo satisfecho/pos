@@ -30,6 +30,7 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | Feature | Description |
 |--------|-------------|
 | **Date range** | From / To (default: last 30 days). All report data is filtered by this range. |
+| **Quick range presets (#541)** | Buttons under the date inputs fill From/To and reload. Existing: Today, Last 7 days, This week, This month, Previous month. Added: Yesterday, Last 30 days, This/Previous quarter (calendar Q1-Q4 Jan-Mar … Oct-Dec; full quarter), **YTD** (1 Jan → today), This year / Last year (full calendar years). Local browser calendar dates; fiscal-year start is out of scope. |
 | **Summary** | Total revenue (cents), total orders, **average payment per client** (revenue ÷ orders), reservation count, and daily series (date, revenue, order count). |
 | **Reservations** | Total reservations in the date range (by `reservation_date`) and breakdown by source: **Public (book page)** (reservations with token) vs **Staff** (no token). Shown in summary card and "By source" block; Excel export includes a Reservations sheet. |
 | **Overbooking slots** | Count of reservation time slots in the selected date range where party/guest demand exceeds venue capacity (`reservations.overbooking_slots_count`). Shown as a summary card only when the count is **greater than 0**. Design and prevention behaviour: [0025-reservation-overbooking-detection.md](0025-reservation-overbooking-detection.md). |

@@ -32,8 +32,14 @@
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('today')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_TODAY' | translate }}
         </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('yesterday')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_YESTERDAY' | translate }}
+        </button>
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('last7')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_LAST_7_DAYS' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('last30')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_LAST_30_DAYS' | translate }}
         </button>
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('thisWeek')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_THIS_WEEK' | translate }}
@@ -43,6 +49,21 @@
         </button>
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('previousMonth')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_PREVIOUS_MONTH' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('thisQuarter')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_THIS_QUARTER' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('previousQuarter')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_PREVIOUS_QUARTER' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('ytd')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_YTD' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('thisYear')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_THIS_YEAR' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('lastYear')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_LAST_YEAR' | translate }}
         </button>
       </div>
     </div>

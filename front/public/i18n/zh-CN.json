@@ -1590,7 +1590,14 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "PRESET_YESTERDAY": "昨天",
+    "PRESET_LAST_30_DAYS": "最近 30 天",
+    "PRESET_THIS_QUARTER": "本季度",
+    "PRESET_PREVIOUS_QUARTER": "上一季度",
+    "PRESET_YTD": "年初至今",
+    "PRESET_THIS_YEAR": "今年",
+    "PRESET_LAST_YEAR": "去年"
   },
   "TABLES": {
     "TITLE": "餐桌",

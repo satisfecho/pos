@@ -114,8 +114,8 @@ async function main() {
       const bar = document.querySelector('[data-testid="reports-date-presets"]');
       return bar ? bar.querySelectorAll('button[type="button"]').length : 0;
     });
-    if (presetBtnCount < 5) {
-      console.log('   FAIL: Expected at least 5 date-preset buttons, got', presetBtnCount);
+    if (presetBtnCount < 12) {
+      console.log('   FAIL: Expected at least 12 date-preset buttons, got', presetBtnCount);
       await browser.close();
       process.exit(1);
     }

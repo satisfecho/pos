@@ -1447,7 +1447,14 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "PRESET_YESTERDAY": "کل",
+    "PRESET_LAST_30_DAYS": "پچھلے 30 دن",
+    "PRESET_THIS_QUARTER": "اس سہ ماہی",
+    "PRESET_PREVIOUS_QUARTER": "پچھلی سہ ماہی",
+    "PRESET_YTD": "YTD",
+    "PRESET_THIS_YEAR": "اس سال",
+    "PRESET_LAST_YEAR": "پچھلا سال"
   },
   "TABLES": {
     "TITLE": "میزیں",

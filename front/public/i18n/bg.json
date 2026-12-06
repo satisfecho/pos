@@ -1447,7 +1447,14 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "PRESET_YESTERDAY": "Вчера",
+    "PRESET_LAST_30_DAYS": "Последни 30 дни",
+    "PRESET_THIS_QUARTER": "Това тримесечие",
+    "PRESET_PREVIOUS_QUARTER": "Предишно тримесечие",
+    "PRESET_YTD": "YTD",
+    "PRESET_THIS_YEAR": "Тази година",
+    "PRESET_LAST_YEAR": "Миналата година"
   },
   "TABLES": {
     "TITLE": "Маси",

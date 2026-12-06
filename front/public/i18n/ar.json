@@ -1338,7 +1338,14 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "PRESET_YESTERDAY": "أمس",
+    "PRESET_LAST_30_DAYS": "آخر 30 يومًا",
+    "PRESET_THIS_QUARTER": "هذا الربع",
+    "PRESET_PREVIOUS_QUARTER": "الربع السابق",
+    "PRESET_YTD": "منذ بداية السنة",
+    "PRESET_THIS_YEAR": "هذه السنة",
+    "PRESET_LAST_YEAR": "السنة السابقة"
   },
   "MY_SHIFT": {
     "TITLE": "الشيفت الخاص بي",

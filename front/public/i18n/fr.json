@@ -1447,7 +1447,14 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "PRESET_YESTERDAY": "Hier",
+    "PRESET_LAST_30_DAYS": "30 derniers jours",
+    "PRESET_THIS_QUARTER": "Ce trimestre",
+    "PRESET_PREVIOUS_QUARTER": "Trimestre précédent",
+    "PRESET_YTD": "YTD",
+    "PRESET_THIS_YEAR": "Cette année",
+    "PRESET_LAST_YEAR": "Année précédente"
   },
   "TABLES": {
     "TITLE": "Tables",

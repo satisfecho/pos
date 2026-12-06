@@ -1590,7 +1590,14 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "PRESET_YESTERDAY": "कल",
+    "PRESET_LAST_30_DAYS": "पिछले 30 दिन",
+    "PRESET_THIS_QUARTER": "यह तिमाही",
+    "PRESET_PREVIOUS_QUARTER": "पिछली तिमाही",
+    "PRESET_YTD": "YTD",
+    "PRESET_THIS_YEAR": "यह वर्ष",
+    "PRESET_LAST_YEAR": "पिछला वर्ष"
   },
   "TABLES": {
     "TITLE": "टेबल",

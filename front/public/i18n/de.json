@@ -1792,7 +1792,14 @@
     "ACTIVITY_ACTION_USER_ROLE_CHANGE": "Role changed",
     "ACTIVITY_ACTION_TABLE_JOIN": "Tables joined",
     "ACTIVITY_ACTION_TABLE_UNJOIN": "Tables unjoined",
-    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed"
+    "ACTIVITY_ACTION_CASH_SETTINGS_CHANGE": "Cash settings changed",
+    "PRESET_YESTERDAY": "Gestern",
+    "PRESET_LAST_30_DAYS": "Letzte 30 Tage",
+    "PRESET_THIS_QUARTER": "Dieses Quartal",
+    "PRESET_PREVIOUS_QUARTER": "Vorquartal",
+    "PRESET_YTD": "YTD",
+    "PRESET_THIS_YEAR": "Dieses Jahr",
+    "PRESET_LAST_YEAR": "Vorjahr"
   },
   "WORKING_PLAN": {
     "TITLE": "Schichtplan",
