@@ -4132,6 +4132,10 @@
     "DELIVERED_OK": "Item marked delivered",
     "DELIVERED_ALL_OK": "{{count}} items marked delivered",
     "DELIVERED_PARTIAL": "{{ok}} delivered, {{failed}} failed",
-    "DELIVERED_FAIL": "Could not mark delivered"
+    "DELIVERED_FAIL": "Could not mark delivered",
+    "PICKED_UP": "تم الاستلام",
+    "PICKING_UP": "جاري التحديث…",
+    "PICKED_UP_OK": "تم تعليم الطلب كمستلم",
+    "PICKED_UP_FAIL": "تعذر تعليم الطلب كمستلم"
   }
 }

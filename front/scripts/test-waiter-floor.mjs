@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#548) - left canvas + right dual panels,
+ * Puppeteer: Waiter floor (#520/#521/#528/#530/#539/#548/#554) - left canvas + right dual panels,
  * collapsible reservations + kitchen/orders, table select stays on /waiter, edit-order /
- * Delivered surface, pan/zoom restore.
+ * Delivered (dine-in) + takeaway Picked up, pan/zoom restore.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -448,6 +448,8 @@ async function main() {
 
     // Delivered path (#548): API ready → delivered (same endpoint the UI uses).
     let deliveredApiOk = false;
+    // Takeaway Picked up (#554): complete path on Take away table.
+    let pickedUpApiOk = false;
     {
       const api = new URL('/api', baseUrl).href.replace(/\/$/, '');
       const loginRes = await fetch(`${api}/token`, {
@@ -544,6 +546,93 @@ async function main() {
             } else {
               console.log(
                 'WARN: No open order items for deliver API smoke (#548); seed demo orders for coverage.'
+              );
+            }
+
+            // Takeaway Picked up (#554): PUT /orders/{id}/status → completed on Take away table
+            // (same path as staff Orders / Waiter floor Picked up).
+            const takeAwayNames = new Set(['take away', 'home ordering', 'takeaway', 'take-away']);
+            const isTakeAway = (o) =>
+              takeAwayNames.has(String(o.table_name || '').trim().toLowerCase());
+            let takeawayTarget = null;
+            const takeawayCandidates = [];
+            for (const o of orders || []) {
+              if (!isTakeAway(o)) continue;
+              if (o.status === 'cancelled' || o.status === 'completed') continue;
+              const ch = String(o.order_channel || 'table').toLowerCase();
+              if (ch === 'satisfecho_delivery' || ch === 'marketplace') continue;
+              const items = (o.items || []).filter(
+                (i) => !i.removed_by_customer && i.status !== 'cancelled' && !i.held
+              );
+              if (items.length === 0) continue;
+              takeawayCandidates.push({
+                orderId: o.id,
+                items,
+                paid: !!o.paid_at || o.status === 'paid',
+              });
+            }
+            takeawayCandidates.sort((a, b) => Number(b.paid) - Number(a.paid));
+            takeawayTarget = takeawayCandidates[0] || null;
+            if (takeawayTarget) {
+              for (const item of takeawayTarget.items) {
+                if (item.status === 'ready' || item.status === 'delivered') continue;
+                const readyRes = await fetch(
+                  `${api}/orders/${takeawayTarget.orderId}/items/${item.id}/status`,
+                  {
+                    method: 'PUT',
+                    headers: { ...auth, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'ready' }),
+                  }
+                );
+                if (!readyRes.ok) {
+                  console.log(
+                    'WARN: Could not set takeaway item ready for picked-up smoke:',
+                    readyRes.status,
+                    await readyRes.text()
+                  );
+                }
+              }
+              const completeRes = await fetch(
+                `${api}/orders/${takeawayTarget.orderId}/status`,
+                {
+                  method: 'PUT',
+                  headers: { ...auth, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ status: 'completed' }),
+                }
+              );
+              if (!completeRes.ok) {
+                const errText = await completeRes.text();
+                // Unpaid + strict must-pay is an allowed API refusal; still proves the path.
+                if (completeRes.status === 409 && /strict_must_pay/i.test(errText)) {
+                  console.log(
+                    `   Picked-up API (#554): order ${takeawayTarget.orderId} blocked by strict must-pay (expected when unpaid) - path OK`
+                  );
+                  pickedUpApiOk = true;
+                } else {
+                  console.log(
+                    'FAIL: Takeaway picked-up (complete) API failed (#554):',
+                    completeRes.status,
+                    errText
+                  );
+                  await browser.close();
+                  process.exit(1);
+                }
+              } else {
+                const body = await completeRes.json();
+                const st = body.new_status || body.order_status;
+                if (st !== 'completed') {
+                  console.log('FAIL: Takeaway picked-up did not complete (#554):', body);
+                  await browser.close();
+                  process.exit(1);
+                }
+                pickedUpApiOk = true;
+                console.log(
+                  `   Picked-up API OK (#554): order ${takeawayTarget.orderId} → completed`
+                );
+              }
+            } else {
+              console.log(
+                'WARN: No Take away order for picked-up API smoke (#554); seed takeaway orders for coverage.'
               );
             }
           }
@@ -653,11 +742,12 @@ async function main() {
     }
 
     console.log(
-      'PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, edit-order (#548), deselect restores panels, pan/zoom persists (#530).',
+      'PASS: Waiter floor hub - collapse toggles, table select stays on /waiter, edit-order (#548), takeaway picked-up (#554), deselect restores panels, pan/zoom persists (#530).',
       {
         escapeLinkPresentWhileSelected: hubWhileSelected.escape,
         editOrderChecked,
         deliveredApiOk,
+        pickedUpApiOk,
         viewBoxZoomed,
         viewBoxRestored,
       }

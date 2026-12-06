@@ -4163,6 +4163,10 @@
     "DELIVERED_OK": "Article marcat com a lliurat",
     "DELIVERED_ALL_OK": "{{count}} articles marcats com a lliurats",
     "DELIVERED_PARTIAL": "{{ok}} lliurats, {{failed}} han fallat",
-    "DELIVERED_FAIL": "No s'ha pogut marcar com a lliurat"
+    "DELIVERED_FAIL": "No s'ha pogut marcar com a lliurat",
+    "PICKED_UP": "Recollit",
+    "PICKING_UP": "Actualitzant…",
+    "PICKED_UP_OK": "Comanda marcada com a recollida",
+    "PICKED_UP_FAIL": "No s'ha pogut marcar com a recollit"
   }
 }

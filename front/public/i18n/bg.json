@@ -4163,6 +4163,10 @@
     "DELIVERED_OK": "Item marked delivered",
     "DELIVERED_ALL_OK": "{{count}} items marked delivered",
     "DELIVERED_PARTIAL": "{{ok}} delivered, {{failed}} failed",
-    "DELIVERED_FAIL": "Could not mark delivered"
+    "DELIVERED_FAIL": "Could not mark delivered",
+    "PICKED_UP": "Взета",
+    "PICKING_UP": "Обновяване…",
+    "PICKED_UP_OK": "Поръчката е маркирана като взета",
+    "PICKED_UP_FAIL": "Неуспешно маркиране като взета"
   }
 }

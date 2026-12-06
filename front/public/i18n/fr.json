@@ -4163,6 +4163,10 @@
     "DELIVERED_OK": "Article marqué comme servi",
     "DELIVERED_ALL_OK": "{{count}} articles marqués comme servis",
     "DELIVERED_PARTIAL": "{{ok}} servis, {{failed}} en échec",
-    "DELIVERED_FAIL": "Impossible de marquer comme servi"
+    "DELIVERED_FAIL": "Impossible de marquer comme servi",
+    "PICKED_UP": "Récupéré",
+    "PICKING_UP": "Mise à jour…",
+    "PICKED_UP_OK": "Commande marquée comme récupérée",
+    "PICKED_UP_FAIL": "Impossible de marquer comme récupéré"
   }
 }

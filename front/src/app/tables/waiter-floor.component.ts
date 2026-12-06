@@ -104,10 +104,14 @@ const WAITER_COLORS = [
   '#ec4899',
 ];
 
+/** Table names treated as counter / takeaway pickup (match backend TAKE_AWAY_TABLE_NAMES). */
+const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway', 'take-away']);
+
 /**
- * Waiter floor hub (#520/#521/#528/#539/#548): live table status, left canvas + right
+ * Waiter floor hub (#520/#521/#528/#539/#548/#554): live table status, left canvas + right
  * dual collapsible panels (reservations + kitchen/orders), table detail + compact
- * edit-order / Delivered surface. No layout edit, shape palette, or QR print chrome.
+ * edit-order / Delivered (dine-in) + Picked up (takeaway) surface. No layout edit,
+ * shape palette, or QR print chrome.
  */
 @Component({
   selector: 'app-waiter-floor',
@@ -509,12 +513,12 @@ const WAITER_COLORS = [
                         @if (item.notes) {
                           <div class="edit-order-line-notes">{{ item.notes }}</div>
                         }
-                        @if (canDeliverItem(item)) {
+                        @if (!isCounterPickupOrder(order) && canDeliverItem(item)) {
                           <button
                             type="button"
                             class="btn btn-primary btn-sm edit-order-deliver"
                             (click)="markItemDelivered(order.id, item)"
-                            [disabled]="deliveringItemId() === item.id || deliveringAll()"
+                            [disabled]="deliveringItemId() === item.id || deliveringAll() || markingPickedUp()"
                             [attr.data-testid]="'waiter-floor-deliver-item-' + item.id"
                           >
                             @if (deliveringItemId() === item.id) {
@@ -527,7 +531,21 @@ const WAITER_COLORS = [
                       </li>
                     }
                   </ul>
-                  @if (canUpdateItemStatus() && readyItemCount(order) > 0) {
+                  @if (canMarkPickedUp(order)) {
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm edit-order-picked-up"
+                      (click)="markOrderPickedUp(order)"
+                      [disabled]="markingPickedUp()"
+                      data-testid="waiter-floor-picked-up"
+                    >
+                      @if (markingPickedUp()) {
+                        {{ 'WAITER_FLOOR.PICKING_UP' | translate }}
+                      } @else {
+                        {{ 'WAITER_FLOOR.PICKED_UP' | translate }}
+                      }
+                    </button>
+                  } @else if (canUpdateItemStatus() && readyItemCount(order) > 0) {
                     <button
                       type="button"
                       class="btn btn-primary btn-sm edit-order-deliver-all"
@@ -562,6 +580,21 @@ const WAITER_COLORS = [
                     }
                   </ul>
                   <div class="table-detail-order-actions">
+                    @if (canMarkPickedUp(order)) {
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        (click)="markOrderPickedUp(order)"
+                        [disabled]="markingPickedUp()"
+                        data-testid="waiter-floor-picked-up"
+                      >
+                        @if (markingPickedUp()) {
+                          {{ 'WAITER_FLOOR.PICKING_UP' | translate }}
+                        } @else {
+                          {{ 'WAITER_FLOOR.PICKED_UP' | translate }}
+                        }
+                      </button>
+                    }
                     <button
                       type="button"
                       class="btn btn-secondary btn-sm table-detail-edit-btn"
@@ -1368,7 +1401,8 @@ const WAITER_COLORS = [
       color: var(--color-text-muted, #6b7280);
     }
     .edit-order-deliver,
-    .edit-order-deliver-all {
+    .edit-order-deliver-all,
+    .edit-order-picked-up {
       width: 100%;
     }
     .toast {
@@ -1516,6 +1550,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   emailInvoiceSending = signal(false);
   deliveringItemId = signal<number | null>(null);
   deliveringAll = signal(false);
+  markingPickedUp = signal(false);
   toast = signal<{ message: string; type: 'success' | 'error' } | null>(null);
   private toastTimeout?: ReturnType<typeof setTimeout>;
   /** Defaults match first-visit (#539): reservations open, strip collapsed. */
@@ -1831,6 +1866,49 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   canUpdateItemStatus(): boolean {
     return this.permissions.hasPermission(this.api.getCurrentUser(), 'order:item_status');
+  }
+
+  canUpdateOrderStatus(): boolean {
+    return this.permissions.hasPermission(this.api.getCurrentUser(), 'order:update_status');
+  }
+
+  /** True for Take away / Home ordering tables (counter handoff), not courier delivery. */
+  isTakeAwayTableName(name: string | null | undefined): boolean {
+    return TAKE_AWAY_TABLE_NAMES.has((name || '').trim().toLowerCase());
+  }
+
+  /**
+   * Counter / takeaway pickup on Waiter floor (#554).
+   * Excludes satisfecho_delivery and marketplace (courier / marketplace flows).
+   */
+  isCounterPickupOrder(order: Order): boolean {
+    const ch = (order.order_channel || 'table').toLowerCase();
+    if (ch === 'satisfecho_delivery' || ch === 'marketplace') return false;
+    if (this.isTakeAwayTableName(order.table_name)) return true;
+    if (this.isTakeAwayTableName(order.table_group_label)) return true;
+    const sel = this.selectedTable();
+    return sel != null && this.isTakeAwayTableName(sel.name);
+  }
+
+  /** Ready for guest counter handoff: all active lines ready (or already delivered) with ≥1 ready. */
+  isReadyForCounterPickup(order: Order): boolean {
+    if (order.status === 'cancelled' || order.status === 'completed') return false;
+    if (order.status === 'ready') return true;
+    const active = this.orderLinesEditable(order).filter((i) => !i.held);
+    if (active.length === 0) return false;
+    const anyReady = active.some((i) => i.status === 'ready');
+    const allReadyOrDelivered = active.every(
+      (i) => i.status === 'ready' || i.status === 'delivered',
+    );
+    return anyReady && allReadyOrDelivered;
+  }
+
+  canMarkPickedUp(order: Order): boolean {
+    return (
+      this.canUpdateOrderStatus() &&
+      this.isCounterPickupOrder(order) &&
+      this.isReadyForCounterPickup(order)
+    );
   }
 
   canWriteReservations(): boolean {
@@ -2422,6 +2500,30 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       error: () => {
         this.deliveringAll.set(false);
         this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_FAIL'), 'error');
+      },
+    });
+  }
+
+  /**
+   * Counter handoff (#554): same path as staff Orders ready → completed
+   * (`PUT /orders/{id}/status` with status=completed; remaps active lines to delivered).
+   */
+  markOrderPickedUp(order: Order): void {
+    if (!this.canMarkPickedUp(order) || order.id == null) return;
+    this.markingPickedUp.set(true);
+    this.api.updateOrderStatus(order.id, 'completed').subscribe({
+      next: () => {
+        this.markingPickedUp.set(false);
+        this.showToast(this.translate.instant('WAITER_FLOOR.PICKED_UP_OK'), 'success');
+        this.editOrderOpen.set(false);
+        this.refresh(true);
+      },
+      error: (err) => {
+        this.markingPickedUp.set(false);
+        this.showToast(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.PICKED_UP_FAIL'),
+          'error',
+        );
       },
     });
   }

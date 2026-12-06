@@ -4163,6 +4163,10 @@
     "DELIVERED_OK": "Position als serviert markiert",
     "DELIVERED_ALL_OK": "{{count}} Positionen als serviert markiert",
     "DELIVERED_PARTIAL": "{{ok}} serviert, {{failed}} fehlgeschlagen",
-    "DELIVERED_FAIL": "Konnte nicht als serviert markieren"
+    "DELIVERED_FAIL": "Konnte nicht als serviert markieren",
+    "PICKED_UP": "Abgeholt",
+    "PICKING_UP": "Aktualisiere…",
+    "PICKED_UP_OK": "Bestellung als abgeholt markiert",
+    "PICKED_UP_FAIL": "Konnte nicht als abgeholt markieren"
   }
 }
