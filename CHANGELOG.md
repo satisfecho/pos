@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Roadmap refresh vs shipped (#557):** Root `ROADMAP.md` and `docs/0032-github-issues-roadmap.md` now mark the Nov 2026 batch (#459-#467) as shipped, list the current waiter/passkey/docs queue as implemented awaiting test, and keep #468 as ops waiting on human. Last refresh date is 2026-12-06.
+
 ## [2.3.51] - 2026-12-06
 
 ### Fixed
