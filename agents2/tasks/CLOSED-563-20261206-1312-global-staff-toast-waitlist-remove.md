@@ -40,3 +40,42 @@ Toast / feedback when removing guests from the waiting list (and related floor a
 ### Docs / handbook paths touched
 - `docs/0116-waiter-floor-design.md`
 - (No handbook screenshot update: transient corner toast, not a static screen layout.)
+
+## Test report
+
+- **Date/time (UTC):** 2026-12-06T13:37:39Z start → 2026-12-06T13:39:30Z end
+- **Log window:** pos-front / pos-back roughly 2026-12-06T13:20Z–13:39Z UTC
+- **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml`; `BASE_URL=http://127.0.0.1:14202` (pos-haproxy `127.0.0.1:14202`); branch `development`
+- **What was tested:** Global `StaffToastService` + shell host; waitlist Remove/Notify compact toast; Seat validation stays inline; Orders uses shell toast (no page-local toast host); docs `0116`; smoke `test-waiter-floor.mjs`; contrast of toast variants
+
+### Results
+1. Front build healthy for test window - **PASS** - Latest successful bundle after mid-implementation transient TS failures (~13:24–13:25Z); smoke ran clean; no new compile errors in last 10m before report.
+2. Waitlist **Remove** → compact fixed top-right `[data-testid="staff-toast"]` with "Removed from waitlist"; dismiss via × - **PASS** - Targeted Puppeteer: `position:fixed; top:16px; right:16px; width≈186px` (not full-width); success class; close clears toast.
+3. **Notify** / **Seat** - **PASS** - Notify showed compact success toast ("Marked notified"); Seat opens modal with Confirm disabled until table (inline validation path; cancel leaves row).
+4. Orders shell toast migration - **PASS** - `OrdersComponent.showToast` → `StaffToastService`; `/en/orders` has no page-local toast host; leftover unused `.toast { animation }` in `orders.component.scss` only (dead CSS, not a live banner).
+5. Docs gate `docs/0116-waiter-floor-design.md` - **PASS** - Documents `StaffToastService`, shell host `staff-toast`, and "Do not add new per-page `.toast` CSS".
+6. Smoke `test-waiter-floor.mjs` - **PASS** - Full run OK; assign-waiter path observed `staff-toast` success ("Waiter assignment saved").
+7. Contrast (success/error/info) - **PASS** - Computed ~7.29 / 7.60 / 9.52 : 1 (WCAG AA).
+8. Optional unit `staff-toast.service.spec.ts` - **SKIP / N/A** - Spec file present; Karma ChromeHeadless binary missing inside front container (`CHROME_BIN` unset). Covered by Puppeteer instead.
+
+### Overall: **PASS**
+
+### Product owner feedback
+Waitlist remove feedback is now a small corner chip with short copy instead of an oversized banner, and the same host serves Orders and Waiter floor. Seat form checks stay in the dialog, which is the right split. One cosmetic follow-up (non-blocking): delete the unused `.toast` animation block in `orders.component.scss` so the migration looks fully clean in code review.
+
+### URLs tested
+1. http://127.0.0.1:14202/login
+2. http://127.0.0.1:14202/dashboard
+3. http://127.0.0.1:14202/waiter
+4. http://127.0.0.1:14202/orders
+5. http://127.0.0.1:14202/en/orders
+6. http://127.0.0.1:14202/api/health (200)
+
+### Relevant log excerpts
+```
+pos-front: Application bundle generation complete. ... 2026-12-06T13:27:24.389Z
+test-waiter-floor.mjs: OK: Assign waiter instant save (#560): { toast: 'Waiter assignment saved ×', ... }
+test-waiter-floor.mjs: Waitlist phone + WhatsApp + Remove OK (#558)
+test-waiter-floor.mjs: PASS: Waiter floor hub ...
+targeted: toastInfo { text: 'Removed from waitlist ×', classes: 'staff-toast staff-toast--success', position: 'fixed', top: '16px', right: '16px', width: 185.6, full: false }
+```
