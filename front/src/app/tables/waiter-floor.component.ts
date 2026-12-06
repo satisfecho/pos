@@ -43,10 +43,6 @@ const RESERVATION_WINDOW_HOURS = 4;
 const RESERVATION_LATE_MINUTES = 60;
 const RESERVATION_DUE_MINUTES = 15;
 
-/** Local UI prefs for collapsible hub panels (#528). */
-const LS_RESERVATIONS_COLLAPSED = 'waiter-floor.reservationsCollapsed';
-const LS_STRIP_COLLAPSED = 'waiter-floor.stripCollapsed';
-
 /** Debounce pan/zoom writes so drag/wheel do not thrash localStorage (#530). */
 const VIEW_PREF_DEBOUNCE_MS = 300;
 
@@ -92,8 +88,8 @@ const WAITER_COLORS = [
 ];
 
 /**
- * Waiter floor hub (#520/#521/#528): live table status, collapsible reservations,
- * kitchen/bar/orders strip, table selection with in-place detail (stay on /waiter).
+ * Waiter floor hub (#520/#521/#528/#539): live table status, left canvas + right
+ * dual collapsible panels (reservations + kitchen/orders), table detail takeover.
  * No layout edit, shape palette, or QR print chrome (setup stays on /tables*).
  */
 @Component({
@@ -165,7 +161,7 @@ const WAITER_COLORS = [
           </div>
         </div>
 
-        <div class="hub-column" [class.hub-column--table-selected]="selectedTableId() != null">
+        <div class="hub-shell" data-testid="waiter-floor-hub" [class.hub-shell--table-selected]="selectedTableId() != null">
         <div class="body-row">
         <div
           class="canvas-area"
@@ -348,6 +344,15 @@ const WAITER_COLORS = [
           }
         </div>
 
+        <div
+          class="side-rail"
+          data-testid="waiter-floor-side-rail"
+          [class.side-rail--table-detail]="selectedTableId() != null"
+          [class.side-rail--compact]="
+            selectedTableId() == null && reservationsCollapsed() && stripCollapsed()
+          "
+          [attr.aria-label]="'WAITER_FLOOR.SIDE_RAIL_ARIA' | translate"
+        >
         @if (selectedTable(); as sel) {
           <aside
             class="side-panel table-detail-panel"
@@ -435,6 +440,7 @@ const WAITER_COLORS = [
           <aside
             class="side-panel reservations-panel"
             [class.side-panel--collapsed]="reservationsCollapsed()"
+            [class.side-panel--grow]="!reservationsCollapsed() && stripCollapsed()"
             data-testid="waiter-floor-reservations"
             aria-labelledby="waiter-floor-reservations-title"
           >
@@ -533,13 +539,12 @@ const WAITER_COLORS = [
               }
             }
           </aside>
-        }
-        </div>
 
-        @if (selectedTableId() == null) {
           <section
-            class="orders-strip"
+            class="side-panel orders-strip"
+            [class.side-panel--collapsed]="stripCollapsed()"
             [class.orders-strip--collapsed]="stripCollapsed()"
+            [class.side-panel--grow]="!stripCollapsed() && reservationsCollapsed()"
             data-testid="waiter-floor-orders-strip"
             aria-labelledby="waiter-floor-orders-strip-title"
           >
@@ -589,6 +594,8 @@ const WAITER_COLORS = [
             }
           </section>
         }
+        </div>
+        </div>
         </div>
       </div>
     </app-sidebar>
@@ -669,11 +676,10 @@ const WAITER_COLORS = [
       height: 0.45rem;
       width: 1rem;
     }
-    .hub-column {
+    .hub-shell {
       display: flex;
       flex-direction: column;
       flex: 1;
-      gap: 0.75rem;
       min-height: 420px;
     }
     .canvas-area {
@@ -763,8 +769,28 @@ const WAITER_COLORS = [
       align-items: stretch;
     }
     .body-row .canvas-area {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
+    }
+    .side-rail {
+      width: min(340px, 38vw);
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-height: 0;
+      max-height: min(78vh, 860px);
+      align-self: stretch;
+    }
+    .side-rail--compact {
+      width: min(168px, 28vw);
+    }
+    .side-rail--table-detail {
+      width: min(340px, 38vw);
+    }
+    .hub-shell:not(.hub-shell--table-selected):has(.side-rail--compact) .canvas-area,
+    .hub-shell:not(.hub-shell--table-selected):has(.side-rail--compact) .canvas-svg {
+      min-height: 520px;
     }
     .table-group--highlight :is(ellipse, rect) {
       stroke: #fbbf24;
@@ -774,8 +800,9 @@ const WAITER_COLORS = [
       filter: brightness(1.12);
     }
     .side-panel {
-      width: min(320px, 100%);
-      flex-shrink: 0;
+      width: 100%;
+      flex: 0 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
@@ -784,13 +811,18 @@ const WAITER_COLORS = [
       background: var(--color-surface, #fff);
       padding: 0.75rem;
       box-sizing: border-box;
-      max-height: min(70vh, 720px);
       overflow: auto;
     }
+    .side-panel--grow {
+      flex: 1 1 auto;
+    }
     .side-panel--collapsed {
-      width: min(180px, 100%);
-      max-height: none;
+      flex: 0 0 auto;
       overflow: visible;
+    }
+    .table-detail-panel {
+      flex: 1 1 auto;
+      max-height: none;
     }
     .side-panel-header {
       display: flex;
@@ -968,33 +1000,15 @@ const WAITER_COLORS = [
       text-align: center;
       text-decoration: none;
     }
-    .orders-strip {
-      border: 1px solid var(--color-border, #d1d5db);
-      border-radius: 12px;
-      background: var(--color-surface, #fff);
-      padding: 0.75rem;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      max-height: 220px;
-      overflow: auto;
-      flex-shrink: 0;
-    }
     .orders-strip--collapsed {
-      max-height: none;
       overflow: visible;
-    }
-    .hub-column:not(.hub-column--table-selected):has(.side-panel--collapsed):has(.orders-strip--collapsed) .canvas-area,
-    .hub-column:not(.hub-column--table-selected):has(.side-panel--collapsed):has(.orders-strip--collapsed) .canvas-svg {
-      min-height: 520px;
     }
     .strip-list {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 0.45rem;
     }
     .strip-cue {
@@ -1003,8 +1017,7 @@ const WAITER_COLORS = [
       align-items: flex-start;
       gap: 0.1rem;
       text-align: left;
-      min-width: 10rem;
-      max-width: 16rem;
+      width: 100%;
       border: 1px solid var(--color-border, #d1d5db);
       border-radius: 0.65rem;
       background: var(--color-subtle, #f9fafb);
@@ -1046,13 +1059,22 @@ const WAITER_COLORS = [
       .body-row {
         flex-direction: column;
       }
+      .side-rail,
+      .side-rail--compact,
+      .side-rail--table-detail {
+        width: 100%;
+        max-height: none;
+      }
       .side-panel {
         width: 100%;
         max-height: 280px;
       }
       .side-panel--collapsed {
-        width: 100%;
         max-height: none;
+      }
+      .side-panel--grow,
+      .table-detail-panel {
+        max-height: 360px;
       }
     }
     @media (max-width: 720px) {
@@ -1080,8 +1102,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   openOrders = signal<Order[]>([]);
   selectedFloorId = signal<number | null>(null);
   selectedTableId = signal<number | null>(null);
+  /** Defaults match first-visit (#539): reservations open, strip collapsed. */
   reservationsCollapsed = signal(false);
-  stripCollapsed = signal(false);
+  stripCollapsed = signal(true);
   loading = signal(false);
   error = signal('');
   private nowTick = signal(Date.now());
@@ -1258,8 +1281,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
-    this.reservationsCollapsed.set(this.readBoolPref(LS_RESERVATIONS_COLLAPSED, false));
-    this.stripCollapsed.set(this.readBoolPref(LS_STRIP_COLLAPSED, false));
+    this.restorePanelPrefs();
     this.api.getTenantSettings().subscribe({
       next: (s) => {
         this.tenantTimezone.set(s.timezone?.trim() || null);
@@ -1288,37 +1310,29 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     this.wsSub?.unsubscribe();
   }
 
-  private readBoolPref(key: string, fallback: boolean): boolean {
-    try {
-      if (typeof localStorage === 'undefined') return fallback;
-      const v = localStorage.getItem(key);
-      if (v === '1' || v === 'true') return true;
-      if (v === '0' || v === 'false') return false;
-    } catch {
-      // ignore
-    }
-    return fallback;
+  private restorePanelPrefs(): void {
+    const { tenantId, userId } = this.prefScope();
+    const panels = this.viewPrefs.readPanels(tenantId, userId);
+    this.reservationsCollapsed.set(panels.reservationsCollapsed);
+    this.stripCollapsed.set(panels.stripCollapsed);
   }
 
-  private writeBoolPref(key: string, value: boolean): void {
-    try {
-      if (typeof localStorage === 'undefined') return;
-      localStorage.setItem(key, value ? '1' : '0');
-    } catch {
-      // ignore
-    }
+  private persistPanelPrefs(): void {
+    const { tenantId, userId } = this.prefScope();
+    this.viewPrefs.writePanels(tenantId, userId, {
+      reservationsCollapsed: this.reservationsCollapsed(),
+      stripCollapsed: this.stripCollapsed(),
+    });
   }
 
   toggleReservationsCollapsed(): void {
-    const next = !this.reservationsCollapsed();
-    this.reservationsCollapsed.set(next);
-    this.writeBoolPref(LS_RESERVATIONS_COLLAPSED, next);
+    this.reservationsCollapsed.set(!this.reservationsCollapsed());
+    this.persistPanelPrefs();
   }
 
   toggleStripCollapsed(): void {
-    const next = !this.stripCollapsed();
-    this.stripCollapsed.set(next);
-    this.writeBoolPref(LS_STRIP_COLLAPSED, next);
+    this.stripCollapsed.set(!this.stripCollapsed());
+    this.persistPanelPrefs();
   }
 
   canManageLayout(): boolean {

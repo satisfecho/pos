@@ -4113,6 +4113,7 @@
     "TABLE_DETAIL_NO_ORDER": "Keine offene Bestellung an diesem Tisch.",
     "TABLE_DETAIL_ORDER_SUMMARY": "Bestellung #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} fertig",
+    "SIDE_RAIL_ARIA": "Service-Panels",
     "OPEN_FULL_ORDERS": "Vollständige Bestellungen öffnen"
   }
 }

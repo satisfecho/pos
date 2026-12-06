@@ -7,19 +7,39 @@ export interface WaiterFloorViewState {
   zoom: number;
 }
 
+/** Side-rail collapse prefs on Waiter floor (#528/#539). */
+export interface WaiterFloorPanelState {
+  reservationsCollapsed: boolean;
+  stripCollapsed: boolean;
+}
+
 const STORAGE_PREFIX = 'waiter-floor.view.v1';
+const PANELS_PREFIX = 'waiter-floor.panels.v1';
+/** Legacy unscoped keys from #528 (migrated once into tenant-scoped prefs). */
+const LEGACY_RESERVATIONS_COLLAPSED = 'waiter-floor.reservationsCollapsed';
+const LEGACY_STRIP_COLLAPSED = 'waiter-floor.stripCollapsed';
+
 const DEFAULT_VIEW: WaiterFloorViewState = { panX: 0, panY: 0, zoom: 1 };
+/** First visit (#539): reservations open, kitchen/orders collapsed. */
+const DEFAULT_PANELS: WaiterFloorPanelState = {
+  reservationsCollapsed: false,
+  stripCollapsed: true,
+};
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 2.5;
 
 /**
- * Per-browser local prefs for Waiter floor pan/zoom (and last floor).
- * Scoped by tenant_id (+ optional user_id) so tenants never share views.
+ * Per-browser local prefs for Waiter floor pan/zoom (and last floor) plus
+ * side-rail panel collapse (#530/#539). Scoped by tenant_id (+ optional user_id).
  */
 @Injectable({ providedIn: 'root' })
 export class WaiterFloorViewPreferenceService {
   defaultView(): WaiterFloorViewState {
     return { ...DEFAULT_VIEW };
+  }
+
+  defaultPanels(): WaiterFloorPanelState {
+    return { ...DEFAULT_PANELS };
   }
 
   /** Storage key for one tenant/user/floor. Exported shape for tests. */
@@ -31,6 +51,11 @@ export class WaiterFloorViewPreferenceService {
   lastFloorKey(tenantId: number, userId: number | null | undefined): string {
     const userPart = userId != null && userId > 0 ? `u${userId}` : 'uanon';
     return `${STORAGE_PREFIX}.t${tenantId}.${userPart}.lastFloor`;
+  }
+
+  panelsKey(tenantId: number, userId: number | null | undefined): string {
+    const userPart = userId != null && userId > 0 ? `u${userId}` : 'uanon';
+    return `${PANELS_PREFIX}.t${tenantId}.${userPart}`;
   }
 
   readView(
@@ -122,5 +147,73 @@ export class WaiterFloorViewPreferenceService {
       panY,
       zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom)),
     };
+  }
+
+  /**
+   * Read side-rail collapse prefs. Falls back to legacy unscoped keys once,
+   * then returns first-visit defaults (reservations open, strip collapsed).
+   */
+  readPanels(
+    tenantId: number | null | undefined,
+    userId: number | null | undefined
+  ): WaiterFloorPanelState {
+    const defaults = this.defaultPanels();
+    if (tenantId == null) return defaults;
+    try {
+      if (typeof localStorage === 'undefined') return defaults;
+      const raw = localStorage.getItem(this.panelsKey(tenantId, userId));
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<WaiterFloorPanelState>;
+        return {
+          reservationsCollapsed: !!parsed.reservationsCollapsed,
+          stripCollapsed: parsed.stripCollapsed !== undefined ? !!parsed.stripCollapsed : defaults.stripCollapsed,
+        };
+      }
+      const legacyRes = this.readLegacyBool(LEGACY_RESERVATIONS_COLLAPSED);
+      const legacyStrip = this.readLegacyBool(LEGACY_STRIP_COLLAPSED);
+      if (legacyRes !== null || legacyStrip !== null) {
+        const migrated: WaiterFloorPanelState = {
+          reservationsCollapsed: legacyRes ?? defaults.reservationsCollapsed,
+          stripCollapsed: legacyStrip ?? defaults.stripCollapsed,
+        };
+        this.writePanels(tenantId, userId, migrated);
+        return migrated;
+      }
+    } catch {
+      /* ignore */
+    }
+    return defaults;
+  }
+
+  writePanels(
+    tenantId: number | null | undefined,
+    userId: number | null | undefined,
+    panels: WaiterFloorPanelState
+  ): void {
+    if (tenantId == null) return;
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(
+        this.panelsKey(tenantId, userId),
+        JSON.stringify({
+          reservationsCollapsed: !!panels.reservationsCollapsed,
+          stripCollapsed: !!panels.stripCollapsed,
+        })
+      );
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  private readLegacyBool(key: string): boolean | null {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const v = localStorage.getItem(key);
+      if (v === '1' || v === 'true') return true;
+      if (v === '0' || v === 'false') return false;
+    } catch {
+      /* ignore */
+    }
+    return null;
   }
 }

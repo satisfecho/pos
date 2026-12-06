@@ -29,6 +29,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 
+## [2.3.26] - 2026-12-06
+
+### Changed
+
+- **Waiter floor left canvas + right dual panels (#539):** `/waiter` uses a large floor map on the left and a right rail with independently collapsible Upcoming reservations and Kitchen/bar/orders panels. Collapse prefs are tenant-scoped in the browser (first visit: reservations open, kitchen collapsed); both collapsed keeps a thin rail so the map stays large. Narrow viewports stack map above panels. Docs and `test:waiter-floor` updated.
+
 ## [2.3.25] - 2026-12-06
 
 ### Changed

@@ -4113,6 +4113,7 @@
     "TABLE_DETAIL_NO_ORDER": "No hi ha comanda oberta en aquesta taula.",
     "TABLE_DETAIL_ORDER_SUMMARY": "Comanda #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} a punt",
+    "SIDE_RAIL_ARIA": "Panells de servei",
     "OPEN_FULL_ORDERS": "Obrir comandes completes"
   }
 }

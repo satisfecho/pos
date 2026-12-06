@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521/#528/#530) — read-only plan, collapsible reservations +
- * kitchen/bar/orders strip, table select stays on /waiter (detail panel), pan/zoom restore.
+ * Puppeteer: Waiter floor (#520/#521/#528/#530/#539) — left canvas + right dual panels,
+ * collapsible reservations + kitchen/orders, table select stays on /waiter, pan/zoom restore.
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -113,6 +113,17 @@ async function main() {
       process.exit(1);
     }
 
+    // Fresh panel prefs so first-visit defaults (#539) are observable.
+    await page.evaluate(() => {
+      const keys = Object.keys(localStorage).filter(
+        (k) =>
+          k.startsWith('waiter-floor.panels.v1.') ||
+          k === 'waiter-floor.reservationsCollapsed' ||
+          k === 'waiter-floor.stripCollapsed'
+      );
+      keys.forEach((k) => localStorage.removeItem(k));
+    });
+
     await page.goto(new URL('/waiter', baseUrl).href, {
       waitUntil: 'networkidle2',
       timeout: 20000,
@@ -131,23 +142,52 @@ async function main() {
       process.exit(1);
     }
 
-    await page.waitForSelector('[data-testid="waiter-floor-reservations"]', { timeout: 15000 });
-    const reservationsPanel = await page.$('[data-testid="waiter-floor-reservations"]');
-    if (!reservationsPanel) {
-      console.log('FAIL: Missing upcoming reservations panel (#521).');
+    await page.waitForSelector('[data-testid="waiter-floor-hub"]', { timeout: 15000 });
+    await page.waitForSelector('[data-testid="waiter-floor-canvas"]', { timeout: 15000 });
+    await page.waitForSelector('[data-testid="waiter-floor-side-rail"]', { timeout: 15000 });
+    const layoutOk = await page.evaluate(() => {
+      const hub = document.querySelector('[data-testid="waiter-floor-hub"]');
+      const canvas = document.querySelector('[data-testid="waiter-floor-canvas"]');
+      const rail = document.querySelector('[data-testid="waiter-floor-side-rail"]');
+      const res = document.querySelector('[data-testid="waiter-floor-reservations"]');
+      const strip = document.querySelector('[data-testid="waiter-floor-orders-strip"]');
+      if (!hub || !canvas || !rail || !res || !strip) return { ok: false, reason: 'missing landmarks' };
+      if (!hub.contains(canvas) || !hub.contains(rail)) return { ok: false, reason: 'hub missing children' };
+      if (!rail.contains(res) || !rail.contains(strip)) {
+        return { ok: false, reason: 'rail missing dual panels' };
+      }
+      // Wide viewport: canvas left of rail (same row).
+      const c = canvas.getBoundingClientRect();
+      const r = rail.getBoundingClientRect();
+      if (c.right > r.left + 8 && Math.abs(c.top - r.top) < 120) {
+        // overlapping horizontally more than a hair while tops align → fail
+        return { ok: false, reason: 'canvas/rail overlap', c, r };
+      }
+      if (!(c.left < r.left)) return { ok: false, reason: 'canvas not left of rail', c, r };
+      return { ok: true };
+    });
+    if (!layoutOk.ok) {
+      console.log('FAIL: Left canvas / right dual-panel layout (#539):', layoutOk);
       await browser.close();
       process.exit(1);
     }
 
-    await page.waitForSelector('[data-testid="waiter-floor-orders-strip"]', { timeout: 15000 });
-    const strip = await page.$('[data-testid="waiter-floor-orders-strip"]');
-    if (!strip) {
-      console.log('FAIL: Missing kitchen/bar/orders strip (#528).');
+    // First visit default: reservations expanded, kitchen/orders collapsed (#539).
+    const defaults = await page.evaluate(() => ({
+      resCollapsed: document
+        .querySelector('[data-testid="waiter-floor-reservations"]')
+        ?.classList.contains('side-panel--collapsed'),
+      stripCollapsed: document
+        .querySelector('[data-testid="waiter-floor-orders-strip"]')
+        ?.classList.contains('orders-strip--collapsed'),
+    }));
+    if (defaults.resCollapsed || !defaults.stripCollapsed) {
+      console.log('FAIL: First-visit panel defaults wrong (#539):', defaults);
       await browser.close();
       process.exit(1);
     }
 
-    // Collapse toggles (#528).
+    // Collapse toggles (#528/#539) + persistence.
     const resToggle = await page.$('[data-testid="waiter-floor-reservations-toggle"]');
     const stripToggle = await page.$('[data-testid="waiter-floor-orders-strip-toggle"]');
     if (!resToggle || !stripToggle) {
@@ -166,20 +206,46 @@ async function main() {
       await browser.close();
       process.exit(1);
     }
-    await resToggle.click();
-    await sleep(200);
+    // Expand strip so both open, then leave both: res collapsed + strip expanded for persist check.
     await stripToggle.click();
     await sleep(300);
-    const stripCollapsed = await page.$eval(
+    const stripExpanded = await page.$eval(
       '[data-testid="waiter-floor-orders-strip"]',
-      (el) => el.classList.contains('orders-strip--collapsed')
+      (el) => !el.classList.contains('orders-strip--collapsed')
     );
-    if (!stripCollapsed) {
-      console.log('FAIL: Orders strip did not collapse.');
+    if (!stripExpanded) {
+      console.log('FAIL: Orders strip did not expand.');
       await browser.close();
       process.exit(1);
     }
-    await stripToggle.click();
+    const panelKeys = await page.evaluate(() =>
+      Object.keys(localStorage).filter((k) => k.startsWith('waiter-floor.panels.v1.'))
+    );
+    if (panelKeys.length === 0) {
+      console.log('FAIL: No tenant-scoped waiter-floor.panels.v1 keys after toggle.');
+      await browser.close();
+      process.exit(1);
+    }
+    await page.goto(new URL('/waiter', baseUrl).href, {
+      waitUntil: 'networkidle2',
+      timeout: 20000,
+    });
+    await page.waitForSelector('[data-testid="waiter-floor-reservations"]', { timeout: 15000 });
+    const restored = await page.evaluate(() => ({
+      resCollapsed: document
+        .querySelector('[data-testid="waiter-floor-reservations"]')
+        ?.classList.contains('side-panel--collapsed'),
+      stripCollapsed: document
+        .querySelector('[data-testid="waiter-floor-orders-strip"]')
+        ?.classList.contains('orders-strip--collapsed'),
+    }));
+    if (!restored.resCollapsed || restored.stripCollapsed) {
+      console.log('FAIL: Panel collapse prefs not restored (#539):', restored);
+      await browser.close();
+      process.exit(1);
+    }
+    // Restore open reservations for later hub checks.
+    await page.click('[data-testid="waiter-floor-reservations-toggle"]');
     await sleep(200);
 
     // No QR chrome / layout edit controls on this screen.

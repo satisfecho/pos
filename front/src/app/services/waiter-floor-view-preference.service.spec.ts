@@ -46,4 +46,28 @@ describe('WaiterFloorViewPreferenceService', () => {
     expect(svc.readLastFloorId(1, 7)).toBe(22);
     expect(svc.readLastFloorId(1, 8)).toBeNull();
   });
+
+  it('defaults panels to reservations open and strip collapsed (#539)', () => {
+    expect(svc.defaultPanels()).toEqual({
+      reservationsCollapsed: false,
+      stripCollapsed: true,
+    });
+    expect(svc.readPanels(1, 3)).toEqual(svc.defaultPanels());
+  });
+
+  it('scopes panel prefs by tenant and migrates legacy unscoped keys', () => {
+    expect(svc.panelsKey(1, 9)).toBe('waiter-floor.panels.v1.t1.u9');
+    store['waiter-floor.reservationsCollapsed'] = '1';
+    store['waiter-floor.stripCollapsed'] = '0';
+    const migrated = svc.readPanels(1, 9);
+    expect(migrated).toEqual({ reservationsCollapsed: true, stripCollapsed: false });
+    expect(store['waiter-floor.panels.v1.t1.u9']).toContain('"reservationsCollapsed":true');
+    expect(svc.readPanels(2, 9)).toEqual(svc.defaultPanels());
+
+    svc.writePanels(1, 9, { reservationsCollapsed: false, stripCollapsed: true });
+    expect(svc.readPanels(1, 9)).toEqual({
+      reservationsCollapsed: false,
+      stripCollapsed: true,
+    });
+  });
 });

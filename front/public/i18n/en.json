@@ -4113,6 +4113,7 @@
     "TABLE_DETAIL_NO_ORDER": "No open order on this table.",
     "TABLE_DETAIL_ORDER_SUMMARY": "Order #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} ready",
+    "SIDE_RAIL_ARIA": "Service panels",
     "OPEN_FULL_ORDERS": "Open full orders"
   }
 }

@@ -4113,6 +4113,7 @@
     "TABLE_DETAIL_NO_ORDER": "Aucune commande ouverte sur cette table.",
     "TABLE_DETAIL_ORDER_SUMMARY": "Commande #{{id}}",
     "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} prêts",
+    "SIDE_RAIL_ARIA": "Panneaux de service",
     "OPEN_FULL_ORDERS": "Ouvrir les commandes complètes"
   }
 }
