@@ -44,6 +44,8 @@ Staff can **email** the invoice HTML to a guest mailbox without opening the brow
 
 Guest display still only **stores** `order.invoice_email` (`docs/0078-customer-facing-display.md`); it does not auto-send.
 
+**Planned UX (#562):** Waiter floor email dialog should **search** billing customers and, when none match, open a **fullscreen guest form** so the customer can enter their data before send.
+
 ---
 
 ## Backend
