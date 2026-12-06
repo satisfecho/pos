@@ -1,4 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Staff Orders Print invoice appeared to do nothing when the LAN print bridge was online because invoice printing could stop after a thermal enqueue.
+- **What was done:** Verified on `development` that `printInvoice` always opens the browser HTML invoice (optional parallel bridge receipt); popup-blocked toast and kitchen bridge-first behaviour confirmed; docs/CHANGELOG already cover #529.
+- **What was tested:** Tester PASS on amvara3 (`127.0.0.1:14202`): browser invoice with bridge offline/online, popup-blocked toast, kitchen online/offline, docs note.
+- **Why closed:** All acceptance criteria passed; no further product work needed.
+- **Closed at (UTC):** 2026-12-06 10:43
+---
+
 # Bug: staff Orders Print invoice does nothing when print bridge is online
+
 
 ## GitHub Issues
 - **Issue:** https://github.com/satisfecho/pos/issues/529
@@ -34,3 +45,26 @@ Docs: `docs/0070-hardware-printing.md`, `docs/0017-billing-customers-factura.md`
 5. **Kitchen regression:** Print kitchen from Edit order with bridge online → toast `ORDERS.PRINT_BRIDGE_SENT` and no mandatory browser kitchen window; with bridge offline → offline toast + browser kitchen fallback.
 6. Confirm `docs/0070-hardware-printing.md` still states invoice is browser-primary (#529).
 7. Optional smoke: `BASE_URL=http://127.0.0.1:4202 npm run test:review-order-edit --prefix front` (edit modal reachable); manual steps 3-5 remain the acceptance check for print.
+
+## Test report
+
+- **Date/time (UTC):** start 2026-12-06T10:39:21Z, end 2026-12-06T10:43:08Z. Log window: ~10:39-10:43 UTC.
+- **Environment:** branch `development` @ `9cef325b8`; compose services `pos-front` / `pos-back` / `pos-haproxy` (amvara3 overlay publishes `127.0.0.1:14202`); `BASE_URL=http://127.0.0.1:14202`; Puppeteer Chromium headless (`tmp/test-529-print-invoice-bridge.mjs`). Real print bridge status: `agent_online=false`; online path mocked via request interception on `/print-jobs/status` + `POST /print-jobs`.
+- **What was tested:** Testing instructions 1-6 (paid History order `#483` for fiscal-eligible Print invoice; Active edit for kitchen). Contrast N/A (no colour/chrome change).
+- **Results:**
+  - Print invoice opens browser HTML (bridge offline): **PASS** - popup title `VF-10` (fiscal number), `window.print` script present.
+  - Print invoice still opens browser when bridge online (+ optional ALSO_SENT): **PASS** - title `VF-10`; toast `Also queued on the print agent.`
+  - Popup blocked toast: **PASS** - `Allow pop-ups to print the invoice, then try again.`
+  - Kitchen online: bridge toast, no kitchen browser window: **PASS** - `Sent to print agent (no browser dialog)`; `kitchenPopup=false`.
+  - Kitchen offline: offline toast + browser kitchen: **PASS** - `Print bridge offline — using browser print`; title `Kitchen #483`.
+  - Docs `0070-hardware-printing.md` invoice browser-primary (#529): **PASS** - step 6 still states browser HTML invoice + optional thermal receipt.
+  - Optional `test:review-order-edit`: **SKIP** - host `npm` not installed; covered by dedicated Puppeteer above.
+- **Overall:** **PASS**
+- **Product owner feedback:** Staff Print invoice no longer dies silently when a print agent is online: the browser Factura/invoice still opens (fiscal title `VF-*` when VeriFactu is on), and the agent can queue a receipt in parallel. Popup blockers get a clear error toast. Kitchen stays bridge-first with a sensible browser fallback when the agent is offline.
+- **URLs tested:**
+  1. http://127.0.0.1:14202/login?tenant=1
+  2. http://127.0.0.1:14202/dashboard
+  3. http://127.0.0.1:14202/staff/orders
+- **Relevant log excerpts (last section):**
+  - `pos-back`: `GET /print-jobs/status` 200; fiscal invoice GETs for order 483 200 during edit/print path.
+  - `pos-front`: unrelated WaiterFloor `reservationsCue` TS2339 noise from other WIP (not #529); Orders print path exercised successfully in browser.
