@@ -1246,6 +1246,9 @@ class WaitingListEntry(TenantMixin, table=True):
     notify_whatsapp: bool = Field(default=False)
     notify_email: bool = Field(default=False)
     notified_at: datetime | None = Field(default=None)
+    # Seat binding (#561): set when status becomes seated
+    table_id: int | None = Field(default=None, foreign_key="table.id", index=True)
+    seated_at: datetime | None = Field(default=None)
     client_ip: str | None = Field(default=None, max_length=45)
     client_user_agent: str | None = Field(default=None, max_length=512)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -1962,6 +1965,8 @@ class WaitingListEntryCreate(SQLModel):
 
 class WaitingListStatusUpdate(SQLModel):
     status: WaitingListStatus
+    # Required when status=seated (#561); ignored for other statuses
+    table_id: int | None = None
 
 
 class GuestFeedbackCreate(SQLModel):

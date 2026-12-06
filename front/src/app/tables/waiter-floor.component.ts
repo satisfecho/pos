@@ -191,6 +191,84 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
             </div>
           </div>
         }
+        @if (waitlistToSeat(); as seatGuest) {
+          <div
+            class="modal-overlay"
+            data-testid="waiter-floor-wl-seat-modal"
+            (click)="closeWaitlistSeatModal()"
+          >
+            <div
+              class="modal waitlist-seat-modal"
+              (click)="$event.stopPropagation()"
+              role="dialog"
+              aria-modal="true"
+              [attr.aria-label]="'WAITER_FLOOR.WAITLIST_SEAT_TITLE' | translate"
+            >
+              <h3>{{ 'WAITER_FLOOR.WAITLIST_SEAT_TITLE' | translate }}</h3>
+              <p class="waitlist-seat-meta" data-testid="waiter-floor-wl-seat-guest">
+                {{ seatGuest.customer_name }}
+                ·
+                {{ 'RESERVATIONS.PARTY_SIZE' | translate }}: {{ seatGuest.party_size }}
+              </p>
+              <label for="waiter-wl-seat-table">{{ 'WAITER_FLOOR.WAITLIST_SEAT_TABLE' | translate }}</label>
+              <select
+                id="waiter-wl-seat-table"
+                class="form-input"
+                [(ngModel)]="waitlistSeatTableId"
+                name="waiterWlSeatTable"
+                data-testid="waiter-floor-wl-seat-table"
+              >
+                <option [ngValue]="null">{{ 'WAITER_FLOOR.WAITLIST_SEAT_TABLE_PLACEHOLDER' | translate }}</option>
+                @for (t of availableTablesForWaitlistSeat(); track t.id) {
+                  <option [ngValue]="t.id">
+                    {{ t.name }} ({{ t.seat_count ?? 0 }} {{ 'TABLES.SEATS' | translate }})
+                    @if (operationalKey(t) !== 'available') {
+                      - {{ operationalLabelKey(t) | translate }}
+                    }
+                  </option>
+                }
+              </select>
+              @if (availableTablesForWaitlistSeat().length === 0) {
+                <p class="hint" data-testid="waiter-floor-wl-seat-no-tables">
+                  {{ 'RESERVATIONS.NO_AVAILABLE_TABLES' | translate }}
+                </p>
+              }
+              @if (waitlistSeatError()) {
+                <p class="waitlist-seat-error" role="alert" data-testid="waiter-floor-wl-seat-error">
+                  {{ waitlistSeatError() }}
+                </p>
+              }
+              <div class="modal-actions">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="closeWaitlistSeatModal()"
+                  [disabled]="waitlistActionId() === seatGuest.id"
+                  data-testid="waiter-floor-wl-seat-cancel"
+                >
+                  {{ 'COMMON.CANCEL' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  (click)="confirmWaitlistSeat()"
+                  [disabled]="
+                    waitlistSeatTableId == null ||
+                    waitlistActionId() === seatGuest.id ||
+                    availableTablesForWaitlistSeat().length === 0
+                  "
+                  data-testid="waiter-floor-wl-seat-confirm"
+                >
+                  {{
+                    waitlistActionId() === seatGuest.id
+                      ? ('WAITER_FLOOR.SEATING' | translate)
+                      : ('WAITER_FLOOR.WAITLIST_SEAT_CONFIRM' | translate)
+                  }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
         @if (orderToMarkPaid(); as payOrder) {
           <app-order-payment-modal
             [order]="payOrder"
@@ -2191,6 +2269,50 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       gap: 0.5rem;
       margin-top: 0.35rem;
     }
+    .waitlist-seat-modal {
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111827);
+      border-radius: 0.75rem;
+      padding: 1rem 1.1rem;
+      width: min(100%, 360px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+    }
+    .waitlist-seat-modal h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    .waitlist-seat-meta {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .waitlist-seat-modal .form-input {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      background: var(--color-surface, #fff);
+    }
+    .waitlist-seat-modal .hint {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .waitlist-seat-error {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--color-danger, #b91c1c);
+    }
+    .waitlist-seat-modal .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
     .table-detail-order-edit {
       border: 1px solid var(--color-border, #d1d5db);
       border-radius: 0.65rem;
@@ -2450,6 +2572,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   waitlistFormError = signal<string | null>(null);
   waitlistActionId = signal<number | null>(null);
   waitlistActionError = signal<string | null>(null);
+  /** Seat dialog guest (#561). */
+  waitlistToSeat = signal<WaitingListEntry | null>(null);
+  waitlistSeatTableId: number | null = null;
+  waitlistSeatError = signal<string | null>(null);
   wlFormName = '';
   wlFormPartySize = 2;
   wlFormPhone = '';
@@ -3205,18 +3331,71 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Prefer free tables that fit party size; include reserved if still large enough (#561). */
+  availableTablesForWaitlistSeat = computed((): CanvasTable[] => {
+    const guest = this.waitlistToSeat();
+    if (!guest) return [];
+    const party = guest.party_size ?? 1;
+    const free = this.tables().filter(
+      (t) =>
+        t.id != null &&
+        this.operationalKey(t) === 'available' &&
+        (t.seat_count ?? 0) >= party,
+    );
+    if (free.length > 0) {
+      return [...free].sort(
+        (a, b) => (a.seat_count ?? 0) - (b.seat_count ?? 0) || a.name.localeCompare(b.name),
+      );
+    }
+    const reserved = this.tables().filter(
+      (t) =>
+        t.id != null &&
+        this.operationalKey(t) === 'reserved' &&
+        (t.seat_count ?? 0) >= party,
+    );
+    return [...reserved].sort(
+      (a, b) => (a.seat_count ?? 0) - (b.seat_count ?? 0) || a.name.localeCompare(b.name),
+    );
+  });
+
   seatWaitlistEntry(w: WaitingListEntry): void {
     this.waitlistActionError.set(null);
+    this.waitlistSeatError.set(null);
+    this.waitlistSeatTableId = null;
+    this.waitlistToSeat.set(w);
+  }
+
+  closeWaitlistSeatModal(): void {
+    if (this.waitlistActionId() != null) return;
+    this.waitlistToSeat.set(null);
+    this.waitlistSeatTableId = null;
+    this.waitlistSeatError.set(null);
+  }
+
+  confirmWaitlistSeat(): void {
+    const w = this.waitlistToSeat();
+    const tableId = this.waitlistSeatTableId;
+    if (!w || tableId == null) return;
+    this.waitlistSeatError.set(null);
     this.waitlistActionId.set(w.id);
-    this.api.updateWaitingListStatus(w.id, 'seated').subscribe({
+    this.api.updateWaitingListStatus(w.id, 'seated', { table_id: tableId }).subscribe({
       next: () => {
         this.waitlistActionId.set(null);
+        this.waitlistToSeat.set(null);
+        this.waitlistSeatTableId = null;
         this.showToast(this.translate.instant('WAITER_FLOOR.WAITLIST_SEATED_OK'), 'success');
         this.loadWaitlist(true);
+        this.refresh(true);
+        const table = this.tables().find((t) => t.id === tableId);
+        if (table) {
+          this.selectTable(table);
+        } else {
+          this.selectedTableId.set(tableId);
+        }
       },
       error: (err) => {
         this.waitlistActionId.set(null);
-        this.waitlistActionError.set(
+        this.waitlistSeatError.set(
           this.apiErr.fromHttpError(err, 'WAITER_FLOOR.WAITLIST_SEAT_FAIL'),
         );
       },

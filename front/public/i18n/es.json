@@ -4245,7 +4245,7 @@
     "WAITLIST_NOTIFIED_OK": "Cliente avisado",
     "WAITLIST_MARKED_NOTIFIED": "Marcado como avisado",
     "WAITLIST_NOTIFY_FAIL": "No se pudo avisar al cliente",
-    "WAITLIST_SEATED_OK": "Marcado como sentado",
+    "WAITLIST_SEATED_OK": "Comensal sentado en mesa",
     "WAITLIST_SEAT_FAIL": "No se pudo marcar como sentado",
     "SERVICE_RUN_TITLE": "Guía de servicio",
     "SERVICE_RUN_DONE": "Hecho",
@@ -4278,6 +4278,10 @@
     "WAITLIST_REMOVED_OK": "Invitado quitado de la lista de espera",
     "WAITLIST_REMOVE_FAIL": "No se pudo quitar al invitado",
     "ASSIGN_WAITER_OK": "Asignación de camarero guardada",
-    "ASSIGN_WAITER_FAIL": "No se pudo asignar el camarero"
+    "ASSIGN_WAITER_FAIL": "No se pudo asignar el camarero",
+    "WAITLIST_SEAT_TITLE": "Sentar comensal",
+    "WAITLIST_SEAT_TABLE": "Mesa",
+    "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Elige una mesa…",
+    "WAITLIST_SEAT_CONFIRM": "Confirmar asiento"
   }
 }

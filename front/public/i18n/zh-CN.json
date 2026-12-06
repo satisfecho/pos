@@ -4245,7 +4245,7 @@
     "WAITLIST_NOTIFIED_OK": "Guest notified",
     "WAITLIST_MARKED_NOTIFIED": "Marked notified",
     "WAITLIST_NOTIFY_FAIL": "Could not notify guest",
-    "WAITLIST_SEATED_OK": "Marked seated",
+    "WAITLIST_SEATED_OK": "客人已入座",
     "WAITLIST_SEAT_FAIL": "Could not mark seated",
     "SERVICE_RUN_TITLE": "Service run",
     "SERVICE_RUN_DONE": "Done",
@@ -4278,6 +4278,10 @@
     "WAITLIST_REMOVED_OK": "Guest removed from waitlist",
     "WAITLIST_REMOVE_FAIL": "Could not remove guest",
     "ASSIGN_WAITER_OK": "Waiter assignment saved",
-    "ASSIGN_WAITER_FAIL": "Could not assign waiter"
+    "ASSIGN_WAITER_FAIL": "Could not assign waiter",
+    "WAITLIST_SEAT_TITLE": "安排入座",
+    "WAITLIST_SEAT_TABLE": "桌位",
+    "WAITLIST_SEAT_TABLE_PLACEHOLDER": "选择桌位…",
+    "WAITLIST_SEAT_CONFIRM": "确认入座"
   }
 }

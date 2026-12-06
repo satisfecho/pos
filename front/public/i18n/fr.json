@@ -4245,7 +4245,7 @@
     "WAITLIST_NOTIFIED_OK": "Client prévenu",
     "WAITLIST_MARKED_NOTIFIED": "Marqué comme prévenu",
     "WAITLIST_NOTIFY_FAIL": "Impossible de prévenir le client",
-    "WAITLIST_SEATED_OK": "Marqué comme installé",
+    "WAITLIST_SEATED_OK": "Client installé à table",
     "WAITLIST_SEAT_FAIL": "Impossible de marquer comme installé",
     "SERVICE_RUN_TITLE": "Service run",
     "SERVICE_RUN_DONE": "Done",
@@ -4278,6 +4278,10 @@
     "WAITLIST_REMOVED_OK": "Client retiré de la liste d'attente",
     "WAITLIST_REMOVE_FAIL": "Impossible de retirer le client",
     "ASSIGN_WAITER_OK": "Affectation du serveur enregistrée",
-    "ASSIGN_WAITER_FAIL": "Impossible d'affecter le serveur"
+    "ASSIGN_WAITER_FAIL": "Impossible d'affecter le serveur",
+    "WAITLIST_SEAT_TITLE": "Installer le client",
+    "WAITLIST_SEAT_TABLE": "Table",
+    "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Choisir une table…",
+    "WAITLIST_SEAT_CONFIRM": "Confirmer l'installation"
   }
 }

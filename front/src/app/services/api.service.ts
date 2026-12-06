@@ -1792,6 +1792,9 @@ export interface WaitingListEntry {
   notify_whatsapp?: boolean;
   notify_email?: boolean;
   notified_at: string | null;
+  /** Set when status is seated (#561). */
+  table_id?: number | null;
+  seated_at?: string | null;
   created_at: string | null;
   updated_at: string | null;
   deleted_at?: string | null;
@@ -3455,8 +3458,14 @@ export class ApiService {
     return this.http.post<WaitingListEntry>(`${this.apiUrl}/waiting-list`, data);
   }
 
-  updateWaitingListStatus(id: number, status: WaitingListStatus): Observable<WaitingListEntry> {
-    return this.http.put<WaitingListEntry>(`${this.apiUrl}/waiting-list/${id}/status`, { status });
+  updateWaitingListStatus(
+    id: number,
+    status: WaitingListStatus,
+    opts?: { table_id?: number },
+  ): Observable<WaitingListEntry> {
+    const body: { status: WaitingListStatus; table_id?: number } = { status };
+    if (opts?.table_id != null) body.table_id = opts.table_id;
+    return this.http.put<WaitingListEntry>(`${this.apiUrl}/waiting-list/${id}/status`, body);
   }
 
   /** Notify waiting guest (WhatsApp/email when opted in) and mark notified (#551). */

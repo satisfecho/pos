@@ -2276,6 +2276,12 @@ def _waiting_list_entry_to_dict(
         "notify_whatsapp": bool(getattr(entry, "notify_whatsapp", False)),
         "notify_email": bool(getattr(entry, "notify_email", False)),
         "notified_at": entry.notified_at.isoformat() if entry.notified_at else None,
+        "table_id": getattr(entry, "table_id", None),
+        "seated_at": (
+            entry.seated_at.isoformat()
+            if getattr(entry, "seated_at", None)
+            else None
+        ),
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
         "updated_at": entry.updated_at.isoformat() if entry.updated_at else None,
         "deleted_at": entry.deleted_at.isoformat() if getattr(entry, "deleted_at", None) else None,
@@ -12723,7 +12729,11 @@ def update_waiting_list_status(
     session: Session = Depends(get_session),
     lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Update waiting-list entry status. Staff only."""
+    """Update waiting-list entry status. Staff only.
+
+    When status is seated, table_id is required and validated (#561).
+    Soft-deleted / cancelled entries cannot be seated.
+    """
     entry = session.exec(
         select(models.WaitingListEntry).where(
             models.WaitingListEntry.id == entry_id,
@@ -12736,9 +12746,42 @@ def update_waiting_list_status(
             status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
         )
     now = datetime.now(timezone.utc)
-    entry.status = body.status
-    if body.status == models.WaitingListStatus.notified:
-        entry.notified_at = now
+
+    if body.status == models.WaitingListStatus.seated:
+        if entry.status not in (
+            models.WaitingListStatus.waiting,
+            models.WaitingListStatus.notified,
+        ):
+            raise HTTPException(
+                status_code=400, detail=api_error_payload("waiting_list_cannot_seat", lang)
+            )
+        if body.table_id is None or body.table_id <= 0:
+            raise HTTPException(
+                status_code=400, detail=api_error_payload("waiting_list_table_required", lang)
+            )
+        table = session.exec(
+            select(models.Table).where(
+                models.Table.id == body.table_id,
+                models.Table.tenant_id == current_user.tenant_id,
+            )
+        ).first()
+        if not table:
+            raise HTTPException(
+                status_code=404, detail=api_error_payload("table_not_found", lang)
+            )
+        group_total = _group_total_seats(session, current_user.tenant_id, table)
+        if group_total < entry.party_size:
+            raise HTTPException(
+                status_code=400, detail=api_error_payload("waiting_list_table_capacity", lang)
+            )
+        entry.table_id = body.table_id
+        entry.seated_at = now
+        entry.status = models.WaitingListStatus.seated
+    else:
+        entry.status = body.status
+        if body.status == models.WaitingListStatus.notified:
+            entry.notified_at = now
+
     entry.updated_at = now
     session.add(entry)
     session.commit()

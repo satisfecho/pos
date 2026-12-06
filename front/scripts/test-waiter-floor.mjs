@@ -254,6 +254,77 @@ async function main() {
       if (cancel) await cancel.click();
       await sleep(200);
       console.log('   Waitlist add form OK (#551)');
+
+      // Seat dialog requires table (#561): use an existing active row when present, else add one.
+      let seatBtnHandle = await page.evaluateHandle(() => {
+        const btn = document.querySelector('[data-testid^="waiter-floor-wl-seat-"]');
+        return btn || null;
+      });
+      if (!seatBtnHandle.asElement()) {
+        const seatProbeName = `SeatProbe ${Date.now().toString().slice(-6)}`;
+        await page.click('[data-testid="waiter-floor-add-waitlist"]');
+        await sleep(200);
+        const nameInput = await page.$('[data-testid="waiter-floor-wl-name"]');
+        if (nameInput) {
+          await nameInput.click({ clickCount: 3 });
+          await nameInput.type(seatProbeName, { delay: 5 });
+        }
+        const phoneInput = await page.$('[data-testid="waiter-floor-wl-phone"]');
+        if (phoneInput) {
+          await phoneInput.click({ clickCount: 3 });
+          await phoneInput.type('+34600111222', { delay: 5 });
+        }
+        const submit = await page.$('[data-testid="waiter-floor-wl-submit"]');
+        if (submit) {
+          await submit.click();
+          await sleep(1500);
+        }
+        seatBtnHandle = await page.evaluateHandle(() => {
+          const btn = document.querySelector('[data-testid^="waiter-floor-wl-seat-"]');
+          return btn || null;
+        });
+      }
+      const seatEl = seatBtnHandle.asElement();
+      if (!seatEl) {
+        console.log('FAIL: Waitlist Seat button missing (#561).');
+        await browser.close();
+        process.exit(1);
+      }
+      await seatEl.click();
+      await sleep(400);
+      const seatModal = await page.$('[data-testid="waiter-floor-wl-seat-modal"]');
+      if (!seatModal) {
+        console.log('FAIL: Waitlist Seat dialog did not open (#561).');
+        await browser.close();
+        process.exit(1);
+      }
+      const confirmDisabled = await page.$eval(
+        '[data-testid="waiter-floor-wl-seat-confirm"]',
+        (el) => el.disabled,
+      );
+      if (!confirmDisabled) {
+        console.log('FAIL: Seat Confirm should be disabled until a table is chosen (#561).');
+        await browser.close();
+        process.exit(1);
+      }
+      const tableSelect = await page.$('[data-testid="waiter-floor-wl-seat-table"]');
+      if (!tableSelect) {
+        console.log('FAIL: Seat dialog missing table select (#561).');
+        await browser.close();
+        process.exit(1);
+      }
+      await page.click('[data-testid="waiter-floor-wl-seat-cancel"]');
+      await sleep(300);
+      if (await page.$('[data-testid="waiter-floor-wl-seat-modal"]')) {
+        console.log('FAIL: Seat dialog stayed open after Cancel (#561).');
+        await browser.close();
+        process.exit(1);
+      }
+      console.log('   Waitlist Seat dialog (required table + cancel) OK (#561)');
+      // Dismiss toast so it cannot intercept panel collapse clicks.
+      const toastClose = await page.$('[data-testid="waiter-floor-toast"] .toast-close');
+      if (toastClose) await toastClose.click();
+      await sleep(150);
     } else {
       console.log('   Waitlist section visible (no write permission for add button) (#551)');
     }
@@ -267,6 +338,14 @@ async function main() {
       };
     });
 
+    // Re-query toggles after waitlist/seat UI (stale handles / toast overlays).
+    resToggle = await page.$('[data-testid="waiter-floor-reservations-toggle"]');
+    stripToggle = await page.$('[data-testid="waiter-floor-orders-strip-toggle"]');
+    if (!resToggle || !stripToggle) {
+      console.log('FAIL: Collapse toggles missing after waitlist checks.');
+      await browser.close();
+      process.exit(1);
+    }
     await resToggle.click();
     await sleep(300);
     const resCollapsed = await page.$eval(

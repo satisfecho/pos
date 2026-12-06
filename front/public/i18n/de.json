@@ -4245,7 +4245,7 @@
     "WAITLIST_NOTIFIED_OK": "Gast benachrichtigt",
     "WAITLIST_MARKED_NOTIFIED": "Als benachrichtigt markiert",
     "WAITLIST_NOTIFY_FAIL": "Gast konnte nicht benachrichtigt werden",
-    "WAITLIST_SEATED_OK": "Als platziert markiert",
+    "WAITLIST_SEATED_OK": "Gast am Tisch platziert",
     "WAITLIST_SEAT_FAIL": "Konnte nicht als platziert markieren",
     "SERVICE_RUN_TITLE": "Service-Lauf",
     "SERVICE_RUN_DONE": "Erledigt",
@@ -4278,6 +4278,10 @@
     "WAITLIST_REMOVED_OK": "Gast von der Warteliste entfernt",
     "WAITLIST_REMOVE_FAIL": "Gast konnte nicht entfernt werden",
     "ASSIGN_WAITER_OK": "Kellnerzuweisung gespeichert",
-    "ASSIGN_WAITER_FAIL": "Kellner konnte nicht zugewiesen werden"
+    "ASSIGN_WAITER_FAIL": "Kellner konnte nicht zugewiesen werden",
+    "WAITLIST_SEAT_TITLE": "Gast setzen",
+    "WAITLIST_SEAT_TABLE": "Tisch",
+    "WAITLIST_SEAT_TABLE_PLACEHOLDER": "Tisch wählen…",
+    "WAITLIST_SEAT_CONFIRM": "Platzierung bestätigen"
   }
 }

@@ -43,12 +43,13 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 - Select a booking to highlight its table on the plan when assigned.
 - Seat a due reservation without leaving Waiter floor (selects the seated table for detail).
 
-### Waiting list on the floor (#551, #558)
+### Waiting list on the floor (#551, #558, #561)
 
 - Same Reservations rail: **Add to waitlist** mini form (`data-testid="waiter-floor-add-waitlist"`) for name, party size, phone and/or email, WhatsApp/email notify prefs.
 - Compact active queue under upcoming bookings (`data-testid="waiter-floor-waitlist"`): name, party, wait age, channels, status; phone + `tel:` and WhatsApp `https://wa.me/<digits>` when a number is set; **Notify** / **Seat** / **Remove** when `reservation:write`.
+- **Seat** opens a compact dialog (`data-testid="waiter-floor-wl-seat-modal"`): guest name, party size, **required table** select (prefers free tables that fit covers). Confirm calls `PUT /waiting-list/{id}/status` with `{ status: "seated", table_id }`, persists `table_id` + `seated_at`, toasts success, refreshes waitlist + floor, and selects that table. Cancel leaves the queue unchanged. Soft-deleted / cancelled entries cannot be seated.
 - **Remove** soft-deletes (`deleted_at` + `deleted_by_user_id` via `DELETE /waiting-list/{id}`); active `GET /waiting-list` omits those rows. Soft-fail toast if WhatsApp digits are invalid.
-- Reuses staff `POST /waiting-list`, `GET /waiting-list`, `POST /waiting-list/{id}/notify`, status updates, and soft-delete. Full power-user tab stays on `/reservations`.
+- Reuses staff `POST /waiting-list`, `GET /waiting-list`, `POST /waiting-list/{id}/notify`, status updates (seat requires `table_id`), and soft-delete. Full power-user tab stays on `/reservations`.
 
 ### Kitchen / bar / orders strip
 
@@ -115,7 +116,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#558](https://github.com/satisfecho/pos/issues/558) | P2 | Waitlist: show phone, WhatsApp link, soft-delete Remove - shipped |
 | [#559](https://github.com/satisfecho/pos/issues/559) | P2 | Pay dialog for selected table / order on `/waiter` - shipped |
 | [#560](https://github.com/satisfecho/pos/issues/560) | P2 | Assign waiter on selected table (instant save + toast) - shipped |
-| [#561](https://github.com/satisfecho/pos/issues/561) | P1 | Waitlist Seat dialog must pick table |
+| [#561](https://github.com/satisfecho/pos/issues/561) | P1 | Waitlist Seat dialog must pick table - shipped |
 | [#562](https://github.com/satisfecho/pos/issues/562) | P2 | Email invoice: search customers + fullscreen guest form |
 | [#563](https://github.com/satisfecho/pos/issues/563) | P2 | Global compact staff toast (fix waitlist remove feedback) |
 
@@ -127,7 +128,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 - Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.
 - Waitlist on floor (thin integration of existing waitlist APIs): [#551](https://github.com/satisfecho/pos/issues/551) - shipped.
 - Waitlist phone + WhatsApp deep link + soft-delete Remove: [#558](https://github.com/satisfecho/pos/issues/558) - shipped.
-- Waitlist Seat must choose table (dialog): [#561](https://github.com/satisfecho/pos/issues/561).
+- Waitlist Seat must choose table (dialog): [#561](https://github.com/satisfecho/pos/issues/561) - shipped.
 - Takeaway / counter **Picked up** on floor (not dine-in Delivered #548): [#554](https://github.com/satisfecho/pos/issues/554) - shipped.
 - Service run checklist (tenant/flow/table config, VIP name, allergies, fulfillment log): [#555](https://github.com/satisfecho/pos/issues/555) - **shipped** (Settings → Service run; table detail block; append-only events). See `docs/0119-waiter-service-run.md`.
 - Pay dialog from selected table / order (reuse staff settle path): [#559](https://github.com/satisfecho/pos/issues/559) - shipped (`OrderPaymentModalComponent`).

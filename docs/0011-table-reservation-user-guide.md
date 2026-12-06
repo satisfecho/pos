@@ -29,7 +29,7 @@ This document describes how table reservations work for **staff** and **end user
 - **Table status**: `available` | `reserved` | `occupied` (reserved = assigned to a booked reservation, no order yet).
 - **Migrations**: `reservation` table; fix for `reservation_date` / `reservation_time` column types (DATE, TIME).
 - **Public API**: `POST /reservations` with `tenant_id` (no auth); `GET /reservations/by-token?token=...`; `PUT /reservations/{id}/cancel?token=...`.
-- **Waiting list**: `waiting_list_entry` table (tenant-scoped; no reservation date/time). Fields include optional `customer_phone` / `customer_email` (at least one required), `notify_whatsapp` / `notify_email`, and soft-delete `deleted_at` / `deleted_by_user_id` (#558). Statuses: `waiting` → `notified` → `seated` / `cancelled` / `no_show`. Public `POST /public/tenants/{tenant_id}/waiting-list` (rate-limited); staff `GET /waiting-list` (omits soft-deleted), `POST /waiting-list`, `PUT /waiting-list/{id}/status`, `POST /waiting-list/{id}/notify`, `DELETE /waiting-list/{id}` soft-delete (same `reservation:read` / `reservation:write` permissions as reservations). Floor UI: `/waiter` Reservations rail (#551, #558) shows phone, WhatsApp link, and Remove.
+- **Waiting list**: `waiting_list_entry` table (tenant-scoped; no reservation date/time). Fields include optional `customer_phone` / `customer_email` (at least one required), `notify_whatsapp` / `notify_email`, soft-delete `deleted_at` / `deleted_by_user_id` (#558), and seat binding `table_id` / `seated_at` (#561). Statuses: `waiting` → `notified` → `seated` / `cancelled` / `no_show`. Public `POST /public/tenants/{tenant_id}/waiting-list` (rate-limited); staff `GET /waiting-list` (omits soft-deleted), `POST /waiting-list`, `PUT /waiting-list/{id}/status` (when `status=seated`, **`table_id` is required** and validated), `POST /waiting-list/{id}/notify`, `DELETE /waiting-list/{id}` soft-delete (same `reservation:read` / `reservation:write` permissions as reservations). Floor UI: `/waiter` Reservations rail (#551, #558, #561) shows phone, WhatsApp link, Remove, and Seat-with-table dialog.
 
 ---
 
@@ -93,11 +93,11 @@ The waiting list is for **walk-in guests** who want a table **without** picking 
 3. For each active entry:
    - **Notify** - send WhatsApp and/or email when the guest opted in and the channel is configured, then mark `notified`. Clear error if a preferred channel is not configured. Without prefs, staff can still **Mark notified** after a verbal call.
    - **Mark notified** - guest has been called or messaged (`waiting` → `notified`) without sending.
-   - **Book table** - opens the new-reservation modal with name, phone, and party size prefilled; after saving, the entry is marked **seated**.
-   - **Mark seated** / **Seat** (on `/waiter`) - guest seated without creating a timed reservation.
+   - **Book table** - opens the new-reservation modal with name, phone, and party size prefilled; after saving, the waitlist entry is marked **cancelled** (moved into the reservation pipeline; seating a walk-in without a table is not allowed).
+   - **Mark seated** / **Seat** (on `/waiter` or Reservations waitlist) - opens a dialog that **requires a table**; Confirm stores `table_id` + `seated_at` and (on `/waiter`) selects that table on the floor.
    - **No show** / **Cancel** - remove the guest from the active queue.
 
-Staff can also add waiting-list entries via `POST /waiting-list` (name, party, phone and/or email, `notify_whatsapp` / `notify_email`). Notify: `POST /waiting-list/{id}/notify`. Soft-delete Remove: `DELETE /waiting-list/{id}` (sets `deleted_at`; row leaves active lists). See **`docs/0010-table-reservation-implementation-plan.md`** for API and schema detail. Migrations: `back/migrations/20261206120000_waiting_list_email_notify_prefs.sql`, `back/migrations/20261206130000_waiting_list_soft_delete.sql`.
+Staff can also add waiting-list entries via `POST /waiting-list` (name, party, phone and/or email, `notify_whatsapp` / `notify_email`). Notify: `POST /waiting-list/{id}/notify`. Soft-delete Remove: `DELETE /waiting-list/{id}` (sets `deleted_at`; row leaves active lists). Seat: `PUT /waiting-list/{id}/status` with `{ "status": "seated", "table_id": <id> }`. See **`docs/0010-table-reservation-implementation-plan.md`** for API and schema detail. Migrations: `back/migrations/20261206120000_waiting_list_email_notify_prefs.sql`, `back/migrations/20261206130000_waiting_list_soft_delete.sql`, `back/migrations/20261206140000_waiting_list_seat_table.sql`.
 
 ---
 
