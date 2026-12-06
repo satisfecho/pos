@@ -83,6 +83,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#546](https://github.com/satisfecho/pos/issues/546) | P2 | Strip cues: waiting time + table |
 | [#547](https://github.com/satisfecho/pos/issues/547) | P2 | Table detail: New order + recent history (configurable N) |
 | [#548](https://github.com/satisfecho/pos/issues/548) | P2 | Edit-order popover + Delivered on floor |
+| [#550](https://github.com/satisfecho/pos/issues/550) | P2 | Icon collapse + reservations empty/overbook one-line cues |
 
 ## Related enhancements
 
