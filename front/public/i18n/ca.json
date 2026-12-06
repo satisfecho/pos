@@ -4069,7 +4069,7 @@
   },
   "WAITER_FLOOR": {
     "TITLE": "Planta de cambrer",
-    "SUBTITLE": "Estat en viu de les taules. Toca una taula per obrir o iniciar una comanda. El disseny i el QR queden a la configuració de Taules.",
+    "SUBTITLE": "Estat de taules en directe. Toca una taula per veure detalls aquí. Plega panells per més pla.",
     "OPEN_SETUP": "Configuració de taules",
     "REFRESH": "Actualitza",
     "LOADING": "Carregant la planta…",
@@ -4087,6 +4087,28 @@
     "PARTY_SIZE": "{{count}} comensals",
     "TABLE_NONE": "Sense taula",
     "TABLE_ID": "Taula {{id}}",
-    "SEATING": "Asseguts…"
+    "SEATING": "Asseguts…",
+    "COLLAPSE_RESERVATIONS": "Plegar",
+    "EXPAND_RESERVATIONS": "Expandir",
+    "COLLAPSE_STRIP": "Plegar",
+    "EXPAND_STRIP": "Expandir",
+    "STRIP_TITLE": "Cuina / barra / comandes",
+    "STRIP_HINT": "Plats a punt, plats en espera, comptes oberts i pagaments",
+    "STRIP_EMPTY": "Res pendent ara.",
+    "STRIP_READY": "A punt",
+    "STRIP_HELD": "En espera",
+    "STRIP_OPEN_CHECK": "Compte obert",
+    "STRIP_PAYMENT": "Pagament",
+    "TABLE_DETAIL_HINT": "Taula seleccionada — roman a Waiter floor",
+    "TABLE_DETAIL_CLOSE": "Desseleccionar",
+    "TABLE_DETAIL_COVERS": "Coberts",
+    "TABLE_DETAIL_STATUS": "Estat",
+    "TABLE_DETAIL_DURATION": "Oberta",
+    "TABLE_DETAIL_PAYMENT": "Pagament",
+    "TABLE_DETAIL_WAITER": "Cambrer",
+    "TABLE_DETAIL_NO_ORDER": "No hi ha comanda oberta en aquesta taula.",
+    "TABLE_DETAIL_ORDER_SUMMARY": "Comanda #{{id}}",
+    "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} a punt",
+    "OPEN_FULL_ORDERS": "Obrir comandes completes"
   }
 }

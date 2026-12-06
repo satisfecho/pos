@@ -29,6 +29,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
 
+## [2.3.22] - 2026-12-06
+
+### Added
+
+- **Waiter floor hub panels (#528):** Collapsible upcoming reservations and kitchen/bar/orders strip on `/waiter`; collapse prefs remembered in the browser. Tapping a table stays on Waiter floor and opens an in-place detail panel (covers, status, order summary) with a secondary Open full orders link. Seat selects the table instead of navigating away. Docs: `docs/0116-waiter-floor-design.md`. Smoke: `npm run test:waiter-floor`.
+
 ## [2.3.21] - 2026-12-06
 
 ### Fixed

@@ -1,11 +1,11 @@
 # Waiter floor (pantalla de waiter)
 
-**Status:** MVP + service cards + upcoming reservations (`/waiter`, issues [#520](https://github.com/satisfecho/pos/issues/520) / [#521](https://github.com/satisfecho/pos/issues/521) / [#522](https://github.com/satisfecho/pos/issues/522))  
-**GitHub:** epic [#519](https://github.com/satisfecho/pos/issues/519); [#520](https://github.com/satisfecho/pos/issues/520), [#521](https://github.com/satisfecho/pos/issues/521), [#522](https://github.com/satisfecho/pos/issues/522), [#523](https://github.com/satisfecho/pos/issues/523)
+**Status:** MVP + service cards + upcoming reservations + hub panels (`/waiter`, issues [#520](https://github.com/satisfecho/pos/issues/520) / [#521](https://github.com/satisfecho/pos/issues/521) / [#522](https://github.com/satisfecho/pos/issues/522) / [#528](https://github.com/satisfecho/pos/issues/528))  
+**GitHub:** epic [#519](https://github.com/satisfecho/pos/issues/519); [#520](https://github.com/satisfecho/pos/issues/520), [#521](https://github.com/satisfecho/pos/issues/521), [#522](https://github.com/satisfecho/pos/issues/522), [#523](https://github.com/satisfecho/pos/issues/523), [#528](https://github.com/satisfecho/pos/issues/528)
 
 Staff screen for running the dining room during service. Layout edit and QR print stay in tables setup for owners and admins.
 
-**Shipped:** route `/waiter` (sidebar **Waiter floor**), read-only SVG plan from `GET /tables/with-status`, status colours + covers + open duration + waiter initials + payment chips, tap → `/staff/orders`. Side panel **Upcoming reservations** (`data-testid="waiter-floor-reservations"`): today's booked rows in the next 4 hours plus 60 minutes late grace (tenant timezone); soon/due/late; select highlights assigned table; **Seat** (when `table_id` + `reservation:write`) calls `PUT /reservations/{id}/seat` then opens `/staff/orders`. No QR on Waiter floor. `/tables` tiles hide large QR for roles without `table:write` (status-first service tiles); owners/admins keep QR print on setup tiles. Smoke: `npm run test:waiter-floor`.
+**Shipped:** route `/waiter` (sidebar **Waiter floor**), read-only SVG plan from `GET /tables/with-status`, status colours + covers + open duration + waiter initials + payment chips. **Table tap** selects the table on `/waiter` and shows an in-place **table detail** panel (name, covers, duration, status, order line summary); primary path stays on Waiter floor; secondary **Open full orders** links to `/staff/orders`. Side panel **Upcoming reservations** (`data-testid="waiter-floor-reservations"`): today's booked rows in the next 4 hours plus 60 minutes late grace (tenant timezone); soon/due/late; select highlights assigned table; **Seat** (when `table_id` + `reservation:write`) calls `PUT /reservations/{id}/seat` then selects that table on `/waiter`. Collapsible **kitchen / bar / orders strip** (`data-testid="waiter-floor-orders-strip"`): compact ready / held / open-check / payment cues from `GET /orders` + table payment status (not a full KDS). Collapse prefs stored in `localStorage` (`waiter-floor.reservationsCollapsed`, `waiter-floor.stripCollapsed`). While a table is selected, reservations + strip hide; deselect restores them. No QR on Waiter floor. `/tables` tiles hide large QR for roles without `table:write` (status-first service tiles); owners/admins keep QR print on setup tiles. Smoke: `npm run test:waiter-floor`.
 
 ## Features
 
@@ -19,16 +19,24 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 
 ### Open and start orders
 
-- Tap a free table to start or open an order (existing order flows).
-- Tap an occupied table to open that table’s active check.
+- Tap a free or occupied table to **select** it on Waiter floor (highlight + table detail panel).
+- Table detail shows covers, open duration, status, and a short order/line summary when an active check exists.
+- Primary path stays on `/waiter`. Secondary **Open full orders** opens `/staff/orders` for add-items / pay / full editing.
 - No layout drag, shape palette, or other setup controls on this screen.
 
 ### Upcoming reservations
 
-- Panel for today’s upcoming bookings (for example next few hours, plus late).
+- Collapsible panel for today’s upcoming bookings (for example next few hours, plus late).
 - Each row: time, guest name, party size, assigned table, soon / due / late hint.
 - Select a booking to highlight its table on the plan when assigned.
-- Seat or open a table from a due reservation without leaving the Waiter floor.
+- Seat a due reservation without leaving Waiter floor (selects the seated table for detail).
+
+### Kitchen / bar / orders strip
+
+- Collapsible strip under the floor with compact **waiting / next** cues (v1: ready items, held courses, open checks, payment-pending tables).
+- Cue tap selects the related table (same detail panel as a floor tap).
+- Not a replacement for fullscreen Kitchen / Bar KDS.
+- Collapse prefs remembered locally; both panels collapsed → max floor space.
 
 ### Service cards (not print cards)
 
@@ -67,8 +75,10 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#521](https://github.com/satisfecho/pos/issues/521) | P1 | Upcoming reservations |
 | [#522](https://github.com/satisfecho/pos/issues/522) | P1 | Service cards / no giant QR |
 | [#523](https://github.com/satisfecho/pos/issues/523) | P2 | Waiter default home |
+| [#528](https://github.com/satisfecho/pos/issues/528) | P1 | Hub: collapsible panels + table detail on `/waiter` |
 
 ## Related enhancements
 
 - Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable).
+- Pan/zoom persistence: [#530](https://github.com/satisfecho/pos/issues/530).
 

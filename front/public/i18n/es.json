@@ -4069,7 +4069,7 @@
   },
   "WAITER_FLOOR": {
     "TITLE": "Planta de camarero",
-    "SUBTITLE": "Estado en vivo de las mesas. Toca una mesa para abrir o iniciar un pedido. El diseño y el QR quedan en la configuración de Mesas.",
+    "SUBTITLE": "Estado de mesas en vivo. Toca una mesa para ver detalles aquí. Pliega paneles para más plano.",
     "OPEN_SETUP": "Configuración de mesas",
     "REFRESH": "Actualizar",
     "LOADING": "Cargando planta…",
@@ -4087,6 +4087,28 @@
     "PARTY_SIZE": "{{count}} comensales",
     "TABLE_NONE": "Sin mesa",
     "TABLE_ID": "Mesa {{id}}",
-    "SEATING": "Sentando…"
+    "SEATING": "Sentando…",
+    "COLLAPSE_RESERVATIONS": "Plegar",
+    "EXPAND_RESERVATIONS": "Expandir",
+    "COLLAPSE_STRIP": "Plegar",
+    "EXPAND_STRIP": "Expandir",
+    "STRIP_TITLE": "Cocina / barra / pedidos",
+    "STRIP_HINT": "Platos listos, platos en espera, cuentas abiertas y cobros",
+    "STRIP_EMPTY": "Nada pendiente ahora.",
+    "STRIP_READY": "Listo",
+    "STRIP_HELD": "En espera",
+    "STRIP_OPEN_CHECK": "Cuenta abierta",
+    "STRIP_PAYMENT": "Pago",
+    "TABLE_DETAIL_HINT": "Mesa seleccionada — permanece en Waiter floor",
+    "TABLE_DETAIL_CLOSE": "Quitar selección",
+    "TABLE_DETAIL_COVERS": "Cubiertos",
+    "TABLE_DETAIL_STATUS": "Estado",
+    "TABLE_DETAIL_DURATION": "Abierta",
+    "TABLE_DETAIL_PAYMENT": "Pago",
+    "TABLE_DETAIL_WAITER": "Camarero",
+    "TABLE_DETAIL_NO_ORDER": "No hay pedido abierto en esta mesa.",
+    "TABLE_DETAIL_ORDER_SUMMARY": "Pedido #{{id}}",
+    "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} listos",
+    "OPEN_FULL_ORDERS": "Abrir pedidos completos"
   }
 }

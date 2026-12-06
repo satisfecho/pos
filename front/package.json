@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.21",
+  "version": "2.3.22",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",

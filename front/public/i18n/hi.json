@@ -4069,7 +4069,7 @@
   },
   "WAITER_FLOOR": {
     "TITLE": "वेटर फ्लोर",
-    "SUBTITLE": "लाइव टेबल स्थिति। ऑर्डर खोलने या शुरू करने के लिए टेबल पर टैप करें। लेआउट और QR टेबल सेटअप में रहेंगे।",
+    "SUBTITLE": "Live table status. Tap a table for details on this screen. Collapse panels for more floor space.",
     "OPEN_SETUP": "टेबल सेटअप",
     "REFRESH": "रिफ़्रेश",
     "LOADING": "फ्लोर लोड हो रहा है…",
@@ -4087,6 +4087,28 @@
     "PARTY_SIZE": "{{count}} अतिथि",
     "TABLE_NONE": "कोई टेबल नहीं",
     "TABLE_ID": "टेबल {{id}}",
-    "SEATING": "बैठा रहे हैं…"
+    "SEATING": "बैठा रहे हैं…",
+    "COLLAPSE_RESERVATIONS": "Collapse",
+    "EXPAND_RESERVATIONS": "Expand",
+    "COLLAPSE_STRIP": "Collapse",
+    "EXPAND_STRIP": "Expand",
+    "STRIP_TITLE": "Kitchen / bar / orders",
+    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_EMPTY": "Nothing waiting right now.",
+    "STRIP_READY": "Ready",
+    "STRIP_HELD": "Held",
+    "STRIP_OPEN_CHECK": "Open check",
+    "STRIP_PAYMENT": "Payment",
+    "TABLE_DETAIL_HINT": "Selected table — stay on Waiter floor",
+    "TABLE_DETAIL_CLOSE": "Deselect",
+    "TABLE_DETAIL_COVERS": "Covers",
+    "TABLE_DETAIL_STATUS": "Status",
+    "TABLE_DETAIL_DURATION": "Open for",
+    "TABLE_DETAIL_PAYMENT": "Payment",
+    "TABLE_DETAIL_WAITER": "Waiter",
+    "TABLE_DETAIL_NO_ORDER": "No open order on this table.",
+    "TABLE_DETAIL_ORDER_SUMMARY": "Order #{{id}}",
+    "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} ready",
+    "OPEN_FULL_ORDERS": "Open full orders"
   }
 }

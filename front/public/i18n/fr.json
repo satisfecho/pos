@@ -4069,7 +4069,7 @@
   },
   "WAITER_FLOOR": {
     "TITLE": "Plan salle serveur",
-    "SUBTITLE": "État des tables en direct. Touchez une table pour ouvrir ou démarrer une commande. Disposition et QR restent dans la config Tables.",
+    "SUBTITLE": "État des tables en direct. Touchez une table pour les détails ici. Réduisez les panneaux pour plus de plan.",
     "OPEN_SETUP": "Config. tables",
     "REFRESH": "Actualiser",
     "LOADING": "Chargement du plan…",
@@ -4087,6 +4087,28 @@
     "PARTY_SIZE": "{{count}} convives",
     "TABLE_NONE": "Sans table",
     "TABLE_ID": "Table {{id}}",
-    "SEATING": "Installation…"
+    "SEATING": "Installation…",
+    "COLLAPSE_RESERVATIONS": "Réduire",
+    "EXPAND_RESERVATIONS": "Développer",
+    "COLLAPSE_STRIP": "Réduire",
+    "EXPAND_STRIP": "Développer",
+    "STRIP_TITLE": "Cuisine / bar / commandes",
+    "STRIP_HINT": "Plats prêts, plats en attente, notes ouvertes et paiements",
+    "STRIP_EMPTY": "Rien en attente pour le moment.",
+    "STRIP_READY": "Prêt",
+    "STRIP_HELD": "En attente",
+    "STRIP_OPEN_CHECK": "Note ouverte",
+    "STRIP_PAYMENT": "Paiement",
+    "TABLE_DETAIL_HINT": "Table sélectionnée — restez sur Waiter floor",
+    "TABLE_DETAIL_CLOSE": "Désélectionner",
+    "TABLE_DETAIL_COVERS": "Couverts",
+    "TABLE_DETAIL_STATUS": "Statut",
+    "TABLE_DETAIL_DURATION": "Ouverte depuis",
+    "TABLE_DETAIL_PAYMENT": "Paiement",
+    "TABLE_DETAIL_WAITER": "Serveur",
+    "TABLE_DETAIL_NO_ORDER": "Aucune commande ouverte sur cette table.",
+    "TABLE_DETAIL_ORDER_SUMMARY": "Commande #{{id}}",
+    "TABLE_DETAIL_ITEMS_READY": "{{ready}} / {{total}} prêts",
+    "OPEN_FULL_ORDERS": "Ouvrir les commandes complètes"
   }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Puppeteer: Waiter floor (#520/#521) — read-only plan, upcoming reservations panel,
- * no QR/setup chrome, tap → staff orders.
+ * Puppeteer: Waiter floor (#520/#521/#528) — read-only plan, collapsible reservations +
+ * kitchen/bar/orders strip, table select stays on /waiter (detail panel).
  *
  * Usage (from repo root or front/):
  *   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-waiter-floor.mjs
@@ -139,6 +139,49 @@ async function main() {
       process.exit(1);
     }
 
+    await page.waitForSelector('[data-testid="waiter-floor-orders-strip"]', { timeout: 15000 });
+    const strip = await page.$('[data-testid="waiter-floor-orders-strip"]');
+    if (!strip) {
+      console.log('FAIL: Missing kitchen/bar/orders strip (#528).');
+      await browser.close();
+      process.exit(1);
+    }
+
+    // Collapse toggles (#528).
+    const resToggle = await page.$('[data-testid="waiter-floor-reservations-toggle"]');
+    const stripToggle = await page.$('[data-testid="waiter-floor-orders-strip-toggle"]');
+    if (!resToggle || !stripToggle) {
+      console.log('FAIL: Missing collapse toggles for reservations/strip.');
+      await browser.close();
+      process.exit(1);
+    }
+    await resToggle.click();
+    await sleep(300);
+    const resCollapsed = await page.$eval(
+      '[data-testid="waiter-floor-reservations"]',
+      (el) => el.classList.contains('side-panel--collapsed')
+    );
+    if (!resCollapsed) {
+      console.log('FAIL: Reservations panel did not collapse.');
+      await browser.close();
+      process.exit(1);
+    }
+    await resToggle.click();
+    await sleep(200);
+    await stripToggle.click();
+    await sleep(300);
+    const stripCollapsed = await page.$eval(
+      '[data-testid="waiter-floor-orders-strip"]',
+      (el) => el.classList.contains('orders-strip--collapsed')
+    );
+    if (!stripCollapsed) {
+      console.log('FAIL: Orders strip did not collapse.');
+      await browser.close();
+      process.exit(1);
+    }
+    await stripToggle.click();
+    await sleep(200);
+
     // No QR chrome / layout edit controls on this screen.
     const forbidden = await page.evaluate(() => {
       const qr = document.querySelector('qrcode, canvas.qr, [data-testid*="qr"], .table-qr, app-qrcode');
@@ -163,8 +206,10 @@ async function main() {
       const emptyFloors = await page.$('[data-testid="waiter-floor-empty-floors"]');
       const emptyTables = await page.$('[data-testid="waiter-floor-empty-tables"]');
       if (emptyFloors || emptyTables) {
-        console.log('WARN: No tables on Waiter floor (empty state). Pass for empty tenant; seed demo tables for full tap check.');
-        console.log('PASS: Waiter floor loads without QR/setup chrome.');
+        console.log(
+          'WARN: No tables on Waiter floor (empty state). Pass for empty tenant; seed demo tables for full tap check.'
+        );
+        console.log('PASS: Waiter floor loads with collapsible panels (no tables).');
         await browser.close();
         process.exit(0);
       }
@@ -173,43 +218,61 @@ async function main() {
       process.exit(1);
     }
 
-    // Capture the first /staff/orders navigation (orders page clears focus* params afterward).
-    const navPromise = page.waitForFunction(
-      () => location.pathname.includes('/staff/orders'),
-      { timeout: 10000 }
-    );
-    let firstOrdersUrl = null;
-    const onFrame = (frame) => {
-      const u = frame.url();
-      if (u.includes('/staff/orders') && !firstOrdersUrl) firstOrdersUrl = u;
-    };
-    page.on('framenavigated', onFrame);
+    // Tap table → stay on /waiter with detail panel (#528).
     await table.click();
-    await navPromise;
     await sleep(800);
-    page.off('framenavigated', onFrame);
-    const after = firstOrdersUrl || page.url();
-    if (!String(after).includes('/staff/orders')) {
-      console.log('FAIL: Tap table did not navigate to /staff/orders. url=', after);
+    const afterTap = page.url();
+    if (!afterTap.includes('/waiter') || afterTap.includes('/staff/orders')) {
+      console.log('FAIL: Tap table left /waiter. url=', afterTap);
       await browser.close();
       process.exit(1);
     }
-    const u = new URL(after, baseUrl);
-    const focusOrder = u.searchParams.get('focusOrder');
-    const focusTableId = u.searchParams.get('focusTableId');
-    const tableId = u.searchParams.get('table');
-    // Deep-link uses focusOrder / focusTableId; orders then may strip those and keep table=.
-    if (!focusOrder && !focusTableId && !tableId) {
-      console.log('FAIL: Missing focusOrder/focusTableId/table on orders URL:', after);
+    await page.waitForSelector('[data-testid="waiter-floor-table-detail"]', { timeout: 8000 });
+    const detail = await page.$('[data-testid="waiter-floor-table-detail"]');
+    if (!detail) {
+      console.log('FAIL: Table detail panel missing after tap.');
+      await browser.close();
+      process.exit(1);
+    }
+    // Reservations + strip hide while table selected.
+    const hubWhileSelected = await page.evaluate(() => ({
+      reservations: !!document.querySelector('[data-testid="waiter-floor-reservations"]'),
+      strip: !!document.querySelector('[data-testid="waiter-floor-orders-strip"]'),
+      escape: !!document.querySelector('[data-testid="waiter-floor-open-full-orders"]'),
+    }));
+    if (hubWhileSelected.reservations || hubWhileSelected.strip) {
+      console.log('FAIL: Reservations/strip still visible while table selected:', hubWhileSelected);
       await browser.close();
       process.exit(1);
     }
 
-    console.log('PASS: Waiter floor read-only + reservations panel; tap opened staff orders with', {
-      focusOrder,
-      focusTableId,
-      tableId,
-      after,
+    const closeBtn = await page.$('[data-testid="waiter-floor-table-detail-close"]');
+    if (!closeBtn) {
+      console.log('FAIL: Missing table detail close/deselect control.');
+      await browser.close();
+      process.exit(1);
+    }
+    await closeBtn.click();
+    await sleep(400);
+    const afterDeselect = await page.evaluate(() => ({
+      detail: !!document.querySelector('[data-testid="waiter-floor-table-detail"]'),
+      reservations: !!document.querySelector('[data-testid="waiter-floor-reservations"]'),
+      strip: !!document.querySelector('[data-testid="waiter-floor-orders-strip"]'),
+      url: location.pathname,
+    }));
+    if (afterDeselect.detail || !afterDeselect.reservations || !afterDeselect.strip) {
+      console.log('FAIL: Deselect did not restore hub panels:', afterDeselect);
+      await browser.close();
+      process.exit(1);
+    }
+    if (afterDeselect.url !== '/waiter') {
+      console.log('FAIL: Left /waiter after deselect. path=', afterDeselect.url);
+      await browser.close();
+      process.exit(1);
+    }
+
+    console.log('PASS: Waiter floor hub — collapse toggles, table select stays on /waiter, deselect restores panels.', {
+      escapeLinkPresentWhileSelected: hubWhileSelected.escape,
     });
     await browser.close();
     process.exit(0);

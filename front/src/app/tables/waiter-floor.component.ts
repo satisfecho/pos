@@ -10,13 +10,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import {
   ApiService,
   CanvasTable,
   Floor,
+  Order,
   Reservation,
   TableOperationalStatus,
   TablePaymentStatus,
@@ -38,12 +39,28 @@ const RESERVATION_WINDOW_HOURS = 4;
 const RESERVATION_LATE_MINUTES = 60;
 const RESERVATION_DUE_MINUTES = 15;
 
+/** Local UI prefs for collapsible hub panels (#528). */
+const LS_RESERVATIONS_COLLAPSED = 'waiter-floor.reservationsCollapsed';
+const LS_STRIP_COLLAPSED = 'waiter-floor.stripCollapsed';
+
 type ReservationUrgency = 'late' | 'due' | 'soon';
 
 interface UpcomingReservationRow {
   reservation: Reservation;
   startMs: number;
   urgency: ReservationUrgency;
+}
+
+type StripCueKind = 'ready' | 'held' | 'open_check' | 'payment';
+
+interface StripCue {
+  id: string;
+  kind: StripCueKind;
+  tableId: number | null;
+  tableName: string;
+  orderId: number | null;
+  title: string;
+  meta: string;
 }
 
 /** Same roles as `orderAccessGuard` — staff who may use /staff/orders */
@@ -68,8 +85,8 @@ const WAITER_COLORS = [
 ];
 
 /**
- * Read-only Waiter floor (#520/#521): live table status + upcoming reservations panel.
- * Tap table to open/start order; Seat from a due booking with an assigned table.
+ * Waiter floor hub (#520/#521/#528): live table status, collapsible reservations,
+ * kitchen/bar/orders strip, table selection with in-place detail (stay on /waiter).
  * No layout edit, shape palette, or QR print chrome (setup stays on /tables*).
  */
 @Component({
@@ -141,6 +158,7 @@ const WAITER_COLORS = [
           </div>
         </div>
 
+        <div class="hub-column" [class.hub-column--table-selected]="selectedTableId() != null">
         <div class="body-row">
         <div
           class="canvas-area"
@@ -210,6 +228,7 @@ const WAITER_COLORS = [
                   [attr.data-table-id]="table.id"
                   [attr.data-op-status]="operationalKey(table)"
                   [attr.data-highlighted]="isTableHighlighted(table) ? 'true' : null"
+                  [attr.data-selected]="selectedTableId() === table.id ? 'true' : null"
                   (click)="onTableTap($event, table)"
                   (keydown.enter)="onTableTap($event, table)"
                   (keydown.space)="onTableTap($event, table)"
@@ -298,86 +317,247 @@ const WAITER_COLORS = [
           }
         </div>
 
-        <aside
-          class="reservations-panel"
-          data-testid="waiter-floor-reservations"
-          aria-labelledby="waiter-floor-reservations-title"
-        >
-          <div class="reservations-panel-header">
-            <h2 id="waiter-floor-reservations-title">{{ 'WAITER_FLOOR.RESERVATIONS_TITLE' | translate }}</h2>
-            <span class="reservations-window-hint">{{ 'WAITER_FLOOR.RESERVATIONS_WINDOW_HINT' | translate }}</span>
-          </div>
-          @if (reservationsLoading() && upcomingReservations().length === 0) {
-            <p class="reservations-empty" data-testid="waiter-floor-reservations-loading">
-              {{ 'WAITER_FLOOR.RESERVATIONS_LOADING' | translate }}
-            </p>
-          } @else if (upcomingReservations().length === 0) {
-            <p class="reservations-empty" data-testid="waiter-floor-reservations-empty">
-              {{ 'WAITER_FLOOR.RESERVATIONS_EMPTY' | translate }}
-            </p>
-          } @else {
-            <ul class="reservations-list" data-testid="waiter-floor-reservations-list">
-              @for (row of upcomingReservations(); track row.reservation.id) {
-                <li>
-                  <button
-                    type="button"
-                    class="reservation-row"
-                    [class.reservation-row--selected]="selectedReservationId() === row.reservation.id"
-                    [class.reservation-row--late]="row.urgency === 'late'"
-                    [class.reservation-row--due]="row.urgency === 'due'"
-                    [class.reservation-row--soon]="row.urgency === 'soon'"
-                    (click)="selectReservation(row)"
-                    [attr.data-testid]="'waiter-floor-reservation-' + row.reservation.id"
-                    [attr.data-urgency]="row.urgency"
-                  >
-                    <div class="reservation-row-main">
-                      <span class="reservation-time">{{ formatReservationTime(row.reservation) }}</span>
-                      <span
-                        class="reservation-urgency"
-                        [attr.data-testid]="'waiter-floor-reservation-urgency-' + row.reservation.id"
-                      >
-                        {{ urgencyLabelKey(row.urgency) | translate }}
-                      </span>
-                    </div>
-                    <div class="reservation-name">{{ row.reservation.customer_name }}</div>
-                    <div class="reservation-meta">
-                      <span>{{ 'WAITER_FLOOR.PARTY_SIZE' | translate: { count: row.reservation.party_size } }}</span>
-                      <span class="reservation-table">
-                        @if (row.reservation.table_name) {
-                          {{ row.reservation.table_name }}
-                        } @else if (row.reservation.table_id) {
-                          {{ 'WAITER_FLOOR.TABLE_ID' | translate: { id: row.reservation.table_id } }}
-                        } @else {
-                          {{ 'WAITER_FLOOR.TABLE_NONE' | translate }}
-                        }
-                      </span>
-                    </div>
-                  </button>
-                  @if (canSeatReservation(row.reservation)) {
-                    <button
-                      type="button"
-                      class="btn btn-primary btn-sm reservation-seat-btn"
-                      (click)="seatReservation(row.reservation, $event)"
-                      [disabled]="seatingReservationId() === row.reservation.id"
-                      [attr.data-testid]="'waiter-floor-seat-' + row.reservation.id"
-                    >
-                      @if (seatingReservationId() === row.reservation.id) {
-                        {{ 'WAITER_FLOOR.SEATING' | translate }}
-                      } @else {
-                        {{ 'RESERVATIONS.SEAT' | translate }}
-                      }
-                    </button>
-                  }
-                </li>
-              }
-            </ul>
-          }
-          @if (seatError()) {
-            <div class="alert alert-error reservations-seat-error" role="alert" data-testid="waiter-floor-seat-error">
-              {{ seatError() }}
+        @if (selectedTable(); as sel) {
+          <aside
+            class="side-panel table-detail-panel"
+            data-testid="waiter-floor-table-detail"
+            aria-labelledby="waiter-floor-table-detail-title"
+          >
+            <div class="side-panel-header">
+              <div>
+                <h2 id="waiter-floor-table-detail-title">{{ sel.name || ('WAITER_FLOOR.TABLE_ID' | translate: { id: sel.id }) }}</h2>
+                <span class="side-panel-hint">{{ 'WAITER_FLOOR.TABLE_DETAIL_HINT' | translate }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                (click)="clearTableSelection()"
+                data-testid="waiter-floor-table-detail-close"
+              >
+                {{ 'WAITER_FLOOR.TABLE_DETAIL_CLOSE' | translate }}
+              </button>
             </div>
-          }
-        </aside>
+            <dl class="table-detail-facts" data-testid="waiter-floor-table-detail-facts">
+              <div>
+                <dt>{{ 'WAITER_FLOOR.TABLE_DETAIL_COVERS' | translate }}</dt>
+                <dd>{{ tableCovers(sel) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'WAITER_FLOOR.TABLE_DETAIL_STATUS' | translate }}</dt>
+                <dd>{{ operationalLabelKey(sel) | translate }}</dd>
+              </div>
+              @if (openDuration(sel); as dur) {
+                <div>
+                  <dt>{{ 'WAITER_FLOOR.TABLE_DETAIL_DURATION' | translate }}</dt>
+                  <dd>{{ dur }}</dd>
+                </div>
+              }
+              @if (showPaymentChip(sel)) {
+                <div>
+                  <dt>{{ 'WAITER_FLOOR.TABLE_DETAIL_PAYMENT' | translate }}</dt>
+                  <dd>{{ paymentChipLabelKey(sel) | translate }}</dd>
+                </div>
+              }
+              @if (sel.effective_waiter_name || sel.assigned_waiter_name; as waiterName) {
+                <div>
+                  <dt>{{ 'WAITER_FLOOR.TABLE_DETAIL_WAITER' | translate }}</dt>
+                  <dd>{{ waiterName }}</dd>
+                </div>
+              }
+            </dl>
+            @if (selectedOrder(); as order) {
+              <div class="table-detail-order" data-testid="waiter-floor-table-detail-order">
+                <div class="table-detail-order-title">
+                  {{ 'WAITER_FLOOR.TABLE_DETAIL_ORDER_SUMMARY' | translate: { id: order.id } }}
+                </div>
+                <p class="table-detail-order-meta">
+                  {{ order.status }}
+                  · {{ formatCents(order.total_cents) }}
+                  · {{ 'WAITER_FLOOR.TABLE_DETAIL_ITEMS_READY' | translate: { ready: readyItemCount(order), total: activeItemCount(order) } }}
+                </p>
+                <ul class="table-detail-lines">
+                  @for (item of orderLinesPreview(order); track item.id ?? item.product_name) {
+                    <li [attr.data-item-status]="item.status">
+                      <span>{{ item.quantity }}× {{ item.product_name }}</span>
+                      <span class="line-status">{{ item.status || '—' }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @else {
+              <p class="side-panel-empty" data-testid="waiter-floor-table-detail-no-order">
+                {{ 'WAITER_FLOOR.TABLE_DETAIL_NO_ORDER' | translate }}
+              </p>
+            }
+            @if (canOpenStaffOrders()) {
+              <a
+                class="btn btn-primary btn-sm table-detail-escape"
+                [routerLink]="['/staff/orders']"
+                [queryParams]="fullOrdersQueryParams(sel)"
+                data-testid="waiter-floor-open-full-orders"
+              >
+                {{ 'WAITER_FLOOR.OPEN_FULL_ORDERS' | translate }}
+              </a>
+            }
+          </aside>
+        } @else {
+          <aside
+            class="side-panel reservations-panel"
+            [class.side-panel--collapsed]="reservationsCollapsed()"
+            data-testid="waiter-floor-reservations"
+            aria-labelledby="waiter-floor-reservations-title"
+          >
+            <div class="side-panel-header">
+              <div>
+                <h2 id="waiter-floor-reservations-title">{{ 'WAITER_FLOOR.RESERVATIONS_TITLE' | translate }}</h2>
+                @if (!reservationsCollapsed()) {
+                  <span class="side-panel-hint">{{ 'WAITER_FLOOR.RESERVATIONS_WINDOW_HINT' | translate }}</span>
+                }
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm collapse-btn"
+                (click)="toggleReservationsCollapsed()"
+                [attr.aria-expanded]="!reservationsCollapsed()"
+                data-testid="waiter-floor-reservations-toggle"
+              >
+                {{
+                  (reservationsCollapsed()
+                    ? 'WAITER_FLOOR.EXPAND_RESERVATIONS'
+                    : 'WAITER_FLOOR.COLLAPSE_RESERVATIONS'
+                  ) | translate
+                }}
+              </button>
+            </div>
+            @if (!reservationsCollapsed()) {
+              @if (reservationsLoading() && upcomingReservations().length === 0) {
+                <p class="side-panel-empty" data-testid="waiter-floor-reservations-loading">
+                  {{ 'WAITER_FLOOR.RESERVATIONS_LOADING' | translate }}
+                </p>
+              } @else if (upcomingReservations().length === 0) {
+                <p class="side-panel-empty" data-testid="waiter-floor-reservations-empty">
+                  {{ 'WAITER_FLOOR.RESERVATIONS_EMPTY' | translate }}
+                </p>
+              } @else {
+                <ul class="reservations-list" data-testid="waiter-floor-reservations-list">
+                  @for (row of upcomingReservations(); track row.reservation.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="reservation-row"
+                        [class.reservation-row--selected]="selectedReservationId() === row.reservation.id"
+                        [class.reservation-row--late]="row.urgency === 'late'"
+                        [class.reservation-row--due]="row.urgency === 'due'"
+                        [class.reservation-row--soon]="row.urgency === 'soon'"
+                        (click)="selectReservation(row)"
+                        [attr.data-testid]="'waiter-floor-reservation-' + row.reservation.id"
+                        [attr.data-urgency]="row.urgency"
+                      >
+                        <div class="reservation-row-main">
+                          <span class="reservation-time">{{ formatReservationTime(row.reservation) }}</span>
+                          <span
+                            class="reservation-urgency"
+                            [attr.data-testid]="'waiter-floor-reservation-urgency-' + row.reservation.id"
+                          >
+                            {{ urgencyLabelKey(row.urgency) | translate }}
+                          </span>
+                        </div>
+                        <div class="reservation-name">{{ row.reservation.customer_name }}</div>
+                        <div class="reservation-meta">
+                          <span>{{ 'WAITER_FLOOR.PARTY_SIZE' | translate: { count: row.reservation.party_size } }}</span>
+                          <span class="reservation-table">
+                            @if (row.reservation.table_name) {
+                              {{ row.reservation.table_name }}
+                            } @else if (row.reservation.table_id) {
+                              {{ 'WAITER_FLOOR.TABLE_ID' | translate: { id: row.reservation.table_id } }}
+                            } @else {
+                              {{ 'WAITER_FLOOR.TABLE_NONE' | translate }}
+                            }
+                          </span>
+                        </div>
+                      </button>
+                      @if (canSeatReservation(row.reservation)) {
+                        <button
+                          type="button"
+                          class="btn btn-primary btn-sm reservation-seat-btn"
+                          (click)="seatReservation(row.reservation, $event)"
+                          [disabled]="seatingReservationId() === row.reservation.id"
+                          [attr.data-testid]="'waiter-floor-seat-' + row.reservation.id"
+                        >
+                          @if (seatingReservationId() === row.reservation.id) {
+                            {{ 'WAITER_FLOOR.SEATING' | translate }}
+                          } @else {
+                            {{ 'RESERVATIONS.SEAT' | translate }}
+                          }
+                        </button>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+              @if (seatError()) {
+                <div class="alert alert-error reservations-seat-error" role="alert" data-testid="waiter-floor-seat-error">
+                  {{ seatError() }}
+                </div>
+              }
+            }
+          </aside>
+        }
+        </div>
+
+        @if (selectedTableId() == null) {
+          <section
+            class="orders-strip"
+            [class.orders-strip--collapsed]="stripCollapsed()"
+            data-testid="waiter-floor-orders-strip"
+            aria-labelledby="waiter-floor-orders-strip-title"
+          >
+            <div class="side-panel-header">
+              <div>
+                <h2 id="waiter-floor-orders-strip-title">{{ 'WAITER_FLOOR.STRIP_TITLE' | translate }}</h2>
+                @if (!stripCollapsed()) {
+                  <span class="side-panel-hint">{{ 'WAITER_FLOOR.STRIP_HINT' | translate }}</span>
+                }
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm collapse-btn"
+                (click)="toggleStripCollapsed()"
+                [attr.aria-expanded]="!stripCollapsed()"
+                data-testid="waiter-floor-orders-strip-toggle"
+              >
+                {{
+                  (stripCollapsed() ? 'WAITER_FLOOR.EXPAND_STRIP' : 'WAITER_FLOOR.COLLAPSE_STRIP') | translate
+                }}
+              </button>
+            </div>
+            @if (!stripCollapsed()) {
+              @if (stripCues().length === 0) {
+                <p class="side-panel-empty" data-testid="waiter-floor-orders-strip-empty">
+                  {{ 'WAITER_FLOOR.STRIP_EMPTY' | translate }}
+                </p>
+              } @else {
+                <ul class="strip-list" data-testid="waiter-floor-orders-strip-list">
+                  @for (cue of stripCues(); track cue.id) {
+                    <li>
+                      <button
+                        type="button"
+                        class="strip-cue"
+                        [attr.data-kind]="cue.kind"
+                        [attr.data-testid]="'waiter-floor-strip-cue-' + cue.kind"
+                        (click)="onStripCueClick(cue)"
+                      >
+                        <span class="strip-cue-kind">{{ stripKindLabelKey(cue.kind) | translate }}</span>
+                        <span class="strip-cue-title">{{ cue.title }}</span>
+                        <span class="strip-cue-meta">{{ cue.tableName }}{{ cue.meta ? ' · ' + cue.meta : '' }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </section>
+        }
         </div>
       </div>
     </app-sidebar>
@@ -457,6 +637,13 @@ const WAITER_COLORS = [
       border-radius: 999px;
       height: 0.45rem;
       width: 1rem;
+    }
+    .hub-column {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.75rem;
+      min-height: 420px;
     }
     .canvas-area {
       position: relative;
@@ -555,7 +742,7 @@ const WAITER_COLORS = [
     .table-group--highlight {
       filter: brightness(1.12);
     }
-    .reservations-panel {
+    .side-panel {
       width: min(320px, 100%);
       flex-shrink: 0;
       display: flex;
@@ -569,21 +756,36 @@ const WAITER_COLORS = [
       max-height: min(70vh, 720px);
       overflow: auto;
     }
-    .reservations-panel-header h2 {
+    .side-panel--collapsed {
+      width: min(180px, 100%);
+      max-height: none;
+      overflow: visible;
+    }
+    .side-panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .side-panel-header h2 {
       margin: 0;
       font-size: 1rem;
       color: var(--color-text, #111827);
     }
-    .reservations-window-hint {
+    .side-panel-hint {
       display: block;
       margin-top: 0.15rem;
       font-size: 0.75rem;
       color: var(--color-text-muted, #6b7280);
     }
-    .reservations-empty {
+    .side-panel-empty {
       margin: 0.5rem 0 0;
       font-size: 0.875rem;
       color: var(--color-text-muted, #6b7280);
+    }
+    .collapse-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .reservations-list {
       list-style: none;
@@ -676,13 +878,150 @@ const WAITER_COLORS = [
       margin-top: 0.25rem;
       font-size: 0.8rem;
     }
+    .table-detail-facts {
+      margin: 0;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .table-detail-facts > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+    .table-detail-facts dt {
+      margin: 0;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .table-detail-facts dd {
+      margin: 0;
+      font-weight: 600;
+      color: var(--color-text, #111827);
+      text-align: right;
+    }
+    .table-detail-order {
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.65rem;
+      padding: 0.55rem 0.65rem;
+      background: var(--color-subtle, #f9fafb);
+    }
+    .table-detail-order-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+    .table-detail-order-meta {
+      margin: 0.25rem 0 0.5rem;
+      font-size: 0.78rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .table-detail-lines {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+    }
+    .table-detail-lines li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .line-status {
+      color: var(--color-text-muted, #6b7280);
+      text-transform: lowercase;
+    }
+    .table-detail-escape {
+      align-self: stretch;
+      text-align: center;
+      text-decoration: none;
+    }
+    .orders-strip {
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 12px;
+      background: var(--color-surface, #fff);
+      padding: 0.75rem;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 220px;
+      overflow: auto;
+      flex-shrink: 0;
+    }
+    .orders-strip--collapsed {
+      max-height: none;
+      overflow: visible;
+    }
+    .hub-column:not(.hub-column--table-selected):has(.side-panel--collapsed):has(.orders-strip--collapsed) .canvas-area,
+    .hub-column:not(.hub-column--table-selected):has(.side-panel--collapsed):has(.orders-strip--collapsed) .canvas-svg {
+      min-height: 520px;
+    }
+    .strip-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .strip-cue {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.1rem;
+      text-align: left;
+      min-width: 10rem;
+      max-width: 16rem;
+      border: 1px solid var(--color-border, #d1d5db);
+      border-radius: 0.65rem;
+      background: var(--color-subtle, #f9fafb);
+      padding: 0.45rem 0.6rem;
+      cursor: pointer;
+      color: var(--color-text, #111827);
+    }
+    .strip-cue:hover {
+      border-color: #93c5fd;
+    }
+    .strip-cue[data-kind='ready'] {
+      border-left: 4px solid #7c3aed;
+    }
+    .strip-cue[data-kind='held'] {
+      border-left: 4px solid #d97706;
+    }
+    .strip-cue[data-kind='payment'] {
+      border-left: 4px solid #ea580c;
+    }
+    .strip-cue[data-kind='open_check'] {
+      border-left: 4px solid #2563eb;
+    }
+    .strip-cue-kind {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .strip-cue-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .strip-cue-meta {
+      font-size: 0.75rem;
+      color: var(--color-text-muted, #6b7280);
+    }
     @media (max-width: 900px) {
       .body-row {
         flex-direction: column;
       }
-      .reservations-panel {
+      .side-panel {
         width: 100%;
         max-height: 280px;
+      }
+      .side-panel--collapsed {
+        width: 100%;
+        max-height: none;
       }
     }
     @media (max-width: 720px) {
@@ -701,13 +1040,16 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private apiErr = inject(ApiErrorMessageService);
   private permissions = inject(PermissionService);
-  private router = inject(Router);
 
   @ViewChild('canvasArea') canvasArea?: ElementRef<HTMLElement>;
 
   floors = signal<Floor[]>([]);
   tables = signal<CanvasTable[]>([]);
+  openOrders = signal<Order[]>([]);
   selectedFloorId = signal<number | null>(null);
+  selectedTableId = signal<number | null>(null);
+  reservationsCollapsed = signal(false);
+  stripCollapsed = signal(false);
   loading = signal(false);
   error = signal('');
   private nowTick = signal(Date.now());
@@ -781,6 +1123,96 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return rows;
   });
 
+  selectedTable = computed((): CanvasTable | null => {
+    const id = this.selectedTableId();
+    if (id == null) return null;
+    return this.tables().find((t) => t.id === id) ?? null;
+  });
+
+  selectedOrder = computed((): Order | null => {
+    const table = this.selectedTable();
+    if (!table) return null;
+    const target = this.staffOrderTarget(table);
+    if (!target) return null;
+    return this.openOrders().find((o) => o.id === target.orderId) ?? null;
+  });
+
+  /** Compact waiting/next cues for the kitchen/bar/orders strip (#528 v1). */
+  stripCues = computed((): StripCue[] => {
+    const cues: StripCue[] = [];
+    const seenOpen = new Set<number>();
+    for (const order of this.openOrders()) {
+      if (order.status === 'cancelled' || order.status === 'paid') continue;
+      const tableName = order.table_group_label || order.table_name || (order.table_id != null ? `#${order.table_id}` : '—');
+      for (const item of order.items || []) {
+        if (item.removed_by_customer || item.status === 'cancelled' || item.status === 'delivered') continue;
+        if (item.status === 'ready') {
+          cues.push({
+            id: `ready-${order.id}-${item.id ?? item.product_name}`,
+            kind: 'ready',
+            tableId: order.table_id ?? null,
+            tableName,
+            orderId: order.id,
+            title: `${item.quantity}× ${item.product_name}`,
+            meta: item.kitchen_station_name || item.category || '',
+          });
+        } else if (item.held) {
+          cues.push({
+            id: `held-${order.id}-${item.id ?? item.product_name}`,
+            kind: 'held',
+            tableId: order.table_id ?? null,
+            tableName,
+            orderId: order.id,
+            title: `${item.quantity}× ${item.product_name}`,
+            meta: item.kitchen_station_name || item.category || '',
+          });
+        }
+      }
+      if (order.table_id != null && !seenOpen.has(order.id) && order.status !== 'completed') {
+        const active = (order.items || []).filter(
+          (i) => !i.removed_by_customer && i.status !== 'cancelled' && i.status !== 'delivered',
+        );
+        if (active.length > 0) {
+          seenOpen.add(order.id);
+          cues.push({
+            id: `open-${order.id}`,
+            kind: 'open_check',
+            tableId: order.table_id,
+            tableName,
+            orderId: order.id,
+            title: `Order #${order.id}`,
+            meta: `${active.length} open`,
+          });
+        }
+      }
+    }
+    for (const table of this.tables()) {
+      if (table.id == null) continue;
+      if (table.payment_status === 'pending') {
+        cues.push({
+          id: `pay-${table.id}`,
+          kind: 'payment',
+          tableId: table.id,
+          tableName: table.name || `#${table.id}`,
+          orderId: table.active_order_id ?? null,
+          title: table.name || `#${table.id}`,
+          meta: '',
+        });
+      }
+    }
+    const priority: Record<StripCueKind, number> = {
+      ready: 0,
+      payment: 1,
+      held: 2,
+      open_check: 3,
+    };
+    cues.sort((a, b) => priority[a.kind] - priority[b.kind] || a.tableName.localeCompare(b.tableName));
+    // Prefer ready/held/payment; cap open_check noise
+    const readyHeldPay = cues.filter((c) => c.kind !== 'open_check');
+    const openOnly = cues.filter((c) => c.kind === 'open_check').slice(0, 4);
+    return [...readyHeldPay, ...openOnly].slice(0, 16);
+  });
+
   viewBox = computed(() => {
     const z = this.zoom();
     const w = FLOOR_CANVAS_WIDTH / z;
@@ -791,6 +1223,8 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.reservationsCollapsed.set(this.readBoolPref(LS_RESERVATIONS_COLLAPSED, false));
+    this.stripCollapsed.set(this.readBoolPref(LS_STRIP_COLLAPSED, false));
     this.api.getTenantSettings().subscribe({
       next: (s) => {
         this.tenantTimezone.set(s.timezone?.trim() || null);
@@ -816,6 +1250,39 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (this.durationTimer) clearInterval(this.durationTimer);
     if (this.pollTimer) clearInterval(this.pollTimer);
     this.wsSub?.unsubscribe();
+  }
+
+  private readBoolPref(key: string, fallback: boolean): boolean {
+    try {
+      if (typeof localStorage === 'undefined') return fallback;
+      const v = localStorage.getItem(key);
+      if (v === '1' || v === 'true') return true;
+      if (v === '0' || v === 'false') return false;
+    } catch {
+      // ignore
+    }
+    return fallback;
+  }
+
+  private writeBoolPref(key: string, value: boolean): void {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(key, value ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }
+
+  toggleReservationsCollapsed(): void {
+    const next = !this.reservationsCollapsed();
+    this.reservationsCollapsed.set(next);
+    this.writeBoolPref(LS_RESERVATIONS_COLLAPSED, next);
+  }
+
+  toggleStripCollapsed(): void {
+    const next = !this.stripCollapsed();
+    this.stripCollapsed.set(next);
+    this.writeBoolPref(LS_STRIP_COLLAPSED, next);
   }
 
   canManageLayout(): boolean {
@@ -871,6 +1338,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       next: (tables) => {
         this.tables.set(tables);
         this.loading.set(false);
+        const sel = this.selectedTableId();
+        if (sel != null && !tables.some((t) => t.id === sel)) {
+          this.selectedTableId.set(null);
+        }
       },
       error: (err) => {
         if (!quiet) {
@@ -879,7 +1350,17 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         this.loading.set(false);
       },
     });
+    this.loadOrders(quiet);
     this.loadReservations(quiet);
+  }
+
+  private loadOrders(_quiet = false): void {
+    this.api.getOrders().subscribe({
+      next: (orders) => this.openOrders.set(orders || []),
+      error: () => {
+        /* keep previous strip data on quiet poll failures */
+      },
+    });
   }
 
   private loadReservations(quiet = false): void {
@@ -975,6 +1456,13 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return 'WAITER_FLOOR.URGENCY_SOON';
   }
 
+  stripKindLabelKey(kind: StripCueKind): string {
+    if (kind === 'ready') return 'WAITER_FLOOR.STRIP_READY';
+    if (kind === 'held') return 'WAITER_FLOOR.STRIP_HELD';
+    if (kind === 'payment') return 'WAITER_FLOOR.STRIP_PAYMENT';
+    return 'WAITER_FLOOR.STRIP_OPEN_CHECK';
+  }
+
   selectReservation(row: UpcomingReservationRow): void {
     const id = row.reservation.id;
     if (this.selectedReservationId() === id) {
@@ -993,10 +1481,35 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   }
 
   isTableHighlighted(table: CanvasTable): boolean {
+    if (table.id != null && this.selectedTableId() === table.id) return true;
     const selId = this.selectedReservationId();
     if (selId == null || table.id == null) return false;
     const row = this.upcomingReservations().find((r) => r.reservation.id === selId);
     return row?.reservation.table_id === table.id;
+  }
+
+  clearTableSelection(): void {
+    this.selectedTableId.set(null);
+  }
+
+  onStripCueClick(cue: StripCue): void {
+    if (cue.tableId == null) return;
+    const table = this.tables().find((t) => t.id === cue.tableId);
+    if (!table) return;
+    this.selectTable(table);
+  }
+
+  selectTable(table: CanvasTable): void {
+    if (table.id == null) return;
+    if (this.selectedTableId() === table.id) {
+      this.selectedTableId.set(null);
+      return;
+    }
+    this.selectedTableId.set(table.id);
+    this.selectedReservationId.set(null);
+    if (table.floor_id != null && table.floor_id !== this.selectedFloorId()) {
+      this.selectFloor(table.floor_id);
+    }
   }
 
   seatReservation(r: Reservation, event: Event): void {
@@ -1012,10 +1525,11 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         this.selectedReservationId.set(null);
         this.loadReservations(true);
         this.refresh(true);
-        if (this.canOpenStaffOrders()) {
-          void this.router.navigate(['/staff/orders'], {
-            queryParams: { focusTableId: tableId, table: tableId },
-          });
+        const table = this.tables().find((t) => t.id === tableId);
+        if (table) {
+          this.selectTable(table);
+        } else {
+          this.selectedTableId.set(tableId);
         }
       },
       error: (err) => {
@@ -1032,6 +1546,18 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (table.status === 'reserved') return 'reserved';
     if (table.status === 'occupied') return 'occupied';
     return 'available';
+  }
+
+  operationalLabelKey(table: CanvasTable): string {
+    const key = this.operationalKey(table);
+    const map: Record<TableOperationalStatus, string> = {
+      available: 'TABLES.OP_AVAILABLE',
+      reserved: 'TABLES.OP_RESERVED',
+      occupied: 'TABLES.OP_OCCUPIED',
+      open_order: 'TABLES.OP_OPEN_ORDER',
+      ready_to_serve: 'TABLES.OP_READY_TO_SERVE',
+    };
+    return map[key];
   }
 
   private opColors(key: TableOperationalStatus): { fill: string; stroke: string } {
@@ -1107,6 +1633,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return `— ${seats}`;
   }
 
+  tableCovers(table: CanvasTable): number {
+    return table.group_seat_total ?? table.seat_count ?? 0;
+  }
+
   openDuration(table: CanvasTable): string | null {
     return formatElapsedActiveDuration(table.activated_at, this.nowTick());
   }
@@ -1148,6 +1678,37 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return dur ? `${name}, ${status}, ${dur}` : `${name}, ${status}`;
   }
 
+  formatCents(cents: number | null | undefined): string {
+    const n = typeof cents === 'number' ? cents : 0;
+    return (n / 100).toFixed(2);
+  }
+
+  activeItemCount(order: Order): number {
+    return (order.items || []).filter(
+      (i) => !i.removed_by_customer && i.status !== 'cancelled' && i.status !== 'delivered',
+    ).length;
+  }
+
+  readyItemCount(order: Order): number {
+    return (order.items || []).filter(
+      (i) => !i.removed_by_customer && i.status === 'ready',
+    ).length;
+  }
+
+  orderLinesPreview(order: Order) {
+    return (order.items || [])
+      .filter((i) => !i.removed_by_customer && i.status !== 'cancelled')
+      .slice(0, 8);
+  }
+
+  fullOrdersQueryParams(table: CanvasTable): Record<string, number> {
+    const target = this.staffOrderTarget(table);
+    if (target) {
+      return { focusOrder: target.orderId, table: table.id! };
+    }
+    return { focusTableId: table.id!, table: table.id! };
+  }
+
   private staffOrderTarget(table: CanvasTable): { orderId: number; tableId: number } | null {
     if (table.id == null) return null;
     if (table.active_order_id != null && table.active_order_id > 0) {
@@ -1169,23 +1730,16 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     event.preventDefault();
     event.stopPropagation();
     if (Date.now() < this.suppressTapUntil) return;
-    if (!this.canOpenStaffOrders() || table.id == null) return;
-    const orderTarget = this.staffOrderTarget(table);
-    if (orderTarget) {
-      void this.router.navigate(['/staff/orders'], {
-        queryParams: { focusOrder: orderTarget.orderId, table: table.id },
-      });
-      return;
-    }
-    void this.router.navigate(['/staff/orders'], {
-      queryParams: { focusTableId: table.id, table: table.id },
-    });
+    if (table.id == null) return;
+    // Stay on /waiter: select table for in-place detail (#528).
+    this.selectTable(table);
   }
 
   onCanvasPointerDown(event: PointerEvent): void {
     if (event.button !== 0) return;
     const target = event.target as Element | null;
     if (target?.closest?.('.table-group')) return;
+    if (target?.closest?.('.zoom-controls')) return;
     this.isPanning = true;
     this.panStartX = event.clientX;
     this.panStartY = event.clientY;
@@ -1210,6 +1764,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   @HostListener('document:pointerup')
   @HostListener('document:pointercancel')
   onPointerUp(): void {
+    if (this.isPanning && Date.now() >= this.suppressTapUntil && this.selectedTableId() != null) {
+      // Plain background click (no drag) clears selection.
+      this.selectedTableId.set(null);
+    }
     this.isPanning = false;
   }
 
