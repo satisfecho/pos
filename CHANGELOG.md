@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.51] - 2026-12-06
+
+### Fixed
+
+- **Waiter floor Ready strip opens edit (#548):** Tapping a dine-in Ready, held, or open-check cue on `/waiter` opens the in-rail edit-order panel using that cue's order, even when the canvas table has no `active_order_id`. Courier channels stay off the floor strip. Docs and `test:waiter-floor` cover the path.
+
 ## [2.3.50] - 2026-12-06
 
 ### Added

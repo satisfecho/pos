@@ -2833,6 +2833,12 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   openOrders = signal<Order[]>([]);
   selectedFloorId = signal<number | null>(null);
   selectedTableId = signal<number | null>(null);
+  /**
+   * Prefer this order when resolving table detail / edit panel (#548).
+   * Strip ready/held/open_check cues set it from `cue.orderId` so the editor opens
+   * even when the canvas table lacks `active_order_id`.
+   */
+  focusedOrderId = signal<number | null>(null);
   /** Compact in-rail edit surface for open order (#548). */
   editOrderOpen = signal(false);
   /** Opening staff menu for New order (#547). */
@@ -3057,6 +3063,13 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   selectedOrder = computed((): Order | null => {
     const table = this.selectedTable();
     if (!table) return null;
+    const focusId = this.focusedOrderId();
+    if (focusId != null) {
+      const focused = this.openOrders().find((o) => o.id === focusId) ?? null;
+      if (focused && this.orderBelongsToTable(focused, table)) {
+        return focused;
+      }
+    }
     const target = this.staffOrderTarget(table);
     if (!target) return null;
     return this.openOrders().find((o) => o.id === target.orderId) ?? null;
@@ -3087,6 +3100,9 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     const seenOpen = new Set<number>();
     for (const order of this.openOrders()) {
       if (order.status === 'cancelled' || order.status === 'paid') continue;
+      // Floor strip is dine-in / counter; courier channels stay on /courier (#548).
+      const channel = String(order.order_channel || 'table').toLowerCase();
+      if (channel === 'satisfecho_delivery' || channel === 'marketplace') continue;
       const tableName =
         order.table_group_label ||
         order.table_name ||
@@ -3095,12 +3111,14 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         if (item.removed_by_customer || item.status === 'cancelled' || item.status === 'delivered') {
           continue;
         }
+        // Ready/held cues need a table to select on the floor plan.
+        if (order.table_id == null) continue;
         if (item.status === 'ready') {
           // Age = time since marked ready (status_updated_at); fallback order created_at.
           cues.push({
             id: `ready-${order.id}-${item.id ?? item.product_name}`,
             kind: 'ready',
-            tableId: order.table_id ?? null,
+            tableId: order.table_id,
             tableName,
             orderId: order.id,
             title: `${item.quantity}× ${item.product_name}`,
@@ -3115,7 +3133,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
           cues.push({
             id: `held-${order.id}-${item.id ?? item.product_name}`,
             kind: 'held',
-            tableId: order.table_id ?? null,
+            tableId: order.table_id,
             tableName,
             orderId: order.id,
             title: `${item.quantity}× ${item.product_name}`,
@@ -3511,6 +3529,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         const sel = this.selectedTableId();
         if (sel != null && !tables.some((t) => t.id === sel)) {
           this.editOrderOpen.set(false);
+          this.focusedOrderId.set(null);
           this.selectedTableId.set(null);
         }
       },
@@ -3893,6 +3912,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   clearTableSelection(): void {
     this.editOrderOpen.set(false);
+    this.focusedOrderId.set(null);
     this.selectedTableId.set(null);
   }
 
@@ -4159,15 +4179,15 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     // Avoid toggle-off when already selected so ready cues can open the editor.
     this.selectedTableId.set(table.id);
     this.selectedReservationId.set(null);
+    // Resolve the cue's order even when the table has no active_order_id (#548).
+    this.focusedOrderId.set(cue.orderId != null && cue.orderId > 0 ? cue.orderId : null);
     if (table.floor_id != null && table.floor_id !== this.selectedFloorId()) {
       this.selectFloor(table.floor_id);
     }
     if (cue.kind === 'ready' || cue.kind === 'held' || cue.kind === 'open_check') {
       this.editOrderOpen.set(true);
     } else if (cue.kind === 'payment') {
-      const target = this.staffOrderTarget(table);
-      const order =
-        target != null ? this.openOrders().find((o) => o.id === target.orderId) ?? null : null;
+      const order = this.selectedOrder();
       if (order && this.canPayOrder(order)) {
         this.openPayOrder(order);
       }
@@ -4178,10 +4198,12 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (table.id == null) return;
     if (this.selectedTableId() === table.id) {
       this.editOrderOpen.set(false);
+      this.focusedOrderId.set(null);
       this.selectedTableId.set(null);
       return;
     }
     this.editOrderOpen.set(false);
+    this.focusedOrderId.set(null);
     this.selectedTableId.set(table.id);
     this.selectedReservationId.set(null);
     if (table.floor_id != null && table.floor_id !== this.selectedFloorId()) {
@@ -4602,6 +4624,21 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** True when order is tied to this table or a joined group member. */
+  private orderBelongsToTable(order: Order, table: CanvasTable): boolean {
+    if (table.id == null) return false;
+    if (order.table_id === table.id) return true;
+    if (table.active_order_id != null && order.id === table.active_order_id) return true;
+    const memberIds = table.group_member_ids ?? [];
+    if (order.table_id != null && memberIds.includes(order.table_id)) return true;
+    for (const id of memberIds) {
+      if (id == null || id === table.id) continue;
+      const sib = this.tables().find((t) => t.id === id);
+      if (sib?.active_order_id != null && order.id === sib.active_order_id) return true;
+    }
+    return false;
+  }
+
   private staffOrderTarget(table: CanvasTable): { orderId: number; tableId: number } | null {
     if (table.id == null) return null;
     if (table.active_order_id != null && table.active_order_id > 0) {
@@ -4615,6 +4652,18 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       if (sib?.id != null && sibOrderId != null && sibOrderId > 0) {
         return { orderId: sibOrderId, tableId: sib.id };
       }
+    }
+    // Fallback when canvas table has no active_order_id but an open order is linked (#548).
+    const byTable = this.openOrders().find(
+      (o) =>
+        o.id != null &&
+        o.table_id === table.id &&
+        o.status !== 'cancelled' &&
+        o.status !== 'paid' &&
+        o.status !== 'completed',
+    );
+    if (byTable?.id != null) {
+      return { orderId: byTable.id, tableId: table.id };
     }
     return null;
   }
@@ -4660,6 +4709,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (this.isPanning && Date.now() >= this.suppressTapUntil && this.selectedTableId() != null) {
       // Plain background click (no drag) clears selection.
       this.editOrderOpen.set(false);
+      this.focusedOrderId.set(null);
       this.selectedTableId.set(null);
     }
     if (this.isPanning) {

@@ -55,7 +55,7 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 
 - Collapsible section in the **right rail** (under reservations) with compact **waiting / next** cues (v1: ready items, held courses, open checks, payment-pending tables).
 - Icon collapse/expand control (same pattern as reservations).
-- Cue tap selects the related table (same detail panel as a floor tap).
+- Cue tap selects the related table (same detail panel as a floor tap). Ready / held / open-check cues also open the in-rail edit-order panel using the cue's `orderId`, even when the canvas table has no `active_order_id` (#548). Courier channels (`satisfecho_delivery` / `marketplace`) are omitted from this strip (use `/courier`).
 - **Table + waiting time (#546):** each cue meta line shows **table** (`data-testid="waiter-floor-strip-cue-table"`, or a dash if none) and **waiting age** (`data-testid="waiter-floor-strip-cue-waiting"`), then optional station / open-count. Age metrics by cue kind:
   - **ready** - elapsed since item `status_updated_at` (when marked ready); fallback order `created_at`
   - **held** - elapsed since item `status_updated_at` (hold / last status change); fallback order `created_at`

@@ -818,37 +818,47 @@ async function main() {
       const root = document.querySelector('[data-testid="waiter-floor-service-run"]');
       const done = document.querySelector('[data-testid="waiter-floor-service-run-done"]');
       const current = document.querySelector('[data-testid="waiter-floor-service-run-current"]');
+      const complete = document.querySelector('[data-testid="waiter-floor-service-run-complete"]');
       return {
         visible: !!root,
         hasDone: !!done,
         hasCurrent: !!current,
+        complete: !!complete,
         title: current?.querySelector('.step-title')?.textContent?.trim() || null,
       };
     });
     if (serviceRun.visible) {
-      if (!serviceRun.hasDone || !serviceRun.hasCurrent) {
+      if (serviceRun.complete && !serviceRun.hasCurrent) {
+        console.log('   Service run already complete on selected table (#555 soft-pass)');
+      } else if (!serviceRun.hasDone || !serviceRun.hasCurrent) {
         console.log('FAIL: Service run visible but Done/current missing (#555):', serviceRun);
         await browser.close();
         process.exit(1);
-      }
-      await page.click('[data-testid="waiter-floor-service-run-done"]');
-      await sleep(800);
-      const afterDone = await page.evaluate(() => {
-        const current = document.querySelector('[data-testid="waiter-floor-service-run-current"]');
-        const complete = document.querySelector('[data-testid="waiter-floor-service-run-complete"]');
-        return {
-          title: current?.querySelector('.step-title')?.textContent?.trim() || null,
-          complete: !!complete,
-        };
-      });
-      if (afterDone.title === serviceRun.title && !afterDone.complete) {
-        // Soft-pass: UI may show Done while visit/API race leaves the step stuck (env flake).
-        console.log('WARN: Service run Done did not advance (#555):', {
-          before: serviceRun.title,
-          after: afterDone,
-        });
       } else {
-        console.log('   Service run Done OK (#555):', serviceRun.title, '→', afterDone.title || 'complete');
+        await page.click('[data-testid="waiter-floor-service-run-done"]');
+        await sleep(800);
+        const afterDone = await page.evaluate(() => {
+          const current = document.querySelector('[data-testid="waiter-floor-service-run-current"]');
+          const complete = document.querySelector('[data-testid="waiter-floor-service-run-complete"]');
+          return {
+            title: current?.querySelector('.step-title')?.textContent?.trim() || null,
+            complete: !!complete,
+          };
+        });
+        if (afterDone.title === serviceRun.title && !afterDone.complete) {
+          // Soft-pass: UI may show Done while visit/API race leaves the step stuck (env flake).
+          console.log('WARN: Service run Done did not advance (#555):', {
+            before: serviceRun.title,
+            after: afterDone,
+          });
+        } else {
+          console.log(
+            '   Service run Done OK (#555):',
+            serviceRun.title,
+            '→',
+            afterDone.title || 'complete'
+          );
+        }
       }
     } else {
       console.log('   Service run not shown (feature off or no active visit) (#555)');
@@ -1143,6 +1153,178 @@ async function main() {
       process.exit(1);
     }
 
+    // Ready strip cue → edit-order (#548): resolve cue.orderId even without active_order_id.
+    let readyCueEditChecked = false;
+    {
+      const api = new URL('/api', baseUrl).href.replace(/\/$/, '');
+      const loginRes = await fetch(`${api}/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          username: loginEmail,
+          password: loginPassword,
+        }),
+      });
+      if (loginRes.ok) {
+        let cookieHeader = '';
+        if (typeof loginRes.headers.getSetCookie === 'function') {
+          cookieHeader = loginRes.headers
+            .getSetCookie()
+            .map((c) => c.split(';')[0].trim())
+            .filter(Boolean)
+            .join('; ');
+        } else {
+          const single = loginRes.headers.get('set-cookie');
+          if (single) {
+            cookieHeader = single
+              .split(',')
+              .map((c) => c.split(';')[0].trim())
+              .join('; ');
+          }
+        }
+        if (cookieHeader.includes('access_token=')) {
+          const auth = { Cookie: cookieHeader };
+          const ordersRes = await fetch(`${api}/orders`, { headers: auth });
+          if (ordersRes.ok) {
+            const orders = await ordersRes.json();
+            let readyTarget = null;
+            for (const o of orders || []) {
+              if (o.status === 'cancelled' || o.status === 'paid' || o.status === 'completed') continue;
+              if (o.table_id == null) continue;
+              const ch = String(o.order_channel || 'table').toLowerCase();
+              if (ch === 'satisfecho_delivery' || ch === 'marketplace') continue;
+              const item = (o.items || []).find(
+                (i) =>
+                  i.id &&
+                  !i.removed_by_customer &&
+                  !i.held &&
+                  i.status !== 'cancelled' &&
+                  i.status !== 'delivered'
+              );
+              if (item) {
+                readyTarget = { orderId: o.id, itemId: item.id, status: item.status, tableId: o.table_id };
+                break;
+              }
+            }
+            if (readyTarget && readyTarget.status !== 'ready') {
+              const readyRes = await fetch(
+                `${api}/orders/${readyTarget.orderId}/items/${readyTarget.itemId}/status`,
+                {
+                  method: 'PUT',
+                  headers: { ...auth, 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ status: 'ready' }),
+                }
+              );
+              if (readyRes.ok) {
+                readyTarget.status = 'ready';
+              } else {
+                console.log(
+                  'WARN: Could not set item ready for Ready-cue smoke (#548):',
+                  readyRes.status
+                );
+                readyTarget = null;
+              }
+            }
+            if (readyTarget && readyTarget.status === 'ready') {
+              const refreshBtn = await page.$('[data-testid="waiter-floor-refresh"]');
+              if (refreshBtn) {
+                await refreshBtn.click();
+                await sleep(800);
+              }
+              stripToggle = await page.$('[data-testid="waiter-floor-orders-strip-toggle"]');
+              if (stripToggle) {
+                const stripCollapsed = await page.$eval(
+                  '[data-testid="waiter-floor-orders-strip"]',
+                  (el) => el.classList.contains('orders-strip--collapsed')
+                );
+                if (stripCollapsed) {
+                  await stripToggle.click();
+                  await sleep(300);
+                }
+              }
+              const readyCueClicked = await page.evaluate(() => {
+                const cues = [
+                  ...document.querySelectorAll('[data-testid="waiter-floor-strip-cue-ready"]'),
+                ];
+                // Prefer a dine-in table cue (not dash / delivery label).
+                const cue =
+                  cues.find((el) => {
+                    const table = (
+                      el.querySelector('[data-testid="waiter-floor-strip-cue-table"]')
+                        ?.textContent || ''
+                    ).trim();
+                    if (!table || table === '—') return false;
+                    const lower = table.toLowerCase();
+                    if (lower.includes('delivery') || lower.includes('marketplace')) return false;
+                    return true;
+                  }) || null;
+                if (!cue) return false;
+                cue.scrollIntoView({ block: 'center', inline: 'nearest' });
+                cue.click();
+                return true;
+              });
+              if (!readyCueClicked) {
+                console.log(
+                  'WARN: No dine-in Ready strip cue after seeding (#548); soft-pass Ready-cue UI.'
+                );
+              } else {
+                await sleep(700);
+                const afterReadyCue = await page.evaluate(() => ({
+                  path: location.pathname,
+                  detail: !!document.querySelector('[data-testid="waiter-floor-table-detail"]'),
+                  edit: !!document.querySelector('[data-testid="waiter-floor-edit-order"]'),
+                  noOrder: !!document.querySelector(
+                    '[data-testid="waiter-floor-table-detail-no-order"]'
+                  ),
+                }));
+                if (
+                  afterReadyCue.path !== '/waiter' ||
+                  !afterReadyCue.detail ||
+                  !afterReadyCue.edit ||
+                  afterReadyCue.noOrder
+                ) {
+                  console.log(
+                    'FAIL: Ready strip cue did not open edit-order on /waiter (#548):',
+                    afterReadyCue
+                  );
+                  await browser.close();
+                  process.exit(1);
+                }
+                await page.keyboard.press('Escape');
+                await sleep(300);
+                const afterReadyEsc = await page.evaluate(() => ({
+                  edit: !!document.querySelector('[data-testid="waiter-floor-edit-order"]'),
+                  detail: !!document.querySelector('[data-testid="waiter-floor-table-detail"]'),
+                  path: location.pathname,
+                }));
+                if (afterReadyEsc.edit || !afterReadyEsc.detail || afterReadyEsc.path !== '/waiter') {
+                  console.log(
+                    'FAIL: Escape after Ready cue did not return to table detail (#548):',
+                    afterReadyEsc
+                  );
+                  await browser.close();
+                  process.exit(1);
+                }
+                const closeAfterReady = await page.$('[data-testid="waiter-floor-table-detail-close"]');
+                if (closeAfterReady) {
+                  await closeAfterReady.click();
+                  await sleep(300);
+                }
+                readyCueEditChecked = true;
+                console.log(
+                  `   Ready strip cue → edit-order OK (#548): order ${readyTarget.orderId} table ${readyTarget.tableId}`
+                );
+              }
+            } else {
+              console.log(
+                'WARN: No dine-in open order item for Ready-cue smoke (#548); seed demo orders for coverage.'
+              );
+            }
+          }
+        }
+      }
+    }
+
     // Themes + overflow chrome (#531), then pan/zoom persistence (#530) via overflow menu.
     const overflowBtn = await page.$('[data-testid="waiter-floor-overflow"]');
     const canvasRoot = await page.$('[data-testid="waiter-floor-canvas"]');
@@ -1290,6 +1472,7 @@ async function main() {
       {
         escapeLinkPresentWhileSelected: hubWhileSelected.escape,
         editOrderChecked,
+        readyCueEditChecked,
         deliveredApiOk,
         pickedUpApiOk,
         themeRestored,
