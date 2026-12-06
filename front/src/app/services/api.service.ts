@@ -1240,6 +1240,78 @@ export interface KitchenStationDefaults {
   default_bar_station_id: number | null;
 }
 
+/** Waiter service-run checklist (#555) */
+export interface ServiceRunStepDef {
+  id?: number;
+  tenant_id?: number;
+  flow_id?: number;
+  step_key: string;
+  title: string;
+  instruction: string;
+  reminders: string[];
+  optional: boolean;
+  enabled: boolean;
+  sort_order: number;
+  trigger_hint?: string | null;
+}
+
+export interface ServiceRunFlow {
+  id: number;
+  tenant_id: number;
+  name: string;
+  enabled: boolean;
+  sort_order: number;
+  steps?: ServiceRunStepDef[];
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface ServiceRunSettings {
+  service_run_enabled: boolean;
+  service_run_default_flow_id: number | null;
+  flows: ServiceRunFlow[];
+}
+
+export interface ServiceRunGuestStrip {
+  customer_name: string | null;
+  allergies_has: boolean;
+  allergies_detail: string | null;
+  vip_tier: string | null;
+  reservation_id: number | null;
+  loyalty_membership_id: number | null;
+  source: string | null;
+}
+
+export interface ServiceRunStepEvent {
+  id: number;
+  table_id: number;
+  order_id: number | null;
+  flow_id: number | null;
+  step_key: string;
+  status: 'done' | 'skipped' | string;
+  fulfilled_at: string | null;
+  fulfilled_by_user_id: number | null;
+  note: string | null;
+}
+
+export interface ServiceRunStepState extends ServiceRunStepDef {
+  fulfillment: ServiceRunStepEvent | null;
+  completed: boolean;
+}
+
+export interface ServiceRunState {
+  enabled: boolean;
+  table_id: number;
+  order_id: number | null;
+  visit_active: boolean;
+  flow: ServiceRunFlow | null;
+  steps: ServiceRunStepState[];
+  current_step_key: string | null;
+  guest: ServiceRunGuestStrip;
+  override_flow_id?: number | null;
+  last_event?: ServiceRunStepEvent;
+}
+
 /** Kitchen/bar wait-time SLA settings (#450): absolute or % of expected prep. */
 export interface KitchenDisplaySettings {
   yellow_minutes: number;
@@ -4694,6 +4766,75 @@ export class ApiService {
 
   updateKitchenStationDefaults(body: Partial<KitchenStationDefaults>): Observable<KitchenStationDefaults> {
     return this.http.put<KitchenStationDefaults>(`${this.apiUrl}/tenant/kitchen-station-defaults`, body);
+  }
+
+  getServiceRunSettings(): Observable<ServiceRunSettings> {
+    return this.http.get<ServiceRunSettings>(`${this.apiUrl}/tenant/service-run`);
+  }
+
+  updateServiceRunSettings(
+    body: Partial<{
+      service_run_enabled: boolean;
+      service_run_default_flow_id: number | null;
+      seed_default_dinner: boolean;
+    }>
+  ): Observable<ServiceRunSettings> {
+    return this.http.put<ServiceRunSettings>(`${this.apiUrl}/tenant/service-run`, body);
+  }
+
+  createServiceRunFlow(body: {
+    name: string;
+    enabled?: boolean;
+    sort_order?: number;
+  }): Observable<ServiceRunFlow> {
+    return this.http.post<ServiceRunFlow>(`${this.apiUrl}/tenant/service-run/flows`, body);
+  }
+
+  updateServiceRunFlow(
+    flowId: number,
+    body: Partial<{ name: string; enabled: boolean; sort_order: number }>
+  ): Observable<ServiceRunFlow> {
+    return this.http.put<ServiceRunFlow>(`${this.apiUrl}/tenant/service-run/flows/${flowId}`, body);
+  }
+
+  replaceServiceRunSteps(
+    flowId: number,
+    steps: Array<Partial<ServiceRunStepDef> & { step_key: string; title: string }>
+  ): Observable<ServiceRunFlow> {
+    return this.http.put<ServiceRunFlow>(`${this.apiUrl}/tenant/service-run/flows/${flowId}/steps`, {
+      steps,
+    });
+  }
+
+  deleteServiceRunFlow(flowId: number): Observable<{ status: string; id: number }> {
+    return this.http.delete<{ status: string; id: number }>(
+      `${this.apiUrl}/tenant/service-run/flows/${flowId}`
+    );
+  }
+
+  getTableServiceRun(tableId: number): Observable<ServiceRunState> {
+    return this.http.get<ServiceRunState>(`${this.apiUrl}/tables/${tableId}/service-run`);
+  }
+
+  fulfillTableServiceRunStep(
+    tableId: number,
+    stepKey: string,
+    body: { status: 'done' | 'skipped'; note?: string | null }
+  ): Observable<ServiceRunState> {
+    return this.http.post<ServiceRunState>(
+      `${this.apiUrl}/tables/${tableId}/service-run/steps/${encodeURIComponent(stepKey)}`,
+      body
+    );
+  }
+
+  updateTableServiceRunOverride(
+    tableId: number,
+    service_run_flow_id: number | null
+  ): Observable<{ table_id: number; service_run_flow_id: number | null }> {
+    return this.http.put<{ table_id: number; service_run_flow_id: number | null }>(
+      `${this.apiUrl}/tables/${tableId}/service-run-override`,
+      { service_run_flow_id }
+    );
   }
 
   getDeliveryIntegrationCatalog(): Observable<DeliveryProviderCatalogRow[]> {

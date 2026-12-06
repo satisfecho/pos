@@ -264,6 +264,11 @@ class Tenant(SQLModel, table=True):
     # KDS course pacing (#511): when True, product.course > 1 lines start held until fire
     course_pacing_enabled: bool = Field(default=False)
 
+    # Waiter floor service run checklist (#555). Default flow FK is in SQL migration only
+    # (avoids circular Tenant ↔ service_run_flow metadata).
+    service_run_enabled: bool = Field(default=False)
+    service_run_default_flow_id: int | None = Field(default=None, index=True)
+
     # POS checkout: up to 4 tip percentages (e.g. 5,10,15,20); empty list disables tips; null = legacy default in API
     tip_preset_percents: list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
     # VAT/IVA rate (0–100) applied to tip amount for invoice breakdown (tax-inclusive tip, same basis as menu prices)
@@ -743,6 +748,105 @@ class KitchenStationDefaultsUpdate(SQLModel):
     default_bar_station_id: int | None = None
 
 
+class ServiceRunFlow(TenantMixin, table=True):
+    """Named waiter service-run template (Dinner / Lunch / VIP) (#555)."""
+
+    __tablename__ = "service_run_flow"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(max_length=128)
+    enabled: bool = Field(default=True)
+    sort_order: int = Field(default=0)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class ServiceRunStep(TenantMixin, table=True):
+    """Ordered step inside a service-run flow (#555)."""
+
+    __tablename__ = "service_run_step"
+    __table_args__ = (
+        UniqueConstraint("flow_id", "step_key", name="uq_service_run_step_flow_key"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    flow_id: int = Field(foreign_key="service_run_flow.id", index=True)
+    step_key: str = Field(max_length=64)
+    title: str = Field(max_length=128)
+    instruction: str = Field(default="", max_length=500)
+    reminders: list | None = Field(
+        default_factory=list,
+        sa_column=Column(PgJSON, nullable=False, server_default="[]"),
+    )
+    optional: bool = Field(default=False)
+    enabled: bool = Field(default=True)
+    sort_order: int = Field(default=0)
+    trigger_hint: str | None = Field(default=None, max_length=64)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class TableServiceStepEvent(TenantMixin, table=True):
+    """Append-only Done/Skip audit for waiter service-run steps (#555)."""
+
+    __tablename__ = "table_service_step_event"
+
+    id: int | None = Field(default=None, primary_key=True)
+    table_id: int = Field(foreign_key="table.id", index=True)
+    order_id: int | None = Field(default=None, foreign_key="order.id", index=True)
+    flow_id: int | None = Field(default=None, foreign_key="service_run_flow.id", index=True)
+    step_key: str = Field(max_length=64)
+    status: str = Field(max_length=16)  # done | skipped
+    fulfilled_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    fulfilled_by_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
+    note: str | None = Field(default=None, max_length=280)
+
+
+class ServiceRunFlowCreate(SQLModel):
+    name: str = Field(max_length=128)
+    enabled: bool = True
+    sort_order: int = 0
+
+
+class ServiceRunFlowUpdate(SQLModel):
+    name: str | None = Field(default=None, max_length=128)
+    enabled: bool | None = None
+    sort_order: int | None = None
+
+
+class ServiceRunStepPayload(SQLModel):
+    step_key: str = Field(max_length=64)
+    title: str = Field(max_length=128)
+    instruction: str = Field(default="", max_length=500)
+    reminders: list[str] | None = None
+    optional: bool = False
+    enabled: bool = True
+    sort_order: int = 0
+    trigger_hint: str | None = Field(default=None, max_length=64)
+
+
+class ServiceRunStepsReplace(SQLModel):
+    steps: list[ServiceRunStepPayload]
+
+
+class ServiceRunSettingsUpdate(SQLModel):
+    service_run_enabled: bool | None = None
+    service_run_default_flow_id: int | None = None
+    seed_default_dinner: bool | None = None
+
+
+class ServiceRunStepFulfill(SQLModel):
+    status: str  # done | skipped
+    note: str | None = Field(default=None, max_length=280)
+
+
+class ServiceRunTableOverrideUpdate(SQLModel):
+    service_run_flow_id: int | None = None
+
+
 class Product(TenantMixin, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str
@@ -970,6 +1074,10 @@ class Floor(TenantMixin, table=True):
 
     # Default waiter for tables on this floor (fallback when table has no explicit assignment)
     default_waiter_id: int | None = Field(default=None, foreign_key="user.id")
+    # Optional service-run flow for all tables on this floor (#555)
+    service_run_flow_id: int | None = Field(
+        default=None, foreign_key="service_run_flow.id", index=True
+    )
 
 
 class TableGroup(TenantMixin, table=True):
@@ -1003,6 +1111,10 @@ class Table(TenantMixin, table=True):
     is_active: bool = Field(default=False, index=True)  # Whether table is accepting orders
     active_order_id: int | None = Field(default=None)  # Current shared order for this table
     activated_at: datetime | None = Field(default=None)  # When table was activated
+    # Optional per-table service-run flow override (#555)
+    service_run_flow_id: int | None = Field(
+        default=None, foreign_key="service_run_flow.id", index=True
+    )
 
 
 class Shift(TenantMixin, table=True):

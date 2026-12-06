@@ -23,6 +23,7 @@ import { SidebarComponent } from '../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { TranslationsComponent } from '../translations/translations.component';
 import { KitchenStationsSettingsComponent } from './kitchen-stations-settings.component';
+import { ServiceRunSettingsComponent } from './service-run-settings.component';
 import { LoyaltySettingsComponent } from './loyalty-settings.component';
 import { PrintSettingsComponent } from './print-settings.component';
 import { McpSettingsComponent } from './mcp-settings.component';
@@ -50,6 +51,7 @@ type SettingsSectionId =
   | 'reservations'
   | 'taxes'
   | 'kitchen-stations'
+  | 'service-run'
   | 'loyalty'
   | 'printing'
   | 'mcp'
@@ -89,6 +91,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
   reservations: 'reservations',
   taxes: 'taxes',
   'kitchen-stations': 'kitchen-stations',
+  'service-run': 'service-run',
   loyalty: 'loyalty',
   printing: 'printing',
   mcp: 'mcp',
@@ -114,6 +117,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
     TranslateModule,
     TranslationsComponent,
     KitchenStationsSettingsComponent,
+    ServiceRunSettingsComponent,
     LoyaltySettingsComponent,
     PrintSettingsComponent,
     McpSettingsComponent,
@@ -285,6 +289,17 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
             <span>{{ 'SETTINGS.KITCHEN_STATIONS_TAB' | translate }}</span>
           </button>
           }
+          <button
+            type="button"
+            class="settings-nav-item"
+            data-testid="settings-service-run-tab"
+            [class.active]="activeSection() === 'service-run'"
+            (click)="selectSection('service-run')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+            <span>{{ 'SETTINGS.NAV_SERVICE_RUN' | translate }}</span>
+          </button>
           <button
             type="button"
             class="settings-nav-item"
@@ -874,6 +889,8 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           <app-restaurant-group-settings />
         } @else if (activeSection() === 'kitchen-stations') {
           <app-kitchen-stations-settings />
+        } @else if (activeSection() === 'service-run') {
+          <app-service-run-settings />
         } @else if (activeSection() === 'loyalty') {
           <app-loyalty-settings />
         } @else if (activeSection() === 'printing') {

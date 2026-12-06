@@ -42,6 +42,7 @@ import {
   normalizeFloorDecorations,
 } from './floor-decorations.util';
 import { formatElapsedActiveDuration } from './table-active-duration.util';
+import { WaiterFloorServiceRunComponent } from './waiter-floor-service-run.component';
 
 /** Upcoming booked window on Waiter floor (#521). */
 const RESERVATION_WINDOW_HOURS = 4;
@@ -123,7 +124,14 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
   selector: 'app-waiter-floor',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, FormsModule],
+  imports: [
+    SidebarComponent,
+    StaffPosPageHeaderComponent,
+    RouterLink,
+    TranslateModule,
+    FormsModule,
+    WaiterFloorServiceRunComponent,
+  ],
   template: `
     <app-sidebar>
       <div class="waiter-floor" data-testid="waiter-floor-root">
@@ -479,6 +487,7 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 </div>
               }
             </dl>
+            <app-waiter-floor-service-run [tableId]="sel.id ?? null" />
             @if (selectedOrder(); as order) {
               @if (editOrderOpen()) {
                 <div

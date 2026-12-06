@@ -483,6 +483,44 @@ async function main() {
       process.exit(1);
     }
 
+    // Service run checklist (#555): when feature is on and visit is active, Done advances the step.
+    const serviceRun = await page.evaluate(() => {
+      const root = document.querySelector('[data-testid="waiter-floor-service-run"]');
+      const done = document.querySelector('[data-testid="waiter-floor-service-run-done"]');
+      const current = document.querySelector('[data-testid="waiter-floor-service-run-current"]');
+      return {
+        visible: !!root,
+        hasDone: !!done,
+        hasCurrent: !!current,
+        title: current?.querySelector('.step-title')?.textContent?.trim() || null,
+      };
+    });
+    if (serviceRun.visible) {
+      if (!serviceRun.hasDone || !serviceRun.hasCurrent) {
+        console.log('FAIL: Service run visible but Done/current missing (#555):', serviceRun);
+        await browser.close();
+        process.exit(1);
+      }
+      await page.click('[data-testid="waiter-floor-service-run-done"]');
+      await sleep(800);
+      const afterDone = await page.evaluate(() => {
+        const current = document.querySelector('[data-testid="waiter-floor-service-run-current"]');
+        const complete = document.querySelector('[data-testid="waiter-floor-service-run-complete"]');
+        return {
+          title: current?.querySelector('.step-title')?.textContent?.trim() || null,
+          complete: !!complete,
+        };
+      });
+      if (afterDone.title === serviceRun.title && !afterDone.complete) {
+        console.log('FAIL: Service run Done did not advance (#555):', { before: serviceRun.title, after: afterDone });
+        await browser.close();
+        process.exit(1);
+      }
+      console.log('   Service run Done OK (#555):', serviceRun.title, '→', afterDone.title || 'complete');
+    } else {
+      console.log('   Service run not shown (feature off or no active visit) (#555)');
+    }
+
     // Edit-order surface (#548): open from table detail when an order exists; Escape closes editor.
     // Run before the deliver API so we do not clear the last open lines first.
     let editOrderChecked = false;
