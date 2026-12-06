@@ -64,7 +64,7 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 ## Out of scope (first release)
 
 - Replacing kitchen or bar display.
-- Full host-stand waitlist product (SMS paging, multi-day host calendar).
+- Full host-stand waitlist product (SMS paging, multi-day host calendar). Thin floor add/list is tracked separately: [#551](https://github.com/satisfecho/pos/issues/551).
 - Redesigning owner tables setup beyond keeping it off the waiter path.
 
 ## Issue map
@@ -84,10 +84,12 @@ Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and
 | [#547](https://github.com/satisfecho/pos/issues/547) | P2 | Table detail: New order + recent history (configurable N) |
 | [#548](https://github.com/satisfecho/pos/issues/548) | P2 | Edit-order popover + Delivered on floor |
 | [#550](https://github.com/satisfecho/pos/issues/550) | P2 | Icon collapse + reservations empty/overbook one-line cues |
+| [#551](https://github.com/satisfecho/pos/issues/551) | P2 | Add to waitlist + show queue inside Reservations on `/waiter` |
 
 ## Related enhancements
 
 - Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable).
 - Pan/zoom persistence: [#530](https://github.com/satisfecho/pos/issues/530) - shipped on Waiter floor (`WaiterFloorViewPreferenceService`).
 - Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.
+- Waitlist on floor (thin integration of existing waitlist APIs): [#551](https://github.com/satisfecho/pos/issues/551).
 
