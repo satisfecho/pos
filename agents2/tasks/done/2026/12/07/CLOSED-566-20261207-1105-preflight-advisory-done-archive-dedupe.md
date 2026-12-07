@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** 001 preflight kept flagging published advisories as untracked after their FEAT tasks moved to `done/`, re-invoking the log reviewer every loop cycle.
+- **What was done:** Extended advisory tracking in `agents2/pos-cursor-loop.sh` to scan `done/**/*.md` and optional `security-advisory:` issue markers; aligned `docs/agent-loop.md` and `agents2/001-gh-reviewer.md`.
+- **What was tested:** Preflight harness PASS - `G001_UNTRACKED_ADVISORIES=0` with published `GHSA-x42g-6676-69cj`, including done-only proof after redacting root tasks.
+- **Why closed:** All testing criteria passed; false-positive escalate for archived GHSAs is fixed.
+- **Closed at (UTC):** 2026-12-07 11:11
+---
+
 # 001 preflight: treat archived GHSA tracking as tracked
 
 ## GitHub Issues
@@ -10,6 +20,8 @@
 
 ## Status
 - **WIP → UNTESTED:** 2026-12-07T11:08:30Z
+- **UNTESTED → TESTING:** 2026-12-07T11:09:59Z
+- **TESTING → CLOSED:** 2026-12-07T11:10:46Z (overall PASS)
 - Implemented durable GHSA tracking for 001 preflight (`done/` archive + optional `security-advisory:` issue marker). No product security re-fix.
 
 ## Problem / goal
@@ -45,3 +57,31 @@ Concrete false positive: `GHSA-x42g-6676-69cj` (medium, published) was fixed and
 4. Confirm digest has **no** `UNTRACKED_IN_TASKS advisory GHSA-x42g-6676-69cj` line.
 5. Docs gate: skim `docs/agent-loop.md` (001 log invocation row) and `agents2/001-gh-reviewer.md` (advisory dedupe) for the new `done/` / `security-advisory:` rules.
 6. Do **not** re-test or re-open the PO supplier tenant-scope product fix for this advisory.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-07T11:09:59Z, end 2026-12-07T11:10:46Z. Log window: 001 preflight digests written to `/tmp/pos-agent-loop/001-latest-context.txt` during that interval.
+2. **Environment:** repo root harness `./agents2/pos-cursor-loop.sh log` (calls `prepare_001_preflight_context`); branch `development`; no Docker compose product stack required; `BASE_URL` N/A.
+3. **What was tested:** 001 preflight advisory tracking via root tasks + `done/**` archive; done-only proof for `GHSA-x42g-6676-69cj`; digest has no UNTRACKED line for that GHSA; docs gate for `done/` / `security-advisory:` rules; symlink `agents` -> `agents2`.
+4. **Results:**
+   - Symlink `agents` -> `agents2`: **PASS** - `ls -la agents` shows `agents -> agents2/`.
+   - `G001_UNTRACKED_ADVISORIES=0` while advisory remains `published`: **PASS** - digest summary `G001_GH_OK=1 ... G001_UNTRACKED_ADVISORIES=0`; advisory JSON shows `state":"published"` for `GHSA-x42g-6676-69cj`.
+   - Done-only proof (GHSA redacted from all root `agents2/tasks/*.md`, `CLOSED-508` still references it): **PASS** - re-run summary still `G001_UNTRACKED_ADVISORIES=0`; root live matches = 0 before restore; task file restored after.
+   - Digest has no `UNTRACKED_IN_TASKS advisory GHSA-x42g-6676-69cj`: **PASS** - neither preflight run emitted that line (grep on digest/stdout empty for that pattern).
+   - Docs gate (`docs/agent-loop.md` 001 log row + `agents2/001-gh-reviewer.md` advisory dedupe): **PASS** - both document `done/**/*.md` archive scan and `security-advisory: GHSA-...` issue marker.
+   - Do not re-test PO supplier tenant-scope product fix: **PASS** (skipped by design; out of scope).
+5. **Overall:** **PASS**
+6. **Product owner feedback:** The false-positive escalate for a published-but-archived GHSA is fixed. Preflight correctly treats `done/` archive coverage as tracked, so 001 will not keep re-FEATing `GHSA-x42g-6676-69cj` once this task itself is archived. Docs for 001 and the loop match the shell helper behavior.
+7. **URLs tested:** N/A - no browser
+8. **Relevant log excerpts (last section):**
+```
+=== GitHub (repository security advisories; open = triage|draft|published) ===
+{"ghsa_id":"GHSA-x42g-6676-69cj",...,"state":"published",...}
+
+=== Preflight summary ===
+G001_GH_OK=1 G001_GH_AUTH_FAILED=0 G001_UNTRACKED_ISSUES=0 G001_UNTRACKED_ADVISORIES=0 G001_LOG_SIGNALS=0 G001_SEVERE_LOG_SIGNALS=0
+
+# done-only re-run (root GHSA redacted):
+G001_GH_OK=1 G001_GH_AUTH_FAILED=0 G001_UNTRACKED_ISSUES=0 G001_UNTRACKED_ADVISORIES=0 G001_LOG_SIGNALS=0 G001_SEVERE_LOG_SIGNALS=0
+----- log reviewer (001) (skip: nothing for 001 - no open issues/advisories missing a task link, ...)
+```
