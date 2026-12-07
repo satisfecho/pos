@@ -29,6 +29,8 @@ ENH_REVIEW_FILE="${SCRIPTDIR}/008-enhancement-reviewer/time-of-last-review.txt"
 ENH_PREFLIGHT="${REPO_ROOT}/scripts/enhancement-reviewer-preflight.sh"
 UPSTREAM_PREFLIGHT="${REPO_ROOT}/scripts/upstream-repos-preflight.sh"
 WEEKLY_BLOG_PREFLIGHT="${REPO_ROOT}/scripts/weekly-blog-preflight.sh"
+CONSOLE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/console-reviewer-preflight.sh"
+CODE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/code-reviewer-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
@@ -103,7 +105,7 @@ cursor_agent_timeout_seconds_for() {
     handoff) mins="${AGENT_HANDOFF_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     closing) mins="${AGENT_CLOSING_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     committer) mins="${AGENT_COMMITTER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
-    log|marketing|enhancement|upstream|blog) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
+    log|marketing|enhancement|upstream|blog|console|code-review) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
     *) mins="${AGENT_CURSOR_TIMEOUT_MINUTES:-25}" ;;
   esac
   echo $((mins * 60))
@@ -567,6 +569,10 @@ committer_paths_all_local_stamp_allowlist() {
       agents2/011-upstream-monitor/last-scan.json) ;;
       agents2/013-weekly-blog/time-of-last-review.txt) ;;
       agents2/013-weekly-blog/last-scan.json) ;;
+      agents2/014-console-reviewer/time-of-last-review.txt) ;;
+      agents2/014-console-reviewer/last-scan.json) ;;
+      agents2/015-code-reviewer/time-of-last-review.txt) ;;
+      agents2/015-code-reviewer/last-scan.json) ;;
       *) return 1 ;;
     esac
   done < <(committer_changed_paths)
@@ -585,6 +591,54 @@ committer_try_local_stamp_only() {
   echo "----- committer (local: stamp-only dirty tree — leave uncommitted; no cursor-agent)" >&2
   ( cd "$REPO_ROOT" && git status -sb ) || true
   return 0
+}
+
+# Non-stamp dirty path count (aligned with scripts/git-sync-development.sh).
+# Used to stop stacking FEAT work before autoshelve can wipe the queue.
+non_stamp_dirty_path_count() {
+  local f n=0
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    case "$f" in
+      agents2/001-gh-reviewer/time-of-last-review.txt) continue ;;
+      agents2/005-marketing-repos-reviewer/time-of-last-review.txt) continue ;;
+      agents2/005-marketing-repos-reviewer/last-scan.json) continue ;;
+      agents2/008-enhancement-reviewer/time-of-last-review.txt) continue ;;
+      agents2/008-enhancement-reviewer/last-scan.json) continue ;;
+      agents2/011-upstream-monitor/time-of-last-review.txt) continue ;;
+      agents2/011-upstream-monitor/last-scan.json) continue ;;
+      agents2/013-weekly-blog/time-of-last-review.txt) continue ;;
+      agents2/013-weekly-blog/last-scan.json) continue ;;
+      agents2/014-console-reviewer/time-of-last-review.txt) continue ;;
+      agents2/014-console-reviewer/last-scan.json) continue ;;
+      agents2/015-code-reviewer/time-of-last-review.txt) continue ;;
+      agents2/015-code-reviewer/last-scan.json) continue ;;
+    esac
+    n=$((n + 1))
+  done < <(committer_changed_paths)
+  echo "$n"
+}
+
+# Before another FEAT slot: if the tree is already dirty, run committer first.
+# If still above the soft gate, skip further FEAT this cycle (tester/committer drain).
+# AGENT_FEAT_DIRT_GATE=0 disables. Default 25 (half of historical autoshelve 40).
+feat_dirt_gate_ok() {
+  local gate n
+  gate="${AGENT_FEAT_DIRT_GATE:-25}"
+  [[ "$gate" == "0" ]] && return 0
+  n="$(non_stamp_dirty_path_count)"
+  if (( n < gate )); then
+    return 0
+  fi
+  echo "----- feature coding (FEAT): dirty paths=${n} ≥ gate=${gate} — running committer before next FEAT" >&2
+  step_committer || true
+  n="$(non_stamp_dirty_path_count)"
+  if (( n < gate )); then
+    echo "----- feature coding (FEAT): after committer dirty paths=${n} — continue" >&2
+    return 0
+  fi
+  echo "----- feature coding (FEAT): still dirty paths=${n} ≥ gate=${gate} — skip remaining FEAT slots this cycle (drain via tester/committer)" >&2
+  return 1
 }
 
 # After committer created a new commit, comment on linked GitHub issues (non-fatal).
@@ -1012,6 +1066,162 @@ Then follow 013-weekly-blog.md — if material, publish at most one English post
   fi
 }
 
+# G014_* set by scripts/console-reviewer-preflight.sh
+prepare_014_preflight_context() {
+  local ctx="$1"
+  G014_OK=0
+  G014_DAYS_SINCE_LAST_REVIEW=999
+  G014_WEEKLY_DUE=0
+  G014_OPEN_CONSOLE_ISSUES=0
+  G014_SKIP_OPEN=0
+  mkdir -p "$(dirname "$ctx")"
+  if [[ ! -f "$CONSOLE_REVIEW_PREFLIGHT" ]]; then
+    echo "G014 preflight script missing: $CONSOLE_REVIEW_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  CONSOLE_REVIEWER_PREFLIGHT_READONLY="${2:-1}" POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" bash "$CONSOLE_REVIEW_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line; do
+    case "$line" in
+      G014_OK=*) eval "$line" 2>/dev/null || true ;;
+      G014_DAYS_SINCE_LAST_REVIEW=*) eval "$line" 2>/dev/null || true ;;
+      G014_WEEKLY_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G014_OPEN_CONSOLE_ISSUES=*) eval "$line" 2>/dev/null || true ;;
+      G014_SKIP_OPEN=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G014_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_014_cursor_agent() {
+  [[ "${AGENT_CONSOLE_REVIEWER_ALWAYS:-0}" == "1" ]] && {
+    [[ "${G014_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${AGENT_014_SKIP_PREFLIGHT:-0}" == "1" ]] && {
+    [[ "${G014_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${G014_OK:-0}" != "1" ]] && return 1
+  [[ "${G014_SKIP_OPEN:-0}" == "1" ]] && return 1
+  [[ "${G014_WEEKLY_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_console_reviewer() {
+  echo "-----> console reviewer (014) <----"
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/014-latest-context.txt"
+  prepare_014_preflight_context "$ctx" 1
+  echo "----- 014 preflight digest: $ctx"
+  if [[ "${G014_SKIP_OPEN:-0}" == "1" ]]; then
+    echo "----- console reviewer (014) (skip: ${G014_OPEN_CONSOLE_ISSUES:-?} open console-error issue(s) — avoid duplicates)"
+    echo "----- Override only with AGENT_014_ALLOW_WITH_OPEN=1 (still prefer fixing open issues first)"
+    return 0
+  fi
+  if should_run_014_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- console reviewer (014) (skip: cursor-agent not on PATH)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- console reviewer (014) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 014: Read the preflight digest first (absolute path): $ctx
+Then follow 014-console-reviewer.md — if open console-error issues, stop (dedupe). Else run front/scripts/test-console-clean.mjs with CONSOLE_CLEAN_JSON under tmp/, open at most 3 console-error issues for new fingerprints (body key console-review: <fp>), or stamp CLEAN. Stamp agents2/014-console-reviewer/time-of-last-review.txt. Do your job."
+    run_agent "console reviewer (014)" \
+      "true" \
+      "014-console-reviewer.md" \
+      "$msg" \
+      "console"
+  else
+    if [[ "${G014_WEEKLY_DUE:-0}" != "1" ]]; then
+      echo "----- console reviewer (014) (skip: weekly not due; days=${G014_DAYS_SINCE_LAST_REVIEW:-?})"
+    else
+      echo "----- console reviewer (014) (skip: preflight not OK)"
+    fi
+    echo "----- Override: AGENT_CONSOLE_REVIEWER_ALWAYS=1 or AGENT_014_SKIP_PREFLIGHT=1"
+  fi
+}
+
+# G015_* set by scripts/code-reviewer-preflight.sh
+prepare_015_preflight_context() {
+  local ctx="$1"
+  G015_OK=0
+  G015_DAYS_SINCE_LAST_REVIEW=999
+  G015_WEEKLY_DUE=0
+  G015_OPEN_CODE_REVIEW_ISSUES=0
+  G015_SKIP_OPEN=0
+  if [[ ! -f "$CODE_REVIEW_PREFLIGHT" ]]; then
+    echo "G015 preflight script missing: $CODE_REVIEW_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  CODE_REVIEWER_PREFLIGHT_READONLY=1 POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" \
+    bash "$CODE_REVIEW_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      G015_OK=*) eval "$line" 2>/dev/null || true ;;
+      G015_DAYS_SINCE_LAST_REVIEW=*) eval "$line" 2>/dev/null || true ;;
+      G015_WEEKLY_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G015_OPEN_CODE_REVIEW_ISSUES=*) eval "$line" 2>/dev/null || true ;;
+      G015_SKIP_OPEN=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G015_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_015_cursor_agent() {
+  if [[ "${AGENT_CODE_REVIEWER_ALWAYS:-0}" == "1" ]]; then
+    [[ "${G015_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  fi
+  [[ "${AGENT_015_SKIP_PREFLIGHT:-0}" == "1" ]] && {
+    [[ "${G015_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${G015_OK:-0}" != "1" ]] && return 1
+  [[ "${G015_SKIP_OPEN:-0}" == "1" ]] && return 1
+  [[ "${G015_WEEKLY_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_code_reviewer() {
+  echo "-----> code reviewer (015) <----"
+  apply_agent_loop_mode
+  local ctx="${AGENT_LOOP_TMP}/015-latest-context.txt"
+  prepare_015_preflight_context "$ctx"
+  echo "----- 015 preflight digest: $ctx"
+  if [[ "${G015_SKIP_OPEN:-0}" == "1" ]]; then
+    echo "----- code reviewer (015) (skip: ${G015_OPEN_CODE_REVIEW_ISSUES:-?} open code-review issue(s) — avoid duplicates)"
+    echo "----- Override only with AGENT_015_ALLOW_WITH_OPEN=1 (still prefer fixing open issues first)"
+    return 0
+  fi
+  if should_run_015_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- code reviewer (015) (skip: cursor-agent not on PATH)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- code reviewer (015) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 015: Read the preflight digest first (absolute path): $ctx
+Then follow 015-code-reviewer.md — if open code-review issues, stop (dedupe). Else review recent commits/paths in the digest (security, concrete bugs, real duplication). Open at most 2 code-review issues (body key code-review: <fp>) or stamp CLEAN. Think before filing. Stamp agents2/015-code-reviewer/time-of-last-review.txt. Do your job."
+    run_agent "code reviewer (015)" \
+      "true" \
+      "015-code-reviewer.md" \
+      "$msg" \
+      "code-review"
+  else
+    if [[ "${G015_WEEKLY_DUE:-0}" != "1" ]]; then
+      echo "----- code reviewer (015) (skip: weekly not due; days=${G015_DAYS_SINCE_LAST_REVIEW:-?})"
+    else
+      echo "----- code reviewer (015) (skip: preflight not OK)"
+    fi
+    echo "----- Override: AGENT_CODE_REVIEWER_ALWAYS=1 or AGENT_015_SKIP_PREFLIGHT=1"
+  fi
+}
+
 step_feat() {
   if ! any_root_task_glob 'FEAT-*.md'; then
     echo "----- feature coding (FEAT) (skip: no FEAT-*.md — no sync, no agent)"
@@ -1145,6 +1355,22 @@ step_closing_review() {
     "closing"
 }
 
+# Prune old wip/agent-host-autoshelve-* remotes (keep newest AGENT_AUTOSHELVE_KEEP, default 2).
+step_autoshelve_prune() {
+  if [[ "${AGENT_AUTOSHELVE_PRUNE:-1}" == "0" ]]; then
+    echo "----- autoshelve prune (skip: AGENT_AUTOSHELVE_PRUNE=0)"
+    return 0
+  fi
+  local script="${REPO_ROOT}/scripts/prune-agent-host-autoshelve-branches.sh"
+  if [[ ! -f "$script" ]]; then
+    echo "----- autoshelve prune (skip: missing ${script})" >&2
+    return 0
+  fi
+  echo "-----> autoshelve prune <----"
+  bash "$script" || echo "----- autoshelve prune: WARN non-zero exit" >&2
+  return 0
+}
+
 # 009 — promote development → master on a daily cadence (shell only; no cursor-agent).
 # Pushing master triggers Deploy to amvara9. See scripts/promote-development-to-master.sh.
 step_daily_promote() {
@@ -1264,6 +1490,8 @@ run_full_cycle() {
   run_step "008 enhancement reviewer" step_enhancement_reviewer
   run_step "011 upstream monitor" step_upstream_monitor
   run_step "013 weekly blog" step_weekly_blog
+  run_step "014 console reviewer" step_console_reviewer
+  run_step "015 code reviewer" step_code_reviewer
   run_step "006b feat stale-reject" step_feat_stale_reject
   local i=0
   local has_feat has_actionable_feat
@@ -1289,7 +1517,16 @@ run_full_cycle() {
       fi
       break
     fi
+    # Prevent mid-batch autoshelve thrash: commit (or stop FEAT) when dirt is high.
+    if ! feat_dirt_gate_ok; then
+      break
+    fi
     run_step "006 feature coder ($((i + 1))/5)" step_feat
+    # Commit after each FEAT so the next sync_repo cannot shelve a stacked dirty tree.
+    if [[ "${AGENT_FEAT_COMMIT_AFTER:-1}" != "0" ]] && has_pos_repo_uncommitted_changes; then
+      echo "----- feature coding (FEAT): post-FEAT committer (AGENT_FEAT_COMMIT_AFTER=1)" >&2
+      run_step "007 committer (after FEAT $((i + 1)))" step_committer
+    fi
     ((i++)) || true
   done
   run_step "002 coder" step_coder
@@ -1297,6 +1534,7 @@ run_full_cycle() {
   run_step "003 tester" step_tester
   run_step "004 closing reviewer" step_closing_review
   run_step "007 committer" step_committer
+  run_step "autoshelve prune" step_autoshelve_prune
   run_step "009 daily promote" step_daily_promote
 }
 
@@ -1312,6 +1550,8 @@ Usage: $(basename "$0") [COMMAND]
     enhancement, enhance, 008  Enhancement reviewer (weekly docs/demo/queue sweep → FEAT-0 / NEW-0)
     upstream, 011            Upstream monitor (URY, FloCafe, OrderRestro, TastyIgniter → POS issues)
     blog, weekly-blog, 013   Weekly CHANGELOG digest → front/public/news/ (or needs-human ask)
+    console, console-review, 014  Weekly browser console scan → console-error issues (skip if any open)
+    code-review, code, 015   Weekly senior code review → code-review issues (skip if any open)
     feat, feature   Feature coder (FEAT-*.md in agents2/tasks/)
     feat-stale-reject, stale-reject, 006b  Reject waiting FEATs with no human reply ≥ AGENT_FEAT_WAITING_REJECT_DAYS
     coder           Coder (NEW-*.md or WIP-*.md; prompt agents2/002-coder/CODER.md)
@@ -1332,6 +1572,9 @@ Environment:
   AGENT_PROMOTE_WINDOW_START / END / TZ  Night window bounds (HH:MM end exclusive; TZ IANA name).
   AGENT_PROMOTE_FORCE=1      Human ship-now: bypass cadence and night window (still no-ops if already up to date).
   AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), skip 24h cadence for CLOSED security / production-urgent issues; night window still applies.
+  AGENT_AUTOSHELVE_PRUNE     If 0, skip pruning wip/agent-host-autoshelve-* remotes (default: 1).
+  AGENT_AUTOSHELVE_KEEP      Keep newest N autoshelve remotes (default: 2).
+  AGENT_AUTOSHELVE_PRUNE_DRY_RUN  If 1, list deletes only.
   AGENT_GIT_SYNC             If 0, skip git fetch/pull before each step (default: 1).
   AGENT_LOOP_TMP             Directory for 001 preflight digest (default: \$TMPDIR/pos-agent-loop).
   AGENT_GH_REPO              Repo for gh issue list and security-advisories API (default: satisfecho/pos).
@@ -1358,6 +1601,10 @@ Environment:
   AGENT_011_SKIP_PREFLIGHT         If 1, always invoke 011 (legacy always-run).
   AGENT_WEEKLY_BLOG_ALWAYS         If 1, always invoke 013 cursor-agent.
   AGENT_013_SKIP_PREFLIGHT         If 1, always invoke 013 (legacy always-run).
+  AGENT_CODE_REVIEWER_ALWAYS       If 1, always invoke 015 cursor-agent (still skips when open code-review issues).
+  AGENT_015_SKIP_PREFLIGHT         If 1, always invoke 015 (legacy always-run; still respects open-issue skip).
+  AGENT_015_ALLOW_WITH_OPEN        If 1, allow 015 even when open code-review issues exist.
+  AGENT_015_LOOKBACK_DAYS          Commits listed in 015 digest (default 7).
   UPSTREAM_WATCH_INTERVAL_DAYS     Days between GitHub scans (default: 7, from config/upstream-watch.json).
   UPSTREAM_WATCH_FORCE             If 1, preflight scans GitHub even when the interval has not elapsed.
   AGENT_ENHANCEMENT_REVIEWER_ALWAYS  If 1, always invoke 008 cursor-agent.
@@ -1373,7 +1620,7 @@ Docker / app stack: start separately from repo root with ./run.sh -dev
 
 Git: FEAT/NEW-WIP/tester/closing/committer run scripts/git-sync-development.sh only when that step has work (queue or uncommitted changes). 001 syncs when its gate opens.
 
-Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
+Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
 EOF
 }
 
@@ -1388,6 +1635,8 @@ if [[ -n "${1:-}" ]]; then
     enhancement | enhance | 008) step_enhancement_reviewer ;;
     upstream | 011) step_upstream_monitor ;;
     blog | weekly-blog | 013) step_weekly_blog ;;
+    console | console-review | 014) step_console_reviewer ;;
+    code-review | code | 015) step_code_reviewer ;;
     feat | feature) step_feat ;;
     feat-stale-reject | stale-reject | 006b) step_feat_stale_reject ;;
     coder) step_coder ;;

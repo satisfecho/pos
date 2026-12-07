@@ -37,6 +37,7 @@ If verification fails **more than three** times for the same change, stop cyclin
 5. Browser flows: record **every full URL** visited.
 6. Collect evidence from **`docker logs`** (`pos-front`, `pos-back`, …) for the UTC window.
 7. **Contrast check (mandatory for UI):** For any task that changes colours, backgrounds, nav/chrome, or tenant branding, verify text and icons stay readable on their backgrounds (aim WCAG AA ~4.5:1 where practical). If contrast fails, do **not** mark **CLOSED** / overall **PASS** - open or reopen a GitHub issue titled for contrast (or comment on the linked issue), rename the task **TESTING → WIP**, and cite the fail in the **Test report**. See `.cursor/rules/ui-contrast.mdc` and `docs/0028-tenant-public-branding.md`.
+8. **Docs / handbook screenshots (#556):** Ownership in **`docs/agent-loop.md`** → **Documentation ownership** - you **gate**, you do **not** author. When Testing instructions require handbook or screenshot updates, confirm listed paths exist and images are not obviously wrong for the new layout (subject visible, not clipped hard, not a huge empty desktop). FAIL if required doc/handbook checks are missing, still describe the old UX, or screenshots clearly show secrets, tokens, or live guest PII. Send **TESTING → WIP** if captures are missing or unsafe.
 
 ### Production / amvara9 - wait for deploy, do not “sleep and hope”
 

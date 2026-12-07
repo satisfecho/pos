@@ -1,8 +1,32 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.service';
+
+/** Active first; then last_used_at desc (never/null last); then created_at desc. */
+export function sortMcpKeys(rows: McpKey[]): McpKey[] {
+  return [...rows].sort((a, b) => {
+    if (a.active !== b.active) {
+      return a.active ? -1 : 1;
+    }
+    const au = a.last_used_at ? Date.parse(a.last_used_at) : 0;
+    const bu = b.last_used_at ? Date.parse(b.last_used_at) : 0;
+    if (au !== bu) {
+      return bu - au;
+    }
+    const ac = a.created_at ? Date.parse(a.created_at) : 0;
+    const bc = b.created_at ? Date.parse(b.created_at) : 0;
+    return bc - ac;
+  });
+}
 
 @Component({
   selector: 'app-mcp-settings',
@@ -14,6 +38,15 @@ import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.
       <div class="section-header">
         <h2>{{ 'SETTINGS.MCP_TITLE' | translate }}</h2>
         <p>{{ 'SETTINGS.MCP_SUBTITLE' | translate }}</p>
+        <div class="agents-block" data-testid="mcp-supported-agents">
+          <p class="hint agents-heading">{{ 'SETTINGS.MCP_AGENTS_HEADING' | translate }}</p>
+          <ul class="agent-list">
+            <li data-testid="mcp-agents-oss">{{ 'SETTINGS.MCP_AGENTS_OSS' | translate }}</li>
+            <li data-testid="mcp-agents-commercial">
+              {{ 'SETTINGS.MCP_AGENTS_COMMERCIAL' | translate }}
+            </li>
+          </ul>
+        </div>
       </div>
 
       @if (loading()) {
@@ -136,20 +169,17 @@ import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.
           <p class="hint">{{ 'SETTINGS.MCP_KEYS_EMPTY' | translate }}</p>
         } @else {
           <ul class="key-list" data-testid="mcp-key-list">
-            @for (k of keys(); track k.id) {
-              <li [class.revoked]="!k.active">
+            @for (k of activeKeys(); track k.id) {
+              <li data-testid="mcp-key-active">
                 <div>
                   <strong>{{ k.name }}</strong>
                   <span class="hint"> · {{ k.scope }} · {{ k.token_prefix }}…</span>
-                  @if (!k.active) {
-                    <span class="bad"> {{ 'SETTINGS.MCP_REVOKED' | translate }}</span>
-                  }
                   <div class="hint">
                     {{ 'SETTINGS.MCP_LAST_USED' | translate }}:
                     {{ k.last_used_at ? (k.last_used_at | date: 'medium') : ('SETTINGS.MCP_NEVER' | translate) }}
                   </div>
                 </div>
-                @if (settings()!.can_manage_keys && k.active) {
+                @if (settings()!.can_manage_keys) {
                   <div class="btn-row">
                     <button type="button" class="btn btn-sm btn-secondary" (click)="rotateKey(k)">
                       {{ 'SETTINGS.MCP_ROTATE' | translate }}
@@ -160,6 +190,24 @@ import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.
                   </div>
                 }
               </li>
+            }
+            @if (revokedKeys().length > 0) {
+              <li class="revoked-heading" data-testid="mcp-revoked-heading">
+                <strong>{{ 'SETTINGS.MCP_REVOKED_HEADING' | translate }}</strong>
+              </li>
+              @for (k of revokedKeys(); track k.id) {
+                <li class="revoked" data-testid="mcp-key-revoked">
+                  <div>
+                    <strong>{{ k.name }}</strong>
+                    <span class="hint"> · {{ k.scope }} · {{ k.token_prefix }}…</span>
+                    <span class="bad"> {{ 'SETTINGS.MCP_REVOKED' | translate }}</span>
+                    <div class="hint">
+                      {{ 'SETTINGS.MCP_LAST_USED' | translate }}:
+                      {{ k.last_used_at ? (k.last_used_at | date: 'medium') : ('SETTINGS.MCP_NEVER' | translate) }}
+                    </div>
+                  </div>
+                </li>
+              }
             }
           </ul>
         }
@@ -202,6 +250,22 @@ import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.
         display: flex;
         align-items: center;
         gap: 0.5rem;
+      }
+      .agents-block {
+        margin-top: 0.75rem;
+      }
+      .agents-heading {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+      }
+      .agent-list {
+        margin: 0;
+        padding-left: 1.25rem;
+        color: var(--color-muted, #666);
+        font-size: 0.9rem;
+      }
+      .agent-list li {
+        margin: 0.15rem 0;
       }
       .form-card {
         margin: 1rem 0;
@@ -257,6 +321,14 @@ import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.
       .key-list li.revoked {
         opacity: 0.65;
       }
+      .key-list li.revoked-heading {
+        display: block;
+        padding: 1rem 0 0.35rem;
+        border-bottom: none;
+        opacity: 1;
+        color: var(--color-muted, #666);
+        font-size: 0.9rem;
+      }
       .hint {
         color: var(--color-muted, #666);
         font-size: 0.9rem;
@@ -298,7 +370,12 @@ export class McpSettingsComponent implements OnInit {
   revealedConfigJson = signal<string | null>(null);
   copied = signal(false);
 
-  newName = 'Claude read';
+  /** Active keys only (already sorted). */
+  activeKeys = computed(() => this.keys().filter((k) => k.active));
+  /** Revoked keys only (already sorted after active). */
+  revokedKeys = computed(() => this.keys().filter((k) => !k.active));
+
+  newName = 'MCP read';
   newScope = 'mcp:read';
 
   ngOnInit(): void {
@@ -329,7 +406,7 @@ export class McpSettingsComponent implements OnInit {
 
   loadKeys(): void {
     this.api.listMcpKeys().subscribe({
-      next: (rows) => this.keys.set(rows || []),
+      next: (rows) => this.keys.set(sortMcpKeys(rows || [])),
       error: () => this.keys.set([]),
     });
   }

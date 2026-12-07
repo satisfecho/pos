@@ -203,7 +203,25 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
                 </div>
                 <div class="card-body">
                   <div>{{ 'RESERVATIONS.PARTY_SIZE' | translate }}: {{ w.party_size }}</div>
-                  <div>{{ w.customer_phone }}</div>
+                  @if (w.customer_phone) {
+                    <div>{{ w.customer_phone }}</div>
+                  }
+                  @if (w.customer_email) {
+                    <div>{{ w.customer_email }}</div>
+                  }
+                  @if (w.notify_whatsapp || w.notify_email) {
+                    <div class="res-meta">
+                      @if (w.notify_whatsapp) {
+                        <span>{{ 'WAITER_FLOOR.NOTIFY_WHATSAPP' | translate }}</span>
+                      }
+                      @if (w.notify_whatsapp && w.notify_email) {
+                        <span> · </span>
+                      }
+                      @if (w.notify_email) {
+                        <span>{{ 'WAITER_FLOOR.NOTIFY_EMAIL' | translate }}</span>
+                      }
+                    </div>
+                  }
                   @if (w.created_at) {
                     <div class="res-meta">{{ 'RESERVATIONS.WL_JOINED' | translate }}: {{ formatWaitlistTime(w.created_at) }}</div>
                   }
@@ -214,10 +232,11 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
                 @if (canWrite() && (w.status === 'waiting' || w.status === 'notified')) {
                   <div class="card-actions">
                     @if (w.status === 'waiting') {
+                      <button class="btn btn-ghost btn-sm" (click)="notifyWaitlistEntry(w)">{{ 'RESERVATIONS.WL_NOTIFY' | translate }}</button>
                       <button class="btn btn-ghost btn-sm" (click)="updateWaitlistStatus(w, 'notified')">{{ 'RESERVATIONS.WL_MARK_NOTIFIED' | translate }}</button>
                     }
                     <button class="btn btn-ghost btn-sm" (click)="convertWaitlistToReservation(w)">{{ 'RESERVATIONS.WL_BOOK_TABLE' | translate }}</button>
-                    <button class="btn btn-ghost btn-sm" (click)="updateWaitlistStatus(w, 'seated')">{{ 'RESERVATIONS.WL_MARK_SEATED' | translate }}</button>
+                    <button class="btn btn-ghost btn-sm" (click)="openWaitlistSeat(w)" [attr.data-testid]="'reservations-wl-seat-' + w.id">{{ 'RESERVATIONS.WL_MARK_SEATED' | translate }}</button>
                     <button class="btn btn-ghost btn-sm no-show-btn" (click)="updateWaitlistStatus(w, 'no_show')">{{ 'RESERVATIONS.NO_SHOW' | translate }}</button>
                     <button class="btn btn-ghost btn-sm danger" (click)="updateWaitlistStatus(w, 'cancelled')">{{ 'RESERVATIONS.CANCEL' | translate }}</button>
                   </div>
@@ -442,6 +461,38 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
         </div>
       }
 
+      <!-- Waitlist seat modal (#561): requires table -->
+      @if (waitlistToSeat(); as wlSeat) {
+        <div class="modal-overlay" data-testid="reservations-wl-seat-modal">
+          <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h3>{{ 'WAITER_FLOOR.WAITLIST_SEAT_TITLE' | translate }}</h3>
+              <button type="button" class="close-btn" (click)="closeWaitlistSeatModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="modal-body">
+              <p>{{ wlSeat.customer_name }} · {{ 'RESERVATIONS.PARTY_SIZE' | translate }}: {{ wlSeat.party_size }}</p>
+              <div class="table-list">
+                @for (t of availableTablesForWaitlistSeat(); track t.id) {
+                  <button
+                    type="button"
+                    class="table-option"
+                    (click)="seatWaitlistAt(t.id!)"
+                    [attr.data-testid]="'reservations-wl-seat-table-' + t.id"
+                  >
+                    {{ t.name }} ({{ t.seat_count }} {{ 'TABLES.SEATS' | translate | lowercase }})
+                  </button>
+                }
+              </div>
+              @if (availableTablesForWaitlistSeat().length === 0) {
+                <p class="no-tables">{{ 'RESERVATIONS.NO_AVAILABLE_TABLES' | translate }}</p>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
       <!-- Cancel confirm -->
       @if (reservationToCancel()) {
         <app-confirmation-modal
@@ -564,6 +615,10 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   waitlistFilterPhone = '';
   waitlistFilterStatus = '';
   tablesWithStatus = signal<CanvasTable[]>([]);
+  /** Waitlist Seat dialog guest (#561). */
+  waitlistToSeat = signal<WaitingListEntry | null>(null);
+  /** When Book table opened from waitlist; cleared after create (#561). */
+  convertingWaitlistId = signal<number | null>(null);
   filterDate = '';
   filterPhone = '';
   filterStatus = '';
@@ -729,7 +784,51 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   }
 
   updateWaitlistStatus(entry: WaitingListEntry, status: WaitingListStatus) {
+    if (status === 'seated') {
+      this.openWaitlistSeat(entry);
+      return;
+    }
     this.api.updateWaitingListStatus(entry.id, status).subscribe({
+      next: () => this.loadWaitlist(),
+      error: () => {},
+    });
+  }
+
+  openWaitlistSeat(entry: WaitingListEntry) {
+    this.waitlistToSeat.set(entry);
+    this.loadTables();
+  }
+
+  closeWaitlistSeatModal() {
+    this.waitlistToSeat.set(null);
+  }
+
+  availableTablesForWaitlistSeat = computed(() => {
+    const w = this.waitlistToSeat();
+    const tables = this.tablesWithStatus();
+    if (!w) return [];
+    return tables.filter(
+      (t) =>
+        (t.status === 'available' || t.status === 'reserved') &&
+        (t.seat_count ?? 0) >= w.party_size,
+    );
+  });
+
+  seatWaitlistAt(tableId: number) {
+    const w = this.waitlistToSeat();
+    if (!w) return;
+    this.api.updateWaitingListStatus(w.id, 'seated', { table_id: tableId }).subscribe({
+      next: () => {
+        this.closeWaitlistSeatModal();
+        this.loadWaitlist();
+        this.loadTables();
+      },
+      error: () => {},
+    });
+  }
+
+  notifyWaitlistEntry(entry: WaitingListEntry) {
+    this.api.notifyWaitingListEntry(entry.id).subscribe({
       next: () => this.loadWaitlist(),
       error: () => {},
     });
@@ -739,12 +838,10 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     this.setViewTab('reservations');
     this.openCreate();
     this.formName = entry.customer_name;
-    this.formPhone = entry.customer_phone;
+    this.formPhone = entry.customer_phone || '';
     this.formPartySize = entry.party_size;
-    this.api.updateWaitingListStatus(entry.id, 'seated').subscribe({
-      next: () => this.loadWaitlist(),
-      error: () => {},
-    });
+    // Do not mark seated without a table (#561). After reservation create, cancel waitlist row.
+    this.convertingWaitlistId.set(entry.id);
   }
 
   load() {
@@ -986,6 +1083,7 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     this.editingReservation.set(null);
     this.formFloorId = null;
     this.prefillMessage.set(null);
+    this.convertingWaitlistId.set(null);
   }
 
   saveReservation() {
@@ -1101,7 +1199,20 @@ export class ReservationsComponent implements OnInit, OnDestroy {
       });
     } else {
       this.api.createReservation(payload).subscribe({
-        next: () => { this.closeForm(); this.load(); this.loadTables(); },
+        next: () => {
+          const wlId = this.convertingWaitlistId();
+          this.convertingWaitlistId.set(null);
+          this.closeForm();
+          this.load();
+          this.loadTables();
+          // Book table from waitlist: leave queue without inventing a seat table (#561).
+          if (wlId != null) {
+            this.api.updateWaitingListStatus(wlId, 'cancelled').subscribe({
+              next: () => this.loadWaitlist(),
+              error: () => this.loadWaitlist(),
+            });
+          }
+        },
         error: (e) => this.formError.set(this.apiErr.fromHttpError(e, 'RESERVATIONS.ERROR_FAILED_CREATE')),
       });
     }

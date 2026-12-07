@@ -59,7 +59,26 @@ def set_tenant_id(tenant_id: int) -> None:
     _tenant_id_ctx.set(tenant_id)
 
 
+# Passkey-only accounts (#517): stored hash never matches a typed password.
+UNUSABLE_PASSWORD_PREFIX = "!webauthn!"
+
+
+def make_unusable_password() -> str:
+    """Return a sentinel hash for accounts that authenticate via passkey only."""
+    import secrets
+
+    return f"{UNUSABLE_PASSWORD_PREFIX}{secrets.token_hex(24)}"
+
+
+def is_password_usable(hashed_password: str | None) -> bool:
+    if not hashed_password:
+        return False
+    return not str(hashed_password).startswith(UNUSABLE_PASSWORD_PREFIX)
+
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    if not is_password_usable(hashed_password):
+        return False
     try:
         return bcrypt.checkpw(
             plain_password.encode("utf-8"), hashed_password.encode("utf-8")

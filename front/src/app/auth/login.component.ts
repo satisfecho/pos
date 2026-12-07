@@ -10,6 +10,13 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LegalLinksComponent } from '../shared/legal-links.component';
 import { resolveStaffHomePath } from '../shared/staff-home';
 import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
+import {
+  createPasskey,
+  getPasskey,
+  PASSKEY_SETUP_OFFER_KEY,
+  PASSKEY_SETUP_SKIP_KEY,
+  webauthnSupported,
+} from './webauthn.util';
 
 @Component({
   selector: 'app-login',
@@ -41,7 +48,42 @@ import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
           </div>
         }
 
-        @if (showOtpStep()) {
+        @if (showPasskeySetupStep()) {
+          <div data-testid="login-passkey-setup" class="passkey-setup">
+            <p class="otp-prompt">{{ 'AUTH.PASSKEY_SETUP_TITLE' | translate }}</p>
+            <p class="otp-recovery-hint">{{ 'AUTH.PASSKEY_SETUP_HINT' | translate }}</p>
+            @if (error()) {
+              <div class="error-banner">{{ error() }}</div>
+            }
+            @if (passkeySetupSuccess()) {
+              <div class="success-banner" data-testid="login-passkey-setup-success">
+                {{ 'AUTH.PASSKEY_SETUP_SUCCESS' | translate }}
+              </div>
+              <button type="button" class="btn-submit" (click)="finishPasskeySetupAndContinue()">
+                {{ 'AUTH.PASSKEY_SETUP_CONTINUE' | translate }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-submit"
+                data-testid="login-passkey-setup-register"
+                [disabled]="loading()"
+                (click)="registerPasskeyFromLogin()"
+              >
+                {{ loading() ? ('AUTH.PASSKEY_SETUP_REGISTERING' | translate) : ('AUTH.PASSKEY_SETUP_REGISTER' | translate) }}
+              </button>
+              <button
+                type="button"
+                class="btn-back"
+                data-testid="login-passkey-setup-skip"
+                [disabled]="loading()"
+                (click)="skipPasskeySetup()"
+              >
+                {{ 'AUTH.PASSKEY_SETUP_SKIP' | translate }}
+              </button>
+            }
+          </div>
+        } @else if (showOtpStep()) {
           <p class="otp-prompt">{{ 'AUTH.OTP_ENTER_CODE' | translate }}</p>
           <p class="otp-recovery-hint">{{ 'AUTH.OTP_RECOVERY_HINT' | translate }}</p>
           <form (ngSubmit)="onSubmitOtp()">
@@ -124,6 +166,21 @@ import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
           <button type="submit" class="btn-submit" [disabled]="loading()">
             {{ loading() ? ('AUTH.SIGNING_IN' | translate) : ('AUTH.SIGN_IN' | translate) }}
           </button>
+
+          @if (passkeysAvailable()) {
+            <div class="auth-divider" aria-hidden="true">
+              <span>{{ 'AUTH.OR' | translate }}</span>
+            </div>
+            <button
+              type="button"
+              class="btn-passkey"
+              data-testid="login-passkey"
+              [disabled]="loading()"
+              (click)="onPasskeyLogin()"
+            >
+              {{ loading() ? ('AUTH.SIGNING_IN' | translate) : ('AUTH.SIGN_IN_PASSKEY' | translate) }}
+            </button>
+          }
         </form>
         }
 
@@ -373,6 +430,48 @@ import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
       font-size: 0.8125rem;
     }
 
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-4) 0;
+      color: var(--color-text-muted);
+      font-size: 0.8125rem;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border, #ddd);
+    }
+    .btn-passkey {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border, #ccc);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+    .btn-passkey:hover:not(:disabled) {
+      background: var(--color-bg);
+    }
+    .btn-passkey:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .passkey-setup .success-banner {
+      background: rgba(22, 163, 74, 0.12);
+      color: var(--color-success, #15803d);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      margin-bottom: var(--space-4);
+    }
+
   `]
 })
 export class LoginComponent implements OnInit {
@@ -388,6 +487,12 @@ export class LoginComponent implements OnInit {
   legalPrivacyUrl = signal<string | null>(null);
   selectedTenant = signal<TenantSummary | null>(null);
   selectedTenantLogoUrl = signal<string | null>(null);
+  passkeysAvailable = signal(false);
+  /** Flow A: user tried passkey with no credential; register after password login. */
+  pendingPasskeyRegister = signal(false);
+  showPasskeySetupStep = signal(false);
+  passkeySetupSuccess = signal(false);
+  private postAuthUser: User | null = null;
 
   ngOnInit(): void {
     this.api.getPublicLegalUrls().subscribe({
@@ -398,6 +503,12 @@ export class LoginComponent implements OnInit {
       error: () => {},
     });
     this.loadSelectedTenant();
+    if (webauthnSupported()) {
+      this.api.getWebAuthnConfig().subscribe({
+        next: (c) => this.passkeysAvailable.set(!!c.enabled),
+        error: () => this.passkeysAvailable.set(false),
+      });
+    }
   }
 
   error = signal<string>('');
@@ -474,30 +585,7 @@ export class LoginComponent implements OnInit {
     this.api.login(username, password, isNaN(id as number) ? undefined : id, undefined, captcha).subscribe({
       next: () => {
         this.clearCaptcha();
-        this.api.checkAuth().subscribe(user => {
-          if (user?.role === 'courier') {
-            void this.router.navigate(['/courier']);
-          } else if (user?.provider_id != null) {
-            void this.router.navigate(['/provider']);
-          } else if (user?.tenant_id != null) {
-            this.api.getSaasSubscription().subscribe({
-              next: (sub) => {
-                if (sub.enabled && !sub.has_access) {
-                  this.loading.set(false);
-                  void this.router.navigate(['/paywall']);
-                } else {
-                  this.navigateStaffHome(user);
-                }
-              },
-              error: () => {
-                this.navigateStaffHome(user);
-              },
-            });
-          } else {
-            this.loading.set(false);
-            void this.router.navigate([this.homePathForUser(user)]);
-          }
-        });
+        this.afterAuthSuccess();
       },
       error: (err) => {
         this.loading.set(false);
@@ -515,6 +603,199 @@ export class LoginComponent implements OnInit {
         }
       },
     });
+  }
+
+  async onPasskeyLogin(): Promise<void> {
+    this.syncLoginFieldsFromDom();
+    const emailCtrl = this.form.get('username');
+    emailCtrl?.markAsTouched();
+    if (emailCtrl?.invalid) {
+      this.error.set(this.translate.instant('AUTH.INVALID_EMAIL'));
+      return;
+    }
+    const email = (emailCtrl?.value || '').trim();
+    if (!email) return;
+
+    this.error.set('');
+    this.loading.set(true);
+    const tenantId = this.route.snapshot.queryParams['tenant'];
+    const id = tenantId != null ? parseInt(tenantId, 10) : undefined;
+    const tenantOpt = isNaN(id as number) ? undefined : id;
+
+    try {
+      const opts = await new Promise<{
+        challenge_id: string;
+        publicKey: Record<string, unknown>;
+        has_credentials: boolean;
+      }>((resolve, reject) => {
+        this.api.webAuthnLoginOptions(email, tenantOpt).subscribe({ next: resolve, error: reject });
+      });
+      if (!opts.has_credentials) {
+        // Flow A: no dead WebAuthn loop — guide to password, then register after login.
+        this.pendingPasskeyRegister.set(true);
+        this.loading.set(false);
+        this.error.set(this.translate.instant('AUTH.PASSKEY_NONE_USE_PASSWORD'));
+        document.getElementById('password')?.focus();
+        return;
+      }
+      const credential = await getPasskey(opts.publicKey);
+      await new Promise<void>((resolve, reject) => {
+        this.api.webAuthnLoginVerify(opts.challenge_id, credential, tenantOpt).subscribe({
+          next: () => resolve(),
+          error: reject,
+        });
+      });
+      this.afterAuthSuccess();
+    } catch (err: unknown) {
+      this.loading.set(false);
+      const e = err as { status?: number; error?: unknown; message?: string };
+      if (e?.message === 'webauthn_cancelled' || (err instanceof DOMException && err.name === 'NotAllowedError')) {
+        this.error.set(this.translate.instant('AUTH.PASSKEY_CANCELLED'));
+      } else {
+        this.error.set(this.apiErr.fromHttpError(e, 'AUTH.PASSKEY_LOGIN_FAILED'));
+      }
+    }
+  }
+
+  private afterAuthSuccess(): void {
+    this.api.checkAuth().subscribe((user) => {
+      this.postAuthUser = user ?? null;
+      this.maybeOfferPasskeySetup(user ?? null);
+    });
+  }
+
+  /**
+   * After password/OTP login: offer register-passkey when none exist (#537).
+   * Flow A (pendingPasskeyRegister): always show setup. Flow B: soft prompt once per session.
+   * Couriers/providers skip (staff/owner passkeys only).
+   */
+  private maybeOfferPasskeySetup(user: User | null): void {
+    const force = this.pendingPasskeyRegister();
+    this.pendingPasskeyRegister.set(false);
+
+    const eligibleStaff =
+      !!user &&
+      user.role !== 'courier' &&
+      user.provider_id == null &&
+      user.tenant_id != null;
+
+    if (!eligibleStaff || !this.passkeysAvailable() || !webauthnSupported()) {
+      this.continueAfterAuth(user);
+      return;
+    }
+
+    let skipped = false;
+    try {
+      skipped = sessionStorage.getItem(PASSKEY_SETUP_SKIP_KEY) === '1';
+    } catch {
+      skipped = false;
+    }
+    if (!force && skipped) {
+      this.continueAfterAuth(user);
+      return;
+    }
+
+    this.api.listWebAuthnCredentials().subscribe({
+      next: (rows) => {
+        if ((rows || []).length > 0) {
+          this.continueAfterAuth(user);
+          return;
+        }
+        // Flow A (came from passkey button): blocking setup step on /login.
+        if (force) {
+          this.error.set('');
+          this.passkeySetupSuccess.set(false);
+          this.showPasskeySetupStep.set(true);
+          this.loading.set(false);
+          return;
+        }
+        // Flow B: do not block app entry — flag a soft banner in the staff shell.
+        if (!skipped) {
+          try {
+            sessionStorage.setItem(PASSKEY_SETUP_OFFER_KEY, '1');
+          } catch {
+            /* ignore */
+          }
+        }
+        this.continueAfterAuth(user);
+      },
+      error: () => this.continueAfterAuth(user),
+    });
+  }
+
+  async registerPasskeyFromLogin(): Promise<void> {
+    this.error.set('');
+    this.loading.set(true);
+    try {
+      const opts = await new Promise<{ challenge_id: string; publicKey: Record<string, unknown> }>(
+        (resolve, reject) => {
+          this.api.webAuthnRegisterOptions().subscribe({ next: resolve, error: reject });
+        },
+      );
+      const credential = await createPasskey(opts.publicKey);
+      await new Promise<void>((resolve, reject) => {
+        this.api.webAuthnRegisterVerify(opts.challenge_id, credential).subscribe({
+          next: () => resolve(),
+          error: reject,
+        });
+      });
+      this.loading.set(false);
+      this.passkeySetupSuccess.set(true);
+    } catch (err: unknown) {
+      this.loading.set(false);
+      const e = err as { message?: string };
+      if (e?.message === 'webauthn_cancelled' || (err instanceof DOMException && err.name === 'NotAllowedError')) {
+        // Stay logged in; clear message and remain on setup so they can skip or retry.
+        this.error.set(this.translate.instant('AUTH.PASSKEY_CANCELLED'));
+      } else {
+        this.error.set(this.apiErr.fromHttpError(err as { error?: unknown; status?: number }, 'AUTH.PASSKEY_SETUP_FAILED'));
+      }
+    }
+  }
+
+  skipPasskeySetup(): void {
+    try {
+      sessionStorage.setItem(PASSKEY_SETUP_SKIP_KEY, '1');
+    } catch {
+      /* ignore quota / private mode */
+    }
+    this.showPasskeySetupStep.set(false);
+    this.continueAfterAuth(this.postAuthUser);
+  }
+
+  finishPasskeySetupAndContinue(): void {
+    try {
+      sessionStorage.removeItem(PASSKEY_SETUP_SKIP_KEY);
+    } catch {
+      /* ignore */
+    }
+    this.showPasskeySetupStep.set(false);
+    this.continueAfterAuth(this.postAuthUser);
+  }
+
+  private continueAfterAuth(user: User | null | undefined): void {
+    if (user?.role === 'courier') {
+      void this.router.navigate(['/courier']);
+    } else if (user?.provider_id != null) {
+      void this.router.navigate(['/provider']);
+    } else if (user?.tenant_id != null) {
+      this.api.getSaasSubscription().subscribe({
+        next: (sub) => {
+          if (sub.enabled && !sub.has_access) {
+            this.loading.set(false);
+            void this.router.navigate(['/paywall']);
+          } else {
+            this.navigateStaffHome(user);
+          }
+        },
+        error: () => {
+          this.navigateStaffHome(user);
+        },
+      });
+    } else {
+      this.loading.set(false);
+      void this.router.navigate([this.homePathForUser(user)]);
+    }
   }
 
   /** Load tenant settings then land on staff home (#510). */
@@ -576,30 +857,8 @@ export class LoginComponent implements OnInit {
     this.loading.set(true);
     this.api.loginWithOtp(token, code).subscribe({
       next: () => {
-        this.api.checkAuth().subscribe(user => {
-          if (user?.role === 'courier') {
-            void this.router.navigate(['/courier']);
-          } else if (user?.provider_id != null) {
-            void this.router.navigate(['/provider']);
-          } else if (user?.tenant_id != null) {
-            this.api.getSaasSubscription().subscribe({
-              next: (sub) => {
-                if (sub.enabled && !sub.has_access) {
-                  this.loading.set(false);
-                  void this.router.navigate(['/paywall']);
-                } else {
-                  this.navigateStaffHome(user);
-                }
-              },
-              error: () => {
-                this.navigateStaffHome(user);
-              },
-            });
-          } else {
-            this.loading.set(false);
-            void this.router.navigate([this.homePathForUser(user)]);
-          }
-        });
+        this.showOtpStep.set(false);
+        this.afterAuthSuccess();
       },
       error: (err) => {
         this.loading.set(false);

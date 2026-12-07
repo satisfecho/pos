@@ -27,8 +27,10 @@ cd "$ROOT"
 BLOCK_FILE="${AGENT_GIT_SYNC_BLOCK_FILE:-$ROOT/tmp/agent-git-sync-blocked.txt}"
 CHANGELOG_PARK="${AGENT_GIT_SYNC_CHANGELOG_PARK:-$ROOT/tmp/agent-changelog-unreleased.park}"
 CHANGELOG_HELPER="$ROOT/scripts/git-sync-merge-changelog.py"
-AUTOSHELVE_THRESHOLD="${AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD:-40}"
-AUTOSHELVE_CHANGELOG_MIN="${AGENT_GIT_SYNC_AUTOSHELVE_CHANGELOG_MIN:-20}"
+# Defaults raised after 2026-12-06 thrash (agents left mid-FEAT dirt; sync wiped the queue).
+AUTOSHELVE_THRESHOLD="${AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD:-60}"
+AUTOSHELVE_CHANGELOG_MIN="${AGENT_GIT_SYNC_AUTOSHELVE_CHANGELOG_MIN:-30}"
+AUTOSHELVE_LAST="${AGENT_GIT_SYNC_AUTOSHELVE_LAST:-$ROOT/tmp/agent-autoshelve-last.txt}"
 
 if [[ "${AGENT_GIT_SYNC:-1}" == "0" ]]; then
   exit 0
@@ -190,6 +192,46 @@ changelog_is_dirty() {
     || git ls-files --others --exclude-standard -- CHANGELOG.md 2>/dev/null | grep -qx 'CHANGELOG.md'
 }
 
+# After hard-reset, put agent task queue files back from the shelf branch so
+# FEAT/WIP/UNTESTED work is not lost from the live loop (2026-12-06 thrash).
+restore_task_queue_from_autoshelve() {
+  local branch="$1"
+  local f restored=0
+  [[ -n "$branch" ]] || return 0
+  while IFS= read -r f; do
+    [[ -z "$f" ]] && continue
+    case "$f" in
+      agents2/tasks/FEAT-*|agents2/tasks/WIP-*|agents2/tasks/UNTESTED-*|agents2/tasks/TESTING-*|agents2/tasks/NEW-*|agents2/tasks/CLOSED-*|agents2/tasks/REJECTED-*)
+        ;;
+      *) continue ;;
+    esac
+    [[ "$f" == *.md ]] || continue
+    [[ "$f" == */*/*/* ]] && continue # skip agents2/tasks/done/...
+    if git checkout "$branch" -- "$f" 2>/dev/null; then
+      restored=$((restored + 1))
+    fi
+  done < <(git ls-tree -r --name-only "$branch" -- agents2/tasks/ 2>/dev/null | grep -E '^agents2/tasks/(FEAT|WIP|UNTESTED|TESTING|NEW|CLOSED|REJECTED)-[^/]+\.md$' || true)
+  if (( restored > 0 )); then
+    echo "git-sync-development: restored ${restored} task queue file(s) from ${branch} after autoshelve" >&2
+  fi
+}
+
+write_autoshelve_stamp() {
+  local branch="$1"
+  local n="$2"
+  local now
+  now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  mkdir -p "$(dirname "$AUTOSHELVE_LAST")"
+  {
+    echo "ts=${now}"
+    echo "branch=${branch}"
+    echo "dirty_paths=${n}"
+    echo "threshold=${AUTOSHELVE_THRESHOLD}"
+    echo "cwd=${ROOT}"
+    echo "note=Product code is on the shelf branch. Task queue files were restored onto development when possible. Merge/cherry-pick ${branch} before re-implementing."
+  } >"$AUTOSHELVE_LAST"
+}
+
 # Shelve a runaway dirty agent-host tree so sync/loop can continue.
 maybe_autoshelve_large_dirt() {
   [[ "${AGENT_GIT_SYNC_AUTOSHELVE:-1}" != "0" ]] || return 0
@@ -251,6 +293,7 @@ Autoshelve agent-host dirty tree (${n} paths) for git-sync.
 
 Temporary branch so development can stay syncable. Recover with:
   git checkout ${branch}
+  # or cherry-pick / merge product paths onto development; task queue is restored automatically after reset.
 EOF
 )" || true
   if ! git rev-parse --verify --quiet HEAD >/dev/null; then
@@ -260,9 +303,15 @@ EOF
   git push -u origin "$branch" || echo "git-sync-development: WARN: could not push ${branch}" >&2
   git checkout development
   git reset --hard origin/development
+  restore_task_queue_from_autoshelve "$branch"
+  write_autoshelve_stamp "$branch" "$n"
   rm -f "$CHANGELOG_PARK"
   clear_block_stamp
-  echo "git-sync-development: development hard-reset to origin/development after autoshelve" >&2
+  echo "git-sync-development: development hard-reset to origin/development after autoshelve (see ${AUTOSHELVE_LAST})" >&2
+  # Keep only the newest N shelf backups (default 2).
+  if [[ "${AGENT_AUTOSHELVE_PRUNE:-1}" != "0" ]] && [[ -x "$ROOT/scripts/prune-agent-host-autoshelve-branches.sh" ]]; then
+    bash "$ROOT/scripts/prune-agent-host-autoshelve-branches.sh" || echo "git-sync-development: WARN: autoshelve prune failed" >&2
+  fi
 }
 
 if has_unmerged_paths; then

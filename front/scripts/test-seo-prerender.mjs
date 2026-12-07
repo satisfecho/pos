@@ -29,11 +29,7 @@ const FEATURE_LIMIT = Number(process.env.SEO_FEATURE_LIMIT || 0) || 0;
 const ORIGIN = 'https://satisfecho.de';
 
 /** Paths that intentionally share title/description with another canonical. */
-const TITLE_ALIASES = new Map([
-  ['/en/signup', '/en/register'],
-  ['/de/signup', '/de/register'],
-  ['/es/signup', '/es/register'],
-]);
+const TITLE_ALIASES = new Map();
 
 const SEO_LOCALES = ['en', 'de', 'es'];
 
@@ -104,23 +100,91 @@ function fieldString(objSrc, name, defaults = {}) {
   return (m[1] ?? m[2] ?? m[3] ?? '').replace(/\$\{BRAND\}/g, 'Satisfecho').trim();
 }
 
+function loadRegistryDefaults(src) {
+  const pick = (name) =>
+    new RegExp(`const ${name}\\s*=\\s*\\n?\\s*'([^']+)'`).exec(src)?.[1] ||
+    new RegExp(`const ${name}\\s*=\\s*\\n?\\s*"([^"]+)"`).exec(src)?.[1] ||
+    '';
+  return {
+    DEFAULT_DESCRIPTION: pick('DEFAULT_DESCRIPTION'),
+    DEFAULT_DESCRIPTION_DE: pick('DEFAULT_DESCRIPTION_DE'),
+    DEFAULT_DESCRIPTION_ES: pick('DEFAULT_DESCRIPTION_ES'),
+  };
+}
+
+function copyFromLiteral(objSrc, defaults) {
+  return {
+    title: fieldString(objSrc, 'title', defaults),
+    description: fieldString(objSrc, 'description', defaults),
+    h1: fieldString(objSrc, 'h1', defaults),
+  };
+}
+
+/** Extract `de:` / `es:` object bodies from a `localized: { … }` block. */
+function extractLocalizedLocales(objSrc, defaults) {
+  const locales = {};
+  const locIdx = objSrc.indexOf('localized:');
+  if (locIdx < 0) return locales;
+  const brace = objSrc.indexOf('{', locIdx);
+  if (brace < 0) return locales;
+  let depth = 0;
+  let end = -1;
+  for (let i = brace; i < objSrc.length; i++) {
+    if (objSrc[i] === '{') depth++;
+    else if (objSrc[i] === '}') {
+      depth--;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
+    }
+  }
+  if (end < 0) return locales;
+  const block = objSrc.slice(brace, end + 1);
+  for (const locale of ['de', 'es']) {
+    const marker = `${locale}:`;
+    const mIdx = block.indexOf(marker);
+    if (mIdx < 0) continue;
+    const oStart = block.indexOf('{', mIdx);
+    if (oStart < 0) continue;
+    let d = 0;
+    let oEnd = -1;
+    for (let i = oStart; i < block.length; i++) {
+      if (block[i] === '{') d++;
+      else if (block[i] === '}') {
+        d--;
+        if (d === 0) {
+          oEnd = i;
+          break;
+        }
+      }
+    }
+    if (oEnd < 0) continue;
+    locales[locale] = copyFromLiteral(block.slice(oStart, oEnd + 1), defaults);
+  }
+  return locales;
+}
+
 function loadIndexableStaticPages() {
   const src = readFileSync(join(root, 'src/app/seo/seo-registry.ts'), 'utf8');
-  const defaultDesc =
-    /const DEFAULT_DESCRIPTION\s*=\s*\n?\s*'([^']+)'/.exec(src)?.[1] ||
-    /const DEFAULT_DESCRIPTION\s*=\s*\n?\s*"([^"]+)"/.exec(src)?.[1] ||
-    '';
-  const defaults = { DEFAULT_DESCRIPTION: defaultDesc };
+  const defaults = loadRegistryDefaults(src);
   const body = arrayBodyAfterConst(src, 'STATIC_MARKETING');
   return extractObjectLiterals(body)
     .map((o) => {
       const path = /path:\s*'([^']+)'/.exec(o)?.[1];
       const indexable = /indexable:\s*(true|false)/.exec(o)?.[1] === 'true';
       const renderMode = /renderMode:\s*'([^']+)'/.exec(o)?.[1];
-      const title = fieldString(o, 'title', defaults);
-      const description = fieldString(o, 'description', defaults);
-      const h1 = fieldString(o, 'h1', defaults);
-      return { path, indexable, renderMode, title, description, h1 };
+      const en = copyFromLiteral(o, defaults);
+      const locales = { en, ...extractLocalizedLocales(o, defaults) };
+      return {
+        path,
+        indexable,
+        renderMode,
+        title: en.title,
+        description: en.description,
+        h1: en.h1,
+        locales,
+      };
     })
     .filter((e) => e.path && e.indexable && e.renderMode === 'prerender');
 }
@@ -252,6 +316,14 @@ async function main() {
           `expected ~"${page.description.slice(0, 80)}"`,
       );
     }
+    const htmlLang = (/<html[^>]*\slang=["']([^"']+)["']/i.exec(text) || [])[1] || '';
+    if (htmlLang !== 'en') fail(`${page.path} html lang expected "en" got "${htmlLang}"`);
+    const ogLocale = metaContent(
+      (text.match(/<meta[^>]+property=["']og:locale["'][^>]*>/i) || [])[0] || '',
+    );
+    if (ogLocale && ogLocale !== 'en_US') {
+      fail(`${page.path} og:locale expected "en_US" got "${ogLocale}"`);
+    }
 
     const wantCanon = expectedCanonical(page.path);
     if (canonical !== wantCanon) {
@@ -275,19 +347,69 @@ async function main() {
     pageResults.push({ path: page.path, title, description, h1 });
   }
 
-  // Spot-check /de home has reciprocal hreflang (not only /en).
-  {
-    const { res, text: deHtml } = await fetchText('/de');
-    if (res.status === 200) {
-      const alts = hreflangMap(deHtml);
-      if (!alts.en || !alts.de || !alts.es || !alts['x-default']) {
-        fail('/de missing reciprocal hreflang set');
+  // Locale metadata for de/es (#514): title, description, H1, html lang, OG/Twitter.
+  const localeMetaPaths = ['/', '/features', '/pricing'];
+  for (const locale of ['de', 'es']) {
+    for (const rest of localeMetaPaths) {
+      const page = registryPages.find((p) => p.path === rest);
+      if (!page?.locales?.[locale]) continue;
+      const expected = page.locales[locale];
+      const path = localizedPath(locale, rest);
+      const { res, text } = await fetchText(path);
+      if (res.status !== 200) {
+        if (STRICT_404) fail(`${path} expected 200 got ${res.status}`);
+        else console.warn(`WARN: ${path} status ${res.status} (dev may lack prerender)`);
+        continue;
       }
-      console.log('  /de: hreflang reciprocity OK');
-    } else if (STRICT_404) {
-      fail(`/de expected 200 got ${res.status}`);
-    } else {
-      console.warn(`WARN: /de status ${res.status} (dev may lack prerender)`);
+      const title = decodeEntities((text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
+      const h1 = decodeEntities(
+        stripTags((text.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || ''),
+      );
+      const metaDescTag = (text.match(/<meta[^>]+name=["']description["'][^>]*>/i) || [])[0] || '';
+      const description = metaContent(metaDescTag);
+      const ogTitleTag =
+        (text.match(/<meta[^>]+property=["']og:title["'][^>]*>/i) || [])[0] || '';
+      const ogLocaleTag =
+        (text.match(/<meta[^>]+property=["']og:locale["'][^>]*>/i) || [])[0] || '';
+      const twTitleTag =
+        (text.match(/<meta[^>]+name=["']twitter:title["'][^>]*>/i) || [])[0] || '';
+      const htmlLang = (/<html[^>]*\slang=["']([^"']+)["']/i.exec(text) || [])[1] || '';
+      const ogLocale = metaContent(ogLocaleTag);
+      const wantOgLocale = locale === 'de' ? 'de_DE' : 'es_ES';
+
+      console.log(
+        `  ${path}: lang=${htmlLang || '(missing)'} title="${title.slice(0, 40)}" h1="${h1.slice(0, 40)}"`,
+      );
+
+      if (htmlLang !== locale) fail(`${path} html lang expected "${locale}" got "${htmlLang}"`);
+      if (expected.h1 && !h1.includes(expected.h1)) {
+        fail(`${path} H1 missing "${expected.h1}" (got "${h1.slice(0, 80)}")`);
+      }
+      if (expected.title) {
+        const tip = expected.title.split('—')[0].trim().slice(0, 18);
+        if (title !== expected.title && !title.includes(tip)) {
+          fail(`${path} title mismatch: got "${title.slice(0, 80)}" expected ~"${expected.title.slice(0, 80)}"`);
+        }
+      }
+      if (expected.description && !description.includes(expected.description.slice(0, 36))) {
+        fail(
+          `${path} description mismatch: got "${description.slice(0, 80)}" ` +
+            `expected ~"${expected.description.slice(0, 80)}"`,
+        );
+      }
+      if (metaContent(ogTitleTag) !== title) {
+        fail(`${path} og:title should match document title`);
+      }
+      if (metaContent(twTitleTag) !== title) {
+        fail(`${path} twitter:title should match document title`);
+      }
+      if (ogLocale !== wantOgLocale) {
+        fail(`${path} og:locale expected "${wantOgLocale}" got "${ogLocale}"`);
+      }
+      const alts = hreflangMap(text);
+      for (const lang of [...SEO_LOCALES, 'x-default']) {
+        if (!alts[lang]) fail(`${path} missing hreflang=${lang}`);
+      }
     }
   }
 
@@ -345,6 +467,29 @@ async function main() {
     fail('sitemap must list locale-prefixed paths, not bare /features');
   }
   if (/<loc>[^<]*\/blog<\/loc>/.test(sm)) fail('sitemap must not list /blog alias');
+  if (/\/signup<\/loc>/.test(sm)) fail('sitemap must not list /signup (canonical is /register)');
+  if (!sm.includes('/en/register')) fail('sitemap missing /en/register');
+
+  // Signup → register canonical story (#515)
+  for (const [from, to] of [
+    ['/signup', '/en/register'],
+    ['/en/signup', '/en/register'],
+    ['/de/signup', '/de/register'],
+    ['/es/signup', '/es/register'],
+  ]) {
+    const { res } = await fetchText(from);
+    const loc = (res.headers.get('location') || '').replace(/^https?:\/\/[^/]+/, '');
+    console.log(`  ${from}: status=${res.status} location=${loc}`);
+    if (STRICT_404) {
+      if (![301, 302, 303, 307, 308].includes(res.status)) {
+        fail(`${from} expected redirect to ${to} got ${res.status}`);
+      } else if (!loc.replace(/\/$/, '').endsWith(to.replace(/\/$/, ''))) {
+        fail(`${from} redirect location should be ${to} (got "${loc}")`);
+      }
+    } else if (res.status === 200) {
+      console.warn(`WARN: ${from} returned 200 (dev may lack nginx signup→register redirect)`);
+    }
+  }
 
   const missing = '/en/this-page-definitely-missing-seo-502';
   const { res: missRes, text: missText } = await fetchText(missing);

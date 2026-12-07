@@ -84,6 +84,7 @@ Kitchen semantics: item-level statuses remain the source of truth for pending �
 ## Staff UI
 
 - `/staff/orders`: **New delivery order**, **Delivery** filter tab (Satisfecho + marketplace, with channel badges), **Edit delivery** for address/phone/name/notes/courier.
+- `/waiter` **Picked up** (#554) is for **Take away / counter** tables only (`PUT /orders/{id}/status` → `completed`). It does **not** run courier `picked_up` → `out_for_delivery`; that stays on `/courier` for `satisfecho_delivery` / marketplace.
 
 ## Unpaid public checkout cleanup (TTL)
 

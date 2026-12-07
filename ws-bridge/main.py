@@ -5,6 +5,10 @@ Subscribes to Redis pub/sub channels and broadcasts messages to connected WebSoc
 - orders:table:{table_id} (for customers)
 - orders:tenant:{tenant_id} (for restaurant owners - orders)
 - reservations:tenant:{tenant_id} (for restaurant owners - reservations)
+
+JWT verification uses the same SECRET_KEY as pos-back (must match /api/ws-token signing).
+Mismatch or a CHANGE_THIS… placeholder on the bridge causes close code 1008
+("Invalid authentication token") while HTTP auth still works (#532).
 """
 import asyncio
 import json
@@ -16,12 +20,18 @@ from urllib.parse import unquote
 
 import httpx
 import redis.asyncio as redis
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Request, status
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 from jose import JWTError, jwt
+
+from secret_key import (
+    assert_secret_key_allowed,
+    is_placeholder_secret,
+    resolve_secret_key,
+)
 
 # Configure logging
 logging.basicConfig(
@@ -36,10 +46,21 @@ logger = logging.getLogger(__name__)
 table_connections: dict[int, set[WebSocket]] = {}  # table_id -> set of WebSockets
 tenant_connections: dict[int, set[WebSocket]] = {}  # tenant_id -> set of WebSockets
 
-# Configuration
-SECRET_KEY = os.getenv("SECRET_KEY", "CHANGE_THIS_IN_PRODUCTION")
+# Configuration (resolved once at import; PRODUCTION placeholder fails fast)
+SECRET_KEY = resolve_secret_key()
+assert_secret_key_allowed(SECRET_KEY)
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 API_URL = os.getenv("API_URL", "http://localhost:8020")
+SECRET_KEY_IS_PLACEHOLDER = is_placeholder_secret(SECRET_KEY)
+
+if SECRET_KEY_IS_PLACEHOLDER:
+    logger.warning(
+        "ws-bridge SECRET_KEY still uses CHANGE_THIS… placeholder. "
+        "Local/dev OK; production compose sets PRODUCTION=true and refuses boot. "
+        "Must match pos-back exactly or staff WebSockets close with 1008."
+    )
+else:
+    logger.info("ws-bridge SECRET_KEY loaded (non-placeholder); JWT verify ready")
 
 
 async def validate_table_token(table_token: str) -> Optional[dict]:
@@ -271,18 +292,27 @@ async def method_not_allowed_handler(request: Request, exc):
 
 @app_base.get("/health")
 def health():
+    """Health plus SECRET_KEY readiness.
+
+    Always HTTP 200 so HAProxy Layer7 checks stay up. Placeholder secrets set
+    status=degraded and config.secret_key_is_placeholder=true for operators (#532).
+    Production refuses placeholder at startup instead.
+    """
     table_count = sum(len(c) for c in table_connections.values())
     tenant_count = sum(len(c) for c in tenant_connections.values())
+    placeholder = SECRET_KEY_IS_PLACEHOLDER
     return {
-        "status": "ok",
+        "status": "degraded" if placeholder else "ok",
         "table_connections": table_count,
         "tenant_connections": tenant_count,
         "total_connections": table_count + tenant_count,
         "config": {
             "api_url_configured": bool(API_URL),
-            "secret_key_configured": bool(SECRET_KEY and SECRET_KEY != "CHANGE_THIS_IN_PRODUCTION"),
-            "algorithm": ALGORITHM
-        }
+            # True only when SECRET_KEY is set and is not a CHANGE_THIS… placeholder.
+            "secret_key_configured": bool(SECRET_KEY) and not placeholder,
+            "secret_key_is_placeholder": placeholder,
+            "algorithm": ALGORITHM,
+        },
     }
 
 
@@ -391,7 +421,9 @@ async def websocket_tenant_endpoint(websocket: WebSocket, tenant_id: int):
     if not token_info:
         logger.warning(
             f"WebSocket /ws/tenant/{tenant_id}: Invalid token from {client_host} "
-            f"(SECRET_KEY configured: {bool(SECRET_KEY and SECRET_KEY != 'CHANGE_THIS_IN_PRODUCTION')})"
+            f"(secret_key_configured={bool(SECRET_KEY) and not SECRET_KEY_IS_PLACEHOLDER}, "
+            f"secret_key_is_placeholder={SECRET_KEY_IS_PLACEHOLDER}). "
+            "If HTTP login works but WS fails, SECRET_KEY likely differs from pos-back."
         )
         await websocket.close(code=1008, reason="Invalid authentication token")
         return

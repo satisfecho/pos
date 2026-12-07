@@ -3,7 +3,10 @@ export interface FeatureLanding {
   slug: string;
   titleKey: string;
   descKey: string;
-  /** English SEO title/description for crawlers (marketing pages use fixed meta). */
+  /**
+   * English SEO title/description fallback.
+   * Live meta prefers FEATURE_DETAIL i18n HERO_TITLE / HERO_SUBTITLE per URL locale (#514).
+   */
   seoTitle: string;
   seoDescription: string;
 }

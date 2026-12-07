@@ -80,7 +80,8 @@ Creates **FEATURE queue** files (**`FEAT-`**), not **`NEW-`**.
 
 1. **Inspect open issues** (`gh issue list --repo satisfecho/pos --state open --limit 10`). Skip **closed**.
 2. **Dedupe:** In **`agents2/tasks/`** (not **`done/`**), skip issue if any file already links to it (FEAT-<GITHUB-ISSUE-NUMBER>*.md). Skip if a **`WIP-*.md`** already clearly covers the same topic (whether that WIP started from **FEAT-** or **NEW-**).
-   **Skip:** If the issue is labeled "agent:planned", or inside the issue you see: "Task planned" or "Agent 001", then skip the issue.
+   **Skip:** If the issue is labeled **`agent:planned`**, or inside the issue you see: "Task planned" or "Agent 001", then skip the issue.
+   **Skip:** If the issue is labeled **`needs-human`**, do **not** create a FEAT. A human must decide, supply copy/credentials, or unblock; agents must not invent the missing answer. Remove **`needs-human`** (or resolve in a comment) before planning.
 3. **Choose up to 3 issues** per run for the feature coders (**shared budget** with advisory FEATs already created this run):
    - Prefer actionable work (bugs, features, clear asks).
    - Prefer **`production-urgent`**, then recency / impact.

@@ -10,7 +10,7 @@ In **Settings** (tenant):
 
 - Enable **Careers / Work with us** (default off)
 - Optional **Why work here** text
-- **Retention days** (30–730, default **180**): applications auto-delete after this window; the public form tells applicants they can re-apply later
+- **Retention days** (30-730, default **180**): applications auto-delete after this window; the public form tells applicants they can re-apply later
 
 ## Public URL
 

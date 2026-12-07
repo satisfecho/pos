@@ -12,6 +12,7 @@ import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from sqlalchemy import func
 from sqlmodel import Session, select
 
 from . import email_service as email_svc
@@ -21,6 +22,22 @@ from .settings import settings
 logger = logging.getLogger(__name__)
 
 CODE_DIGITS = 6
+
+
+def get_virgin_bootstrap_tenant(session: Session) -> models.Tenant | None:
+    """
+    Virgin deploy: zero users and exactly one tenant → return that tenant.
+
+    Uses cheap COUNT(*) queries and at most one Tenant row fetch so signup
+    does not materialize every User/Tenant on multi-tenant databases (#553).
+    """
+    user_n = session.exec(select(func.count()).select_from(models.User)).one()
+    if int(user_n) != 0:
+        return None
+    tenant_n = session.exec(select(func.count()).select_from(models.Tenant)).one()
+    if int(tenant_n) != 1:
+        return None
+    return session.exec(select(models.Tenant).limit(1)).first()
 
 
 def code_max_age() -> timedelta:

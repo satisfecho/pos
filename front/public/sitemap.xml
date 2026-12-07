@@ -164,33 +164,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/register"/>
   </url>
   <url>
-    <loc>https://satisfecho.de/en/signup</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/signup"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/signup"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/signup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/signup"/>
-  </url>
-  <url>
-    <loc>https://satisfecho.de/de/signup</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/signup"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/signup"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/signup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/signup"/>
-  </url>
-  <url>
-    <loc>https://satisfecho.de/es/signup</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/signup"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/signup"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/signup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/signup"/>
-  </url>
-  <url>
     <loc>https://satisfecho.de/en/orders</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

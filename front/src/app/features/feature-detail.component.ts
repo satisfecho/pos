@@ -1,11 +1,13 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
-import { map } from 'rxjs/operators';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { map, switchMap } from 'rxjs/operators';
+import { merge, of } from 'rxjs';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
 import { SeoService } from '../services/seo.service';
+import { SEO_BRAND } from '../seo/seo-registry';
 import { featureDetailKey, getFeatureLanding, type FeatureLanding } from './feature-landings';
 import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
@@ -378,6 +380,7 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 export class FeatureDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
+  private readonly translate = inject(TranslateService);
 
   readonly feature$ = this.route.paramMap.pipe(map((p) => getFeatureLanding(p.get('slug') ?? '')));
 
@@ -388,19 +391,44 @@ export class FeatureDetailComponent {
   howKeys: string[] = [];
 
   constructor() {
-    this.feature$.subscribe((feature) => {
-      this.feature = feature;
-      if (!feature) {
-        this.seo.applyFeatureDetail('/features', 'Features — Satisfecho', 'Feature not found.');
-        return;
-      }
-      const slug = feature.slug;
-      this.heroTitleKey = featureDetailKey(slug, 'HERO_TITLE');
-      this.heroSubtitleKey = featureDetailKey(slug, 'HERO_SUBTITLE');
-      this.benefitKeys = ['BENEFIT_1', 'BENEFIT_2', 'BENEFIT_3'].map((s) => featureDetailKey(slug, s));
-      this.howKeys = ['HOW_1', 'HOW_2', 'HOW_3'].map((s) => featureDetailKey(slug, s));
-
-      this.seo.applyFeatureDetail(`/features/${slug}`, feature.seoTitle, feature.seoDescription);
-    });
+    this.feature$
+      .pipe(
+        switchMap((feature) => {
+          this.feature = feature;
+          if (!feature) {
+            this.heroTitleKey = '';
+            this.heroSubtitleKey = '';
+            this.benefitKeys = [];
+            this.howKeys = [];
+            this.seo.applyFeatureDetail('/features', 'Features — Satisfecho', 'Feature not found.');
+            return of(null);
+          }
+          const slug = feature.slug;
+          this.heroTitleKey = featureDetailKey(slug, 'HERO_TITLE');
+          this.heroSubtitleKey = featureDetailKey(slug, 'HERO_SUBTITLE');
+          this.benefitKeys = ['BENEFIT_1', 'BENEFIT_2', 'BENEFIT_3'].map((s) =>
+            featureDetailKey(slug, s),
+          );
+          this.howKeys = ['HOW_1', 'HOW_2', 'HOW_3'].map((s) => featureDetailKey(slug, s));
+          // Localized document title + description from FEATURE_DETAIL i18n (#514).
+          // Re-apply on language/translation changes so SeoService navigation hooks cannot
+          // leave English registry meta on /de|/es feature URLs.
+          return merge(
+            of(null),
+            this.translate.onLangChange,
+            this.translate.onTranslationChange,
+          ).pipe(
+            switchMap(() => this.translate.get([this.heroTitleKey, this.heroSubtitleKey])),
+            map((dict: Record<string, string>) => {
+              const title = `${dict[this.heroTitleKey] || feature.seoTitle} — ${SEO_BRAND}`;
+              const description =
+                dict[this.heroSubtitleKey] || feature.seoDescription;
+              this.seo.applyFeatureDetail(`/features/${slug}`, title, description);
+              return feature;
+            }),
+          );
+        }),
+      )
+      .subscribe();
   }
 }

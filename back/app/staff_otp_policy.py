@@ -33,6 +33,8 @@ def path_allowed_during_otp_enrollment(path: str) -> bool:
         return True
     if p.startswith("/users/me/otp"):
         return True
+    if p.startswith("/webauthn/"):
+        return True
     if p.startswith("/token/"):
         return True
     if p.startswith("/docs/") or p.startswith("/redoc/"):

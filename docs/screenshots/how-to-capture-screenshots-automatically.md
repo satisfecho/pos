@@ -30,9 +30,9 @@ LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:4202 \
 # Or: npm run capture-reports-payment --prefix front
 ```
 
-### MCP / Claude settings only (#495)
+### MCP / Agents settings only (#495, #538)
 
-Captures Settings → MCP / Claude and redacts `smcp_…` secrets in the DOM before saving:
+Captures Settings → MCP / Agents and redacts `smcp_…` secrets in the DOM before saving:
 
 ```bash
 LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:14202 \
@@ -40,9 +40,22 @@ LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:14202 \
 # Or: npm run capture-mcp-settings --prefix front
 ```
 
+## Framing, margin, and privacy (#556)
+
+Use the same rules for **`docs/screenshots/`** and the public handbook images under **`front/public/manual-usuario/img/`** (and `docs/manual-usuario/img/` when that tree is edited).
+
+| Rule | Detail |
+|------|--------|
+| **Layout changes** | When UI layout or chrome changes, **re-capture** the related PNGs and update handbook/doc text so readers see the current screen. |
+| **Relevant crop** | Prefer the feature panel/section over a full multi-monitor desktop. Include enough chrome to orient the reader (nav/title) when useful. |
+| **Margin** | Leave about **24-48px** of padding around the subject so edges and labels are not clipped. Avoid zero-margin crops. |
+| **Size** | Target about **1200-1600px** width for full staff pages; section crops may be narrower. Avoid oversized full-page dumps that bury the subject. |
+| **Sensitive data** | Prefer the **demo** tenant. Before save: redact or avoid API keys/tokens, real guest emails/phones, tax IDs, card data, private addresses, and production secrets. Blur or replace in the DOM when needed (see MCP capture script for a redaction pattern). |
+| **Staff dashboard** | Do not publish a full staff **dashboard** dump with operational guest data (see #441). Prefer focused feature shots. |
+
 ## Adding screenshots manually
 
-1. Run the app locally or use a staging instance.
-2. Capture the screen (e.g. PNG or WebP, ~1200-1600px wide for readability).
-3. Save the file in this folder with the name listed in [README.md](README.md).
-4. Optionally strip or blur sensitive data (tenant name, real emails) if needed.
+1. Run the app locally or use a staging / demo instance (not production with live guests).
+2. Capture PNG (or WebP), framed per **Framing, margin, and privacy** above (~1200-1600px wide when full page).
+3. Save under this folder (docs) and/or **`front/public/manual-usuario/img/`** with the name used by the handbook/doc.
+4. Strip or blur sensitive data before commit.

@@ -30,6 +30,7 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | Feature | Description |
 |--------|-------------|
 | **Date range** | From / To (default: last 30 days). All report data is filtered by this range. |
+| **Quick range presets (#541)** | Buttons under the date inputs fill From/To and reload. Existing: Today, Last 7 days, This week, This month, Previous month. Added: Yesterday, Last 30 days, This/Previous quarter (calendar Q1-Q4 Jan-Mar … Oct-Dec; full quarter), **YTD** (1 Jan → today), This year / Last year (full calendar years). Local browser calendar dates; fiscal-year start is out of scope. |
 | **Summary** | Total revenue (cents), total orders, **average payment per client** (revenue ÷ orders), reservation count, and daily series (date, revenue, order count). |
 | **Reservations** | Total reservations in the date range (by `reservation_date`) and breakdown by source: **Public (book page)** (reservations with token) vs **Staff** (no token). Shown in summary card and "By source" block; Excel export includes a Reservations sheet. |
 | **Overbooking slots** | Count of reservation time slots in the selected date range where party/guest demand exceeds venue capacity (`reservations.overbooking_slots_count`). Shown as a summary card only when the count is **greater than 0**. Design and prevention behaviour: [0025-reservation-overbooking-detection.md](0025-reservation-overbooking-detection.md). |
@@ -37,11 +38,11 @@ Reports give restaurant owners and admins revenue analysis from paid orders: dat
 | **By category** | Category, quantity, revenue. Table + bar chart. |
 | **By table** | Table name, revenue, order count. Table + bar chart. |
 | **By waiter** | Waiter name (table’s assigned waiter or floor default), revenue, order count. Table + bar chart. |
-| **By payment method (#470)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Includes daily series plus optional breakdowns by category and by table. See screenshot above (`reports-payment-method.png`). |
+| **By payment method (#470, #542)** | Totals by `payment_method` from non-voided `order_payment` legs (cash, terminal, stripe, revolut, crypto, other, …). Split bills attribute each leg; order-level `split` is not used as a single total. Primary UI is one compact table with inline share bar and **%** (no duplicate standalone chart). Includes daily series plus optional breakdowns by category and by table. See screenshot above (`reports-payment-method.png`). |
 | **Export CSV** | Downloads the summary daily data as CSV (or choose `report=payment_method` / `payment_method_daily` / `payment_method_category` / `payment_method_table`). |
 | **Export Excel** | Downloads a workbook with sheets: Summary, Reservations, By Product, By Category, By Table, By Waiter, By payment method, Payment method daily, Payment method by category, Payment method by table. |
 | **Order change audit** | Owner/admin: who marked paid, unmarked, deleted, or edited items. See [0096](0096-order-change-audit.md). |
-| **Security & activity** | Owner/admin: failed/OK logins, staff create/delete/role, table join/unjoin, cash/security settings. See [0105](0105-tenant-activity-audit.md). |
+| **(moved)** Login / security activity | Owner/admin login history and security events live under **Settings → Security** (not Reports). See [0105](0105-tenant-activity-audit.md) and #543. |
 
 Charts are CSS-only (no extra JS libs). Currency comes from tenant settings (same as Orders).
 

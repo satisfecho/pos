@@ -1099,15 +1099,20 @@ export interface McpSettings {
   rate_limits?: McpRateLimits;
 }
 
+export interface McpRemoteSnippet {
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+}
+
 export interface McpClientConfig {
   transport: string;
   url: string;
   headers: Record<string, string>;
-  claude_desktop_mcp_remote?: {
-    command: string;
-    args: string[];
-    env: Record<string, string>;
-  };
+  /** Agent-neutral mcp-remote bridge snippet */
+  mcp_remote?: McpRemoteSnippet;
+  /** Alias of mcp_remote for older clients / docs */
+  claude_desktop_mcp_remote?: McpRemoteSnippet;
   rate_limits?: McpRateLimits;
 }
 
@@ -1233,6 +1238,78 @@ export interface KitchenStationCreate {
 export interface KitchenStationDefaults {
   default_kitchen_station_id: number | null;
   default_bar_station_id: number | null;
+}
+
+/** Waiter service-run checklist (#555) */
+export interface ServiceRunStepDef {
+  id?: number;
+  tenant_id?: number;
+  flow_id?: number;
+  step_key: string;
+  title: string;
+  instruction: string;
+  reminders: string[];
+  optional: boolean;
+  enabled: boolean;
+  sort_order: number;
+  trigger_hint?: string | null;
+}
+
+export interface ServiceRunFlow {
+  id: number;
+  tenant_id: number;
+  name: string;
+  enabled: boolean;
+  sort_order: number;
+  steps?: ServiceRunStepDef[];
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface ServiceRunSettings {
+  service_run_enabled: boolean;
+  service_run_default_flow_id: number | null;
+  flows: ServiceRunFlow[];
+}
+
+export interface ServiceRunGuestStrip {
+  customer_name: string | null;
+  allergies_has: boolean;
+  allergies_detail: string | null;
+  vip_tier: string | null;
+  reservation_id: number | null;
+  loyalty_membership_id: number | null;
+  source: string | null;
+}
+
+export interface ServiceRunStepEvent {
+  id: number;
+  table_id: number;
+  order_id: number | null;
+  flow_id: number | null;
+  step_key: string;
+  status: 'done' | 'skipped' | string;
+  fulfilled_at: string | null;
+  fulfilled_by_user_id: number | null;
+  note: string | null;
+}
+
+export interface ServiceRunStepState extends ServiceRunStepDef {
+  fulfillment: ServiceRunStepEvent | null;
+  completed: boolean;
+}
+
+export interface ServiceRunState {
+  enabled: boolean;
+  table_id: number;
+  order_id: number | null;
+  visit_active: boolean;
+  flow: ServiceRunFlow | null;
+  steps: ServiceRunStepState[];
+  current_step_key: string | null;
+  guest: ServiceRunGuestStrip;
+  override_flow_id?: number | null;
+  last_event?: ServiceRunStepEvent;
 }
 
 /** Kitchen/bar wait-time SLA settings (#450): absolute or % of expected prep. */
@@ -1492,6 +1569,17 @@ export interface CatalogCategories {
   [category: string]: string[]; // category -> list of subcategories
 }
 
+/** Visual-only floor décor (walls/plants); not seats or orderable (#524). */
+export interface FloorDecoration {
+  id: string;
+  kind: 'wall' | 'plant';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+}
+
 export interface Floor {
   id?: number;
   name: string;
@@ -1505,6 +1593,8 @@ export interface Floor {
   seating_zone?: string;
   /** Optional terrace/floor surcharge % (0 = off) (#482) */
   surcharge_percent?: number;
+  /** Non-table décor for orientation on layout + waiter floor (#524) */
+  decorations?: FloorDecoration[];
 }
 
 export interface Table {
@@ -1695,21 +1785,39 @@ export interface WaitingListEntry {
   id: number;
   tenant_id: number;
   customer_name: string;
-  customer_phone: string;
+  customer_phone: string | null;
+  customer_email?: string | null;
   party_size: number;
   status: WaitingListStatus;
+  notify_whatsapp?: boolean;
+  notify_email?: boolean;
   notified_at: string | null;
+  /** Set when status is seated (#561). */
+  table_id?: number | null;
+  seated_at?: string | null;
   created_at: string | null;
   updated_at: string | null;
+  deleted_at?: string | null;
+  deleted_by_user_id?: number | null;
   client_ip?: string | null;
   client_user_agent?: string | null;
 }
 
 export interface WaitingListEntryCreate {
   customer_name: string;
-  customer_phone: string;
+  customer_phone?: string | null;
+  customer_email?: string | null;
   party_size: number;
+  notify_whatsapp?: boolean;
+  notify_email?: boolean;
   tenant_id?: number;
+}
+
+export interface WaitingListNotifyResult {
+  entry: WaitingListEntry;
+  email_sent: boolean;
+  whatsapp_sent: boolean;
+  marked_only: boolean;
 }
 
 /** Structured pizza-style modifiers (remove / add / substitute); optional with product questions */
@@ -1734,6 +1842,8 @@ export interface OrderItem {
   /** Human-readable remove/add/sub snapshot for kitchen and invoices */
   line_modifiers_summary?: string | null;
   status?: string;  // pending, preparing, ready, delivered, cancelled
+  /** When status/held last changed (ISO); used for strip waiting age (#546). */
+  status_updated_at?: string | null;
   removed_by_customer?: boolean;
   removed_at?: string;
   removed_reason?: string;
@@ -1912,6 +2022,7 @@ export interface Order {
   customer_name?: string;
   /** Guest email from customer display (#434). */
   invoice_email?: string | null;
+  invoice_email_sent_at?: string | null;
   billing_customer_id?: number | null;
   billing_customer?: BillingCustomer | null;
   created_at: string;
@@ -2154,8 +2265,10 @@ export interface TenantSettings {
   default_tax_id?: number | null;
   /** inclusive (default) | exclusive — how unit prices are shown; billing stays inclusive (#455) */
   price_display_mode?: 'inclusive' | 'exclusive' | string | null;
-  /** dashboard (default) | tables_canvas — staff login / brand home (#510) */
-  staff_home_mode?: 'dashboard' | 'tables_canvas' | string | null;
+  /** dashboard (default) | tables_canvas | waiter_floor — staff login / brand home (#510/#523) */
+  staff_home_mode?: 'dashboard' | 'tables_canvas' | 'waiter_floor' | string | null;
+  /** Waiter floor table detail: recent order history rows (#547). 0-20; default 5; 0 hides. */
+  waiter_floor_recent_orders_limit?: number | null;
   /** Billing customer CSV upsert key order (#467). Default email_then_tax_id. */
   billing_customer_import_match?: 'email_then_tax_id' | 'tax_id_then_email' | string | null;
   logo_filename?: string | null;
@@ -2550,6 +2663,12 @@ export class ApiService {
   private orderUpdates = new Subject<any>();
   private reservationUpdates = new Subject<any>();
   private ws: WebSocket | null = null;
+  /**
+   * Sticky latch after WS close 1008 (auth / SECRET_KEY mismatch). Prevents every
+   * staff page that calls connectWebSocket() from re-opening and spamming the console (#532).
+   * Cleared on logout / disconnectWebSocket().
+   */
+  private wsAuthFailed = false;
 
   user$ = this.userSubject.asObservable();
   orderUpdates$ = this.orderUpdates.asObservable();
@@ -2725,6 +2844,111 @@ export class ApiService {
         this.checkAuth().subscribe();
       })
     );
+  }
+
+  /** WebAuthn / passkeys (#517). */
+  getWebAuthnConfig(): Observable<{ enabled: boolean; rp_name: string }> {
+    return this.http.get<{ enabled: boolean; rp_name: string }>(`${this.apiUrl}/webauthn/config`);
+  }
+
+  webAuthnSignupOptions(body: {
+    tenant_name: string;
+    email: string;
+    full_name?: string;
+    address?: string;
+    phone?: string;
+    maps_url?: string;
+  }): Observable<{ challenge_id: string; publicKey: Record<string, unknown> }> {
+    return this.http.post<{ challenge_id: string; publicKey: Record<string, unknown> }>(
+      `${this.apiUrl}/webauthn/signup/options`,
+      body,
+    );
+  }
+
+  webAuthnSignupVerify(
+    challengeId: string,
+    credential: Record<string, unknown>,
+  ): Observable<RegisterResponse & { auth_method?: string }> {
+    return this.http.post<RegisterResponse & { auth_method?: string }>(
+      `${this.apiUrl}/webauthn/signup/verify`,
+      { challenge_id: challengeId, credential },
+    );
+  }
+
+  webAuthnLoginOptions(
+    email: string,
+    tenantId?: number,
+  ): Observable<{ challenge_id: string; publicKey: Record<string, unknown>; has_credentials: boolean }> {
+    const body: { email: string; tenant_id?: number } = { email };
+    if (tenantId != null) body.tenant_id = tenantId;
+    return this.http.post<{
+      challenge_id: string;
+      publicKey: Record<string, unknown>;
+      has_credentials: boolean;
+    }>(`${this.apiUrl}/webauthn/login/options`, body);
+  }
+
+  webAuthnLoginVerify(
+    challengeId: string,
+    credential: Record<string, unknown>,
+    tenantId?: number,
+  ): Observable<any> {
+    const body: { challenge_id: string; credential: Record<string, unknown>; tenant_id?: number } = {
+      challenge_id: challengeId,
+      credential,
+    };
+    if (tenantId != null) body.tenant_id = tenantId;
+    return this.http.post<any>(`${this.apiUrl}/webauthn/login/verify`, body).pipe(
+      tap(() => {
+        this.checkAuth().subscribe();
+      }),
+    );
+  }
+
+  listWebAuthnCredentials(): Observable<
+    {
+      id: number;
+      friendly_name: string | null;
+      device_type: string | null;
+      backed_up: boolean;
+      created_at: string | null;
+      last_used_at: string | null;
+      transports: string[] | null;
+    }[]
+  > {
+    return this.http.get<
+      {
+        id: number;
+        friendly_name: string | null;
+        device_type: string | null;
+        backed_up: boolean;
+        created_at: string | null;
+        last_used_at: string | null;
+        transports: string[] | null;
+      }[]
+    >(`${this.apiUrl}/webauthn/credentials`);
+  }
+
+  webAuthnRegisterOptions(): Observable<{ challenge_id: string; publicKey: Record<string, unknown> }> {
+    return this.http.post<{ challenge_id: string; publicKey: Record<string, unknown> }>(
+      `${this.apiUrl}/webauthn/register/options`,
+      {},
+    );
+  }
+
+  webAuthnRegisterVerify(
+    challengeId: string,
+    credential: Record<string, unknown>,
+    friendlyName?: string,
+  ): Observable<{ status: string; credential: { id: number; friendly_name: string | null } }> {
+    return this.http.post<{ status: string; credential: { id: number; friendly_name: string | null } }>(
+      `${this.apiUrl}/webauthn/register/verify`,
+      { challenge_id: challengeId, credential, friendly_name: friendlyName || null },
+    );
+  }
+
+  deleteWebAuthnCredential(credentialId: number): Observable<{ status: string }> {
+    return this.http.delete<{ status: string }>(`${this.apiUrl}/webauthn/credentials/${credentialId}`);
   }
 
   requestPasswordReset(
@@ -3234,8 +3458,24 @@ export class ApiService {
     return this.http.post<WaitingListEntry>(`${this.apiUrl}/waiting-list`, data);
   }
 
-  updateWaitingListStatus(id: number, status: WaitingListStatus): Observable<WaitingListEntry> {
-    return this.http.put<WaitingListEntry>(`${this.apiUrl}/waiting-list/${id}/status`, { status });
+  updateWaitingListStatus(
+    id: number,
+    status: WaitingListStatus,
+    opts?: { table_id?: number },
+  ): Observable<WaitingListEntry> {
+    const body: { status: WaitingListStatus; table_id?: number } = { status };
+    if (opts?.table_id != null) body.table_id = opts.table_id;
+    return this.http.put<WaitingListEntry>(`${this.apiUrl}/waiting-list/${id}/status`, body);
+  }
+
+  /** Notify waiting guest (WhatsApp/email when opted in) and mark notified (#551). */
+  notifyWaitingListEntry(id: number): Observable<WaitingListNotifyResult> {
+    return this.http.post<WaitingListNotifyResult>(`${this.apiUrl}/waiting-list/${id}/notify`, {});
+  }
+
+  /** Soft-delete waiting-list entry (staff Remove; kept for audit) (#558). */
+  softDeleteWaitingListEntry(id: number): Observable<WaitingListEntry> {
+    return this.http.delete<WaitingListEntry>(`${this.apiUrl}/waiting-list/${id}`);
   }
 
   /** Get most recent reservation by phone for pre-filling new reservation form. Returns null if none found. */
@@ -3940,6 +4180,28 @@ export class ApiService {
     );
   }
 
+  /** Staff email invoice / Factura HTML to guest mailbox (#549). */
+  sendOrderInvoiceEmail(
+    orderId: number,
+    body: { to_email: string; billing_customer_id?: number | null },
+  ): Observable<{
+    ok: boolean;
+    order_id: number;
+    to_email: string;
+    already_sent: boolean;
+    previous_sent_at?: string | null;
+    sent_at: string;
+  }> {
+    return this.http.post<{
+      ok: boolean;
+      order_id: number;
+      to_email: string;
+      already_sent: boolean;
+      previous_sent_at?: string | null;
+      sent_at: string;
+    }>(`${this.apiUrl}/orders/${orderId}/invoice-email`, body);
+  }
+
   issueOrderFiscalInvoice(orderId: number): Observable<FiscalInvoicePublic> {
     return this.http.post<FiscalInvoicePublic>(`${this.apiUrl}/orders/${orderId}/fiscal-invoice/issue`, {});
   }
@@ -4522,6 +4784,75 @@ export class ApiService {
 
   updateKitchenStationDefaults(body: Partial<KitchenStationDefaults>): Observable<KitchenStationDefaults> {
     return this.http.put<KitchenStationDefaults>(`${this.apiUrl}/tenant/kitchen-station-defaults`, body);
+  }
+
+  getServiceRunSettings(): Observable<ServiceRunSettings> {
+    return this.http.get<ServiceRunSettings>(`${this.apiUrl}/tenant/service-run`);
+  }
+
+  updateServiceRunSettings(
+    body: Partial<{
+      service_run_enabled: boolean;
+      service_run_default_flow_id: number | null;
+      seed_default_dinner: boolean;
+    }>
+  ): Observable<ServiceRunSettings> {
+    return this.http.put<ServiceRunSettings>(`${this.apiUrl}/tenant/service-run`, body);
+  }
+
+  createServiceRunFlow(body: {
+    name: string;
+    enabled?: boolean;
+    sort_order?: number;
+  }): Observable<ServiceRunFlow> {
+    return this.http.post<ServiceRunFlow>(`${this.apiUrl}/tenant/service-run/flows`, body);
+  }
+
+  updateServiceRunFlow(
+    flowId: number,
+    body: Partial<{ name: string; enabled: boolean; sort_order: number }>
+  ): Observable<ServiceRunFlow> {
+    return this.http.put<ServiceRunFlow>(`${this.apiUrl}/tenant/service-run/flows/${flowId}`, body);
+  }
+
+  replaceServiceRunSteps(
+    flowId: number,
+    steps: Array<Partial<ServiceRunStepDef> & { step_key: string; title: string }>
+  ): Observable<ServiceRunFlow> {
+    return this.http.put<ServiceRunFlow>(`${this.apiUrl}/tenant/service-run/flows/${flowId}/steps`, {
+      steps,
+    });
+  }
+
+  deleteServiceRunFlow(flowId: number): Observable<{ status: string; id: number }> {
+    return this.http.delete<{ status: string; id: number }>(
+      `${this.apiUrl}/tenant/service-run/flows/${flowId}`
+    );
+  }
+
+  getTableServiceRun(tableId: number): Observable<ServiceRunState> {
+    return this.http.get<ServiceRunState>(`${this.apiUrl}/tables/${tableId}/service-run`);
+  }
+
+  fulfillTableServiceRunStep(
+    tableId: number,
+    stepKey: string,
+    body: { status: 'done' | 'skipped'; note?: string | null }
+  ): Observable<ServiceRunState> {
+    return this.http.post<ServiceRunState>(
+      `${this.apiUrl}/tables/${tableId}/service-run/steps/${encodeURIComponent(stepKey)}`,
+      body
+    );
+  }
+
+  updateTableServiceRunOverride(
+    tableId: number,
+    service_run_flow_id: number | null
+  ): Observable<{ table_id: number; service_run_flow_id: number | null }> {
+    return this.http.put<{ table_id: number; service_run_flow_id: number | null }>(
+      `${this.apiUrl}/tables/${tableId}/service-run-override`,
+      { service_run_flow_id }
+    );
   }
 
   getDeliveryIntegrationCatalog(): Observable<DeliveryProviderCatalogRow[]> {
@@ -5182,7 +5513,7 @@ export class ApiService {
   // WebSocket for real-time updates (restaurant owners only)
   connectWebSocket(): void {
     const user = this.getCurrentUser();
-    if (!user || this.ws) return;
+    if (!user || this.ws || this.wsAuthFailed) return;
 
     // Fetch token so we can pass it in the URL; cookie may not be sent on WebSocket upgrade (e.g. cross-origin)
     this.getWsToken().subscribe({
@@ -5195,7 +5526,7 @@ export class ApiService {
   }
 
   private connectWebSocketWithToken(tenantId: number, token: string | null): void {
-    if (this.ws) return;
+    if (this.ws || this.wsAuthFailed) return;
 
     let wsUrl = this.wsUrl;
     
@@ -5245,7 +5576,7 @@ export class ApiService {
         }
 
         // Only reconnect if it wasn't a normal closure (code 1000)
-        // Don't reconnect on authentication errors (code 1008)
+        // Don't reconnect on authentication errors (code 1008) - latch so other pages don't spam (#532)
         if (event.code !== 1000 && event.code !== 1008) {
           if (!environment.production) {
             console.log('WebSocket will reconnect in 3 seconds...');
@@ -5253,7 +5584,12 @@ export class ApiService {
           // Reconnect after 3 seconds
           setTimeout(() => this.connectWebSocket(), 3000);
         } else if (event.code === 1008) {
-          console.warn('WebSocket connection closed due to authentication error:', event.reason);
+          this.wsAuthFailed = true;
+          console.warn(
+            'WebSocket auth failed (1008); live updates paused until logout/relogin.',
+            event.reason || 'Invalid authentication token',
+            'If HTTP still works, check that pos-ws-bridge and pos-back share the same SECRET_KEY.'
+          );
         } else if (event.code === 1000) {
           if (!environment.production) {
             console.log('WebSocket closed normally');
@@ -5261,15 +5597,10 @@ export class ApiService {
         }
       };
 
-      this.ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        console.error('WebSocket URL attempted:', wsEndpoint);
-        console.error('Tenant id:', tenantId);
-        // Try to get more error details
-        if (this.ws) {
-          console.error('WebSocket readyState:', this.ws.readyState);
-          console.error('WebSocket protocol:', this.ws.protocol);
-          console.error('WebSocket url:', this.ws.url);
+      this.ws.onerror = () => {
+        // Browser fires error then close; avoid multi-line spam when auth will close with 1008 (#532)
+        if (!environment.production && !this.wsAuthFailed) {
+          console.warn('WebSocket error (see close event for code/reason); URL:', wsEndpoint);
         }
         this.ws?.close();
       };
@@ -5287,6 +5618,7 @@ export class ApiService {
   }
 
   disconnectWebSocket(): void {
+    this.wsAuthFailed = false;
     if (this.ws) {
       this.ws.close();
       this.ws = null;

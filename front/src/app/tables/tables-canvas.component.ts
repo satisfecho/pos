@@ -2,12 +2,29 @@ import { Component, inject, signal, computed, OnInit, OnDestroy, ElementRef, Vie
 import {
   FLOOR_CANVAS_HEIGHT,
   FLOOR_CANVAS_WIDTH,
+  clampCenterToCanvas,
   dockTableBesideTarget,
   findNonOverlappingDefaultPosition,
   tableCanvasBounds,
   tableCenter,
   tablesFootprintsOverlap,
 } from './table-floor-layout.util';
+import {
+  DEFAULT_SNAP_GRID_SIZE,
+  SNAP_GRID_SIZES,
+  SnapGuide,
+  SnapGridSize,
+  isValidSnapGridSize,
+  softSnapPosition,
+} from './table-floor-snap.util';
+import {
+  DECOR_PALETTE,
+  DecorPaletteItem,
+  FloorDecoration,
+  createDecorationFromPalette,
+  decorationTransform,
+  normalizeFloorDecorations,
+} from './floor-decorations.util';
 import { firstValueFrom } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +44,7 @@ import { SidebarComponent } from '../shared/sidebar.component';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { StaffPosToolbarComponent } from '../shared/staff-pos-toolbar.component';
+import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
@@ -56,16 +73,17 @@ const STAFF_ORDERS_ROLES = new Set([
 @Component({
   selector: 'app-tables-canvas',
   standalone: true,
-  imports: [FormsModule, SidebarComponent, StaffPosToolbarComponent, RouterLink, TranslateModule, LowerCasePipe, ConfirmationModalComponent, FocusFirstInputDirective],
+  imports: [FormsModule, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, LowerCasePipe, ConfirmationModalComponent, FocusFirstInputDirective],
   template: `
     <app-sidebar>
       <div class="canvas-container tables-canvas--tablet" data-testid="tables-canvas-root">
-        <!-- Header: same options as /tables -->
-        <div class="page-header page-header--staff-flow" data-testid="tables-canvas-header">
-          <app-staff-pos-toolbar />
-          <div class="page-header-row">
+        <!-- Shared staff POS header (#526); sticky so view options stay visible when scrolling. -->
+        <app-staff-pos-page-header [sticky]="true" testId="tables-canvas-header">
           <div class="header-left">
             <h1>{{ 'TABLES.TITLE' | translate }}</h1>
+            <a routerLink="/waiter" class="btn btn-ghost btn-sm" data-testid="tables-canvas-waiter-floor-link">
+              {{ 'NAV.WAITER_FLOOR' | translate }}
+            </a>
             <span class="btn btn-ghost btn-sm active" aria-current="page" data-testid="view-option-floor-plan">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2"/>
@@ -138,8 +156,7 @@ const STAFF_ORDERS_ROLES = new Set([
               </button>
             }
           </div>
-          </div>
-        </div>
+        </app-staff-pos-page-header>
         <!-- Fixed-height strip: show/hide must not move the canvas (join drag uses getBoundingClientRect). -->
         <div class="canvas-status-hints" aria-live="polite">
           @if (floors().length > 0) {
@@ -202,10 +219,10 @@ const STAFF_ORDERS_ROLES = new Set([
               </svg>
             </button>
           }
-          @if (pendingPlacementShape) {
+          @if (pendingPlacementShape || pendingPlacementDecor) {
             <button
               class="floor-tab add-table-btn active-placement"
-              (click)="pendingPlacementShape = null"
+              (click)="pendingPlacementShape = null; pendingPlacementDecor = null"
               [title]="'TABLES.CANCEL' | translate">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 6L6 18M6 6l12 12"/>
@@ -234,7 +251,36 @@ const STAFF_ORDERS_ROLES = new Set([
               </div>
             }
           </div>
-          <div class="zoom-controls">
+          <div class="zoom-controls" data-testid="tables-canvas-chrome">
+            <button
+              type="button"
+              class="zoom-btn snap-toggle"
+              [class.active]="snapEnabled()"
+              (click)="toggleSnapEnabled()"
+              [attr.aria-pressed]="snapEnabled()"
+              [title]="'TABLES.SNAP_TOGGLE' | translate"
+              data-testid="tables-canvas-snap-toggle"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 3v6h6"/><path d="M21 3v6h-6"/><path d="M3 21v-6h6"/><path d="M21 21v-6h-6"/>
+                <path d="M9 9h6v6H9z"/>
+              </svg>
+            </button>
+            @if (snapEnabled()) {
+              <label class="snap-grid-label" [attr.title]="'TABLES.SNAP_GRID_SIZE' | translate">
+                <span class="sr-only">{{ 'TABLES.SNAP_GRID_SIZE' | translate }}</span>
+                <select
+                  class="snap-grid-select"
+                  [ngModel]="snapGridSize()"
+                  (ngModelChange)="setSnapGridSize($event)"
+                  data-testid="tables-canvas-snap-grid"
+                >
+                  @for (size of snapGridSizes; track size) {
+                    <option [ngValue]="size">{{ size }}px</option>
+                  }
+                </select>
+              </label>
+            }
             <button class="zoom-btn" (click)="zoomIn()" [title]="'TABLES.ZOOM_IN' | translate">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -258,6 +304,8 @@ const STAFF_ORDERS_ROLES = new Set([
           <div
             class="canvas-area"
             #canvasArea
+            [class.snap-grid-active]="snapEnabled()"
+            [style.background-size]="canvasGridBackgroundSize()"
             (mousedown)="onCanvasMouseDown($event)"
             (dragover)="onCanvasDragOver($event)"
             (drop)="onCanvasDrop($event)"
@@ -351,6 +399,78 @@ const STAFF_ORDERS_ROLES = new Set([
                         stroke-width="3"
                         stroke-linecap="round"
                         opacity="0.75"
+                      />
+                    }
+                  </g>
+                }
+
+                <!-- Soft-snap guides while dragging (#534) -->
+                @if (snapGuides().length > 0) {
+                  <g class="snap-guides" pointer-events="none" data-testid="tables-canvas-snap-guides">
+                    @for (guide of snapGuides(); track $index) {
+                      @if (guide.orientation === 'vertical') {
+                        <line
+                          [attr.x1]="guide.position"
+                          y1="0"
+                          [attr.x2]="guide.position"
+                          [attr.y2]="canvasHeight"
+                          class="snap-guide-line"
+                          [class.snap-guide-align]="guide.kind === 'align'"
+                        />
+                      } @else {
+                        <line
+                          x1="0"
+                          [attr.y1]="guide.position"
+                          [attr.x2]="canvasWidth"
+                          [attr.y2]="guide.position"
+                          class="snap-guide-line"
+                          [class.snap-guide-align]="guide.kind === 'align'"
+                        />
+                      }
+                    }
+                  </g>
+                }
+
+                <!-- Floor decorations (walls/plants) — behind tables; visual only (#524) -->
+                @for (decor of decorationsOnCurrentFloor(); track decor.id) {
+                  <g
+                    class="floor-decor"
+                    [class.selected]="selectedDecoration()?.id === decor.id"
+                    [class.dragging]="isDraggingDecoration && draggedDecoration?.id === decor.id"
+                    [attr.transform]="decorationGroupTransform(decor)"
+                    [attr.data-testid]="'floor-decor-' + decor.kind + '-' + decor.id"
+                    (mousedown)="onDecorationMouseDown($event, decor)"
+                    (touchstart)="onDecorationTouchStart($event, decor)"
+                  >
+                    @if (decor.kind === 'wall') {
+                      <rect
+                        [attr.x]="-decor.width / 2"
+                        [attr.y]="-decor.height / 2"
+                        [attr.width]="decor.width"
+                        [attr.height]="decor.height"
+                        rx="3"
+                        fill="#6b7280"
+                        stroke="#374151"
+                        stroke-width="1.5"
+                        opacity="0.92"
+                      />
+                    } @else {
+                      <circle [attr.r]="plantOuterRadius(decor)" fill="#166534" opacity="0.35" />
+                      <circle [attr.r]="plantMidRadius(decor)" fill="#22c55e" opacity="0.85" />
+                      <circle [attr.r]="plantInnerRadius(decor)" fill="#14532d" opacity="0.9" />
+                    }
+                    @if (selectedDecoration()?.id === decor.id) {
+                      <rect
+                        [attr.x]="-decor.width / 2 - 4"
+                        [attr.y]="-decor.height / 2 - 4"
+                        [attr.width]="decor.width + 8"
+                        [attr.height]="decor.height + 8"
+                        fill="none"
+                        stroke="#22c55e"
+                        stroke-width="2"
+                        stroke-dasharray="5 4"
+                        rx="4"
+                        pointer-events="none"
                       />
                     }
                   </g>
@@ -548,7 +668,53 @@ const STAFF_ORDERS_ROLES = new Set([
           </div>
 
           <!-- Properties Panel (shown when table selected) - Bottom sheet on mobile -->
-          @if (selectedTable()) {
+          @if (selectedDecoration(); as selDecor) {
+            <div class="properties-panel-backdrop" (click)="selectedDecoration.set(null)"></div>
+            <div class="properties-panel expanded" data-testid="floor-decor-panel">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <h3>{{ (selDecor.kind === 'wall' ? 'TABLES.DECOR_WALL' : 'TABLES.DECOR_PLANT') | translate }}</h3>
+                  <span class="status-badge">{{ 'TABLES.DECOR_VISUAL_ONLY' | translate }}</span>
+                </div>
+                <button class="close-btn" type="button" (click)="selectedDecoration.set(null)" [attr.aria-label]="'COMMON.CLOSE' | translate">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="panel-body">
+                <p class="waiter-inherited-panel">{{ 'TABLES.DECOR_HINT' | translate }}</p>
+                <div class="form-group" style="margin-top:0.75rem;">
+                  <label>{{ 'TABLES.DECOR_WIDTH' | translate }}</label>
+                  <input
+                    type="number"
+                    min="8"
+                    max="800"
+                    [ngModel]="selDecor.width"
+                    (ngModelChange)="updateSelectedDecorationSize($event, selDecor.height)"
+                    data-testid="floor-decor-width"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>{{ 'TABLES.DECOR_HEIGHT' | translate }}</label>
+                  <input
+                    type="number"
+                    min="8"
+                    max="800"
+                    [ngModel]="selDecor.height"
+                    (ngModelChange)="updateSelectedDecorationSize(selDecor.width, $event)"
+                    data-testid="floor-decor-height"
+                  />
+                </div>
+                <div class="panel-actions" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="rotateSelectedDecoration()" data-testid="floor-decor-rotate">
+                    {{ 'TABLES.DECOR_ROTATE' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="deleteSelectedDecoration()" data-testid="floor-decor-delete">
+                    {{ 'COMMON.DELETE' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          } @else if (selectedTable()) {
             <div class="properties-panel-backdrop" (click)="selectedTable.set(null); joinSelectionIds.set([])"></div>
             <div class="properties-panel" [class.expanded]="propertiesPanelExpanded">
               <!-- Drag handle for mobile -->
@@ -675,8 +841,8 @@ const STAFF_ORDERS_ROLES = new Set([
             </div>
           }
 
-          <!-- Shape Palette (shown when no table selected) -->
-          @if (!selectedTable() && floors().length > 0 && selectedFloorId()) {
+          <!-- Shape Palette (shown when no table/décor selected) -->
+          @if (!selectedTable() && !selectedDecoration() && floors().length > 0 && selectedFloorId()) {
             <div class="shape-palette" #shapePalette>
               <div class="palette-header">
                 <h3>{{ 'TABLES.ADD_TABLE' | translate }}</h3>
@@ -709,6 +875,36 @@ const STAFF_ORDERS_ROLES = new Set([
                     <div class="palette-shape-labels">
                       <span class="palette-shape-name">{{ shape.nameKey | translate }}</span>
                       <small class="palette-shape-seats">{{ shape.seats }} {{ 'TABLES.SEATS' | translate | lowercase }}</small>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="palette-header" style="margin-top:0.75rem;">
+                <h3>{{ 'TABLES.ADD_DECOR' | translate }}</h3>
+                <span class="palette-hint">{{ 'TABLES.DECOR_DRAG_HINT' | translate }}</span>
+              </div>
+              <div class="palette-shapes" data-testid="floor-decor-palette">
+                @for (decor of decorPalette; track decor.id) {
+                  <div
+                    class="palette-shape"
+                    [class.active-placement]="pendingPlacementDecor?.id === decor.id"
+                    draggable="true"
+                    (dragstart)="onDecorDragStart($event, decor)"
+                    (dragend)="onDecorDragEnd()"
+                    (touchstart)="onDecorTouchStart($event, decor)"
+                    (click)="onDecorTap(decor)"
+                    [attr.data-testid]="'floor-decor-palette-' + decor.kind"
+                  >
+                    <div class="shape-preview">
+                      @if (decor.kind === 'wall') {
+                        <div class="preview-bar" style="height:8px;background:#6b7280;"></div>
+                      } @else {
+                        <div class="preview-circle" style="background:#22c55e;border-color:#166534;"></div>
+                      }
+                    </div>
+                    <div class="palette-shape-labels">
+                      <span class="palette-shape-name">{{ decor.nameKey | translate }}</span>
+                      <small class="palette-shape-seats">{{ 'TABLES.DECOR_VISUAL_ONLY' | translate }}</small>
                     </div>
                   </div>
                 }
@@ -940,33 +1136,7 @@ const STAFF_ORDERS_ROLES = new Set([
       pointer-events: none;
     }
 
-    /* Page Header - matches app style; sticky so view options stay visible when scrolling to shape palette */
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-4);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--color-bg);
-      padding: var(--space-2) 0;
-    }
-
-    .page-header.page-header--staff-flow {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-    }
-
-    .page-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
+    /* Title/actions projected into app-staff-pos-page-header (#526). */
     .header-left {
       display: flex;
       align-items: center;
@@ -1192,6 +1362,46 @@ const STAFF_ORDERS_ROLES = new Set([
       color: var(--color-text-muted);
     }
 
+    .zoom-btn.snap-toggle.active {
+      background: var(--color-bg);
+      color: var(--color-primary, #16a34a);
+    }
+    .snap-grid-label {
+      display: flex;
+      align-items: center;
+      margin: 0;
+    }
+    .snap-grid-select {
+      height: 36px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 0.75rem;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .snap-guide-line {
+      stroke: rgba(34, 197, 94, 0.55);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+    }
+    .snap-guide-line.snap-guide-align {
+      stroke: rgba(96, 165, 250, 0.7);
+      stroke-dasharray: 6 3;
+    }
+
     .empty-state {
       position: absolute;
       inset: 0;
@@ -1233,6 +1443,16 @@ const STAFF_ORDERS_ROLES = new Set([
     }
     .table-group.selected {
       filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.6));
+    }
+    .floor-decor {
+      cursor: grab;
+    }
+    .floor-decor:active,
+    .floor-decor.dragging {
+      cursor: grabbing;
+    }
+    .floor-decor.selected {
+      filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.55));
     }
 
 
@@ -1614,10 +1834,6 @@ const STAFF_ORDERS_ROLES = new Set([
 
     /* ========== DESKTOP STYLES (min-width: 768px) ========== */
     @media (min-width: 768px) {
-      .page-header {
-        flex-direction: row;
-      }
-
       .header-actions {
         flex-direction: row;
       }
@@ -1829,6 +2045,15 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   private touchDragClone: HTMLElement | null = null;
   pendingPlacementShape: TableShape | null = null;
 
+  /** Floor décor palette (walls/plants) (#524) */
+  decorPalette = DECOR_PALETTE;
+  selectedDecoration = signal<FloorDecoration | null>(null);
+  pendingPlacementDecor: DecorPaletteItem | null = null;
+  private draggedDecorId: string | null = null;
+  isDraggingDecoration = false;
+  draggedDecoration: FloorDecoration | null = null;
+  private decorDragOffset = { x: 0, y: 0 };
+
   // Confirmation Modal State
   confirmationModal = signal<{
     show: boolean;
@@ -1873,6 +2098,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   tableDragActive = signal(false);
   draggedTable: CanvasTable | null = null;
   private dragOffset = { x: 0, y: 0 };
+
+  // Soft snap prefs (#534) — device-local; default on with 20px grid
+  private static readonly SNAP_STORAGE_KEY = 'tables-canvas.snap.v1';
+  readonly snapGridSizes = SNAP_GRID_SIZES;
+  snapEnabled = signal(true);
+  snapGridSize = signal<SnapGridSize>(DEFAULT_SNAP_GRID_SIZE);
+  /** Active align/grid guides while dragging (cleared on drop). */
+  snapGuides = signal<SnapGuide[]>([]);
 
   // Zoom and pan state
   zoomLevel = 1;
@@ -1920,6 +2153,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.tablesArea.setArea('canvas');
+    this.restoreSnapPrefs();
     this.loadData();
     this.api.getTenantSettings().subscribe({
       next: s => this.tenantSettings.set(s),
@@ -1991,9 +2225,19 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     this.error.set('');
     this.api.getFloors().subscribe({
       next: floors => {
-        this.floors.set(floors);
+        this.floors.set(
+          floors.map(f => ({
+            ...f,
+            decorations: normalizeFloorDecorations(f.decorations),
+          }))
+        );
         if (floors.length > 0 && !this.selectedFloorId()) {
           this.selectedFloorId.set(floors[0].id!);
+        }
+        const selId = this.selectedDecoration()?.id;
+        if (selId) {
+          const still = this.decorationsOnCurrentFloor().find(d => d.id === selId) ?? null;
+          this.selectedDecoration.set(still);
         }
         this.tryInitialViewFit();
       },
@@ -2116,11 +2360,47 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     return this.tables().filter(t => t.floor_id === floorId || (!t.floor_id && !floorId));
   }
 
+  decorationsOnCurrentFloor(): FloorDecoration[] {
+    const floorId = this.selectedFloorId();
+    const floor = this.floors().find(f => f.id === floorId);
+    return normalizeFloorDecorations(floor?.decorations);
+  }
+
+  decorationGroupTransform(d: FloorDecoration): string {
+    return decorationTransform(d);
+  }
+
+  plantOuterRadius(d: FloorDecoration): number {
+    return Math.max(d.width, d.height) / 2;
+  }
+
+  plantMidRadius(d: FloorDecoration): number {
+    return Math.max(d.width, d.height) / 2.6;
+  }
+
+  plantInnerRadius(d: FloorDecoration): number {
+    return Math.max(d.width, d.height) / 5;
+  }
+
+  private setDecorationsOnCurrentFloor(next: FloorDecoration[]): void {
+    const floorId = this.selectedFloorId();
+    if (floorId == null) return;
+    this.floors.update(fs =>
+      fs.map(f => (f.id === floorId ? { ...f, decorations: next } : f))
+    );
+    const sel = this.selectedDecoration();
+    if (sel) {
+      this.selectedDecoration.set(next.find(d => d.id === sel.id) ?? null);
+    }
+    this.markLayoutDirty();
+  }
+
   selectFloor(id: number) {
     if (id === this.selectedFloorId()) return;
     const apply = () => {
       this.selectedFloorId.set(id);
       this.selectedTable.set(null);
+      this.selectedDecoration.set(null);
       this.joinSelectionIds.set([]);
       this.joinPickMode.set(false);
       this.fitViewToCurrentFloorTables();
@@ -2137,6 +2417,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   /** Focus the add-table shape palette (used by header Add Table button). */
   focusAddTablePalette() {
     this.selectedTable.set(null);
+    this.selectedDecoration.set(null);
     this.joinSelectionIds.set([]);
     if (this.floors().length > 0 && !this.selectedFloorId()) {
       this.selectedFloorId.set(this.floors()[0].id!);
@@ -2865,6 +3146,110 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     return `${x} ${y} ${viewWidth} ${viewHeight}`;
   }
 
+  /** CSS background-size for the floor grid; follows snap grid when snap is on (#534). */
+  canvasGridBackgroundSize(): string {
+    const px = this.snapEnabled() ? this.snapGridSize() : 48;
+    return `${px}px ${px}px, ${px}px ${px}px, auto`;
+  }
+
+  toggleSnapEnabled(): void {
+    this.snapEnabled.update(v => !v);
+    if (!this.snapEnabled()) {
+      this.snapGuides.set([]);
+    }
+    this.persistSnapPrefs();
+  }
+
+  setSnapGridSize(value: unknown): void {
+    const n = typeof value === 'string' ? Number(value) : value;
+    if (!isValidSnapGridSize(n)) return;
+    this.snapGridSize.set(n);
+    this.persistSnapPrefs();
+  }
+
+  private restoreSnapPrefs(): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      const raw = window.localStorage.getItem(TablesCanvasComponent.SNAP_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { enabled?: unknown; gridSize?: unknown };
+      if (typeof parsed.enabled === 'boolean') {
+        this.snapEnabled.set(parsed.enabled);
+      }
+      if (isValidSnapGridSize(parsed.gridSize)) {
+        this.snapGridSize.set(parsed.gridSize);
+      }
+    } catch {
+      /* ignore corrupt prefs */
+    }
+  }
+
+  private persistSnapPrefs(): void {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return;
+      window.localStorage.setItem(
+        TablesCanvasComponent.SNAP_STORAGE_KEY,
+        JSON.stringify({ enabled: this.snapEnabled(), gridSize: this.snapGridSize() })
+      );
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  private clearSnapGuides(): void {
+    if (this.snapGuides().length > 0) {
+      this.snapGuides.set([]);
+    }
+  }
+
+  /** Neighbour centers on the current floor (exclude the object being dragged). */
+  private snapAlignTargets(excludeTableId?: number | null, excludeDecorId?: string | null) {
+    const targets: Array<{ x: number; y: number }> = [];
+    for (const t of this.tablesOnCurrentFloor()) {
+      if (excludeTableId != null && t.id === excludeTableId) continue;
+      targets.push({ x: t.x_position ?? 0, y: t.y_position ?? 0 });
+    }
+    for (const d of this.decorationsOnCurrentFloor()) {
+      if (excludeDecorId != null && d.id === excludeDecorId) continue;
+      targets.push({ x: d.x, y: d.y });
+    }
+    return targets;
+  }
+
+  /**
+   * Soft-snap then clamp. Alt/Option disables snap for this move (mouse only).
+   */
+  private applySoftSnapAndClamp(
+    rawX: number,
+    rawY: number,
+    footprint: { width: number; height: number },
+    opts: {
+      altKey?: boolean;
+      excludeTableId?: number | null;
+      excludeDecorId?: string | null;
+    } = {}
+  ): { x: number; y: number } {
+    const snapOn = this.snapEnabled() && !opts.altKey;
+    const snapped = softSnapPosition({
+      x: rawX,
+      y: rawY,
+      enabled: snapOn,
+      gridSize: this.snapGridSize(),
+      alignTargets: snapOn
+        ? this.snapAlignTargets(opts.excludeTableId, opts.excludeDecorId)
+        : [],
+    });
+    this.snapGuides.set(snapped.guides);
+    return clampCenterToCanvas(
+      snapped.x,
+      snapped.y,
+      footprint.width,
+      footprint.height,
+      this.canvasWidth,
+      this.canvasHeight
+    );
+  }
+
   zoomIn() {
     this.setZoom(this.zoomLevel * 1.1);
   }
@@ -2954,18 +3339,190 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     this.dragPreview.set(null);
     const shapeId = event.dataTransfer?.getData('text/plain');
     if (!shapeId || !this.selectedFloorId()) return;
-    const shape = this.tableShapes.find(s => s.id === shapeId);
-    if (!shape) return;
     const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
     if (!svgPoint) return;
-    const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-    const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
+    const decor = this.decorPalette.find(d => d.id === shapeId);
+    if (decor) {
+      const { x, y } = clampCenterToCanvas(
+        svgPoint.x,
+        svgPoint.y,
+        decor.width,
+        decor.height,
+        this.canvasWidth,
+        this.canvasHeight
+      );
+      this.addDecorationAtPosition(decor, x, y);
+      this.draggedDecorId = null;
+      return;
+    }
+    const shape = this.tableShapes.find(s => s.id === shapeId);
+    if (!shape) return;
+    const { x, y } = clampCenterToCanvas(
+      svgPoint.x,
+      svgPoint.y,
+      shape.width,
+      shape.height,
+      this.canvasWidth,
+      this.canvasHeight
+    );
     this.addTableAtPosition(shape, x, y);
     this.draggedShapeId = null;
   }
 
   onShapeTap(shape: TableShape) {
+    this.pendingPlacementDecor = null;
     this.pendingPlacementShape = this.pendingPlacementShape?.id === shape.id ? null : shape;
+  }
+
+  onDecorDragStart(event: DragEvent, decor: DecorPaletteItem) {
+    this.draggedDecorId = decor.id;
+    this.pendingPlacementShape = null;
+    event.dataTransfer!.effectAllowed = 'copy';
+    event.dataTransfer!.setData('text/plain', decor.id);
+    const preview = (event.target as HTMLElement).querySelector('.shape-preview') as HTMLElement;
+    if (preview && event.dataTransfer) {
+      event.dataTransfer.setDragImage(preview, preview.offsetWidth / 2, preview.offsetHeight / 2);
+    }
+  }
+
+  onDecorDragEnd() {
+    this.draggedDecorId = null;
+  }
+
+  onDecorTap(decor: DecorPaletteItem) {
+    this.pendingPlacementShape = null;
+    this.pendingPlacementDecor = this.pendingPlacementDecor?.id === decor.id ? null : decor;
+  }
+
+  onDecorTouchStart(event: TouchEvent, decor: DecorPaletteItem) {
+    if (event.touches.length !== 1) return;
+    event.preventDefault();
+    this.pendingPlacementShape = null;
+    const touch = event.touches[0];
+    const target = event.currentTarget as HTMLElement;
+    const clone = target.cloneNode(true) as HTMLElement;
+    clone.classList.add('palette-shape-ghost');
+    clone.style.position = 'fixed';
+    clone.style.left = `${touch.clientX - 30}px`;
+    clone.style.top = `${touch.clientY - 30}px`;
+    clone.style.pointerEvents = 'none';
+    clone.style.zIndex = '9999';
+    clone.style.opacity = '0.85';
+    document.body.appendChild(clone);
+    this.touchDragClone = clone;
+    this.draggedDecorId = decor.id;
+
+    const onMove = (e: TouchEvent) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      clone.style.left = `${t.clientX - 30}px`;
+      clone.style.top = `${t.clientY - 30}px`;
+    };
+
+    const onEnd = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      clone.remove();
+      this.touchDragClone = null;
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onEnd);
+      document.removeEventListener('touchcancel', onEnd);
+      if (!this.selectedFloorId()) {
+        this.draggedDecorId = null;
+        return;
+      }
+      const svgPoint = this.getSvgPoint(t.clientX, t.clientY);
+      if (svgPoint) {
+        const { x, y } = clampCenterToCanvas(
+          svgPoint.x,
+          svgPoint.y,
+          decor.width,
+          decor.height,
+          this.canvasWidth,
+          this.canvasHeight
+        );
+        this.addDecorationAtPosition(decor, x, y);
+      }
+      this.draggedDecorId = null;
+    };
+
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd);
+    document.addEventListener('touchcancel', onEnd);
+  }
+
+  addDecorationAtPosition(item: DecorPaletteItem, x: number, y: number): void {
+    if (!this.selectedFloorId()) return;
+    const next = [...this.decorationsOnCurrentFloor(), createDecorationFromPalette(item, x, y)];
+    this.setDecorationsOnCurrentFloor(next);
+    this.pendingPlacementDecor = null;
+  }
+
+  onDecorationMouseDown(event: MouseEvent, decor: FloorDecoration) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.selectedTable.set(null);
+    this.joinSelectionIds.set([]);
+    this.selectedDecoration.set(decor);
+    this.isDraggingDecoration = true;
+    this.draggedDecoration = decor;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'grabbing';
+    const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
+    if (svgPoint) {
+      this.decorDragOffset = { x: svgPoint.x - decor.x, y: svgPoint.y - decor.y };
+    }
+  }
+
+  onDecorationTouchStart(event: TouchEvent, decor: FloorDecoration) {
+    if (event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    event.preventDefault();
+    this.selectedTable.set(null);
+    this.joinSelectionIds.set([]);
+    this.selectedDecoration.set(decor);
+    this.isDraggingDecoration = true;
+    this.draggedDecoration = decor;
+    const svgPoint = this.getSvgPoint(touch.clientX, touch.clientY);
+    if (svgPoint) {
+      this.decorDragOffset = { x: svgPoint.x - decor.x, y: svgPoint.y - decor.y };
+    }
+  }
+
+  rotateSelectedDecoration(): void {
+    const sel = this.selectedDecoration();
+    if (!sel) return;
+    const nextRot = ((sel.rotation || 0) + 15) % 360;
+    this.setDecorationsOnCurrentFloor(
+      this.decorationsOnCurrentFloor().map(d =>
+        d.id === sel.id ? { ...d, rotation: nextRot } : d
+      )
+    );
+  }
+
+  updateSelectedDecorationSize(width: number | string, height: number | string): void {
+    const sel = this.selectedDecoration();
+    if (!sel) return;
+    const w = Math.max(8, Math.min(800, Number(width) || sel.width));
+    const h = Math.max(8, Math.min(800, Number(height) || sel.height));
+    this.setDecorationsOnCurrentFloor(
+      this.decorationsOnCurrentFloor().map(d =>
+        d.id === sel.id ? { ...d, width: w, height: h } : d
+      )
+    );
+  }
+
+  deleteSelectedDecoration(): void {
+    const sel = this.selectedDecoration();
+    if (!sel) return;
+    this.setDecorationsOnCurrentFloor(this.decorationsOnCurrentFloor().filter(d => d.id !== sel.id));
+    this.selectedDecoration.set(null);
+  }
+
+  private finishDecorationDrag(): void {
+    this.isDraggingDecoration = false;
+    this.draggedDecoration = null;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
   }
 
   onShapeTouchStart(event: TouchEvent, shape: TableShape) {
@@ -3009,8 +3566,14 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
             t.clientY >= rect.top && t.clientY <= rect.bottom) {
           const svgPoint = this.getSvgPoint(t.clientX, t.clientY);
           if (svgPoint) {
-            const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-            const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
+            const { x, y } = clampCenterToCanvas(
+              svgPoint.x,
+              svgPoint.y,
+              shape.width,
+              shape.height,
+              this.canvasWidth,
+              this.canvasHeight
+            );
             this.addTableAtPosition(shape, x, y);
           }
         }
@@ -3100,6 +3663,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     }
 
     this.joinSelectionIds.set([]);
+    this.selectedDecoration.set(null);
     this.selectedTable.set(table);
     this.selectedTableName = table.name;
     this.selectedTableSeats = table.seat_count || 4;
@@ -3135,6 +3699,7 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     }
 
     this.joinSelectionIds.set([]);
+    this.selectedDecoration.set(null);
     this.selectedTable.set(table);
     this.selectedTableName = table.name;
     this.selectedTableSeats = table.seat_count || 4;
@@ -3170,12 +3735,12 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     return { x: svgPoint.x, y: svgPoint.y };
   }
 
-  // Canvas mousedown - start panning if not clicking on a table
+  // Canvas mousedown - start panning if not clicking on a table/décor
   onCanvasMouseDown(event: MouseEvent) {
     // Only pan with left mouse button and when not clicking on a table
     if (event.button !== 0) return;
     const target = event.target as HTMLElement;
-    if (target.closest('.table-group')) return;
+    if (target.closest('.table-group') || target.closest('.floor-decor')) return;
 
     // Start panning
     this.isPanning = true;
@@ -3197,18 +3762,38 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.isDraggingDecoration && this.draggedDecoration) {
+      const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
+      if (!svgPoint) return;
+      const { x, y } = this.applySoftSnapAndClamp(
+        svgPoint.x - this.decorDragOffset.x,
+        svgPoint.y - this.decorDragOffset.y,
+        { width: this.draggedDecoration.width, height: this.draggedDecoration.height },
+        { altKey: event.altKey, excludeDecorId: this.draggedDecoration.id }
+      );
+      const id = this.draggedDecoration.id;
+      this.setDecorationsOnCurrentFloor(
+        this.decorationsOnCurrentFloor().map(d => (d.id === id ? { ...d, x, y } : d))
+      );
+      this.draggedDecoration = { ...this.draggedDecoration, x, y };
+      return;
+    }
+
     // Handle table dragging
     if (!this.isDragging || !this.draggedTable) return;
 
     const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
     if (!svgPoint) return;
 
-    const x = svgPoint.x - this.dragOffset.x;
-    const y = svgPoint.y - this.dragOffset.y;
-
-    // Clamp to canvas bounds
-    const clampedX = Math.max(50, Math.min(this.canvasWidth - 50, x));
-    const clampedY = Math.max(50, Math.min(this.canvasHeight - 50, y));
+    const { x: clampedX, y: clampedY } = this.applySoftSnapAndClamp(
+      svgPoint.x - this.dragOffset.x,
+      svgPoint.y - this.dragOffset.y,
+      {
+        width: this.draggedTable.width ?? 100,
+        height: this.draggedTable.height ?? 70,
+      },
+      { altKey: event.altKey, excludeTableId: this.draggedTable.id }
+    );
 
     const tid = this.draggedTable.id;
     if (tid != null) {
@@ -3230,11 +3815,19 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.isDraggingDecoration) {
+      this.clearSnapGuides();
+      this.finishDecorationDrag();
+      return;
+    }
+
     if (this.isDragging && this.draggedTable) {
+      this.clearSnapGuides();
       this.finishTableDragInteraction();
       return;
     }
 
+    this.clearSnapGuides();
     this.setTableDragging(false);
   };
 
@@ -3256,6 +3849,25 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.isDraggingDecoration && this.draggedDecoration && event.touches.length === 1) {
+      event.preventDefault();
+      const touch = event.touches[0];
+      const svgPoint = this.getSvgPoint(touch.clientX, touch.clientY);
+      if (!svgPoint) return;
+      const { x, y } = this.applySoftSnapAndClamp(
+        svgPoint.x - this.decorDragOffset.x,
+        svgPoint.y - this.decorDragOffset.y,
+        { width: this.draggedDecoration.width, height: this.draggedDecoration.height },
+        { excludeDecorId: this.draggedDecoration.id }
+      );
+      const id = this.draggedDecoration.id;
+      this.setDecorationsOnCurrentFloor(
+        this.decorationsOnCurrentFloor().map(d => (d.id === id ? { ...d, x, y } : d))
+      );
+      this.draggedDecoration = { ...this.draggedDecoration, x, y };
+      return;
+    }
+
     // Handle single-finger table drag
     if (!this.isDragging || !this.draggedTable) return;
     if (event.touches.length !== 1) return;
@@ -3266,12 +3878,15 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     const svgPoint = this.getSvgPoint(touch.clientX, touch.clientY);
     if (!svgPoint) return;
 
-    const x = svgPoint.x - this.dragOffset.x;
-    const y = svgPoint.y - this.dragOffset.y;
-
-    // Clamp to canvas bounds
-    const clampedX = Math.max(50, Math.min(this.canvasWidth - 50, x));
-    const clampedY = Math.max(50, Math.min(this.canvasHeight - 50, y));
+    const { x: clampedX, y: clampedY } = this.applySoftSnapAndClamp(
+      svgPoint.x - this.dragOffset.x,
+      svgPoint.y - this.dragOffset.y,
+      {
+        width: this.draggedTable.width ?? 100,
+        height: this.draggedTable.height ?? 70,
+      },
+      { excludeTableId: this.draggedTable.id }
+    );
 
     const tid = this.draggedTable.id;
     if (tid != null) {
@@ -3287,7 +3902,10 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
 
   // Touch end handler for mobile
   onTouchEnd = () => {
-    if (this.isDragging && this.draggedTable) {
+    this.clearSnapGuides();
+    if (this.isDraggingDecoration) {
+      this.finishDecorationDrag();
+    } else if (this.isDragging && this.draggedTable) {
       this.finishTableDragInteraction();
     } else {
       this.setTableDragging(false);
@@ -3297,19 +3915,45 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
   };
 
   onCanvasClick(event: MouseEvent) {
-    if ((event.target as HTMLElement).closest('.table-group')) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('.table-group') || target.closest('.floor-decor')) return;
     // Tap-to-place: if a shape is pending, place it at click position
     if (this.pendingPlacementShape) {
       const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
       if (svgPoint) {
-        const x = Math.max(50, Math.min(this.canvasWidth - 50, svgPoint.x));
-        const y = Math.max(50, Math.min(this.canvasHeight - 50, svgPoint.y));
-        this.addTableAtPosition(this.pendingPlacementShape, x, y);
+        const shape = this.pendingPlacementShape;
+        const { x, y } = clampCenterToCanvas(
+          svgPoint.x,
+          svgPoint.y,
+          shape.width,
+          shape.height,
+          this.canvasWidth,
+          this.canvasHeight
+        );
+        this.addTableAtPosition(shape, x, y);
       }
       this.pendingPlacementShape = null;
       return;
     }
+    if (this.pendingPlacementDecor) {
+      const svgPoint = this.getSvgPoint(event.clientX, event.clientY);
+      if (svgPoint) {
+        const decor = this.pendingPlacementDecor;
+        const { x, y } = clampCenterToCanvas(
+          svgPoint.x,
+          svgPoint.y,
+          decor.width,
+          decor.height,
+          this.canvasWidth,
+          this.canvasHeight
+        );
+        this.addDecorationAtPosition(decor, x, y);
+      }
+      this.pendingPlacementDecor = null;
+      return;
+    }
     this.selectedTable.set(null);
+    this.selectedDecoration.set(null);
   }
 
   /** Keeps canvas labels and panel title in sync while typing; persistence still runs on blur. */
@@ -3542,21 +4186,29 @@ export class TablesCanvasComponent implements OnInit, OnDestroy {
     if (!this.hasUnsavedChanges()) return true;
     const epochAtStart = this.layoutMutationEpoch;
     const tables = this.tablesOnCurrentFloor().filter(t => t.id != null);
-    if (tables.length === 0) {
-      this.hasUnsavedChanges.set(false);
-      return true;
-    }
+    const floorId = this.selectedFloorId();
+    const decorations = this.decorationsOnCurrentFloor();
     try {
-      await Promise.all(
-        tables.map(t =>
-          firstValueFrom(
-            this.api.updateTable(t.id!, {
-              x_position: t.x_position,
-              y_position: t.y_position,
-            })
-          )
+      const jobs: Promise<unknown>[] = tables.map(t =>
+        firstValueFrom(
+          this.api.updateTable(t.id!, {
+            x_position: t.x_position,
+            y_position: t.y_position,
+          })
         )
       );
+      if (floorId != null) {
+        jobs.push(
+          firstValueFrom(
+            this.api.updateFloor(floorId, { decorations })
+          )
+        );
+      }
+      if (jobs.length === 0) {
+        this.hasUnsavedChanges.set(false);
+        return true;
+      }
+      await Promise.all(jobs);
     } catch (err: unknown) {
       this.error.set(
         this.apiErr.fromHttpError(err as HttpErrorResponse | { error?: unknown; status?: number }, 'COMMON.API_REQUEST_FAILED')

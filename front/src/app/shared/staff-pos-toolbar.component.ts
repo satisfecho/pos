@@ -29,6 +29,13 @@ import { StaffLayoutService } from '../services/staff-layout.service';
           }
           @if (canTables()) {
             <a
+              routerLink="/waiter"
+              class="segment-btn"
+              [class.active]="isWaiterFloorRoute()"
+              data-testid="staff-flow-waiter-floor-link">
+              {{ 'NAV.WAITER_FLOOR' | translate }}
+            </a>
+            <a
               [routerLink]="tablesArea.entryPath()"
               class="segment-btn"
               [class.active]="isTablesRoute()"
@@ -88,9 +95,12 @@ import { StaffLayoutService } from '../services/staff-layout.service';
       justify-content: space-between;
       flex-wrap: wrap;
       gap: var(--space-3);
-      margin-bottom: var(--space-4);
-      padding-bottom: var(--space-3);
-      border-bottom: 1px solid var(--color-border);
+      /* Spacing + divider live on app-staff-pos-page-header .staff-pos-toolbar-slot (#526). */
+      margin: 0;
+      padding: 0;
+      border: none;
+      width: 100%;
+      box-sizing: border-box;
     }
     .staff-pos-segment {
       display: inline-flex;
@@ -174,5 +184,9 @@ export class StaffPosToolbarComponent {
 
   isTablesRoute(): boolean {
     return this.router.url.split('?')[0].startsWith('/tables');
+  }
+
+  isWaiterFloorRoute(): boolean {
+    return this.router.url.split('?')[0] === '/waiter';
   }
 }

@@ -217,3 +217,4 @@ Exit 0 means tenant 1 has T01-T10 with the correct seat counts; exit 1 reports m
 - **Courier portal:** http://localhost:4202/courier (login `/courier/login`; seed env `COURIER_EMAIL` / `COURIER_PASSWORD`, see Courier portal above)
 - **End-user customer portal:** http://localhost:4202/customer (register `/customer/register`, login `/customer/login`, verify `/customer/verify-email`) - separate from staff `/customers` Factura CRM
 - **Platform operator:** http://localhost:4202/platform (login `/platform/login`)
+- **Waiter floor (staff):** http://localhost:4202/waiter - read-only service plan (#520/#522; `docs/0116-waiter-floor-design.md`)

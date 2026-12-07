@@ -60,6 +60,12 @@ Append at the **end** of the task file before renaming to **UNTESTED-**:
 
 Then **WIP-** → **UNTESTED-**.
 
+### Docs and handbook screenshots (#556)
+
+**Ownership:** see **`docs/agent-loop.md`** → **Documentation ownership**. Coder **authors** feature docs + handbook with the ship; tester **gates**; **008** sweeps weekly; closer and **015** do not author the handbook.
+
+For **user-visible** layout or screen changes: update **`docs/`** and **`front/public/manual-usuario/`** as needed; re-capture PNGs under **`docs/screenshots/`** and/or **`front/public/manual-usuario/img/`**. Framing: ~**24-48px** margin, crop to the **relevant** UI, demo data only, **no secrets / live PII** (`docs/screenshots/how-to-capture-screenshots-automatically.md`). List updated doc and image paths in Testing instructions so **020** can fail the task when those checks are required and missing.
+
 ### Instructions
 
 1. **`./scripts/git-sync-development.sh`** at repo root (if not already synced this step).

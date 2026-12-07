@@ -36,6 +36,12 @@ Tables canvas and floor plan.
 
 ![Tables at /tables](tables.png)
 
+### Waiter floor
+
+Staff service screen at `/waiter` (plan + side rail). Used in the public handbook. See [docs/0116-waiter-floor-design.md](../0116-waiter-floor-design.md).
+
+![Waiter floor at /waiter](waiter-floor.png)
+
 ### Customer menu
 
 Customer-facing menu at `/menu/{table_token}`: products, cart, place order. Used in the [main README](../../README.md) screenshot collage.
@@ -72,9 +78,9 @@ Operator dashboard at `/platform`. See [docs/0059-platform-operator-portal.md](.
 
 ![Platform operator dashboard](platform.png)
 
-### MCP / Claude (Settings)
+### MCP / Agents (Settings)
 
-Settings → MCP / Claude (`/settings#mcp`). Secrets (`smcp_…`) are redacted in captures. See [docs/0108-tenant-mcp.md](../0108-tenant-mcp.md) (#495).
+Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted in captures. See [docs/0108-tenant-mcp.md](../0108-tenant-mcp.md) (#495, #538).
 
 ![MCP settings overview](mcp-settings-overview.png)
 
@@ -109,6 +115,15 @@ Settings → MCP / Claude (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 
 ---
 
+### Lighthouse / CWV lab (#565)
+
+| File | Use |
+|------|-----|
+| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Mobile lab snapshot (Performance 56; LCP 5.9s; CLS 0.594; Agentic 1/3) - `docs/0117` / #565 |
+| `lighthouse-satisfecho-de-image-delivery-2026-12-06.jpg` | Opportunity: hero `/landing/hero-pos-restaurant.jpg` oversized + not modern format (~235 KiB) - #565 |
+
 ## Capturing screenshots
 
 For automatic (Puppeteer) and manual capture steps, see [how-to-capture-screenshots-automatically.md](how-to-capture-screenshots-automatically.md).
+
+**Handbook + layout (#556):** When a feature changes on-screen layout, refresh matching images here and under **`front/public/manual-usuario/img/`**. Keep ~24-48px margin, crop to the relevant UI, avoid huge empty chrome, and never commit secrets or live PII. Details live in the capture guide.

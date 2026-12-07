@@ -23,7 +23,6 @@ import {
   ApiService,
   OrderChangeEvent,
   SalesReport,
-  TenantActivityEvent,
   User,
   WorkSession,
   workSessionNetWorkSeconds,
@@ -34,13 +33,13 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language.service';
 import { intlLocaleFromTranslate } from '../shared/intl-locale';
 import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
+import {
+  ReportsDatePreset,
+  computeReportsDatePresetRange,
+  formatLocalDateYmd,
+} from './reports-date-presets';
 
-export type ReportsDatePreset =
-  | 'today'
-  | 'last7'
-  | 'thisWeek'
-  | 'thisMonth'
-  | 'previousMonth';
+export type { ReportsDatePreset };
 
 @Component({
   selector: 'app-reports',
@@ -69,10 +68,6 @@ export class ReportsComponent implements OnInit {
   orderChangeEventsLoading = signal(false);
   orderChangeEventsError = signal<string | null>(null);
   orderChangeFilterOrderId = signal('');
-  activityEvents = signal<TenantActivityEvent[]>([]);
-  activityEventsLoading = signal(false);
-  activityEventsError = signal<string | null>(null);
-  activityFilterCategory = signal('');
   workSessionsLive = signal<WorkSession[]>([]);
   workSessionsLiveLoading = signal(false);
   workSessionsLiveError = signal<string | null>(null);
@@ -142,20 +137,14 @@ export class ReportsComponent implements OnInit {
     return r.by_payment_method.reduce((sum, row) => sum + row.amount_cents, 0);
   });
 
-  maxPaymentMethodAmount = computed(() => {
-    const r = this.report();
-    if (!r?.by_payment_method?.length) return 1;
-    return Math.max(1, ...r.by_payment_method.map((row) => row.amount_cents));
-  });
-
   /** Bumps when UI language changes so currency/date formatting refreshes. */
   private reportIntlRevision = signal(0);
 
   ngOnInit() {
     const today = this.startOfLocalDay(new Date());
     const from = this.addLocalDays(today, -30);
-    this.fromDate.set(this.fmtDate(from));
-    this.toDate.set(this.fmtDate(today));
+    this.fromDate.set(formatLocalDateYmd(from));
+    this.toDate.set(formatLocalDateYmd(today));
     this.loadTenantCurrency();
     this.loadReport();
     const now = new Date();
@@ -180,14 +169,6 @@ export class ReportsComponent implements OnInit {
     }
   }
 
-  /** Local calendar date as `YYYY-MM-DD` (not UTC midnight from `toISOString`). */
-  private fmtDate(d: Date): string {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
-
   private startOfLocalDay(d: Date): Date {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
@@ -196,49 +177,11 @@ export class ReportsComponent implements OnInit {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta);
   }
 
-  /** Monday (local) as first day of the ISO-style week containing `ref`. */
-  private mondayOfWeekContaining(ref: Date): Date {
-    const s = this.startOfLocalDay(ref);
-    const dow = s.getDay();
-    const delta = dow === 0 ? -6 : 1 - dow;
-    return this.addLocalDays(s, delta);
-  }
-
   applyDatePreset(preset: ReportsDatePreset): void {
-    const today = this.startOfLocalDay(new Date());
-    let from: Date;
-    let to: Date;
-    switch (preset) {
-      case 'today':
-        from = today;
-        to = today;
-        break;
-      case 'last7':
-        from = this.addLocalDays(today, -6);
-        to = today;
-        break;
-      case 'thisWeek': {
-        const mon = this.mondayOfWeekContaining(today);
-        from = mon;
-        to = this.addLocalDays(mon, 6);
-        break;
-      }
-      case 'thisMonth':
-        from = new Date(today.getFullYear(), today.getMonth(), 1);
-        to = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-        break;
-      case 'previousMonth': {
-        const firstThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-        const lastPrev = this.addLocalDays(firstThisMonth, -1);
-        from = new Date(lastPrev.getFullYear(), lastPrev.getMonth(), 1);
-        to = lastPrev;
-        break;
-      }
-      default:
-        return;
-    }
-    this.fromDate.set(this.fmtDate(from));
-    this.toDate.set(this.fmtDate(to));
+    const range = computeReportsDatePresetRange(preset);
+    if (!range) return;
+    this.fromDate.set(formatLocalDateYmd(range.from));
+    this.toDate.set(formatLocalDateYmd(range.to));
     this.loadReport();
   }
 
@@ -268,14 +211,12 @@ export class ReportsComponent implements OnInit {
         this.loading.set(false);
         this.loadWorkSessions();
         this.loadOrderChangeEvents();
-        this.loadActivityEvents();
       },
       error: (err) => {
         this.error.set(err?.message || 'Failed to load report');
         this.loading.set(false);
         this.loadWorkSessions();
         this.loadOrderChangeEvents();
-        this.loadActivityEvents();
       },
     });
   }
@@ -287,46 +228,6 @@ export class ReportsComponent implements OnInit {
   /** Order change audit is owner/admin only (#473). */
   canViewOrderAudit(): boolean {
     return this.permissions.isAdmin(this.api.getCurrentUser());
-  }
-
-  canViewActivityAudit(): boolean {
-    return this.canViewOrderAudit();
-  }
-
-  loadActivityEvents(): void {
-    if (!this.canViewActivityAudit()) {
-      this.activityEvents.set([]);
-      this.activityEventsError.set(null);
-      return;
-    }
-    const from = this.fromDate();
-    const to = this.toDate();
-    if (!from || !to) return;
-    this.activityEventsLoading.set(true);
-    this.activityEventsError.set(null);
-    const category = (this.activityFilterCategory() || '').trim();
-    this.api.listTenantActivityEvents({
-      fromDate: from,
-      toDate: to,
-      category: category || undefined,
-      limit: 200,
-    }).subscribe({
-      next: (body) => {
-        this.activityEvents.set(body.events || []);
-        this.activityEventsLoading.set(false);
-      },
-      error: () => {
-        this.activityEvents.set([]);
-        this.activityEventsLoading.set(false);
-        this.activityEventsError.set(this.translate.instant('REPORTS.ACTIVITY_AUDIT_LOAD_ERROR'));
-      },
-    });
-  }
-
-  formatActivityAction(action: string): string {
-    const key = `REPORTS.ACTIVITY_ACTION_${(action || '').toUpperCase()}`;
-    const translated = this.translate.instant(key);
-    return translated !== key ? translated : action;
   }
 
   loadOrderChangeEvents(): void {

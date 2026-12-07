@@ -29,7 +29,7 @@ This document describes how table reservations work for **staff** and **end user
 - **Table status**: `available` | `reserved` | `occupied` (reserved = assigned to a booked reservation, no order yet).
 - **Migrations**: `reservation` table; fix for `reservation_date` / `reservation_time` column types (DATE, TIME).
 - **Public API**: `POST /reservations` with `tenant_id` (no auth); `GET /reservations/by-token?token=...`; `PUT /reservations/{id}/cancel?token=...`.
-- **Waiting list**: `waiting_list_entry` table (tenant-scoped; no reservation date/time). Statuses: `waiting` → `notified` → `seated` / `cancelled` / `no_show`. Public `POST /public/tenants/{tenant_id}/waiting-list` (rate-limited); staff `GET /waiting-list`, `POST /waiting-list`, `PUT /waiting-list/{id}/status` (same `reservation:read` / `reservation:write` permissions as reservations).
+- **Waiting list**: `waiting_list_entry` table (tenant-scoped; no reservation date/time). Fields include optional `customer_phone` / `customer_email` (at least one required), `notify_whatsapp` / `notify_email`, soft-delete `deleted_at` / `deleted_by_user_id` (#558), and seat binding `table_id` / `seated_at` (#561). Statuses: `waiting` → `notified` → `seated` / `cancelled` / `no_show`. Public `POST /public/tenants/{tenant_id}/waiting-list` (rate-limited); staff `GET /waiting-list` (omits soft-deleted), `POST /waiting-list`, `PUT /waiting-list/{id}/status` (when `status=seated`, **`table_id` is required** and validated), `POST /waiting-list/{id}/notify`, `DELETE /waiting-list/{id}` soft-delete (same `reservation:read` / `reservation:write` permissions as reservations). Floor UI: `/waiter` Reservations rail (#551, #558, #561) shows phone, WhatsApp link, Remove, and Seat-with-table dialog.
 
 ---
 
@@ -81,22 +81,23 @@ The waiting list is for **walk-in guests** who want a table **without** picking 
    - **Production example**: `https://www.satisfecho.de/waitlist/1`
 
 2. **Open the form**  
-   The guest sees name, party size, and phone (same contact validation as booking). No account required.
+   The guest sees name, party size, phone and/or email (at least one contact), plus optional WhatsApp / email notify prefs. No account required.
 
 3. **Submit**  
-   On success the page confirms they are on the waiting list. There is no public token page for waiting-list entries - the restaurant contacts the guest when a table is ready (staff mark entries **notified** in the admin).
+   On success the page confirms they are on the waiting list. There is no public token page for waiting-list entries - the restaurant contacts the guest when a table is ready (staff **Notify** or mark **notified**).
 
 ### Staff flow
 
-1. Open **`/reservations`** and select the **Waiting list** tab.
+1. Open **`/reservations`** and select the **Waiting list** tab, **or** use **Add to waitlist** / the compact queue inside the Reservations rail on **`/waiter`** (#551).
 2. The queue lists active entries (default filter: `waiting` and `notified`). Filter by phone or status as needed.
 3. For each active entry:
-   - **Mark notified** - guest has been called or messaged (`waiting` → `notified`).
-   - **Book table** - opens the new-reservation modal with name, phone, and party size prefilled; after saving, the entry is marked **seated**.
-   - **Mark seated** - guest seated without creating a timed reservation.
+   - **Notify** - send WhatsApp and/or email when the guest opted in and the channel is configured, then mark `notified`. Clear error if a preferred channel is not configured. Without prefs, staff can still **Mark notified** after a verbal call.
+   - **Mark notified** - guest has been called or messaged (`waiting` → `notified`) without sending.
+   - **Book table** - opens the new-reservation modal with name, phone, and party size prefilled; after saving, the waitlist entry is marked **cancelled** (moved into the reservation pipeline; seating a walk-in without a table is not allowed).
+   - **Mark seated** / **Seat** (on `/waiter` or Reservations waitlist) - opens a dialog that **requires a table**; Confirm stores `table_id` + `seated_at` and (on `/waiter`) selects that table on the floor.
    - **No show** / **Cancel** - remove the guest from the active queue.
 
-Staff can also add waiting-list entries manually via the staff API (`POST /waiting-list`). See **`docs/0010-table-reservation-implementation-plan.md`** for API and schema detail.
+Staff can also add waiting-list entries via `POST /waiting-list` (name, party, phone and/or email, `notify_whatsapp` / `notify_email`). Notify: `POST /waiting-list/{id}/notify`. Soft-delete Remove: `DELETE /waiting-list/{id}` (sets `deleted_at`; row leaves active lists). Seat: `PUT /waiting-list/{id}/status` with `{ "status": "seated", "table_id": <id> }`. See **`docs/0010-table-reservation-implementation-plan.md`** for API and schema detail. Migrations: `back/migrations/20261206120000_waiting_list_email_notify_prefs.sql`, `back/migrations/20261206130000_waiting_list_soft_delete.sql`, `back/migrations/20261206140000_waiting_list_seat_table.sql`.
 
 ---
 
@@ -123,13 +124,14 @@ Staff can also add waiting-list entries manually via the staff API (`POST /waiti
 - **Book**: Open `http://127.0.0.1:4202/book/1` (or `/{public_slug}/book`), fill the form, submit. You should see the success screen and the “View or cancel” link. Numeric `/book/1` should canonicalize to the slug URL when a slug exists.
 - **Waiting list link from book**: On the book page, follow **Join the waiting list** → `/waitlist/1`.
 - **Slug smoke**: `BASE_URL=http://127.0.0.1:4202 npm run test:public-book-slug --prefix front`.
-- **Waiting list form**: Open `http://127.0.0.1:4202/waitlist/1`, submit name, party size, phone → success message.
+- **Waiting list form**: Open `http://127.0.0.1:4202/waitlist/1`, submit name, party size, phone and/or email → success message.
+- **Waiter floor waitlist**: Log in → `/waiter` → Reservations rail → **Add to waitlist**; confirm the compact queue updates; with a phone, confirm phone/`tel:` and WhatsApp link; **Remove** soft-deletes and drops the row (`npm run test:waiter-floor --prefix front`).
 - **View**: Open the link shown after booking, or `http://127.0.0.1:4202/reservation?token=<paste-token>`. You should see the reservation and, if status is booked/seated, the Cancel button.
 - **Staff waiting list**: Log in → `/reservations` → **Waiting list** tab. Test **Mark notified**, **Book table**, **Mark seated**, **Cancel**.
 - **Demo seed (tenant 1):** After `reset_demo_data` (or `python -m app.seeds.seed_demo_waiting_list` on an empty queue), tenant 1 has sample waiting/notified rows so the Waitlist tab is not empty on a fresh demo.
 - **API (no UI)**:  
   - Create reservation: `POST /api/reservations` with body `{ "tenant_id": 1, "customer_name": "...", "customer_phone": "...", "reservation_date": "YYYY-MM-DD", "reservation_time": "HH:MM", "party_size": 2 }` (no auth).  
-  - Join waiting list: `POST /api/public/tenants/1/waiting-list` with body `{ "customer_name": "...", "customer_phone": "...", "party_size": 2 }` (no auth).  
+  - Join waiting list: `POST /api/public/tenants/1/waiting-list` with body `{ "customer_name": "...", "customer_phone": "...", "customer_email": "...", "party_size": 2, "notify_whatsapp": false, "notify_email": true }` (phone and/or email; no auth).  
   - Get by token: `GET /api/reservations/by-token?token=<uuid>`.  
   - Cancel reservation: `PUT /api/reservations/<id>/cancel?token=<uuid>`.
 

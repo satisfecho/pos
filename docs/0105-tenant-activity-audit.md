@@ -4,7 +4,7 @@ Domain audit for **security and floor ops** - not every database write. Compleme
 
 ## Owner view
 
-**Reports** -> **Security & activity** (owner/admin only). Uses the same date range as sales reports. Optional category filter:
+**Settings** -> **Security** -> **Login & security activity** (owner/admin only). Own date range and optional category filter (not on Sales & revenue Reports; see #543):
 
 | Category | Actions |
 |----------|---------|

@@ -57,3 +57,11 @@ Ordinary **`Traceback`** from WatchFiles reload races (import-time, recovered on
 Root cause class: the orchestrator **`while true`** loads bash functions once. A process started before **#491/#492** can keep using **first-stamp** lookback (no 24h clamp) even though the fixed script is on disk. After cooldown expires, that stale lookback can match old ASGI lines and escalate again.
 
 **Guard:** `agents2/pos-cursor-loop.sh` fingerprints itself (inode/size/mtime) and **`exec`s** a fresh process when the file changes (`AGENT_LOOP_SELF_REEXEC=0` disables). Operators can also **`./scripts/start-pos-cursor-loop-background.sh --restart`** or `systemctl restart pos-cursor-loop`. Confirm digests show `--since` within **`AGENT_001_LOG_LOOKBACK_MAX_HOURS`** (default 24).
+
+## Related ASGI / Internal Server fingerprint family (#518)
+
+Severe escalate builds a fingerprint from sorted class tags: `asgi-exception`, `internal-server`, or both joined as `asgi-exception+internal-server`. Exact-string open-issue dedupe and closed cooldown treated those as different keys.
+
+**#518** opened ~4h after **#509** closed (`asgi-exception`) with sibling fingerprint `asgi-exception+internal-server` on host `amvara9`. Accessible-host short windows showed **0** ASGI / **0** Internal Server; landing and health were **200**. Same false-refile class as #492/#493/#509, but the cooldown on #509 did not apply because the fingerprint string differed.
+
+**Guard:** `scripts/agent-001-escalate-severe-logs.sh` treats the three ASGI/ISE fingerprints as one family for open-issue dedupe and closed cooldown (`ISSUE_EXISTS` / `ISSUE_COOLDOWN`). Regression: `scripts/test-001-severe-cooldown-lookback.sh` (PASS line includes related ASGI family cooldown #518).

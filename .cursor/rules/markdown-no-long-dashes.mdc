@@ -15,3 +15,5 @@ In **`.md`** and **`.mdc`** files, do **not** use typographic long dashes:
 Use a plain ASCII hyphen `-`, or rephrase. Keep intentional ASCII `--` in shell/CLI examples and code fences. Do not change URLs or code identifiers.
 
 Archived task history under **`agents2/tasks/done/`** need not be rewritten unless you are already editing that file.
+
+**Check:** `python3 scripts/check-markdown-no-long-dashes.py` (full tree) or `--staged` (pre-commit via `scripts/git-hooks/pre-commit`).

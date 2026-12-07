@@ -110,7 +110,12 @@ async function main() {
       if (!r.ok) throw new Error('GET settings ' + r.status);
       return r.json();
     }, apiBase);
-    prevMode = settings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
+    prevMode =
+      settings.staff_home_mode === 'waiter_floor'
+        ? 'waiter_floor'
+        : settings.staff_home_mode === 'tables_canvas'
+          ? 'tables_canvas'
+          : 'dashboard';
 
     await page.evaluate(
       async (api, mode) => {

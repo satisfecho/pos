@@ -264,6 +264,11 @@ class Tenant(SQLModel, table=True):
     # KDS course pacing (#511): when True, product.course > 1 lines start held until fire
     course_pacing_enabled: bool = Field(default=False)
 
+    # Waiter floor service run checklist (#555). Default flow FK is in SQL migration only
+    # (avoids circular Tenant ↔ service_run_flow metadata).
+    service_run_enabled: bool = Field(default=False)
+    service_run_default_flow_id: int | None = Field(default=None, index=True)
+
     # POS checkout: up to 4 tip percentages (e.g. 5,10,15,20); empty list disables tips; null = legacy default in API
     tip_preset_percents: list | None = Field(default=None, sa_column=Column(PgJSON, nullable=True))
     # VAT/IVA rate (0–100) applied to tip amount for invoice breakdown (tax-inclusive tip, same basis as menu prices)
@@ -288,8 +293,10 @@ class Tenant(SQLModel, table=True):
     # How guest/staff surfaces show unit prices (#455): inclusive (default) | exclusive.
     # Stored/billed amounts remain tax-inclusive; payable totals stay server-authoritative.
     price_display_mode: str = Field(default="inclusive", max_length=16)
-    # Staff landing after login / brand home (#510): dashboard (default) | tables_canvas
+    # Staff landing after login / brand home (#510/#523): dashboard | tables_canvas | waiter_floor
     staff_home_mode: str = Field(default="dashboard", max_length=32)
+    # Waiter floor table detail: recent order history rows (#547); 0 hides; clamp 0-20
+    waiter_floor_recent_orders_limit: int = Field(default=5)
     # Billing customer CSV import match precedence (#467): email_then_tax_id (default) | tax_id_then_email
     billing_customer_import_match: str = Field(default="email_then_tax_id", max_length=32)
 
@@ -450,6 +457,71 @@ class UserOtpRecoveryCode(SQLModel, table=True):
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
+
+
+class UserWebAuthnCredential(SQLModel, table=True):
+    """Stored WebAuthn / passkey public credential for a staff user (#517)."""
+
+    __tablename__ = "user_webauthn_credential"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    credential_id: str = Field(unique=True, index=True)
+    public_key: str  # base64url COSE public key
+    sign_count: int = Field(default=0)
+    transports: str | None = None  # JSON array of transport strings
+    device_type: str | None = Field(default=None, max_length=32)
+    backed_up: bool = Field(default=False)
+    friendly_name: str | None = Field(default=None, max_length=128)
+    aaguid: str | None = Field(default=None, max_length=64)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    last_used_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+
+
+class WebAuthnSignupOptionsBody(SQLModel):
+    tenant_name: str
+    email: str
+    full_name: str | None = None
+    address: str | None = None
+    phone: str | None = None
+    maps_url: str | None = None
+
+
+class WebAuthnSignupVerifyBody(SQLModel):
+    challenge_id: str
+    credential: dict
+
+
+class WebAuthnLoginOptionsBody(SQLModel):
+    email: str
+    tenant_id: int | None = None
+
+
+class WebAuthnLoginVerifyBody(SQLModel):
+    challenge_id: str
+    credential: dict
+    tenant_id: int | None = None
+
+
+class WebAuthnRegisterVerifyBody(SQLModel):
+    challenge_id: str
+    credential: dict
+    friendly_name: str | None = None
+
+
+class WebAuthnCredentialResponse(SQLModel):
+    id: int
+    friendly_name: str | None = None
+    device_type: str | None = None
+    backed_up: bool = False
+    created_at: datetime | None = None
+    last_used_at: datetime | None = None
+    transports: list[str] | None = None
 
 
 class PasswordResetToken(SQLModel, table=True):
@@ -678,6 +750,105 @@ class KitchenStationDefaultsUpdate(SQLModel):
     default_bar_station_id: int | None = None
 
 
+class ServiceRunFlow(TenantMixin, table=True):
+    """Named waiter service-run template (Dinner / Lunch / VIP) (#555)."""
+
+    __tablename__ = "service_run_flow"
+
+    id: int | None = Field(default=None, primary_key=True)
+    name: str = Field(max_length=128)
+    enabled: bool = Field(default=True)
+    sort_order: int = Field(default=0)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class ServiceRunStep(TenantMixin, table=True):
+    """Ordered step inside a service-run flow (#555)."""
+
+    __tablename__ = "service_run_step"
+    __table_args__ = (
+        UniqueConstraint("flow_id", "step_key", name="uq_service_run_step_flow_key"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    flow_id: int = Field(foreign_key="service_run_flow.id", index=True)
+    step_key: str = Field(max_length=64)
+    title: str = Field(max_length=128)
+    instruction: str = Field(default="", max_length=500)
+    reminders: list | None = Field(
+        default_factory=list,
+        sa_column=Column(PgJSON, nullable=False, server_default="[]"),
+    )
+    optional: bool = Field(default=False)
+    enabled: bool = Field(default=True)
+    sort_order: int = Field(default=0)
+    trigger_hint: str | None = Field(default=None, max_length=64)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class TableServiceStepEvent(TenantMixin, table=True):
+    """Append-only Done/Skip audit for waiter service-run steps (#555)."""
+
+    __tablename__ = "table_service_step_event"
+
+    id: int | None = Field(default=None, primary_key=True)
+    table_id: int = Field(foreign_key="table.id", index=True)
+    order_id: int | None = Field(default=None, foreign_key="order.id", index=True)
+    flow_id: int | None = Field(default=None, foreign_key="service_run_flow.id", index=True)
+    step_key: str = Field(max_length=64)
+    status: str = Field(max_length=16)  # done | skipped
+    fulfilled_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    fulfilled_by_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
+    note: str | None = Field(default=None, max_length=280)
+
+
+class ServiceRunFlowCreate(SQLModel):
+    name: str = Field(max_length=128)
+    enabled: bool = True
+    sort_order: int = 0
+
+
+class ServiceRunFlowUpdate(SQLModel):
+    name: str | None = Field(default=None, max_length=128)
+    enabled: bool | None = None
+    sort_order: int | None = None
+
+
+class ServiceRunStepPayload(SQLModel):
+    step_key: str = Field(max_length=64)
+    title: str = Field(max_length=128)
+    instruction: str = Field(default="", max_length=500)
+    reminders: list[str] | None = None
+    optional: bool = False
+    enabled: bool = True
+    sort_order: int = 0
+    trigger_hint: str | None = Field(default=None, max_length=64)
+
+
+class ServiceRunStepsReplace(SQLModel):
+    steps: list[ServiceRunStepPayload]
+
+
+class ServiceRunSettingsUpdate(SQLModel):
+    service_run_enabled: bool | None = None
+    service_run_default_flow_id: int | None = None
+    seed_default_dinner: bool | None = None
+
+
+class ServiceRunStepFulfill(SQLModel):
+    status: str  # done | skipped
+    note: str | None = Field(default=None, max_length=280)
+
+
+class ServiceRunTableOverrideUpdate(SQLModel):
+    service_run_flow_id: int | None = None
+
+
 class Product(TenantMixin, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str
@@ -896,10 +1067,19 @@ class Floor(TenantMixin, table=True):
     seating_zone: str = Field(default="any", max_length=16)
     # Optional terrace/floor surcharge % (0 = off). Applied to table orders on this floor (#482).
     surcharge_percent: int = Field(default=0, ge=0, le=100)
+    # Non-table décor for layout orientation (#524): [{id, kind, x, y, width, height, rotation}]
+    decorations: list | None = Field(
+        default_factory=list,
+        sa_column=Column(PgJSON, nullable=False, server_default="[]"),
+    )
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     # Default waiter for tables on this floor (fallback when table has no explicit assignment)
     default_waiter_id: int | None = Field(default=None, foreign_key="user.id")
+    # Optional service-run flow for all tables on this floor (#555)
+    service_run_flow_id: int | None = Field(
+        default=None, foreign_key="service_run_flow.id", index=True
+    )
 
 
 class TableGroup(TenantMixin, table=True):
@@ -933,6 +1113,10 @@ class Table(TenantMixin, table=True):
     is_active: bool = Field(default=False, index=True)  # Whether table is accepting orders
     active_order_id: int | None = Field(default=None)  # Current shared order for this table
     activated_at: datetime | None = Field(default=None)  # When table was activated
+    # Optional per-table service-run flow override (#555)
+    service_run_flow_id: int | None = Field(
+        default=None, foreign_key="service_run_flow.id", index=True
+    )
 
 
 class Shift(TenantMixin, table=True):
@@ -1055,14 +1239,23 @@ class WaitingListEntry(TenantMixin, table=True):
     __tablename__ = "waiting_list_entry"
     id: int | None = Field(default=None, primary_key=True)
     customer_name: str = Field(max_length=200)
-    customer_phone: str = Field(max_length=40)
+    customer_phone: str | None = Field(default=None, max_length=40)
+    customer_email: str | None = Field(default=None, max_length=320)
     party_size: int = Field(ge=1, le=99)
     status: WaitingListStatus = Field(default=WaitingListStatus.waiting, index=True)
+    notify_whatsapp: bool = Field(default=False)
+    notify_email: bool = Field(default=False)
     notified_at: datetime | None = Field(default=None)
+    # Seat binding (#561): set when status becomes seated
+    table_id: int | None = Field(default=None, foreign_key="table.id", index=True)
+    seated_at: datetime | None = Field(default=None)
     client_ip: str | None = Field(default=None, max_length=45)
     client_user_agent: str | None = Field(default=None, max_length=512)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    # Soft-delete (#558): hidden from active/staff lists; kept for audit
+    deleted_at: datetime | None = Field(default=None)
+    deleted_by_user_id: int | None = Field(default=None, foreign_key="user.id")
 
 
 class GuestFeedback(TenantMixin, table=True):
@@ -1425,6 +1618,8 @@ class Order(TenantMixin, table=True):
     billing_customer_id: int | None = Field(default=None, foreign_key="billing_customer.id", index=True)  # For Factura
     # Guest email from customer display (#434); invoice send may use BillingCustomer.email when linked
     invoice_email: str | None = Field(default=None, max_length=255, index=True)
+    # Last successful staff invoice email send (#549); resend allowed with already-sent hint
+    invoice_email_sent_at: datetime | None = Field(default=None)
     # End-user account (Customer); optional — distinct from billing_customer_id
     customer_id: int | None = Field(default=None, foreign_key="customer.id", index=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -1760,13 +1955,18 @@ class ReservationSeat(SQLModel):
 
 class WaitingListEntryCreate(SQLModel):
     customer_name: str
-    customer_phone: str
+    customer_phone: str | None = None
+    customer_email: str | None = None
     party_size: int = Field(ge=1, le=99)
+    notify_whatsapp: bool = False
+    notify_email: bool = False
     tenant_id: int | None = None  # Required for public create; staff use tenant from auth
 
 
 class WaitingListStatusUpdate(SQLModel):
     status: WaitingListStatus
+    # Required when status=seated (#561); ignored for other statuses
+    table_id: int | None = None
 
 
 class GuestFeedbackCreate(SQLModel):
@@ -1906,6 +2106,7 @@ class FloorCreate(SQLModel):
     is_active: bool | None = None
     seating_zone: str | None = None  # indoor | outdoor | any
     surcharge_percent: int | None = None  # 0-100; default 0 = off (#482)
+    decorations: list | None = None  # optional; usually empty on create (#524)
 
 
 class FloorUpdate(SQLModel):
@@ -1915,6 +2116,7 @@ class FloorUpdate(SQLModel):
     is_active: bool | None = None
     seating_zone: str | None = None
     surcharge_percent: int | None = None  # 0-100; 0 = off (#482)
+    decorations: list | None = None  # replace full décor list when set (#524)
 
 
 class ShiftCreate(SQLModel):
@@ -2116,6 +2318,13 @@ class OrderBillingCustomerSet(SQLModel):
     billing_customer_id: int | None = None
 
 
+class OrderInvoiceEmailBody(SQLModel):
+    """Staff send invoice / Factura HTML email to guest mailbox (#549)."""
+
+    to_email: str
+    billing_customer_id: int | None = None
+
+
 class OrderStaffUrgentUpdate(SQLModel):
     """Mark or clear kitchen urgency (guest waiting for food)."""
     urgent: bool
@@ -2182,8 +2391,10 @@ class TenantUpdate(SQLModel):
     default_tax_id: int | None = None  # FK to tax.id; system-wide default IVA
     # inclusive (default) | exclusive — display only; billing stays tax-inclusive (#455)
     price_display_mode: str | None = None
-    # dashboard (default) | tables_canvas — staff login / brand home (#510)
+    # dashboard (default) | tables_canvas | waiter_floor — staff login / brand home (#510/#523)
     staff_home_mode: str | None = None
+    # Waiter floor recent order history rows (#547); 0-20; default 5
+    waiter_floor_recent_orders_limit: int | None = None
     # email_then_tax_id (default) | tax_id_then_email — billing customer CSV upsert (#467)
     billing_customer_import_match: str | None = None
 

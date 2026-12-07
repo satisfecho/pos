@@ -1,5 +1,13 @@
-import { Component, inject, signal, OnInit, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  inject,
+  signal,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+  PLATFORM_ID,
+} from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -19,6 +27,15 @@ const LANDING_DEMO_TENANT_ID = 1;
 /** Demo table name for the landing guest ordering flow (must exist on demo tenant). */
 const LANDING_DEMO_TABLE_NAME = 'Take Away';
 
+/** Responsive hero display sizes (#565 LCP). */
+const HERO_SIZES = '(max-width: 959px) min(100vw - 2.5rem, 420px), min(46vw, 520px)';
+const HERO_SRCSET_AVIF =
+  '/landing/hero-pos-restaurant-384w.avif 384w, /landing/hero-pos-restaurant-640w.avif 640w, /landing/hero-pos-restaurant-960w.avif 960w, /landing/hero-pos-restaurant-1152w.avif 1152w';
+const HERO_SRCSET_WEBP =
+  '/landing/hero-pos-restaurant-384w.webp 384w, /landing/hero-pos-restaurant-640w.webp 640w, /landing/hero-pos-restaurant-960w.webp 960w, /landing/hero-pos-restaurant-1152w.webp 1152w';
+const HERO_SRCSET_JPG =
+  '/landing/hero-pos-restaurant-384w.jpg 384w, /landing/hero-pos-restaurant-640w.jpg 640w, /landing/hero-pos-restaurant-960w.jpg 960w, /landing/hero-pos-restaurant-1152w.jpg 1152w';
+
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -33,7 +50,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
     MarketingLinkPipe,
   ],
   template: `
-    <div class="landing-page">
+    <div class="landing-page" [class.landing-page--motion-ready]="motionReady()">
       <div class="landing-hero__bg" aria-hidden="true">
         <div class="landing-hero__orb landing-hero__orb--1"></div>
         <div class="landing-hero__orb landing-hero__orb--2"></div>
@@ -62,6 +79,7 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
         </div>
       </nav>
 
+      <main id="main-content" class="landing-main">
       <header class="landing-hero">
         <div class="landing-hero__content">
           <div class="landing-hero__copy">
@@ -71,7 +89,11 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
             </p>
             <h1 class="landing-hero__title">
               {{ 'LANDING.TITLE' | translate }}
-              <span class="landing-hero__title-accent">{{ 'LANDING.TITLE_ACCENT' | translate }}</span>
+              @if (('LANDING.TITLE_ACCENT' | translate); as accent) {
+                @if (accent) {
+                  <span class="landing-hero__title-accent">{{ accent }}</span>
+                }
+              }
             </h1>
             <p class="landing-hero__subtitle">{{ 'LANDING.SUBTITLE' | translate }}</p>
             <div class="landing-hero__actions">
@@ -86,15 +108,22 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
 
           <div class="landing-hero__visual">
             <figure class="landing-hero__photo">
-              <img
-                class="landing-hero__photo-img"
-                src="/landing/hero-pos-restaurant.jpg"
-                width="1152"
-                height="864"
-                alt="{{ 'LANDING.HERO_POS_PHOTO_ALT' | translate }}"
-                loading="eager"
-                decoding="async"
-              />
+              <picture>
+                <source type="image/avif" [attr.srcset]="heroSrcsetAvif" [attr.sizes]="heroSizes" />
+                <source type="image/webp" [attr.srcset]="heroSrcsetWebp" [attr.sizes]="heroSizes" />
+                <img
+                  class="landing-hero__photo-img"
+                  src="/landing/hero-pos-restaurant-640w.jpg"
+                  [attr.srcset]="heroSrcsetJpg"
+                  [attr.sizes]="heroSizes"
+                  width="640"
+                  height="480"
+                  alt="{{ 'LANDING.HERO_POS_PHOTO_ALT' | translate }}"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </picture>
             </figure>
           </div>
         </div>
@@ -249,13 +278,29 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
           </div>
         </div>
       </section>
+      </main>
 
       <app-landing-site-footer></app-landing-site-footer>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
-    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+    /* Self-hosted display face (#565): font-display optional avoids late CLS from FOUT. */
+    @font-face {
+      font-family: 'Instrument Serif';
+      font-style: normal;
+      font-weight: 400;
+      font-display: optional;
+      src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Instrument Serif';
+      font-style: italic;
+      font-weight: 400;
+      font-display: optional;
+      src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+    }
 
     .landing-page {
       --landing-bg: #050506;
@@ -265,13 +310,22 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
       --landing-muted: rgba(250, 250, 250, 0.62);
       --landing-accent: #ff6b47;
       --landing-accent-soft: rgba(255, 107, 71, 0.18);
+      /* System stack on first paint - avoid Inter remote FOUT CLS on marketing home. */
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
       min-height: 100vh;
       padding-bottom: var(--space-8);
       background: var(--landing-bg);
       color: var(--landing-text);
+      font-family: var(--font-sans);
       position: relative;
       overflow-x: clip;
+    }
+
+    .landing-main {
+      display: block;
+      position: relative;
+      z-index: 1;
     }
 
     .landing-hero__bg {
@@ -288,7 +342,15 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
       border-radius: 50%;
       filter: blur(80px);
       opacity: 0.55;
-      animation: landing-float 18s ease-in-out infinite;
+      /* No animation until .landing-page--motion-ready (#565 CLS / first paint). */
+      animation: none;
+      will-change: auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .landing-page--motion-ready .landing-hero__orb {
+        animation: landing-float 18s ease-in-out infinite;
+      }
     }
 
     .landing-hero__orb--1 {
@@ -564,13 +626,23 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
       box-shadow:
         0 30px 80px rgba(0, 0, 0, 0.45),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      transform: rotateY(-8deg) rotateX(4deg);
-      animation: landing-hero-photo-tilt 8s ease-in-out infinite;
+      /* Stable first paint: no 3D tilt until motion-ready (desktop only). */
+      transform: none;
+      animation: none;
+      aspect-ratio: 4 / 3;
+      background: rgba(255, 255, 255, 0.04);
     }
 
     @keyframes landing-hero-photo-tilt {
       0%, 100% { transform: rotateY(-8deg) rotateX(4deg) translateY(0); }
       50% { transform: rotateY(-4deg) rotateX(2deg) translateY(-8px); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (min-width: 960px) {
+      .landing-page--motion-ready .landing-hero__photo {
+        transform: rotateY(-8deg) rotateX(4deg);
+        animation: landing-hero-photo-tilt 8s ease-in-out infinite;
+      }
     }
 
     .landing-hero__photo-img {
@@ -1034,21 +1106,34 @@ const LANDING_DEMO_TABLE_NAME = 'Take Away';
     }
   `],
 })
-export class LandingComponent implements OnInit {
+export class LandingComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private permissions = inject(PermissionService);
   private router = inject(Router);
   private translate = inject(TranslateService);
   private apiErr = inject(ApiErrorMessageService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly document = inject(DOCUMENT);
+
+  readonly heroSizes = HERO_SIZES;
+  readonly heroSrcsetAvif = HERO_SRCSET_AVIF;
+  readonly heroSrcsetWebp = HERO_SRCSET_WEBP;
+  readonly heroSrcsetJpg = HERO_SRCSET_JPG;
 
   tenants = signal<TenantSummary[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+  motionReady = signal(false);
   tableCode = '';
   tableLookupLoading = signal(false);
   tableLookupError = signal<string | null>(null);
   tableLookupChoices = signal<PublicTableLookupChoice[]>([]);
+  private motionTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    // Runs during prerender so LCP preload lands in static HTML (#565).
+    this.ensureLandingPreloads();
+  }
 
   ngOnInit(): void {
     // Prerender/SSR: skip auth redirect + tenant API so static marketing HTML still builds (#502).
@@ -1056,6 +1141,8 @@ export class LandingComponent implements OnInit {
       this.loading.set(false);
       return;
     }
+    // Decorative motion after first paint so lab CLS stays stable (#565).
+    this.motionTimer = setTimeout(() => this.motionReady.set(true), 1200);
     // `ApiService` constructor already calls `checkAuth()` once; avoid a second `/users/me` (extra 401 noise).
     this.api.waitForInitialAuthCheck().subscribe(() => {
       const user = this.api.getCurrentUser();
@@ -1166,5 +1253,42 @@ export class LandingComponent implements OnInit {
     this.tableLookupChoices.set([]);
     this.tableLookupError.set(null);
     void this.router.navigate(['/menu', choice.table_token]);
+  }
+
+  ngOnDestroy(): void {
+    if (this.motionTimer) {
+      clearTimeout(this.motionTimer);
+      this.motionTimer = null;
+    }
+  }
+
+  /** Preload responsive hero + optional display font for LCP / CLS (#565). */
+  private ensureLandingPreloads(): void {
+    const head = this.document?.head;
+    if (!head) return;
+
+    if (!head.querySelector('link[data-landing-lcp="1"]')) {
+      const img = this.document.createElement('link');
+      img.setAttribute('rel', 'preload');
+      img.setAttribute('as', 'image');
+      img.setAttribute('type', 'image/avif');
+      img.setAttribute('href', '/landing/hero-pos-restaurant-640w.avif');
+      img.setAttribute('imagesrcset', HERO_SRCSET_AVIF);
+      img.setAttribute('imagesizes', HERO_SIZES);
+      img.setAttribute('fetchpriority', 'high');
+      img.setAttribute('data-landing-lcp', '1');
+      head.appendChild(img);
+    }
+
+    if (!head.querySelector('link[data-landing-font="1"]')) {
+      const font = this.document.createElement('link');
+      font.setAttribute('rel', 'preload');
+      font.setAttribute('as', 'font');
+      font.setAttribute('type', 'font/woff2');
+      font.setAttribute('href', '/fonts/instrument-serif-latin-400-italic.woff2');
+      font.setAttribute('crossorigin', 'anonymous');
+      font.setAttribute('data-landing-font', '1');
+      head.appendChild(font);
+    }
   }
 }

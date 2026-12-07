@@ -8,19 +8,32 @@ import { PermissionService, Permission } from '../services/permission.service';
 import { environment } from '../../environments/environment';
 import { ChangelogModalComponent } from './changelog-modal.component';
 import { LanguagePickerComponent } from './language-picker.component';
+import { StaffToastComponent } from './staff-toast.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { StaffLayoutService } from '../services/staff-layout.service';
 import { ConnectivityService } from '../services/connectivity.service';
 import { OfflineOrderQueueService } from '../services/offline-order-queue.service';
 import { resolveStaffHomePath } from './staff-home';
+import {
+  PASSKEY_SETUP_OFFER_KEY,
+  PASSKEY_SETUP_SKIP_KEY,
+  webauthnSupported,
+} from '../auth/webauthn.util';
 
 type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, LanguagePickerComponent, ChangelogModalComponent, TranslateModule],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    LanguagePickerComponent,
+    ChangelogModalComponent,
+    StaffToastComponent,
+    TranslateModule,
+  ],
   template: `
     <div class="layout" [class.sidebar-open]="sidebarOpen()" [class.layout--nav-collapsed]="staffLayout.sidebarCollapsed()">
       <header class="mobile-header">
@@ -159,6 +172,15 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
               @if (operationsOpen()) {
                 <div class="nav-submenu" id="nav-group-operations">
                   @if (canViewTables() && moduleEnabled('tables')) {
+                    <a
+                      routerLink="/waiter"
+                      routerLinkActive="active"
+                      class="nav-sublink"
+                      data-testid="nav-waiter-floor"
+                      (click)="closeSidebar()"
+                    >
+                      <span>{{ 'NAV.WAITER_FLOOR' | translate }}</span>
+                    </a>
                     <a [routerLink]="tablesArea.entryPath()" class="nav-sublink" [class.active]="isTablesNavActive()" (click)="closeSidebar()">
                       <span>{{ 'NAV.TABLES' | translate }}</span>
                     </a>
@@ -387,8 +409,22 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
             }
           </div>
         }
+        @if (showPasskeySetupBanner()) {
+          <div class="passkey-offer-banner" data-testid="passkey-setup-soft-banner" role="status">
+            <span>{{ 'AUTH.PASSKEY_SETUP_SOFT_BANNER' | translate }}</span>
+            <div class="passkey-offer-actions">
+              <button type="button" class="passkey-offer-primary" data-testid="passkey-setup-soft-cta" (click)="openPasskeySetupFromBanner()">
+                {{ 'AUTH.PASSKEY_SETUP_REGISTER' | translate }}
+              </button>
+              <button type="button" class="passkey-offer-dismiss" data-testid="passkey-setup-soft-dismiss" (click)="dismissPasskeySetupBanner()">
+                {{ 'AUTH.PASSKEY_SETUP_SKIP' | translate }}
+              </button>
+            </div>
+          </div>
+        }
         <ng-content></ng-content>
       </main>
+      <app-staff-toast />
       <app-changelog-modal #changelogModal />
     </div>
   `,
@@ -424,6 +460,8 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
       !!this.user() &&
       (this.connectivity.status() !== 'online' || this.offlineQueue.pendingCount() > 0)
   );
+  /** Flow B soft prompt after password login with no passkeys (#537). */
+  showPasskeySetupBanner = signal(false);
 
   canViewTables = computed(() => this.permissions.canAccessRoute(this.user(), '/tables'));
   canViewReservations = computed(() => this.permissions.hasPermission(this.user(), 'reservation:read'));
@@ -503,6 +541,9 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
       if (user) {
         this.restoreOpenNavGroups();
         this.syncGroupOpenFromRoute(this.router.url);
+        this.maybeShowPasskeySetupBanner(user);
+      } else {
+        this.showPasskeySetupBanner.set(false);
       }
       if (user && String(user.role).toLowerCase() === 'owner') {
         this.api.getScheduleNotification().subscribe({
@@ -524,6 +565,64 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
         this.syncGroupOpenFromRoute(event.urlAfterRedirects);
         this.syncNavScrollAfterRouteChange();
       });
+  }
+
+  private maybeShowPasskeySetupBanner(user: User): void {
+    if (!webauthnSupported()) {
+      this.showPasskeySetupBanner.set(false);
+      return;
+    }
+    if (user.provider_id != null || String(user.role || '').toLowerCase() === 'courier') {
+      this.showPasskeySetupBanner.set(false);
+      return;
+    }
+    let offer = false;
+    let skipped = false;
+    try {
+      offer = sessionStorage.getItem(PASSKEY_SETUP_OFFER_KEY) === '1';
+      skipped = sessionStorage.getItem(PASSKEY_SETUP_SKIP_KEY) === '1';
+    } catch {
+      offer = false;
+    }
+    if (!offer || skipped) {
+      this.showPasskeySetupBanner.set(false);
+      return;
+    }
+    this.api.listWebAuthnCredentials().subscribe({
+      next: (rows) => {
+        if ((rows || []).length > 0) {
+          this.clearPasskeyOfferFlag();
+          this.showPasskeySetupBanner.set(false);
+          return;
+        }
+        this.showPasskeySetupBanner.set(true);
+      },
+      error: () => this.showPasskeySetupBanner.set(false),
+    });
+  }
+
+  openPasskeySetupFromBanner(): void {
+    this.clearPasskeyOfferFlag();
+    this.showPasskeySetupBanner.set(false);
+    void this.router.navigateByUrl('/account/security');
+  }
+
+  dismissPasskeySetupBanner(): void {
+    try {
+      sessionStorage.setItem(PASSKEY_SETUP_SKIP_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    this.clearPasskeyOfferFlag();
+    this.showPasskeySetupBanner.set(false);
+  }
+
+  private clearPasskeyOfferFlag(): void {
+    try {
+      sessionStorage.removeItem(PASSKEY_SETUP_OFFER_KEY);
+    } catch {
+      /* ignore */
+    }
   }
 
   ngAfterViewInit() {
@@ -577,6 +676,7 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
     if (
       path === '/tables' ||
       path.startsWith('/tables/') ||
+      path === '/waiter' ||
       path === '/kitchen' ||
       path === '/bar' ||
       path.startsWith('/customers')

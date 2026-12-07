@@ -87,6 +87,8 @@ from .careers_routes import router as careers_router, public_router as careers_p
 from .print_routes import staff_router as print_staff_router, agent_router as print_agent_router
 from .mcp_routes import staff_router as mcp_staff_router, mcp_router as mcp_http_router
 from .customer_routes import router as customer_router
+from .webauthn_routes import router as webauthn_router
+from .service_run_routes import router as service_run_router
 from .work_session_serialization import serialize_work_session, work_session_net_duration_minutes
 from .clock_qr_util import (
     clock_qr_tokens_equal,
@@ -902,6 +904,8 @@ app.include_router(print_agent_router, tags=["Print agent"])
 app.include_router(mcp_staff_router, tags=["MCP keys"])
 app.include_router(mcp_http_router, tags=["MCP"])
 app.include_router(customer_router, prefix="/customer", tags=["Customer accounts"])
+app.include_router(webauthn_router, tags=["WebAuthn"])
+app.include_router(service_run_router, tags=["Service run"])
 
 
 # ============ IMAGE OPTIMIZATION ============
@@ -2139,6 +2143,55 @@ def submit_public_guest_feedback(
     return {"ok": True, "id": row.id}
 
 
+def _waiting_list_create_fields(
+    body: models.WaitingListEntryCreate,
+    lang: str,
+) -> tuple[str, str | None, str | None, int, bool, bool]:
+    """Validate waiting-list create body: name, party, phone and/or email, notify prefs."""
+    name = str(body.customer_name or "").replace("\x00", "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail=api_error_payload("customer_name_required", lang))
+    if len(name) > 200:
+        name = name[:200]
+
+    party_size = int(body.party_size)
+    if party_size < 1 or party_size > 99:
+        raise HTTPException(status_code=400, detail=api_error_payload("invalid_party_size", lang))
+
+    phone_raw = (body.customer_phone or "").strip()
+    email_raw = (body.customer_email or "").strip()
+    phone_e164: str | None = None
+    email_norm: str | None = None
+    if phone_raw:
+        try:
+            phone_e164 = normalize_phone_e164(phone_raw, settings.default_phone_country)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+    if email_raw:
+        try:
+            email_norm = normalize_email_address(email_raw)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
+    if not phone_e164 and not email_norm:
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("waiting_list_contact_required", lang)
+        )
+
+    notify_whatsapp = bool(body.notify_whatsapp)
+    notify_email = bool(body.notify_email)
+    if notify_whatsapp and not phone_e164:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_whatsapp_needs_phone", lang),
+        )
+    if notify_email and not email_norm:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_email_needs_email", lang),
+        )
+    return name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email
+
+
 @app.post("/public/tenants/{tenant_id}/waiting-list")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_waiting_list_per_hour', 10)}/hour",
@@ -2152,25 +2205,14 @@ def submit_public_waiting_list(
     session: Session = Depends(get_session),
     lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Public waiting-list signup: name, party size, phone (no login)."""
+    """Public waiting-list signup: name, party size, phone and/or email (no login)."""
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail=api_error_payload("tenant_not_found", lang))
 
-    name = str(body.customer_name or "").replace("\x00", "").strip()
-    if not name:
-        raise HTTPException(status_code=400, detail=api_error_payload("customer_name_required", lang))
-    if len(name) > 200:
-        name = name[:200]
-
-    try:
-        phone_e164 = normalize_phone_e164(body.customer_phone, settings.default_phone_country)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
-
-    party_size = int(body.party_size)
-    if party_size < 1 or party_size > 99:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_party_size", lang))
+    name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email = (
+        _waiting_list_create_fields(body, lang)
+    )
 
     client_ip = _client_ip_from_request(request)
     user_agent = (request.headers.get("user-agent") or "")[:512]
@@ -2180,8 +2222,11 @@ def submit_public_waiting_list(
         tenant_id=tenant_id,
         customer_name=name,
         customer_phone=phone_e164,
+        customer_email=email_norm,
         party_size=party_size,
         status=models.WaitingListStatus.waiting,
+        notify_whatsapp=notify_whatsapp,
+        notify_email=notify_email,
         client_ip=client_ip,
         client_user_agent=user_agent or None,
         created_at=now,
@@ -2225,15 +2270,26 @@ def _waiting_list_entry_to_dict(
         "tenant_id": entry.tenant_id,
         "customer_name": entry.customer_name,
         "customer_phone": entry.customer_phone,
+        "customer_email": entry.customer_email,
         "party_size": entry.party_size,
         "status": entry.status.value,
+        "notify_whatsapp": bool(getattr(entry, "notify_whatsapp", False)),
+        "notify_email": bool(getattr(entry, "notify_email", False)),
         "notified_at": entry.notified_at.isoformat() if entry.notified_at else None,
+        "table_id": getattr(entry, "table_id", None),
+        "seated_at": (
+            entry.seated_at.isoformat()
+            if getattr(entry, "seated_at", None)
+            else None
+        ),
         "created_at": entry.created_at.isoformat() if entry.created_at else None,
         "updated_at": entry.updated_at.isoformat() if entry.updated_at else None,
+        "deleted_at": entry.deleted_at.isoformat() if getattr(entry, "deleted_at", None) else None,
     }
     if include_client_tech:
         out["client_ip"] = entry.client_ip
         out["client_user_agent"] = entry.client_user_agent
+        out["deleted_by_user_id"] = getattr(entry, "deleted_by_user_id", None)
     return out
 
 
@@ -3185,13 +3241,10 @@ async def register(
         )
 
     # Virgin deployment: if exactly one tenant exists and has no users, first registrant becomes its owner
-    tenant_count = session.exec(select(models.Tenant)).all()
-    user_count = session.exec(select(models.User)).all()
     from .saas_billing import initial_status_for_new_tenant
 
-    if len(user_count) == 0 and len(tenant_count) == 1:
-        tenant = tenant_count[0]
-    else:
+    tenant = owner_signup_svc.get_virgin_bootstrap_tenant(session)
+    if tenant is None:
         tenant = models.Tenant(
             name=tenant_name,
             ui_modules=new_tenant_ui_modules_stored(),
@@ -3536,45 +3589,13 @@ def _token_data_for_user(user: models.User) -> dict:
     }
 
 
-def _login_scope_label(user: models.User, scope: str | None) -> str:
-    if scope:
-        return scope
-    if user.role == models.UserRole.platform_operator:
-        return "platform"
-    if user.provider_id is not None:
-        return "provider"
-    if user.role == models.UserRole.courier:
-        return "courier"
-    return "tenant"
-
-
 def _record_login_event(session: Session, user: models.User, scope: str | None) -> None:
-    now = datetime.now(timezone.utc)
-    user.last_login_at = now
-    session.add(user)
-    event = models.LoginEvent(
-        user_id=user.id,
-        role=user.role,
-        tenant_id=user.tenant_id,
-        provider_id=user.provider_id,
-        login_scope=_login_scope_label(user, scope),
+    """Password / OTP success path; delegates to shared login_events helper (#552)."""
+    from . import login_events as login_events_svc
+
+    login_events_svc.record_login_success(
+        session, user, scope=scope, method="password"
     )
-    session.add(event)
-    if user.tenant_id is not None:
-        tenant_activity_svc.record_activity(
-            session,
-            tenant_id=user.tenant_id,
-            actor_user_id=user.id,
-            action=tenant_activity_svc.ACTION_LOGIN_OK,
-            summary=f"Login OK ({_login_scope_label(user, scope)})",
-            payload={
-                "scope": _login_scope_label(user, scope),
-                "role": user.role.value if user.role else None,
-                "email_hint": tenant_activity_svc.mask_email(user.email),
-            },
-        )
-    session.commit()
-    inactive_tenant_svc.clear_inactivity_warning_on_login(session, user)
 
 
 def _record_login_failure(
@@ -5118,8 +5139,12 @@ def get_tenant_settings(
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
     from .staff_home import tenant_staff_home_mode
+    from .waiter_floor_settings import tenant_waiter_floor_recent_orders_limit
 
     tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
+    tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
+        tenant
+    )
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -5824,18 +5849,24 @@ def update_tenant_settings(
 
     if tenant_update.staff_home_mode is not None:
         from .staff_home import (
-            STAFF_HOME_DASHBOARD,
-            STAFF_HOME_TABLES_CANVAS,
+            VALID_STAFF_HOME_MODES,
             normalize_staff_home_mode,
         )
 
         raw_home = (tenant_update.staff_home_mode or "").strip().lower()
-        if raw_home not in (STAFF_HOME_DASHBOARD, STAFF_HOME_TABLES_CANVAS):
+        if raw_home not in VALID_STAFF_HOME_MODES:
             raise HTTPException(
                 status_code=400,
-                detail="staff_home_mode must be dashboard or tables_canvas",
+                detail="staff_home_mode must be dashboard, tables_canvas, or waiter_floor",
             )
         tenant.staff_home_mode = normalize_staff_home_mode(raw_home)
+
+    if tenant_update.waiter_floor_recent_orders_limit is not None:
+        from .waiter_floor_settings import clamp_waiter_floor_recent_orders_limit
+
+        tenant.waiter_floor_recent_orders_limit = clamp_waiter_floor_recent_orders_limit(
+            tenant_update.waiter_floor_recent_orders_limit
+        )
 
     if tenant_update.billing_customer_import_match is not None:
         from .billing_customers_csv_import import (
@@ -5962,8 +5993,12 @@ def update_tenant_settings(
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
     from .staff_home import tenant_staff_home_mode
+    from .waiter_floor_settings import tenant_waiter_floor_recent_orders_limit
 
     tenant_dict["staff_home_mode"] = tenant_staff_home_mode(tenant)
+    tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
+        tenant
+    )
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -9451,6 +9486,11 @@ def create_floor(
             raise HTTPException(status_code=400, detail="surcharge_percent must be an integer 0-100")
         if surcharge_pct < 0 or surcharge_pct > 100:
             raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
+    decorations = (
+        _normalize_floor_decorations_for_write(floor_data.decorations)
+        if floor_data.decorations is not None
+        else []
+    )
     floor = models.Floor(
         name=floor_data.name,
         sort_order=sort_order,
@@ -9458,6 +9498,7 @@ def create_floor(
         is_active=floor_data.is_active if floor_data.is_active is not None else True,
         seating_zone=sz,
         surcharge_percent=surcharge_pct,
+        decorations=decorations,
     )
     session.add(floor)
     session.commit()
@@ -9513,6 +9554,8 @@ def update_floor(
         if surcharge_pct < 0 or surcharge_pct > 100:
             raise HTTPException(status_code=400, detail="surcharge_percent must be 0-100")
         floor.surcharge_percent = surcharge_pct
+    if floor_update.decorations is not None:
+        floor.decorations = _normalize_floor_decorations_for_write(floor_update.decorations)
 
     session.add(floor)
     session.commit()
@@ -11848,6 +11891,74 @@ def _parse_floor_seating_zone_for_write(raw: str | None) -> str:
     raise HTTPException(status_code=400, detail="Invalid seating_zone")
 
 
+_FLOOR_DECORATION_KINDS = frozenset({"wall", "plant"})
+_FLOOR_DECORATIONS_MAX = 80
+
+
+def _normalize_floor_decorations_for_write(raw: list | None) -> list[dict]:
+    """Validate and normalize Floor.decorations JSON (#524). Visual-only décor (not seats/orders)."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise HTTPException(status_code=400, detail="decorations must be a list")
+    if len(raw) > _FLOOR_DECORATIONS_MAX:
+        raise HTTPException(
+            status_code=400,
+            detail=f"decorations: at most {_FLOOR_DECORATIONS_MAX} items",
+        )
+    out: list[dict] = []
+    seen_ids: set[str] = set()
+    for i, item in enumerate(raw):
+        if not isinstance(item, dict):
+            raise HTTPException(status_code=400, detail=f"decorations[{i}] must be an object")
+        kind = str(item.get("kind") or "").strip().lower()
+        if kind not in _FLOOR_DECORATION_KINDS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"decorations[{i}].kind must be wall or plant",
+            )
+        did = str(item.get("id") or "").strip()
+        if not did or len(did) > 64:
+            raise HTTPException(status_code=400, detail=f"decorations[{i}].id is required (max 64)")
+        if did in seen_ids:
+            raise HTTPException(status_code=400, detail=f"decorations[{i}].id is duplicated")
+        seen_ids.add(did)
+        try:
+            x = float(item.get("x", 0))
+            y = float(item.get("y", 0))
+            width = float(item.get("width", 40))
+            height = float(item.get("height", 40))
+            rotation = float(item.get("rotation", 0))
+        except (TypeError, ValueError):
+            raise HTTPException(
+                status_code=400,
+                detail=f"decorations[{i}] x/y/width/height/rotation must be numbers",
+            )
+        if width < 4 or width > 800 or height < 4 or height > 800:
+            raise HTTPException(
+                status_code=400,
+                detail=f"decorations[{i}] width/height must be between 4 and 800",
+            )
+        # Keep positions on a generous canvas; client clamps further.
+        if abs(x) > 5000 or abs(y) > 5000:
+            raise HTTPException(status_code=400, detail=f"decorations[{i}] x/y out of range")
+        # Normalize rotation to [-360, 360]
+        if abs(rotation) > 360:
+            rotation = ((rotation + 180) % 360) - 180
+        out.append(
+            {
+                "id": did,
+                "kind": kind,
+                "x": round(x, 2),
+                "y": round(y, 2),
+                "width": round(width, 2),
+                "height": round(height, 2),
+                "rotation": round(rotation, 2),
+            }
+        )
+    return out
+
+
 def _floor_matches_seating_preference(floor: models.Floor, seating_pref: str | None) -> bool:
     """Whether a floor's seating_zone is compatible with reservation seating_preference."""
     zone = _normalize_floor_seating_zone_value(getattr(floor, "seating_zone", None))
@@ -12552,9 +12663,10 @@ def list_waiting_list(
     phone: str | None = Query(None, description="Search by phone (partial)"),
     active_only: bool = Query(True, description="When true, exclude seated/cancelled/no_show"),
 ) -> list[dict]:
-    """List waiting-list entries for the tenant. Staff only."""
+    """List waiting-list entries for the tenant. Staff only. Soft-deleted rows are omitted (#558)."""
     q = select(models.WaitingListEntry).where(
-        models.WaitingListEntry.tenant_id == current_user.tenant_id
+        models.WaitingListEntry.tenant_id == current_user.tenant_id,
+        models.WaitingListEntry.deleted_at.is_(None),
     )
     if status:
         q = q.where(models.WaitingListEntry.status == status)
@@ -12583,23 +12695,19 @@ def create_waiting_list_entry_staff(
     lang: str = Depends(_get_requested_language),
 ) -> dict:
     """Staff creates a waiting-list entry."""
-    name = str(body.customer_name or "").replace("\x00", "").strip()
-    if not name:
-        raise HTTPException(status_code=400, detail=api_error_payload("customer_name_required", lang))
-    try:
-        phone_e164 = normalize_phone_e164(body.customer_phone, settings.default_phone_country)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
-    party_size = int(body.party_size)
-    if party_size < 1 or party_size > 99:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_party_size", lang))
+    name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email = (
+        _waiting_list_create_fields(body, lang)
+    )
     now = datetime.now(timezone.utc)
     row = models.WaitingListEntry(
         tenant_id=current_user.tenant_id,
-        customer_name=name[:200],
+        customer_name=name,
         customer_phone=phone_e164,
+        customer_email=email_norm,
         party_size=party_size,
         status=models.WaitingListStatus.waiting,
+        notify_whatsapp=notify_whatsapp,
+        notify_email=notify_email,
         client_ip=_client_ip_from_request(request),
         client_user_agent=(request.headers.get("user-agent") or "")[:512] or None,
         created_at=now,
@@ -12619,20 +12727,61 @@ def update_waiting_list_status(
     body: models.WaitingListStatusUpdate,
     current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
     session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Update waiting-list entry status. Staff only."""
+    """Update waiting-list entry status. Staff only.
+
+    When status is seated, table_id is required and validated (#561).
+    Soft-deleted / cancelled entries cannot be seated.
+    """
     entry = session.exec(
         select(models.WaitingListEntry).where(
             models.WaitingListEntry.id == entry_id,
             models.WaitingListEntry.tenant_id == current_user.tenant_id,
+            models.WaitingListEntry.deleted_at.is_(None),
         )
     ).first()
     if not entry:
-        raise HTTPException(status_code=404, detail="Waiting list entry not found")
+        raise HTTPException(
+            status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+        )
     now = datetime.now(timezone.utc)
-    entry.status = body.status
-    if body.status == models.WaitingListStatus.notified:
-        entry.notified_at = now
+
+    if body.status == models.WaitingListStatus.seated:
+        if entry.status not in (
+            models.WaitingListStatus.waiting,
+            models.WaitingListStatus.notified,
+        ):
+            raise HTTPException(
+                status_code=400, detail=api_error_payload("waiting_list_cannot_seat", lang)
+            )
+        if body.table_id is None or body.table_id <= 0:
+            raise HTTPException(
+                status_code=400, detail=api_error_payload("waiting_list_table_required", lang)
+            )
+        table = session.exec(
+            select(models.Table).where(
+                models.Table.id == body.table_id,
+                models.Table.tenant_id == current_user.tenant_id,
+            )
+        ).first()
+        if not table:
+            raise HTTPException(
+                status_code=404, detail=api_error_payload("table_not_found", lang)
+            )
+        group_total = _group_total_seats(session, current_user.tenant_id, table)
+        if group_total < entry.party_size:
+            raise HTTPException(
+                status_code=400, detail=api_error_payload("waiting_list_table_capacity", lang)
+            )
+        entry.table_id = body.table_id
+        entry.seated_at = now
+        entry.status = models.WaitingListStatus.seated
+    else:
+        entry.status = body.status
+        if body.status == models.WaitingListStatus.notified:
+            entry.notified_at = now
+
     entry.updated_at = now
     session.add(entry)
     session.commit()
@@ -12640,6 +12789,162 @@ def update_waiting_list_status(
     out = _waiting_list_entry_to_dict(entry, include_client_tech=True)
     publish_reservation_update(current_user.tenant_id, {"type": "waiting_list_update", "entry": out})
     return out
+
+
+@app.delete("/waiting-list/{entry_id}")
+def soft_delete_waiting_list_entry(
+    entry_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
+) -> dict:
+    """Soft-delete a waiting-list entry (staff Remove on /waiter). Keeps row for audit (#558)."""
+    entry = session.exec(
+        select(models.WaitingListEntry).where(
+            models.WaitingListEntry.id == entry_id,
+            models.WaitingListEntry.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not entry:
+        raise HTTPException(
+            status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+        )
+    if entry.deleted_at is not None:
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("waiting_list_already_deleted", lang)
+        )
+    now = datetime.now(timezone.utc)
+    entry.deleted_at = now
+    entry.deleted_by_user_id = current_user.id
+    entry.updated_at = now
+    session.add(entry)
+    session.commit()
+    session.refresh(entry)
+    out = _waiting_list_entry_to_dict(entry, include_client_tech=True)
+    publish_reservation_update(
+        current_user.tenant_id, {"type": "waiting_list_update", "entry": out, "removed": True}
+    )
+    return out
+
+
+@app.post("/waiting-list/{entry_id}/notify")
+async def notify_waiting_list_entry(
+    entry_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_WRITE))],
+    session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
+) -> dict:
+    """
+    Notify a waiting guest via opted-in WhatsApp and/or email, then mark notified (#551).
+    When no channel prefs are set, marks notified only (staff verbal contact).
+    """
+    entry = session.exec(
+        select(models.WaitingListEntry).where(
+            models.WaitingListEntry.id == entry_id,
+            models.WaitingListEntry.tenant_id == current_user.tenant_id,
+            models.WaitingListEntry.deleted_at.is_(None),
+        )
+    ).first()
+    if not entry:
+        raise HTTPException(
+            status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+        )
+    if entry.status != models.WaitingListStatus.waiting:
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("waiting_list_not_waiting", lang)
+        )
+
+    want_wa = bool(entry.notify_whatsapp)
+    want_email = bool(entry.notify_email)
+    phone = (entry.customer_phone or "").strip() or None
+    email = (entry.customer_email or "").strip() or None
+    whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    email_ok = email_svc.smtp_credentials_configured(tenant)
+
+    if want_wa and not phone:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_whatsapp_needs_phone", lang),
+        )
+    if want_wa and not whatsapp_ok:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_whatsapp_not_configured", lang),
+        )
+    if want_email and not email:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_notify_email_needs_email", lang),
+        )
+    if want_email and not email_ok:
+        raise HTTPException(
+            status_code=400,
+            detail=api_error_payload("waiting_list_email_not_configured", lang),
+        )
+
+    tenant_name = tenant.name if tenant else "Restaurant"
+    customer_name = entry.customer_name
+    party_size = entry.party_size
+    entry_id_int = int(entry.id)
+    tid = int(current_user.tenant_id) if current_user.tenant_id is not None else None
+    if tenant is not None:
+        session.expunge(tenant)
+    release_db_session(session)
+
+    email_sent = False
+    whatsapp_sent = False
+    if want_email and email:
+        email_sent = await email_svc.send_waiting_list_ready(
+            to_email=email,
+            customer_name=customer_name,
+            party_size=party_size,
+            tenant_name=tenant_name,
+            tenant=tenant,
+            lang=lang,
+        )
+    if want_wa and phone:
+        whatsapp_sent = await whatsapp_svc.send_waiting_list_ready_whatsapp_async(
+            to_phone=phone,
+            customer_name=customer_name,
+            party_size=party_size,
+            tenant_name=tenant_name,
+            default_country=settings.default_phone_country or "ES",
+        )
+
+    if (want_email or want_wa) and not (email_sent or whatsapp_sent):
+        raise HTTPException(
+            status_code=503, detail=api_error_payload("waiting_list_notify_failed", lang)
+        )
+
+    now = datetime.now(timezone.utc)
+    with Session(engine) as mark_session:
+        row = mark_session.exec(
+            select(models.WaitingListEntry).where(
+                models.WaitingListEntry.id == entry_id_int,
+                models.WaitingListEntry.tenant_id == tid,
+            )
+        ).first()
+        if row is None:
+            raise HTTPException(
+                status_code=404, detail=api_error_payload("waiting_list_entry_not_found", lang)
+            )
+        row.status = models.WaitingListStatus.notified
+        row.notified_at = now
+        row.updated_at = now
+        mark_session.add(row)
+        mark_session.commit()
+        mark_session.refresh(row)
+        out = _waiting_list_entry_to_dict(row, include_client_tech=True)
+        if tid is not None:
+            publish_reservation_update(tid, {"type": "waiting_list_update", "entry": out})
+
+    return {
+        "entry": out,
+        "email_sent": email_sent,
+        "whatsapp_sent": whatsapp_sent,
+        "marked_only": not (want_email or want_wa),
+    }
 
 
 @app.get("/reservations/prefill-by-phone")
@@ -16456,6 +16761,11 @@ def list_orders(
                     "line_modifiers": getattr(oi, "line_modifiers", None) or None,
                     "line_modifiers_summary": getattr(oi, "line_modifiers_summary", None) or None,
                     "status": oi.status.value if hasattr(oi.status, "value") else str(oi.status),
+                    "status_updated_at": (
+                        oi.status_updated_at.isoformat()
+                        if getattr(oi, "status_updated_at", None)
+                        else None
+                    ),
                     "removed_by_customer": oi.removed_by_customer,
                     "removed_at": oi.removed_at.isoformat() if oi.removed_at else None,
                     "removed_reason": oi.removed_reason,
@@ -16496,6 +16806,11 @@ def list_orders(
             "session_id": order.session_id,
             "customer_name": order.customer_name,
             "invoice_email": getattr(order, "invoice_email", None),
+            "invoice_email_sent_at": (
+                order.invoice_email_sent_at.isoformat()
+                if getattr(order, "invoice_email_sent_at", None)
+                else None
+            ),
             "billing_customer_id": order.billing_customer_id,
             "billing_customer": billing_customer,
             "created_at": order.created_at.isoformat(),
@@ -17503,6 +17818,135 @@ def set_order_billing_customer(
     session.add(order)
     session.commit()
     return {"order_id": order.id, "billing_customer_id": order.billing_customer_id}
+
+
+@app.post("/orders/{order_id}/invoice-email")
+async def send_order_invoice_email_endpoint(
+    order_id: int,
+    body: models.OrderInvoiceEmailBody,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_READ))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Email invoice / Factura HTML to a guest mailbox (#549). Allows resend with already-sent hint."""
+    from . import invoice_email as invoice_email_svc
+
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    if not email_svc.smtp_credentials_configured(tenant):
+        raise HTTPException(
+            status_code=400,
+            detail="SMTP is not configured. Set credentials under Settings → Email, or configure server SMTP.",
+        )
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order or order.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    try:
+        to_email = normalize_email_address(body.to_email)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Invalid email address")
+
+    billing_customer: models.BillingCustomer | None = None
+    customer_id = body.billing_customer_id
+    if customer_id is not None:
+        customer = session.get(models.BillingCustomer, customer_id)
+        if not customer or not rg.billing_customer_accessible(session, current_user.tenant_id, customer):
+            raise HTTPException(status_code=404, detail="Billing customer not found")
+        billing_customer = customer
+        if order.billing_customer_id != customer_id:
+            assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
+            order.billing_customer_id = customer_id
+            session.add(order)
+    elif order.billing_customer_id:
+        bc = session.get(models.BillingCustomer, order.billing_customer_id)
+        if bc and rg.billing_customer_accessible(session, current_user.tenant_id, bc):
+            billing_customer = bc
+
+    # Keep guest-facing stored email in sync when staff types a recipient.
+    if (order.invoice_email or "").strip().lower() != to_email.lower():
+        order.invoice_email = to_email
+        session.add(order)
+
+    fiscal_mode = (getattr(tenant, "fiscal_mode", None) or "off").strip().lower()
+    if fiscal_mode in ("test", "live"):
+        try:
+            issue_or_get_fiscal_invoice(session, tenant, order)
+        except HTTPException:
+            raise
+        except Exception as exc:
+            logger.warning("Fiscal issue before invoice email failed for order %s: %s", order_id, exc)
+            raise HTTPException(
+                status_code=400,
+                detail="Could not issue fiscal invoice before email. Fix fiscal settings or print Factura first.",
+            ) from exc
+
+    previous_sent_at = getattr(order, "invoice_email_sent_at", None)
+    already_sent = previous_sent_at is not None
+    previous_iso = previous_sent_at.isoformat() if previous_sent_at else None
+
+    subject, html_content, text_content = invoice_email_svc.build_order_invoice_email_payload(
+        session,
+        tenant,
+        order,
+        billing_customer=billing_customer,
+        include_fiscal=True,
+    )
+
+    # Snapshot SMTP while Tenant is still attached. commit() + expire_on_commit
+    # then expunge would leave smtp_* expired and DetachedInstanceError on send (#549).
+    smtp_cfg = email_svc.snapshot_smtp_config(tenant)
+    order_pk = int(order.id) if order.id is not None else order_id
+    tenant_id = int(current_user.tenant_id) if current_user.tenant_id is not None else 0
+
+    session.commit()
+
+    ok = await invoice_email_svc.send_order_invoice_email(
+        to_email=to_email,
+        tenant=None,
+        subject=subject,
+        html_content=html_content,
+        text_content=text_content,
+        smtp_cfg=smtp_cfg,
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to send invoice email. Check SMTP host, port, TLS, and credentials.",
+        )
+
+    # Stamp on the same request session (works with PgClientTestCase savepoints).
+    stamped = session.get(models.Order, order_pk)
+    if stamped is not None and stamped.tenant_id == tenant_id:
+        sent_at = invoice_email_svc.mark_invoice_email_sent(stamped)
+        session.add(stamped)
+        session.commit()
+        sent_iso = sent_at.isoformat()
+    else:
+        sent_iso = datetime.now(timezone.utc).isoformat()
+
+    logger.info(
+        "Invoice email sent order_id=%s tenant_id=%s already_sent=%s",
+        order_pk,
+        tenant_id,
+        already_sent,
+    )
+    return {
+        "ok": True,
+        "order_id": order_pk,
+        "to_email": to_email,
+        "already_sent": already_sent,
+        "previous_sent_at": previous_iso,
+        "sent_at": sent_iso,
+    }
 
 
 @app.get("/orders/{order_id}/fiscal-invoice")

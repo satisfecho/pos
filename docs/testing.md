@@ -340,6 +340,21 @@ npm run test:settings-vertical-nav --prefix front
 
 ---
 
+### 2d2b. Settings search (#535)
+
+Smoke for the Settings nav search box. Logs in, opens `/settings`, types `passkey`, asserts a Security hit appears, selecting it opens Security (`?section=security` / `#security`) including the passkeys card (link to Account security, #536). Clearing the query restores the full nav; a nonsense query shows the empty state; Escape clears the input.
+
+Keyword registry: `front/src/app/settings/settings-search-registry.ts` (add synonyms when adding a settings section).
+
+```bash
+npm run test:settings-search --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 npm run test:settings-search --prefix front
+```
+
+- **Env:** `BASE_URL`, `LOGIN_EMAIL`/`LOGIN_PASSWORD` or `DEMO_LOGIN_*`. `HEADLESS`.
+
+---
+
 ### 2d2. Settings → Newsletter
 
 Smoke for **Settings → Newsletter** (#435): logs in, opens `?section=newsletter`, asserts tab + compose section (`newsletter-subject`, consent checkbox). Does not send SMTP mail. See `docs/0079-newsletter.md`.
@@ -402,11 +417,17 @@ npm run test:tables-canvas-open-orders --prefix front
 # Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-tables-canvas-open-orders.mjs
 npm run test:tables-join-hint-layout --prefix front
 # Or: BASE_URL=http://127.0.0.1:14202 HEADLESS=1 node front/scripts/test-tables-join-hint-layout.mjs
+npm run test:tables-canvas-edge-drag --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-tables-canvas-edge-drag.mjs
+npm run test:tables-canvas-soft-snap --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-tables-canvas-soft-snap.mjs
 ```
 
 - **Env:** `BASE_URL`, `LOGIN_EMAIL`/`LOGIN_PASSWORD` or `DEMO_LOGIN_EMAIL`/`DEMO_LOGIN_PASSWORD` (from `.env`). `TENANT_ID` (default `1`). Demo tables must be seeded for tenant 1. `HEADLESS`.
 - **Asserts:** Login (tenant=1), open `/tables/canvas`; three view options visible; click “Add table”, options stay visible; switch to **Tiles** (click Tiles link → `/tables`, tiles view `.table-grid`); switch to **Table** (click Table button → `.tables-data-table`); switch back to **Floor plan** (click Floor plan link → `/tables/canvas`); switch to Table list again (click Table link from canvas → `/tables` with table view).
 - **Join hint layout (#480):** `test:tables-join-hint-layout` asserts `.canvas-status-hints` exists and injecting an overlap banner does not move `.canvas-area` top Y.
+- **Edge drag (#527):** `test:tables-canvas-edge-drag` drags a table toward the top of the floor and asserts a center Y below the old 50px barrier.
+- **Soft snap (#534):** `test:tables-canvas-soft-snap` asserts snap chrome, magnetic snap near a grid line, Alt-drag free placement, toggle-off free drag, and localStorage prefs.
 
 ---
 
@@ -421,10 +442,16 @@ npm run test:seo-js-off --prefix front
 
 # Or against a running BASE_URL (STRICT_404 only when nginx / serve:seo-static):
 BASE_URL=http://127.0.0.1:8765 STRICT_404=1 npm run test:seo-prerender --prefix front
+
+# Exhaustive: every sitemap <loc> across en|de|es (#516)
+BASE_URL=http://127.0.0.1:8765 npm run test:seo-sitemap --prefix front
 ```
 
 - Fetches indexable prerender routes from `seo-registry.ts` without executing JS; fails on empty SPA `app-root`, missing/duplicate title or description (signup may alias register), missing H1/canonical, HTML robots/sitemap, and (with `STRICT_404=1`) soft-404 unknown paths.
+- `test:seo-sitemap` (#516) reads `/sitemap.xml` and asserts every canonical (200, lang, self-canonical, reciprocal hreflang, unique meta, JSON-LD parse, no private/alias URLs, internal links not 404). Included at the end of `test:seo-js-off`.
+- CWV measurement (not automated pass/fail): `docs/0117-seo-core-web-vitals.md`.
 - GHA: `.github/workflows/seo-js-off.yml` on front changes to `development` / `master`.
+- Live post-deploy gate (#513, public URLs only): `./scripts/seo-production-acceptance.sh` (or `npm run test:seo-production-acceptance --prefix front`). Host checks by default; tip registry nesting via `SEO_RUN_PRERENDER_SMOKE=1`.
 
 **Version in footer:**
 
@@ -872,11 +899,20 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-qr-labels` | `scripts/test-tables-qr-labels.mjs` |
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
+| `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: upcoming reservations #521; New order CTA + recent history #547; edit-order / Delivered / Picked up; no QR/setup chrome; status-first service cards #520/#522) |
+| `test:waiter-email-invoice` | `scripts/test-waiter-email-invoice.mjs` (Waiter floor Email invoice #562: billing-customer search, fullscreen guest form create/link, send path) |
+| `test:staff-pos-header-alignment` | `scripts/test-staff-pos-header-alignment.mjs` (Shared staff POS header #526: Orders / Waiter / Tables canvas toolbar top+height within 2px) |
+| `test:floor-decorations` | `scripts/test-floor-decorations.mjs` (Floor décor #524: API save wall/plant, visible on Tables canvas + Waiter floor) |
+| `test:service-table-cards` | `scripts/test-service-table-cards-no-giant-qr.mjs` (Assert no QR on `/waiter`; owner/admin `/tables` tiles still show print QR; #522) |
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
+| `test:tables-canvas-edge-drag` | `scripts/test-tables-canvas-edge-drag.mjs` (Floor plan: drag table into top edge margin; center Y below old 50px barrier; #527) |
+| `test:tables-canvas-soft-snap` | `scripts/test-tables-canvas-soft-snap.mjs` (Floor plan: soft snap chrome, grid snap, Alt free, toggle off; #534) |
 | `test:tables-waiter-assignment` | `scripts/test-tables-waiter-assignment.mjs` (Waiter: Table view has read-only assignment cells, no `select.waiter-select-inline`; requires `WAITER_LOGIN_EMAIL` / `WAITER_LOGIN_PASSWORD`, else skips with exit 0) |
 | `test:landing-version` | `scripts/test-landing-version.mjs` |
 | `test:seo-prerender` | `scripts/test-seo-prerender.mjs` (JS-off crawl smoke; set `STRICT_404=1` for prod-like 404) |
-| `test:seo-js-off` | `scripts/run-seo-js-off-ci.mjs` (#505: serve production-static dist + STRICT_404 smoke) |
+| `test:seo-production-acceptance` | `scripts/test-seo-production-acceptance.mjs` (#513 live apex+www gate; wrapper `./scripts/seo-production-acceptance.sh`) |
+| `test:seo-sitemap` | `scripts/test-seo-sitemap-exhaustive.mjs` (#516: every sitemap `<loc>` en\|de\|es) |
+| `test:seo-js-off` | `scripts/run-seo-js-off-ci.mjs` (#505/#516: serve production-static dist + STRICT_404 smoke + exhaustive sitemap) |
 | `indexnow:submit` | `scripts/indexnow-submit.mjs` (optional IndexNow notify: explicit URLs only, dedupe, max 50, retries; `INDEXNOW_KEY` / `DRY_RUN=1`; runbook `docs/0110-seo-webmaster-submission-runbook.md` #507) |
 | `record-promo-video` | `scripts/record-promo-video.mjs` (marketing walkthrough screencast → 1080p MP4 + copyleft bed; see `docs/0075-promo-videos.md`; outputs under `tmp/promo/`) |
 | `test:features` | `scripts/test-features.mjs` (public `/features`: hero title, category sections, home/register nav; no login) |
@@ -901,9 +937,11 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:changelog` | `scripts/test-changelog.mjs` (Dashboard What's new + sidebar version → changelog modal; API serves CHANGELOG.md) |
 | `test:sidebar-brand-home` | `scripts/test-sidebar-brand-home.mjs` (sidebar POS brand → `/dashboard`; #390) |
 | `test:staff-home-mode` | `scripts/test-staff-home-mode.mjs` (tenant `staff_home_mode=tables_canvas` → login `/tables/canvas`, brand href; Home stays `/dashboard`; #510) |
+| `test:staff-home-waiter-floor` | `scripts/test-staff-home-waiter-floor.mjs` (tenant `staff_home_mode=waiter_floor` → login `/waiter`, brand href; Home stays `/dashboard`; #523) |
 | `test:sidebar-logout` | `scripts/test-sidebar-logout.mjs` (sidebar logout icon left of POS → `/login`; #383) |
 | `test:settings-providers` | `scripts/test-settings-providers.mjs` (Settings → Providers tab; personal providers smoke; uses .env, tenant=1) |
 | `test:settings-vertical-nav` | `scripts/test-settings-vertical-nav.mjs` (Settings vertical section menu + `?section=` / `#hash` deep links; #395, #365) |
+| `test:settings-search` | `scripts/test-settings-search.mjs` (Settings nav keyword search → section; #535) |
 | `test:newsletter-settings` | `scripts/test-newsletter-settings.mjs` (Settings → Newsletter tab + compose UI; #435) |
 | `test:settings-printing-docs` | `scripts/test-settings-printing-docs.mjs` (Settings → Printing runbook link to docs/0070 on GitHub; #397) |
 | `test:settings-loyalty-docs` | `scripts/test-settings-loyalty-docs.mjs` (Settings → Loyalty club runbook link to docs/0066 on GitHub; #394) |
@@ -914,6 +952,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:settings-logo` | `scripts/test-settings-logo-upload.mjs` (Settings logo upload; owner/admin `LOGIN_*` / `DEMO_LOGIN_*`) |
 | `test:settings-otp-copy` | `scripts/test-settings-otp-copy.mjs` (Settings → Security OTP secret Copy; starts setup, checks clipboard, cancels; #377) |
 | `test:settings-otp-disable-password` | `scripts/test-settings-otp-disable-password.mjs` (Settings → Security disable OTP with account password while logged in; #401) |
+| `test:settings-activity-audit` | `scripts/test-settings-activity-audit.mjs` (Settings → Security login/security activity; absent from Reports; #543) |
 | `test:otp-recovery-codes` | `scripts/test-otp-recovery-codes.mjs` (enable OTP → save recovery codes → login with one code → reuse fails; #400) |
 | (pytest) require staff OTP | `docker compose exec back python3 -m pytest tests/test_require_staff_otp.py -q` (tenant `require_staff_otp` enroll gate + disable blocked; #481) |
 | `test:support-access` | `scripts/test-support-access.mjs` (Users → Add Satisfecho support pre-fills `support@satisfecho.de`; admin/owner) |
@@ -937,6 +976,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:staff-delivery` | `scripts/test-staff-delivery.mjs` (staff `/staff/orders`: create Satisfecho Delivery + edit address/phone; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
 | `test:api-docs` | `scripts/test-api-docs.mjs` (Swagger `/api/docs` + OpenAPI; no login) |
 | `test:websocket` | `scripts/test-websocket.mjs` (post-login WS on `/orders`; needs ws-bridge + `LOGIN_*` / `DEMO_LOGIN_*`) |
+| `test:console-clean` | `scripts/test-console-clean.mjs` (public + staff routes; fail on unexpected console/page errors; used by agent **014**) |
 | `test:amvara9-smoke` | `scripts/test-amvara9-smoke.mjs` (prod smoke: landing/login/book + `/api/health`; **default `BASE_URL=https://www.satisfecho.de`**) |
 | `test:menu-logo` | `scripts/test-menu-logo.mjs` (customer `/menu/:token` shows restaurant logo; needs `LOGIN_*` or `TABLE_TOKEN`) |
 | `test:settings-contact-tax` | `scripts/test-settings-contact-tax-dropdown.mjs` (Settings → Taxes default tax IVA options + save persistence; needs `LOGIN_*` / `DEMO_LOGIN_*`) |

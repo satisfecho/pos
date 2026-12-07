@@ -20,7 +20,7 @@ systemctl status pos-cursor-loop
 
 - **amvara9**: SSH key pair generated at `/root/.ssh/github_deploy`; public key added to `/root/.ssh/authorized_keys`.
 - Repo at `/development/pos` with **`origin`** pointing to **https://github.com/satisfecho/pos** so that `git pull origin master` pulls from satisfecho/pos. If the server was previously cloned from or pointed at raro42/pos2, run on amvara9: `cd /development/pos && git remote set-url origin https://github.com/satisfecho/pos.git`.
-- `config.env` created from `config.env.example`. Use **relative URLs** so registration and API work from any host (IP or domain): `API_URL=/api`, `WS_URL=` (empty; frontend then uses same-origin `/ws`). Edit SECRET_KEY, REFRESH_SECRET_KEY, **CORS_ORIGINS** (exact production origin(s) such as `https://satisfecho.de` - not `*`), etc. as needed (virgin deploy via `deploy-amvara9.sh` generates non-placeholder secrets). If `CORS_ORIGINS` is empty or still `*`, **`deploy-amvara9.sh`** rewrites it to `https://satisfecho.de,https://www.satisfecho.de` (override with **`PRODUCTION_CORS_ORIGINS`**) before migrate/boot. **`PRODUCTION=true`** for the backend is set by **`docker-compose.prod.yml`** (Secure cookies, production rate limits, reject `CHANGE_THIS…` secrets, reject CORS `*`); you do not need to add `PRODUCTION` to `config.env`.
+- `config.env` created from `config.env.example`. Use **relative URLs** so registration and API work from any host (IP or domain): `API_URL=/api`, `WS_URL=` (empty; frontend then uses same-origin `/ws`). Edit SECRET_KEY, REFRESH_SECRET_KEY, **CORS_ORIGINS** (exact production origin(s) such as `https://satisfecho.de` - not `*`), etc. as needed (virgin deploy via `deploy-amvara9.sh` generates non-placeholder secrets). **`SECRET_KEY` must be identical for `back` and `ws-bridge`** (same `--env-file config.env`); a mismatch causes staff WebSocket close **1008** while HTTP still works (#532). If `CORS_ORIGINS` is empty or still `*`, **`deploy-amvara9.sh`** rewrites it to `https://satisfecho.de,https://www.satisfecho.de` (override with **`PRODUCTION_CORS_ORIGINS`**) before migrate/boot. **`PRODUCTION=true`** for **back** and **ws-bridge** is set by **`docker-compose.prod.yml`** (Secure cookies, production rate limits, reject `CHANGE_THIS…` secrets, reject CORS `*`, refuse placeholder JWT secret on the bridge); you do not need to add `PRODUCTION` to `config.env`.
 - Optional **`.secrets`** (gitignored; see **`.secrets.example`**) for values that must not live in git - e.g. **`GOOGLE_ANALYTICS_MEASUREMENT_ID`** for GA4 ([0073-google-analytics.md](0073-google-analytics.md)). `deploy-amvara9.sh` and `./run.sh` pass `--env-file .secrets` when present.
 - Docker and Docker Compose must be installed on amvara9 for the deploy to run containers.
 
@@ -210,7 +210,7 @@ Separate from the tenant-1 demo reset and the unpaid public delivery cleanup.
 
 ## Virgin / fresh install (fully automatic)
 
-On a clean clone to `/development/pos` with no `config.env`, the deploy script creates `config.env` from `config.env.example` (with generated secrets) and uses relative `API_URL=/api` so registration works from any host. After migrations, **bootstrap_demo** runs: if no tenants exist, it creates tenant 1 "Demo Restaurant" and seeds T01-T10, demo products, and demo orders (paid + active over ±90 days) so Reports show data. Then **beer, pizza, wine** catalog imports run; **link_demo_products_to_catalog** runs so tenant products without images are linked to catalog provider products - when staff open `/products`, images are backfilled. The **first user to register** is assigned as owner of that tenant and gets the demo data immediately (no manual seed step). The app listens on port 80; reach it at **http://167.235.138.59** or your domain.
+On a clean clone to `/development/pos` with no `config.env`, the deploy script creates `config.env` from `config.env.example` (with generated secrets) and uses relative `API_URL=/api` so registration works from any host. After migrations, **bootstrap_demo** runs: if no tenants exist, it creates tenant 1 "Demo Restaurant" and seeds T01-T10, demo products, and demo orders (paid + active over ±90 days) so Reports show data. Then **beer, pizza, wine** catalog imports run; **link_demo_products_to_catalog** runs so tenant products without images are linked to catalog provider products - when staff open `/products`, images are backfilled. The **first user to register** (password or WebAuthn) is assigned as owner of that tenant and gets the demo data immediately (no manual seed step). Signup detects this virgin case with `COUNT(*)` via `owner_signup.get_virgin_bootstrap_tenant` (#553), not by loading all users/tenants. The app listens on port 80; reach it at **http://167.235.138.59** or your domain.
 
 ## SaaS paywall (keep off until ready)
 
@@ -219,6 +219,13 @@ Platform signup monetization (`SAAS_PAYWALL_ENABLED`) defaults to **false** on a
 ## Smoke test after deploy
 
 Once the GitHub Actions deploy job has finished, run smoke tests from a machine that can reach the production URL (e.g. your laptop, or a runner with network access to amvara9 / satisfecho.de).
+
+The Deploy workflow already runs a curl landing/API smoke plus the **SEO production acceptance gate** (#513: apex + www, discovery assets, JS-off HTML, optional `EXPECTED_COMMIT`). Re-run locally anytime:
+
+```bash
+# From repo root (public URLs only)
+./scripts/seo-production-acceptance.sh
+```
 
 **1. Landing (no credentials):**
 ```bash

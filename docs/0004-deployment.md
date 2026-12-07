@@ -99,7 +99,9 @@ Prefer relative `API_URL=/api` and empty `WS_URL` (same-origin). Set `CORS_ORIGI
 
 ### Production flag (`PRODUCTION`)
 
-`docker-compose.prod.yml` sets **`PRODUCTION=true`** on the **back** service so `settings.is_production` enables Secure auth cookies, production rate limits, **hides public API docs** (`/docs`, `/redoc`, `/openapi.json` → 404), **refuses to boot** if `SECRET_KEY` or `REFRESH_SECRET_KEY` still starts with the documented `CHANGE_THIS…` placeholder, and **refuses `CORS_ORIGINS=*`** (or an empty list). You do **not** need to set `PRODUCTION` in `config.env` for amvara9; the compose overlay wins over the mounted env file. Local **`docker-compose.dev.yml`** leaves it unset (`False`) so `/api/docs` stays available and placeholders / `*` remain usable for developers. Optional overrides in `config.env.example`: `PRODUCTION`, and `ENABLE_API_DOCS=true` only if you must remount Swagger in a production-like environment.
+`docker-compose.prod.yml` sets **`PRODUCTION=true`** on the **back** service so `settings.is_production` enables Secure auth cookies, production rate limits, **hides public API docs** (`/docs`, `/redoc`, `/openapi.json` → 404), **refuses to boot** if `SECRET_KEY` or `REFRESH_SECRET_KEY` still starts with the documented `CHANGE_THIS…` placeholder, and **refuses `CORS_ORIGINS=*`** (or an empty list). The same overlay sets **`PRODUCTION=true`** on **ws-bridge** so a placeholder `SECRET_KEY` refuses boot there too (staff WebSockets would otherwise close with **1008** while HTTP still works - #532). You do **not** need to set `PRODUCTION` in `config.env` for amvara9; the compose overlay wins over the mounted env file. Local **`docker-compose.dev.yml`** leaves it unset (`False`) so `/api/docs` stays available and placeholders / `*` remain usable for developers. Optional overrides in `config.env.example`: `PRODUCTION`, and `ENABLE_API_DOCS=true` only if you must remount Swagger in a production-like environment.
+
+**ws-bridge SECRET_KEY parity:** Start Compose with the same `--env-file config.env` used for **back**. `SECRET_KEY` must be identical on both services. The bridge mounts `./config.env` and falls back to a non-placeholder file value if process env is still `CHANGE_THIS…`.
 
 ### Important notes
 
@@ -107,7 +109,7 @@ Prefer relative `API_URL=/api` and empty `WS_URL` (same-origin). Set `CORS_ORIGI
 2. **HTTPS/WSS**: If using HTTPS for the API, use `wss://` (not `ws://`) for WebSocket.
 3. **CORS**: `CORS_ORIGINS` must include the exact URL where users access the frontend (protocol and port). Production rejects `*`.
 4. **Wildcard**: `*` is for local/LAN only (e.g. `./run.sh`). Same-origin public menus do not need it.
-5. **`PRODUCTION`**: Set by the prod compose overlay for **back** (Secure cookies, production rate limits, no public `/api/docs`, reject `CHANGE_THIS…` secrets, reject CORS `*`); not required in `config.env`.
+5. **`PRODUCTION`**: Set by the prod compose overlay for **back** and **ws-bridge** (Secure cookies, production rate limits, no public `/api/docs`, reject `CHANGE_THIS…` secrets, reject CORS `*`, refuse placeholder JWT secret on the bridge); not required in `config.env`.
 
 ---
 
@@ -226,6 +228,7 @@ If you use a reverse proxy (nginx, Traefik, HAProxy, etc.):
 - Check that the WebSocket port is accessible.
 - Verify WebSocket bridge container is running.
 - **Build note:** `ws-bridge` uses `FROM pos-back` via Compose `additional_contexts` (back is tagged `pos-back:latest`). Do not hard-code `<directory>-back` (e.g. `pos2-back`); rebuild with `docker compose … build back ws-bridge`. Entrypoint is `uvicorn main:app` on port **8021** (not backend `app.main`).
+- **Auth close 1008 / "Invalid authentication token"** while HTTP login works: `pos-ws-bridge` is verifying JWTs with a different or placeholder `SECRET_KEY` than `pos-back` used for `/api/ws-token`. Recreate the bridge with the same `--env-file config.env` as back (do not paste secrets into tickets). Bridge `/health` JSON reports `config.secret_key_is_placeholder` / `status: degraded` (HTTP stays 200 for HAProxy).
 
 **CORS errors**
 - Ensure `CORS_ORIGINS` includes the exact frontend URL (including protocol and port).

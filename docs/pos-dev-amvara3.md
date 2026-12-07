@@ -36,6 +36,8 @@ On the host itself: `http://127.0.0.1:14202/` (HAProxy container publish).
 
 **Env file:** Use one file. `config.env` holds secrets (including `SMTP_*` and optional `SMTP_FALLBACK_*`). `.env` is a symlink to `config.env` (do not keep a separate conflicting `.env`, and do not leave an empty `.env` directory). See `docs/0098-smtp-fallback-and-env.md`.
 
+**WebSocket / SECRET_KEY (#532):** `pos-back` signs `/api/ws-token` with `SECRET_KEY`; `pos-ws-bridge` verifies the same JWT. Always bring the stack up with the same `--env-file config.env` (as `run.sh` / agent compose wrappers do). Recreating only `ws-bridge` without that env file can leave the bridge on a placeholder or stale key while HTTP still works - staff live updates then fail with close code **1008**. The bridge also mounts `./config.env` read-only and prefers a non-placeholder file value when the process env is still `CHANGE_THIS…`. Check bridge `/health` JSON: `config.secret_key_is_placeholder` (and `status: degraded` when true). HTTP status stays 200 so HAProxy checks keep the backend up.
+
 ## Demo data
 
 Tenant 1 is **Demo Restaurant**. It has tables T01-T10 and the demo products. Register on the site to join that tenant.
@@ -58,13 +60,39 @@ The loop runs on amvara3 with **promote on** (`AGENT_PROMOTE=1`). Step **009** m
 
 Symptom: Watchdog opened [#476](https://github.com/satisfecho/pos/issues/476) (`agent-loop-blocker: git-sync`). Stamp age ~6h; only `CHANGELOG.md` was `UU` again (upstream git-sync stamp Unreleased note vs local Angular 22 #459 line after autostash).
 
-Fix: kept both Unreleased bullets, `git add CHANGELOG.md`, `./scripts/git-sync-development.sh` exit 0, cleared stale autostashes, stamp removed. Watchdog `git_sync_block=no`. Local Angular 22 / #459–#461 WIP still uncommitted on the host.
+Fix: kept both Unreleased bullets, `git add CHANGELOG.md`, `./scripts/git-sync-development.sh` exit 0, cleared stale autostashes, stamp removed. Watchdog `git_sync_block=no`. Local Angular 22 / #459-#461 WIP still uncommitted on the host.
 
 ### Incident 2026-11-30 - CHANGELOG stash conflict blocked sync
 
 Symptom: `git-sync-development.sh` wrote `tmp/agent-git-sync-blocked.txt` (`unmerged-before-pull`); only `CHANGELOG.md` was `UU` after a stash apply during pull (Angular 22 WIP on #459 vs upstream #458 note).
 
 Fix: resolved conflict markers (kept Angular 22 Unreleased line + current #458 decision), `git add CHANGELOG.md`, `git pull --rebase --autostash origin development` to `21c44aeec`, removed the block stamp. Local Angular 22 WIP remains uncommitted on the host (expected until #459 finishes).
+
+### Incident 2026-12-06 (~00:40 CET) - issues look stuck; autoshelve thrash
+
+**Symptom:** ~12 open GitHub issues (`#512`-`#524`, plus parked `#468`) looked idle. Labels said `agent:wip` / `agent:planned` / `agent:untested`, but the live queue on amvara3 had almost no matching task files.
+
+**Loop health:** Process **alive** (legacy `nohup`, not systemd). `git_sync_block=no`. `AGENT_PROMOTE=1` in `tmp/pos-cursor-loop.env`. Feature coder **was** running (e.g. `#516`, `#524`).
+
+**Root cause:** Agents implemented work and left large dirty trees **uncommitted**. The next `git-sync-development.sh` hit the autoshelve threshold (~40 paths), pushed `wip/agent-host-autoshelve-20261205T*`, then **hard-reset** `development` to `origin/development`. That wiped FEAT/WIP/UNTESTED files and product changes from the worktree. Agents re-implemented the same issues; front briefly failed mid-edit (`FloorDecoration` / waiter TS errors). About **20** autoshelve branches were created that night.
+
+**Why GitHub looked frozen:** Issue labels stayed on `agent:wip` while the task files lived only on autoshelve branches. Epics `#512` / `#519` are tracking-only. `#468` is correctly parked **waiting for human** (fiscal unlock).
+
+**Fix applied 2026-12-06:**
+1. Stopped the legacy loop.
+2. Restored the tip autoshelve (`wip/agent-host-autoshelve-20261205T2337Z`) onto `development` and reattached missing UNTESTED/WIP shells from earlier shelves (`#513`-`#516`, `#518`, `#520`-`#522`, `#524`, FEAT `#517`).
+3. Committed and pushed: `f6b5043ff` (*Recover agent autoshelve work…*).
+4. Raised host thresholds in `tmp/pos-cursor-loop.env`: `AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD=80`, `AGENT_GIT_SYNC_AUTOSHELVE_CHANGELOG_MIN=35`.
+5. Restarted the background loop.
+
+**Hard rule (repeat):** Agents must **commit** (or finish via **007**) before the dirty path count approaches the autoshelve threshold. Prefer fewer parallel FEAT runs when the tree is already dirty. Do not treat “loop pid alive” as “issues are advancing”.
+
+**Prevention shipped after this incident (on `development`):**
+1. Autoshelve **restores** root task-queue markdown from the shelf branch after hard-reset; stamp `tmp/agent-autoshelve-last.txt`.
+2. Loop runs **committer after each FEAT** (`AGENT_FEAT_COMMIT_AFTER=1`) and **skips more FEAT** when dirty paths stay ≥ `AGENT_FEAT_DIRT_GATE` (default 25).
+3. Default autoshelve thresholds raised to **60** / **30** (`AGENT_GIT_SYNC_AUTOSHELVE_THRESHOLD` / `_CHANGELOG_MIN`). Host may set higher in `tmp/pos-cursor-loop.env`.
+4. **010** / **040** prompts: one large FEAT at a time; commit UNTESTED work so sync cannot wipe the queue.
+5. **Autoshelve branch prune:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest **2** `wip/agent-host-autoshelve-*` remotes (runs after each autoshelve and once per loop cycle).
 
 ### Health check 2026-11-30 (~08:35 CET)
 

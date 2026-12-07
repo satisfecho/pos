@@ -93,7 +93,7 @@ The seed is idempotent: re-running updates the password and ensures role/tenant 
 
 ```bash
 cd /development/pos
-# inject from config.env — do not paste the password into shell history if you can avoid it
+# inject from config.env - do not paste the password into shell history if you can avoid it
 set -a && source <(grep -E '^PLATFORM_OPERATOR_(EMAIL|PASSWORD)=' config.env | sed 's/^/export /') && set +a
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T \
   -e PLATFORM_OPERATOR_EMAIL \

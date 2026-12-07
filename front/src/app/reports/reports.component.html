@@ -32,8 +32,14 @@
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('today')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_TODAY' | translate }}
         </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('yesterday')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_YESTERDAY' | translate }}
+        </button>
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('last7')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_LAST_7_DAYS' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('last30')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_LAST_30_DAYS' | translate }}
         </button>
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('thisWeek')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_THIS_WEEK' | translate }}
@@ -43,6 +49,21 @@
         </button>
         <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('previousMonth')" [disabled]="loading()">
           {{ 'REPORTS.PRESET_PREVIOUS_MONTH' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('thisQuarter')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_THIS_QUARTER' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('previousQuarter')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_PREVIOUS_QUARTER' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('ytd')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_YTD' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('thisYear')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_THIS_YEAR' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="applyDatePreset('lastYear')" [disabled]="loading()">
+          {{ 'REPORTS.PRESET_LAST_YEAR' | translate }}
         </button>
       </div>
     </div>
@@ -306,24 +327,8 @@
         <section class="report-section" data-testid="reports-by-payment-method">
           <h2>{{ 'REPORTS.BY_PAYMENT_METHOD' | translate }}</h2>
           <p class="muted section-hint">{{ 'REPORTS.BY_PAYMENT_METHOD_HINT' | translate }}</p>
-          <div class="chart-block">
-            <div class="bar-chart">
-              @for (row of r.by_payment_method!; track row.payment_method) {
-                <div class="bar-row">
-                  <span class="bar-label">{{ getPaymentMethodLabel(row.payment_method) }}</span>
-                  <div class="bar-track">
-                    <div
-                      class="bar-fill payment-method"
-                      [style.width.%]="(row.amount_cents / maxPaymentMethodAmount()) * 100"
-                    ></div>
-                  </div>
-                  <span class="bar-value">{{ formatCurrency(row.amount_cents) }}</span>
-                </div>
-              }
-            </div>
-          </div>
           <div class="data-table-wrap">
-            <table class="data-table">
+            <table class="data-table payment-method-table">
               <thead>
                 <tr>
                   <th>{{ 'REPORTS.PAYMENT_METHOD' | translate }}</th>
@@ -340,7 +345,21 @@
                     <td>{{ row.order_count }}</td>
                     <td class="num">{{ formatCurrency(row.amount_cents) }}</td>
                     <td class="num">{{ formatCurrency(row.tips_cents ?? 0) }}</td>
-                    <td class="num">{{ formatPct(row.amount_cents, totalPaymentMethodAmount()) }}</td>
+                    <td class="num share-with-bar">
+                      <div class="bar-track inline">
+                        <div
+                          class="bar-fill payment-method"
+                          [style.width.%]="
+                            totalPaymentMethodAmount()
+                              ? (row.amount_cents / totalPaymentMethodAmount()) * 100
+                              : 0
+                          "
+                        ></div>
+                      </div>
+                      <span class="share-value">{{
+                        formatPct(row.amount_cents, totalPaymentMethodAmount())
+                      }}</span>
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -599,55 +618,6 @@
     }
 
     @if (canViewAttendance()) {
-      @if (canViewActivityAudit()) {
-        <section class="report-section" data-testid="reports-activity-audit">
-          <h2>{{ 'REPORTS.ACTIVITY_AUDIT_TITLE' | translate }}</h2>
-          <p class="muted work-sessions-hint">{{ 'REPORTS.ACTIVITY_AUDIT_HINT' | translate }}</p>
-          <div class="date-range" style="margin-bottom: 0.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;">
-            <div>
-              <label for="activity-audit-category">{{ 'REPORTS.ACTIVITY_AUDIT_CATEGORY' | translate }}</label>
-              <select id="activity-audit-category" [ngModel]="activityFilterCategory()" (ngModelChange)="activityFilterCategory.set($event); loadActivityEvents()">
-                <option value="">{{ 'REPORTS.ACTIVITY_CAT_ALL' | translate }}</option>
-                <option value="login">{{ 'REPORTS.ACTIVITY_CAT_LOGIN' | translate }}</option>
-                <option value="staff">{{ 'REPORTS.ACTIVITY_CAT_STAFF' | translate }}</option>
-                <option value="floor">{{ 'REPORTS.ACTIVITY_CAT_FLOOR' | translate }}</option>
-                <option value="cash">{{ 'REPORTS.ACTIVITY_CAT_CASH' | translate }}</option>
-              </select>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadActivityEvents()" [disabled]="activityEventsLoading()">
-              {{ activityEventsLoading() ? ('REPORTS.LOADING' | translate) : ('REPORTS.ACTIVITY_AUDIT_REFRESH' | translate) }}
-            </button>
-          </div>
-          @if (activityEventsError()) { <p class="error-banner">{{ activityEventsError() }}</p> }
-          @if (activityEventsLoading()) {
-            <p class="muted">{{ 'REPORTS.LOADING' | translate }}</p>
-          } @else if (activityEvents().length === 0) {
-            <p class="muted">{{ 'REPORTS.ACTIVITY_AUDIT_EMPTY' | translate }}</p>
-          } @else {
-            <table class="data-table work-sessions-attendance-table">
-              <thead>
-                <tr>
-                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_WHEN' | translate }}</th>
-                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_ACTION' | translate }}</th>
-                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_ACTOR' | translate }}</th>
-                  <th>{{ 'REPORTS.ORDER_AUDIT_COL_SUMMARY' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (ev of activityEvents(); track ev.id) {
-                  <tr>
-                    <td>{{ formatOrderAuditTime(ev.created_at) }}</td>
-                    <td>{{ formatActivityAction(ev.action) }}</td>
-                    <td>{{ ev.actor_name || ('REPORTS.ORDER_AUDIT_ACTOR_UNKNOWN' | translate) }}</td>
-                    <td>{{ ev.summary }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          }
-        </section>
-      }
-
       @if (canViewOrderAudit()) {
         <section class="report-section" data-testid="reports-order-audit">
           <h2>{{ 'REPORTS.ORDER_AUDIT_TITLE' | translate }}</h2>

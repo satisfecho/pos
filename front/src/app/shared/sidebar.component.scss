@@ -554,6 +554,48 @@
     border-color: #f59e0b;
 }
 
+.passkey-offer-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    background: var(--color-bg, #f8fafc);
+    color: var(--color-text);
+    border: 1px solid var(--color-border, #e2e8f0);
+}
+
+.passkey-offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.passkey-offer-primary,
+.passkey-offer-dismiss {
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0.35rem 0.75rem;
+}
+
+.passkey-offer-primary {
+    border: none;
+    background: var(--color-primary);
+    color: var(--color-on-primary, #fff);
+}
+
+.passkey-offer-dismiss {
+    border: 1px solid var(--color-border, #ccc);
+    background: transparent;
+    color: var(--color-text-muted);
+}
+
 // Staff toolbar: hide main sidebar (tablet+) for a wider canvas
 @include for-tablet-portrait-up {
     .layout.layout--nav-collapsed {

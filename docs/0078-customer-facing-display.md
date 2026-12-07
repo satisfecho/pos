@@ -21,7 +21,7 @@
 
 ## Invoice email note
 
-There is **no** automatic PDF invoice email send in this MVP. The email is stored for staff Factura / follow-up. Prefer linking a **BillingCustomer** with email when issuing a fiscal invoice (`docs/0017-billing-customers-factura.md`, `docs/0018-verifactu-fiscal-invoicing.md`).
+The customer display **stores** the guest address on `order.invoice_email` only - it does **not** auto-send a PDF/HTML invoice. Staff send from Orders (**Print Factura** modal → **Email invoice**) or Waiter floor table detail (`POST /orders/{id}/invoice-email`; see `docs/0017-billing-customers-factura.md` / GitHub **#549**). Prefer linking a **BillingCustomer** with email when a company “Bill to” block or fiscal Factura is needed (`docs/0018-verifactu-fiscal-invoicing.md`).
 
 The public `POST /menu/{table_token}/order/invoice-email` handler is rate-limited (SlowAPI) and must declare `response: Response` so rate-limit headers inject correctly under uvicorn.
 

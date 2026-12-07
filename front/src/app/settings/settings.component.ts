@@ -12,6 +12,7 @@ import {
   ProviderProduct,
   ProviderProductCreate,
   Tax,
+  TenantActivityEvent,
   TenantSettings,
   DEFAULT_TENANT_UI_MODULES,
   TenantUiModuleKey,
@@ -22,6 +23,7 @@ import { SidebarComponent } from '../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { TranslationsComponent } from '../translations/translations.component';
 import { KitchenStationsSettingsComponent } from './kitchen-stations-settings.component';
+import { ServiceRunSettingsComponent } from './service-run-settings.component';
 import { LoyaltySettingsComponent } from './loyalty-settings.component';
 import { PrintSettingsComponent } from './print-settings.component';
 import { McpSettingsComponent } from './mcp-settings.component';
@@ -34,72 +36,15 @@ import { ContractTemplatesSettingsComponent } from './contract-templates-setting
 import { PermissionService } from '../services/permission.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upload-limits';
-
-type SettingsSectionId =
-  | 'general'
-  | 'setup'
-  | 'navigation'
-  | 'access-rights'
-  | 'contact'
-  | 'hours'
-  | 'payments'
-  | 'delivery'
-  | 'email'
-  | 'reservations'
-  | 'taxes'
-  | 'kitchen-stations'
-  | 'loyalty'
-  | 'printing'
-  | 'mcp'
-  | 'promos'
-  | 'restaurant-group'
-  | 'social-posts'
-  | 'newsletter'
-  | 'contract-templates'
-  | 'providers'
-  | 'translations'
-  | 'security'
-  | 'data-privacy';
-
-/**
- * Extra deep-link ids (query `?section=` or hash `#…`) → canonical section.
- * Legacy: delivery-integrations (#396). Docs-friendly: openinghours (#365).
- */
-const SETTINGS_SECTION_ALIASES: Record<string, SettingsSectionId> = {
-  'delivery-integrations': 'delivery',
-  openinghours: 'hours',
-  'opening-hours': 'hours',
-  integrations: 'mcp',
-  'api-mcp': 'mcp',
-};
-
-/** Public hash slug per section (e.g. `/settings#openinghours`). */
-const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
-  general: 'general',
-  setup: 'setup',
-  navigation: 'navigation',
-  'access-rights': 'access-rights',
-  contact: 'contact',
-  hours: 'openinghours',
-  payments: 'payments',
-  delivery: 'delivery',
-  email: 'email',
-  reservations: 'reservations',
-  taxes: 'taxes',
-  'kitchen-stations': 'kitchen-stations',
-  loyalty: 'loyalty',
-  printing: 'printing',
-  mcp: 'mcp',
-  promos: 'promos',
-  'restaurant-group': 'restaurant-group',
-  'social-posts': 'social-posts',
-  newsletter: 'newsletter',
-  'contract-templates': 'contract-templates',
-  providers: 'providers',
-  translations: 'translations',
-  security: 'security',
-  'data-privacy': 'data-privacy',
-};
+import {
+  SETTINGS_SECTION_ALIASES,
+  SETTINGS_SECTION_HASH,
+  SETTINGS_SECTION_IDS,
+  searchSettingsRegistry,
+  type SettingsSearchHit,
+  type SettingsSearchRegistryEntry,
+  type SettingsSectionId,
+} from './settings-search-registry';
 
 @Component({
   selector: 'app-settings',
@@ -112,6 +57,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
     TranslateModule,
     TranslationsComponent,
     KitchenStationsSettingsComponent,
+    ServiceRunSettingsComponent,
     LoyaltySettingsComponent,
     PrintSettingsComponent,
     McpSettingsComponent,
@@ -131,6 +77,52 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       <div class="settings-layout" data-testid="settings-layout">
       <!-- Vertical settings menu (desktop sidebar; stacked/scrollable on narrow viewports) -->
       <nav class="settings-nav" data-testid="settings-nav" [attr.aria-label]="'SETTINGS.SECTION_NAV_ARIA' | translate">
+        <div class="settings-nav-search" data-testid="settings-search">
+          <label class="settings-nav-search-label" for="settings-search-input">{{ 'SETTINGS.SEARCH_LABEL' | translate }}</label>
+          <input
+            id="settings-search-input"
+            type="search"
+            class="settings-nav-search-input"
+            data-testid="settings-search-input"
+            autocomplete="off"
+            [attr.aria-controls]="'settings-search-results'"
+            [attr.aria-expanded]="settingsSearchActive()"
+            [placeholder]="'SETTINGS.SEARCH_PLACEHOLDER' | translate"
+            [ngModel]="settingsSearchInput()"
+            (ngModelChange)="onSettingsSearchInput($event)"
+            (keydown)="onSettingsSearchKeydown($event)"
+            name="settingsSearch"
+          />
+        </div>
+        @if (settingsSearchActive()) {
+          <div
+            id="settings-search-results"
+            class="settings-nav-results"
+            data-testid="settings-search-results"
+            role="listbox"
+            [attr.aria-label]="'SETTINGS.SEARCH_RESULTS_ARIA' | translate"
+          >
+            @if (settingsSearchResults().length === 0) {
+              <p class="settings-nav-empty" data-testid="settings-search-empty">{{ 'SETTINGS.SEARCH_NO_RESULTS' | translate }}</p>
+            } @else {
+              @for (hit of settingsSearchResults(); track hit.trackId; let i = $index) {
+                <button
+                  type="button"
+                  class="settings-nav-item settings-nav-result"
+                  role="option"
+                  [class.active]="i === 0 && activeSection() === hit.sectionId"
+                  [attr.data-testid]="'settings-search-hit-' + hit.sectionId"
+                  (click)="selectSearchHit(hit)"
+                >
+                  <span class="settings-search-hit-title">{{ hit.titleKey | translate }}</span>
+                  @if (hit.fieldLabelKey) {
+                    <span class="settings-search-hit-field">{{ hit.fieldLabelKey | translate }}</span>
+                  }
+                </button>
+              }
+            }
+          </div>
+        } @else {
         <div class="settings-nav-list">
           <button 
             type="button" 
@@ -286,6 +278,17 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           <button
             type="button"
             class="settings-nav-item"
+            data-testid="settings-service-run-tab"
+            [class.active]="activeSection() === 'service-run'"
+            (click)="selectSection('service-run')">
+            <svg class="settings-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+            <span>{{ 'SETTINGS.NAV_SERVICE_RUN' | translate }}</span>
+          </button>
+          <button
+            type="button"
+            class="settings-nav-item"
             data-testid="settings-loyalty-tab"
             [class.active]="activeSection() === 'loyalty'"
             (click)="selectSection('loyalty')">
@@ -436,6 +439,7 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           </button>
           }
         </div>
+        }
       </nav>
 
       <div class="content">
@@ -481,7 +485,26 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                 >
                   <option value="dashboard">{{ 'SETTINGS.STAFF_HOME_DASHBOARD' | translate }}</option>
                   <option value="tables_canvas">{{ 'SETTINGS.STAFF_HOME_TABLES_CANVAS' | translate }}</option>
+                  <option value="waiter_floor">{{ 'SETTINGS.STAFF_HOME_WAITER_FLOOR' | translate }}</option>
                 </select>
+              </div>
+              <div class="divider"></div>
+              <h3 class="subsection-title">{{ 'SETTINGS.WAITER_FLOOR_RECENT_ORDERS' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.WAITER_FLOOR_RECENT_ORDERS_HINT' | translate }}</p>
+              <div class="form-group">
+                <label for="waiter_floor_recent_orders_limit">{{
+                  'SETTINGS.WAITER_FLOOR_RECENT_ORDERS_LIMIT' | translate
+                }}</label>
+                <input
+                  type="number"
+                  id="waiter_floor_recent_orders_limit"
+                  name="waiter_floor_recent_orders_limit"
+                  class="form-input"
+                  min="0"
+                  max="20"
+                  [(ngModel)]="formData.waiter_floor_recent_orders_limit"
+                  data-testid="settings-waiter-floor-recent-orders-limit"
+                />
               </div>
               <div class="form-actions">
                 <button type="button" class="btn btn-secondary" (click)="cancel()">{{ 'SETTINGS.CANCEL' | translate }}</button>
@@ -871,6 +894,8 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
           <app-restaurant-group-settings />
         } @else if (activeSection() === 'kitchen-stations') {
           <app-kitchen-stations-settings />
+        } @else if (activeSection() === 'service-run') {
+          <app-service-run-settings />
         } @else if (activeSection() === 'loyalty') {
           <app-loyalty-settings />
         } @else if (activeSection() === 'printing') {
@@ -1088,6 +1113,113 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
                 </button>
                 @if (otpError()) {
                   <p class="field-error">{{ otpError() }}</p>
+                }
+              </div>
+            }
+            <div
+              class="form-card"
+              style="margin-top: 1.5rem;"
+              data-testid="settings-passkeys-card"
+              data-settings-anchor="passkeys"
+            >
+              <h3>{{ 'SETTINGS.PASSKEYS_TITLE' | translate }}</h3>
+              <p class="hint">{{ 'SETTINGS.PASSKEYS_MANAGE_IN_ACCOUNT' | translate }}</p>
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-testid="settings-passkeys-account-link"
+                (click)="goToAccountSecurity()"
+              >
+                {{ 'SETTINGS.PASSKEYS_ACCOUNT_LINK' | translate }}
+              </button>
+            </div>
+            @if (isTenantOwnerOrAdmin()) {
+              <div class="form-card" style="margin-top: 1.5rem;" data-testid="settings-activity-audit">
+                <h3>{{ 'SETTINGS.ACTIVITY_AUDIT_TITLE' | translate }}</h3>
+                <p class="hint">{{ 'SETTINGS.ACTIVITY_AUDIT_HINT' | translate }}</p>
+                <div class="activity-audit-filters">
+                  <div class="form-group">
+                    <label for="settings-activity-from">{{ 'REPORTS.FROM' | translate }}</label>
+                    <input
+                      id="settings-activity-from"
+                      type="date"
+                      [ngModel]="activityFromDate()"
+                      (ngModelChange)="activityFromDate.set($event)"
+                      name="activityFromDate"
+                      data-testid="settings-activity-from"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-activity-to">{{ 'REPORTS.TO' | translate }}</label>
+                    <input
+                      id="settings-activity-to"
+                      type="date"
+                      [ngModel]="activityToDate()"
+                      (ngModelChange)="activityToDate.set($event)"
+                      name="activityToDate"
+                      data-testid="settings-activity-to"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-activity-category">{{ 'SETTINGS.ACTIVITY_AUDIT_CATEGORY' | translate }}</label>
+                    <select
+                      id="settings-activity-category"
+                      [ngModel]="activityFilterCategory()"
+                      (ngModelChange)="activityFilterCategory.set($event); loadActivityEvents()"
+                      name="activityFilterCategory"
+                      data-testid="settings-activity-category"
+                    >
+                      <option value="">{{ 'SETTINGS.ACTIVITY_CAT_ALL' | translate }}</option>
+                      <option value="login">{{ 'SETTINGS.ACTIVITY_CAT_LOGIN' | translate }}</option>
+                      <option value="staff">{{ 'SETTINGS.ACTIVITY_CAT_STAFF' | translate }}</option>
+                      <option value="floor">{{ 'SETTINGS.ACTIVITY_CAT_FLOOR' | translate }}</option>
+                      <option value="cash">{{ 'SETTINGS.ACTIVITY_CAT_CASH' | translate }}</option>
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    data-testid="settings-activity-refresh"
+                    (click)="loadActivityEvents()"
+                    [disabled]="activityEventsLoading()"
+                  >
+                    {{
+                      activityEventsLoading()
+                        ? ('COMMON.LOADING' | translate)
+                        : ('SETTINGS.ACTIVITY_AUDIT_REFRESH' | translate)
+                    }}
+                  </button>
+                </div>
+                @if (activityEventsError()) {
+                  <p class="field-error">{{ activityEventsError() }}</p>
+                }
+                @if (activityEventsLoading()) {
+                  <p class="muted">{{ 'COMMON.LOADING' | translate }}</p>
+                } @else if (activityEvents().length === 0) {
+                  <p class="muted">{{ 'SETTINGS.ACTIVITY_AUDIT_EMPTY' | translate }}</p>
+                } @else {
+                  <div class="activity-audit-table-wrap">
+                    <table class="activity-audit-table" data-testid="settings-activity-table">
+                      <thead>
+                        <tr>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_WHEN' | translate }}</th>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_ACTION' | translate }}</th>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_ACTOR' | translate }}</th>
+                          <th>{{ 'SETTINGS.ACTIVITY_COL_SUMMARY' | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (ev of activityEvents(); track ev.id) {
+                          <tr>
+                            <td>{{ formatActivityTime(ev.created_at) }}</td>
+                            <td>{{ formatActivityAction(ev.action) }}</td>
+                            <td>{{ ev.actor_name || ('SETTINGS.ACTIVITY_ACTOR_UNKNOWN' | translate) }}</td>
+                            <td>{{ ev.summary }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
                 }
               </div>
             }
@@ -2736,9 +2868,48 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
 
     .settings-nav {
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
     }
 
-    .settings-nav-list {
+    .settings-nav-search {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .settings-nav-search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .settings-nav-search-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 0.875rem;
+      min-height: 44px;
+    }
+
+    .settings-nav-search-input:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 1px;
+    }
+
+    .settings-nav-list,
+    .settings-nav-results {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
@@ -2749,6 +2920,35 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
+    }
+
+    .settings-nav-empty {
+      margin: 0;
+      padding: var(--space-3);
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+    }
+
+    .settings-nav-result {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+      white-space: normal;
+    }
+
+    .settings-search-hit-title {
+      font-weight: 500;
+    }
+
+    .settings-search-hit-field {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .settings-field-highlight {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 4px;
+      transition: outline-color 0.2s ease;
     }
 
     .settings-nav-item {
@@ -2807,8 +3007,9 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
         top: var(--space-4);
       }
 
-      .settings-nav-list {
-        max-height: calc(100vh - 6rem);
+      .settings-nav-list,
+      .settings-nav-results {
+        max-height: calc(100vh - 8.5rem);
       }
     }
 
@@ -3905,6 +4106,42 @@ const SETTINGS_SECTION_HASH: Record<SettingsSectionId, string> = {
       font-size: 0.9375rem;
       letter-spacing: 0.04em;
     }
+    .activity-audit-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: flex-end;
+      margin: 0.75rem 0 1rem;
+    }
+    .activity-audit-filters .form-group {
+      margin: 0;
+      min-width: 8rem;
+    }
+    .activity-audit-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .activity-audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .activity-audit-table th,
+    .activity-audit-table td {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+    .activity-audit-table th {
+      background: var(--color-bg);
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+    .activity-audit-table tr:last-child td {
+      border-bottom: none;
+    }
 
     /* Security / OTP: separate explanatory copy from actions (GitHub #83) */
     [data-testid='settings-security-section'] .form-card > p.hint {
@@ -4123,31 +4360,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
   newTaxValidTo = '';
   activeSection = signal<SettingsSectionId>('general');
 
-  private static readonly SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
-    'general',
-    'setup',
-    'navigation',
-    'access-rights',
-    'contact',
-    'hours',
-    'payments',
-    'email',
-    'reservations',
-    'taxes',
-    'kitchen-stations',
-    'loyalty',
-    'printing',
-    'promos',
-    'restaurant-group',
-    'delivery',
-    'social-posts',
-    'newsletter',
-    'contract-templates',
-    'providers',
-    'translations',
-    'security',
-    'data-privacy',
-  ];
+  /** Raw search box value (updates immediately). */
+  settingsSearchInput = signal('');
+  /** Debounced query used for filtering. */
+  settingsSearchQuery = signal('');
+  settingsSearchResults = signal<SettingsSearchHit[]>([]);
+  private settingsSearchDebounce: ReturnType<typeof setTimeout> | undefined;
+  private settingsFieldHighlightClear: ReturnType<typeof setTimeout> | undefined;
 
   onboardingChecklist = signal<OnboardingChecklist | null>(null);
 
@@ -4184,6 +4403,12 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (checked) set.add(role);
     else set.delete(role);
     this.formData.unmark_paid_roles = this.normalizeUnmarkPaidRoles([...set], true);
+  }
+
+  /** Waiter floor recent history rows (#547): clamp 0-20; default 5. */
+  clampWaiterFloorRecentOrdersLimit(raw: number | null | undefined): number {
+    const n = typeof raw === 'number' && Number.isFinite(raw) ? Math.trunc(raw) : 5;
+    return Math.max(0, Math.min(20, n));
   }
 
   readonly uiModuleRows: { key: TenantUiModuleKey; labelKey: string; descKey: string }[] = [
@@ -4287,6 +4512,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
   otpSecretCopied = signal(false);
   private otpSecretCopiedClearTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** Owner/admin security & login activity (#543). */
+  activityEvents = signal<TenantActivityEvent[]>([]);
+  activityEventsLoading = signal(false);
+  activityEventsError = signal<string | null>(null);
+  activityFilterCategory = signal('');
+  activityFromDate = signal('');
+  activityToDate = signal('');
+
   clockQrBusy = signal(false);
   clockQrDownloadBusy = signal(false);
   clockQrTokenLoading = signal(false);
@@ -4381,7 +4614,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     ccc: null,
     default_tax_id: null,
     price_display_mode: 'inclusive' as 'inclusive' | 'exclusive',
-    staff_home_mode: 'dashboard' as 'dashboard' | 'tables_canvas',
+    staff_home_mode: 'dashboard' as 'dashboard' | 'tables_canvas' | 'waiter_floor',
+    waiter_floor_recent_orders_limit: 5,
     billing_customer_import_match: 'email_then_tax_id' as 'email_then_tax_id' | 'tax_id_then_email',
     opening_hours: null,
     currency_code: 'EUR',
@@ -4522,6 +4756,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.loadProviders();
     } else if (section === 'security') {
       this.loadOtpStatus();
+      this.ensureActivityDateDefaults();
+      this.loadActivityEvents();
     } else if (section === 'setup') {
       this.loadOnboardingChecklist();
     }
@@ -4551,10 +4787,106 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
     return (
       SETTINGS_SECTION_ALIASES[key] ??
-      ((SettingsComponent.SETTINGS_SECTION_IDS as readonly string[]).includes(key)
-        ? (key as SettingsSectionId)
-        : null)
+      ((SETTINGS_SECTION_IDS as readonly string[]).includes(key) ? (key as SettingsSectionId) : null)
     );
+  }
+
+  settingsSearchActive(): boolean {
+    return this.settingsSearchQuery().trim().length > 0;
+  }
+
+  onSettingsSearchInput(value: string): void {
+    this.settingsSearchInput.set(value ?? '');
+    if (this.settingsSearchDebounce !== undefined) {
+      clearTimeout(this.settingsSearchDebounce);
+    }
+    this.settingsSearchDebounce = setTimeout(() => {
+      this.settingsSearchDebounce = undefined;
+      this.applySettingsSearchQuery(this.settingsSearchInput());
+    }, 180);
+  }
+
+  onSettingsSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.clearSettingsSearch();
+      return;
+    }
+    if (event.key === 'Enter') {
+      const hits = this.settingsSearchResults();
+      if (!this.settingsSearchActive() || hits.length === 0) {
+        return;
+      }
+      event.preventDefault();
+      this.selectSearchHit(hits[0]);
+    }
+  }
+
+  clearSettingsSearch(): void {
+    if (this.settingsSearchDebounce !== undefined) {
+      clearTimeout(this.settingsSearchDebounce);
+      this.settingsSearchDebounce = undefined;
+    }
+    this.settingsSearchInput.set('');
+    this.settingsSearchQuery.set('');
+    this.settingsSearchResults.set([]);
+  }
+
+  selectSearchHit(hit: SettingsSearchHit): void {
+    this.selectSection(hit.sectionId, true);
+    this.clearSettingsSearch();
+    if (hit.fieldSelector) {
+      this.scrollToSettingsField(hit.fieldSelector);
+    }
+  }
+
+  private applySettingsSearchQuery(raw: string): void {
+    const q = (raw || '').trim();
+    this.settingsSearchQuery.set(q);
+    if (!q) {
+      this.settingsSearchResults.set([]);
+      return;
+    }
+    const hits = searchSettingsRegistry(q, {
+      isVisible: (entry) => this.isSettingsSearchEntryVisible(entry),
+      resolveTitle: (titleKey) => this.translate.instant(titleKey) || titleKey,
+    });
+    this.settingsSearchResults.set(hits);
+  }
+
+  private isSettingsSearchEntryVisible(entry: SettingsSearchRegistryEntry): boolean {
+    switch (entry.visibility) {
+      case 'kitchen_bar_module':
+        return this.settingsModuleTabVisible('kitchen_bar');
+      case 'providers_module':
+        return this.settingsModuleTabVisible('providers');
+      case 'contract_templates':
+        return this.contractTemplatesTabVisible();
+      case 'owner_or_admin':
+        return this.isTenantOwnerOrAdmin();
+      case 'owner_only':
+        return this.isTenantOwner();
+      default:
+        return true;
+    }
+  }
+
+  private scrollToSettingsField(selector: string): void {
+    queueMicrotask(() => {
+      setTimeout(() => {
+        const el = document.querySelector<HTMLElement>(selector);
+        if (!el) return;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.classList.add('settings-field-highlight');
+        if (this.settingsFieldHighlightClear !== undefined) {
+          clearTimeout(this.settingsFieldHighlightClear);
+        }
+        this.settingsFieldHighlightClear = setTimeout(() => {
+          el.classList.remove('settings-field-highlight');
+          this.settingsFieldHighlightClear = undefined;
+        }, 2200);
+      }, 80);
+    });
   }
 
   private applySectionFromUrl(raw: string | null | undefined, scroll: boolean): void {
@@ -4753,7 +5085,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
             ...(settings.ui_modules || {}),
           },
           staff_home_mode:
-            settings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard',
+            settings.staff_home_mode === 'waiter_floor'
+              ? 'waiter_floor'
+              : settings.staff_home_mode === 'tables_canvas'
+                ? 'tables_canvas'
+                : 'dashboard',
+          waiter_floor_recent_orders_limit: this.clampWaiterFloorRecentOrdersLimit(
+            settings.waiter_floor_recent_orders_limit,
+          ),
           clock_qr_active: settings.clock_qr_active ?? false,
           clock_qr_location_verify: settings.clock_qr_location_verify ?? false,
           fiscal_mode:
@@ -5158,6 +5497,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  goToAccountSecurity(): void {
+    void this.router.navigateByUrl('/account/security');
+  }
+
   startOtpSetup() {
     this.otpError.set(null);
     this.otpSettingUp.set(true);
@@ -5435,6 +5778,70 @@ export class SettingsComponent implements OnInit, OnDestroy {
   isTenantOwnerOrAdmin(): boolean {
     const role = this.api.getCurrentUser()?.role;
     return role === 'owner' || role === 'admin';
+  }
+
+  private fmtLocalDate(d: Date): string {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  ensureActivityDateDefaults(): void {
+    if (this.activityFromDate() && this.activityToDate()) return;
+    const to = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - 30);
+    this.activityFromDate.set(this.fmtLocalDate(from));
+    this.activityToDate.set(this.fmtLocalDate(to));
+  }
+
+  loadActivityEvents(): void {
+    if (!this.isTenantOwnerOrAdmin()) {
+      this.activityEvents.set([]);
+      this.activityEventsError.set(null);
+      return;
+    }
+    this.ensureActivityDateDefaults();
+    const from = this.activityFromDate();
+    const to = this.activityToDate();
+    if (!from || !to) return;
+    this.activityEventsLoading.set(true);
+    this.activityEventsError.set(null);
+    const category = (this.activityFilterCategory() || '').trim();
+    this.api
+      .listTenantActivityEvents({
+        fromDate: from,
+        toDate: to,
+        category: category || undefined,
+        limit: 200,
+      })
+      .subscribe({
+        next: (body) => {
+          this.activityEvents.set(body.events || []);
+          this.activityEventsLoading.set(false);
+        },
+        error: () => {
+          this.activityEvents.set([]);
+          this.activityEventsLoading.set(false);
+          this.activityEventsError.set(this.translate.instant('SETTINGS.ACTIVITY_AUDIT_LOAD_ERROR'));
+        },
+      });
+  }
+
+  formatActivityAction(action: string): string {
+    const key = `SETTINGS.ACTIVITY_ACTION_${(action || '').toUpperCase()}`;
+    const translated = this.translate.instant(key);
+    if (translated !== key) return translated;
+    const legacy = `REPORTS.ACTIVITY_ACTION_${(action || '').toUpperCase()}`;
+    const legacyTranslated = this.translate.instant(legacy);
+    return legacyTranslated !== legacy ? legacyTranslated : action;
+  }
+
+  formatActivityTime(iso: string | null): string {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? iso : d.toLocaleString();
   }
 
   downloadTenantDataExport(): void {
@@ -5829,6 +6236,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.clearSuccessDismissTimer();
     this.clearErrorDismissTimer();
+    if (this.settingsSearchDebounce !== undefined) {
+      clearTimeout(this.settingsSearchDebounce);
+      this.settingsSearchDebounce = undefined;
+    }
+    if (this.settingsFieldHighlightClear !== undefined) {
+      clearTimeout(this.settingsFieldHighlightClear);
+      this.settingsFieldHighlightClear = undefined;
+    }
   }
 
   private clearSuccessDismissTimer(): void {
@@ -6088,7 +6503,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
       ...(this.formData.ui_modules || {}),
     };
     updateData.staff_home_mode =
-      this.formData.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
+      this.formData.staff_home_mode === 'waiter_floor'
+        ? 'waiter_floor'
+        : this.formData.staff_home_mode === 'tables_canvas'
+          ? 'tables_canvas'
+          : 'dashboard';
+    updateData.waiter_floor_recent_orders_limit = this.clampWaiterFloorRecentOrdersLimit(
+      this.formData.waiter_floor_recent_orders_limit,
+    );
 
     if (updateData.stripe_secret_key === '') {
       delete updateData.stripe_secret_key;
@@ -6135,7 +6557,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.api.applyTenantUiModulesFromSettings(updatedSettings);
         this.api.applyStaffHomeModeFromSettings(updatedSettings);
         this.formData.staff_home_mode =
-          updatedSettings.staff_home_mode === 'tables_canvas' ? 'tables_canvas' : 'dashboard';
+          updatedSettings.staff_home_mode === 'waiter_floor'
+            ? 'waiter_floor'
+            : updatedSettings.staff_home_mode === 'tables_canvas'
+              ? 'tables_canvas'
+              : 'dashboard';
+        this.formData.waiter_floor_recent_orders_limit = this.clampWaiterFloorRecentOrdersLimit(
+          updatedSettings.waiter_floor_recent_orders_limit,
+        );
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();

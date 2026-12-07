@@ -30,12 +30,36 @@ Restaurants often need to issue **tax invoices (Factura)** to B2B customers or a
   4. Click **Print invoice**. A new window opens with the invoice; if a customer was selected, a **Bill to** block shows company name, tax ID, address, and email. The browser print dialog opens.
   5. If you selected a customer, the order is updated to link that billing customer so next time it is pre-selected.
 
+### Email invoice (#549)
+
+Staff can **email** the invoice HTML to a guest mailbox without opening the browser print dialog:
+
+1. From **Orders** → **Print Factura** modal: enter or confirm **Send invoice to**, then **Email invoice**.
+2. From **Waiter floor** table detail: **Email invoice** opens a modal with the same send path, plus **#562** search / guest form (below).
+3. Prefill order: `order.invoice_email` → linked billing customer email → empty (staff paste/type).
+4. Optional billing customer in the Factura modal still sets the “Bill to” block and can link the customer on the order.
+5. Server builds HTML (same line/totals idea as print), sends via tenant/global SMTP (`Settings → Email`). Clear **400** if SMTP is missing; **502** if send fails.
+6. Resend is allowed; UI shows an honest “already sent” hint when `order.invoice_email_sent_at` is set. Response includes `already_sent` / `previous_sent_at`.
+7. When `fiscal_mode` is `test` or `live`, the send path issues (or reuses) the fiscal alta before building the email, same idea as Print Factura.
+
+Guest display still only **stores** `order.invoice_email` (`docs/0078-customer-facing-display.md`); it does not auto-send.
+
+### Waiter floor: search + fullscreen guest form (#562)
+
+On `/waiter` **Email invoice**:
+
+1. **Search** (debounced) against tenant billing customers (`GET /billing-customers?search=…`) by name, company, tax id, or email. Picking a row fills `to_email` and sets `billing_customer_id` for send.
+2. Optional **Order email** chip when `order.invoice_email` is set (one tap to fill the address without creating a customer).
+3. Staff can still type/paste an email only (quick B2C path; no customer create).
+4. **Guest not listed? Add details** opens a **tenant-branded fullscreen** form (large inputs: name + email required; optional phone, company, tax id, address). **Done** creates a new `BillingCustomer` when the user has `billing_customer:write`, links `order.billing_customer_id`, and returns to the send dialog with values filled. Without write permission, Done only fills the email field.
+5. Staff confirms **Send** (`POST /orders/{id}/invoice-email`). Cancel / Escape closes guest form or modal at every step.
+
 ---
 
 ## Backend
 
 - **Model**: `BillingCustomer` (tenant-scoped): `name`, `company_name`, `tax_id`, `address`, `email`, `phone`, optional `birth_date` (date only).
-- **Order**: Optional `billing_customer_id`; `GET /orders` includes `billing_customer_id` and nested `billing_customer` when set.
+- **Order**: Optional `billing_customer_id`; `invoice_email`; `invoice_email_sent_at` (last successful staff email send). `GET /orders` includes these plus nested `billing_customer` when set.
 - **Endpoints**:
   - `GET /billing-customers?search=...` - list (with optional search).
   - `POST /billing-customers` - create.
@@ -43,8 +67,9 @@ Restaurants often need to issue **tax invoices (Factura)** to B2B customers or a
   - `PUT /billing-customers/:id` - update.
   - `DELETE /billing-customers/:id` - delete.
   - `PUT /orders/:id/billing-customer` - set or clear `billing_customer_id` (body: `{ "billing_customer_id": number | null }`).
-- **Permissions**: `billing_customer:read`, `billing_customer:write` (see `back/app/permissions.py`).
-- **Migration**: `back/migrations/20260316140000_add_billing_customer.sql` (creates `billing_customer` table and `order.billing_customer_id`).
+  - `POST /orders/:id/invoice-email` - body `{ "to_email": string, "billing_customer_id"?: number | null }`; permission `order:read`; returns `{ ok, order_id, to_email, already_sent, previous_sent_at, sent_at }`.
+- **Permissions**: `billing_customer:read`, `billing_customer:write` (see `back/app/permissions.py`). Invoice email uses `order:read` (same staff who can print Factura).
+- **Migration**: `back/migrations/20260316140000_add_billing_customer.sql` (creates `billing_customer` table and `order.billing_customer_id`); `back/migrations/20261206113000_order_invoice_email_sent_at.sql` (`order.invoice_email_sent_at`).
 
 ---
 

@@ -8,7 +8,7 @@
           the supplier portal. Screenshots are real captures from the demo environment.
         </p>
         <div class="meta-row" aria-label="Manual information">
-          <span class="chip">Updated: May 2026</span>
+          <span class="chip">Updated: December 2026</span>
           <span class="chip">Web application</span>
           <span class="chip">Roles: owner, admin, staff, and supplier</span>
           <span class="chip">Includes public and private screens</span>
@@ -54,8 +54,8 @@
           <a href="#productos">4. Products and catalog <span>Menu, categories, questions, recipes, and suppliers.</span></a>
           <a href="#mesas">5. Tables and floor plan <span>QR, PIN, floors, waiters, groups, and visual view.</span></a>
           <a href="#cliente">6. Customer experience <span>QR menu, order, PIN, payment, takeaway, and call waiter.</span></a>
-          <a href="#operacion">7. Daily operations <span>Orders, payments, history, kitchen, and bar.</span></a>
-          <a href="#reservas">8. Reservations and feedback <span>Public booking, internal management, reminders, and reviews.</span></a>
+          <a href="#operacion">7. Daily operations <span>Waiter floor, orders, payments, kitchen, bar, and delivery.</span></a>
+          <a href="#reservas">8. Reservations and feedback <span>Public booking, waiting list, reminders, and reviews.</span></a>
           <a href="#equipo">9. Team, shifts, and contracts <span>Users, My shift, working plan, and contracts.</span></a>
           <a href="#inventario">10. Inventory, customers, and reports <span>Stock, purchases, fiscal customers, and analytics.</span></a>
           <a href="#proveedores">11. Supplier portal <span>Separate access for external suppliers.</span></a>
@@ -202,7 +202,9 @@
         <p>
           Settings control how the restaurant looks and behaves. Do this part carefully before
           you go live: it affects QR codes, reservations, payments, hours, security, kitchen, inventory, and
-          module visibility.
+          module visibility. Use the <strong>Search settings</strong> field at the top of the settings menu
+          to jump to a section or topic (for example type <em>passkey</em> or <em>tax</em>) instead of
+          scrolling the full list.
         </p>
 
         <h3>Profile, branding, and public appearance</h3>
@@ -450,6 +452,13 @@
           assigned to a waiter, or grouped. Colors and payment chips help you spot pending actions
           without opening each table.
         </p>
+        <p>
+          When editing the layout on the floor plan setup screen, soft snap helps tables and décor line
+          up: turn <strong>Snap</strong> on in the canvas controls (default), choose a grid size
+          (10 / 20 / 25 px), and drag near a grid line or neighbour to ease into alignment. Hold
+          <strong>Alt</strong> while dragging to place freely; turn Snap off for continuous free
+          placement. Positions are saved exactly as you leave them.
+        </p>
         <figure>
           <img src="/manual-usuario/img/tables-canvas.png" alt="Visual table floor plan with statuses and actions" loading="lazy" />
           <figcaption>Table floor plan. Useful during service to decide where to seat guests or close checks.</figcaption>
@@ -534,14 +543,53 @@
           shows available restaurants. The flow is similar to the table menu, but it is used for orders
           without sitting at a physical table.
         </p>
+        <p>
+          <strong>Satisfecho Delivery</strong> is the guest delivery channel (public path
+          <code>/delivery/{tenant}</code> or the restaurant slug). Guests choose address and zone when
+          configured; staff see those orders in <strong>Orders</strong>, and couriers use the separate
+          <strong>Courier</strong> portal. Delivery fee and zones live under Settings → delivery
+          integrations. Marketplace / third-party channels stay separate when enabled.
+        </p>
       </section>
 
       <section class="section" id="operacion">
         <h2>7. Daily operations</h2>
         <p>
           The orders section is the center of service. Staff can see active orders,
-          unpaid checks, and history. There are also separate screens for kitchen and bar.
+          unpaid checks, and history. Floor roles also use <strong>Waiter floor</strong> during service.
+          There are separate screens for kitchen and bar.
         </p>
+
+        <h3 id="waiter-floor">Waiter floor</h3>
+        <p>
+          Open <strong>Waiter floor</strong> (<code>/waiter</code>) to run the dining room: a read-only
+          floor plan on the left and a side rail on the right. Tap a table to select it and see covers,
+          open duration, status, and a short order summary without leaving the floor. Layout edit and QR
+          print stay in Tables setup for owners and admins.
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/waiter-floor.png" alt="Waiter floor with plan canvas and side rail" loading="lazy" />
+          <figcaption>Waiter floor. Use the plan for status at a glance; use the rail for reservations, waitlist, and cues.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>New order / recent history:</strong> when the table has no open check, start an order for that table; recent past orders appear below when enabled in settings.</li>
+          <li><strong>Free now:</strong> when the selected table shows paid and the session is still open, tap <strong>Free now</strong> under New order to close the session and return the table to available (toast + floor refresh; no confirm when already paid).</li>
+          <li><strong>Assign waiter:</strong> with table edit permission, choose or clear a waiter on the selected table; it saves immediately and the plan initials update (no Save button).</li>
+          <li><strong>Edit in rail:</strong> mark ready lines delivered on dine-in, or <strong>Picked up</strong> for takeaway / counter handoff. Full pay and split stay on Orders.</li>
+          <li><strong>Email invoice:</strong> from table detail, search billing customers by name, email, or tax id, or open a fullscreen guest form so the customer can enter name and email (and optional company details) before you send.</li>
+          <li><strong>Upcoming reservations:</strong> today’s near-term bookings with Seat when assigned; capacity cue (OK / Tight / Overbooked).</li>
+          <li><strong>Waiting list:</strong> add guests and Notify / Seat / Remove from the same rail. <strong>Seat</strong> opens a small dialog that requires choosing a table, then seats the guest and selects that table on the floor (full waitlist tools also live under Reservations).</li>
+          <li><strong>Kitchen / orders strip:</strong> compact ready, held, open-check, and payment cues with table and waiting age.</li>
+          <li><strong>Service run:</strong> optional house checklist on table detail (welcome → close) with Done / Skip and a guest name / allergy / VIP strip when known. Owners configure flows under Settings → Service run.</li>
+          <li><strong>Floor themes:</strong> open the <strong>⋯</strong> menu to pick Night, Day, Grid, or Soft room. Status colours stay the same; your theme choice is remembered in this browser. Zoom controls, the status legend, and Tables setup also live under <strong>⋯</strong> so the map stays clear during service.</li>
+        </ul>
+        <div class="callout">
+          <p>
+            Pan and zoom (and last floor) are remembered in this browser per restaurant and user.
+            Collapse preferences for the rail panels are also remembered. Reset view clears the saved
+            map position for the current floor.
+          </p>
+        </div>
 
         <h3>Active orders</h3>
         <p>
@@ -617,7 +665,9 @@
         <p>
           In <strong>Reservations</strong> staff can create, search, and manage bookings. The view
           lets you filter by date, phone, or status, see possible overbooking, send reminders,
-          assign a table, mark arrival, mark no-show, cancel, or complete.
+          assign a table, mark arrival, mark no-show, cancel, or complete. The same area holds the
+          full <strong>waiting list</strong> queue; Waiter floor exposes a compact add / notify / seat
+          path for floor service.
         </p>
         <figure>
           <img src="/manual-usuario/img/reservations.png" alt="Internal reservations screen" loading="lazy" />

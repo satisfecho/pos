@@ -77,19 +77,71 @@ EOF
 cooldown_cutoff="2026-12-01T17:30:00Z"
 fp="asgi-exception"
 jq_ok=$(jq -n \
-  --arg fp "fingerprint: ${fp}" \
+  --arg fp "$fp" \
+  --argjson family 1 \
   --arg cut "$cooldown_cutoff" \
   '[
     {"number":491,"body":"agent-log-incident: severe\nfingerprint: asgi-exception\n","closedAt":"2026-12-03T17:23:00Z"},
     {"number":400,"body":"agent-log-incident: severe\nfingerprint: asgi-exception\n","closedAt":"2026-11-01T10:00:00Z"}
   ]
   | map(select((.body // "") | contains("agent-log-incident: severe"))
-      | select((.body // "") | contains($fp))
+      | select(
+          if $family == 1 then
+            ((.body // "") | contains("fingerprint: asgi-exception"))
+            or ((.body // "") | contains("fingerprint: internal-server"))
+          else
+            ((.body // "") | contains("fingerprint: " + $fp))
+          end
+        )
       | select((.closedAt // "") >= $cut)
       | .number)
   | .[0]' )
 if [[ "$jq_ok" != "491" ]]; then
   echo "FAIL: cooldown jq should pick #491, got '$jq_ok'" >&2
+  exit 1
+fi
+
+# Related ASGI/ISE family (#518): closed asgi-exception must cooldown sibling
+# asgi-exception+internal-server (exact-string match alone would miss this).
+family_ok=$(jq -n \
+  --arg fp "asgi-exception+internal-server" \
+  --argjson family 1 \
+  --arg cut "2026-12-05T18:00:00Z" \
+  '[
+    {"number":509,"body":"agent-log-incident: severe\nfingerprint: asgi-exception\n","closedAt":"2026-12-05T18:00:15Z"},
+    {"number":486,"body":"agent-log-incident: severe\nfingerprint: asgi-exception+internal-server\n","closedAt":"2026-12-01T10:00:00Z"}
+  ]
+  | map(select((.body // "") | contains("agent-log-incident: severe"))
+      | select(
+          if $family == 1 then
+            ((.body // "") | contains("fingerprint: asgi-exception"))
+            or ((.body // "") | contains("fingerprint: internal-server"))
+          else
+            ((.body // "") | contains("fingerprint: " + $fp))
+          end
+        )
+      | select((.closedAt // "") >= $cut)
+      | .number)
+  | .[0]' )
+if [[ "$family_ok" != "509" ]]; then
+  echo "FAIL: related ASGI family cooldown should pick #509 for sibling fingerprint, got '$family_ok'" >&2
+  exit 1
+fi
+
+# Exact-only match must NOT pick #509 for the combined fingerprint (documents the #518 gap).
+exact_miss=$(jq -nr \
+  --arg fp "asgi-exception+internal-server" \
+  --arg cut "2026-12-05T18:00:00Z" \
+  '[
+    {"number":509,"body":"agent-log-incident: severe\nfingerprint: asgi-exception\n","closedAt":"2026-12-05T18:00:15Z"}
+  ]
+  | map(select((.body // "") | contains("agent-log-incident: severe"))
+      | select((.body // "") | contains("fingerprint: " + $fp))
+      | select((.closedAt // "") >= $cut)
+      | .number)
+  | .[0] // "none"' )
+if [[ "$exact_miss" != "none" ]]; then
+  echo "FAIL: exact fingerprint match should miss #509 sibling, got '$exact_miss'" >&2
   exit 1
 fi
 
@@ -127,5 +179,18 @@ if ! grep -q 'AGENT_LOOP_SELF_REEXEC' "$ROOT/agents2/pos-cursor-loop.sh"; then
   echo "FAIL: AGENT_LOOP_SELF_REEXEC guard missing from pos-cursor-loop.sh (#509)" >&2
   exit 1
 fi
+# Related ASGI/ISE family matcher must be present in escalate (#518).
+if ! grep -q 'asgi-exception+internal-server' "$ROOT/scripts/agent-001-escalate-severe-logs.sh"; then
+  echo "FAIL: related ASGI family fingerprints missing from escalate script (#518)" >&2
+  exit 1
+fi
+if ! grep -q 'asgi_family' "$ROOT/scripts/agent-001-escalate-severe-logs.sh"; then
+  echo "FAIL: asgi_family matcher missing from escalate script (#518)" >&2
+  exit 1
+fi
+if ! grep -q 'fingerprint: asgi-exception' "$ROOT/scripts/agent-001-escalate-severe-logs.sh"; then
+  echo "FAIL: family contains(fingerprint: asgi-exception) missing from escalate (#518)" >&2
+  exit 1
+fi
 
-echo "PASS: 001 lookback clamp + severe Traceback skip + closed-fingerprint cooldown (#492) + loop self-reexec (#509)"
+echo "PASS: 001 lookback clamp + severe Traceback skip + closed-fingerprint cooldown (#492) + loop self-reexec (#509) + related ASGI family cooldown (#518)"

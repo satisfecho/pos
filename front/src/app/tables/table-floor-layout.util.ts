@@ -2,6 +2,13 @@
 export const FLOOR_CANVAS_WIDTH = 1200;
 export const FLOOR_CANVAS_HEIGHT = 800;
 
+/**
+ * Safety inset (SVG units) so shapes stay inside the black floor viewBox with a little
+ * room for chrome (payment chip below, waiter badge above). Tables and décor clamp by
+ * footprint using this inset - not a fixed 50px center barrier (#527).
+ */
+export const CANVAS_EDGE_INSET = 8;
+
 export interface FloorTableLayout {
   x_position?: number | null;
   y_position?: number | null;
@@ -12,10 +19,54 @@ export interface FloorTableLayout {
 
 const OVERLAP_EPS = 1e-6;
 const PLACEMENT_PAD = 24;
-const CANVAS_EDGE = 50;
 
 export function tableCenter(t: FloorTableLayout): { x: number; y: number } {
   return { x: t.x_position ?? 0, y: t.y_position ?? 0 };
+}
+
+/**
+ * Clamp a center point so an axis-aligned footprint of `width`×`height` stays inside
+ * the canvas with `inset` padding on each side.
+ */
+export function clampCenterToCanvas(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  canvasWidth: number = FLOOR_CANVAS_WIDTH,
+  canvasHeight: number = FLOOR_CANVAS_HEIGHT,
+  inset: number = CANVAS_EDGE_INSET
+): { x: number; y: number } {
+  const halfW = Math.max(0, width) / 2;
+  const halfH = Math.max(0, height) / 2;
+  const minX = inset + halfW;
+  const maxX = canvasWidth - inset - halfW;
+  const minY = inset + halfH;
+  const maxY = canvasHeight - inset - halfH;
+  return {
+    x: minX > maxX ? canvasWidth / 2 : Math.max(minX, Math.min(maxX, x)),
+    y: minY > maxY ? canvasHeight / 2 : Math.max(minY, Math.min(maxY, y)),
+  };
+}
+
+/** Clamp a table center using its stored width/height (defaults 100×70). */
+export function clampTableCenterToCanvas(
+  t: FloorTableLayout,
+  x: number,
+  y: number,
+  canvasWidth: number = FLOOR_CANVAS_WIDTH,
+  canvasHeight: number = FLOOR_CANVAS_HEIGHT,
+  inset: number = CANVAS_EDGE_INSET
+): { x: number; y: number } {
+  return clampCenterToCanvas(
+    x,
+    y,
+    t.width ?? 100,
+    t.height ?? 70,
+    canvasWidth,
+    canvasHeight,
+    inset
+  );
 }
 
 /** Axis-aligned bounds in floor SVG coordinates; center is x_position/y_position. */
@@ -106,14 +157,28 @@ export function findNonOverlappingDefaultPosition(
   const candidate: FloorTableLayout = { width, height, shape };
   const cellW = width + PLACEMENT_PAD;
   const cellH = height + PLACEMENT_PAD;
-  const maxCx = canvasWidth - CANVAS_EDGE;
-  const maxCy = canvasHeight - CANVAS_EDGE;
+  const origin = clampCenterToCanvas(
+    CANVAS_EDGE_INSET + width / 2,
+    CANVAS_EDGE_INSET + height / 2,
+    width,
+    height,
+    canvasWidth,
+    canvasHeight
+  );
+  const maxPt = clampCenterToCanvas(
+    canvasWidth,
+    canvasHeight,
+    width,
+    height,
+    canvasWidth,
+    canvasHeight
+  );
 
   for (let row = 0; row < 24; row++) {
     for (let col = 0; col < 24; col++) {
-      const cx = CANVAS_EDGE + col * cellW;
-      const cy = CANVAS_EDGE + row * cellH;
-      if (cx > maxCx || cy > maxCy) continue;
+      const cx = origin.x + col * cellW;
+      const cy = origin.y + row * cellH;
+      if (cx > maxPt.x || cy > maxPt.y) continue;
       candidate.x_position = cx;
       candidate.y_position = cy;
       const overlaps = existing.some(t => tablesFootprintsOverlap(candidate, t));
@@ -122,10 +187,14 @@ export function findNonOverlappingDefaultPosition(
   }
 
   const n = existing.length;
-  return {
-    x: Math.min(maxCx, CANVAS_EDGE + (n % 10) * cellW),
-    y: Math.min(maxCy, CANVAS_EDGE + Math.floor(n / 10) * cellH),
-  };
+  return clampCenterToCanvas(
+    origin.x + (n % 10) * cellW,
+    origin.y + Math.floor(n / 10) * cellH,
+    width,
+    height,
+    canvasWidth,
+    canvasHeight
+  );
 }
 
 /** Gap between footprints when docking a dragged table beside its join target. */
@@ -158,8 +227,5 @@ export function dockTableBesideTarget(
     cy = dy >= 0 ? bb.bottom + gap + mh / 2 : bb.top - gap - mh / 2;
     cx = bb.cx;
   }
-  return {
-    x: Math.max(CANVAS_EDGE, Math.min(canvasWidth - CANVAS_EDGE, cx)),
-    y: Math.max(CANVAS_EDGE, Math.min(canvasHeight - CANVAS_EDGE, cy)),
-  };
+  return clampCenterToCanvas(cx, cy, mw, mh, canvasWidth, canvasHeight);
 }

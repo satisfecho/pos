@@ -1,16 +1,19 @@
-# Tenant MCP server (Claude / integration keys)
+# Tenant MCP server (agents / integration keys)
 
-Optional **tenant-scoped MCP (Model Context Protocol)** endpoint so restaurant owners can connect Claude (and other MCP clients) to their Satisfecho tenant with **integration keys** (not staff passwords), **scopes**, **audit**, and **dedicated rate limits**.
+Optional **tenant-scoped MCP (Model Context Protocol)** endpoint so restaurant owners can connect **MCP-compatible agents** to their Satisfecho tenant with **integration keys** (not staff passwords), **scopes**, **audit**, and **dedicated rate limits**.
 
-GitHub: [#494](https://github.com/satisfecho/pos/issues/494).
+Supported agents (Settings lists these with open source first): **Continue**, **Cline**, **Goose**, and other OSS MCP clients; commercial including **Claude** (Anthropic) and **Cursor** (including **Grok**).
+
+GitHub: [#494](https://github.com/satisfecho/pos/issues/494), UI copy/order [#538](https://github.com/satisfecho/pos/issues/538).
 
 ## Enable and manage keys
 
-1. **Settings → MCP / Claude** (`/settings#mcp`, alias `#integrations`).
+1. **Settings → MCP / Agents** (`/settings#mcp`, alias `#integrations`).
 2. Toggle **Enable MCP** (default **off**).
 3. Create a key: name + scope → secret shown **once** + client config snippet.
 4. **Rotate** issues a new key id and revokes the old secret; **Revoke** denies immediately.
-5. **Recent activity** lists tool calls (key id, tool, args summary without secrets, IP, success/fail).
+5. **Key list** shows **active keys first**, then a **Revoked keys** section (secondary order: last used desc, then created desc).
+6. **Recent activity** lists tool calls (key id, tool, args summary without secrets, IP, success/fail).
 
 ### Who may manage keys
 
@@ -22,13 +25,13 @@ Platform kill switch: `MCP_PLATFORM_ENABLED` (default `true`). When false, `/mcp
 
 ## Client config (Streamable HTTP + Bearer)
 
-Supported transport for Claude Desktop / Claude.ai custom connectors (2026): **Streamable HTTP** at a single hosted URL with `Authorization: Bearer <key>` (never put the secret in the query string). Settings → MCP / Claude shows this as the active transport.
+Supported transport for MCP agents (2026): **Streamable HTTP** at a single hosted URL with `Authorization: Bearer <key>` (never put the secret in the query string). Settings → MCP / Agents shows this as the active transport.
 
 - URL: `{PUBLIC_APP_BASE_URL}{ROOT_PATH}/mcp` (e.g. `https://satisfecho.de/api/mcp` when the API is mounted at `/api`).
-- Claude.ai: custom connector → No sign-in / API key → **Request headers** `Authorization: Bearer …`.
-- Claude Desktop (header bridge): `npx -y mcp-remote <url> --header Authorization:${AUTH_HEADER}` with `AUTH_HEADER=Bearer <key>`.
+- Agents with custom connectors / request headers: set `Authorization: Bearer …` (e.g. Claude.ai custom connector).
+- Local bridge (`mcp-remote`): `npx -y mcp-remote <url> --header Authorization:${AUTH_HEADER}` with `AUTH_HEADER=Bearer <key>` (works with Claude Desktop, Cursor, and other clients that can spawn the bridge).
 
-Staff Settings shows the URL and a JSON snippet after create/rotate.
+Staff Settings shows the URL and a JSON snippet after create/rotate (`mcp_remote`; `claude_desktop_mcp_remote` remains as an alias).
 
 **Legacy HTTP+SSE (2024-11-05):** Not enabled in this release (#495). Streamable HTTP is the default and only wired mode; a tenant transport switch for SSE may land later without changing the URL shape for Streamable clients.
 
@@ -39,7 +42,7 @@ Staff Settings shows the URL and a JSON snippet after create/rotate.
 | `mcp:read` | Daily totals, payment methods, tips, exceptions / order-change events, discounts, unpaid bills, open tables, reports by category/product/waiter, ticket times |
 | `mcp:write_menu` | Everything in `mcp:read`, plus `list_products` and `update_product` (name, price_cents, active only) |
 
-**Default product rule (#495):** write includes read, so one write key is enough when Claude needs both reports and limited menu edits. Prefer a **read-only** key when write is not needed. Write scope still cannot mark paid, delete orders, or manage users.
+**Default product rule (#495):** write includes read, so one write key is enough when an agent needs both reports and limited menu edits. Prefer a **read-only** key when write is not needed. Write scope still cannot mark paid, delete orders, or manage users.
 
 Tenant is resolved **only** from the key; client-supplied tenant ids are ignored. Bearer MCP probe/tool responses expose **tenant display name** only - never the numeric `tenant_id`.
 
@@ -69,7 +72,7 @@ Also SlowAPI on `POST /mcp` keyed by bearer hash. Responses use **429** + `Retry
 
 MCP tools are an **allowlist**, not a proxy to all FastAPI routes. Production still hides `/api/docs` unless `ENABLE_API_DOCS`.
 
-## Screenshots (Settings → MCP / Claude)
+## Screenshots (Settings → MCP / Agents)
 
 Secrets (`smcp_…`) are redacted in these captures.
 

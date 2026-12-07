@@ -9,7 +9,7 @@ This repository uses **`.cursor/rules/*.mdc`** to give agents short, verifiable 
 | **Git / branches** | `.cursor/rules/git-development-branch-workflow.mdc` | Always (`development` vs `master`, push cadence, **sync before edits**: `scripts/git-sync-development.sh`) |
 | **Commits / changelog** | `.cursor/rules/commit-changelog-version.mdc` | User asks to commit or release notes |
 | **Docs before code** | `.cursor/rules/lookup-docs-before-new-code.mdc` | Always |
-| **Markdown dashes** | `.cursor/rules/markdown-no-long-dashes.mdc` | Always (no em/en dashes in `.md` / `.mdc`; use ASCII `-`) |
+| **Markdown dashes** | `.cursor/rules/markdown-no-long-dashes.mdc` | Always (no em/en dashes in `.md` / `.mdc`; use ASCII `-`; check: `scripts/check-markdown-no-long-dashes.py`) |
 | **Errors / logs** | `.cursor/rules/error-investigation-workflow.mdc` | Debugging incidents |
 | **Execution bias** | `.cursor/rules/prefer-do-dont-ask.mdc` | Always |
 | **Reply language** | `.cursor/rules/agent-response-language.mdc` | Always (one language per reply; match user; no mixed EN/ES in agent text) |

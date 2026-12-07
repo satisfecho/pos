@@ -8,18 +8,291 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Security advisory GHSA-x42g-6676-69cj published (#508):** Public advisory lists affected `< 2.3.12` and patched `2.3.12`; CVE requested; credit Intelliapp AS (skeetd). See `docs/SECURITY-REVIEW.md`.
+
+## [2.3.53] - 2026-12-06
+
 ### Fixed
 
-- **satisfecho.de → localhost redirect (P1):** Stop rewriting front `Host` to `localhost` in prod HAProxy; nginx `absolute_redirect off` so locale redirects stay relative (`/en/`).
+- **Marketing home mobile LCP/CLS and Agentic soft-404 (#565):** Landing hero ships responsive AVIF/WebP/JPEG `srcset` sizes with LCP preload, self-hosted Instrument Serif (`font-display: optional`), deferred hero motion, and a `<main>` landmark. nginx and `serve:seo-static` return hard JSON 404 for `/.well-known/ard.json` and `ai-catalog.json` (no HTML soft-404). SEO acceptance asserts those 404s; docs `0117`/`0055` updated. Production lab re-measure still needs promote + amvara9 deploy.
+
+## [2.3.52] - 2026-12-06
+
+### Added
+
+- **Waiter floor Free now on paid table (#564):** On `/waiter`, a paid selected table shows **Free now** under New order. One tap closes the session (`POST /tables/{id}/close`), toasts success, and refreshes the floor so the table is available again - no confirm when already paid. Hidden when free, unpaid open check, or without close permission. Docs, handbook EN/ES, i18n, and `test:waiter-floor` cover the path.
 
 ### Changed
 
-- **SEO Phase 2 issue map:** Epic #512 and children #513–#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
-- **Passkeys proposal:** GitHub #517 + `docs/0115-passkeys-webauthn.md` for WebAuthn keyless signup/login (platform fingerprint / Face ID).
+- **Roadmap refresh vs shipped (#557):** Root `ROADMAP.md` and `docs/0032-github-issues-roadmap.md` now mark the Nov 2026 batch (#459-#467) as shipped, list the current waiter/passkey/docs queue as implemented awaiting test, and keep #468 as ops waiting on human. Last refresh date is 2026-12-06.
+
+## [2.3.51] - 2026-12-06
+
+### Fixed
+
+- **Waiter floor Ready strip opens edit (#548):** Tapping a dine-in Ready, held, or open-check cue on `/waiter` opens the in-rail edit-order panel using that cue's order, even when the canvas table has no `active_order_id`. Courier channels stay off the floor strip. Docs and `test:waiter-floor` cover the path.
+
+## [2.3.50] - 2026-12-06
+
+### Added
+
+- **Markdown ASCII-hyphen gate (#540):** `scripts/check-markdown-no-long-dashes.py` rejects em/en/figure dashes and Unicode minus in `.md`/`.mdc`; pre-commit runs it on staged files after the secret scan. Live docs and agent prompts swept to ASCII `-`.
+- **Weekly browser console reviewer (#533):** Agent loop step **014** + `npm run test:console-clean` scan public/staff pages for console/page errors; opens labeled `console-error` issues (skips while any such issue is still open to avoid duplicates).
+
+### Fixed
+
+- **Email invoice after pay (#549):** Staff Email invoice from Orders and Waiter no longer fails with a 500 after save. SMTP settings are copied before the DB commit, so send still works without touching a detached Tenant (pytest covers the commit-then-send path).
+
+## [2.3.49] - 2026-12-06
+
+### Added
+
+- **Global compact staff toast (#563):** One shell-wide corner toast (`StaffToastService` + `app-staff-toast` on the sidebar) for staff success/error feedback. Waiter floor waitlist Remove/Notify/Seat and Orders use it instead of per-page toast CSS; short i18n copy, auto-dismiss, no raw API JSON. Docs `0116` and `test:waiter-floor` updated.
+
+## [2.3.48] - 2026-12-06
+
+### Added
+
+- **Waiter floor email invoice search + guest form (#562):** On `/waiter` Email invoice, staff can search billing customers (name/email/tax id), tap an order-email chip when set, or open a tenant-branded fullscreen guest form (name + email required) that creates/links a BillingCustomer before send. Typed email-only send remains. Docs `0017`/`0116`, handbook EN/ES, i18n, and `test:waiter-email-invoice`.
+
+## [2.3.47] - 2026-12-06
+
+### Added
+
+- **Waiter floor waitlist Seat picks a table (#561):** On `/waiter` (and Reservations Mark seated), Seat opens a dialog that requires a table before confirm. API `PUT /waiting-list/{id}/status` with `status=seated` validates `table_id` and capacity, stores `table_id` / `seated_at`, and the floor selects that table. Soft-deleted or cancelled rows cannot be seated. Migration, pytest, docs, handbook EN/ES, i18n, and `test:waiter-floor` cover the path.
+
+## [2.3.46] - 2026-12-06
+
+### Added
+
+- **Waiter floor assign waiter (#560):** On `/waiter` table detail, staff with table edit permission get a compact waiter select that saves immediately (no Save button), toasts success/error, and updates floor initials. Clear falls back to the floor default; roles without permission see a readonly name. Docs, handbook EN/ES, i18n, and `test:waiter-floor` cover the path.
+
+## [2.3.45] - 2026-12-06
+
+### Added
+
+- **Waiter floor Pay dialog (#559):** On `/waiter`, unpaid open orders show **Pay now** (and **Finish** when permissions match Orders). Opens the shared staff payment dialog extracted as `OrderPaymentModalComponent` - same mark-paid / finish / tips / partial path as `/staff/orders`. Payment strip cues open Pay when payable; Escape closes; settle refreshes the floor. Docs and `test:waiter-floor` cover the path.
+
+## [2.3.44] - 2026-12-06
+
+### Added
+
+- **Waiter floor waitlist phone, WhatsApp, Remove (#558):** On `/waiter` Reservations waitlist, show guest phone with `tel:` and a WhatsApp deep link when a number is present. **Remove** soft-deletes the row (`deleted_at` / `deleted_by_user_id`) so it leaves the active queue but stays for audit. Staff `GET /waiting-list` omits soft-deleted rows; migration, pytest, docs, i18n, and `test:waiter-floor` cover the path.
+
+### Changed
+
+- **Agent loop autoshelve thrash guards:** Restore task-queue files after autoshelve hard-reset; commit after each FEAT; skip more FEAT when dirty paths stay high; raise default autoshelve thresholds (see `docs/agent-loop.md`, `docs/pos-dev-amvara3.md`).
+- **Autoshelve branch housekeeping:** `scripts/prune-agent-host-autoshelve-branches.sh` keeps the newest 2 `wip/agent-host-autoshelve-*` remotes; runs after each autoshelve and once per agent loop cycle.
+- **GitHub label `needs-human`:** Created on satisfecho/pos; documented in `docs/agent-loop.md`; 001 skips FEAT planning while the label is present (agents must not invent missing human decisions).
+- **SEO Phase 2 issue map:** Epic #512 and children #513-#516 documented in `docs/0114-seo-phase2-issues.md` (prod acceptance gate, localized meta, indexability, exhaustive tests).
+- **Waiter floor proposal:** Epic #519 + `docs/0116-waiter-floor-design.md` feature list (service floor, reservations, no giant QR; #520-#523).
 - **Night-only production promote:** Routine `development` → `master` (step 009 / `promote-development-to-master.sh`) runs only in **02:00-05:00 Europe/Madrid**. Only human `AGENT_PROMOTE_FORCE=1` bypasses the night window; security/urgent auto-force skips the 24h cadence but still waits for night. Helpers + test in `scripts/lib/promote-window.sh` / `scripts/test-promote-window.sh` (`docs/0113-amvara9-deploy-downtime-window.md`).
 - **Agent loop host env file:** `start-pos-cursor-loop-background.sh` loads optional `tmp/pos-cursor-loop.env` so amvara3 can keep `AGENT_PROMOTE=1` across watchdog restarts.
 - **Prod HAProxy front check:** Health-check `/en/` instead of `/` so locale SEO 302 on `/` does not mark `frontend_backend` DOWN (503 after #506 deploy).
 - **Landing version smoke after prerender:** Inject `app-version` into all prerendered `index.html` shells (including `/en/`); deploy smoke accepts footer version as fallback.
+- **SEO exhaustive sitemap regression (#516):** `npm run test:seo-sitemap` crawls every sitemap canonical (en/de/es) for JS-off HTML, lang/canonical/hreflang, uniqueness, JSON-LD parse, and internal-link 404s; wired into `test:seo-js-off`. CWV measurement procedure + dated snapshot: `docs/0117-seo-core-web-vitals.md`.
+- **Login & security activity location (#543):** Moved owner/admin login history and security activity from Reports to **Settings → Security** (Sales & revenue stays revenue-focused).
+- **Waiter floor sticky hub columns (#545):** Wide `/waiter` layout keeps a stable ~60/40 canvas/rail split when reservations or kitchen/orders collapse; collapse no longer shrinks the rail or jumps the map.
+
+### Fixed
+
+- **Reports By payment method layout (#542):** Removed the oversized standalone bar chart; gave the 5-column payment-method table its own width template so the share **%** is no longer crushed to 0 width / hidden behind horizontal scroll; share uses an inline bar like By product.
+- **Agent 001 related ASGI fingerprint cooldown (#518):** Severe escalate treats `asgi-exception`, `internal-server`, and `asgi-exception+internal-server` as one open-issue / closed-cooldown family so a closed sibling cannot false re-file under a combined fingerprint.
+- **Weekly senior code reviewer (#544):** Agent loop step **015** reviews recent `development` commits for security, concrete bugs, and duplication; opens at most two `code-review` issues (skips while any such issue is still open). Prompt stays lean; think before filing.
+
+## [2.3.43] - 2026-12-06
+
+### Added
+
+- **Tables canvas soft snap (#534):** Optional magnetic snap on `/tables/canvas` eases tables and décor onto a grid or neighbour align guides within a small threshold; free placement outside it. Snap on/off and grid size (10/20/25) in canvas chrome (remembered in the browser); hold Alt to disable for one drag. Docs, handbook EN/ES, i18n, and `test:tables-canvas-soft-snap` updated.
+
+## [2.3.42] - 2026-12-06
+
+### Added
+
+- **Waiter floor themes + chrome declutter (#531):** On `/waiter`, pick Night, Day, Grid, or Soft room floor themes (remembered in the browser). Day-to-day chrome keeps floor tabs and Refresh; theme picker, status legend, zoom, and Tables setup live under the **⋯** overflow so the map stays clear. Docs, handbook EN/ES, i18n, and `test:waiter-floor` updated.
+
+## [2.3.41] - 2026-12-06
+
+### Changed
+
+- **User handbook freshness + docs ownership (#556):** `/manual-usuario` Updated chip set to December 2026; en/es cover Waiter floor, Satisfecho Delivery, and service run with a new waiter-floor screenshot; other locales note EN/ES fallback. Agent-loop RACI and coder/tester/008 prompts cross-link ownership so docs and handbook stay current.
+
+## [2.3.40] - 2026-12-06
+
+### Changed
+
+- **Passkeys under Account security (#536):** Move passkey list / add / remove from Settings → Security to `/account/security` (per user, not per restaurant). Settings → Security keeps a link; login soft-banner CTA opens Account security. Docs and i18n updated.
+
+## [2.3.39] - 2026-12-06
+
+### Added
+
+- **Settings search (#535):** Search box at the top of the Settings nav finds sections and common fields by keyword (for example `passkey`, `tax`), respects role/module visibility, and jumps to the matching section (optional field highlight). Keyword registry in `settings-search-registry.ts`; smoke: `npm run test:settings-search`.
+
+## [2.3.38] - 2026-12-06
+
+### Added
+
+- **Waiter floor New order + recent history (#547):** Empty table detail shows primary **New order** (staff-menu create flow in a new tab so `/waiter` stays open). Recent orders list under table detail respects tenant `waiter_floor_recent_orders_limit` (Settings → Navigation UI; default 5, 0-20, 0 hides). Smoke: `npm run test:waiter-floor`.
+
+## [2.3.37] - 2026-12-06
+
+### Added
+
+- **Login passkey setup after verify (#537):** When **Sign in with passkey** finds no credential, guide the user to password login, then offer the same register-passkey ceremony as Settings (skippable). After a normal password login with no passkeys, show a dismissible staff-shell soft prompt. Docs: `docs/0115-passkeys-webauthn.md`.
+
+## [2.3.36] - 2026-12-06
+
+### Added
+
+- **Reports Quick Range presets (#541):** Sales Reports date bar now includes Yesterday, Last 30 days, This/Previous quarter (calendar Q1-Q4), YTD (1 Jan to today), and This/Last year, alongside the existing week/month presets. Shared helper + unit tests; docs and i18n updated.
+
+## [2.3.35] - 2026-12-06
+
+### Added
+
+- **Waiter service run checklist (#555):** Optional tenant feature for `/waiter` table detail: configurable Dinner-style steps (welcome through close), next/due step with Done/Skip, VIP/guest name and allergy cues, and append-only Done audit events. Owner Settings → Service run; flag defaults off.
+
+## [2.3.34] - 2026-12-06
+
+### Added
+
+- **Waiter floor waitlist in Reservations (#551):** On `/waiter`, add guests to the waitlist from the Reservations rail (name, party, phone and/or email, optional WhatsApp/email notify prefs), see the active queue next to upcoming bookings, and Notify or Seat without leaving the floor. Public `/waitlist` and staff Waitlist share the same contact and notify prefs; notify sends only opted-in channels when configured.
+
+## [2.3.33] - 2026-12-06
+
+### Added
+
+- **Waiter floor strip table + waiting time (#546):** Kitchen / bar / orders cues on `/waiter` show table name (or dash) and waiting age at a glance (ready/held from item status time; open check from order open; payment from table activated). Order item JSON includes `status_updated_at`. Docs and `test:waiter-floor` updated.
+
+## [2.3.32] - 2026-12-06
+
+### Added
+
+- **Waiter floor takeaway Picked up (#554):** On `/waiter`, Take away / counter orders that are ready for guest handoff show **Picked up** (instead of dine-in Delivered). One tap completes the order via the same staff Orders status path; courier delivery pickup stays on `/courier`. Docs, i18n, and `test:waiter-floor` updated.
+
+## [2.3.31] - 2026-12-06
+
+### Fixed
+
+- **Virgin signup tenant check (#553):** Password register and WebAuthn owner signup detect the single-tenant virgin deploy with shared `COUNT(*)` queries instead of loading every user and tenant into memory.
+
+## [2.3.30] - 2026-12-06
+
+### Changed
+
+- **Shared login success audit (#552):** Password and passkey login both record `login_event`, `last_login_at`, and tenant Security activity through one helper, so scope labels and inactivity clearing stay aligned; activity payload can include `method` (`password` / `webauthn`).
+
+## [2.3.29] - 2026-12-06
+
+### Changed
+
+- **Waiter floor icon collapse + reservations cue (#550):** Reservations and kitchen/orders panel toggles use accessible chevron icons instead of Collapse/Expand text. A one-line cue under Upcoming reservations stays visible when collapsed: “none upcoming”, or free-table summary with OK / Tight / Overbooked vs current free capacity. Docs and `test:waiter-floor` updated.
+
+## [2.3.28] - 2026-12-06
+
+### Added
+
+- **Email invoice / Factura (#549):** Staff can email invoice HTML to a guest mailbox from Orders (Factura modal) and Waiter floor table detail. Prefills `order.invoice_email` then billing-customer email; uses tenant SMTP; clear error when SMTP is missing; resend with already-sent hint (`invoice_email_sent_at`). API: `POST /orders/{id}/invoice-email`.
+
+## [2.3.27] - 2026-12-06
+
+### Added
+
+- **Waiter floor edit order + Delivered (#548):** From table detail or kitchen/orders strip cues on `/waiter`, open a compact in-rail editor to view lines and mark ready items delivered (same item-status API as staff Orders). Escape/Close returns to table detail without clearing selection. Docs and `test:waiter-floor` updated.
+
+## [2.3.26] - 2026-12-06
+
+### Changed
+
+- **Waiter floor left canvas + right dual panels (#539):** `/waiter` uses a large floor map on the left and a right rail with independently collapsible Upcoming reservations and Kitchen/bar/orders panels. Collapse prefs are tenant-scoped in the browser (first visit: reservations open, kitchen collapsed); both collapsed keeps a thin rail so the map stays large. Narrow viewports stack map above panels. Docs and `test:waiter-floor` updated.
+
+## [2.3.25] - 2026-12-06
+
+### Changed
+
+- **MCP settings agent-neutral copy and key order (#538):** Settings → MCP / Agents lists active keys first and revoked keys under a separate heading; copy and supported-agents list are vendor-neutral (open-source clients first, then commercial including Claude and Cursor/Grok). Client config exposes `mcp_remote` (Claude Desktop name kept as alias). Docs and i18n updated.
+
+## [2.3.24] - 2026-12-06
+
+### Fixed
+
+- **Staff WebSocket auth / SECRET_KEY parity (#532):** `pos-ws-bridge` resolves the same JWT `SECRET_KEY` as `pos-back` (Compose env, with fallback to mounted `config.env`), refuses placeholder keys when `PRODUCTION=true`, and exposes `secret_key_is_placeholder` on `/health`. The front latches close code **1008** so staff pages stop reconnect spam when keys mismatch. Deploy and amvara3 docs note that both services must share one `--env-file config.env`.
+- **Console-clean Chromium path:** `test-console-clean.mjs` prefers Linux Chromium binaries before the macOS Chrome path so the weekly scan runs on amvara3.
+
+## [2.3.23] - 2026-12-06
+
+### Added
+
+- **Waiter floor remembers pan/zoom (#530):** Leaving and returning to `/waiter` restores the last canvas zoom, pan, and floor for that tenant/user in the browser. Reset view clears the saved position for the current floor. Docs: `docs/0116-waiter-floor-design.md`. Smoke: `npm run test:waiter-floor`.
+
+## [2.3.22] - 2026-12-06
+
+### Added
+
+- **Waiter floor hub panels (#528):** Collapsible upcoming reservations and kitchen/bar/orders strip on `/waiter`; collapse prefs remembered in the browser. Tapping a table stays on Waiter floor and opens an in-place detail panel (covers, status, order summary) with a secondary Open full orders link. Seat selects the table instead of navigating away. Docs: `docs/0116-waiter-floor-design.md`. Smoke: `npm run test:waiter-floor`.
+
+## [2.3.21] - 2026-12-06
+
+### Fixed
+
+- **Print invoice on `/staff/orders` (#529):** Always open the browser invoice dialog; do not return early when the LAN print bridge is online. Toast if the print popup is blocked.
+
+## [2.3.20] - 2026-12-06
+
+### Fixed
+
+- **Tables canvas edge drag (#527):** Floor plan drag/drop no longer stops ~50px short of the black edge. Table and décor centers clamp by footprint with a small inset, so operators can place shapes into the top and side margins. Smoke: `npm run test:tables-canvas-edge-drag`.
+
+## [2.3.19] - 2026-12-06
+
+### Changed
+
+- **Shared staff POS header (#526):** Orders, Waiter Floor, Tables list, and Tables canvas use one `app-staff-pos-page-header` shell so the Orders / Waiter Floor / Tables segment bar stays at a stable position when switching routes. Smoke: `npm run test:staff-pos-header-alignment`.
+
+## [2.3.18] - 2026-12-06
+
+### Added
+
+- **Waiter floor upcoming reservations (#521):** Side panel on `/waiter` lists today's booked reservations in the next 4 hours (plus 60 minutes late). Rows show time, guest, party, table, and soon/due/late; selecting highlights the assigned table; Seat uses the existing seat API then opens staff orders. Smoke: `npm run test:waiter-floor`.
+
+## [2.3.17] - 2026-12-06
+
+### Changed
+
+- **Signup canonical (#515):** `/signup` and `/{en|de|es}/signup` 301 to register (nginx + `serve:seo-static` + Angular `redirectTo`); signup removed from prerender and regenerated sitemap.
+- **Prod nginx transactional noindex (#515):** Split CSR locations so staff/auth/token paths (`/reservation`, `/menu/…`, `/loyalty/card/…`, delivery `payment-success`/`track`, portals) send `X-Robots-Tag: noindex, nofollow`; published storefronts (`/book`, `/delivery`, `/waitlist`, …) stay without that header.
+
+## [2.3.16] - 2026-12-06
+
+### Added
+
+- **SEO production acceptance gate (#513):** After Deploy to amvara9 smoke, `./scripts/seo-production-acceptance.sh` (and `npm run test:seo-production-acceptance`) checks apex + www for discovery Content-Types, JS-off title/H1/app-root, real 404, Googlebot parity, and release fingerprints. Tip-of-tree prerender nesting stays opt-in (`SEO_RUN_PRERENDER_SMOKE=1`) so the default live gate can pass before later locale/canonical slices ship.
+
+## [2.3.15] - 2026-12-06
+
+### Added
+
+- **Passkeys / WebAuthn (#517):** Optional owner signup and staff login with platform authenticators (Touch ID, Face ID, Windows Hello). Settings → Security manages passkeys; password auth remains. Docs: `docs/0115-passkeys-webauthn.md`.
+- **Floor decorations (#524):** Owners can place walls and plants on the Tables canvas (move, rotate, delete). Persisted as `floor.decorations` JSON; shown read-only on Waiter floor for orientation (not seats/orders/QR). Docs: `docs/0118-floor-decorations.md`.
+
+### Changed
+
+- **SEO Phase 2 localized marketing meta (#514):** en|de|es titles, descriptions, H1, `html[lang]`, and OG/Twitter for indexable marketing pages (JS-off smoke green after signup/sitemap fixes).
+
+## [2.3.14] - 2026-12-05
+
+### Added
+
+- **Waiter floor MVP (#520/#522):** Staff route `/waiter` shows a read-only floor plan with live table status (covers, open duration, payment chip, server cue). Tap a table to open or start an order. No layout edit or giant QR on this screen; setup stays under Tables. Status-first tiles on `/tables` for roles without `table:write`. Smoke: `npm run test:waiter-floor`.
+- **Waiter default home (#523):** Tenant Navigation setting `staff_home_mode` gains `waiter_floor` (login / brand → `/waiter`). With `tables_canvas`, waiter and receptionist roles land on Waiter floor while owners/admins keep the setup canvas. Default remains `dashboard`. Smoke: `npm run test:staff-home-waiter-floor`.
+
+### Fixed
+
+- **satisfecho.de → localhost redirect (P1):** Stop rewriting front `Host` to `localhost` in prod HAProxy; nginx `absolute_redirect off` so locale redirects stay relative (`/en/`).
 
 ## [2.3.13] - 2026-12-05
 

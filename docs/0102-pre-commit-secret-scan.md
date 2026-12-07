@@ -26,10 +26,25 @@ Placeholders such as `CHANGE_THIS…`, `your-…`, `<…>`, empty values, and sh
 
 The scan matches **env-style** `KEY=value` only (not Python `name: str = Field(...)`). Soft paths (`*.example`, `docs/`, `tests/`) allow short non-placeholder values.
 
+## Markdown long dashes (#540)
+
+After the secret scan passes, the same hook runs:
+
+```bash
+python3 scripts/check-markdown-no-long-dashes.py --staged
+```
+
+Staged `.md` / `.mdc` files must not contain em/en/figure dashes or Unicode minus (U+2014 / U+2013 / U+2012 / U+2212). Archives under `agents2/tasks/done/` and `node_modules` are ignored. Full-tree check (not only staged):
+
+```bash
+python3 scripts/check-markdown-no-long-dashes.py
+```
+
 ## Test
 
 ```bash
 ./scripts/test-pre-commit-secrets.sh
+python3 scripts/check-markdown-no-long-dashes.py
 ```
 
 ## Notes

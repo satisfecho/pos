@@ -1,23 +1,40 @@
 /**
- * Single source of truth for public marketing SEO (#502 / #504).
+ * Single source of truth for public marketing SEO (#502 / #504 / #514).
  * Drives SeoService meta, generated sitemap/robots (`npm run generate:sitemap`),
  * and Angular prerender route expectations.
  * Do not leak tenant/guest PII into entries.
  */
 import { FEATURE_LANDINGS } from '../features/feature-landings';
-import { splitMarketingLocalePath } from './marketing-locale';
+import {
+  MARKETING_DEFAULT_LOCALE,
+  splitMarketingLocalePath,
+  type MarketingSeoLocale,
+} from './marketing-locale';
 
 export type SeoRenderMode = 'prerender' | 'client';
+
+/** Per-locale title / description / H1 for indexable marketing pages (#514). */
+export interface SeoLocalizedCopy {
+  title: string;
+  description: string;
+  h1: string;
+}
 
 export interface SeoRegistryEntry {
   /** Stable id for tests / docs. */
   id: string;
   /** Path without origin, e.g. `/features/qr-menu`. Home is `/`. */
   path: string;
+  /** English (default) copy - also used when a locale override is missing. */
   title: string;
   description: string;
-  /** Visible H1 expectation for smoke tests (English crawler copy when fixed). */
+  /** Visible H1 expectation for smoke tests. */
   h1: string;
+  /**
+   * de/es (and optional en) overrides for meta + H1 expectations.
+   * Missing locale falls back to the English top-level fields.
+   */
+  localized?: Partial<Record<MarketingSeoLocale, SeoLocalizedCopy>>;
   indexable: boolean;
   renderMode: SeoRenderMode;
   changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
@@ -28,6 +45,12 @@ const BRAND = 'Satisfecho';
 const DEFAULT_DESCRIPTION =
   'Satisfecho POS: open-source restaurant point of sale — QR menus, ordering, reservations, payments, kitchen & bar displays, shifts, inventory, and reports. Self-host or try the demo.';
 
+const DEFAULT_DESCRIPTION_DE =
+  'Satisfecho POS: Open-Source-Kassensystem für die Gastronomie — QR-Speisekarten, Bestellung, Reservierung, Zahlung, Küchen- und Bar-Displays, Schichten, Inventar und Berichte. Self-Host oder Demo.';
+
+const DEFAULT_DESCRIPTION_ES =
+  'Satisfecho POS: TPV de código abierto para restaurantes — cartas QR, pedidos, reservas, pagos, pantallas de cocina y barra, turnos, inventario e informes. Autohospeda o prueba la demo.';
+
 /** Fixed marketing shells (not feature detail / news detail). */
 const STATIC_MARKETING: SeoRegistryEntry[] = [
   {
@@ -35,7 +58,19 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     path: '/',
     title: `${BRAND} POS — Open-source restaurant point of sale`,
     description: DEFAULT_DESCRIPTION,
-    h1: 'Reduce your application costs',
+    h1: 'Open-source POS system for restaurants',
+    localized: {
+      de: {
+        title: `${BRAND} POS — Open-Source-Kassensystem für die Gastronomie`,
+        description: DEFAULT_DESCRIPTION_DE,
+        h1: 'Open-Source-Kassensystem für die Gastronomie',
+      },
+      es: {
+        title: `${BRAND} POS — TPV de código abierto para restaurantes`,
+        description: DEFAULT_DESCRIPTION_ES,
+        h1: 'TPV de código abierto para restaurantes',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'weekly',
@@ -45,9 +80,20 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     id: 'features',
     path: '/features',
     title: `Restaurant POS features — ${BRAND}`,
-    description:
-      'Satisfecho POS features: QR menus, online payments, kitchen displays, shift planning, inventory, reservations, and more — one open-source platform for guests, staff, and owners.',
+    description: 'Satisfecho POS features: QR menus, online payments, kitchen displays, shift planning, inventory, reservations, and more — one open-source platform for guests, staff, and owners.',
     h1: 'Everything Satisfecho offers',
+    localized: {
+      de: {
+        title: `Restaurant-POS-Funktionen — ${BRAND}`,
+        description: 'Satisfecho POS Funktionen: QR-Speisekarten, Online-Zahlung, Küchen-Displays, Schichtplanung, Inventar, Reservierungen und mehr — eine Open-Source-Plattform für Gäste, Team und Inhaber.',
+        h1: 'Alles, was Satisfecho bietet',
+      },
+      es: {
+        title: `Funciones del TPV para restaurantes — ${BRAND}`,
+        description: 'Funciones de Satisfecho POS: cartas QR, pagos online, pantallas de cocina, turnos, inventario, reservas y más — una plataforma de código abierto para comensales, equipo y propietarios.',
+        h1: 'Todo lo que ofrece Satisfecho',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'weekly',
@@ -57,9 +103,20 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     id: 'about',
     path: '/about',
     title: `About Satisfecho POS — ${BRAND}`,
-    description:
-      'Satisfecho POS is an open-source restaurant point of sale operated by Amvara Consulting S.L. Learn who we are and how the product helps restaurants.',
+    description: 'Satisfecho POS is an open-source restaurant point of sale operated by Amvara Consulting S.L. Learn who we are and how the product helps restaurants.',
     h1: 'About Satisfecho',
+    localized: {
+      de: {
+        title: `Über Satisfecho POS — ${BRAND}`,
+        description: 'Satisfecho POS ist ein Open-Source-Kassensystem für Restaurants, betrieben von Amvara Consulting S.L. Erfahren Sie, wer wir sind und wie das Produkt Restaurants hilft.',
+        h1: 'Über Satisfecho',
+      },
+      es: {
+        title: `Sobre Satisfecho POS — ${BRAND}`,
+        description: 'Satisfecho POS es un TPV de código abierto para restaurantes operado por Amvara Consulting S.L. Conoce quiénes somos y cómo el producto ayuda a los restaurantes.',
+        h1: 'Sobre Satisfecho',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'monthly',
@@ -69,9 +126,20 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     id: 'pricing',
     path: '/pricing',
     title: `Pricing — ${BRAND} POS`,
-    description:
-      'Satisfecho POS pricing: free QR-menu starting options, hosted SaaS plans, and self-host under AGPLv3 with no Satisfecho license fee.',
+    description: 'Satisfecho POS pricing: free QR-menu starting options, hosted SaaS plans, and self-host under AGPLv3 with no Satisfecho license fee.',
     h1: 'Try free, then one flat monthly plan',
+    localized: {
+      de: {
+        title: `Preise — ${BRAND} POS`,
+        description: 'Satisfecho POS Preise: kostenloses QR-Menü zum Einstieg, Hosted-SaaS-Pläne und Self-Hosting unter AGPLv3 ohne Satisfecho-Lizenzgebühr.',
+        h1: 'Kostenlos testen, dann ein flacher Monatspreis',
+      },
+      es: {
+        title: `Precios — ${BRAND} POS`,
+        description: 'Precios de Satisfecho POS: menú QR gratis para empezar, planes SaaS alojados y autohospedaje bajo AGPLv3 sin cuota de licencia de Satisfecho.',
+        h1: 'Prueba gratis, luego un plan mensual fijo',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'weekly',
@@ -81,9 +149,20 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     id: 'news',
     path: '/news',
     title: `News — ${BRAND} POS`,
-    description:
-      'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
+    description: 'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
     h1: 'News',
+    localized: {
+      de: {
+        title: `News — ${BRAND} POS`,
+        description: 'Produkt-News von Satisfecho POS: wöchentliche Changelog-Digests und Meilensteine der Open-Source-Restaurantplattform. Neueste zuerst — ohne Login.',
+        h1: 'News',
+      },
+      es: {
+        title: `Noticias — ${BRAND} POS`,
+        description: 'Novedades de Satisfecho POS: resúmenes del changelog y hitos de la plataforma open source para restaurantes. Lo más nuevo primero — sin iniciar sesión.',
+        h1: 'Noticias',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'weekly',
@@ -93,9 +172,20 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     id: 'blog',
     path: '/blog',
     title: `News — ${BRAND} POS`,
-    description:
-      'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
+    description: 'Product news from Satisfecho POS: weekly changelog digests and shipping milestones for the open-source restaurant platform. Newest posts first — no login required.',
     h1: 'News',
+    localized: {
+      de: {
+        title: `News — ${BRAND} POS`,
+        description: 'Produkt-News von Satisfecho POS: wöchentliche Changelog-Digests und Meilensteine der Open-Source-Restaurantplattform. Neueste zuerst — ohne Login.',
+        h1: 'News',
+      },
+      es: {
+        title: `Noticias — ${BRAND} POS`,
+        description: 'Novedades de Satisfecho POS: resúmenes del changelog y hitos de la plataforma open source para restaurantes. Lo más nuevo primero — sin iniciar sesión.',
+        h1: 'Noticias',
+      },
+    },
     /** Alias of /news - keep out of sitemap to avoid duplicate URLs. */
     indexable: false,
     renderMode: 'client',
@@ -106,6 +196,18 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     title: `Create your restaurant — ${BRAND} POS`,
     description: `Sign up for ${BRAND} POS and launch QR menus, ordering, and reservations for your restaurant.`,
     h1: 'Set up your restaurant',
+    localized: {
+      de: {
+        title: `Restaurant anlegen — ${BRAND} POS`,
+        description: `Registrieren Sie sich bei ${BRAND} POS und starten Sie QR-Speisekarten, Bestellung und Reservierungen für Ihr Restaurant.`,
+        h1: 'Restaurant einrichten',
+      },
+      es: {
+        title: `Crea tu restaurante — ${BRAND} POS`,
+        description: `Regístrate en ${BRAND} POS y lanza cartas QR, pedidos y reservas para tu restaurante.`,
+        h1: 'Configura tu restaurante',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'monthly',
@@ -117,10 +219,21 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     title: `Create your restaurant — ${BRAND} POS`,
     description: `Sign up for ${BRAND} POS and launch QR menus, ordering, and reservations for your restaurant.`,
     h1: 'Set up your restaurant',
-    indexable: true,
-    renderMode: 'prerender',
-    changefreq: 'monthly',
-    priority: 0.8,
+    localized: {
+      de: {
+        title: `Restaurant anlegen — ${BRAND} POS`,
+        description: `Registrieren Sie sich bei ${BRAND} POS und starten Sie QR-Speisekarten, Bestellung und Reservierungen für Ihr Restaurant.`,
+        h1: 'Restaurant einrichten',
+      },
+      es: {
+        title: `Crea tu restaurante — ${BRAND} POS`,
+        description: `Regístrate en ${BRAND} POS y lanza cartas QR, pedidos y reservas para tu restaurante.`,
+        h1: 'Configura tu restaurante',
+      },
+    },
+    /** Alias of /register - nginx + Angular redirect; keep out of sitemap (#515). */
+    indexable: false,
+    renderMode: 'client',
   },
   {
     id: 'orders',
@@ -128,6 +241,18 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     title: `Order online — ${BRAND}`,
     description: `Find restaurants on ${BRAND} and place take-away or home orders online.`,
     h1: 'Take away & Home ordering',
+    localized: {
+      de: {
+        title: `Online bestellen — ${BRAND}`,
+        description: `Finden Sie Restaurants auf ${BRAND} und bestellen Sie zur Abholung oder Lieferung online.`,
+        h1: 'Mitnahme & Lieferservice',
+      },
+      es: {
+        title: `Pedir online — ${BRAND}`,
+        description: `Encuentra restaurantes en ${BRAND} y pide para llevar o a domicilio online.`,
+        h1: 'Para llevar y pedido a domicilio',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'monthly',
@@ -139,6 +264,18 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     title: `Terms of service — ${BRAND}`,
     description: `Terms of service for the ${BRAND} restaurant POS platform.`,
     h1: 'Terms of service',
+    localized: {
+      de: {
+        title: `Nutzungsbedingungen — ${BRAND}`,
+        description: `Nutzungsbedingungen der ${BRAND} Restaurant-POS-Plattform.`,
+        h1: 'Nutzungsbedingungen',
+      },
+      es: {
+        title: `Términos del servicio — ${BRAND}`,
+        description: `Términos del servicio de la plataforma TPV para restaurantes ${BRAND}.`,
+        h1: 'Términos del servicio',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'yearly',
@@ -150,6 +287,18 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     title: `Privacy policy — ${BRAND}`,
     description: `Privacy policy for the ${BRAND} restaurant POS platform.`,
     h1: 'Privacy policy',
+    localized: {
+      de: {
+        title: `Datenschutzerklärung — ${BRAND}`,
+        description: `Datenschutzerklärung der ${BRAND} Restaurant-POS-Plattform.`,
+        h1: 'Datenschutzerklärung',
+      },
+      es: {
+        title: `Política de privacidad — ${BRAND}`,
+        description: `Política de privacidad de la plataforma TPV para restaurantes ${BRAND}.`,
+        h1: 'Política de privacidad',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'yearly',
@@ -161,6 +310,18 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     title: `User manual — ${BRAND} POS`,
     description: `User manual for ${BRAND} POS staff and owners.`,
     h1: 'How to use Satisfecho POS from start to finish',
+    localized: {
+      de: {
+        title: `Benutzerhandbuch — ${BRAND} POS`,
+        description: `Benutzerhandbuch für ${BRAND} POS Team und Inhaber.`,
+        h1: 'Satisfecho POS von Anfang bis Ende nutzen',
+      },
+      es: {
+        title: `Manual de usuario — ${BRAND} POS`,
+        description: `Manual de usuario para el equipo y propietarios de ${BRAND} POS.`,
+        h1: 'Cómo usar Satisfecho POS de principio a fin',
+      },
+    },
     indexable: true,
     renderMode: 'prerender',
     changefreq: 'monthly',
@@ -174,6 +335,7 @@ const FEATURE_ENTRIES: SeoRegistryEntry[] = FEATURE_LANDINGS.map((f) => ({
   title: f.seoTitle,
   description: f.seoDescription,
   h1: f.seoTitle.split('—')[0]?.trim() || f.seoTitle,
+  // Locale meta for feature details is applied at runtime via i18n (#514).
   indexable: true,
   renderMode: 'prerender' as const,
   changefreq: 'monthly' as const,
@@ -203,6 +365,17 @@ export function newsEntriesFromIndex(items: NewsIndexItem[]): SeoRegistryEntry[]
     changefreq: 'monthly' as const,
     priority: 0.6,
   }));
+}
+
+/** Resolve title / description / H1 for a registry entry and marketing locale (#514). */
+export function resolveSeoCopy(
+  entry: SeoRegistryEntry,
+  locale: MarketingSeoLocale | null | undefined,
+): SeoLocalizedCopy {
+  const lang = locale && entry.localized?.[locale] ? locale : MARKETING_DEFAULT_LOCALE;
+  const fromLocale = entry.localized?.[lang];
+  if (fromLocale) return fromLocale;
+  return { title: entry.title, description: entry.description, h1: entry.h1 };
 }
 
 /** Core registry without dynamic news posts (always available to the Angular app). */
@@ -250,3 +423,10 @@ export function normalizeSeoPath(rawUrl: string): string {
 export const SEO_CANONICAL_ORIGIN = 'https://satisfecho.de';
 export const SEO_DEFAULT_DESCRIPTION = DEFAULT_DESCRIPTION;
 export const SEO_BRAND = BRAND;
+
+/** Open Graph locale tags for marketing SEO locales. */
+export const SEO_OG_LOCALE: Record<MarketingSeoLocale, string> = {
+  en: 'en_US',
+  de: 'de_DE',
+  es: 'es_ES',
+};
