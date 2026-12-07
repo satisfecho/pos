@@ -169,10 +169,13 @@ issue_linked_in_root_tasks() {
   return 1
 }
 
-# True if GHSA id is already referenced in a root-level task file (dedupe hint for 001 advisory preflight).
+# True if GHSA id is already tracked for 001 advisory preflight:
+# root agents2/tasks/*.md, archived done/**/*.md, or a GitHub issue (any state)
+# whose body contains the marker "security-advisory: <GHSA>" (when gh is available).
+# Published advisories stay "published" forever; closed security FEATs live under done/.
 advisory_linked_in_root_tasks() {
   local ghsa="$1"
-  local f bn
+  local f bn n
   [[ -n "$ghsa" ]] || return 1
   shopt -s nullglob
   for f in "$TASKDIR"/*.md; do
@@ -184,6 +187,19 @@ advisory_linked_in_root_tasks() {
     fi
   done
   shopt -u nullglob
+  # Archived CLOSED/REJECTED tasks (bounded recursive grep; *.md only).
+  if [[ -d "$TASKDIR/done" ]] && grep -RqiF --include='*.md' "$ghsa" "$TASKDIR/done" 2>/dev/null; then
+    return 0
+  fi
+  # Optional durable marker on a tracking issue (open or closed).
+  if command -v gh >/dev/null 2>&1 && [[ -n "${GH_REPO:-}" ]]; then
+    n=$(gh issue list --repo "$GH_REPO" --state all -L 1 \
+      --search "\"security-advisory: ${ghsa}\"" \
+      --json number -q 'length' 2>/dev/null || true)
+    if [[ "${n:-0}" =~ ^[1-9][0-9]*$ ]]; then
+      return 0
+    fi
+  fi
   return 1
 }
 
@@ -208,7 +224,8 @@ gh_stderr_looks_like_auth_failure() {
 # G001_GH_OK: 1 if gh produced an open-issues list (issue list or api fallback); 0 if gh missing or both failed.
 # G001_GH_AUTH_FAILED: 1 if gh stderr indicated 401 / bad credentials (so the loop can warn loudly).
 # G001_UNTRACKED_ISSUES: count of open issues with no #NN / issues/NN link in root tasks (0 if gh failed).
-# G001_UNTRACKED_ADVISORIES: count of open repo security advisories (triage/draft/published) with no GHSA in root tasks.
+# G001_UNTRACKED_ADVISORIES: count of open repo security advisories (triage/draft/published)
+# with no GHSA in root tasks, done/** archive, or a security-advisory: tracking issue.
 # G001_LOG_SIGNALS: 1 if heuristic incident lines found in recent container logs.
 # G001_SEVERE_LOG_SIGNALS: 1 if hits include standing ASGI / Internal Server (not TS/NG/404 noise).
 prepare_001_preflight_context() {
