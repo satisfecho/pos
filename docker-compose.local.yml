@@ -1,0 +1,80 @@
+# Local LAN Deployment Overlay
+# Use with base: docker compose -f docker-compose.yml -f docker-compose.local.yml up
+# HAProxy uses local TLS certs (mkcert pos.local). App on https://pos.local
+# Print agent on shared network with internal HTTP to HAProxy.
+
+services:
+  # Backend: allow placeholder secrets, disable production gates
+  back:
+    environment:
+      - PRODUCTION=false
+      - SAAS_PAYWALL_ENABLED=false
+      - CORS_ORIGINS=https://pos.local
+      - API_URL=/api
+      - WS_URL=/ws
+    networks:
+      - pos2_net
+      - pos-network
+
+  # WebSocket bridge: allow placeholder secrets
+  ws-bridge:
+    environment:
+      - PRODUCTION=false
+      - CORS_ORIGINS=https://pos.local
+    networks:
+      - pos2_net
+      - pos-network
+
+  # Frontend: relative URLs for HAProxy proxying
+  front:
+    environment:
+      - API_URL=/api
+      - WS_URL=/ws
+      - NODE_ENV=production
+    networks:
+      - pos2_net
+      - pos-network
+
+  # HAProxy with local TLS (mkcert pos.local)
+  haproxy:
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./certs:/certs:ro
+    ports:
+      - "443:443"
+      - "80:80"
+    networks:
+      - pos2_net
+      - pos-network
+
+  # Print agent on shared network (NOT host mode)
+  # Uses internal HTTP to HAProxy, printer IPs via env vars
+  print-agent:
+    build: ./scripts/print-agent
+    container_name: pos-print-agent
+    restart: unless-stopped
+    networks:
+      - pos-network
+    environment:
+      - PRINT_AGENT_API_BASE=http://haproxy/api
+      - PRINT_AGENT_TOKEN=${PRINT_AGENT_TOKEN}
+      - PRINT_AGENT_POLL_SEC=2
+      - KITCHEN_PRINTER_HOST=${KITCHEN_PRINTER_HOST:-192.168.10.50}
+      - KITCHEN_PRINTER_PORT=${KITCHEN_PRINTER_PORT:-9100}
+      - BAR_PRINTER_HOST=${BAR_PRINTER_HOST:-}
+      - BAR_PRINTER_PORT=${BAR_PRINTER_PORT:-9100}
+      - RECEIPT_PRINTER_HOST=${RECEIPT_PRINTER_HOST:-192.168.10.51}
+      - RECEIPT_PRINTER_PORT=${RECEIPT_PRINTER_PORT:-9100}
+      - PRINT_AGENT_DRY_RUN=${PRINT_AGENT_DRY_RUN:-0}
+      - PRINT_AGENT_PROTOCOL=escpos
+
+networks:
+  pos2_net:
+    external: true
+  pos-network:
+    driver: bridge
+    name: pos-network
+
+volumes:
+  pos_pgdata:
+    external: true
