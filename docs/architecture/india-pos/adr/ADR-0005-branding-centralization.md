@@ -13,7 +13,7 @@ The upstream identity is spread across `front/src/index.html` metadata, hard-cod
 1. Introduce a single brand configuration module with typed fields for product identity, assets, palette, typography, legal entity, and feature flags.
 2. Support both build-time injection and a runtime `/brand.json` override so an operator can change identity without rebuilding.
 3. Consume the config through a `BrandService` for document title, meta tags, favicon, theme tokens, login, sidebar, and footer.
-4. Self-host fonts; remove the Google Fonts import.
+4. Self-host fonts; remove the Google Fonts import. Until UQ-02 confirms a redistribution licence, use the system font stack and bundle no font binary. The brand typography interface exists from M1 so a licensed font can be dropped in without a code change.
 5. Keep tenant-level branding (`logo_filename`, `public_primary_color`, `public_background_color`) as a separate layer for guest-facing pages and receipts.
 6. Do not mass-rename internal identifiers. Rename only user-visible strings and metadata.
 

@@ -120,12 +120,12 @@ A named rate bundle, for example "GST 5 percent food" or "GST 18 percent service
 | `id` | bigserial PK | |
 | `gst_rate_id` | bigint FK | |
 | `component` | varchar(16) | `cgst`, `sgst`, `igst`, `cess` |
-| `rate_percent` | numeric(7,4) | four decimals to allow 2.5 and 0.25 cess |
+| `rate_bp` | integer | basis points, `10000 bp = 100 percent`; 0.25 percent = 25 bp |
 | `is_active` | boolean | |
 
 Constraint: unique `(gst_rate_id, component)`.
 
-`numeric` is used here only for the rate, never for money. Money remains integer paise.
+The canonical rate unit is integer basis points, not a percentage (ADR-0011). A percentage is derived for display as `rate_bp / 100`. Money remains integer paise; `rate_bp` is the only non-money rate field and it is an integer, never a float.
 
 #### `product_gst_profile`
 
@@ -196,7 +196,7 @@ Number allocation uses `UPDATE ... SET next_number = next_number + 1 WHERE id = 
 | `round_off_paise` | bigint | signed |
 | `total_paise` | bigint | payable |
 | `currency_code` | varchar(3) | `INR` |
-| `status` | varchar(16) | `issued`, `cancelled`, `amended` |
+| `status` | varchar(16) | `issued`, `cancelled` only. `printed` and `credited` are derived, never stored (section 3.2.1) |
 | `cancelled_at` | timestamptz | nullable |
 | `cancelled_reason` | varchar(255) | nullable |
 | `reason` | varchar(255) | credit note reason |
@@ -205,7 +205,25 @@ Number allocation uses `UPDATE ... SET next_number = next_number + 1 WHERE id = 
 | `print_count` | integer | |
 | `created_by_user_id` | bigint FK `user.id` | |
 
-Constraints: unique `(tenant_id, doc_type, full_number)`; index `(tenant_id, business_date)`; index `(tenant_id, fy_label, doc_type)`.
+Constraints: unique `(tenant_id, doc_type, full_number)`; **unique `(series_id, doc_number)`** (this is what makes a duplicate number impossible, including for cancelled documents); index `(tenant_id, business_date)`; index `(tenant_id, fy_label, doc_type)`.
+
+##### 3.2.1 Persisted versus derived document state
+
+| Field | Kind | Rule |
+|-------|------|------|
+| `status` | persisted | `issued` or `cancelled` |
+| `print_count` | persisted counter | Incremented on each print; not a state |
+| `is_printed` | derived on read | `print_count > 0` or a `print_job` references the document |
+| `credit_state` | derived on read | `none` / `partial` / `full` from the sum of linked credit notes |
+| `credited_paise` | derived on read | Sum of `total_paise` of credit notes with `original_document_id = id` |
+| `amended` | removed | Never stored. A correction is a credit note plus, if needed, a new document |
+
+A cancelled document keeps its row and its `doc_number`. It is never deleted, because the number is part of the legal sequence.
+
+##### 3.2.2 Numbering integrity
+
+`gst_series.next_number` is the next number to allocate; allocated numbers are `1 .. next_number - 1`. For every series, open or closed, the check asserts `count(*) == next_number - 1`, `min(doc_number) == 1`, `max(doc_number) == next_number - 1`, and `count(DISTINCT doc_number) == count(*)`. The full query and failure semantics are in `INDIA_GST_ARCHITECTURE.md` section 6.4. Counting only `status = 'issued'` is explicitly wrong, because cancelled documents still occupy their numbers.
+
 
 #### `gst_document_line`
 
@@ -219,17 +237,23 @@ Constraints: unique `(tenant_id, doc_type, full_number)`; index `(tenant_id, bus
 | `description` | varchar(255) | snapshot |
 | `hsn_sac_code` | varchar(8) | snapshot |
 | `quantity` | integer | |
-| `unit_price_paise` | bigint | snapshot, price basis as configured |
-| `gross_paise` | bigint | quantity times unit price |
-| `discount_paise` | bigint | allocated |
-| `taxable_value_paise` | bigint | gross minus discount, tax-exclusive |
-| `gst_rate_percent` | numeric(7,4) | effective total rate |
+| `unit_price_paise` | bigint | snapshot of the **tax-inclusive payable** unit price (same value as `OrderItem.price_cents`) |
+| `gross_paise` | bigint | `quantity × unit_price_paise`, tax-inclusive, before discount |
+| `discount_paise` | bigint | allocated discount, tax-inclusive |
+| `taxable_value_paise` | bigint | `gross_paise - discount_paise`, tax-exclusive |
+| `cgst_rate_bp` | integer | snapshot |
+| `sgst_rate_bp` | integer | snapshot |
+| `igst_rate_bp` | integer | snapshot |
+| `cess_rate_bp` | integer | snapshot |
+| `total_rate_bp` | integer | `cgst + sgst + igst + cess` snapshot |
 | `cgst_paise` | bigint | |
 | `sgst_paise` | bigint | |
 | `igst_paise` | bigint | |
 | `cess_paise` | bigint | |
-| `tax_total_paise` | bigint | |
-| `line_total_paise` | bigint | taxable plus tax |
+| `tax_total_paise` | bigint | `cgst + sgst + igst + cess` |
+| `line_total_paise` | bigint | `taxable_value_paise + tax_total_paise`, equals `gross_paise - discount_paise` |
+
+Per line: `gross_paise - discount_paise == taxable_value_paise + tax_total_paise == line_total_paise`. `unit_price_paise` is always tax-inclusive even when `price_basis = exclusive`; the exclusive basis only changes the label the UI derives. Definitions and worked examples are in `INDIA_GST_ARCHITECTURE.md` section 3.3.
 
 No foreign key to `gst_rate`, because rates are snapshotted. The original `gst_rate_id` may be stored as nullable reference for traceability.
 
@@ -451,8 +475,9 @@ Migration numbering follows the existing 14-digit timestamp convention. No migra
 ### 5.1 Data integrity checks
 
 - Every settled order in India mode has exactly one issued invoice or a recorded exemption.
-- Sum of `gst_document_line.taxable_value_paise` plus tax equals document total.
-- `gst_document.doc_number` has no gaps within a series and FY.
+- Per line: `gross_paise - discount_paise == taxable_value_paise + tax_total_paise == line_total_paise`.
+- Per document: `taxable_value_paise + cgst_paise + sgst_paise + igst_paise + cess_paise + round_off_paise == total_paise`.
+- Every allocated `doc_number` in `1 .. next_number - 1` exists exactly once in its series, including cancelled documents (query in `INDIA_GST_ARCHITECTURE.md` section 6.4).
 - `payment_settlement_line` totals equal settlement gross within tolerance of zero paise.
 - `day_close.gross_sales_paise` equals sum of settled order totals for that business date.
 
@@ -466,7 +491,7 @@ These become automated tests, not manual review steps.
 |-------|-------|
 | Invoices for a date range | `gst_document (tenant_id, business_date)` |
 | Invoice by number | unique `(tenant_id, doc_type, full_number)` |
-| Rate-wise GST report | `gst_document_line (tenant_id, gst_rate_percent)` plus document join |
+| Rate-wise GST report | `gst_document_line (tenant_id, total_rate_bp)` plus document join |
 | HSN summary | `gst_document_line (tenant_id, hsn_sac_code)` |
 | Payment reconciliation | `order_payment (tenant_id, provider, provider_reference)` |
 | Webhook dedupe | unique `(tenant_id, provider, provider_event_id)` |

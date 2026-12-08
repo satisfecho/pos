@@ -23,7 +23,7 @@ The recommended target keeps the existing stack and adds four bounded domains:
 
 This is deliberately not a rewrite. Every recommendation names the existing code it reuses, extends, or replaces. The largest risks are legal (GST rate and place-of-supply assumptions), hardware (Devanagari thermal printing), and process (backend dependency audit not yet run).
 
-The recommended next milestone is **M2 India locale and currency foundation**, in parallel with **M1 brand identity and product surface**. GST modelling (M3) should wait for written Chartered Accountant answers to five blocking questions.
+The recommended next milestone is **M2a India locale and currency foundation** (locale, currency, money, date) in parallel with **M1 brand identity and product surface**; **M2b typography** follows M1. GST modelling (M3) should wait for written Chartered Accountant answers to GST-01, GST-02, GST-03, GST-04, and GST-08.
 
 ---
 
@@ -276,13 +276,13 @@ Twelve milestones, each independently deliverable:
 | M11 | Security hardening and dependency remediation | L |
 | M12 | Pilot packaging and release engineering | M |
 
-Recommended order: M2 and M1 in parallel, then M3, M4, M7, M5, M8, M9, M6, M10, M11, M12. The rationale and dependency graph are in `IMPLEMENTATION_ROADMAP.md`.
+Recommended order: M2a and M1 in parallel, then M2b, M3, M4, M7, M5, M8, M9, M6, M10, M11, M12. The rationale and dependency graph are in `IMPLEMENTATION_ROADMAP.md`.
 
 ### 8.1 Smallest commercial pilot
 
 One restaurant, one LAN server, two billing terminals, one KDS, two thermal printers. Cash, card terminal, and Razorpay UPI and online card. GST invoice with CGST/SGST/IGST. Offline cash and terminal settlement with WAN down. Daily encrypted backup with a tested restore. English and Hindi UI. Branded product identity. Security gate passed.
 
-Deferred: webhook-only confirmation, settlement auto-import, dine-in browser offline queue, Marathi UI if translation review slips, e-invoice, multi-outlet, warm standby.
+Deferred: webhook-only confirmation, settlement auto-import, dine-in browser offline queue, Marathi UI beyond MR-1 until MR-2 and MR-3 are met, e-invoice, multi-outlet, warm standby.
 
 ---
 
@@ -367,8 +367,8 @@ A decision is not silently assumed. Each is listed in the relevant document and 
 
 ## 14. Recommendation
 
-Proceed to **M2 India locale and currency foundation**, in parallel with **M1 brand identity and product surface**.
+Proceed to **M2a India locale and currency foundation** (locale, currency, money, date), in parallel with **M1 brand identity and product surface**. **M2b typography** follows M1.
 
-Do not start GST implementation until the CA answers GST-01 to GST-05 in writing. Do start hardware discovery and Razorpay account onboarding now, because those have external lead times that engineering cannot compress.
+Do not start GST implementation until the CA answers GST-01, GST-02, GST-03, GST-04, and GST-08 in writing. Do start hardware discovery and Razorpay account onboarding now, because those have external lead times that engineering cannot compress.
 
-The first engineering deliverable should be small, verifiable, and reversible: a money formatting service with Indian grouping and paise, registered `en-IN`, `hi-IN`, and `mr-IN` locales, a Marathi bundle with key parity, and self-hosted fonts. That change is independently shippable and removes a class of errors from every later milestone.
+The first engineering deliverable should be small, verifiable, and reversible: a money formatting service with Indian grouping and paise, registered `en-IN`, `hi-IN`, and `mr-IN` locales, and a Marathi bundle with exact key parity. M1 removes the external font request by using the system font stack; a licensed self-hosted font is added only after UQ-02.

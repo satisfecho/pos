@@ -13,6 +13,7 @@ The frontend uses `@ngx-translate` with bundles served from `/i18n/`. Ten bundle
 1. Support exactly `en`, `hi`, and `mr` in the India build, while leaving other bundles in the repository for upstream compatibility.
 2. Register `en-IN`, `hi-IN`, and `mr-IN` Angular locale data.
 3. Add `mr.json` with key parity against `en.json`, reviewed by a native speaker.
+   - Acceptance is staged: MR-1 technical completeness (exact key parity, registered locale), MR-2 human review, MR-3 pilot release approval. See `UI_UX_SPECIFICATION.md` section 5.1. MR-1 is code; MR-2 and MR-3 are release gates.
 4. Self-host Latin and Devanagari fonts and apply the Devanagari stack through `:lang(hi)` and `:lang(mr)`.
 5. Use Latin digits for money and quantities in all three languages for scanning speed, with Indian digit grouping.
 6. Keep RTL support intact for upstream languages but do not expose them in the India build.

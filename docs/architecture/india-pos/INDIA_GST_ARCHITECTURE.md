@@ -87,6 +87,26 @@ India GST on a line is a set of components:
 
 A rate bundle has either `cgst + sgst` or `igst`, never both. The validator enforces that.
 
+#### 3.1.1 Canonical rate unit
+
+The canonical unit for a GST rate, in storage and in every calculation, is **integer basis points (bp)**, where `1 bp = 0.01 percentage point` and `10000 bp = 100 percent`.
+
+| Concern | Rule |
+|---------|------|
+| Storage | `gst_rate_component.rate_bp integer NOT NULL`, one row per component |
+| Valid range | `0 <= rate_bp`; a component above 100 percent requires an explicit validator rule, not a silent accept |
+| Display | `rate_percent = rate_bp / 100`, formatted at the presentation edge only |
+| Snapshot | `gst_document_line` stores `cgst_rate_bp`, `sgst_rate_bp`, `igst_rate_bp`, `cess_rate_bp`, and `total_rate_bp` |
+| Total rate | `total_rate_bp = cgst_rate_bp + sgst_rate_bp + igst_rate_bp + cess_rate_bp` |
+
+Why integer bp rather than `numeric(7,4)` percent:
+
+- Every legal Indian rate is an exact number of bp: 0.25 percent = 25 bp, 2.5 percent = 250 bp, 5 percent = 500 bp, 12 percent = 1200 bp, 18 percent = 1800 bp, 28 percent = 2800 bp, and cess in whole or 0.25 percent steps.
+- A percentage column invites a fractional rate that cannot be represented in integer paise arithmetic, which then forces a rounding decision nobody recorded.
+- The calculation path never converts units, so there is no conversion bug to test.
+
+**Conversion, if a percentage value is ever accepted at an input boundary:** `rate_bp = round_half_away_from_zero(rate_percent × 100)`, and the input is rejected when `rate_percent × 100` is not an integer (that is, when the value has more than two decimal places). Conversion happens once, at the boundary; nothing downstream sees a percentage. The earlier `numeric(7,4)` model is superseded by ADR-0011.
+
 ### 3.2 Rates are configuration, not code
 
 Legal rates change. The code must not contain a rate table that requires a release to update.
@@ -96,29 +116,94 @@ Legal rates change. The code must not contain a rate table that requires a relea
 - An issued document stores the rate that was used, so a later change never rewrites history.
 - A rate change creates a new `gst_rate` row with `effective_from`, and closes the previous row with `effective_to`.
 
-### 3.3 Price basis
+### 3.3 Price basis and price semantics
 
-Two supported bases, per product, defaulting from the rate:
+Two supported display bases, per product, defaulting from the rate:
 
 | Basis | Meaning | Calculation |
 |-------|---------|-------------|
 | `inclusive` | Menu price already contains GST | Taxable value is extracted from gross |
 | `exclusive` | Menu price excludes GST | Tax is added to the price |
 
-Existing upstream behavior stores inclusive amounts. India mode keeps the same storage contract for order lines: `OrderItem.price_cents` remains the amount the customer pays per unit. When the basis is `exclusive`, the UI shows the base price and adds tax at the line and bill level, while the stored line total still reflects the payable gross. This keeps `order_due_cents` unchanged.
+**Storage contract (authoritative):** stored unit prices are always tax-inclusive payable amounts. This is what upstream already does (`back/app/price_display.py`: "Stored and billed amounts stay tax-inclusive") and `order_due_cents` depends on it.
+
+| Field | Unit | Meaning |
+|-------|------|---------|
+| `OrderItem.price_cents` | paise | Tax-inclusive payable price per unit. Authoritative input to `order_due_cents` |
+| `OrderItem.discount_cents` | paise | Tax-inclusive discount applied to that line |
+| `gst_document_line.unit_price_paise` | paise | Snapshot of the tax-inclusive payable unit price |
+| `gst_document_line.gross_paise` | paise | `quantity × unit_price_paise`, tax-inclusive, before discount |
+| `gst_document_line.discount_paise` | paise | Tax-inclusive discount allocated to the line |
+| `gst_document_line.taxable_value_paise` | paise | Tax-exclusive taxable value after discount |
+| `gst_document_line.tax_total_paise` | paise | `cgst + sgst + igst + cess` |
+| `gst_document_line.line_total_paise` | paise | `taxable_value + tax_total`, equals `gross - discount` |
+| `gst_document.total_paise` | paise | `Σ line_total + round_off`; must equal the order's authoritative due |
+
+`price_basis = exclusive` is a **display** mode only. It changes labels (`display_price_cents = price_cents - extracted_tax`) and never changes `price_cents`, `gross_paise`, `line_total_paise`, or `order_due_cents`. The GST document does not have a second, exclusive-only price interpretation.
+
+Identity that must hold per line: `gross_paise - discount_paise == taxable_value_paise + tax_total_paise == line_total_paise`. At document level: `total_paise == Σ line_total_paise + round_off_paise`.
+
+#### 3.3.1 Worked price examples
+
+All amounts in paise. GST 18 percent intra-state (9 + 9), so `total_rate_bp = 1800`.
+
+| Case | Input | Gross | Discount | Taxable | CGST | SGST | Line total |
+|------|-------|-------|----------|---------|------|------|-----------|
+| Inclusive | unit 236.00, qty 2 | 47200 | 0 | 40000 | 3600 | 3600 | 47200 |
+| Inclusive + 10 percent line discount | unit 236.00, qty 2 | 47200 | 4720 | 36000 | 3240 | 3240 | 42480 |
+| Exclusive | base 200.00, qty 3 (stored inclusive unit 236.00) | 70800 | 0 | 60000 | 5400 | 5400 | 70800 |
+| Exclusive + 10 percent line discount | base 200.00, qty 3, discount on gross | 70800 | 7080 | 54000 | 4860 | 4860 | 63720 |
+
+The exclusive rows show the same arithmetic as inclusive rows: the stored unit price is inclusive, so tax is extracted, not added. The exclusive *display* base is `taxable_value / quantity` (200.00 in the no-discount row, 180.00 after the 10 percent discount), computed for the label only.
+
 
 ### 3.4 Rounding
 
-Money is integer paise. Rounding rules must be deterministic and documented:
+Money is integer paise. Rounding must be deterministic, documented, and identical on every terminal.
 
-1. Extract or add tax per line using integer arithmetic.
-2. For inclusive lines: `taxable = round(gross * 100 / (100 + total_rate))`, where `total_rate` is the sum of components in basis points.
-3. `tax_total = gross - taxable`.
-4. For intra-state: `cgst = tax_total // 2`, `sgst = tax_total - cgst`.
-5. Document total is the sum of line totals.
-6. Invoice round-off to the nearest rupee is applied once at document level and stored in `round_off_paise`.
+**Convention: round half away from zero, on the magnitude.**
 
-No component is rounded independently in a way that lets the sum drift from the document total. The invariant `taxable + cgst + sgst + igst + cess + round_off == total` is enforced before insert.
+- Compute on `abs(amount)`, apply the half-away rule, then reapply the sign.
+- A credit note for the same magnitude therefore reverses the original exactly; a negative amount never rounds to a different absolute value than its positive twin.
+- Do not use Python `round()` for GST arithmetic: it rounds half to even, so `2.5` and `3.5` go different ways. Legacy `tax_amount_cents_inclusive` keeps its current behaviour and is not authoritative in India mode.
+
+Integer helper (no float, no `Decimal`):
+
+```
+round_half_away(numerator, denominator):
+    # both integers, denominator > 0
+    sign = -1 if numerator < 0 else 1
+    n = abs(numerator)
+    q, r = divmod(n, denominator)
+    if 2 * r >= denominator:
+        q += 1
+    return sign * q
+```
+
+Order of operations per line:
+
+1. `gross = quantity × unit_price_paise`.
+2. `net = gross - discount_paise`.
+3. `taxable_value = round_half_away(net × 10000, 10000 + total_rate_bp)`.
+4. `tax_total = net - taxable_value`.
+5. `cess = round_half_away(taxable_value × cess_rate_bp, 10000)`. Cess is computed first, on taxable value.
+6. `remaining = tax_total - cess`.
+7. Split on the **magnitude**, then reapply the sign, so a credit mirrors its invoice: `cgst_mag = abs(remaining) // 2`, `sgst_mag = abs(remaining) - cgst_mag`, then `cgst = sign(remaining) × cgst_mag`, `sgst = sign(remaining) × sgst_mag`. Inter-state: `igst = remaining`.
+8. `line_total = taxable_value + tax_total`. This equals `net` by construction.
+
+Document level:
+
+9. `total_paise = Σ line_total + round_off_paise`.
+10. Rupee round-off is applied once, at document level: `round_off_paise = nearest_whole_rupee(Σ line_total) - Σ line_total`.
+
+Invariants enforced before insert:
+
+- Per line: `taxable_value + cgst + sgst + igst + cess == line_total` and `line_total == gross - discount`.
+- Per document: `taxable_value + cgst + sgst + igst + cess + round_off_paise == total_paise`.
+- Per document: `total_paise == order_due_cents` when the document covers the whole order.
+
+No component is rounded independently in a way that lets the sum drift. The remainder assignment in step 7 absorbs the odd paise, so the split is exact and reproducible.
+
 
 ---
 
@@ -144,28 +229,48 @@ For the pilot:
 
 ---
 
-## 5. Invoice lifecycle
+## 5. Invoice lifecycle and state machine
+
+**Persisted states: `issued` and `cancelled` only.** Everything else is derived.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> draft
-  draft --> issued: allocate number and persist
-  issued --> printed: receipt printed
-  issued --> cancelled: void before reporting, with reason
-  issued --> credited: credit note issued
-  credited --> [*]
+  [*] --> draft_ui: billing screen composes a draft in memory (no row)
+  draft_ui --> issued: allocate number, insert, commit
+  draft_ui --> [*]: abandoned before settlement (no number consumed)
+  issued --> cancelled: void within the financial period, with reason and permission
+  issued --> [*]
   cancelled --> [*]
-  printed --> credited: later refund
-  printed --> [*]
+  issued --> credited: derived when a credit note references it
+  credited --> [*]
 ```
+
+| State | Persisted? | Source of truth |
+|-------|-----------|-----------------|
+| `draft` | No | In-memory billing state. A `gst_document` row exists only after issuance |
+| `issued` | Yes | `gst_document.status` |
+| `cancelled` | Yes | `gst_document.status` plus `cancelled_at`, `cancelled_reason` |
+| `printed` | No | Derived from print history (`print_job` rows referencing the document, or `print_count > 0`) |
+| `credited` | No | Derived from linked credit notes (`gst_document.original_document_id`), as `none`, `partial`, or `full` |
+| `amended` | Removed | An issued document is immutable; a correction is a credit note plus, if needed, a new document |
 
 Rules:
 
-1. A document is `issued` only after a number is allocated and the row is committed.
-2. Issued documents are immutable except for status, print count, and cancellation metadata.
+1. A document is `issued` only after a number is allocated and the row is committed in the same transaction.
+2. Issued documents are immutable except for `status`, `print_count`, and cancellation metadata. Amounts, rates, and parties never change.
 3. Cancellation is allowed only within the same financial period and with a reason and permission. After that, a credit note is the only path.
-4. A credit note always references the original document.
-5. A document is never deleted.
+4. A credit note always references the original document and is itself a `gst_document` with `doc_type = credit_note` in its own series.
+5. A document is never deleted, including cancelled documents.
+6. Reprinting changes `print_count` only; it is not a state transition.
+
+**`amended` is not a state.** It implied editing a legal document in place. In this design a correction is always either (a) cancellation inside the period, which keeps the number consumed and visible, or (b) a credit note against the original. If a corrected invoice is required, the operator issues a credit note and a new invoice; the original and the credit note both remain in the register.
+
+**API, reporting, and UI agreement:**
+
+- `GET` document responses return the persisted `status` plus derived read-only fields `is_printed`, `print_count`, `credited_paise`, and `credit_state` (`none` / `partial` / `full`). No consumer infers a state from `print_count` itself.
+- Reports filter on persisted `status` and join credit notes; a cancelled document is excluded from outward supply but stays visible in the invoice register.
+- The UI shows `Issued`, `Cancelled`, `Reprinted`, and `Credit note issued (₹X)` labels derived from those fields. The UI never writes a derived state.
+
 
 ### 5.1 Issuance trigger
 
@@ -200,18 +305,63 @@ Example: `INV/2026-2027/0042`. Maximum 16 characters per Rule 46(b); the validat
 1. One series per document type per financial year.
 2. Financial year runs 1 April to 31 March, labelled `2026-2027`.
 3. Numbers are consecutive within a series with no gaps caused by application logic.
-4. A failed transaction must not consume a number. Allocation happens in the same transaction as document insert, so a rollback returns the number.
-5. On 1 April, a new series row is created with `next_number = 1`. The previous series is closed, not reset.
-6. Manual override of a number is forbidden. A correction is a credit note.
-7. If the database is restored, the series counter is restored with it, so numbering stays consistent with issued documents.
+4. A cancelled document **keeps its number**. Cancellation is a status change on an existing row; it never frees, reuses, or deletes a number. The sequence therefore contains every number ever allocated, whatever the document's current status.
+5. A failed transaction must not consume a number. Allocation happens in the same transaction as document insert, so a rollback returns the number.
+6. On 1 April, a new series row is created with `next_number = 1`. The previous series is closed (`is_active = false`), not reset. The old series keeps its own `next_number` and its own numbers.
+7. Manual override of a number is forbidden. A correction is a credit note.
+8. If the database is restored, the series counter is restored with it, so numbering stays consistent with allocated documents.
 
 ### 6.3 Multi-terminal safety
 
 Number allocation is a single `UPDATE ... RETURNING` on the series row inside the issuing transaction. Two terminals settling at the same instant serialize on that row and receive different numbers. No application-level lock is needed.
 
-### 6.4 Gap investigation
+`next_number` means "the next number to allocate". Allocated numbers are therefore `1 .. next_number - 1`.
 
-A daily integrity check verifies that the count of issued documents in a series equals the highest number. A mismatch raises an alert and blocks day close until explained. This catches manual database edits and restore mistakes.
+### 6.4 Numbering integrity check
+
+The check verifies **every allocated number**, not the count of issued documents. A cancelled document still occupies its number, so comparing `count(status = 'issued')` to `max(doc_number)` is wrong and must not be used.
+
+For each series (including closed series), the check asserts all of:
+
+| Assertion | Catches |
+|-----------|---------|
+| `count(*) == next_number - 1` | Missing rows, extra rows, wrong counter |
+| `min(doc_number) == 1` | Truncated or re-based series |
+| `max(doc_number) == next_number - 1` | Counter ahead of or behind the rows |
+| `count(DISTINCT doc_number) == count(*)` | Duplicate numbers, if a constraint was bypassed |
+| every `doc_number` in `1 .. next_number - 1` is present | Any hole, including one left by a cancelled document that was wrongly deleted |
+
+Reference query:
+
+```sql
+SELECT s.id,
+       s.doc_type,
+       s.fy_label,
+       s.next_number,
+       count(d.id)                AS rows,
+       count(DISTINCT d.doc_number) AS distinct_numbers,
+       min(d.doc_number)          AS lo,
+       max(d.doc_number)          AS hi
+FROM gst_series s
+LEFT JOIN gst_document d ON d.series_id = s.id
+GROUP BY s.id, s.doc_type, s.fy_label, s.next_number
+HAVING count(d.id) <> s.next_number - 1
+    OR count(DISTINCT d.doc_number) <> count(d.id)
+    OR min(d.doc_number) IS DISTINCT FROM 1
+    OR max(d.doc_number) IS DISTINCT FROM s.next_number - 1;
+```
+
+A non-empty result raises an alert and blocks day close until explained.
+
+What each failure means:
+
+- **Missing number:** a row was deleted or an insert committed outside the allocating transaction. Investigate before any further issuance in that series.
+- **Duplicate number:** a constraint was bypassed or two series rows collided. Stop issuance; a manual database edit is the only cause.
+- **Cancelled documents:** expected to be present and counted. A cancelled document that is missing from the sequence is the failure, not the cancellation itself.
+- **Transaction rollback:** expected to leave no row and no counter advance, because both happen in one transaction. A counter advance without a row is a missing-number failure.
+- **Database restore:** the check runs on start. It passes only if the restored counter and rows agree; it never "repairs" the counter by bumping it.
+- **Series rollover:** each series is checked independently. Numbers never continue across financial years, so cross-series gaps are not a failure.
+
 
 ---
 
@@ -364,24 +514,29 @@ No e-invoice code in the pilot. The point is that the data model does not need t
 
 This section is a checklist for a Chartered Accountant. Nothing here is asserted as law.
 
-| ID | Assumption to verify | Consequence if wrong |
-|----|----------------------|----------------------|
-| GST-01 | The applicable GST rate for the restaurant's food and beverage service, including whether ITC is claimed | Wrong rate on every invoice |
-| GST-02 | The correct SAC or HSN codes for prepared food, beverages, and any packaged goods sold | Wrong classification in reports |
-| GST-03 | Place of supply for dine-in, takeaway, and delivery in the restaurant's state | Wrong CGST/SGST vs IGST split |
-| GST-04 | Invoice series and numbering format compliance, including whether the POS receipt is the tax invoice | Invalid invoices |
-| GST-05 | Whether a dynamic or static B2C QR is required at the restaurant's turnover | Non-compliant receipt |
-| GST-06 | Composition scheme eligibility and whether it must be blocked | Wrong tax treatment |
-| GST-07 | Service charge applicability and GST treatment | Under- or over-collection |
-| GST-08 | Discount treatment: pre-supply discount versus post-supply credit note | Wrong taxable value |
-| GST-09 | Round-off policy acceptability | Minor mismatch with filing |
-| GST-10 | E-invoice threshold and timeline for this restaurant | Future non-compliance |
-| GST-11 | Record retention period and format | Audit risk |
-| GST-12 | Treatment of tips, delivery fees, and packaging charges | Wrong tax base |
-| GST-13 | Whether split-bill per-leg invoicing is acceptable, or one invoice per order is required | Wrong document count |
-| GST-14 | Credit note time limits and reporting period | Invalid credit claims |
+**Pilot-blocking** means no tax invoice may be issued until the CA answer is written down and recorded in the installation's configuration notes. **Feature-blocking** means the core pilot can proceed with that feature explicitly disabled. **Non-blocking** means it is an administrative or future item.
+
+| ID | Assumption to verify | Blocks core pilot? | Feature blocked | Excludable from pilot? | Required written CA evidence |
+|----|----------------------|--------------------|-----------------|------------------------|------------------------------|
+| GST-01 | Applicable GST rate for the restaurant's food and beverage service, including whether ITC is claimed | Yes | Calculator and every invoice | No. Tax is the product | Rate schedule with SAC, effective date, and ITC position |
+| GST-02 | Correct SAC or HSN codes for prepared food, beverages, and packaged goods | Yes | Line classification, HSN reports | No for the rate table; packaged goods can be excluded | SAC for restaurant service plus any HSN list |
+| GST-03 | Place of supply for dine-in, takeaway, and delivery in the restaurant's state | Yes | CGST/SGST versus IGST split | Dine-in and takeaway only; delivery can be excluded | Written confirmation of intra-state treatment for the stated service |
+| GST-04 | Invoice series and numbering format, and whether the POS receipt is the tax invoice | Yes | Invoice issuance | No | Approved number format, FY label, and statement that the receipt is the tax invoice |
+| GST-05 | Whether a dynamic or static B2C QR is required at the restaurant's turnover | No | Receipt QR block | Yes, with written confirmation that it is not required at this turnover | Turnover threshold applicability statement |
+| GST-06 | Composition scheme eligibility and whether it must be blocked | No | Composition mode | Yes. Pilot supports the regular scheme only | Confirmation that the restaurant is not, and will not be, in composition during the pilot |
+| GST-07 | Service charge applicability and GST treatment | No | Service charge line | Yes. Service charge disabled | Statement on applicability and, if applicable, its tax base |
+| GST-08 | Discount treatment: pre-supply discount versus post-supply credit note | Yes | Discounts and credit notes | No. Discounts are a core POS function; only pre-supply discounts can ship without an answer | Rule for pre-supply versus post-supply, and the credit-note reporting period |
+| GST-09 | Round-off policy acceptability | No | Document round-off | Yes, if the CA accepts per-invoice round-off | Written acceptance of per-invoice rupee round-off |
+| GST-10 | E-invoice threshold and timeline for this restaurant | No | E-invoice submission | Yes. No e-invoice code in the pilot | Threshold and timeline statement |
+| GST-11 | Record retention period and format | No | Retention policy | Yes. Operator policy, not code | Retention period and acceptable format |
+| GST-12 | Treatment of tips, delivery fees, and packaging charges | No | Charges model | Yes. Delivery, packaging, and tips disabled or untaxed per answer | Tax-base statement per charge type |
+| GST-13 | Whether split-bill per-leg invoicing is acceptable, or one invoice per order is required | No | Per-leg invoicing | Yes. One invoice per order is the pilot default | Statement on split-bill invoicing |
+| GST-14 | Credit note time limits and reporting period | No | Credit-note reporting | Partly. Pilot can restrict cancellation to the same business day and same period | Time limit and reporting-period rule |
+
+Blocking set for the pilot: **GST-01, GST-02, GST-03, GST-04, GST-08**. The remaining items either disable a feature or are recorded as pilot exclusions in the sign-off. No unresolved assumption is implemented silently: a blocked feature returns an explicit "not enabled for this installation" response rather than a guessed calculation.
 
 Each item becomes an acceptance question in the pilot sign-off, with the CA's answer recorded in the installation's configuration notes.
+
 
 ---
 
@@ -390,18 +545,24 @@ Each item becomes an acceptance question in the pilot sign-off, with the CA's an
 | Test | Type | Pass condition |
 |------|------|----------------|
 | Inclusive exact extraction | Unit | Taxable and components match the worked example |
-| Inclusive non-exact extraction | Unit | Deterministic split, sum invariant holds |
-| Exclusive addition | Unit | Total equals base plus tax |
+| Inclusive non-exact extraction | Unit | Half-paise rounds away from zero; deterministic split; sum invariant holds |
+| Exclusive display basis | Unit | Stored price stays inclusive; `line_total == gross - discount`; `order_due_cents` unchanged |
+| Negative credit-note rounding | Unit | Credit of `-X` mirrors the invoice for `+X` in absolute value |
 | Inter-state selection | Unit | IGST used, CGST and SGST zero |
-| Cess handling | Unit | Cess stored and reported separately |
+| Cess handling | Unit | Cess computed on taxable value first; components sum to tax total |
 | Missing profile blocks settlement | Integration | `422` with product list |
 | Missing rate raises, never defaults | Unit | Exception, no 21 percent fallback |
 | Numbering under concurrency | Integration | 100 parallel settlements produce 100 distinct consecutive numbers |
-| FY rollover | Integration | New series starts at 1 on 1 April |
+| Cancelled document keeps its number | Integration | Row remains, status `cancelled`, integrity check passes |
+| Integrity detects a missing number | Integration | Deleted row makes the check fail and block day close |
+| Integrity detects a duplicate | Integration | Duplicate `doc_number` fails even if the unique index is bypassed |
+| Rollback consumes no number | Integration | Forced failure leaves `next_number` unchanged |
+| FY rollover | Integration | New series starts at 1; old series checked independently |
 | Credit note partial then full | Integration | Sum equals original, no over-credit |
 | Immutability | Integration | Update of issued document amount rejected |
+| Derived print and credit state | Integration | `is_printed` and `credit_state` match print history and linked credit notes |
 | Report stability | Integration | Past-period report unchanged after rate change |
-| Restore integrity | System | Restored database passes numbering check |
+| Restore integrity | System | Restored database passes the full numbering check |
 | Print content | Manual | GSTIN, number, HSN, taxable, tax split, place of supply present |
 
 ---

@@ -11,9 +11,10 @@ Architectural decisions for the India POS fork. Each ADR records context, the de
 | [ADR-0005](ADR-0005-branding-centralization.md) | Branding centralization | Accepted |
 | [ADR-0006](ADR-0006-local-lan-topology.md) | Local LAN deployment topology | Accepted |
 | [ADR-0007](ADR-0007-licensing-and-distribution.md) | Licensing and commercial distribution | Accepted |
-| [ADR-0008](ADR-0008-money-precision-and-currency.md) | Money precision and currency | Accepted |
+| [ADR-0008](ADR-0008-money-precision-and-currency.md) | Money precision and currency | Accepted; point 4 superseded by ADR-0011 |
 | [ADR-0009](ADR-0009-printing-and-hardware.md) | Printing and hardware delivery | Accepted |
 | [ADR-0010](ADR-0010-locale-strategy.md) | Locale strategy | Accepted |
+| [ADR-0011](ADR-0011-gst-rate-storage-and-rounding.md) | GST rate storage and rounding | Accepted; supersedes ADR-0008 point 4 |
 
 ## Conventions
 

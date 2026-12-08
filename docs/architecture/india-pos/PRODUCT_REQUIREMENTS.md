@@ -95,7 +95,7 @@ Legend for **State**: `exists` = verified in current code, `partial` = exists bu
 |----|-------------|-------|------------------|--------|
 | FR-BRAND-01 | Product name, logo, favicon, and metadata come from one configuration source, not hard-coded strings | partial | `front/src/index.html` hard-codes title/meta; `~192` Satisfecho references in `front/src`, `~142` in `back/app` | One brand config consumed by build and runtime |
 | FR-BRAND-02 | Colour tokens and typography are defined once and override per tenant only through documented tokens | exists | `front/src/styles.scss` CSS custom properties | Keep; add brand layer above tenant layer |
-| FR-BRAND-03 | Marketing, pricing, signup, and platform-operator surfaces are disabled for single-restaurant builds | partial | Routes exist in `front/src/app/app.routes.ts` (93 route entries) | Build-time flag hides them; routes 404 |
+| FR-BRAND-03 | Marketing, pricing, signup, and platform-operator surfaces are disabled for single-restaurant builds | partial | Routes exist in `front/src/app/app.routes.ts` (93 route entries) | Build-time and runtime flag hides them; routes 404; matching backend endpoints reject the capability (route hiding is not authorization) |
 | FR-BRAND-04 | Public guest pages (menu, booking, waitlist) carry the restaurant's own identity | exists | `Tenant.logo_filename`, `public_primary_color`, `public_background_color` | Keep |
 
 ### 4.2 Locale, currency, and time
@@ -104,7 +104,7 @@ Legend for **State**: `exists` = verified in current code, `partial` = exists bu
 |----|-------------|-------|------------------|--------|
 | FR-LOC-01 | Amounts stored and computed in integer paise; no floating point in money paths | exists | `*_cents` integer columns; `currency_code` accepts `INR` | Rename semantics in docs only; keep integer storage |
 | FR-LOC-02 | Display uses Indian digit grouping (1,23,456.78) and the rupee symbol | partial | Front derives symbol via `Intl`; grouping depends on locale passed | `en-IN`, `hi-IN`, `mr-IN` locale mapping |
-| FR-LOC-03 | Staff UI available in `en`, `hi`, `mr`; guest pages in `en`, `hi`, `mr` | partial | `front/public/i18n/` has `en`, `hi`; no `mr` | Add `mr` bundle; register locale |
+| FR-LOC-03 | Staff UI available in `en`, `hi`, `mr`; guest pages in `en`, `hi`, `mr` | partial | `front/public/i18n/` has `en`, `hi`; no `mr` | Add `mr` bundle with exact key parity (MR-1); human review (MR-2) and pilot approval (MR-3) are release gates, not code |
 | FR-LOC-04 | Tenant timezone defaults to `Asia/Kolkata`; business day and GST period use it | partial | `Tenant.timezone` exists, default null | Onboarding sets it; reports use it |
 | FR-LOC-05 | Number, date, and time input accept Indian conventions | partial | Angular locale data | Explicit `en-IN` locale registration |
 | FR-LOC-06 | Devanagari renders correctly in UI and on 58/80 mm thermal receipts | new | Receipt renderer uses ESC/POS code pages | Font/code-page selection and test print |
@@ -114,7 +114,7 @@ Legend for **State**: `exists` = verified in current code, `partial` = exists bu
 | ID | Requirement | State | Current evidence | Target |
 |----|-------------|-------|------------------|--------|
 | FR-MENU-01 | Product carries a GST classification: HSN or SAC code, GST rate components, and price basis | new | `Product.tax_id` points at a single `Tax` row | New GST classification fields and models |
-| FR-MENU-02 | Product price may be GST-inclusive or GST-exclusive per tenant policy, with correct extraction | partial | `price_display_mode` exists but storage is always inclusive | Explicit price basis with computed breakup |
+| FR-MENU-02 | Product price may be GST-inclusive or GST-exclusive per tenant policy, with correct extraction | partial | `price_display_mode` exists but storage is always inclusive | `exclusive` is a display basis only; stored unit price and `order_due_cents` stay inclusive |
 | FR-MENU-03 | Menu supports categories, subcategories, modifiers, availability windows, station routing | exists | `Product`, `ProductQuestion`, `kitchen_station_id` | Keep |
 | FR-MENU-04 | Composite/combo products can declare component GST rates | new | Not present | Deferred; document as pilot exclusion unless required |
 
@@ -140,7 +140,7 @@ Legend for **State**: `exists` = verified in current code, `partial` = exists bu
 | FR-GST-05 | Print a GST-compliant receipt with GSTIN, invoice number, HSN, taxable value, tax split, place of supply | partial | Receipt layout exists for Spain | India receipt template |
 | FR-GST-06 | Produce GST reports: rate-wise summary, HSN summary, invoice register, day close | partial | Reports module exists | India-specific report set |
 | FR-GST-07 | Support financial-year transition without breaking numbering | new | No FY concept | Series reset rules per FY |
-| FR-GST-08 | Keep an immutable audit trail of every issued, amended, and cancelled document | partial | Hash chain exists | Extend to credit notes |
+| FR-GST-08 | Keep an immutable audit trail of every issued, cancelled, and credited document | partial | Hash chain exists | Extend to credit notes; no `amended` state |
 
 ### 4.6 Payments
 

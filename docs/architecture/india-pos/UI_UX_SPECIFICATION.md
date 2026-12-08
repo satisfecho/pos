@@ -79,6 +79,17 @@ Consumers:
 
 Decision: support **both** build-time injection and a runtime `/brand.json` override. Runtime override lets a reseller or restaurant group apply its own identity without a rebuild, while the build default keeps the product coherent.
 
+#### 2.1.1 Placeholder values until UQ-01 and UQ-02 close
+
+The final product name and palette (UQ-01) and the Devanagari font redistribution licence (UQ-02) are not decided. Until they are:
+
+- The build ships a **development placeholder** identity: display name `India POS`, the existing token palette, and the system font stack. The placeholder is marked as such in the config file and in `/brand.json` (`status: "development-placeholder"`), and in the milestone report.
+- No invented logo, palette, or wordmark is committed. Text-only branding (product name in the sidebar and login) is used.
+- No font binary is bundled. The system stack (`system-ui`, `-apple-system`, `Segoe UI`, `Roboto`, `Noto Sans`, `Nirmala UI`, `Mangal`) renders Latin and Devanagari offline with no licence question. Self-hosted fonts are added only when UQ-02 produces a verified redistribution licence; the `@font-face` slot and `typography.devanagari` field exist from M1 so the swap needs no interface change.
+- Replacing the placeholder is a configuration change, not a code change, once UQ-01 and UQ-02 are answered.
+
+Runtime values are validated and treated as data, never as executable content: no HTML, no inline event handlers, no `javascript:` URLs, and colour values must match a strict CSS colour pattern before they are written to a custom property.
+
 ### 2.2 Logo and icons
 
 | Asset | Requirement |
@@ -96,11 +107,13 @@ No upstream logo remains visible in the India build. Tenant logo and product log
 
 | Script | Font | Weights | Loading |
 |--------|------|---------|---------|
-| Latin | Inter or a licensed equivalent | 400, 500, 600, 700 | Self-hosted WOFF2 |
-| Devanagari | Noto Sans Devanagari | 400, 500, 600, 700 | Self-hosted WOFF2, subset if feasible |
-| Fallback | `system-ui`, `-apple-system`, `Segoe UI`, `Roboto`, `Noto Sans`, `sans-serif` | | Always available |
+| Latin (M1) | System stack, no bundled binary | n/a | Local, always available |
+| Devanagari (M1) | System stack, no bundled binary | n/a | Local, always available |
+| Latin (after UQ-02) | A licensed self-hosted WOFF2 | 400, 500, 600, 700 | `front/public/fonts/` |
+| Devanagari (after UQ-02) | A licensed self-hosted WOFF2 | 400, 500, 600, 700 | `front/public/fonts/`, subset if feasible |
+| Fallback | `system-ui`, `-apple-system`, `Segoe UI`, `Roboto`, `Noto Sans`, `Nirmala UI`, `Mangal`, `sans-serif` | | Always available |
 
-**Required change:** remove the Google Fonts `@import` from `front/src/styles.scss`. An isolated LAN cannot reach `fonts.googleapis.com`, and the current import also leaks a request to a third party. Self-host the fonts under `front/public/fonts/` and declare `@font-face` with `font-display: swap`.
+**Required change:** remove the Google Fonts `@import` from `front/src/styles.scss`. An isolated LAN cannot reach `fonts.googleapis.com`, and the current import also leaks a request to a third party. M1 removes the import and uses the system stack; no font binary is bundled until UQ-02 is answered with a verified redistribution licence. When a licensed font is approved, declare `@font-face` with `font-display: swap` under `front/public/fonts/` and point `typography.devanagari` at it.
 
 Font stack for Devanagari:
 
@@ -229,7 +242,9 @@ Wireframe description:
 | Content | Restaurant legal name, address, GSTIN, invoice number and date, place of supply, HSN, quantity, taxable value, CGST, SGST or IGST, cess, round off, total, payment summary, QR if required |
 | Actions | Print, reprint, email if configured, download PDF |
 | Rules | Issued documents are read-only; a correction links to a credit note |
-| States | Draft, issued, printed, cancelled, credited |
+| Persisted states | `issued`, `cancelled` |
+| Derived states | `printed` (print history), `credited` (linked credit notes). There is no `amended` state |
+| Display labels | `Draft` (in-memory, not yet issued), `Issued`, `Reprinted`, `Cancelled`, `Credit note issued (₹X)` |
 
 ### 3.6 Tables and floor
 
@@ -352,6 +367,24 @@ Use the existing breakpoint mixins. Do not introduce new breakpoints without a r
 
 Marathi specifics: same font family, check that `ळ` and `ऱ` render, and verify common menu words during translation review. Do not machine-translate the pilot catalogue without a native review.
 
+### 5.1 Marathi acceptance states
+
+Marathi has three separate acceptance states. They are not interchangeable, and an unreviewed bundle is never described as production-ready.
+
+| State | Scope | Pass condition | Evidence |
+|-------|-------|----------------|----------|
+| MR-1 Technical completeness | Bundle and plumbing | `mr.json` exists, key set is exactly equal to `en.json`, locale `mr-IN` registered, selector lists Marathi, frontend build clean | `scripts/check-i18n-locale-parity.py` output and build log |
+| MR-2 Human translation review | Copy quality | A native Marathi reviewer signs off the agreed pilot screens; corrections applied; reviewer and date recorded | Signed review checklist per screen |
+| MR-3 Pilot release approval | Release decision | Product owner approves releasing the Marathi surface for the pilot | Recorded approval in the pilot sign-off |
+
+Rules:
+
+- MR-1 is required for M2. It is a technical check, not a quality claim.
+- MR-2 is required before Marathi is shown to a pilot user without a "preview" label.
+- MR-3 is required before Marathi is counted as a supported pilot language.
+- If MR-2 or MR-3 is not met, the pilot launches with English and Hindi, and Marathi is either hidden or labelled "preview (unreviewed)". The bundle still ships so the review can happen without a code change.
+
+
 ---
 
 ## 6. Accessibility
@@ -381,7 +414,7 @@ Accessibility is not optional for billing: a cashier working quickly must never 
 3. Errors say what happened and what to do, not internal codes.
 4. Tax labels use the legal component names: CGST, SGST, IGST, Cess.
 5. Avoid abbreviations that do not translate, such as "Qty" where "Quantity" fits.
-6. The language selector lists only `English`, `हिन्दी`, `मराठी` in the India build.
+6. The language selector lists only `English`, `हिन्दी`, `मराठी` in the India build. Marathi is labelled "preview" until MR-2 and MR-3 in section 5.1 are met.
 
 ---
 
@@ -391,7 +424,7 @@ Accessibility is not optional for billing: a cashier working quickly must never 
 |-------------|------------|
 | Brand config module and runtime override | Product name, logo, favicon, and metadata change from one file |
 | Self-hosted fonts | No request to an external font host at runtime |
-| Marathi bundle | Registered, selectable, and reviewed |
+| Marathi bundle | MR-1 complete (registered, selectable, exact key parity); MR-2 and MR-3 recorded before it is called supported |
 | India billing screen | Shows GST components and blocks on missing profile |
 | Invoice preview | Matches printed output |
 | Onboarding wizard | Completes on an isolated LAN |
@@ -406,8 +439,8 @@ No screen in this document is implemented in Phase 1. This is the contract for t
 
 | ID | Question | Blocks |
 |----|----------|--------|
-| UQ-01 | What is the final product name and brand palette? | Brand config values |
-| UQ-02 | Which Devanagari font license is acceptable for redistribution? | Font bundling |
+| UQ-01 | What is the final product name and brand palette? | Brand config values. **Open.** M1 ships the marked development placeholder `India POS` with the existing palette |
+| UQ-02 | Which Devanagari font license is acceptable for redistribution? | Font bundling. **Open.** M1 bundles no font and uses the system stack |
 | UQ-03 | Is a light and dark theme required for KDS? | KDS design |
 | UQ-04 | Should the customer display show GST breakup? | Guest display |
 | UQ-05 | Which printer models and code pages are certified for Devanagari? | Print layout |

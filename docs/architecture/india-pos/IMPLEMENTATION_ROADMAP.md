@@ -25,7 +25,7 @@ Ordering rule: a milestone may depend only on earlier milestones, never on a lat
 ```mermaid
 flowchart LR
   M1[M1 Brand and surface] --> M12[M12 Pilot packaging]
-  M2[M2 Locale and currency] --> M3[M3 GST data and calculator]
+  M2[M2a Locale currency money date] --> M3[M3 GST data and calculator]
   M3 --> M4[M4 GST invoicing and receipt]
   M2 --> M5[M5 Payment abstraction and Razorpay]
   M4 --> M5
@@ -40,12 +40,15 @@ flowchart LR
   M7 --> M11
   M11 --> M12
   M10 --> M12
+  M1 -. M2b typography .-> M2
 ```
+
+M2b (typography) is a sub-step of M2, not a separate milestone, and is the only part of M2 that depends on M1.
 
 Parallel tracks that do not conflict:
 
-- Track A: M1 then M12 preparation.
-- Track B: M2, M3, M4.
+- Track A: M1, then M2b, then M12 preparation.
+- Track B: M2a, M3, M4.
 - Track C: M7, M8, M9, M10.
 - Track D: M5, M6.
 - Convergence: M11, then M12.
@@ -60,12 +63,12 @@ Parallel tracks that do not conflict:
 |-------|---------|
 | **Objective** | Make product identity configurable and hide surfaces that do not belong in a single-restaurant product |
 | **Business requirement** | FR-BRAND-01, FR-BRAND-02, FR-BRAND-03, FR-BRAND-04 |
-| **Modules affected** | `front/src/index.html`, `front/src/styles.scss`, new brand module, `front/src/app/app.routes.ts`, sidebar and login, footer, `front/public/fonts/` |
-| **Architecture** | Brand config module plus runtime `/brand.json`, self-hosted fonts, feature flags for marketing, signup, and platform routes (ADR-0005) |
+| **Modules affected** | `front/src/index.html`, `front/src/styles.scss`, new brand module, `front/src/app/app.routes.ts`, sidebar and login, footer, `front/public/fonts/`, backend edition gate |
+| **Architecture** | Brand config module plus runtime `/brand.json`, system font stack (no bundled binary until UQ-02), feature flags for marketing, signup, and platform routes (ADR-0005) |
 | **Database impact** | None |
-| **API impact** | Optional `GET /system/brand` if runtime override is server-driven; otherwise static file |
+| **API impact** | Optional `GET /system/brand` if runtime override is server-driven; otherwise static file. Backend rejects disabled India capabilities |
 | **Frontend impact** | Title, meta, favicon, logo, palette, navigation groups, route availability, font loading |
-| **Security impact** | Removes third-party font request; removes public signup and platform surfaces from the product |
+| **Security impact** | Removes third-party font request; removes public signup and platform surfaces from the product. Route hiding is not authorization: the matching backend endpoints are gated too |
 | **Dependencies** | None |
 | **Tests** | Build succeeds; no `fonts.googleapis.com` request; marketing and platform routes return 404 or redirect; brand values appear in DOM; screenshot baseline |
 | **Acceptance criteria** | One file changes product name, logo, and palette; no upstream name in chrome; LAN load works without Internet |
@@ -73,6 +76,13 @@ Parallel tracks that do not conflict:
 | **Complexity** | M |
 
 ### M2 - India locale and currency foundation
+
+M2 has two sub-steps. Only the typography sub-step depends on M1.
+
+| Sub-step | Scope | Dependency |
+|----------|-------|------------|
+| **M2a** Locale, currency, money, and date | Locale registration, money and date services, `mr.json`, language selector, INR and `Asia/Kolkata` defaults | None. Can run in parallel with M1 |
+| **M2b** Typography integration | Apply the brand typography stack to `:lang(hi)` and `:lang(mr)`; bundle a font only after UQ-02 | M1 (brand/font interface and licence decision) |
 
 | Field | Content |
 |-------|---------|
@@ -82,11 +92,11 @@ Parallel tracks that do not conflict:
 | **Architecture** | One formatting service used by every surface; `en-IN`, `hi-IN`, `mr-IN` locale data; tenant timezone default `Asia/Kolkata` (ADR-0010) |
 | **Database impact** | No schema change; default values for new tenants |
 | **API impact** | None, or a formatting hint in tenant settings |
-| **Frontend impact** | All money and date rendering, language selector, Devanagari font application, number input |
+| **Frontend impact** | All money and date rendering, language selector, number input; Devanagari font application (M2b only) |
 | **Security impact** | None directly; reduces input errors from misformatted amounts |
-| **Dependencies** | M1 for font hosting |
+| **Dependencies** | M2a: none. M2b: M1 |
 | **Tests** | Unit tests for Indian grouping and paise; locale switch test; Marathi bundle key parity; timezone boundary test |
-| **Acceptance criteria** | `12345678` paise renders `₹1,23,456.78`; date and business day use `Asia/Kolkata`; all three languages selectable; no missing key fallback in pilot screens |
+| **Acceptance criteria** | `12345678` paise renders `₹1,23,456.78`; date and business day use `Asia/Kolkata`; all three languages selectable; no missing key fallback in pilot screens; Marathi meets MR-1 (section 5.1 of the UI spec) |
 | **Definition of done** | Merged, i18n parity check passes, screenshots in three languages |
 | **Complexity** | M |
 
@@ -289,7 +299,7 @@ Parallel tracks that do not conflict:
 | 11 | M11 Security hardening | Continuous, with a gate before pilot |
 | 12 | M12 Packaging | Last, depends on the rest |
 
-Note: M1 and M2 can start immediately in parallel. M7 can start once M2 lands and does not need GST.
+Note: M2a (locale, currency, money, date) and M1 can start immediately in parallel. M2b (typography) follows M1 because it consumes the brand font interface. M7 can start once M2a lands and does not need GST.
 
 ---
 
@@ -316,7 +326,7 @@ Note: M1 and M2 can start immediately in parallel. M7 can start once M2 lands an
 | Webhooks as the only confirmation path | Polling reconciliation covers LAN-only sites |
 | Settlement auto-import | Manual report import is acceptable for one restaurant |
 | Dine-in browser offline queue | LAN server is authoritative; browser queue stays takeaway-only |
-| Marathi UI | Can ship after `en` and `hi` if translation review is not ready, but bundle and layout must be tested |
+| Marathi UI | MR-1 (technical completeness) ships in M2. MR-2 human review and MR-3 approval are release gates; the pilot can launch with `en` and `hi` and Marathi hidden or labelled preview |
 | E-invoice | Below threshold assumption; requires CA confirmation |
 | Multi-outlet | Out of product scope |
 | Warm standby server | Cost; backup and restore covers the risk |
@@ -364,12 +374,13 @@ Note: M1 and M2 can start immediately in parallel. M7 can start once M2 lands an
 
 ## 8. Recommended next milestone
 
-**Start with M2, in parallel with M1.**
+**Start with M2a (locale, currency, money, date) and M1 in parallel. M2b (typography) follows M1.**
 
 Reasoning:
 
-- M2 is the smallest change that removes a whole class of financial and formatting bugs, and every later milestone depends on it.
+- M2a is the smallest change that removes a whole class of financial and formatting bugs, and every later milestone depends on it.
 - M1 is independent, low risk, and unblocks any customer-facing demonstration.
-- M3 should not start until the CA questions GST-01 to GST-05 have written answers, because a wrong rate model invalidates the calculator and the document schema.
+- M2b consumes M1's brand typography interface and the UQ-02 font-licence decision, so it cannot precede M1.
+- M3 should not start until the CA questions GST-01, GST-02, GST-03, GST-04, and GST-08 have written answers, because a wrong rate model invalidates the calculator and the document schema.
 
 M7 discovery can begin at the same time: confirm printer models, terminal hardware, and whether the pilot site has a managed switch and UPS. Hardware lead times are the most likely schedule risk, and they are outside engineering control.
