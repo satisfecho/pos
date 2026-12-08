@@ -2,6 +2,10 @@
 
 Anti-spam and hygiene for restaurant (tenant owner) signup.
 
+## Reserved email domains (#567)
+
+Public self-serve signup (`POST /register`, `POST /register/provider`, `POST /customer/register`, and WebAuthn owner signup options) rejects reserved / special-use domains that never receive mail (RFC 2606): `example.com`, `example.net`, `example.org`, plus domains whose TLD is `.example`, `.invalid`, `.test`, or `.localhost`. Matching is by whole domain labels (e.g. `myexample.com` is allowed). Response: **400** with code `email_domain_not_allowed`.
+
 ## Email verification at signup
 
 1. `POST /register` creates the tenant + owner with `email_verified=false`, stores a **SHA-256** hash of a random **six-digit** code, and emails the code (global SMTP). The verification email also states that verifying subscribes the owner to Satisfecho's **monthly feature digest** (unsubscribe anytime).

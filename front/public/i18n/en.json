@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "This email verification link has expired. Request a new one.",
     "CAPTCHA_REQUIRED": "Complete the security check before signing in.",
     "CAPTCHA_INVALID": "Security check failed. Try a new code.",
-    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed for signup."
   },
   "NAV": {
     "HOME": "Home",
@@ -803,7 +804,8 @@
     "PASSKEY_SETUP_SUCCESS": "Passkey saved. You can use Sign in with passkey next time.",
     "PASSKEY_SETUP_CONTINUE": "Continue",
     "PASSKEY_SETUP_FAILED": "Could not register this passkey. Try again or continue without one.",
-    "PASSKEY_SETUP_SOFT_BANNER": "Set up a passkey for faster sign-in next time."
+    "PASSKEY_SETUP_SOFT_BANNER": "Set up a passkey for faster sign-in next time.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Example and other reserved email domains cannot be used for signup."
   },
   "PAYWALL": {
     "TITLE": "Choose a plan to continue",

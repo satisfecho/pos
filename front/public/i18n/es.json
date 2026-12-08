@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "Este enlace de verificación ha caducado. Solicite uno nuevo.",
     "CAPTCHA_REQUIRED": "Complete la comprobación de seguridad antes de iniciar sesión.",
     "CAPTCHA_INVALID": "La comprobación de seguridad falló. Pruebe un código nuevo.",
-    "STRICT_MUST_PAY_REQUIRED": "Este pedido debe pagarse antes de continuar. Cobra el pago o pide a un propietario/admin que lo anule."
+    "STRICT_MUST_PAY_REQUIRED": "Este pedido debe pagarse antes de continuar. Cobra el pago o pide a un propietario/admin que lo anule.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Este dominio de correo no está permitido para registrarse."
   },
   "NAV": {
     "HOME": "Inicio",
@@ -639,7 +640,8 @@
     "PASSKEY_SETUP_SUCCESS": "Passkey guardada. Podrás usar Iniciar sesión con passkey la próxima vez.",
     "PASSKEY_SETUP_CONTINUE": "Continuar",
     "PASSKEY_SETUP_FAILED": "No se pudo registrar esta passkey. Inténtalo de nuevo o continúa sin ella.",
-    "PASSKEY_SETUP_SOFT_BANNER": "Configura una passkey para iniciar sesión más rápido la próxima vez."
+    "PASSKEY_SETUP_SOFT_BANNER": "Configura una passkey para iniciar sesión más rápido la próxima vez.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "No se pueden usar dominios de correo de ejemplo u otros reservados para registrarse."
   },
   "MENU": {
     "TITLE": "Menú",

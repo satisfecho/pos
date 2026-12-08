@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "Ce lien de vérification a expiré. Demandez-en un nouveau.",
     "CAPTCHA_REQUIRED": "Complétez la vérification de sécurité avant de vous connecter.",
     "CAPTCHA_INVALID": "Échec de la vérification de sécurité. Essayez un nouveau code.",
-    "STRICT_MUST_PAY_REQUIRED": "Cette commande doit être payée avant de continuer. Encaissez ou demandez un propriétaire/admin d'annuler le blocage."
+    "STRICT_MUST_PAY_REQUIRED": "Cette commande doit être payée avant de continuer. Encaissez ou demandez un propriétaire/admin d'annuler le blocage.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Ce domaine e-mail n'est pas autorisé pour l'inscription."
   },
   "NAV": {
     "HOME": "Accueil",
@@ -639,7 +640,8 @@
     "PASSKEY_SETUP_SUCCESS": "Passkey enregistrée. Vous pourrez utiliser Connexion avec passkey la prochaine fois.",
     "PASSKEY_SETUP_CONTINUE": "Continuer",
     "PASSKEY_SETUP_FAILED": "Impossible d’enregistrer cette passkey. Réessayez ou continuez sans.",
-    "PASSKEY_SETUP_SOFT_BANNER": "Configurez une passkey pour vous connecter plus vite la prochaine fois."
+    "PASSKEY_SETUP_SOFT_BANNER": "Configurez une passkey pour vous connecter plus vite la prochaine fois.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Les domaines e-mail d'exemple et autres domaines réservés ne peuvent pas être utilisés pour l'inscription."
   },
   "MENU": {
     "TITLE": "Menu",

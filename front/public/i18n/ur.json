@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "یہ ای میل تصدیقی لنک ختم ہو چکا ہے۔ نیا درخواست کریں۔",
     "CAPTCHA_REQUIRED": "سائن ان سے پہلے سیکیورٹی چیک مکمل کریں۔",
     "CAPTCHA_INVALID": "سیکیورٹی چیک ناکام۔ نیا کوڈ آزمائیں۔",
-    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "سائن اپ کے لیے یہ ای میل ڈومین اجازت یافتہ نہیں ہے۔"
   },
   "NAV": {
     "HOME": "ہوم",
@@ -639,7 +640,8 @@
     "PASSKEY_SETUP_SUCCESS": "پاس کی محفوظ ہو گئی۔ اگلی بار پاس کی سے سائن ان کر سکتے ہیں۔",
     "PASSKEY_SETUP_CONTINUE": "جاری رکھیں",
     "PASSKEY_SETUP_FAILED": "یہ پاس کی رجسٹر نہیں ہو سکی۔ دوبارہ کوشش کریں یا بغیر جاری رکھیں۔",
-    "PASSKEY_SETUP_SOFT_BANNER": "اگلی بار تیز سائن ان کے لیے پاس کی سیٹ کریں۔"
+    "PASSKEY_SETUP_SOFT_BANNER": "اگلی بار تیز سائن ان کے لیے پاس کی سیٹ کریں۔",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "مثال اور دیگر محفوظ ای میل ڈومینز سائن اپ کے لیے استعمال نہیں کیے جا سکتے۔"
   },
   "MENU": {
     "TITLE": "مینو",

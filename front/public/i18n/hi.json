@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "यह ईमेल सत्यापन लिंक समाप्त हो गया है। नया अनुरोध करें।",
     "CAPTCHA_REQUIRED": "साइन इन करने से पहले सुरक्षा जांच पूरी करें।",
     "CAPTCHA_INVALID": "सुरक्षा जांच विफल। नया कोड आज़माएँ।",
-    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "यह ईमेल डोमेन साइनअप के लिए अनुमत नहीं है।"
   },
   "NAV": {
     "HOME": "होम",
@@ -769,7 +770,8 @@
     "PASSKEY_SETUP_SUCCESS": "पासकी सहेजी गई। अगली बार पासकी से साइन इन कर सकते हैं।",
     "PASSKEY_SETUP_CONTINUE": "जारी रखें",
     "PASSKEY_SETUP_FAILED": "यह पासकी रजिस्टर नहीं हो सकी। पुनः प्रयास करें या बिना जारी रखें।",
-    "PASSKEY_SETUP_SOFT_BANNER": "अगली बार तेज़ साइन-इन के लिए पासकी सेट करें।"
+    "PASSKEY_SETUP_SOFT_BANNER": "अगली बार तेज़ साइन-इन के लिए पासकी सेट करें।",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "उदाहरण और अन्य आरक्षित ईमेल डोमेन साइनअप के लिए उपयोग नहीं किए जा सकते।"
   },
   "PAYWALL": {
     "TITLE": "जारी रखने के लिए एक प्लान चुनें",

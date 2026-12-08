@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "Dieser Bestätigungslink ist abgelaufen. Fordern Sie einen neuen an.",
     "CAPTCHA_REQUIRED": "Schließen Sie die Sicherheitsprüfung vor dem Anmelden ab.",
     "CAPTCHA_INVALID": "Sicherheitsprüfung fehlgeschlagen. Bitte neuen Code versuchen.",
-    "STRICT_MUST_PAY_REQUIRED": "Diese Bestellung muss bezahlt werden, bevor Sie fortfahren. Zahlung einziehen oder Owner/Admin um Override bitten."
+    "STRICT_MUST_PAY_REQUIRED": "Diese Bestellung muss bezahlt werden, bevor Sie fortfahren. Zahlung einziehen oder Owner/Admin um Override bitten.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Diese E-Mail-Domain ist für die Registrierung nicht erlaubt."
   },
   "NAV": {
     "HOME": "Startseite",
@@ -639,7 +640,8 @@
     "PASSKEY_SETUP_SUCCESS": "Passkey gespeichert. Beim nächsten Mal können Sie sich mit Passkey anmelden.",
     "PASSKEY_SETUP_CONTINUE": "Weiter",
     "PASSKEY_SETUP_FAILED": "Passkey konnte nicht registriert werden. Erneut versuchen oder ohne fortfahren.",
-    "PASSKEY_SETUP_SOFT_BANNER": "Richten Sie einen Passkey für die nächste Anmeldung ein."
+    "PASSKEY_SETUP_SOFT_BANNER": "Richten Sie einen Passkey für die nächste Anmeldung ein.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Beispiel- und andere reservierte E-Mail-Domains können nicht für die Registrierung verwendet werden."
   },
   "MENU": {
     "TITLE": "Speisekarte",

@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { contactEmailValidator } from '../shared/contact-validators';
+import { signupEmailValidator } from '../shared/contact-validators';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { QRCodeComponent } from 'angularx-qrcode';
@@ -181,6 +181,9 @@ const STARTER_DEFAULTS: StarterProductState[] = [
 
             @if (accountForm.get('email')?.touched && accountForm.get('email')?.errors?.['contactEmail']) {
               <div class="error-banner">{{ 'AUTH.INVALID_EMAIL' | translate }}</div>
+            }
+            @if (accountForm.get('email')?.touched && accountForm.get('email')?.errors?.['reservedEmailDomain']) {
+              <div class="error-banner">{{ 'AUTH.EMAIL_DOMAIN_NOT_ALLOWED' | translate }}</div>
             }
             @if (accountForm.get('password_confirm')?.touched && accountForm.errors?.['passwordMismatch']) {
               <div class="error-banner">{{ 'AUTH.PASSWORDS_DO_NOT_MATCH' | translate }}</div>
@@ -729,7 +732,7 @@ export class RegisterComponent implements OnInit {
       phone: ['', Validators.required],
       maps_url: [''],
       full_name: ['', Validators.required],
-      email: ['', [Validators.required, contactEmailValidator]],
+      email: ['', [Validators.required, signupEmailValidator]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       password_confirm: ['', Validators.required],
     },
