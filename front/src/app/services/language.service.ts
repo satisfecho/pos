@@ -1,17 +1,13 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { MoneyFormatService } from './format.service';
+import { DateFormatService } from './format.service';
 
+/** India product supported languages. */
 export const SUPPORTED_LANGUAGES = [
-  { code: 'en', label: 'English', locale: 'en-US' },
-  { code: 'es', label: 'Español', locale: 'es-ES' },
-  { code: 'ar', label: 'العربية', locale: 'ar-EG' },
-  { code: 'fr', label: 'Français', locale: 'fr-FR' },
-  { code: 'ca', label: 'Català', locale: 'ca-ES' },
-  { code: 'de', label: 'Deutsch', locale: 'de-DE' },
-  { code: 'bg', label: 'Български', locale: 'bg-BG' },
-  { code: 'zh-CN', label: '中文（简体）', locale: 'zh-CN' },
+  { code: 'en', label: 'English', locale: 'en-IN' },
   { code: 'hi', label: 'हिन्दी', locale: 'hi-IN' },
-  { code: 'ur', label: 'اردو', locale: 'ur-PK' },
+  { code: 'mr', label: 'मराठी', locale: 'mr-IN' },
 ] as const;
 
 export type LanguageCode = typeof SUPPORTED_LANGUAGES[number]['code'];
@@ -19,17 +15,19 @@ export type LanguageCode = typeof SUPPORTED_LANGUAGES[number]['code'];
 const LANG_STORAGE_KEY = 'pos_language';
 const DEFAULT_LANGUAGE: LanguageCode = 'en';
 
-// Languages written right-to-left. Extend this list when new RTL languages are added.
-const RTL_LANGUAGES: readonly LanguageCode[] = ['ur', 'ar'];
+// No RTL languages in India product (Urdu/Arabic removed)
+const RTL_LANGUAGES: readonly LanguageCode[] = [];
 
 @Injectable({
   providedIn: 'root'
 })
 export class LanguageService {
   private translate = inject(TranslateService);
+  private moneyFormat = inject(MoneyFormatService);
+  private dateFormat = inject(DateFormatService);
 
   currentLanguage = signal<LanguageCode>(DEFAULT_LANGUAGE);
-  currentLocale = signal<string>('en-US');
+  currentLocale = signal<string>('en-IN');
 
   constructor() {
     this.initializeLanguage();
@@ -68,7 +66,7 @@ export class LanguageService {
     this.applyLanguage(lang);
   }
 
-  /** Browser language tags for marketing locale preference (en|de|es). */
+  /** Browser language tags for marketing locale preference (en|hi|mr). */
   browserLanguages(): string[] {
     if (typeof navigator === 'undefined') return [];
     const nav = navigator as Navigator & { userLanguage?: string };
@@ -97,6 +95,10 @@ export class LanguageService {
     this.currentLanguage.set(normalizedLang);
     this.currentLocale.set(langConfig.locale);
 
+    // Sync format services
+    this.moneyFormat.setLocale(normalizedLang);
+    this.dateFormat.setLocale(normalizedLang);
+
     // Update document lang and dir attributes for accessibility and layout direction
     if (typeof document !== 'undefined') {
       document.documentElement.lang = normalizedLang;
@@ -104,7 +106,7 @@ export class LanguageService {
     }
   }
 
-  /** True when the current language is written right-to-left (e.g. Urdu). */
+  /** True when the current language is written right-to-left. */
   isRtl(): boolean {
     return RTL_LANGUAGES.includes(this.currentLanguage());
   }
@@ -123,8 +125,10 @@ export class LanguageService {
 
   /**
    * Normalize language codes from various formats:
-   * - zh, zh-Hans, zh_CN -> zh-CN
-   * - es-MX, es_ES -> es
+   * - zh, zh-Hans, zh_CN -> zh-CN (not supported, falls back to en)
+   * - es-MX, es_ES -> es (not supported, falls back to en)
+   * - hi, hi-IN -> hi
+   * - mr, mr-IN -> mr
    * - etc.
    */
   normalizeLanguageCode(lang: string): LanguageCode {
@@ -138,12 +142,7 @@ export class LanguageService {
     );
     if (directMatch) return directMatch.code;
 
-    // Chinese variants
-    if (lowerLang.startsWith('zh')) {
-      return 'zh-CN';
-    }
-
-    // Base language match (e.g., es-MX -> es)
+    // Base language match (e.g., hi-IN -> hi)
     const baseLang = lowerLang.split('-')[0];
     const baseMatch = SUPPORTED_LANGUAGES.find(
       l => l.code.toLowerCase() === baseLang || l.code.toLowerCase().startsWith(baseLang + '-')
@@ -179,16 +178,12 @@ export class LanguageService {
     }
   }
 
-  /**
-   * Format a number using the current locale
-   */
+  /** @deprecated Use MoneyFormatService.formatPaise instead. */
   formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
     return new Intl.NumberFormat(this.currentLocale(), options).format(value);
   }
 
-  /**
-   * Format currency using the current locale and specified currency code
-   */
+  /** @deprecated Use MoneyFormatService.formatPaiseWithCurrency instead. */
   formatCurrency(value: number, currencyCode: string): string {
     return new Intl.NumberFormat(this.currentLocale(), {
       style: 'currency',
@@ -197,9 +192,7 @@ export class LanguageService {
     }).format(value);
   }
 
-  /**
-   * Format a date using the current locale
-   */
+  /** @deprecated Use DateFormatService.formatDate instead. */
   formatDate(date: Date | string, options?: Intl.DateTimeFormatOptions): string {
     const dateObj = typeof date === 'string' ? new Date(date) : date;
     return new Intl.DateTimeFormat(this.currentLocale(), options).format(dateObj);
