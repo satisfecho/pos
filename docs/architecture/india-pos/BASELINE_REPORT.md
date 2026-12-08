@@ -1,4 +1,4 @@
-# India POS — Phase 0 Baseline Report
+# India POS - Phase 0 Baseline Report
 
 - **Repository:** `yashmagar02/pos` (fork), `upstream = satisfecho/pos` (read-only)
 - **Baseline commit:** `89f3dd3e4ffc155c9d75aba8759bd4c92c4d32d8`
@@ -58,7 +58,7 @@ Evidence: after dropping and recreating the `public` schema, `python -m app.migr
 `python -m app.seeds.bootstrap_demo` completed on tenant 1:
 
 - Tenant: `Demo Restaurant` (`public_slug = demo-restaurant`)
-- 10 demo products, tables `T01`–`T10`
+- 10 demo products, tables `T01`-`T10`
 - 49 demo orders, 37 reservations, 4 waiting-list entries
 - Courier user created from environment configuration
 
@@ -74,11 +74,11 @@ Full suite, first run:
 
 | Test | Failure | Root cause | Classification |
 |---|---|---|---|
-| `tests/test_customer_accounts.py::TestCustomerAccounts::test_register_login_me_orders` | slowapi raised `parameter 'response' must be an instance of starlette.responses.Response` | Endpoint returns a redirect; slowapi header injection expects the injected `response` object to be a Starlette `Response`. Reproduced only in the full-suite run. | Order/state dependent — passed on isolated re-run |
-| `tests/test_customer_display_invoice_email.py::TestCustomerDisplayInvoiceEmail::test_invoice_email_rejects_invalid` | `AssertionError: unexpectedly None` in `_take_away_table` | Test reads `select(Tenant).first()`; the development DB had no tenant row at that point in the suite. | Data-state dependent — passed after seeding |
-| `tests/test_customer_display_invoice_email.py::TestCustomerDisplayInvoiceEmail::test_set_invoice_email_on_active_order` | same as above | same as above | Data-state dependent — passed after seeding |
+| `tests/test_customer_accounts.py::TestCustomerAccounts::test_register_login_me_orders` | slowapi raised `parameter 'response' must be an instance of starlette.responses.Response` | Endpoint returns a redirect; slowapi header injection expects the injected `response` object to be a Starlette `Response`. Reproduced only in the full-suite run. | Order/state dependent - passed on isolated re-run |
+| `tests/test_customer_display_invoice_email.py::TestCustomerDisplayInvoiceEmail::test_invoice_email_rejects_invalid` | `AssertionError: unexpectedly None` in `_take_away_table` | Test reads `select(Tenant).first()`; the development DB had no tenant row at that point in the suite. | Data-state dependent - passed after seeding |
+| `tests/test_customer_display_invoice_email.py::TestCustomerDisplayInvoiceEmail::test_set_invoice_email_on_active_order` | same as above | same as above | Data-state dependent - passed after seeding |
 | `tests/test_password_reset.py::TestPasswordReset::test_confirm_updates_password_and_invalidates_token` | `InvalidRequestError: Instance '<User ...>' is not persistent within this Session` | The test refreshes an ORM instance on the test session after the endpoint's own session/transaction handling has detached or expired it. Test-harness session boundary, not an API behavior failure. | Deterministic |
-| `tests/test_tenant_mcp.py::TestTenantMcp::test_rate_limit_429` | `'56' != '30'` for `Retry-After` | Captured warning: `Rate limit storage unreachable - falling back to in-memory storage`. Redis was not reachable from that test process at that moment, so the window differed. | Environment dependent — passed on isolated re-run |
+| `tests/test_tenant_mcp.py::TestTenantMcp::test_rate_limit_429` | `'56' != '30'` for `Retry-After` | Captured warning: `Rate limit storage unreachable - falling back to in-memory storage`. Redis was not reachable from that test process at that moment, so the window differed. | Environment dependent - passed on isolated re-run |
 
 Isolated re-run of the four affected files after seeding and with Redis up:
 

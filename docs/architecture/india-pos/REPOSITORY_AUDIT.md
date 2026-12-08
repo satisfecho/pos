@@ -1,4 +1,4 @@
-# India POS — Repository Audit
+# India POS - Repository Audit
 
 - **Repository:** `yashmagar02/pos` (fork of `satisfecho/pos`)
 - **Audited commit:** `89f3dd3e4ffc155c9d75aba8759bd4c92c4d32d8` (`master`, front version `2.3.53`)
@@ -90,7 +90,7 @@ The services cover caching and queued cash orders. End-to-end offline ordering, 
 
 ## 10. Localization
 
-- Frontend: 10 bundles in `front/public/i18n/` — `en`, `es`, `ar`, `fr`, `ca`, `de`, `bg`, `zh-CN`, `hi`, `ur`.
+- Frontend: 10 bundles in `front/public/i18n/` - `en`, `es`, `ar`, `fr`, `ca`, `de`, `bg`, `zh-CN`, `hi`, `ur`.
 - **Hindi (`hi`) is present. Marathi (`mr`) is not.** `SUPPORTED_LANGUAGES` in `front/src/app/services/language.service.ts` has no `mr` entry, and there is no `mr.json`.
 - Backend user-facing strings live in `back/app/messages.py` with a `SUPPORTED_LANGUAGES` list in `back/app/language_service.py`; `hi` is present there too.
 - RTL support exists for Arabic and Urdu, which is useful evidence that the UI can handle non-Latin scripts.
@@ -162,6 +162,6 @@ These are audit findings, not approved features. They define where the fork must
 
 ## 17. Audit conclusion
 
-The codebase is a mature, feature-rich restaurant platform with sound primitives for this fork: integer money, per-tenant data, a real permission matrix, a working print pipeline, and a repeatable migration runner. The India work is concentrated in tax/invoicing, payments, localization, branding, and hardening of tenant isolation and offline behavior — not in rebuilding the core POS.
+The codebase is a mature, feature-rich restaurant platform with sound primitives for this fork: integer money, per-tenant data, a real permission matrix, a working print pipeline, and a repeatable migration runner. The India work is concentrated in tax/invoicing, payments, localization, branding, and hardening of tenant isolation and offline behavior - not in rebuilding the core POS.
 
 The virgin-database bootstrap defect found during this audit is documented and fixed in `BASELINE_REPORT.md`.
