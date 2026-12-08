@@ -877,13 +877,16 @@ app.include_router(
 # Reports (sales / revenue analysis)
 app.include_router(reports_router, prefix="/reports", tags=["Reports"])
 app.include_router(attendance_router, prefix="/reports", tags=["Reports"])
-app.include_router(platform_router, prefix="/platform", tags=["Platform"])
-app.include_router(platform_public_router, tags=["Platform"])
-app.include_router(
-    feature_digest_router, prefix="/platform", tags=["Platform - feature digest"]
-)
-app.include_router(feature_digest_public_router, tags=["Platform - feature digest"])
-app.include_router(saas_router, prefix="/saas", tags=["SaaS billing"])
+
+# Platform and SaaS routes are disabled in India edition
+if settings.product_edition != "india":
+    app.include_router(platform_router, prefix="/platform", tags=["Platform"])
+    app.include_router(platform_public_router, tags=["Platform"])
+    app.include_router(
+        feature_digest_router, prefix="/platform", tags=["Platform - feature digest"]
+    )
+    app.include_router(feature_digest_public_router, tags=["Platform - feature digest"])
+    app.include_router(saas_router, prefix="/saas", tags=["SaaS billing"])
 # Owner-only data export & tenant purge (GitHub #96)
 app.include_router(tenant_lifecycle_router, prefix="/tenant", tags=["Tenant lifecycle"])
 app.include_router(staff_contract_router, prefix="/staff-contracts", tags=["Staff contracts"])
@@ -3202,6 +3205,24 @@ def delete_promo(
 
 
 # ============ AUTH ============
+
+from functools import lru_cache
+
+def get_product_edition() -> str:
+    """Return the current product edition from settings."""
+    return settings.product_edition
+
+
+def require_not_india_edition():
+    """Dependency that rejects requests when product edition is 'india'."""
+    def _check():
+        if settings.product_edition == "india":
+            raise HTTPException(
+                status_code=404,
+                detail=api_error_payload("not_enabled_for_this_edition", "en"),
+            )
+        return True
+    return _check
 
 
 class OnboardingStarterProductItem(_BaseModel):

@@ -17,6 +17,7 @@ import { customerGuard } from './auth/customer.guard';
 import { platformGuard } from './auth/platform.guard';
 import { permissionGuard } from './auth/permission.guard';
 import { tablesCanvasCanDeactivate } from './tables/tables-canvas-deactivate.guard';
+import { platformPortalCanMatch, saasBillingCanMatch } from './brand/brand.guard';
 import {
   legacyMarketingRedirect,
   marketingLocaleActivate,
@@ -93,8 +94,10 @@ export const routes: Routes = [
   { path: 'blog/:slug', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
   { path: 'blog', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
   { path: 'manual-usuario', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
-  { path: 'register', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
-  { path: 'signup', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
+  // First-owner bootstrap: kept reachable when marketing is off; the backend
+  // only accepts it on a virgin deployment (zero users).
+  { path: 'register', loadComponent: () => import('./auth/register.component').then((m) => m.RegisterComponent) },
+  { path: 'signup', redirectTo: 'register', pathMatch: 'full' },
   { path: 'terms', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
   { path: 'privacy', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
   { path: 'orders', canActivate: [legacyMarketingRedirect], loadComponent: legacyMarketingStub },
@@ -105,6 +108,7 @@ export const routes: Routes = [
   {
     path: 'paywall',
     canActivate: [authGuard],
+    canMatch: [saasBillingCanMatch],
     loadComponent: () => import('./auth/paywall.component').then(m => m.PaywallComponent),
   },
   { path: 'provider/login', loadComponent: () => import('./provider/provider-login.component').then(m => m.ProviderLoginComponent) },
@@ -125,22 +129,24 @@ export const routes: Routes = [
   { path: 'customer/register', loadComponent: () => import('./customer/customer-register.component').then(m => m.CustomerRegisterComponent) },
   { path: 'customer/verify-email', loadComponent: () => import('./customer/customer-verify-email.component').then(m => m.CustomerVerifyEmailComponent) },
   { path: 'customer', canActivate: [customerGuard], loadComponent: () => import('./customer/customer-home.component').then(m => m.CustomerHomeComponent) },
-  // Platform operator portal (public auth + protected dashboard)
-  { path: 'platform/login', loadComponent: () => import('./platform/platform-login.component').then(m => m.PlatformLoginComponent) },
-  { path: 'platform/tenants/:tenantId', canActivate: [platformGuard], loadComponent: () => import('./platform/platform-tenant-detail.component').then(m => m.PlatformTenantDetailComponent) },
+  // Platform operator portal (public auth + protected dashboard). Not part of the India product.
+  { path: 'platform/login', canMatch: [platformPortalCanMatch], loadComponent: () => import('./platform/platform-login.component').then(m => m.PlatformLoginComponent) },
+  { path: 'platform/tenants/:tenantId', canMatch: [platformPortalCanMatch], canActivate: [platformGuard], loadComponent: () => import('./platform/platform-tenant-detail.component').then(m => m.PlatformTenantDetailComponent) },
   {
     path: 'platform/feature-digest',
+    canMatch: [platformPortalCanMatch],
     canActivate: [platformGuard],
     loadComponent: () =>
       import('./platform/platform-feature-digest.component').then((m) => m.PlatformFeatureDigestComponent),
   },
   {
     path: 'platform/settings',
+    canMatch: [platformPortalCanMatch],
     canActivate: [platformGuard],
     loadComponent: () =>
       import('./platform/platform-settings.component').then((m) => m.PlatformSettingsComponent),
   },
-  { path: 'platform', canActivate: [platformGuard], loadComponent: () => import('./platform/platform-dashboard.component').then(m => m.PlatformDashboardComponent) },
+  { path: 'platform', canMatch: [platformPortalCanMatch], canActivate: [platformGuard], loadComponent: () => import('./platform/platform-dashboard.component').then(m => m.PlatformDashboardComponent) },
   { path: 'menu/:token', loadComponent: () => import('./menu/menu.component').then(m => m.MenuComponent) },
   // Customer-facing counter / coffee-shop display (second screen; table token pairing) — #434
   {

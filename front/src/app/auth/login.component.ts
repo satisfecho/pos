@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy, computed } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -10,6 +10,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LegalLinksComponent } from '../shared/legal-links.component';
 import { resolveStaffHomePath } from '../shared/staff-home';
 import { LoginCaptchaFieldsComponent } from './login-captcha-fields.component';
+import { BrandService } from '../brand/brand.service';
 import {
   createPasskey,
   getPasskey,
@@ -185,18 +186,20 @@ import {
         }
 
         <div class="auth-actions-foot">
-          <span>{{ 'AUTH.DONT_HAVE_ACCOUNT' | translate }}</span>
-          <a routerLink="/register">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</a>
-          <span class="auth-foot-sep" aria-hidden="true">·</span>
+          @if (features().publicSignup) {
+            <span>{{ 'AUTH.DONT_HAVE_ACCOUNT' | translate }}</span>
+            <a routerLink="/register">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</a>
+            <span class="auth-foot-sep" aria-hidden="true">·</span>
+          }
           <a routerLink="/provider/login" data-testid="login-provider-login">{{ 'LANDING.PROVIDER_LOGIN' | translate }}</a>
           <span class="auth-foot-sep" aria-hidden="true">·</span>
           <a routerLink="/courier/login" data-testid="login-courier-login">{{ 'LANDING.COURIER_LOGIN' | translate }}</a>
           <span class="auth-foot-sep" aria-hidden="true">·</span>
           <a routerLink="/customer/login" data-testid="login-customer-login">{{ 'CUSTOMER_AUTH.TITLE' | translate }}</a>
-          <span class="auth-foot-sep" aria-hidden="true">·</span>
-          <a routerLink="/provider/register" data-testid="login-provider-register">{{ 'LANDING.REGISTER_AS_PROVIDER' | translate }}</a>
-          <span class="auth-foot-sep" aria-hidden="true">·</span>
-          <a href="mailto:support@satisfecho.de" data-testid="login-contact-us">{{ 'LANDING.CONTACT_US' | translate }}</a>
+          @if (supportEmail()) {
+            <span class="auth-foot-sep" aria-hidden="true">·</span>
+            <a [href]="'mailto:' + supportEmail()" data-testid="login-contact-us">{{ 'LANDING.CONTACT_US' | translate }}</a>
+          }
           @if (legalTermsUrl() || legalPrivacyUrl()) {
             <span class="auth-foot-sep" aria-hidden="true">·</span>
             <app-legal-links [inline]="true" [termsUrl]="legalTermsUrl()" [privacyUrl]="legalPrivacyUrl()" />
@@ -482,6 +485,10 @@ export class LoginComponent implements OnInit {
   private route = inject(ActivatedRoute);
   translate = inject(TranslateService);
   private apiErr = inject(ApiErrorMessageService);
+  private brand = inject(BrandService);
+
+  readonly features = computed(() => this.brand.features());
+  readonly supportEmail = computed(() => this.brand.supportEmail());
 
   legalTermsUrl = signal<string | null>(null);
   legalPrivacyUrl = signal<string | null>(null);

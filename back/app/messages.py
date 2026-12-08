@@ -8,6 +8,7 @@ MESSAGES = {
         "email_already_registered": "Email already registered",
         "invalid_email": "Invalid email address",
         "invalid_phone": "Invalid phone number",
+        "not_enabled_for_this_edition": "This feature is not available in the current product edition",
         "customer_name_required": "Customer name is required",
         "invalid_party_size": "Party size must be between 1 and 99",
         "waiting_list_contact_required": "Provide at least a phone number or an email address",

@@ -76,6 +76,13 @@ class Settings(BaseSettings):
     )
     stripe_currency: str = Field(default="eur", validation_alias="STRIPE_CURRENCY")
 
+    # Product edition: "satisfecho" (upstream SaaS) or "india" (single-restaurant fork)
+    product_edition: str = Field(
+        default="satisfecho",
+        validation_alias="PRODUCT_EDITION",
+        description="Edition identifier: satisfecho | india",
+    )
+
     # Platform SaaS paywall (restaurant signup monetization — not guest order Stripe keys)
     saas_paywall_enabled: bool = Field(
         default=False,

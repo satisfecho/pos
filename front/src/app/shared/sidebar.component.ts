@@ -15,6 +15,7 @@ import { StaffLayoutService } from '../services/staff-layout.service';
 import { ConnectivityService } from '../services/connectivity.service';
 import { OfflineOrderQueueService } from '../services/offline-order-queue.service';
 import { resolveStaffHomePath } from './staff-home';
+import { BrandService } from '../brand/brand.service';
 import {
   PASSKEY_SETUP_OFFER_KEY,
   PASSKEY_SETUP_SKIP_KEY,
@@ -50,9 +51,12 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
             data-testid="mobile-brand-home"
             (click)="closeSidebar()"
           >
-            <span class="header-org-name" [attr.title]="tenantOrgName()!" [attr.aria-label]="tenantOrgName()!">{{
-              tenantOrgName()
-            }}</span>
+            <span class="header-brand-name">{{ brand.shortName() }}</span>
+            @if (tenantOrgName()) {
+              <span class="header-org-name" [attr.title]="tenantOrgName()!" [attr.aria-label]="tenantOrgName()!">{{
+                tenantOrgName()
+              }}</span>
+            }
           </a>
         </div>
       </header>
@@ -81,7 +85,10 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
                 [attr.aria-label]="brandTitle()"
                 data-testid="sidebar-brand-home"
                 (click)="closeSidebar()"
-              >POS</a>
+              >
+                <img [src]="brand.config().logo.mark" [alt]="brand.shortName()" class="brand-mark" />
+                <span class="brand-text">{{ brand.shortName() }}</span>
+              </a>
               <app-language-picker appearance="icon" class="sidebar-lang"></app-language-picker>
             </div>
             <button
@@ -508,6 +515,8 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
       this.canViewSettings()
   );
 
+  private readonly brand = inject(BrandService);
+
   tenantOrgName = computed(() => this.api.tenantDisplayName()?.trim() ?? '');
 
   tenantId = computed(() => {
@@ -517,7 +526,8 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
 
   brandTitle = computed(() => {
     const org = this.tenantOrgName();
-    return org ? `POS (${org})` : 'POS';
+    const name = this.brand.productName();
+    return org ? `${name} (${org})` : name;
   });
 
   /** Brand home: table-first when opted in (#510); NAV.HOME stays /dashboard. */
