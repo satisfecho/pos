@@ -1,5 +1,9 @@
 from collections.abc import Generator
+import json
+from enum import Enum as PyEnum
 
+from sqlalchemy import DateTime, Enum as SAEnum, JSON, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from .settings import settings
@@ -22,8 +26,106 @@ engine = create_engine(
 )
 
 
+def _create_missing_native_enum_types() -> None:
+    """Create Postgres enum types declared with create_type=False.
+
+    Those types are normally created by SQL migrations, but create_all() needs them
+    before it can create the tables that use them. Without this, a virgin database
+    fails at startup with `type "..." does not exist`. checkfirst makes it a no-op
+    on databases where migrations already created the types.
+    """
+    from . import models as _models  # noqa: F401  (register SQLModel metadata)
+    from . import inventory_models as _inventory_models  # noqa: F401
+
+    created: set[str] = set()
+    for table in SQLModel.metadata.tables.values():
+        for column in table.columns:
+            type_ = column.type
+            if (
+                isinstance(type_, SAEnum)
+                and type_.native_enum
+                and not getattr(type_, "create_type", True)
+                and type_.name not in created
+            ):
+                type_.create(engine, checkfirst=True)
+                created.add(type_.name)
+
+
+def _python_default_literal(column) -> str | None:
+    """Render a column's Python-side default as a SQL literal, or None if not derivable."""
+    default = column.default
+    if default is None:
+        return None
+
+    value = default.arg
+    if callable(value):
+        # default_factory: support the patterns used in models.py
+        if isinstance(column.type, DateTime):
+            return "NOW()"
+        if value in (list, dict):
+            value = value()
+        else:
+            return None
+
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, PyEnum):
+        value = value.value
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, str):
+        return "'" + value.replace("'", "''") + "'"
+    if isinstance(value, (list, dict)):
+        literal = json.dumps(value).replace("'", "''")
+        if isinstance(column.type, (JSON, JSONB)):
+            return "'" + literal + "'::jsonb"
+    return None
+
+
+def _align_model_server_defaults() -> None:
+    """Give NOT NULL columns the DB default that their model declares.
+
+    create_all() only applies Python-side defaults, so a column created by it has no
+    database default. Migrations add defaults with `ADD COLUMN IF NOT EXISTS ... DEFAULT`,
+    which is skipped when create_all() already created the column. Raw-SQL seeds and any
+    direct INSERT then fail on NOT NULL columns. Setting the model default as the DB
+    default (idempotent, non-destructive) keeps both paths consistent.
+    """
+    with engine.begin() as conn:
+        existing = {
+            (row.table_name, row.column_name)
+            for row in conn.execute(
+                text(
+                    "SELECT table_name, column_name FROM information_schema.columns "
+                    "WHERE table_schema = 'public' AND column_default IS NOT NULL"
+                )
+            )
+        }
+        for table in SQLModel.metadata.tables.values():
+            for column in table.columns:
+                if (
+                    column.nullable
+                    or column.server_default is not None
+                    or (table.name, column.name) in existing
+                ):
+                    continue
+                literal = _python_default_literal(column)
+                if literal is None:
+                    continue
+                conn.execute(
+                    text(
+                        f'ALTER TABLE "{table.name}" '
+                        f'ALTER COLUMN "{column.name}" SET DEFAULT {literal}'
+                    )
+                )
+
+
 def create_db_and_tables() -> None:
+    _create_missing_native_enum_types()
     SQLModel.metadata.create_all(engine)
+    _align_model_server_defaults()
 
 
 def pool_capacity() -> int:

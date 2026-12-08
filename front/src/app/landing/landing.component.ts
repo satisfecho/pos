@@ -190,7 +190,7 @@ const HERO_SRCSET_JPG =
                 <a
                   class="landing-qr-demo__qr-link"
                   [routerLink]="['/public-menu', publicMenuRef(tenant)]"
-                  [attr.aria-label]="'LANDING.PUBLIC_MENU_QR_LINK_ARIA' | translate: { name: getTenantDisplayName(tenant) }"
+                  [attr.aria-label]="'LANDING.PUBLIC_MENU_QR_LINK_ARIA' | translate: { name: ('LANDING.RESTAURANT_DEMO_NAME' | translate) }"
                 >
                   <qrcode
                     [qrdata]="getPublicMenuUrl(tenant)"
@@ -203,7 +203,7 @@ const HERO_SRCSET_JPG =
               </figure>
 
               <div class="landing-qr-demo__content">
-                <p class="landing-qr-demo__label" data-testid="landing-tenant-name">{{ getTenantDisplayName(tenant) }}</p>
+                <p class="landing-qr-demo__label" data-testid="landing-tenant-name">{{ 'LANDING.RESTAURANT_DEMO_NAME' | translate }}</p>
                 <h2 id="landing-qr-demo-heading" class="landing-qr-demo__title">{{ 'LANDING.QR_DEMO_TITLE' | translate }}</h2>
                 <p class="landing-qr-demo__lede">{{ 'LANDING.QR_DEMO_LEDE' | translate }}</p>
                 <ol class="landing-qr-demo__steps">
@@ -1188,10 +1188,6 @@ export class LandingComponent implements OnInit, OnDestroy {
         this.loading.set(false);
       },
     });
-  }
-
-  getTenantDisplayName(_tenant: TenantSummary): string {
-    return this.translate.instant('LANDING.RESTAURANT_DEMO_NAME');
   }
 
   publicMenuRef(tenant: TenantSummary): string | number {

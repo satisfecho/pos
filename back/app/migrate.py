@@ -434,7 +434,14 @@ def main():
 
     migrations_dir = args.migrations_dir or (Path(__file__).parent.parent / "migrations")
     runner = MigrationRunner(migrations_dir)
-    
+
+    if not args.check:
+        # Bootstrap base schema on a virgin database (native enum types + tables).
+        # Migrations assume the base tables exist (e.g. 001 ALTERs `tenant`).
+        from .db import create_db_and_tables
+
+        create_db_and_tables()
+
     try:
         if args.sync_idempotent:
             runner.run_sync_idempotent()

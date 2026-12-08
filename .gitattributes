@@ -1,0 +1,4 @@
+# Shell scripts must keep LF line endings: they are executed inside Linux containers.
+# Without this, a Windows checkout (core.autocrlf=true) produces CRLF and the
+# container fails with "exec .../entrypoint.sh: no such file or directory".
+*.sh text eol=lf
