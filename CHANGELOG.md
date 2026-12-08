@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **001 preflight no longer re-opens archived security advisories (#566):** Agent-loop advisory dedupe now treats a `GHSA-…` as tracked when it appears under `agents2/tasks/done/` or on any GitHub issue with a `security-advisory:` marker, so published advisories like GHSA-x42g-6676-69cj stop forcing 001 every cycle after the fix task is archived.
+
 ### Changed
 
 - **Security advisory GHSA-x42g-6676-69cj published (#508):** Public advisory lists affected `< 2.3.12` and patched `2.3.12`; CVE requested; credit Intelliapp AS (skeetd). See `docs/SECURITY-REVIEW.md`.
