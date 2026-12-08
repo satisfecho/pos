@@ -71,6 +71,32 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Devanagari font stack for Hindi and Marathi — applied when document language is hi or mr */
+:lang(hi), :lang(mr) {
+  font-family: var(--font-devanagari);
+  line-height: 1.7; /* Slightly taller for Devanagari readability */
+}
+
+/* Ensure form controls also use the correct font stack per language */
+:lang(hi) input,
+:lang(hi) textarea,
+:lang(hi) select,
+:lang(mr) input,
+:lang(mr) textarea,
+:lang(mr) select {
+  font-family: var(--font-devanagari);
+}
+
+/* Prevent text-transform on Devanagari — it breaks conjuncts */
+:lang(hi), :lang(mr) {
+  text-transform: none !important;
+}
+
+/* Letter spacing for Devanagari — avoid Latin tracking */
+:lang(hi), :lang(mr) {
+  letter-spacing: normal !important;
+}
+
 a {
   color: var(--color-primary);
   text-decoration: none;
