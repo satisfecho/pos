@@ -139,6 +139,7 @@ No India-specific feature work was started.
 - **No git tags fetched:** `git describe --tags` returns nothing; the baseline is identified by commit and `package.json` version instead.
 - **Database volume is disposable in dev:** the baseline used a schema drop/recreate. Never run `docker compose down -v` on a database that matters.
 - **Test data:** running the full backend suite against the dev database can leave rows behind; re-seed if needed.
+- **Live schema reset:** dropping and recreating the schema while `pos-back` is running makes the newsletter and feature-digest background workers log transient `UndefinedTable` errors until the tables exist again. They recover on the next tick; it is not a startup defect.
 
 ## 10. Baseline acceptance
 
