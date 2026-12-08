@@ -70,7 +70,7 @@ Core POS (unchanged)          India GST Domain (new)          Legacy (retained)
 | `gst_document_line.line_total_paise` | paise | `taxable_value + tax_total` = `gross - discount` |
 | `gst_document.total_paise` | paise | `Σ line_total + round_off` = order's authoritative due |
 
-`price_basis = exclusive` is **display only** — never changes stored prices or `order_due_cents`.
+`price_basis = exclusive` is **display only** -- never changes stored prices or `order_due_cents`.
 
 ### 2.4 Rounding (Integer Arithmetic Only)
 
@@ -84,12 +84,12 @@ Core POS (unchanged)          India GST Domain (new)          Legacy (retained)
 
 **Persisted:** `issued`, `cancelled` only
 **Derived:** `printed` (print history), `credited` (linked credit notes)
-**Removed:** `amended` — corrections are cancellation or credit note + new document
+**Removed:** `amended` -- corrections are cancellation or credit note + new document
 
 ### 2.6 Numbering Integrity
 
 - Format: `{PREFIX}/{FY}/{NNNN}` (e.g., `INV/2026-2027/0042`)
-- Cancelled documents **keep their numbers** — sequence includes every allocated number
+- Cancelled documents **keep their numbers** -- sequence includes every allocated number
 - Allocation: `UPDATE ... RETURNING` in same transaction as insert
 - Integrity check verifies **every allocated number** (including cancelled):
   - `count(*) == next_number - 1`
@@ -296,22 +296,22 @@ M3a → M3b → M3c → M3d → M3e → M3f
 
 Before M3 implementation begins, the following must be recorded in the installation's configuration notes:
 
-1. ✅ **GST-01** — Applicable rate(s) for F&B service, ITC position
-2. ✅ **GST-02** — SAC/HSN codes for prepared food, beverages, packaged goods
-3. ✅ **GST-03** — Place of supply for dine-in, takeaway, delivery
-4. ✅ **GST-04** — Invoice series format, FY label, receipt as tax invoice
-5. ✅ **GST-08** — Pre-supply vs post-supply discount treatment
+1. ⏳ **GST-01** -- Applicable rate(s) for F&B service, ITC position
+2. ⏳ **GST-02** -- SAC/HSN codes for prepared food, beverages, packaged goods
+3. ⏳ **GST-03** -- Place of supply for dine-in, takeaway, delivery
+4. ⏳ **GST-04** -- Invoice series format, FY label, receipt as tax invoice
+5. ⏳ **GST-08** -- Pre-supply vs post-supply discount treatment
 
-Each requires written CA evidence (email/letter with CA registration number).
+Each requires written CA evidence (email/letter with CA registration number). **All five are pending -- no implementation until written answers received.**
 
 ---
 
 ## 10. Next Actions
 
-1. **Immediate** — Send CA decision register to Chartered Accountant
-2. **Parallel** — Begin M7 hardware/network discovery (independent of CA)
-3. **On CA reply** — Record answers, update decision register, begin M3a migrations
-4. **No CA reply** — Do not implement GST calculations; return explicit "not enabled" responses
+1. **Immediate** -- Send CA decision register to Chartered Accountant
+2. **Parallel** -- Begin M7 hardware/network discovery (independent of CA)
+3. **On CA reply** -- Record answers, update decision register, begin M3a migrations
+4. **No CA reply** -- Do not implement GST calculations; return explicit "not enabled" responses
 
 ---
 

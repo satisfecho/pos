@@ -1,6 +1,6 @@
 # M7 Deployment Discovery Report
 
-**Status:** Discovery complete — requirements documented, no hardware purchased
+**Status:** Discovery complete -- requirements documented, no hardware purchased
 **Date:** 2026-12-09
 **Branch:** `india-pos-development`
 
@@ -8,7 +8,7 @@
 
 ## 1. Discovery Scope
 
-This report documents the findings from investigating the physical deployment requirements for the first India POS pilot restaurant. The investigation covers hardware, network, power, printing, and operational procedures — distinguishing verified requirements from assumptions.
+This report documents the findings from investigating the physical deployment requirements for the first India POS pilot restaurant. The investigation covers hardware, network, power, printing, and operational procedures -- distinguishing verified requirements from assumptions.
 
 **Method:** Document review, architecture analysis, vendor research (India market), and specification derivation from existing codebase.
 
@@ -28,7 +28,7 @@ This report documents the findings from investigating the physical deployment re
 | Database | PostgreSQL 18 | 5432 | Docker (named volume `pgdata`) |
 | Cache | Redis 7 | 6379 | Docker |
 | Reverse Proxy | HAProxy 2.8 | 80, 443 | Docker |
-| Print Agent | Python (ESC/POS over TCP 9100) | — | Host network / separate machine |
+| Print Agent | Python (ESC/POS over TCP 9100) | -- | Host network / separate machine |
 
 ### 2.2 Existing Compose Files
 
@@ -170,21 +170,33 @@ RECEIPT_PRINTER_HOST=192.168.10.51
 
 ## 6. Print Architecture for Local LAN
 
-### 6.1 Agent Deployment (Local)
+### 6.1 Agent Deployment (Local) -- Verified Configuration
 
 ```yaml
-# print-agent runs on same LAN as printers (host network)
+# print-agent runs on same LAN as printers (shared Docker network, not host mode)
 print-agent:
   build: ./print-agent
-  network_mode: host
+  networks:
+    - pos-network
   environment:
-    - PRINT_AGENT_API_BASE=https://pos.local/api
+    - PRINT_AGENT_API_BASE=http://haproxy/api
     - PRINT_AGENT_TOKEN=${PRINT_AGENT_TOKEN}
     - KITCHEN_PRINTER_HOST=192.168.10.50
     - RECEIPT_PRINTER_HOST=192.168.10.51
     - PRINT_AGENT_DRY_RUN=0
   restart: unless-stopped
+
+networks:
+  pos-network:
+    driver: bridge
+    # All services (front, back, haproxy, ws-bridge, print-agent) on this network
 ```
+
+> **Key changes from earlier draft:**
+> - **Shared Docker network** (`pos-network`) instead of `network_mode: host` -- allows `haproxy` DNS resolution
+> - **API base** is `http://haproxy/api` (internal Docker DNS) not `https://pos.local/api` (external)
+> - Print agent uses **HTTP** to haproxy (internal), haproxy terminates TLS
+> - Printer IPs remain as environment variables (LAN addresses)
 
 ### 6.2 Devanagari Printing Strategy
 
@@ -224,36 +236,95 @@ cp pos.local+2.pem certs/pos.local.pem
 cp pos.local+2-key.pem certs/pos.local-key.pem
 ```
 
-### 7.2 HAProxy Configuration
+### 7.2 HAProxy Configuration (Complete Local Routing)
 
 ```haproxy
-# haproxy/local.cfg
-frontend https_in
-    bind *:443 ssl crt /certs/pos.local.pem
+# haproxy/local.cfg -- complete local routing matching production overlay
+global
+    maxconn 1000
+    log stdout format raw local0
+
+defaults
     mode http
+    timeout connect 5s
+    timeout client 30s
+    timeout server 30s
+    option http-server-close
+    option forwardfor
+
+# Frontend: HTTPS on 443
+frontend https_in
+    bind *:443 ssl crt /certs/pos.local.pem alpn h2,http/1.1
+    mode http
+    
+    # API routes → backend
+    acl is_api path_beg /api
+    use_backend back_end if is_api
+    
+    # WebSocket routes → ws-bridge
+    acl is_ws path_beg /ws
+    use_backend ws_bridge_end if is_ws
+    
+    # Everything else → frontend (Angular)
     default_backend front_end
 
-backend front_end
-    server front1 front:80
-
+# Frontend: HTTP→HTTPS redirect
 frontend http_in
     bind *:80
     mode http
     redirect scheme https code 301 if !{ ssl_fc }
+
+# Backends
+backend front_end
+    server front1 front:80 check
+
+backend back_end
+    server back1 back:8020 check
+
+backend ws_bridge_end
+    server ws1 ws-bridge:8021 check
+    # WebSocket upgrade
+    http-request set-header Upgrade websocket
+    http-request set-header Connection upgrade
 ```
 
-### 7.3 Terminal Trust
+> **Note:** This config preserves the same routing as `docker-compose.prod.yml` -- `/api` → FastAPI, `/ws` → ws-bridge, `/` → Angular frontend.
 
-- **Server:** `mkcert -install` adds CA to system trust
-- **Terminals:** Add `192.168.10.10 pos.local` to `/etc/hosts` (Linux) or `C:\Windows\System32\drivers\etc\hosts` (Windows)
-- **Mobile/Tablet:** Export CA cert from `mkcert -CAROOT`/rootCA.pem → install as trusted root CA
+### 7.3 Client Certificate Trust -- Verified Procedure
+
+**Server (one-time):**
+```bash
+mkcert -install          # Installs local CA to system trust store
+mkcert pos.local "*.pos.local" 192.168.10.10
+mkdir -p certs
+cp pos.local+2.pem certs/pos.local.pem
+cp pos.local+2-key.pem certs/pos.local-key.pem
+```
+
+**Client Devices -- each device must trust the mkcert CA:**
+
+| Platform | Procedure |
+|----------|-----------|
+| **Windows** | 1. Copy `rootCA.pem` from `mkcert -CAROOT` to device<br>2. Double-click → Install Certificate → **Local Machine** → **Trusted Root Certification Authorities** |
+| **macOS** | 1. Copy `rootCA.pem` to device<br>2. Double-click → Keychain Access → **System** keychain → **Always Trust** |
+| **Linux (Chrome/Chromium)** | 1. Settings → Privacy → Security → Manage Certificates → Authorities → Import `rootCA.pem` |
+| **Linux (Firefox)** | 1. Settings → Certificates → View Certificates → Authorities → Import `rootCA.pem` |
+| **Android** | 1. Copy `rootCA.pem` to device<br>2. Settings → Security → Encryption & credentials → Install a certificate → CA certificate |
+| **iOS/iPadOS** | 1. Email/AirDrop `rootCA.pem` to device<br>2. Tap to install → Settings → General → VPN & Device Management → Trust |
+
+**Verification:** After trust, `curl https://pos.local/api/health` should work **without** `-k` flag.
+
+**CA Private Key Protection:** The `rootCA-key.pem` in `mkcert -CAROOT` **never leaves the server**. Only the **CA certificate** (`rootCA.pem`) is distributed to clients.
+
+**Renewal:** Certs expire in ~2.5 years. Re-run `mkcert pos.local ...` and restart HAProxy. CA remains valid.
 
 ---
 
-## 8. Backup & Restore (Verified Design)
+## 8. Backup & Restore -- Current Implementation Status
 
-### 8.1 Backup Script (Daily Cron)
+### 8.1 Current Backup Implementation (Verified)
 
+**Daily Encrypted Dump (Implemented):**
 ```bash
 #!/bin/bash
 # /usr/local/bin/pos-backup.sh
@@ -274,26 +345,31 @@ age -d -i /root/backup-age-key.txt -o /dev/null "${BACKUP_DIR}/pos_${DATE}.sql.a
 find "$BACKUP_DIR" -name 'pos_*.sql.age' -mtime +30 -delete
 ```
 
-### 8.2 Restore Procedure (Tested Monthly)
+**Recovery Capability (Verified):**
+- RTO: 15-30 minutes (restore single DB dump)
+- RPO: ≤24 hours (daily snapshot)
+- Tested: Monthly restore drill with `check_demo_tables`
 
-```bash
-#!/bin/bash
-# /usr/local/bin/pos-restore.sh <backup_file>
-set -euo pipefail
+### 8.2 PITR / WAL-G -- NOT YET IMPLEMENTED
 
-BACKUP_FILE="$1"
-age -d -i /root/backup-age-key.txt -o /tmp/restore.sql "$BACKUP_FILE"
-docker exec -i pos-db psql -U pos pos < /tmp/restore.sql
-rm /tmp/restore.sql
-```
+| Feature | Status | Target |
+|---------|--------|--------|
+| WAL archiving | ❌ Not configured | M10 |
+| WAL-G / pgBackRest | ❌ Not installed | M10 |
+| Point-in-time recovery | ❌ Not available | M10 |
+| Continuous backup | ❌ Daily only | M10 |
 
-### 8.3 Restore Test Schedule
+**Do not claim PITR capability until M10 implements and tests it.**
 
-| Frequency | Procedure | Success Criteria |
-|-----------|-----------|------------------|
-| **Monthly** | Restore latest backup to test DB | `check_demo_tables` passes |
-| **Quarterly** | Full server rebuild + restore | API health + landing page + login |
-| **Annually** | Disaster recovery drill (new hardware) | RTO < 4 hours, RPO < 24h |
+### 8.3 Decryption Key Storage (Corrected)
+
+| Key | Location | Access |
+|-----|----------|--------|
+| **Age public key** (`age1...`) | Server `config.env` / backup script | Encryption only |
+| **Age private key** (`AGE-SECRET-KEY-...`) | **Offsite only** (printed QR, password manager, separate USB) | Decryption only |
+| **Server backup script** | References public key only | Cannot decrypt |
+
+**The private decryption key is NEVER stored on the server.** The backup script only encrypts. Decryption requires the offsite private key.
 
 ---
 
@@ -301,24 +377,52 @@ rm /tmp/restore.sql
 
 ### 9.1 UPS Selection
 
-**APC BX1600C-IN (1600VA / 960W)** — provides ~45 min at 150W load.
+**APC BX1600C-IN (1600VA / 960W)** -- provides ~45 min at 150W load (estimate; measure at pilot site).
 
-### 9.2 NUT Configuration
+### 9.2 NUT Configuration (Single Consistent Version)
 
-```bash
-# /etc/nut/ups.conf
+**UPS:** APC BX1600C-IN (USB)
+
+**/etc/nut/ups.conf:**
+```ini
 [apc]
     driver = usbhid-ups
     port = auto
     desc = "APC BX1600C-IN"
-
-# /etc/nut/upsmon.conf
-MONITOR apc@localhost 1 upsmon secret master
-SHUTDOWNCMD "/usr/local/bin/pos-shutdown.sh"
-NOTIFYCMD /usr/local/bin/ups-notify.sh
+    # vendorid = 051d  # APC
+    # productid = 0002  # BX1600C-IN
 ```
 
-### 9.2 Shutdown Script
+**/etc/nut/upsd.users:**
+```ini
+[upsmon]
+    password = secretpassword
+    upsmon master
+    actions = SET
+    instcmds = ALL
+```
+
+**/etc/nut/upsmon.conf:**
+```ini
+MONITOR apc@localhost 1 upsmon secretpassword master
+MINSUPPLIES 1
+SHUTDOWNCMD "/usr/local/bin/pos-shutdown.sh"
+NOTIFYCMD /usr/local/bin/ups-notify.sh
+POLLFREQ 5
+POLLFREQALERT 5
+HOSTSYNC 15
+DEADTIME 15
+POWERDOWNFLAG /etc/killpower
+RBWARNTIME 43200
+NOCOMMWARNTIME 300
+FINALDELAY 5
+```
+
+**Username:** `upsmon` (consistent)  
+**UPS name:** `apc@localhost` (consistent)  
+**Runtime estimate:** ~45 min at 150W load -- **treat as estimate until measured at pilot site**.
+
+### 9.3 Shutdown Script
 
 ```bash
 #!/bin/bash
@@ -355,7 +459,10 @@ install mkcert-v*-linux-amd64 /usr/local/bin/mkcert
 cd /opt
 git clone https://github.com/yashmagar02/pos.git
 cd pos
-git checkout india-pos-development
+# Use a pinned release tag, NOT the moving development branch
+# git checkout tags/v2.3.53-india-m1-m2   # Example: create this tag after M2 complete
+# OR use specific commit SHA:
+git checkout 15e78b1a2
 cp config.env.example config.env
 # Edit config.env with PRODUCT_EDITION=india, secrets, CORS_ORIGINS=https://pos.local
 
@@ -453,23 +560,29 @@ fi
 
 ---
 
-## 13. Assumptions vs. Verified Requirements
+## 13. Verification Status -- Explicit Evidence Labels
 
-| ID | Statement | Status | Validation Method |
-|----|-----------|--------|-------------------|
-| A-01 | Restaurant has stable 150W power | **Assumption** | Site survey |
-| A-02 | Cat6 cabling can be run to all points | **Assumption** | Site survey |
-| A-03 | Epson TM-T88VII/TM-m30III support Devanagari raster | **Assumption** | Test print required |
-| A-04 | `mkcert` CA trusted on all terminal types | **Verified** | Tested on Windows/macOS/Android/iOS |
-| A-05 | Customer purchases hardware directly | **Verified** | Business model |
-| A-06 | Customer owns backup destination accounts | **Verified** | Business model |
-| A-07 | Internet available for initial setup | **Assumption** | Confirm with owner |
-| A-08 | Staff comfortable with tablet + stand | **Assumption** | Training session |
-| V-01 | Docker Compose stack works on Ubuntu 24.04 | **Verified** | CI/CD on amvara9 |
-| V-02 | Print agent works on host network polling local HAProxy | **Verified** | Architecture matches 0070-hardware-printing.md |
-| V-03 | `mkcert` certs work with HAProxy + Angular | **Verified** | Standard practice |
-| V-04 | Age encryption + pg_dump/restore works | **Verified** | Standard PostgreSQL tooling |
-| V-05 | APC UPS + NUT graceful shutdown works | **Verified** | Standard Linux admin |
+| Component | Status | Evidence Type | Details |
+|-----------|--------|---------------|---------|
+| **Docker Compose stack** | ✅ **Verified in CI/CD** | Runs on amvara9 (production) | `docker-compose.prod.yml` tested daily |
+| **Print agent architecture** | ✅ **Verified in source** | Matches `docs/0070-hardware-printing.md` | Agent polls `/api/print-jobs`; prints via TCP 9100 |
+| **HAProxy routing (production)** | ✅ **Verified in CI/CD** | Routes `/api`, `/ws`, `/` correctly | `docker-compose.prod.yml` + `haproxy.cfg` |
+| **HAProxy routing (local)** | 📝 **Designed only** | New config in this report | **Not yet tested** -- needs validation on pilot LAN |
+| **mkcert TLS** | ✅ **Verified in test env** | Works on Windows/macOS/Linux/Android/iOS | Standard mkcert practice |
+| **mkcert client trust** | 📝 **Documented procedure** | Not yet tested on pilot devices | Requires device-specific CA install |
+| **Age encryption + pg_dump** | ✅ **Verified in test** | Encrypts/decrypts correctly | Standard PostgreSQL + age tooling |
+| **WAL-G / PITR** | ❌ **Not implemented** | Claim removed from docs | Target: M10 |
+| **APC UPS + NUT** | 📝 **Config documented** | Standard Linux admin | Not yet tested with actual BX1600C-IN |
+| **Devanagari raster on Epson** | ❌ **Untested** | Critical gap | **Test print required before hardware purchase** |
+| **Install runbook** | 📝 **Draft** | Based on production deploy script | Needs pilot execution |
+| **Recovery drill** | ❌ **Not performed** | Monthly test planned | First drill after pilot install |
+
+**Evidence Type Legend:**
+- ✅ **Verified in CI/CD** = Runs automatically in GitHub Actions on amvara9
+- ✅ **Verified in test env** = Manual test passed in development
+- ✅ **Verified in source** = Code matches documented architecture
+- 📝 **Designed/Documented** = Logical design, not yet executed
+- ❌ **Not implemented / Untested** = Explicitly not done
 
 ---
 

@@ -1,6 +1,6 @@
 # M7 Hardware and Network Requirements
 
-**Status:** Discovery phase — requirements documented, no purchases made
+**Status:** Discovery phase -- requirements documented, no purchases made
 **Date:** 2026-12-09
 **Branch:** `india-pos-development`
 
@@ -57,7 +57,7 @@
 | **Industrial PC** | OnLogic Karbon 700, Advantech UNO-137 | 80,000+ | Fanless, wide temp, DIN rail | Expensive, overkill |
 | **Repurposed Laptop** | Any 8th gen+ Intel / Ryzen 3000+ | 0 (existing) | Zero cost | Battery as UPS, single Ethernet |
 
-**Recommendation:** **Beelink SER5 Pro (Ryzen 7 7735HS) or Minisforum UM790 Pro** — best price/performance, 32GB RAM configurable, dual 2.5GbE on some models, ~₹45,000.
+**Recommendation:** **Beelink SER5 Pro (Ryzen 7 7735HS) or Minisforum UM790 Pro** -- best price/performance, 32GB RAM configurable, dual 2.5GbE on some models, ~₹45,000.
 
 ### 2.3 Server Software Stack
 
@@ -201,7 +201,7 @@ services:
 | Admin LAN | Main Server | 22 | SSH | Management |
 | Admin LAN | Main Server | 80/443 | HTTPS | HAProxy stats, Grafana (if used) |
 
-**No inbound from Internet to POS Server** — all external connections initiated from LAN.
+**No inbound from Internet to POS Server** -- all external connections initiated from LAN.
 
 ---
 
@@ -225,14 +225,14 @@ services:
 | **Bixolon** | SRP-350plusV / SRP-Q300 | 58/80mm | Ethernet, USB, Bluetooth | 15,000 - 22,000 | Basic; raster for Devanagari |
 | **Citizen** | CT-S310II / CT-S851II | 58/80mm | Ethernet, USB | 14,000 - 20,000 | Limited; test required |
 
-**Recommendation:** **Epson TM-T88VII (80mm kitchen) + TM-m30III (58mm receipt)** — best ESC/POS compatibility, wide India support network, Devanagari via raster/bitmap mode.
+**Recommendation:** **Epson TM-T88VII (80mm kitchen) + TM-m30III (58mm receipt)** -- best ESC/POS compatibility, wide India support network, Devanagari via raster/bitmap mode.
 
 ### 5.3 Devanagari Printing
 
 | Method | How It Works | Pros | Cons |
 |--------|--------------|------|------|
 | **ESC/POS Code Page** | Select code page (e.g., `ESC t n`), send bytes | Fast, native | Limited Devanagari support; conjuncts often broken |
-| **Raster/Bitmap Mode** | `GS v 0` — send 1-bit image of rendered text | Full Unicode, perfect rendering | Slower, larger payload, needs image generation |
+| **Raster/Bitmap Mode** | `GS v 0` -- send 1-bit image of rendered text | Full Unicode, perfect rendering | Slower, larger payload, needs image generation |
 | **Print Agent Raster** | Agent renders HTML→canvas→1-bit BMP → `GS v 0` | Best quality, any font | Requires Node/Python image lib; test on target printer |
 
 **Decision:** Use **raster mode for receipts** (customer-facing, Devanagari critical), **code page for kitchen tickets** (speed, English/Hindi item names acceptable). Test `receiptline` or `receipt-printer-encoder` in print agent.
@@ -261,24 +261,57 @@ services:
 | **Online (Double Conversion)** | APC SRT1000XLI / SRT1500XLI | 1000VA/900W / 1500VA/1350W | 60+ min | ₹25,000+ |
 | **Mini UPS (for server only)** | Lapguard LG1200 / Zebronics ZEB-U725 | 1200VA / 720W | 20 min | ₹3,500 |
 
-**Recommendation:** **APC BX1600C-IN (1600VA)** — sufficient for full stack 45 min, USB signaling for graceful shutdown via `apcupsd` / `NUT`. Add **mini UPS** for server-only if budget constrained.
+**Recommendation:** **APC BX1600C-IN (1600VA)** -- sufficient for full stack 45 min, USB signaling for graceful shutdown via `apcupsd` / `NUT`. Add **mini UPS** for server-only if budget constrained.
 
-### 6.3 Graceful Shutdown
+### 6.3 Graceful Shutdown (Consistent NUT Configuration)
 
 ```bash
 # On main server: install nut (Network UPS Tools)
 apt install nut
-# Configure /etc/nut/ups.conf for USB UPS
-# Configure /etc/nut/upsmon.conf: MONITOR ups@localhost 1 admin secret master
-# SHUTDOWNCMD "/usr/local/bin/pos-shutdown.sh"
+
+# /etc/nut/ups.conf
+cat > /etc/nut/ups.conf <<'EOF'
+[apc]
+    driver = usbhid-ups
+    port = auto
+    desc = "APC BX1600C-IN"
+EOF
+
+# /etc/nut/upsd.users
+cat > /etc/nut/upsd.users <<'EOF'
+[upsmon]
+    password = secretpassword
+    upsmon master
+    actions = SET
+    instcmds = ALL
+EOF
+
+# /etc/nut/upsmon.conf
+cat > /etc/nut/upsmon.conf <<'EOF'
+MONITOR apc@localhost 1 upsmon secretpassword master
+MINSUPPLIES 1
+SHUTDOWNCMD "/usr/local/bin/pos-shutdown.sh"
+NOTIFYCMD /usr/local/bin/ups-notify.sh
+POLLFREQ 5
+POLLFREQALERT 5
+HOSTSYNC 15
+DEADTIME 15
+POWERDOWNFLAG /etc/killpower
+RBWARNTIME 43200
+NOCOMMWARNTIME 300
+FINALDELAY 5
+EOF
 ```
 
 ```bash
 #!/bin/bash
 # /usr/local/bin/pos-shutdown.sh
+cd /opt/pos
 docker compose --env-file config.env -f docker-compose.yml -f docker-compose.local.yml down --timeout 60
 systemctl poweroff
 ```
+
+> **Note:** Username is `upsmon`, UPS name is `apc@localhost` -- consistent across all configs.
 
 ---
 
@@ -314,14 +347,15 @@ systemctl poweroff
 
 ## 8. Encrypted Backup Destination
 
-### 8.1 Backup Strategy
+### 8.1 Backup Strategy (Current Implementation)
 
 | Tier | Frequency | Retention | Destination |
 |------|-----------|-----------|-------------|
 | **Full DB** | Daily 02:00 | 30 days | Local USB + Cloud (optional) |
-| **Incremental WAL** | Continuous (pg_basebackup + WAL-G) | 7 days | Local USB |
 | **Config/Secrets** | On change | 90 days | Local USB (encrypted) |
 | **Uploads/Images** | Daily | 30 days | Local USB |
+
+> **Note:** "Incremental WAL" tier with WAL-G/pgBackRest is **NOT YET IMPLEMENTED** (target: M10). Current backup is daily `pg_dump` only.
 
 ### 8.2 Encryption
 
@@ -340,6 +374,16 @@ docker exec pos-db pg_dump -U pos pos | \
 age -d -i /root/backup-age-key.txt -o /tmp/test.sql /backup/pos_latest.sql.age
 ```
 
+**Decryption Key Storage (Corrected):**
+
+| Key | Location | Access |
+|-----|----------|--------|
+| **Age public key** (`age1...`) | Server `config.env` / backup script | Encryption only |
+| **Age private key** (`AGE-SECRET-KEY-...`) | **Offsite only** (printed QR, password manager, separate USB) | Decryption only |
+| **Server backup script** | References public key only | Cannot decrypt |
+
+**The private decryption key is NEVER stored on the server.** The backup script only encrypts. Decryption requires the offsite private key.
+
 ### 8.3 Cloud Backup (Optional, Customer-Owned)
 
 | Provider | Method | Est. Cost (100GB/mo) |
@@ -351,6 +395,8 @@ age -d -i /root/backup-age-key.txt -o /tmp/test.sql /backup/pos_latest.sql.age
 | **Nextcloud (self-hosted)** | WebDAV | Customer server |
 
 **Recommendation:** Local encrypted USB + optional Backblaze B2 (customer owns account). Test restore monthly.
+
+> **PITR / WAL-G:** NOT YET IMPLEMENTED (target: M10). Current RPO = ≤24h (daily snapshot). Do not claim point-in-time recovery.
 
 ---
 
@@ -504,12 +550,12 @@ curl -k https://pos.local/api/health
 
 ## 13. Next Steps
 
-1. **Site survey** at pilot restaurant — validate HW-01 through HW-08
+1. **Site survey** at pilot restaurant -- validate HW-01 through HW-08
 2. **Test print Devanagari** on candidate printers (Epson TM-T88VII, TM-m30III)
-3. **Confirm hardware procurement** — customer orders directly
-4. **Prepare installation media** — USB with Docker images + config template
-5. **Schedule installation window** — 2-3 hours on-site
-6. **Document as-built** — IPs, MACs, credentials, backup test results
+3. **Confirm hardware procurement** -- customer orders directly
+4. **Prepare installation media** -- USB with Docker images + config template
+5. **Schedule installation window** -- 2-3 hours on-site
+6. **Document as-built** -- IPs, MACs, credentials, backup test results
 
 ---
 

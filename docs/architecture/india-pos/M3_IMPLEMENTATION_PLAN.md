@@ -25,7 +25,7 @@
 
 ## 2. Detailed Work Breakdown
 
-### M3a — Database Schema & Migrations
+### M3a -- Database Schema & Migrations
 
 #### 2.1 New Tables (Migration 1)
 
@@ -71,11 +71,10 @@ CREATE TABLE gst_rate (
     reverse_charge boolean NOT NULL DEFAULT false,
     effective_from date NOT NULL,
     effective_to date,
-    created_at timestamptz NOT NULL DEFAULT now()
+    created_at timestamptz NOT NULL DEFAULT now(),
+    -- Unique per tenant per effective period (allows rate history with same code)
+    UNIQUE (tenant_id, code, effective_from)
 );
-
-CREATE UNIQUE INDEX ux_gst_rate_tenant_code
-    ON gst_rate (tenant_id, code);
 ```
 
 ```sql
@@ -102,7 +101,8 @@ CREATE TABLE product_gst_profile (
     effective_from date NOT NULL,
     effective_to date,
     created_at timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (tenant_id, product_id)
+    -- Unique per tenant per product per effective period (allows GST profile history)
+    UNIQUE (tenant_id, product_id, effective_from)
 );
 ```
 
@@ -245,14 +245,14 @@ CREATE INDEX ix_orderitem_tenant_gst ON orderitem (tenant_id, gst_rate_id);
 
 ---
 
-### M3b — GST Calculator Service
+### M3b -- GST Calculator Service
 
 **Location:** `back/app/gst_calculator.py`
 
 #### 2.1 Core Functions
 
 ```python
-# Integer arithmetic only — no float, no Decimal
+# Integer arithmetic only -- no float, no Decimal
 def round_half_away(numerator: int, denominator: int) -> int:
     """Round half away from zero on magnitude."""
     sign = -1 if numerator < 0 else 1
@@ -270,13 +270,30 @@ def extract_tax_inclusive(net_paise: int, total_rate_bp: int) -> tuple[int, int]
 
 def compute_components(taxable_paise: int, cgst_bp: int, sgst_bp: int,
                        igst_bp: int, cess_bp: int) -> tuple[int, int, int, int, int]:
-    """Return (cgst, sgst, igst, cess, tax_total). All in paise."""
+    """
+    Compute tax components per the documented rule:
+    1. Cess is computed FIRST on taxable value (round half away from zero)
+    2. Remaining tax = taxable * (cgst_bp + sgst_bp + igst_bp) / 10000
+    3. For intra-state: CGST = floor(remaining/2), SGST = remaining - CGST
+       For inter-state: IGST = remaining
+    """
+    # 1. Cess first (computed on taxable value)
     cess = round_half_away(taxable_paise * cess_bp, 10000)
-    remaining = (taxable_paise * (cgst_bp + sgst_bp + igst_bp)) // 10000 - cess
-    # Actually: tax_total = sum of components; compute per component
-    cgst = round_half_away(taxable_paise * cgst_bp, 10000)
-    sgst = round_half_away(taxable_paise * sgst_bp, 10000)
-    igst = round_half_away(taxable_paise * igst_bp, 10000)
+    
+    # 2. Remaining rate (total minus cess)
+    remaining_rate_bp = cgst_bp + sgst_bp + igst_bp
+    
+    # 3. Remaining tax amount (exact, no independent rounding)
+    if igst_bp:  # Inter-state
+        igst = round_half_away(taxable_paise * igst_bp, 10000)
+        cgst = sgst = 0
+    else:  # Intra-state
+        # Split on magnitude, then reapply sign
+        remaining = round_half_away(taxable_paise * (cgst_bp + sgst_bp), 10000)
+        cgst = remaining // 2
+        sgst = remaining - cgst
+        igst = 0
+    
     tax_total = cgst + sgst + igst + cess
     return cgst, sgst, igst, cess, tax_total
 
@@ -286,14 +303,10 @@ def compute_line(net_paise: int, cgst_bp: int, sgst_bp: int,
     total_bp = cgst_bp + sgst_bp + igst_bp + cess_bp
     taxable, tax_total = extract_tax_inclusive(net_paise, total_bp)
     cgst, sgst, igst, cess, _ = compute_components(taxable, cgst_bp, sgst_bp, igst_bp, cess_bp)
-    # Adjust for rounding drift
-    actual_total = cgst + sgst + igst + cess
-    if actual_total != tax_total:
-        # Absorb difference in SGST (or IGST for inter-state)
-        if igst_bp:
-            igst += tax_total - actual_total
-        else:
-            sgst += tax_total - actual_total
+    
+    # Verify sum invariant
+    assert cgst + sgst + igst + cess == tax_total, (taxable, tax_total, cgst, sgst, igst, cess)
+    
     return {
         'taxable_value_paise': taxable,
         'tax_total_paise': tax_total,
@@ -344,11 +357,17 @@ def test_with_cess():
     assert res['cess_paise'] == 1200
     assert res['cgst_paise'] == 1400
     assert res['sgst_paise'] == 1400
+
+def test_tie_rounding():
+    """Half paise rounds away from zero."""
+    # 2.5 paise -> 3 (away from zero)
+    assert round_half_away(25, 10) == 3
+    assert round_half_away(-25, 10) == -3
 ```
 
 ---
 
-### M3c — Rate & Profile Management API
+### M3c -- Rate & Profile Management API
 
 **Router:** `back/app/gst_routes.py`
 
@@ -377,7 +396,7 @@ def test_with_cess():
 
 ---
 
-### M3d — Invoice & Credit Note Service
+### M3d -- Invoice & Credit Note Service
 
 **Service:** `back/app/gst_invoice_service.py`
 
@@ -387,14 +406,16 @@ def test_with_cess():
 def issue_invoice(
     session: Session,
     tenant_id: int,
+    user_id: int,
     order_id: int | None = None,
     order_payment_id: int | None = None,
-    user_id: int
 ) -> GstDocument:
     """
     Idempotent: keyed by (tenant_id, order_id) or (tenant_id, order_payment_id).
     Returns existing document if already issued.
+    Exactly one of order_id or order_payment_id must be provided.
     """
+    assert (order_id is None) != (order_payment_id is None), "Exactly one of order_id or order_payment_id required"
     # 1. Validate India mode enabled
     # 2. Load order + items with GST profiles
     # 3. Verify all items have GST profile
@@ -443,13 +464,13 @@ def cancel_document(
     - Only within same financial period
     - Status -> 'cancelled', set cancelled_at, cancelled_reason
     - Document keeps its number (integrity check must pass)
-    - No financial reversal — use credit note for that
+    - No financial reversal -- use credit note for that
     """
 ```
 
 ---
 
-### M3e — Series & Numbering
+### M3e -- Series & Numbering
 
 **Service:** `back/app/gst_series_service.py`
 
@@ -478,7 +499,7 @@ def run_integrity_check(session: Session, tenant_id: int) -> list[IntegrityIssue
 
 ---
 
-### M3f — GST Reports
+### M3f -- GST Reports
 
 **Router:** `back/app/gst_report_routes.py`
 
@@ -496,7 +517,7 @@ def run_integrity_check(session: Session, tenant_id: int) -> list[IntegrityIssue
 
 ---
 
-### M3g — Integration & UI
+### M3g -- Integration & UI
 
 | Task | Description |
 |------|-------------|
