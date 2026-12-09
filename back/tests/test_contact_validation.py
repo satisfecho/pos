@@ -1,6 +1,12 @@
 import pytest
 
-from app.contact_validation import normalize_email_address, normalize_phone_e164
+from app.contact_validation import (
+    ensure_signup_email_domain_allowed,
+    is_reserved_email_domain,
+    normalize_email_address,
+    normalize_phone_e164,
+    normalize_signup_email,
+)
 
 
 def test_normalize_email_accepts_common():
@@ -12,6 +18,45 @@ def test_normalize_email_rejects_garbage():
         normalize_email_address("not-an-email")
     with pytest.raises(ValueError):
         normalize_email_address("")
+
+
+@pytest.mark.parametrize(
+    "email",
+    [
+        "user@example.com",
+        "User@Example.NET",
+        "a@example.org",
+        "x@mail.example.com",
+        "a@foo.test",
+        "a@bar.invalid",
+        "a@baz.localhost",
+        "a@qux.example",
+    ],
+)
+def test_reserved_email_domains_detected(email):
+    assert is_reserved_email_domain(email) is True
+    with pytest.raises(ValueError, match="email_domain_not_allowed"):
+        ensure_signup_email_domain_allowed(email)
+
+
+@pytest.mark.parametrize(
+    "email",
+    [
+        "owner@amvara.de",
+        "user@myexample.com",
+        "user@example.amvara.de",
+        "user@notexample.org",
+    ],
+)
+def test_non_reserved_email_domains_allowed(email):
+    assert is_reserved_email_domain(email) is False
+    ensure_signup_email_domain_allowed(email)
+
+
+def test_normalize_signup_email_prefers_reserved_code():
+    with pytest.raises(ValueError, match="email_domain_not_allowed"):
+        normalize_signup_email("guest@foo.test")
+    assert normalize_signup_email("  Ok@Amvara.DE ") == "Ok@amvara.de"
 
 
 def test_normalize_phone_es_mobile():

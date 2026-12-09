@@ -18,7 +18,11 @@ from . import owner_signup as owner_signup_svc
 from . import security
 from . import webauthn_auth as wa
 from .api_errors import api_error_payload
-from .contact_validation import normalize_email_address, normalize_phone_e164
+from .contact_validation import (
+    normalize_email_address,
+    normalize_phone_e164,
+    normalize_signup_email,
+)
 from .db import get_session
 from .language_service import normalize_language_code
 from .onboarding import assign_maps_url
@@ -257,9 +261,14 @@ async def signup_options(
         raise HTTPException(status_code=404, detail=api_error_payload("webauthn_disabled", lang))
     origin, rp_id = _origin_or_400(request, lang)
     try:
-        email = normalize_email_address(body.email)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
+        email = normalize_signup_email(body.email)
+    except ValueError as exc:
+        code = (
+            "email_domain_not_allowed"
+            if str(exc) == "email_domain_not_allowed"
+            else "invalid_email"
+        )
+        raise HTTPException(status_code=400, detail=api_error_payload(code, lang))
     tenant_name = (body.tenant_name or "").strip()
     if not tenant_name:
         raise HTTPException(status_code=400, detail=api_error_payload("invalid_name", lang))

@@ -146,7 +146,11 @@ from . import inactive_tenant_housekeeping as inactive_tenant_svc
 from .reservation_email_template import MAX_BODY_LEN, MAX_SUBJECT_LEN
 from . import whatsapp_service as whatsapp_svc
 from .phone_utils import normalize_phone_to_e164
-from .contact_validation import normalize_email_address, normalize_phone_e164
+from .contact_validation import (
+    normalize_email_address,
+    normalize_phone_e164,
+    normalize_signup_email,
+)
 from .tenant_currency import (
     apply_tenant_currency_api_dict,
     normalize_tenant_currency_fields,
@@ -3229,9 +3233,14 @@ async def register(
     session: Session = Depends(get_session),
 ) -> JSONResponse:
     try:
-        email = normalize_email_address(email)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
+        email = normalize_signup_email(email)
+    except ValueError as exc:
+        code = (
+            "email_domain_not_allowed"
+            if str(exc) == "email_domain_not_allowed"
+            else "invalid_email"
+        )
+        raise HTTPException(status_code=400, detail=api_error_payload(code, lang))
     existing_user = session.exec(
         select(models.User).where(models.User.email == email)
     ).first()
@@ -3519,9 +3528,14 @@ def register_provider(
 ) -> JSONResponse:
     """Provider self-registration: creates Provider and first provider user."""
     try:
-        norm_email = normalize_email_address(body.email)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
+        norm_email = normalize_signup_email(body.email)
+    except ValueError as exc:
+        code = (
+            "email_domain_not_allowed"
+            if str(exc) == "email_domain_not_allowed"
+            else "invalid_email"
+        )
+        raise HTTPException(status_code=400, detail=api_error_payload(code, lang))
     norm_phone = body.phone
     if norm_phone and str(norm_phone).strip():
         try:

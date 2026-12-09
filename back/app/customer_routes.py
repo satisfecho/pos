@@ -17,7 +17,7 @@ from . import email_service as email_svc
 from . import models
 from . import security
 from .api_errors import api_error_payload
-from .contact_validation import normalize_email_address
+from .contact_validation import normalize_email_address, normalize_signup_email
 from .db import get_session
 from .language_service import normalize_language_code
 from .messages import get_message
@@ -141,9 +141,14 @@ async def customer_register(
     session: Session = Depends(get_session),
 ) -> JSONResponse:
     try:
-        email = normalize_email_address(body.email)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
+        email = normalize_signup_email(body.email)
+    except ValueError as exc:
+        code = (
+            "email_domain_not_allowed"
+            if str(exc) == "email_domain_not_allowed"
+            else "invalid_email"
+        )
+        raise HTTPException(status_code=400, detail=api_error_payload(code, lang))
     if len(body.password) < _MIN_PASSWORD_LEN:
         raise HTTPException(
             status_code=400,

@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { contactEmailValidator, optionalContactPhoneValidator } from '../shared/contact-validators';
+import { optionalContactPhoneValidator, signupEmailValidator } from '../shared/contact-validators';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
@@ -129,7 +129,10 @@ import { LegalLinksComponent } from '../shared/legal-links.component';
             </div>
           </section>
           @if (form.get('email')?.touched && form.get('email')?.errors?.['contactEmail']) {
-            <div class="error-banner">Enter a valid email address.</div>
+            <div class="error-banner">{{ 'AUTH.INVALID_EMAIL' | translate }}</div>
+          }
+          @if (form.get('email')?.touched && form.get('email')?.errors?.['reservedEmailDomain']) {
+            <div class="error-banner">{{ 'AUTH.EMAIL_DOMAIN_NOT_ALLOWED' | translate }}</div>
           }
           @if (form.get('phone')?.touched && form.get('phone')?.errors?.['contactPhone']) {
             <div class="error-banner">Enter a valid phone number (include country code if needed).</div>
@@ -331,7 +334,7 @@ export class ProviderRegisterComponent implements OnInit {
     address: [''],
     tax_number: [''],
     full_name: [''],
-    email: ['', [Validators.required, contactEmailValidator]],
+    email: ['', [Validators.required, signupEmailValidator]],
     phone: ['', optionalContactPhoneValidator],
     password: ['', [Validators.required, Validators.minLength(6)]],
     password_confirm: ['', Validators.required],

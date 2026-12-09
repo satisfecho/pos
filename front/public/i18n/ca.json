@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "Aquest enllaç de verificació ha caducat. Sol·liciteu-ne un de nou.",
     "CAPTCHA_REQUIRED": "Completeu la comprovació de seguretat abans d'iniciar la sessió.",
     "CAPTCHA_INVALID": "La comprovació de seguretat ha fallat. Proveu un codi nou.",
-    "STRICT_MUST_PAY_REQUIRED": "Aquesta comanda s'ha de pagar abans de continuar. Cobra el pagament o demana a un propietari/admin que ho anul·li."
+    "STRICT_MUST_PAY_REQUIRED": "Aquesta comanda s'ha de pagar abans de continuar. Cobra el pagament o demana a un propietari/admin que ho anul·li.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Aquest domini de correu no està permès per registrar-se."
   },
   "NAV": {
     "HOME": "Inici",
@@ -769,7 +770,8 @@
     "PASSKEY_SETUP_SUCCESS": "Passkey desada. Podràs fer servir Inicia sessió amb passkey la propera vegada.",
     "PASSKEY_SETUP_CONTINUE": "Continua",
     "PASSKEY_SETUP_FAILED": "No s’ha pogut registrar aquesta passkey. Torna-ho a provar o continua sense.",
-    "PASSKEY_SETUP_SOFT_BANNER": "Configura una passkey per iniciar sessió més ràpid la propera vegada."
+    "PASSKEY_SETUP_SOFT_BANNER": "Configura una passkey per iniciar sessió més ràpid la propera vegada.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "No es poden usar dominis de correu d'exemple ni altres reservats per registrar-se."
   },
   "PAYWALL": {
     "TITLE": "Tria un pla per continuar",

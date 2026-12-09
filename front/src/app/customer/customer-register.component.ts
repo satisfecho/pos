@@ -5,6 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LegalLinksComponent } from '../shared/legal-links.component';
+import { signupEmailValidator } from '../shared/contact-validators';
 
 @Component({
   selector: 'app-customer-register',
@@ -46,6 +47,12 @@ import { LegalLinksComponent } from '../shared/legal-links.component';
                 autocomplete="email"
                 data-testid="customer-register-email"
               >
+              @if (form.get('email')?.touched && form.get('email')?.errors?.['contactEmail']) {
+                <div class="error-banner" style="margin-top: var(--space-2)">{{ 'AUTH.INVALID_EMAIL' | translate }}</div>
+              }
+              @if (form.get('email')?.touched && form.get('email')?.errors?.['reservedEmailDomain']) {
+                <div class="error-banner" style="margin-top: var(--space-2)">{{ 'AUTH.EMAIL_DOMAIN_NOT_ALLOWED' | translate }}</div>
+              }
             </div>
             <div class="form-group">
               <label for="password">{{ 'AUTH.PASSWORD' | translate }}</label>
@@ -172,7 +179,7 @@ export class CustomerRegisterComponent implements OnInit {
 
   form = this.fb.group({
     full_name: [''],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, signupEmailValidator]],
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 

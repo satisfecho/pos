@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "此邮箱验证链接已过期。请重新申请。",
     "CAPTCHA_REQUIRED": "登录前请完成安全验证。",
     "CAPTCHA_INVALID": "安全验证失败。请尝试新的验证码。",
-    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "不允许使用此邮箱域名注册。"
   },
   "NAV": {
     "HOME": "首页",
@@ -769,7 +770,8 @@
     "PASSKEY_SETUP_SUCCESS": "通行密钥已保存。下次可使用通行密钥登录。",
     "PASSKEY_SETUP_CONTINUE": "继续",
     "PASSKEY_SETUP_FAILED": "无法注册此通行密钥。请重试或跳过继续。",
-    "PASSKEY_SETUP_SOFT_BANNER": "设置通行密钥，下次登录更快。"
+    "PASSKEY_SETUP_SOFT_BANNER": "设置通行密钥，下次登录更快。",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "不能使用 example 等保留邮箱域名注册。"
   },
   "PAYWALL": {
     "TITLE": "选择套餐以继续",

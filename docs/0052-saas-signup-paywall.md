@@ -84,7 +84,7 @@ Public multi-step UX at **`/register`** (alias **`/signup`**) that primes a new 
    | Step | UI | What happens |
    |------|-----|----------------|
    | 0 | Intro + "Get started" | No API calls. |
-   | 1 | Restaurant + owner account | `POST /register` creates tenant + owner user with `email_verified=false` and emails a six-digit code (#442). Tenant `saas_subscription_status` is `none` when paywall is on, else `grandfathered`. Optional address / phone / maps URL stored on the tenant. Staff login is blocked until verify. |
+   | 1 | Restaurant + owner account | `POST /register` creates tenant + owner user with `email_verified=false` and emails a six-digit code (#442). Reserved example / special-use domains are rejected (`email_domain_not_allowed`, #567; see [0088](0088-owner-signup-email-verify-inactive-tenants.md)). Tenant `saas_subscription_status` is `none` when paywall is on, else `grandfathered`. Optional address / phone / maps URL stored on the tenant. Staff login is blocked until verify. |
    | 2 | Email verification | Owner enters the code; `POST /register/verify-email` then login. Platform operator (`PLATFORM_OPERATOR_EMAIL`) is notified on success. |
    | 3 | Starter products | `POST /onboarding/starter-products` seeds default beverages (Coffee, Coca Cola, Water) for the new tenant. |
    | 4 | Photos / price tweak | Authenticated `PATCH`/`upload` on `/products/*` for those starter rows (optional images). |

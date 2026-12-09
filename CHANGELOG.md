@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.54] - 2026-12-08
+
+### Added
+
+- **Reject reserved email domains on signup (#567):** Public restaurant, provider, customer, and WebAuthn signup reject RFC 2606 / special-use addresses (`example.com` / `.net` / `.org`, and `.test` / `.invalid` / `.localhost` / `.example`) with `email_domain_not_allowed` (400). Register forms show a client-side message; `myexample.com` and similar real domains still work. Docs `0088` / `0052` note the rule.
+
 ### Fixed
 
 - **001 preflight no longer re-opens archived security advisories (#566):** Agent-loop advisory dedupe now treats a `GHSA-…` as tracked when it appears under `agents2/tasks/done/` or on any GitHub issue with a `security-advisory:` marker, so published advisories like GHSA-x42g-6676-69cj stop forcing 001 every cycle after the fix task is archived.

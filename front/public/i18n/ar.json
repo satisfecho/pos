@@ -99,7 +99,8 @@
     "CUSTOMER_VERIFICATION_EXPIRED": "انتهت صلاحية رابط تأكيد البريد الإلكتروني هذا. اطلب رابطًا جديدًا.",
     "CAPTCHA_REQUIRED": "أكمل التحقق الأمني قبل تسجيل الدخول.",
     "CAPTCHA_INVALID": "فشل التحقق الأمني. جرّب رمزاً جديداً.",
-    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override."
+    "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "نطاق البريد الإلكتروني هذا غير مسموح به للتسجيل."
   },
   "NAV": {
     "HOME": "الرئيسية",
@@ -330,7 +331,8 @@
     "PASSKEY_SETUP_SUCCESS": "تم حفظ مفتاح المرور. يمكنك استخدام تسجيل الدخول بمفتاح المرور في المرة القادمة.",
     "PASSKEY_SETUP_CONTINUE": "متابعة",
     "PASSKEY_SETUP_FAILED": "تعذّر تسجيل مفتاح المرور. حاول مجدداً أو تابع بدون مفتاح.",
-    "PASSKEY_SETUP_SOFT_BANNER": "أعد مفتاح مرور لتسجيل الدخول أسرع في المرة القادمة."
+    "PASSKEY_SETUP_SOFT_BANNER": "أعد مفتاح مرور لتسجيل الدخول أسرع في المرة القادمة.",
+    "EMAIL_DOMAIN_NOT_ALLOWED": "لا يمكن استخدام نطاقات البريد الإلكتروني المحجوزة (مثل example) للتسجيل."
   },
   "DASHBOARD": {
     "TITLE": "لوحة التحكم",
