@@ -107,3 +107,35 @@ Restore working navigation from the news list to each published article so visit
    - Prod curl: `HTTP/2 301` `location: /en/news/2026-12-05-weekly-features-roundup.md`.
 
 **Next tester:** Poll until `5f39ff6d6` (or successor with the nginx fix) is ancestor of `origin/master` **and** a newer green `deploy-amvara9` exists; then confirm `curl -sI https://satisfecho.de/news/<slug>.md` is **200** markdown, click from `/en/news`, append final **PASS**, rename **TESTING → CLOSED** (or **WIP** if prod still redirects after deploy).
+
+## Test report (continuation 2026-12-10 09:39 UTC - still awaiting prod deploy)
+
+1. **Date/time (UTC):** 2026-12-10 09:39:30 start - 09:39:49 end. Log window: last ~20m on `pos-front` / `pos-back`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3 host). `BASE_URL=http://127.0.0.1:14202`. Branch: `development` @ `bc07c298a` (fix still at `5f39ff6d6`). Latest successful `deploy-amvara9`: https://github.com/satisfecho/pos/actions/runs/48201053593 (2026-12-09, master `05728cd6c`) - does **not** include this nginx fix. Outside night promote window (02:00-05:00 Europe/Madrid); current local time ~10:39 CET.
+3. **What was tested:** Re-ran steps 1-4 and 6; re-probed step 5 on satisfecho.de; checked deploy readiness signals (ancestor on master, workflow list, live curl).
+4. **Results:**
+   - Stack up on HAProxy 14202: **PASS** - `pos-haproxy` `127.0.0.1:14202->4202`.
+   - `test-news.mjs` (HEADLESS=1, Chromium snap): **PASS** - `PASS: /news list, click→detail, and markdown static OK` (body length 1805; markdown status 200).
+   - Manual `/en/news` article URLs: **PASS** - both detail paths HTTP 200; `Post not found` absent in response HTML.
+   - Local curl `/news/<slug>.md` and `/news/index.json`: **PASS** - HTTP 200, `text/markdown` / `application/json` (no 301).
+   - Docs gate `docs/0109-public-news-blog.md`: **PASS** - legacy redirect must **not** apply to `.md` or `index.json` (#569).
+   - Production `https://satisfecho.de/news/<slug>.md`: **PENDING** - still `301` → `/en/news/…md`; follow-up `https://satisfecho.de/en/news/…md` is `404`. How we knew deploy of this fix is **not** done: `git merge-base --is-ancestor 5f39ff6d6 origin/master` = false; `origin/master:front/nginx.conf` still has `location ~ ^/news/ { return 301 /en$request_uri; }` **before** static `.md` rules; no `deploy-amvara9` after 2026-12-09.
+5. **Overall:** **INCOMPLETE** (local **PASS**; production step 5 not closable). Left as **TESTING-** per `agents2/020-test.md` production wait rules (no fixed sleep; wait for promote + green deploy). Not **WIP** - implementation verified on development.
+6. **Product owner feedback:** Shared-dev news list → article path remains fixed. Production visitors on satisfecho.de still hit not-found until the next `development` → `master` night promote ships the nginx ordering change. No coder rework indicated.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/news
+   2. http://127.0.0.1:14202/en/news/2026-12-05-weekly-features-roundup
+   3. http://127.0.0.1:14202/en/news/2026-12-05-500-improvements-in-2026
+   4. http://127.0.0.1:14202/news/2026-12-05-weekly-features-roundup.md
+   5. http://127.0.0.1:14202/news/2026-12-05-500-improvements-in-2026.md
+   6. http://127.0.0.1:14202/news/index.json
+   7. https://satisfecho.de/api/health (GET `{"status":"ok"}`)
+   8. https://satisfecho.de/news/2026-12-05-weekly-features-roundup.md (301 - old build)
+   9. https://satisfecho.de/news/2026-12-05-500-improvements-in-2026.md (301 - old build)
+   10. https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup.md (404 - redirected path)
+8. **Relevant log excerpts:**
+   - `pos-front`: `Application bundle generation complete` at `2026-12-10T09:23:12.789Z` / `09:23:14.309Z`; no TS/build errors in window.
+   - `pos-back`: no error/exception/traceback/500 lines in last 20m.
+   - Prod curl: `HTTP/2 301` `location: /en/news/2026-12-05-weekly-features-roundup.md`.
+
+**Next tester:** Poll until `5f39ff6d6` (or successor with the nginx fix) is ancestor of `origin/master` **and** a newer green `deploy-amvara9` exists; then confirm `curl -sI https://satisfecho.de/news/<slug>.md` is **200** markdown, click from `/en/news`, append final **PASS**, rename **TESTING → CLOSED** (or **WIP** if prod still redirects after deploy). Earliest expected promote window: next 02:00-05:00 Europe/Madrid night cycle (step 009).
