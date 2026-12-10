@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.55] - 2026-12-10
+
+### Fixed
+
+- **News article click no longer shows "Post not found" (#569):** Production nginx and the SEO static server no longer locale-redirect `/news/<slug>.md` or `/news/index.json` to `/en/news/…`. Detail pages fetch those absolute paths, so the old catch-all `/news/` redirect returned a 404 markdown response and the UI showed not found. Legacy extensionless `/news/<slug>` still 301s to `/en/news/<slug>`. Docs and `test:news` cover list click and the no-locale-redirect guard.
+
 ## [2.3.54] - 2026-12-08
 
 ### Added

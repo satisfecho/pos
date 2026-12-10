@@ -14,7 +14,7 @@ Angular loads the index and bodies via `HttpClient` (`NewsPageComponent`, `NewsD
 
 ## Nav / SEO
 
-Landing, marketing pages, and the shared footer link **News** (`LANDING.NAV_NEWS`). SEO: `/news` in `SeoService` `MARKETING_PAGES`; detail pages set title/description via `applyFeatureDetail`. Production nginx serves `/news/index.json` and `/news/*.md` as static files (not the SPA shell).
+Landing, marketing pages, and the shared footer link **News** (`LANDING.NAV_NEWS`). SEO: `/news` in `SeoService` `MARKETING_PAGES`; detail pages set title/description via `applyFeatureDetail`. Production nginx serves `/news/index.json` and `/news/*.md` as static files (not the SPA shell). Legacy unprefixed **HTML** article paths (`/news/<slug>`) 301 to `/en/news/<slug>`; that redirect must **not** apply to `.md` or `index.json` (detail pages fetch those absolute paths - #569). Same rule in `front/scripts/serve-seo-static.mjs`.
 
 ## Weekly agent 013
 
