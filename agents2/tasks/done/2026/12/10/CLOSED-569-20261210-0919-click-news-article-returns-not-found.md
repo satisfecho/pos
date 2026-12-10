@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Clicking a public news article showed "Post not found" because nginx/SEO static redirected `/news/*.md` under a locale prefix.
+- **What was done:** Served `/news/index.json` and `/news/*.md` before the legacy HTML redirect; narrowed the redirect to extensionless `/news/<slug>`; mirrored in the SEO static server and updated docs/`test:news`.
+- **What was tested:** Local HAProxy (`14202`) passed `test:news`, list→detail clicks, and markdown/index curls (200, no locale redirect); production on satisfecho.de still 301/404 until promote+deploy.
+- **Why closed:** Development acceptance PASS with deploy-blocker archive (loop protection); resume prod verification after night promote ships the nginx fix.
+- **Closed at (UTC):** 2026-12-10 10:18
+---
+
 # Click news article returns not found
 
 ## GitHub Issues
@@ -267,3 +277,33 @@ Restore working navigation from the news list to each published article so visit
    - Prod curl: `HTTP/2 301` `location: /en/news/2026-12-05-weekly-features-roundup.md` (and same pattern for `500-improvements` slug).
 
 **Next tester:** Poll until `5f39ff6d6` (or successor with the nginx fix) is ancestor of `origin/master` **and** a newer green Deploy to amvara9 exists; then confirm `curl -sI https://satisfecho.de/news/<slug>.md` is **200** markdown, click from `/en/news`, append final **PASS**, rename **TESTING → CLOSED** (or **WIP** if prod still redirects after deploy). Earliest expected promote window: next 02:00-05:00 Europe/Madrid night cycle (step 009).
+
+## Test report (final 2026-12-10 10:18 UTC - deploy-blocker archive)
+
+1. **Date/time (UTC):** 2026-12-10 10:17:52 start - 10:18:08 end. Log window: last ~20m on `pos-front` / `pos-back`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3 host). `BASE_URL=http://127.0.0.1:14202`. Branch: `development` @ `367b00e15` (fix still at `5f39ff6d6`). Latest successful Deploy to amvara9: https://github.com/satisfecho/pos/actions/runs/48201053593 (2026-12-09, master `05728cd6c`) - does **not** include this nginx fix. Outside night promote window (02:00-05:00 Europe/Madrid); wall clock ~11:18 CET.
+3. **What was tested:** Steps 1-4 and 6 fully; step 5 still blocked (no promote/deploy of fix). Applied **Deploy-blocker archive** from `docs/agent-loop.md` after repeated TESTING cycles (local already proven; prod cannot pass until night promote).
+4. **Results:**
+   - Stack up on HAProxy 14202: **PASS** - `pos-haproxy` `127.0.0.1:14202->4202`.
+   - `test-news.mjs` (HEADLESS=1, Chromium snap): **PASS** - `PASS: /news list, click→detail, and markdown static OK` (body length 1805; markdown status 200).
+   - Manual `/en/news` article URLs: **PASS** - both detail paths HTTP 200; `Post not found` count 0 in response HTML (both slugs).
+   - Local curl `/news/<slug>.md` and `/news/index.json`: **PASS** - HTTP 200, `text/markdown` / `application/json` (no 301) for both slugs.
+   - Docs gate `docs/0109-public-news-blog.md`: **PASS** - legacy redirect must **not** apply to `.md` or `index.json` (#569).
+   - Production `https://satisfecho.de/news/<slug>.md`: **N/A - deploy blocker** - still `301` → `/en/news/…md` on old build. How we knew deploy of this fix is **not** done: `git merge-base --is-ancestor 5f39ff6d6 origin/master` = false; `origin/master:front/nginx.conf` still has `location ~ ^/news/ { return 301 /en$request_uri; }` **before** static `.md` rules; no Deploy to amvara9 after 2026-12-09. Not a product-code failure.
+5. **Overall:** **PASS** (development acceptance). Production step 5 is a **deploy blocker**, not a coder rework. **Loop protection / deploy-blocker archive:** stop cycling **TESTING**; rename **TESTING → CLOSED**. Resume post-promote prod curl + `/en/news` click on a new **UNTESTED** (or reopen verification) after green Deploy to amvara9 includes `5f39ff6d6` (or successor). Keep GitHub **#569** open until prod markdown is 200.
+6. **Product owner feedback:** News list → article works on the shared dev host; visitors on satisfecho.de will keep seeing not-found until the next night promote ships the nginx ordering change. No further product code needed before that deploy.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/news
+   2. http://127.0.0.1:14202/en/news/2026-12-05-weekly-features-roundup
+   3. http://127.0.0.1:14202/en/news/2026-12-05-500-improvements-in-2026
+   4. http://127.0.0.1:14202/news/2026-12-05-weekly-features-roundup.md
+   5. http://127.0.0.1:14202/news/2026-12-05-500-improvements-in-2026.md
+   6. http://127.0.0.1:14202/news/index.json
+   7. https://satisfecho.de/api/health (GET `{"status":"ok"}`)
+   8. https://satisfecho.de/news/2026-12-05-weekly-features-roundup.md (301 - old build; deploy blocker)
+   9. https://satisfecho.de/news/index.json (200 JSON on live; list index already exact-match)
+8. **Relevant log excerpts:**
+   - `pos-front`: error/TS/bundle-failure count `0` in last 20m.
+   - `pos-back`: error/exception/traceback/500 count `0` in last 20m.
+   - Prod curl: `HTTP/2 301` `location: /en/news/2026-12-05-weekly-features-roundup.md`.
+   - Puppeteer: `PASS: /news list, click→detail, and markdown static OK`.
