@@ -44,3 +44,34 @@ Restore working navigation from the news list to each published article so visit
 4. Curl: `curl -sI http://127.0.0.1:14202/news/2026-12-05-weekly-features-roundup.md` must be **200** (not 301 to `/en/news/…md`). Same for `/news/index.json`.
 5. Production / nginx image: after deploy, repeat curl against the live host for `/news/<slug>.md` (200 markdown) and click from `/en/news`.
 6. Docs gate: `docs/0109-public-news-blog.md` mentions that `.md` / `index.json` must not follow the legacy locale redirect.
+
+## Test report (partial - local done; production pending deploy)
+
+1. **Date/time (UTC):** 2026-12-10 09:23:39 start - 09:24:30 end. Log window: last ~20m on `pos-front` / `pos-back`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3-style host port). `BASE_URL=http://127.0.0.1:14202`. Branch: `development` @ `5f39ff6d6` (fix commit). Fix **not** on `origin/master`; latest amvara9 deploy was 2026-12-09 (`deploy-amvara9` success for 2.3.54) - does **not** include this nginx change.
+3. **What was tested:** Steps 1-4 and 6 fully; step 5 probed live host and blocked (no deploy of fix yet).
+4. **Results:**
+   - Stack up on HAProxy 14202: **PASS** - `pos-haproxy` `127.0.0.1:14202->4202`.
+   - `test-news.mjs` (HEADLESS=1): **PASS** - `PASS: /news list, click→detail, and markdown static OK` (markdown status 200, no locale redirect).
+   - Manual `/en/news` both articles: **PASS** - both slugs render titles/bodies; `Post not found` absent (`weekly-features-roundup`, `500-improvements-in-2026`).
+   - Local curl `/news/<slug>.md` and `/news/index.json`: **PASS** - HTTP 200, `content-type: text/markdown` / `application/json` (no 301).
+   - Docs gate `docs/0109-public-news-blog.md`: **PASS** - states legacy redirect must **not** apply to `.md` or `index.json` (#569).
+   - Production `https://satisfecho.de/news/<slug>.md`: **PENDING** - still `301` → `/en/news/…md`, then `404` on locale-prefixed markdown. Expected until `development` → `master` promote + amvara9 image rebuild. How we knew deploy of this fix is **not** done: `git merge-base --is-ancestor 5f39ff6d6 origin/master` = false; master `nginx.conf` still has `location ~ ^/news/ { return 301 /en$request_uri; }` before static `.md` rules; no newer successful `deploy-amvara9` than 2026-12-09.
+5. **Overall:** **INCOMPLETE** (local **PASS**; production step 5 not closable until promote/deploy). Task left as **TESTING-** for next cycle after deploy signals (workflow green + curl 200 for `.md`). Do **not** treat as FAIL/WIP - implementation on `development` verified.
+6. **Product owner feedback:** List → article works on the shared dev host; visitors on satisfecho.de will keep seeing not-found until the nginx fix ships with the next master promote. No coder rework needed for the local path.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/news
+   2. http://127.0.0.1:14202/en/news
+   3. http://127.0.0.1:14202/en/news/2026-12-05-weekly-features-roundup
+   4. http://127.0.0.1:14202/en/news/2026-12-05-500-improvements-in-2026
+   5. http://127.0.0.1:14202/news/2026-12-05-weekly-features-roundup.md
+   6. http://127.0.0.1:14202/news/2026-12-05-500-improvements-in-2026.md
+   7. http://127.0.0.1:14202/news/index.json
+   8. https://satisfecho.de/news/2026-12-05-weekly-features-roundup.md (301 - old build)
+   9. https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup.md (404 - redirected path)
+8. **Relevant log excerpts:**
+   - `pos-front`: `Application bundle generation complete. [0.422 seconds] - 2026-12-10T09:23:12.789Z` (no TS/build errors in window).
+   - `pos-back`: no matching error/traceback/500 lines in last 20m.
+   - Prod curl: `HTTP/2 301` `location: /en/news/2026-12-05-weekly-features-roundup.md`.
+
+**Next tester:** After night promote / `deploy-amvara9` includes `5f39ff6d6` (or successor), re-curl production `.md` for 200 markdown, re-run click from `/en/news`, then append final overall **PASS** and rename **TESTING → CLOSED** (or **WIP** if prod still redirects).
