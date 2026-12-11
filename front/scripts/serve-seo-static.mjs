@@ -140,7 +140,11 @@ const server = http.createServer((req, res) => {
     res.end();
     return;
   }
-  if (urlPath.startsWith('/features/') || urlPath.startsWith('/news/')) {
+  // Legacy unprefixed marketing HTML → /en/… (#506). Do not redirect news static
+  // assets (`/news/index.json`, `/news/<slug>.md`) - detail pages fetch those (#569).
+  const isNewsStaticAsset =
+    urlPath === '/news/index.json' || /^\/news\/.+\.md$/i.test(urlPath);
+  if (urlPath.startsWith('/features/') || (urlPath.startsWith('/news/') && !isNewsStaticAsset)) {
     res.writeHead(301, { Location: `/en${urlPath}` });
     res.end();
     return;

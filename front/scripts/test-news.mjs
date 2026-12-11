@@ -83,7 +83,31 @@ async function main() {
     if (!list.title || list.rawKey) throw new Error('News title missing or untranslated');
     if (list.items < 1) throw new Error('Expected at least one news item');
 
-    console.log('2. Loading post', SAMPLE_SLUG, '...');
+    console.log('2. Clicking first list article ...');
+    const firstHref = await page.$eval('[data-testid^="news-item-"]', (a) => a.getAttribute('href') || '');
+    console.log('   list href:', firstHref);
+    if (!firstHref.includes('/news/')) throw new Error('List link missing /news/ path: ' + firstHref);
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 20000 }),
+      page.click('[data-testid^="news-item-"]'),
+    ]);
+    await page.waitForSelector('[data-testid="news-detail-page"]', { timeout: 15000 });
+    await page.waitForSelector('[data-testid="news-detail-body"]', { timeout: 10000 });
+
+    const clicked = await page.evaluate(() => {
+      const title = (document.querySelector('[data-testid="news-detail-title"]')?.textContent || '').trim();
+      const body = (document.querySelector('[data-testid="news-detail-body"]')?.textContent || '').trim();
+      const notFound = /not found/i.test(title);
+      return { title, bodyLen: body.length, notFound, url: location.pathname };
+    });
+    console.log('   after click:', clicked.url);
+    console.log('   detail title:', clicked.title.slice(0, 80));
+    console.log('   body length:', clicked.bodyLen);
+    if (clicked.notFound || !clicked.title || clicked.bodyLen < 40) {
+      throw new Error('Click from list did not open article body');
+    }
+
+    console.log('3. Direct load post', SAMPLE_SLUG, '...');
     await page.goto(new URL(`/news/${SAMPLE_SLUG}`, baseUrl).href, {
       waitUntil: 'networkidle2',
       timeout: 20000,
@@ -100,11 +124,30 @@ async function main() {
     console.log('   body length:', detail.bodyLen);
     if (!detail.title || detail.bodyLen < 40) throw new Error('News detail body too short');
 
+    console.log('4. Static markdown must not locale-redirect (#569) ...');
+    const mdUrl = new URL(`/news/${SAMPLE_SLUG}.md`, baseUrl).href;
+    const mdRes = await fetch(mdUrl, { redirect: 'manual' });
+    const mdLoc = mdRes.headers.get('location') || '';
+    console.log('   markdown status:', mdRes.status, mdLoc ? `location=${mdLoc}` : '');
+    if (mdRes.status >= 300 && mdRes.status < 400 && /\/(en|de|es)\/news\//.test(mdLoc)) {
+      throw new Error('Markdown was locale-redirected (breaks detail fetch): ' + mdLoc);
+    }
+    if (!(mdRes.status === 200 || (mdRes.status >= 300 && mdRes.status < 400))) {
+      // ng serve returns 200; prod nginx must return 200 (not 301 to /en/…). Allow other 3xx only if not locale.
+      throw new Error('Unexpected markdown HTTP status: ' + mdRes.status);
+    }
+    if (mdRes.status === 200) {
+      const mdText = await mdRes.text();
+      if (!mdText.trimStart().startsWith('#')) {
+        throw new Error('Markdown response is not markdown (SPA shell?)');
+      }
+    }
+
     if (pageErrors.length) throw new Error('pageerror: ' + pageErrors.join(' | '));
     if (badResponses.length) throw new Error('bad HTTP: ' + badResponses.join(' | '));
 
     console.log('---');
-    console.log('PASS: /news list and detail OK');
+    console.log('PASS: /news list, click→detail, and markdown static OK');
   } finally {
     await browser.close();
   }
