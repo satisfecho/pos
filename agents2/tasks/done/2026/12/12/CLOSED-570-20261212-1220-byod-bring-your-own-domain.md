@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** BYOD custom-domain MVP was implemented and tester-verified on amvara3.
+- **What was done:** Per-tenant `custom_domain`, Settings set/clear, `GET /public/resolve-host`, front Host redirect to public menu, HAProxy map export, and DNS/TLS docs; layout templates and ACME left as follow-on.
+- **What was tested:** 7 pytest cases, BYOD resolve-host and landing smokes, live Host resolve, Settings reserved-host rejection, docs/handbook, and map export - all PASS.
+- **Why closed:** All MVP criteria passed; deferred items (templates/multi-page nav, automated ACME) are documented follow-ons.
+- **Closed at (UTC):** 2026-12-12 12:34
+---
+
 # Feat: BYOD bring your own Domain
 
 ## GitHub Issues
@@ -68,3 +78,50 @@ Optional live resolve: set `custom_domain` on a tenant via Settings or SQL, then
 ### Deferred (not this UNTESTED)
 - Layout templates / multi-page personalized nav on BYOD storefront.
 - Automated ACME for arbitrary customer domains (ops unlock).
+
+## Test report
+
+1. **Date/time (UTC):** started 2026-12-12T12:28:01Z, finished 2026-12-12T12:33:21Z. Log window: `docker logs --since 2026-12-12T12:28:00Z`.
+2. **Environment:** amvara3 shared dev; containers `pos-*` via compose (HAProxy `127.0.0.1:14202`); `BASE_URL=http://127.0.0.1:14202`; branch `development`.
+3. **What was tested:** pytest custom_domain; BYOD resolve-host smoke; landing smoke; live Host resolve after set; Settings Contact field + PUT set/reject reserved/clear; docs `0120` + handbook en/es; map export when domain set.
+4. **Results:**
+   - Backend pytest `tests/test_tenant_custom_domain.py`: **PASS** - `7 passed` in 1.71s.
+   - Smoke `test-byod-resolve-host.mjs`: **PASS** - platform host 404 + landing ok.
+   - Smoke `test-landing-version.mjs`: **PASS** - landing version/demo card/login/sidebar OK (footer `2.3.57 82ef46db6`).
+   - Live resolve with configured host: **PASS** - `GET /api/public/resolve-host?host=menu.example-restaurant.test` → 200 `public_menu_path=/public-menu/demo-restaurant-barcelona`; after clear → 404.
+   - Settings UI field `data-testid="settings-custom-domain"`: **PASS** - present under **Contact Information** (not Business Profile); form Save Changes + session PUT set/clear work.
+   - Reserved host `satisfecho.de`: **PASS** - PUT 400 `custom_domain cannot be a platform or local hostname`; resolve-host for `satisfecho.de` stays 404.
+   - Docs gate `docs/0120-byod-custom-domain.md`: **PASS** - present; DNS/TLS/resolve described correctly. Note: doc says Settings → Business profile; UI places the field under Contact Information (next to public slug).
+   - Handbook en/es: **PASS** - en "custom domain", es "dominio propio" under Profile section text.
+   - `export_custom_domains_map`: **PASS** - emitted `menu.example-restaurant.test /public-menu/demo-restaurant-barcelona` while domain set.
+   - Contrast (UI colours): **N/A** - no new colour/chrome tokens in this MVP slice (standard Settings form field).
+5. **Overall:** **PASS**
+6. **Product owner feedback:** MVP Host mapping works end-to-end: Settings can set/clear a custom domain, reserved platform hosts are rejected, and resolve-host returns the tenant public menu path. Docs/handbook cover DNS and manual TLS; templates/ACME remain correctly deferred. Minor follow-up: align `docs/0120` (and handbook “Profile”) wording with the Contact Information tab where the field actually lives.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/
+   2. http://127.0.0.1:14202/api/health
+   3. http://127.0.0.1:14202/api/public/resolve-host?host=satisfecho.de
+   4. http://127.0.0.1:14202/api/public/resolve-host?host=menu.example-restaurant.test
+   5. http://127.0.0.1:14202/api/public/resolve-host?host=nobody-byod-smoke.example.invalid
+   6. http://127.0.0.1:14202/login?tenant=1
+   7. http://127.0.0.1:14202/dashboard
+   8. http://127.0.0.1:14202/my-shift
+   9. http://127.0.0.1:14202/talk
+   10. http://127.0.0.1:14202/staff/orders
+   11. http://127.0.0.1:14202/waiter
+   12. http://127.0.0.1:14202/tables
+   13. http://127.0.0.1:14202/kitchen
+   14. http://127.0.0.1:14202/bar
+   15. http://127.0.0.1:14202/customers
+   16. http://127.0.0.1:14202/settings
+   17. http://127.0.0.1:14202/settings?section=contact
+8. **Relevant log excerpts:**
+```
+GET /public/resolve-host?host=satisfecho.de → 404
+GET /public/resolve-host?host=nobody-byod-smoke.example.invalid → 404
+PUT /tenant/settings → 200 (set custom_domain)
+GET /public/resolve-host?host=menu.example-restaurant.test → 200
+PUT /tenant/settings → 400 (reserved satisfecho.de)
+PUT /tenant/settings → 200 (clear)
+pos-front: no TS/NG errors in window; tenant 1 custom_domain left NULL after cleanup
+```
