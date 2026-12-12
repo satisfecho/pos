@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "Schließen Sie die Sicherheitsprüfung vor dem Anmelden ab.",
     "CAPTCHA_INVALID": "Sicherheitsprüfung fehlgeschlagen. Bitte neuen Code versuchen.",
     "STRICT_MUST_PAY_REQUIRED": "Diese Bestellung muss bezahlt werden, bevor Sie fortfahren. Zahlung einziehen oder Owner/Admin um Override bitten.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "Diese E-Mail-Domain ist für die Registrierung nicht erlaubt."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Diese E-Mail-Domain ist für die Registrierung nicht erlaubt.",
+    "CSV_CELL_ERROR": "CSV-Fehler in Zeile {{row}}, Spalte \"{{column}}\": {{reason}}. Zelle korrigieren und Vorschau erneut laden."
   },
   "NAV": {
     "HOME": "Startseite",
@@ -914,7 +915,8 @@
     "SKIP_KITCHEN": "Fertigware (Küche / Bar überspringen)",
     "SKIP_KITCHEN_HINT": "Positionen dieses Produkts erscheinen nicht auf Küchen- und Bar-Displays. Für Flaschengetränke, verpackte Snacks und andere Artikel ohne Zubereitung.",
     "COURSE": "Serviergang",
-    "COURSE_HINT": "1 = erster Gang (sofort aktiv). 2-9 starten gehalten, wenn Gang-Taktung in den Timer-Einstellungen aktiv ist."
+    "COURSE_HINT": "1 = erster Gang (sofort aktiv). 2-9 starten gehalten, wenn Gang-Taktung in den Timer-Einstellungen aktiv ist.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Zeile {{row}}, Spalte \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "Produktkatalog",

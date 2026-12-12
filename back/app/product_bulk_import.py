@@ -37,6 +37,44 @@ CSV_OPTIONAL_HEADERS = frozenset(
 )
 CSV_KNOWN_HEADERS = CSV_REQUIRED_HEADERS | CSV_OPTIONAL_HEADERS
 
+# Preview / soft-validation error codes → CSV column (header) name for operator messages.
+PREVIEW_ERROR_COLUMNS: dict[str, str] = {
+    "name_required": "name",
+    "price_required": "price",
+    "price_must_be_positive": "price",
+    "cost_must_be_non_negative": "cost",
+}
+
+
+def format_csv_cell_error(*, row: int, column: str, reason: str) -> str:
+    """
+    Machine-readable pre-apply CSV cell failure (row = spreadsheet line, header is 1).
+
+    Example: ``csv_cell_error:row=3:column=price:reason=invalid_price``
+    """
+    col = (column or "unknown").strip() or "unknown"
+    why = (reason or "invalid").strip() or "invalid"
+    return f"csv_cell_error:row={int(row)}:column={col}:reason={why}"
+
+
+def parse_csv_cell_error(detail: str) -> dict[str, str] | None:
+    """Parse ``format_csv_cell_error`` detail into row/column/reason, or None."""
+    prefix = "csv_cell_error:"
+    if not detail or not str(detail).startswith(prefix):
+        return None
+    parts = str(detail)[len(prefix) :].split(":")
+    out: dict[str, str] = {}
+    for part in parts:
+        if "=" not in part:
+            continue
+        key, _, value = part.partition("=")
+        if key in {"row", "column", "reason"} and value:
+            out[key] = value
+    if "row" in out and "column" in out and "reason" in out:
+        return out
+    return None
+
+
 # Common vendor / locale header aliases → canonical (casefold keys).
 # Applied before the unknown-column check so staff CSV exports work without renaming.
 CSV_HEADER_ALIASES: dict[str, str] = {
@@ -670,9 +708,28 @@ def parse_products_csv(
                 ingredients=_csv_cell(row, "ingredients"),
             )
         except ValueError as exc:
-            raise ValueError(f"row_{row_num}:{exc}") from exc
+            reason = str(exc) or "invalid"
+            column = (
+                reason.removeprefix("invalid_")
+                if reason.startswith("invalid_")
+                else "unknown"
+            )
+            raise ValueError(
+                format_csv_cell_error(row=row_num, column=column, reason=reason)
+            ) from exc
         except ValidationError as exc:
-            raise ValueError(f"row_{row_num}:invalid_fields") from exc
+            column = "unknown"
+            reason = "invalid_fields"
+            try:
+                err0 = exc.errors()[0] if exc.errors() else None
+                if err0 and err0.get("loc"):
+                    column = str(err0["loc"][0])
+                    reason = str(err0.get("type") or reason)
+            except Exception:
+                pass
+            raise ValueError(
+                format_csv_cell_error(row=row_num, column=column, reason=reason)
+            ) from exc
         items.append(item)
 
     if not items:
@@ -689,9 +746,21 @@ def format_preview_report(preview: ProductBulkImportPreviewResponse) -> str:
     ]
     for row in preview.items:
         status = "OK" if row.valid else "INVALID"
-        err = f" errors={','.join(row.errors)}" if row.errors else ""
+        # Spreadsheet line: header is 1, first data row is 2 (matches parse errors).
+        sheet_row = row.row_index + 2
+        if row.errors:
+            parts: list[str] = []
+            for code in row.errors:
+                col = PREVIEW_ERROR_COLUMNS.get(code)
+                if col:
+                    parts.append(f"column={col}:{code}")
+                else:
+                    parts.append(code)
+            err = f" errors={','.join(parts)}"
+        else:
+            err = ""
         lines.append(
-            f"  [{status}] row={row.row_index} action={row.action} "
+            f"  [{status}] row={sheet_row} action={row.action} "
             f"name={row.name!r} price_cents={row.price_cents}{err}"
         )
     return "\n".join(lines)

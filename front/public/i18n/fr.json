@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "Complétez la vérification de sécurité avant de vous connecter.",
     "CAPTCHA_INVALID": "Échec de la vérification de sécurité. Essayez un nouveau code.",
     "STRICT_MUST_PAY_REQUIRED": "Cette commande doit être payée avant de continuer. Encaissez ou demandez un propriétaire/admin d'annuler le blocage.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "Ce domaine e-mail n'est pas autorisé pour l'inscription."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Ce domaine e-mail n'est pas autorisé pour l'inscription.",
+    "CSV_CELL_ERROR": "Erreur CSV à la ligne {{row}}, colonne \"{{column}}\" : {{reason}}. Corrigez cette cellule et relancez l'aperçu."
   },
   "NAV": {
     "HOME": "Accueil",
@@ -914,7 +915,8 @@
     "SKIP_KITCHEN": "Prêt à servir (ignorer cuisine / bar)",
     "SKIP_KITCHEN_HINT": "Les lignes de ce produit n'apparaissent pas sur cuisine ni bar. Pour boissons en bouteille, snacks emballés et autres sans préparation.",
     "COURSE": "Service",
-    "COURSE_HINT": "1 = premier service (actif immédiatement). 2-9 démarrent retenus si le rythme par services est activé dans les réglages du minuteur."
+    "COURSE_HINT": "1 = premier service (actif immédiatement). 2-9 démarrent retenus si le rythme par services est activé dans les réglages du minuteur.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Ligne {{row}}, colonne \"{{column}}\" : {{reason}}"
   },
   "CATALOG": {
     "TITLE": "Catalogue produits",

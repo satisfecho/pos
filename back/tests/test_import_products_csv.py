@@ -12,6 +12,8 @@ from app import models, security
 from app.product_bulk_import import (
     build_preview,
     confirm_import,
+    format_preview_report,
+    parse_csv_cell_error,
     parse_products_csv,
 )
 from app.seeds import import_products_csv as cli
@@ -93,6 +95,18 @@ class TestParseProductsCsv(unittest.TestCase):
         self.assertEqual(items[0].name, "Tea")
         self.assertEqual(items[0].price, 2.5)
 
+    def test_invalid_price_cell_names_row_and_column(self):
+        text = "name,price\nSoup,5.5\nCake,abc\n"
+        with self.assertRaises(ValueError) as ctx:
+            parse_products_csv(text)
+        detail = str(ctx.exception)
+        parsed = parse_csv_cell_error(detail)
+        self.assertIsNotNone(parsed)
+        assert parsed is not None
+        self.assertEqual(parsed["row"], "3")
+        self.assertEqual(parsed["column"], "price")
+        self.assertEqual(parsed["reason"], "invalid_price")
+
 
 class TestImportProductsCsvPipeline(PgClientTestCase):
     def setUp(self) -> None:
@@ -120,6 +134,9 @@ class TestImportProductsCsvPipeline(PgClientTestCase):
         self.assertEqual(preview.summary.invalid, 2)
         self.assertEqual(preview.summary.valid, 1)
         self.assertEqual(preview.summary.create, 1)
+        report = format_preview_report(preview)
+        self.assertIn("column=name:name_required", report)
+        self.assertIn("column=price:price_must_be_positive", report)
         # No products persisted from preview
         from sqlmodel import select
 

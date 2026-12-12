@@ -117,6 +117,9 @@ def _http_detail_for_csv_parse_error(exc: Exception) -> tuple[int, str]:
         return 400, msg
     if msg.startswith("invalid_ai_mapping:"):
         return 400, msg
+    # Include failing spreadsheet row + column so operators can fix the cell.
+    if msg.startswith("csv_cell_error:"):
+        return 400, msg
     if msg in {
         "empty_csv",
         "missing_name_column",
@@ -124,8 +127,9 @@ def _http_detail_for_csv_parse_error(exc: Exception) -> tuple[int, str]:
         "too_many_rows",
     }:
         return 400, msg
+    # Legacy row_* parse messages (pre #571); keep detail when present.
     if msg.startswith("row_"):
-        return 400, "invalid_csv_row"
+        return 400, msg
     return 400, "invalid_import_csv"
 
 

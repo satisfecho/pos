@@ -165,6 +165,22 @@ class TestProductBulkImport(PgClientTestCase):
         self.assertEqual(r.status_code, 400, r.text)
         self.assertIn("unknown_csv_columns", r.json()["detail"])
 
+    def test_preview_csv_bad_cell_reports_row_and_column(self):
+        """Hard parse failure names spreadsheet row + column (#571)."""
+        # Header is line 1; bad price is on line 3 (second data row).
+        csv_text = "name,price,category\nOk Dish,5.0,Starters\nBad Dish,not-a-number,Starters\n"
+        r = self.client.post(
+            "/products/bulk-import/preview-csv",
+            json={"csv": csv_text},
+            headers=self.headers,
+        )
+        self.assertEqual(r.status_code, 400, r.text)
+        detail = r.json()["detail"]
+        self.assertTrue(detail.startswith("csv_cell_error:"), detail)
+        self.assertIn("row=3", detail)
+        self.assertIn("column=price", detail)
+        self.assertIn("reason=invalid_price", detail)
+
     def test_preview_csv_ai_requires_vision(self):
         r = self.client.post(
             "/products/bulk-import/preview-csv",

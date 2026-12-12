@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "साइन इन करने से पहले सुरक्षा जांच पूरी करें।",
     "CAPTCHA_INVALID": "सुरक्षा जांच विफल। नया कोड आज़माएँ।",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "यह ईमेल डोमेन साइनअप के लिए अनुमत नहीं है।"
+    "EMAIL_DOMAIN_NOT_ALLOWED": "यह ईमेल डोमेन साइनअप के लिए अनुमत नहीं है।",
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
   },
   "NAV": {
     "HOME": "होम",
@@ -1057,7 +1058,8 @@
     "SKIP_KITCHEN": "तैयार उत्पाद (किचन / बार छोड़ें)",
     "SKIP_KITCHEN_HINT": "इस उत्पाद की पंक्तियाँ किचन/बार डिस्प्ले पर नहीं आतीं। बोतलबंद पेय, पैक्ड स्नैक्स आदि के लिए।",
     "COURSE": "सर्विंग कोर्स",
-    "COURSE_HINT": "1 = पहला कोर्स (तुरंत सक्रिय)। टाइमर सेटिंग्स में कोर्स पेसिंग चालू होने पर 2-9 होल्ड से शुरू होते हैं।"
+    "COURSE_HINT": "1 = पहला कोर्स (तुरंत सक्रिय)। टाइमर सेटिंग्स में कोर्स पेसिंग चालू होने पर 2-9 होल्ड से शुरू होते हैं।",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "उत्पाद कैटलॉग",

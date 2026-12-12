@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "سائن ان سے پہلے سیکیورٹی چیک مکمل کریں۔",
     "CAPTCHA_INVALID": "سیکیورٹی چیک ناکام۔ نیا کوڈ آزمائیں۔",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "سائن اپ کے لیے یہ ای میل ڈومین اجازت یافتہ نہیں ہے۔"
+    "EMAIL_DOMAIN_NOT_ALLOWED": "سائن اپ کے لیے یہ ای میل ڈومین اجازت یافتہ نہیں ہے۔",
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
   },
   "NAV": {
     "HOME": "ہوم",
@@ -914,7 +915,8 @@
     "SKIP_KITCHEN": "تیار مصنوعہ (کچن / بار چھوڑیں)",
     "SKIP_KITCHEN_HINT": "اس مصنوعہ کی لائنیں کچن/بار ڈسپلے پر نہیں آتیں۔ بوتل والے مشروبات اور پیکڈ اشیاء کے لیے۔",
     "COURSE": "سرونگ کورس",
-    "COURSE_HINT": "1 = پہلا کورس (فوراً فعال)۔ ٹائمر سیٹنگز میں کورس پیسنگ فعال ہونے پر 2-9 ہولڈ سے شروع ہوتے ہیں۔"
+    "COURSE_HINT": "1 = پہلا کورس (فوراً فعال)۔ ٹائمر سیٹنگز میں کورس پیسنگ فعال ہونے پر 2-9 ہولڈ سے شروع ہوتے ہیں۔",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "پروڈکٹ کیٹلاگ",

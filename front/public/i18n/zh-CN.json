@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "登录前请完成安全验证。",
     "CAPTCHA_INVALID": "安全验证失败。请尝试新的验证码。",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "不允许使用此邮箱域名注册。"
+    "EMAIL_DOMAIN_NOT_ALLOWED": "不允许使用此邮箱域名注册。",
+    "CSV_CELL_ERROR": "CSV 错误：第 {{row}} 行，列 \"{{column}}\"：{{reason}}。请修正该单元格后重新预览。"
   },
   "NAV": {
     "HOME": "首页",
@@ -1057,7 +1058,8 @@
     "SKIP_KITCHEN": "即食/包装（跳过厨显）",
     "SKIP_KITCHEN_HINT": "该产品不会出现在厨显或吧台屏。适用于瓶装饮料、包装零食等无需备餐的商品。",
     "COURSE": "上菜道次",
-    "COURSE_HINT": "1 = 第一道（立即出厨）。在计时器设置中启用分菜节奏时，2-9 道以暂缓开始。"
+    "COURSE_HINT": "1 = 第一道（立即出厨）。在计时器设置中启用分菜节奏时，2-9 道以暂缓开始。",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "第 {{row}} 行，列 \"{{column}}\"：{{reason}}"
   },
   "CATALOG": {
     "TITLE": "产品目录",

@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.58] - 2026-12-12
+
+### Fixed
+
+- **Menu CSV import names failing row and column (#571):** Hard cell parse failures (e.g. non-numeric price) return `csv_cell_error` with spreadsheet line and header name instead of a generic import error. Soft preview invalids and the staff Products bulk-import UI show the same row/column detail so operators can fix the cell before confirm.
+
 ## [2.3.57] - 2026-12-12
 
 ### Added

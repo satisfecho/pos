@@ -52,7 +52,7 @@ Sample file: `back/fixtures/migration/sample_products.csv`.
 | **Products → bulk import** | JSON paste/file; CSV/TSV paste/file (+ optional AI header map); menu photo (vision) | Only after preview **confirm** via `POST /products/bulk-import/confirm` |
 | **CLI** `python -m app.seeds.import_products_csv` | CSV file path | `--dry-run` (no write) or `--apply` (refuses if any row invalid) |
 
-API: `POST /products/bulk-import/preview-csv` with `{ "csv": "...", "use_ai_mapping": false }`.
+API: `POST /products/bulk-import/preview-csv` with `{ "csv": "...", "use_ai_mapping": false }`. On a blocking cell parse failure the response is **400** with detail `csv_cell_error:row=<line>:column=<header>:reason=<code>` (spreadsheet line includes the header as row 1) so staff can fix the cell without a generic import error.
 
 ## Pre-cutover checklist
 
@@ -72,7 +72,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec back \
   --dry-run
 ```
 
-Prints a per-row report (`create` / `update` / `INVALID`) and **writes nothing**. Exit code `1` if any row is invalid; `2` on parse/IO errors.
+Prints a per-row report (`create` / `update` / `INVALID`) and **writes nothing**. Invalid soft-validation rows name the **spreadsheet line** (header = 1) and **column** (e.g. `column=price:price_must_be_positive`). Hard parse failures (non-numeric cell, etc.) raise `csv_cell_error:row=…:column=…:reason=…` before any preview. Exit code `1` if any row is invalid; `2` on parse/IO errors.
 
 ## Apply
 

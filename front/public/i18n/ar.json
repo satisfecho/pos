@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "أكمل التحقق الأمني قبل تسجيل الدخول.",
     "CAPTCHA_INVALID": "فشل التحقق الأمني. جرّب رمزاً جديداً.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "نطاق البريد الإلكتروني هذا غير مسموح به للتسجيل."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "نطاق البريد الإلكتروني هذا غير مسموح به للتسجيل.",
+    "CSV_CELL_ERROR": "خطأ CSV في الصف {{row}}، العمود \"{{column}}\": {{reason}}. أصلح تلك الخلية ثم أعد المعاينة."
   },
   "NAV": {
     "HOME": "الرئيسية",
@@ -875,7 +876,8 @@
     "SKIP_KITCHEN": "جاهز للتقديم (تخطي المطبخ / البار)",
     "SKIP_KITCHEN_HINT": "لا تظهر بنود هذا المنتج على شاشات المطبخ أو البار. للمشروبات المعبأة والوجبات الخفيفة الجاهزة وغيرها مما لا يحتاج تحضيرًا.",
     "COURSE": "طبق التقديم",
-    "COURSE_HINT": "1 = الطبق الأول (نشط فوراً). 2-9 تبدأ موقوفة عند تفعيل تنظيم الأطباق في إعدادات المؤقت."
+    "COURSE_HINT": "1 = الطبق الأول (نشط فوراً). 2-9 تبدأ موقوفة عند تفعيل تنظيم الأطباق في إعدادات المؤقت.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "الصف {{row}}، العمود \"{{column}}\": {{reason}}"
   },
   "TABLES": {
     "TITLE": "الطاولات",
