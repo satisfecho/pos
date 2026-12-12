@@ -272,6 +272,33 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/manual-usuario"/>
   </url>
   <url>
+    <loc>https://satisfecho.de/en/news/2026-12-12-weekly-features-roundup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-12-weekly-features-roundup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/news/2026-12-12-weekly-features-roundup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-12-weekly-features-roundup"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/news/2026-12-12-weekly-features-roundup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/news/2026-12-12-weekly-features-roundup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-12-weekly-features-roundup"/>
+  </url>
+  <url>
     <loc>https://satisfecho.de/en/news/2026-12-05-weekly-features-roundup</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

@@ -1,5 +1,12 @@
 [
   {
+    "slug": "2026-12-12-weekly-features-roundup",
+    "date": "2026-12-12",
+    "title": "This week in Satisfecho: Waiter floor service run, passkeys, and email invoice",
+    "summary": "A roundup from the CHANGELOG: Waiter floor pay/free/waitlist, passkeys, email invoice from the floor, KDS course pacing, and public SEO locale/prerender work.",
+    "seoDescription": "Satisfecho weekly features: Waiter floor service hub, WebAuthn passkeys, email invoice, kitchen course pacing, and marketing SEO updates."
+  },
+  {
     "slug": "2026-12-05-weekly-features-roundup",
     "date": "2026-12-05",
     "title": "This week in Satisfecho: MCP, dish-ready alerts, QR labels, and product detail",
