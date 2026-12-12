@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.56] - 2026-12-12
+
+### Added
+
+- **Weekly features roundup (12 Dec 2026):** Public `/news` post covering Waiter floor pay/free/waitlist, passkeys, email invoice from the floor, KDS course pacing, and marketing SEO locale/prerender work. Index and sitemap updated for the new slug.
+
 ## [2.3.55] - 2026-12-10
 
 ### Fixed
