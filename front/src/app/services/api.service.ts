@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import {
   Observable,
   BehaviorSubject,
@@ -3536,8 +3536,11 @@ export class ApiService {
     }>(`${this.apiUrl}/reservations/slot-capacity`, { params });
   }
 
-  createReservation(data: ReservationCreate): Observable<Reservation> {
-    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data);
+  createReservation(data: ReservationCreate, idempotencyKey?: string): Observable<Reservation> {
+    const headers = idempotencyKey
+      ? new HttpHeaders({ 'Idempotency-Key': idempotencyKey })
+      : undefined;
+    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data, { headers });
   }
 
   updateReservation(id: number, data: ReservationUpdate): Observable<Reservation> {
@@ -3576,8 +3579,19 @@ export class ApiService {
     return this.http.get<Reservation>(`${this.apiUrl}/reservations/by-token`, { params: { token } });
   }
 
-  createReservationPublic(data: ReservationCreate): Observable<Reservation> {
-    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data);
+  createReservationPublic(data: ReservationCreate, idempotencyKey?: string): Observable<Reservation> {
+    const headers = idempotencyKey
+      ? new HttpHeaders({ 'Idempotency-Key': idempotencyKey })
+      : undefined;
+    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data, { headers });
+  }
+
+  /** Client key for Idempotency-Key on reservation create (UUID, 8–64 chars). */
+  newReservationIdempotencyKey(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return `res${Date.now()}${Math.random().toString(36).slice(2, 12)}`;
   }
 
   getNextAvailableReservation(

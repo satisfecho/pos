@@ -1762,6 +1762,25 @@ class OfflineOrderIdempotency(TenantMixin, table=True):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+class ReservationCreateIdempotency(TenantMixin, table=True):
+    """Ledger so public/staff reservation creates can replay safely (#572)."""
+
+    __tablename__ = "reservation_create_idempotency"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id",
+            "idempotency_key",
+            name="uq_reservation_create_idempotency_tenant_key",
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    idempotency_key: str = Field(max_length=64, index=True)
+    reservation_id: int = Field(foreign_key="reservation.id", index=True)
+    request_hash: str = Field(max_length=64)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 class OrderItemStatus(str, Enum):
     pending = "pending"
     preparing = "preparing"
@@ -1924,6 +1943,8 @@ class ReservationCreate(SQLModel):
     guest_birthday_month: int | None = None  # 1–12; pair with day or both omit
     guest_birthday_day: int | None = None  # 1–31
     guest_birthday_marketing_consent: bool | None = None
+    # Optional; prefer Idempotency-Key header (#572). Body field for agents/clients without headers.
+    idempotency_key: str | None = Field(default=None, max_length=64)
 
 
 class ReservationUpdate(SQLModel):

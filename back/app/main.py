@@ -25,7 +25,7 @@ from uuid import uuid4
 from PIL import Image
 import redis
 import stripe
-from fastapi import BackgroundTasks, Body, Depends, FastAPI, Form, HTTPException, UploadFile, File, status, Query, Request
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, Form, Header, HTTPException, UploadFile, File, status, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.security import OAuth2PasswordRequestForm
@@ -12555,8 +12555,20 @@ def create_reservation(
     background_tasks: BackgroundTasks,
     session: Session = Depends(get_session),
     lang: str = Depends(_get_requested_language),
+    idempotency_key_header: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
 ) -> dict:
-    """Create a reservation. Authenticated: tenant from user. Public: tenant_id required in body."""
+    """Create a reservation. Authenticated: tenant from user. Public: tenant_id required in body.
+
+    Optional Idempotency-Key (header preferred, or body.idempotency_key): replay returns the same
+    reservation; same key with a materially different payload → 409 (#572).
+    """
+    from app.reservation_idempotency import (
+        find_reservation_idempotency,
+        get_replay_reservation,
+        normalize_idempotency_key,
+        reservation_create_request_hash,
+    )
+
     if current_user:
         tenant_id = current_user.tenant_id
         data = body
@@ -12572,6 +12584,12 @@ def create_reservation(
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
         raise HTTPException(status_code=404, detail=api_error_payload("tenant_not_found", lang))
+
+    raw_key = idempotency_key_header if idempotency_key_header is not None else getattr(data, "idempotency_key", None)
+    idem_key = normalize_idempotency_key(raw_key)
+    if raw_key is not None and str(raw_key).strip() and idem_key == "":
+        raise HTTPException(status_code=400, detail=api_error_payload("invalid_idempotency_key", lang))
+
     try:
         res_date = _parse_reservation_date(data.reservation_date)
         res_time = _parse_reservation_time(data.reservation_time)
@@ -12580,6 +12598,65 @@ def create_reservation(
             status_code=400,
             detail=api_error_payload("invalid_reservation_datetime", lang),
         )
+
+    try:
+        phone_e164 = normalize_phone_e164(data.customer_phone, settings.default_phone_country)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+    cust_email = None
+    if data.customer_email is not None and str(data.customer_email).strip():
+        try:
+            cust_email = normalize_email_address(data.customer_email)
+        except ValueError:
+            raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
+
+    service_type = _normalize_reservation_service_type(getattr(data, "service_type", None))
+    seating_pref = _normalize_seating_preference(getattr(data, "seating_preference", None))
+    ah_raw = getattr(data, "allergies_has", None)
+    ad_raw = getattr(data, "allergies_detail", None)
+    allergies_has, allergies_detail = _normalize_allergies_for_booking(ah_raw, ad_raw)
+
+    request_hash: str | None = None
+    if idem_key:
+        # Preferred floor enters the hash as sent; effective floor may be inferred later.
+        request_hash = reservation_create_request_hash(
+            tenant_id=tenant_id,
+            customer_name=data.customer_name,
+            customer_phone=phone_e164,
+            customer_email=cust_email,
+            reservation_date=data.reservation_date,
+            reservation_time=data.reservation_time,
+            party_size=data.party_size,
+            client_notes=data.client_notes,
+            customer_notes=getattr(data, "customer_notes", None),
+            service_type=service_type,
+            seating_preference=seating_pref,
+            allergies_has=allergies_has,
+            allergies_detail=allergies_detail,
+            preferred_floor_id=getattr(data, "preferred_floor_id", None),
+            guest_birthday_month=getattr(data, "guest_birthday_month", None),
+            guest_birthday_day=getattr(data, "guest_birthday_day", None),
+            guest_birthday_marketing_consent=getattr(data, "guest_birthday_marketing_consent", None),
+        )
+        existing_ledger = find_reservation_idempotency(
+            session, tenant_id=tenant_id, idempotency_key=idem_key
+        )
+        if existing_ledger:
+            if existing_ledger.request_hash != request_hash:
+                raise HTTPException(
+                    status_code=409,
+                    detail=api_error_payload("reservation_idempotency_conflict", lang),
+                )
+            replay = get_replay_reservation(
+                session, tenant_id=tenant_id, ledger=existing_ledger
+            )
+            if replay is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail=api_error_payload("reservation_idempotency_orphan", lang),
+                )
+            return _reservation_to_dict(replay, session, include_client_tech=current_user is not None)
+
     # Reject past date/time (use business timezone if configured, else UTC)
     tz = ZoneInfo(tenant.timezone) if tenant.timezone else timezone.utc
     now_local = datetime.now(tz)
@@ -12609,11 +12686,6 @@ def create_reservation(
                 status_code=400,
                 detail=api_error_payload("reservation_time_must_be_future", lang),
             )
-    service_type = _normalize_reservation_service_type(getattr(data, "service_type", None))
-    seating_pref = _normalize_seating_preference(getattr(data, "seating_preference", None))
-    ah_raw = getattr(data, "allergies_has", None)
-    ad_raw = getattr(data, "allergies_detail", None)
-    allergies_has, allergies_detail = _normalize_allergies_for_booking(ah_raw, ad_raw)
     bday_month: int | None = None
     bday_day: int | None = None
     bday_consent = False
@@ -12677,16 +12749,6 @@ def create_reservation(
             status_code=400,
             detail=f"Slot is over capacity: {reserved_guests + data.party_size} guests / {reserved_parties + 1} parties for this time (max {total_seats} seats, {total_tables} tables).",
         )
-    try:
-        phone_e164 = normalize_phone_e164(data.customer_phone, settings.default_phone_country)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
-    cust_email = None
-    if data.customer_email is not None and str(data.customer_email).strip():
-        try:
-            cust_email = normalize_email_address(data.customer_email)
-        except ValueError:
-            raise HTTPException(status_code=400, detail=api_error_payload("invalid_email", lang))
     token_str = str(uuid4())
     client_ip = _client_ip_from_request(request)
     user_agent = (request.headers.get("user-agent") or "")[:512]
@@ -12719,7 +12781,43 @@ def create_reservation(
         guest_birthday_marketing_consent=bday_consent,
     )
     session.add(reservation)
-    session.commit()
+    session.flush()
+    if idem_key and request_hash:
+        session.add(
+            models.ReservationCreateIdempotency(
+                tenant_id=tenant_id,
+                idempotency_key=idem_key,
+                reservation_id=reservation.id,
+                request_hash=request_hash,
+            )
+        )
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        if not idem_key or not request_hash:
+            raise
+        # Concurrent create with same key: return winner if payload matches.
+        existing_ledger = find_reservation_idempotency(
+            session, tenant_id=tenant_id, idempotency_key=idem_key
+        )
+        if existing_ledger and existing_ledger.request_hash == request_hash:
+            replay = get_replay_reservation(
+                session, tenant_id=tenant_id, ledger=existing_ledger
+            )
+            if replay is not None:
+                return _reservation_to_dict(
+                    replay, session, include_client_tech=current_user is not None
+                )
+        if existing_ledger and existing_ledger.request_hash != request_hash:
+            raise HTTPException(
+                status_code=409,
+                detail=api_error_payload("reservation_idempotency_conflict", lang),
+            )
+        raise HTTPException(
+            status_code=409,
+            detail=api_error_payload("reservation_idempotency_orphan", lang),
+        )
     session.refresh(reservation)
     # Send confirmation whenever customer email is present (staff or public; token only adds view/cancel link)
     if reservation.customer_email and reservation.customer_email.strip():

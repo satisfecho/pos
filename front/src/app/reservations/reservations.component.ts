@@ -1198,7 +1198,8 @@ export class ReservationsComponent implements OnInit, OnDestroy {
         error: (e) => this.formError.set(this.apiErr.fromHttpError(e, 'RESERVATIONS.ERROR_FAILED_UPDATE')),
       });
     } else {
-      this.api.createReservation(payload).subscribe({
+      const idempotencyKey = this.api.newReservationIdempotencyKey();
+      this.api.createReservation(payload, idempotencyKey).subscribe({
         next: () => {
           const wlId = this.convertingWaitlistId();
           this.convertingWaitlistId.set(null);

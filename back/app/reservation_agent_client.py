@@ -7,6 +7,7 @@ from the main app for unit tests without LiveKit installed.
 
 from __future__ import annotations
 
+import uuid
 from typing import Any
 
 import requests
@@ -145,11 +146,15 @@ class ReservationAgentClient:
             payload["seating_preference"] = seating_preference
         if preferred_floor_id is not None:
             payload["preferred_floor_id"] = preferred_floor_id
+        # Fresh key per call; callers that retry the same booking should pass the same key later (#572).
         resp = self._session.post(
             self._url("/reservations"),
             json=payload,
             timeout=self.timeout_seconds,
-            headers={"User-Agent": "satisfecho-livekit-reservation-agent/1.0"},
+            headers={
+                "User-Agent": "satisfecho-livekit-reservation-agent/1.0",
+                "Idempotency-Key": uuid.uuid4().hex,
+            },
         )
         self._raise_for_status(resp)
         return resp.json()

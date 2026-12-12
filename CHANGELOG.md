@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.59] - 2026-12-12
+
+### Added
+
+- **Idempotent reservation create (#572):** Public and staff booking create accept an optional `Idempotency-Key` (header or body). Retries and double-submits with the same key return the original reservation; the same key with a different payload returns 409. Keys are tenant-scoped. Book and staff forms send a fresh key per submit.
+
 ## [2.3.58] - 2026-12-12
 
 ### Fixed
