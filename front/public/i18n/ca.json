@@ -2995,7 +2995,10 @@
     "SEARCH_RESULTS_ARIA": "Resultats de cerca de configuració",
     "ACCOUNT_SECURITY_TITLE": "Seguretat del compte",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Les passkeys pertanyen al teu compte d’usuari, no al restaurant. Gestiona-les a Seguretat del compte.",
-    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys al teu compte"
+    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys al teu compte",
+    "CUSTOM_DOMAIN": "Domini propi (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.teurestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "Opcional. Qui obri aquest hostname arriba al teu menú públic. Apunta el DNS (CNAME/A) al servidor Satisfecho i instal·la el PEM TLS a certbot/haproxy-certs (vegeu docs). Buit = només rutes satisfecho.de i el teu slug públic. No és el mateix que Lloc web."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

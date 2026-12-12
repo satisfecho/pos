@@ -733,6 +733,8 @@ export interface TenantSummary {
   city?: string | null;
   /** Unique public path for /public-menu/{slug} and /{slug}/book; numeric id still works. */
   public_slug?: string | null;
+  /** Optional BYOD hostname (e.g. menu.restaurant.com); Host → public menu (#570). */
+  custom_domain?: string | null;
   opening_hours?: string | null;
   /** Google review URL (tenant settings). */
   public_google_review_url?: string | null;
@@ -2257,6 +2259,8 @@ export interface TenantSettings {
   address?: string | null;
   city?: string | null;
   public_slug?: string | null;
+  /** Optional BYOD hostname (e.g. menu.restaurant.com); unset = platform host + public_slug only (#570). */
+  custom_domain?: string | null;
   website?: string | null;
   tax_id?: string | null;
   cif?: string | null;
@@ -5102,6 +5106,31 @@ export class ApiService {
 
   getPublicTenant(tenantRef: number | string): Observable<TenantSummary> {
     return this.http.get<TenantSummary>(`${this.apiUrl}/public/tenants/${tenantRef}`);
+  }
+
+  /**
+   * Resolve current Host (or explicit host) to a tenant custom domain (#570).
+   * 404 when platform host or no match.
+   */
+  resolvePublicHost(host?: string | null): Observable<{
+    tenant_id: number;
+    name: string;
+    public_slug: string | null;
+    custom_domain: string | null;
+    public_menu_path: string;
+  }> {
+    let params = new HttpParams();
+    const h = (host || '').trim();
+    if (h) {
+      params = params.set('host', h);
+    }
+    return this.http.get<{
+      tenant_id: number;
+      name: string;
+      public_slug: string | null;
+      custom_domain: string | null;
+      public_menu_path: string;
+    }>(`${this.apiUrl}/public/resolve-host`, { params });
   }
 
   /** Read-only grouped menu for a tenant (public marketing / QR menu page). */

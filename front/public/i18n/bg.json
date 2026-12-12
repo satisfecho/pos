@@ -2852,7 +2852,10 @@
     "SEARCH_RESULTS_ARIA": "Резултати от търсене в настройките",
     "ACCOUNT_SECURITY_TITLE": "Сигурност на акаунта",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Passkeys принадлежат на вашия потребителски акаунт, не на ресторанта. Управлявайте ги в Сигурност на акаунта.",
-    "PASSKEYS_ACCOUNT_LINK": "Управление на passkeys в акаунта"
+    "PASSKEYS_ACCOUNT_LINK": "Управление на passkeys в акаунта",
+    "CUSTOM_DOMAIN": "Собствен домейн (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "По избор. Гостите на този hostname стигат до публичното меню. Насочете DNS (CNAME/A) към Satisfecho сървъра и инсталирайте TLS PEM в certbot/haproxy-certs (вижте docs). Празно = само satisfecho.de пътища и public slug. Не е същото като Website."
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

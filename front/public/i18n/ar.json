@@ -3167,7 +3167,10 @@
     "SEARCH_RESULTS_ARIA": "نتائج البحث في الإعدادات",
     "ACCOUNT_SECURITY_TITLE": "أمان الحساب",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "مفاتيح المرور تخص حساب المستخدم وليس المطعم. أدِرها من أمان الحساب.",
-    "PASSKEYS_ACCOUNT_LINK": "إدارة مفاتيح المرور في حسابك"
+    "PASSKEYS_ACCOUNT_LINK": "إدارة مفاتيح المرور في حسابك",
+    "CUSTOM_DOMAIN": "نطاق مخصص (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "اختياري. الزوار الذين يفتحون هذا المضيف يصلون إلى قائمتك العامة. وجّه DNS (CNAME/A) إلى خادم Satisfecho وثبّت شهادة TLS PEM تحت certbot/haproxy-certs (انظر المستندات). اتركه فارغًا لاستخدام مسارات satisfecho.de والـ slug فقط. يختلف عن الموقع الإلكتروني."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

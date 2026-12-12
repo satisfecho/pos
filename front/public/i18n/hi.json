@@ -2995,7 +2995,10 @@
     "SEARCH_RESULTS_ARIA": "सेटिंग्स खोज परिणाम",
     "ACCOUNT_SECURITY_TITLE": "खाता सुरक्षा",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "पासकी आपके उपयोगकर्ता खाते से जुड़ी हैं, रेस्तरां से नहीं। उन्हें खाता सुरक्षा में प्रबंधित करें।",
-    "PASSKEYS_ACCOUNT_LINK": "अपने खाते में पासकी प्रबंधित करें"
+    "PASSKEYS_ACCOUNT_LINK": "अपने खाते में पासकी प्रबंधित करें",
+    "CUSTOM_DOMAIN": "कस्टम डोमेन (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "वैकल्पिक। इस होस्टनाम पर आने वाले मेहमान आपके सार्वजनिक मेनू पर पहुँचते हैं। DNS (CNAME/A) को Satisfecho सर्वर पर पॉइंट करें और TLS PEM को certbot/haproxy-certs में लगाएँ (docs देखें)। खाली = केवल satisfecho.de पथ और public slug। Website से अलग।"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

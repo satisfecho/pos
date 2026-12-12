@@ -2799,7 +2799,10 @@
     "SEARCH_RESULTS_ARIA": "Résultats de recherche des paramètres",
     "ACCOUNT_SECURITY_TITLE": "Sécurité du compte",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Les clés d’accès appartiennent à votre compte utilisateur, pas au restaurant. Gérez-les dans Sécurité du compte.",
-    "PASSKEYS_ACCOUNT_LINK": "Gérer les clés d’accès dans votre compte"
+    "PASSKEYS_ACCOUNT_LINK": "Gérer les clés d’accès dans votre compte",
+    "CUSTOM_DOMAIN": "Domaine personnalisé (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.votrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "Facultatif. Les invités qui ouvrent ce nom d'hôte arrivent sur votre menu public. Pointez le DNS (CNAME/A) vers le serveur Satisfecho et installez le PEM TLS sous certbot/haproxy-certs (voir docs). Vide = uniquement les chemins satisfecho.de et votre slug public. Différent du site web."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

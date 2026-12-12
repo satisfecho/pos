@@ -11,6 +11,8 @@ HAProxy is the single entry point for end-user traffic. There are two config fil
 - **API Requests**: `/api/*` → `pos-back:8020/*` (path prefix removed)
 - **WebSocket**: `/ws/*` → `pos-ws-bridge:8021/*` (path prefix removed)
 
+**Custom domains (BYOD, #570):** any Host that DNS-points at this edge uses the same backends. Tenant mapping is app-layer (`docs/0120-byod-custom-domain.md`). Optional map export: `python -m app.export_custom_domains_map` (see `haproxy/maps/README.md`). Do not hard-code restaurant hosts in the cfg.
+
 ## Configuration
 
 The frontend is configured to use relative URLs by default:

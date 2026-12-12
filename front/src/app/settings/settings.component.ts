@@ -1679,6 +1679,20 @@ import {
                       <small class="field-hint">{{ 'SETTINGS.PUBLIC_SLUG_HINT' | translate }}</small>
                     </div>
                   </div>
+
+                  <div class="form-group">
+                    <label for="custom_domain">{{ 'SETTINGS.CUSTOM_DOMAIN' | translate }}</label>
+                    <input
+                      type="text"
+                      id="custom_domain"
+                      [(ngModel)]="formData.custom_domain"
+                      name="custom_domain"
+                      data-testid="settings-custom-domain"
+                      autocomplete="off"
+                      [placeholder]="'SETTINGS.CUSTOM_DOMAIN_PLACEHOLDER' | translate"
+                    />
+                    <small class="field-hint">{{ 'SETTINGS.CUSTOM_DOMAIN_HINT' | translate }}</small>
+                  </div>
                   
                   <div class="form-group">
                     <label for="website">{{ 'SETTINGS.WEBSITE' | translate }}</label>
@@ -4608,6 +4622,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     address: null,
     city: null,
     public_slug: null,
+    custom_domain: null,
     website: null,
     tax_id: null,
     cif: null,
@@ -4994,6 +5009,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           address: settings.address || null,
           city: settings.city || null,
           public_slug: settings.public_slug || null,
+          custom_domain: settings.custom_domain || null,
           website: settings.website || null,
           tax_id: settings.tax_id || null,
           cif: settings.cif || null,

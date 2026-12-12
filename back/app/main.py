@@ -1164,6 +1164,7 @@ class TenantSummary(_BaseModel):
     address: str | None = None
     city: str | None = None
     public_slug: str | None = None
+    custom_domain: str | None = None
     opening_hours: str | None = None
     public_background_color: str | None = None
     public_primary_color: str | None = None
@@ -1499,6 +1500,7 @@ def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
         address=t.address,
         city=getattr(t, "city", None),
         public_slug=getattr(t, "public_slug", None),
+        custom_domain=getattr(t, "custom_domain", None),
         opening_hours=t.opening_hours,
         public_background_color=t.public_background_color,
         public_primary_color=getattr(t, "public_primary_color", None),
@@ -1575,6 +1577,58 @@ def get_public_legal_urls(
     }
 
 
+@app.get("/public/resolve-host")
+@public_menu_ip_limit()
+def resolve_public_host(
+    request: Request,
+    response: Response,
+    session: Session = Depends(get_session),
+    host: str | None = None,
+) -> dict:
+    """
+    Resolve HTTP Host (or ``?host=`` for tests) to a tenant custom domain (#570).
+
+    Returns tenant id, public_slug, custom_domain, and public_menu_path when matched.
+    Platform hosts and unknown Hosts return 404. Soft-deleted tenants are skipped.
+    """
+    from .tenant_custom_domain import (
+        is_platform_host,
+        normalize_custom_domain,
+        resolve_tenant_by_host,
+        strip_host_port,
+    )
+    from .tenant_public_slug import ensure_tenant_public_slug
+
+    raw_host = (host or "").strip()
+    if not raw_host:
+        # Prefer X-Forwarded-Host (first hop) when behind HAProxy/nginx
+        xf = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+        raw_host = xf or (request.headers.get("host") or "")
+    raw_host = strip_host_port(raw_host)
+
+    if is_platform_host(raw_host):
+        raise HTTPException(status_code=404, detail="not a custom domain host")
+
+    tenant = resolve_tenant_by_host(session, raw_host)
+    if not tenant:
+        raise HTTPException(status_code=404, detail="no tenant for host")
+
+    had_slug = (tenant.public_slug or "").strip()
+    ensure_tenant_public_slug(session, tenant)
+    if (tenant.public_slug or "").strip() != had_slug:
+        session.commit()
+
+    slug = (tenant.public_slug or "").strip() or str(tenant.id)
+    domain = getattr(tenant, "custom_domain", None) or normalize_custom_domain(raw_host)
+    return {
+        "tenant_id": tenant.id,
+        "name": tenant.name,
+        "public_slug": tenant.public_slug,
+        "custom_domain": domain,
+        "public_menu_path": f"/public-menu/{slug}",
+    }
+
+
 @app.get("/public/tenants/{tenant_ref}")
 @public_menu_ip_limit()
 def get_public_tenant(
@@ -1611,6 +1665,7 @@ def get_public_tenant(
         "address": summary.address,
         "city": summary.city,
         "public_slug": summary.public_slug,
+        "custom_domain": summary.custom_domain,
         "opening_hours": summary.opening_hours,
         "public_background_color": summary.public_background_color,
         "public_primary_color": summary.public_primary_color,
@@ -5255,6 +5310,36 @@ def update_tenant_settings(
                     detail="public_slug is already in use by another restaurant",
                 )
             tenant.public_slug = norm
+    if tenant_update.custom_domain is not None:
+        from .tenant_custom_domain import CustomDomainError, normalize_custom_domain
+
+        raw_domain = (
+            tenant_update.custom_domain.strip()
+            if isinstance(tenant_update.custom_domain, str)
+            else ""
+        )
+        if not raw_domain:
+            tenant.custom_domain = None
+        else:
+            try:
+                norm_domain = normalize_custom_domain(raw_domain)
+            except CustomDomainError as exc:
+                raise HTTPException(status_code=400, detail=exc.message) from exc
+            if not norm_domain:
+                tenant.custom_domain = None
+            else:
+                taken = session.exec(
+                    select(models.Tenant).where(
+                        models.Tenant.custom_domain == norm_domain,
+                        models.Tenant.id != tenant.id,
+                    )
+                ).first()
+                if taken:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="custom_domain is already in use by another restaurant",
+                    )
+                tenant.custom_domain = norm_domain
     if tenant_update.website is not None:
         tenant.website = (
             tenant_update.website.strip() if tenant_update.website else None

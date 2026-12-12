@@ -2793,7 +2793,10 @@
     "SEARCH_RESULTS_ARIA": "Suchergebnisse der Einstellungen",
     "ACCOUNT_SECURITY_TITLE": "Kontosicherheit",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Passkeys gehören zu Ihrem Benutzerkonto, nicht zum Restaurant. Verwalten Sie sie unter Kontosicherheit.",
-    "PASSKEYS_ACCOUNT_LINK": "Passkeys im Konto verwalten"
+    "PASSKEYS_ACCOUNT_LINK": "Passkeys im Konto verwalten",
+    "CUSTOM_DOMAIN": "Eigene Domain (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.deinrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "Optional. Gäste mit diesem Hostnamen landen auf deinem öffentlichen Menü. DNS (CNAME/A) auf den Satisfecho-Server zeigen und TLS-PEM unter certbot/haproxy-certs ablegen (siehe Docs). Leer = nur satisfecho.de-Pfade und Public-Slug. Nicht dasselbe wie Website."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

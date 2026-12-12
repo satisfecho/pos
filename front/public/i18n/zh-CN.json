@@ -2995,7 +2995,10 @@
     "SEARCH_RESULTS_ARIA": "设置搜索结果",
     "ACCOUNT_SECURITY_TITLE": "账户安全",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "通行密钥属于您的用户账户，不属于餐厅。请在账户安全中管理。",
-    "PASSKEYS_ACCOUNT_LINK": "在账户中管理通行密钥"
+    "PASSKEYS_ACCOUNT_LINK": "在账户中管理通行密钥",
+    "CUSTOM_DOMAIN": "自定义域名 (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "可选。访客打开此主机名会进入您的公开菜单。将 DNS（CNAME/A）指向 Satisfecho 服务器，并在 certbot/haproxy-certs 安装 TLS PEM（见文档）。留空则仅使用 satisfecho.de 路径与公开 slug。与「网站」不同。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

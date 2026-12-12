@@ -3029,7 +3029,10 @@
     "SEARCH_RESULTS_ARIA": "Settings search results",
     "ACCOUNT_SECURITY_TITLE": "Account security",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Passkeys belong to your user account, not the restaurant. Manage them in Account security.",
-    "PASSKEYS_ACCOUNT_LINK": "Manage passkeys in your account"
+    "PASSKEYS_ACCOUNT_LINK": "Manage passkeys in your account",
+    "CUSTOM_DOMAIN": "Custom domain (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "Optional. Guests who open this hostname land on your public menu. Point DNS (CNAME/A) at the Satisfecho server and install TLS PEM under certbot/haproxy-certs (see docs). Leave empty to use only satisfecho.de paths and your public slug. Not the same as Website."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

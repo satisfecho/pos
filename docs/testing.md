@@ -204,6 +204,17 @@ npm run test:public-product-detail --prefix front
 
 - **Env:** `BASE_URL`, `TENANT_ID` (default `1`), `CHROME_PATH` / Chromium, `HEADLESS`. No login.
 
+### 2a6. BYOD custom domain resolve-host (#570)
+
+API smoke: platform Host returns 404 from `GET /api/public/resolve-host`, unknown Host 404, landing still OK. Full Host→menu cases live in `back/tests/test_tenant_custom_domain.py`. Docs: `docs/0120-byod-custom-domain.md`.
+
+```bash
+BASE_URL=http://127.0.0.1:14202 npm run test:byod-resolve-host --prefix front
+# Or: BASE_URL=http://127.0.0.1:4202 node front/scripts/test-byod-resolve-host.mjs
+```
+
+- **Env:** `BASE_URL` only. No login / Chromium.
+
 ---
 
 ### 2a3b. Public Satisfecho Delivery track (invalid token)

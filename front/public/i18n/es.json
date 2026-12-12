@@ -2852,7 +2852,10 @@
     "SEARCH_RESULTS_ARIA": "Resultados de búsqueda de ajustes",
     "ACCOUNT_SECURITY_TITLE": "Seguridad de la cuenta",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Las passkeys pertenecen a tu cuenta de usuario, no al restaurante. Gestiónalas en Seguridad de la cuenta.",
-    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys en tu cuenta"
+    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys en tu cuenta",
+    "CUSTOM_DOMAIN": "Dominio propio (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.turestaurante.com",
+    "CUSTOM_DOMAIN_HINT": "Opcional. Quienes abran este hostname llegan a tu menú público. Apunta el DNS (CNAME/A) al servidor Satisfecho e instala el PEM TLS en certbot/haproxy-certs (ver docs). Vacío = solo rutas satisfecho.de y tu slug público. No es lo mismo que Sitio web."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

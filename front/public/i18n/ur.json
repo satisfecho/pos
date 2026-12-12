@@ -2852,7 +2852,10 @@
     "SEARCH_RESULTS_ARIA": "ترتیبات تلاش کے نتائج",
     "ACCOUNT_SECURITY_TITLE": "اکاؤنٹ سیکیورٹی",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "پاس کیز آپ کے صارف اکاؤنٹ سے تعلق رکھتی ہیں، ریسٹورنٹ سے نہیں۔ انہیں اکاؤنٹ سیکیورٹی میں منظم کریں۔",
-    "PASSKEYS_ACCOUNT_LINK": "اپنے اکاؤنٹ میں پاس کیز منظم کریں"
+    "PASSKEYS_ACCOUNT_LINK": "اپنے اکاؤنٹ میں پاس کیز منظم کریں",
+    "CUSTOM_DOMAIN": "حسب ضرورت ڈومین (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "اختیاری۔ اس ہوسٹ نیم پر آنے والے مہمان آپ کے عوامی مینو پر پہنچتے ہیں۔ DNS (CNAME/A) کو Satisfecho سرور کی طرف پوائنٹ کریں اور TLS PEM کو certbot/haproxy-certs میں انسٹال کریں (docs دیکھیں)۔ خالی = صرف satisfecho.de راستے اور public slug۔ ویب سائٹ سے مختلف۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

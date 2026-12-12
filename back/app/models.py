@@ -102,6 +102,8 @@ class Tenant(SQLModel, table=True):
     city: str | None = Field(default=None, max_length=120)
     # Unique public path segment for /public-menu/{slug}; numeric id still works
     public_slug: str | None = Field(default=None, max_length=160, index=True)
+    # Optional BYOD hostname (e.g. menu.restaurant.com); Host → public menu (#570)
+    custom_domain: str | None = Field(default=None, max_length=253, index=True)
     website: str | None = None
     tax_id: str | None = None  # Tax ID / VAT number (e.g. DE123456789)
     cif: str | None = None  # CIF / NIF (Spain: B12345678)
@@ -2366,6 +2368,7 @@ class TenantUpdate(SQLModel):
     address: str | None = None
     city: str | None = None
     public_slug: str | None = None
+    custom_domain: str | None = None
     website: str | None = None
     tax_id: str | None = None
     cif: str | None = None

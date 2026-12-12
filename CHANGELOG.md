@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.57] - 2026-12-12
+
+### Added
+
+- **Bring your own domain (#570):** Owners can set a custom hostname under Settings → Business profile. Guests who open that Host land on the restaurant public menu (`GET /public/resolve-host` + front redirect). Docs cover DNS, manual TLS PEMs, and optional HAProxy map export. Layout templates / multi-page nav and automated ACME remain follow-ons.
+
 ## [2.3.56] - 2026-12-12
 
 ### Added

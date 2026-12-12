@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.56",
+  "version": "2.3.57",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -85,6 +85,7 @@
     "test:book-whatsapp": "node scripts/test-book-whatsapp-puppeteer.mjs",
     "test:public-guest-header": "node scripts/test-public-guest-header.mjs",
     "test:public-menu-slug": "node scripts/test-public-menu-slug.mjs",
+    "test:byod-resolve-host": "node scripts/test-byod-resolve-host.mjs",
     "test:public-book-slug": "node scripts/test-public-book-slug.mjs",
     "test:reservation-create": "node scripts/test-reservation-create.mjs",
     "test:reservation-agent-pilot": "node scripts/test-reservation-agent-pilot.mjs",
