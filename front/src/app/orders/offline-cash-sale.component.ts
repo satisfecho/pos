@@ -5,6 +5,8 @@ import { ConnectivityService } from '../services/connectivity.service';
 import {
   OfflineOrderQueueService,
   OfflinePaymentIntent,
+  OfflineAddItemQueueItem,
+  OfflineQueueItem,
 } from '../services/offline-order-queue.service';
 import { PermissionService } from '../services/permission.service';
 import { ApiService } from '../services/api.service';
@@ -33,6 +35,9 @@ import { ApiService } from '../services/api.service';
         </span>
         @if (queue.pendingCount() > 0) {
           <span class="offline-pending">{{ 'OFFLINE.PENDING_SYNC' | translate: { count: queue.pendingCount() } }}</span>
+        }
+        @if (queue.conflictCount() > 0) {
+          <span class="offline-conflict-badge">{{ 'OFFLINE.CONFLICT_COUNT' | translate: { count: queue.conflictCount() } }}</span>
         }
       </div>
       <p class="offline-cash-hint">{{ 'OFFLINE.CASH_SALE_HINT' | translate }}</p>
@@ -94,6 +99,89 @@ import { ApiService } from '../services/api.service';
           </button>
         </div>
       }
+
+      <div class="offline-add-item">
+        <h3>{{ 'OFFLINE.ADD_ITEM_TITLE' | translate }}</h3>
+        <p class="offline-cash-hint">{{ 'OFFLINE.ADD_ITEM_HINT' | translate }}</p>
+        @if (openOrders().length === 0) {
+          <p class="offline-cash-error">{{ 'OFFLINE.NO_OPEN_ORDERS' | translate }}</p>
+        } @else if (cacheProducts().length === 0) {
+          <p class="offline-cash-error">{{ 'OFFLINE.NO_PRODUCT_CACHE' | translate }}</p>
+        } @else {
+          <div class="offline-cash-form">
+            <label>
+              <span>{{ 'OFFLINE.OPEN_ORDER' | translate }}</span>
+              <select [(ngModel)]="addOrderId">
+                <option [ngValue]="null">{{ 'OFFLINE.SELECT_OPEN_ORDER' | translate }}</option>
+                @for (o of openOrders(); track o.order_id) {
+                  <option [ngValue]="o.order_id">
+                    {{ o.table_name }} · #{{ o.order_id }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>{{ 'OFFLINE.PRODUCT' | translate }}</span>
+              <select [(ngModel)]="addProductId">
+                <option [ngValue]="null">{{ 'OFFLINE.SELECT_PRODUCT' | translate }}</option>
+                @for (p of cacheProducts(); track p.id) {
+                  <option [ngValue]="p.id">{{ p.name }} ({{ formatPrice(p.price_cents) }})</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>{{ 'OFFLINE.QTY' | translate }}</span>
+              <input type="number" min="1" max="99" [(ngModel)]="addQuantity" />
+            </label>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="!canSubmitAdd() || submittingAdd()"
+              (click)="submitAdd()"
+            >
+              {{ addSubmitLabelKey() | translate }}
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (conflicts().length > 0) {
+        <div class="offline-conflicts" role="region" [attr.aria-label]="'OFFLINE.CONFLICT_TITLE' | translate">
+          <h3>{{ 'OFFLINE.CONFLICT_TITLE' | translate }}</h3>
+          <p class="offline-cash-hint">{{ 'OFFLINE.CONFLICT_HINT' | translate }}</p>
+          @for (c of conflicts(); track c.idempotency_key) {
+            <div class="offline-conflict-card">
+              <p class="offline-conflict-local">
+                {{ 'OFFLINE.CONFLICT_LOCAL' | translate }}:
+                {{ c.table_name || ('#' + c.order_id) }} —
+                {{ c.product_names?.join(', ') || '—' }} ×{{ c.items[0]?.quantity || 1 }}
+              </p>
+              @if (c.conflict_detail?.items_summary?.length) {
+                <p class="offline-conflict-server">
+                  {{ 'OFFLINE.CONFLICT_SERVER' | translate }}:
+                  @for (s of c.conflict_detail!.items_summary!; track $index; let last = $last) {
+                    {{ s.product_name || '?' }} ×{{ s.quantity }}{{ last ? '' : ', ' }}
+                  }
+                </p>
+              }
+              @if (c.error) {
+                <p class="offline-conflict-err">{{ c.error }}</p>
+              }
+              <div class="offline-conflict-actions">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="discardConflict(c)">
+                  {{ 'OFFLINE.CONFLICT_DISCARD' | translate }}
+                </button>
+                @if (c.conflict_detail?.code !== 'order_not_open') {
+                  <button type="button" class="btn btn-primary btn-sm" (click)="forceConflict(c)">
+                    {{ 'OFFLINE.CONFLICT_APPLY' | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
       @if (messageKey()) {
         <p class="offline-cash-msg" role="status">{{ messageKey()! | translate }}</p>
       }
@@ -101,11 +189,8 @@ import { ApiService } from '../services/api.service';
         <ul class="offline-queue-list">
           @for (q of recent(); track q.idempotency_key) {
             <li [class]="'st-' + q.status">
-              {{ q.product_names?.join(', ') || '—' }} ×{{ q.items[0]?.quantity || 1 }}
-              · {{ q.payment_intent === 'card' ? ('OFFLINE.PAYMENT_CARD_DEFERRED' | translate) : ('OFFLINE.PAYMENT_CASH' | translate) }}
+              {{ queueLineLabel(q) }}
               — {{ q.status }}
-              @if (q.order_id) { (#{{ q.order_id }}) }
-              @if (q.needs_payment) { — {{ 'OFFLINE.NEEDS_CARD' | translate }} }
               @if (q.error) { — {{ q.error }} }
             </li>
           }
@@ -155,6 +240,14 @@ import { ApiService } from '../services/api.service';
       font-size: 0.75rem;
       color: #92400e;
     }
+    .offline-conflict-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #9a3412;
+      background: #ffedd5;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
     .offline-cash-hint {
       margin: 0.35rem 0 0.35rem;
       font-size: 0.8125rem;
@@ -198,6 +291,47 @@ import { ApiService } from '../services/api.service';
       border: 1px solid var(--color-border, #d1d5db);
       border-radius: 4px;
     }
+    .offline-add-item {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border, #e5e7eb);
+    }
+    .offline-add-item h3,
+    .offline-conflicts h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+    .offline-conflicts {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      border: 1px solid #fdba74;
+      border-radius: 6px;
+      background: #fff7ed;
+    }
+    .offline-conflict-card {
+      margin-top: 0.5rem;
+      padding: 0.5rem 0;
+      border-top: 1px dashed #fdba74;
+    }
+    .offline-conflict-card:first-of-type {
+      border-top: none;
+    }
+    .offline-conflict-local,
+    .offline-conflict-server,
+    .offline-conflict-err {
+      margin: 0.2rem 0;
+      font-size: 0.8125rem;
+    }
+    .offline-conflict-err {
+      color: #9a3412;
+    }
+    .offline-conflict-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
     .offline-cash-msg {
       margin: 0.5rem 0 0;
       font-size: 0.875rem;
@@ -209,7 +343,8 @@ import { ApiService } from '../services/api.service';
       font-size: 0.75rem;
       color: #4b5563;
     }
-    .offline-queue-list .st-failed {
+    .offline-queue-list .st-failed,
+    .offline-queue-list .st-conflict {
       color: #991b1b;
     }
     .offline-queue-list .st-synced {
@@ -234,9 +369,18 @@ export class OfflineCashSaleComponent implements OnInit {
   readonly submitting = signal(false);
   readonly messageKey = signal<string | null>(null);
 
+  addOrderId: number | null = null;
+  addProductId: number | null = null;
+  addQuantity = 1;
+  readonly submittingAdd = signal(false);
+
   readonly cacheProducts = computed(() => this.queue.cache()?.products ?? []);
   readonly hasTakeAway = computed(() => !!this.queue.cache()?.take_away_table);
+  readonly openOrders = computed(() => this.queue.openOrders());
   readonly recent = computed(() => [...this.queue.queue()].slice(-8).reverse());
+  readonly conflicts = computed(() =>
+    this.queue.queue().filter((q): q is OfflineAddItemQueueItem => q.op === 'add_item' && q.status === 'conflict')
+  );
   readonly cacheUpdatedLabel = computed(() => {
     const raw = this.queue.cache()?.updated_at;
     if (!raw) return null;
@@ -254,6 +398,23 @@ export class OfflineCashSaleComponent implements OnInit {
     this.queue.refreshCacheFromServer();
   }
 
+  isAddItem(q: OfflineQueueItem): q is OfflineAddItemQueueItem {
+    return q.op === 'add_item';
+  }
+
+  queueLineLabel(q: OfflineQueueItem): string {
+    const names = q.product_names?.join(', ') || '—';
+    const qty = q.items[0]?.quantity || 1;
+    if (q.op === 'add_item') {
+      const where = q.table_name || `#${q.order_id}`;
+      return `add · ${where} · ${names} ×${qty}`;
+    }
+    const intent = q.payment_intent === 'card' ? 'card' : 'cash';
+    const oid = q.order_id ? ` (#${q.order_id})` : '';
+    const needs = q.needs_payment ? ' · needs card' : '';
+    return `${names} ×${qty} · ${intent}${oid}${needs}`;
+  }
+
   canUse(): boolean {
     const u = this.api.getCurrentUser();
     return (
@@ -262,8 +423,23 @@ export class OfflineCashSaleComponent implements OnInit {
     );
   }
 
+  canAddItem(): boolean {
+    const u = this.api.getCurrentUser();
+    return this.permissions.hasPermission(u, 'order:update_status');
+  }
+
   canSubmit(): boolean {
     return this.canUse() && this.productId != null && this.quantity >= 1 && this.hasTakeAway();
+  }
+
+  canSubmitAdd(): boolean {
+    return (
+      this.canAddItem() &&
+      this.addOrderId != null &&
+      this.addProductId != null &&
+      this.addQuantity >= 1 &&
+      this.openOrders().length > 0
+    );
   }
 
   submitLabelKey(): string {
@@ -272,6 +448,10 @@ export class OfflineCashSaleComponent implements OnInit {
       return online ? 'OFFLINE.RECORD_CARD' : 'OFFLINE.QUEUE_CARD';
     }
     return online ? 'OFFLINE.RECORD_CASH' : 'OFFLINE.QUEUE_CASH';
+  }
+
+  addSubmitLabelKey(): string {
+    return this.connectivity.isOnline() ? 'OFFLINE.RECORD_ADD_ITEM' : 'OFFLINE.QUEUE_ADD_ITEM';
   }
 
   refreshCache(): void {
@@ -308,5 +488,35 @@ export class OfflineCashSaleComponent implements OnInit {
     }
     this.quantity = 1;
     this.customerName = '';
+  }
+
+  async submitAdd(): Promise<void> {
+    if (!this.canSubmitAdd() || this.addOrderId == null || this.addProductId == null) return;
+    this.submittingAdd.set(true);
+    this.messageKey.set(null);
+    const item = await this.queue.enqueueAddItem({
+      orderId: this.addOrderId,
+      productId: this.addProductId,
+      quantity: this.addQuantity,
+    });
+    this.submittingAdd.set(false);
+    if (!item) {
+      this.messageKey.set('OFFLINE.ENQUEUE_ADD_FAILED');
+      return;
+    }
+    this.messageKey.set(
+      this.connectivity.isOnline() ? 'OFFLINE.QUEUED_ADD_ONLINE' : 'OFFLINE.QUEUED_ADD_OFFLINE'
+    );
+    this.addQuantity = 1;
+  }
+
+  discardConflict(c: OfflineAddItemQueueItem): void {
+    this.queue.discardQueueItem(c.idempotency_key);
+    this.messageKey.set('OFFLINE.CONFLICT_DISCARDED');
+  }
+
+  forceConflict(c: OfflineAddItemQueueItem): void {
+    this.queue.forceApplyConflict(c.idempotency_key);
+    this.messageKey.set('OFFLINE.CONFLICT_APPLYING');
   }
 }

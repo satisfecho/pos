@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.76] - 2026-12-13
+
+### Added
+
+- **Offline POS add-item to open tables (#590):** Staff can queue adding a product to an already-open dine-in order while offline. On sync, a fingerprint conflict shows Discard or Apply anyway (force). Paid or cancelled tickets stay blocked. Open orders join the offline menu cache; sidebar shows conflict count. See `docs/0063-offline-capable-client.md`.
+
 ## [2.3.75] - 2026-12-13
 
 ### Fixed

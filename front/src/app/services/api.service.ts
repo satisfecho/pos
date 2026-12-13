@@ -4179,6 +4179,33 @@ export class ApiService {
     }>(`${this.apiUrl}/orders/offline-cash`, body);
   }
 
+  /** Sync add-item queued while offline onto an open table order (#590). 409 = conflict UI. */
+  syncOfflineAddItems(body: {
+    idempotency_key: string;
+    order_id: number;
+    table_id: number;
+    items: { product_id: number; quantity: number; notes?: string }[];
+    expected_fingerprint: string;
+    force?: boolean;
+    client_created_at?: string;
+  }): Observable<{
+    status: string;
+    order_id: number;
+    table_id: number | null;
+    table_name: string | null;
+    fingerprint: string | null;
+    idempotency_key: string;
+  }> {
+    return this.http.post<{
+      status: string;
+      order_id: number;
+      table_id: number | null;
+      table_name: string | null;
+      fingerprint: string | null;
+      idempotency_key: string;
+    }>(`${this.apiUrl}/orders/offline-add-items`, body);
+  }
+
   /** Deliver all active items and mark order paid in one request (staff fast checkout). */
   finishOrder(
     orderId: number,

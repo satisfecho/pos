@@ -404,6 +404,8 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
               {{ 'OFFLINE.BANNER_OFFLINE' | translate }}
             } @else if (connectivity.status() === 'degraded') {
               {{ 'OFFLINE.BANNER_DEGRADED' | translate }}
+            } @else if (offlineQueue.conflictCount() > 0) {
+              {{ 'OFFLINE.BANNER_CONFLICT' | translate: { count: offlineQueue.conflictCount() } }}
             } @else if (offlineQueue.pendingCount() > 0) {
               {{ 'OFFLINE.BANNER_PENDING' | translate: { count: offlineQueue.pendingCount() } }}
             }

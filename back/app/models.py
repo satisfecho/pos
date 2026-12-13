@@ -2425,6 +2425,22 @@ class OfflineCashOrderCreate(SQLModel):
     payment_intent: str = "cash"  # cash | card
 
 
+class OfflineAddItemsCreate(SQLModel):
+    """Staff offline → online add-item to an open table order (#590).
+
+    ``expected_fingerprint`` is captured at enqueue from the cached open order.
+    When the server fingerprint differs, sync returns 409 unless ``force`` is true.
+    """
+
+    idempotency_key: str = Field(min_length=8, max_length=64)
+    order_id: int
+    table_id: int
+    items: list[OrderItemCreate]
+    expected_fingerprint: str = Field(min_length=8, max_length=64)
+    force: bool = False
+    client_created_at: datetime | None = None
+
+
 class OrderBillingCustomerSet(SQLModel):
     """Set or clear the billing customer (Factura) for an order."""
     billing_customer_id: int | None = None

@@ -16795,6 +16795,88 @@ def create_offline_cash_order_endpoint(
     }
 
 
+@app.post("/orders/offline-add-items")
+def offline_add_items_endpoint(
+    body: models.OfflineAddItemsCreate,
+    current_user: Annotated[
+        models.User,
+        Depends(require_permission(Permission.ORDER_UPDATE_STATUS)),
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Staff: sync add-item queued while offline onto an open table order. Idempotent; 409 on conflict (#590)."""
+    if not body.items:
+        raise HTTPException(status_code=400, detail="Order must have at least one item")
+
+    from app.offline_order_service import add_items_to_open_order_offline
+
+    lines = [
+        {"product_id": it.product_id, "quantity": it.quantity, "notes": it.notes}
+        for it in body.items
+    ]
+    order, outcome = add_items_to_open_order_offline(
+        session,
+        tenant_id=current_user.tenant_id,
+        user_id=current_user.id,
+        idempotency_key=body.idempotency_key,
+        order_id=body.order_id,
+        table_id=body.table_id,
+        lines=lines,
+        expected_fingerprint=body.expected_fingerprint,
+        force=bool(body.force),
+    )
+    if outcome.get("status") == "conflict":
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": outcome.get("code") or outcome.get("detail") or "order_changed",
+                "message": (
+                    "Order is no longer open for offline add-item"
+                    if outcome.get("code") == "order_not_open"
+                    else "Server order changed since this add-item was queued"
+                ),
+                "order_id": outcome.get("order_id"),
+                "order_status": outcome.get("order_status"),
+                "paid": outcome.get("paid"),
+                "current_fingerprint": outcome.get("current_fingerprint"),
+                "expected_fingerprint": outcome.get("expected_fingerprint"),
+                "items_summary": outcome.get("items_summary") or [],
+            },
+        )
+    if not order:
+        detail = outcome.get("detail", "add_failed")
+        if detail in ("invalid_idempotency_key",):
+            raise HTTPException(status_code=400, detail="idempotency_key must be 8–64 characters")
+        if detail == "invalid_expected_fingerprint":
+            raise HTTPException(
+                status_code=400,
+                detail="expected_fingerprint must be 8–64 characters",
+            )
+        if detail == "order_not_found":
+            raise HTTPException(status_code=404, detail="Order not found")
+        if detail == "table_not_found":
+            raise HTTPException(status_code=404, detail="Table not found")
+        if detail == "order_table_mismatch":
+            raise HTTPException(status_code=400, detail="Order does not belong to this table")
+        if detail == "no_lines":
+            raise HTTPException(status_code=400, detail="Order must have at least one item")
+        if str(detail).startswith("product_not_found"):
+            raise HTTPException(status_code=400, detail=f"Product not found: {detail.split(':', 1)[-1]}")
+        if detail == "idempotency_orphan":
+            raise HTTPException(status_code=409, detail="Idempotency key refers to a missing order")
+        raise HTTPException(status_code=400, detail=str(detail))
+
+    table = session.get(models.Table, order.table_id) if order.table_id else None
+    return {
+        "status": outcome.get("status", "created"),
+        "order_id": order.id,
+        "table_id": order.table_id,
+        "table_name": table.name if table else None,
+        "fingerprint": outcome.get("fingerprint"),
+        "idempotency_key": body.idempotency_key.strip(),
+    }
+
+
 @app.post("/orders/satisfecho-delivery")
 def create_satisfecho_delivery_order_endpoint(
     body: models.SatisfechoDeliveryOrderCreate,
