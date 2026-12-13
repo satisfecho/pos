@@ -911,11 +911,11 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-qr-labels` | `scripts/test-tables-qr-labels.mjs` |
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
-| `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: upcoming reservations #521; New order CTA + recent history #547; edit-order / Delivered / Picked up; no QR/setup chrome; status-first service cards #520/#522) |
+| `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: upcoming reservations #521; New order CTA + recent history #547; edit-order / Delivered / Picked up; no QR/setup chrome; status-first service cards #520/#522/#580) |
 | `test:waiter-email-invoice` | `scripts/test-waiter-email-invoice.mjs` (Waiter floor Email invoice #562: billing-customer search, fullscreen guest form create/link, send path) |
 | `test:staff-pos-header-alignment` | `scripts/test-staff-pos-header-alignment.mjs` (Shared staff POS header #526: Orders / Waiter / Tables canvas toolbar top+height within 2px) |
 | `test:floor-decorations` | `scripts/test-floor-decorations.mjs` (Floor décor #524: API save wall/plant, visible on Tables canvas + Waiter floor) |
-| `test:service-table-cards` | `scripts/test-service-table-cards-no-giant-qr.mjs` (Assert no QR on `/waiter`; owner/admin `/tables` tiles still show print QR; #522) |
+| `test:service-table-cards` | `scripts/test-service-table-cards-no-giant-qr.mjs` (Assert no QR on `/waiter`; owner/admin `/tables` tiles still show print QR; #522/#580) |
 | `test:tables-join-hint-layout` | `scripts/test-tables-join-hint-layout.mjs` (Floor plan: join/overlap hint strip must not shift `.canvas-area` when overlap banner is injected; #480) |
 | `test:tables-canvas-edge-drag` | `scripts/test-tables-canvas-edge-drag.mjs` (Floor plan: drag table into top edge margin; center Y below old 50px barrier; #527) |
 | `test:tables-canvas-soft-snap` | `scripts/test-tables-canvas-soft-snap.mjs` (Floor plan: soft snap chrome, grid snap, Alt free, toggle off; #534) |

@@ -78,10 +78,17 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 
 ## Surfaces
 
-| Surface | Who | Purpose |
-|---------|-----|---------|
-| **Waiter floor** (new) | Waiter, receptionist, floor roles | Run service: plan + reservations + open orders |
-| **Tables setup** (existing) | Owner, admin | Layout, QR print, PIN, floor surcharge, import |
+| Surface | Route | Who | Purpose |
+|---------|-------|-----|---------|
+| **Waiter floor** | `/waiter` | Waiter, receptionist, floor roles (and any staff who can open it) | Run service: live plan, table detail, reservations, waitlist, kitchen/orders cues. Read-only map. |
+| **Tables list** | `/tables` | Owner, admin (`table:write`); other floor roles see status-first tiles | QR print cards, PIN, list/tiles. Giant QR stays here, not on Waiter floor. |
+| **Tables canvas** | `/tables/canvas` | Owner, admin (`table:write`) | Drag layout, shape palette, décor, floor surcharge, import. The only layout editor. |
+
+The shared staff header (**Orders** / **Waiter Floor** / **Tables**) switches these routes. Overflow **⋯ → Tables setup** on `/waiter` (`data-testid="waiter-floor-setup-link"`, only when `table:write`) is a **jump** to `/tables/canvas`, not an editor on the floor.
+
+### Who edits layout (#580)
+
+Owners and admins edit the floor on **Tables canvas** (`/tables/canvas`) and print QR / PIN from **Tables** (`/tables`). Waiter floor never shows layout drag, add-table, save-layout, shape palette, or QR print chrome. Décor from canvas is visible on `/waiter` but not selectable (`pointer-events: none`; see `docs/0118-floor-decorations.md`). There is no redesign of owner setup in this slice: keep setup on `/tables*`, keep `/waiter` service-only.
 
 ### Shared staff POS header (#526)
 
@@ -95,7 +102,7 @@ Checked 2026-12-13 against code. These are **not** implemented. Tracking issues:
 |---------------|-------------------|----------|
 | Replacing kitchen or bar display | **Keep split (product choice):** fullscreen `/kitchen` and `/bar` stay. `/waiter` strip is cues only, with links to those displays. Growing the strip into a KDS is a new issue. | [#578](https://github.com/satisfecho/pos/issues/578) |
 | Full host-stand waitlist (SMS paging, multi-day host calendar) | Thin add/list/notify/seat in the Reservations rail (#551, #558, #561). Notify is WhatsApp and/or email. No SMS paging. Waitlist has no date/time (same-day queue). | [#579](https://github.com/satisfecho/pos/issues/579) |
-| Redesigning owner tables setup | Layout, QR, PIN, décor stay on `/tables` and `/tables/canvas`. `/waiter` has no layout drag, shape palette, or giant QR. | [#580](https://github.com/satisfecho/pos/issues/580) |
+| Redesigning owner tables setup | **Keep split (product choice):** no canvas redesign shipped. Layout, QR, PIN, décor stay on `/tables` and `/tables/canvas`. `/waiter` overflow Tables setup only navigates there. | [#580](https://github.com/satisfecho/pos/issues/580) |
 
 ## Issue map
 
@@ -125,6 +132,7 @@ Checked 2026-12-13 against code. These are **not** implemented. Tracking issues:
 | [#562](https://github.com/satisfecho/pos/issues/562) | P2 | Email invoice: search customers + fullscreen guest form - shipped |
 | [#563](https://github.com/satisfecho/pos/issues/563) | P2 | Global compact staff toast (fix waitlist remove feedback) - shipped |
 | [#564](https://github.com/satisfecho/pos/issues/564) | P2 | Free now on paid selected table (below New order) - shipped |
+| [#580](https://github.com/satisfecho/pos/issues/580) | P2 | Keep layout/QR on `/tables*` (document split; no waiter setup UI) - shipped |
 
 ## Global staff toast (#563)
 
@@ -136,7 +144,7 @@ Staff feedback for transient success/error uses one compact corner toast on the 
 
 ## Related enhancements
 
-- Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable).
+- Floor layout decorations (walls, plants): [#524](https://github.com/satisfecho/pos/issues/524) - shipped; see `docs/0118-floor-decorations.md`. Waiter floor shows décor behind tables (read-only, not activatable). Edit décor on Tables canvas only (#580).
 - Pan/zoom persistence: [#530](https://github.com/satisfecho/pos/issues/530) - shipped on Waiter floor (`WaiterFloorViewPreferenceService`).
 - Floor themes + overflow chrome: [#531](https://github.com/satisfecho/pos/issues/531) - shipped (`data-theme` tokens + `waiter-floor.theme.v1` prefs).
 - Sticky hub columns: [#545](https://github.com/satisfecho/pos/issues/545) - shipped.

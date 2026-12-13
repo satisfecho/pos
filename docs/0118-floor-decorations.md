@@ -41,6 +41,7 @@ Each item:
 ## Waiter floor
 
 - Decorations render behind tables with `pointer-events: none` (no edit chrome, not tappable as tables).
+- Place and edit décor only on Tables canvas (`/tables/canvas`). Waiter floor does not host layout tools (#580; `docs/0116-waiter-floor-design.md`).
 
 ## Out of scope
 

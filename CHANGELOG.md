@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.64] - 2026-12-13
+
+### Changed
+
+- **Waiter floor vs Tables setup (#580):** Layout, QR, PIN, and décor stay on `/tables` and `/tables/canvas`. Waiter floor overflow Tables setup is a jump only. Docs and handbook state the split; no canvas redesign.
+
 ## [2.3.63] - 2026-12-13
 
 ### Changed

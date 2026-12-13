@@ -1481,6 +1481,36 @@ async function main() {
       process.exit(1);
     }
     console.log('   Overflow Kitchen/Bar links OK (#578):', kdsOverflow);
+    const setupJump = await page.evaluate(() => {
+      const setup = document.querySelector('[data-testid="waiter-floor-setup-link"]');
+      const qr = document.querySelector('qrcode, canvas.qr, [data-testid*="qr"], .table-qr, app-qrcode');
+      const addTable = document.querySelector('[data-testid="tables-canvas-add-table-btn"]');
+      const saveLayout = document.querySelector('[data-testid="tables-canvas-save-layout"]');
+      const palette = document.querySelector('[data-testid="tables-canvas-shape-palette"]');
+      return {
+        setupHref: setup?.getAttribute('href') || '',
+        hasSetup: !!setup,
+        qr: !!qr,
+        addTable: !!addTable,
+        saveLayout: !!saveLayout,
+        palette: !!palette,
+      };
+    });
+    if (setupJump.qr || setupJump.addTable || setupJump.saveLayout || setupJump.palette) {
+      console.log('FAIL: Layout/QR chrome on Waiter floor overflow (#580):', setupJump);
+      await browser.close();
+      process.exit(1);
+    }
+    if (setupJump.hasSetup && !setupJump.setupHref.includes('/tables/canvas')) {
+      console.log('FAIL: Tables setup overflow must jump to /tables/canvas (#580):', setupJump);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log(
+      setupJump.hasSetup
+        ? `   Overflow Tables setup jump OK (#580): ${setupJump.setupHref}`
+        : '   Overflow Tables setup hidden (no table:write) (#580)'
+    );
     const dayThemeBtn = await page.$('[data-testid="waiter-floor-theme-day"]');
     if (!dayThemeBtn) {
       console.log('FAIL: Theme picker missing inside overflow menu.');
