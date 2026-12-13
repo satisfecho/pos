@@ -3846,38 +3846,13 @@ def login_for_access_token(
         data=token_data,
         expires_delta=security.timedelta(minutes=settings.access_token_expire_minutes),
     )
-    
-    refresh_token = security.create_refresh_token(
-        data=token_data,
-        expires_delta=security.timedelta(days=settings.refresh_token_expire_days),
-    )
 
     _record_login_event(session, user, scope)
+    refresh_token = security.issue_refresh_token(session, user, token_data)
 
     response = JSONResponse(content={"status": "success", "message": "Logged in"})
-    
-    # Set access token (short-lived, for all paths)
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=settings.is_production,  # Only enforce HTTPS in production
-        samesite="lax",
-        path="/",  # Ensure cookie is sent with all API requests
-        max_age=settings.access_token_expire_minutes * 60,
-    )
-    
-    # Set refresh token (long-lived)
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",  # Send to all paths so it works with proxy prefixes like /api/refresh
-        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
-    )
-    
+    security.set_access_cookie(response, access_token)
+    security.set_refresh_cookie(response, refresh_token)
     return response
 
 
@@ -3961,40 +3936,24 @@ def login_with_otp(
         data=token_data,
         expires_delta=security.timedelta(minutes=settings.access_token_expire_minutes),
     )
-    refresh_token = security.create_refresh_token(
-        data=token_data,
-        expires_delta=security.timedelta(days=settings.refresh_token_expire_days),
-    )
     login_scope = "platform" if payload.get("is_platform_operator") else (
         "provider" if provider_id is not None else "tenant"
     )
     _record_login_event(session, user, login_scope)
+    refresh_token = security.issue_refresh_token(session, user, token_data)
     response = JSONResponse(content={"status": "success", "message": "Logged in"})
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.access_token_expire_minutes * 60,
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
-    )
+    security.set_access_cookie(response, access_token)
+    security.set_refresh_cookie(response, refresh_token)
     return response
 
 
 @app.post("/logout")
-def logout():
+def logout(
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    security.revoke_refresh_family_from_raw(session, request.cookies.get("refresh_token"))
     response = JSONResponse(content={"status": "success", "message": "Logged out"})
-    # Clear both access and refresh tokens
     response.delete_cookie(key="access_token", path="/")
     response.delete_cookie(key="refresh_token", path="/")
     return response
@@ -4137,6 +4096,7 @@ def password_reset_confirm(
     row.used_at = now
     user.hashed_password = security.get_password_hash(body.new_password)
     user.token_version = (user.token_version or 0) + 1
+    security.revoke_all_refresh_families(session, user.id)
     session.add(row)
     session.add(user)
     session.commit()
@@ -4149,8 +4109,8 @@ def refresh_access_token(
     session: Session = Depends(get_session),
 ) -> JSONResponse:
     """
-    Exchange a valid refresh token for a new access token.
-    The refresh token remains valid until it expires or is revoked.
+    Exchange a valid refresh token for a new access token and a rotated refresh token.
+    Presenting a spent refresh token revokes that token family.
     """
     refresh_token = request.cookies.get("refresh_token")
     
@@ -4160,8 +4120,7 @@ def refresh_access_token(
             detail="No refresh token provided",
         )
     
-    # Validate refresh token and get user
-    user = security.validate_refresh_token(refresh_token, session)
+    user, new_refresh = security.rotate_refresh_token(session, refresh_token)
     token_data = _token_data_for_user(user)
     
     access_token = security.create_access_token(
@@ -4170,16 +4129,8 @@ def refresh_access_token(
     )
     
     response = JSONResponse(content={"status": "success", "message": "Token refreshed"})
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.access_token_expire_minutes * 60,
-    )
-    
+    security.set_access_cookie(response, access_token)
+    security.set_refresh_cookie(response, new_refresh)
     return response
 
 
@@ -4949,6 +4900,7 @@ def update_user(
         target_user.hashed_password = security.get_password_hash(new_password)
         # Increment token version to invalidate existing tokens
         target_user.token_version += 1
+        security.revoke_all_refresh_families(session, target_user.id)
     
     session.add(target_user)
     if (

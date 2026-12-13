@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.68] - 2026-12-13
+
+### Security
+
+- **Refresh token rotation and reuse detection (#597):** Each login mints a refresh family. `POST /refresh` issues a new HttpOnly refresh cookie and spends the previous one. Reusing a spent refresh revokes that family (other devices keep theirs). Password change still bumps `token_version`.
+
 ## [2.3.67] - 2026-12-13
 
 ### Security

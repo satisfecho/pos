@@ -549,6 +549,28 @@ class PasswordResetToken(SQLModel, table=True):
     )
 
 
+class RefreshTokenFamily(SQLModel, table=True):
+    """One refresh-token family per login session; current_jti is the only live refresh (#597)."""
+
+    __tablename__ = "refresh_token_family"
+
+    id: str = Field(max_length=36, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    current_jti: str = Field(max_length=36, index=True)
+    revoked_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    expires_at: datetime = Field(sa_column=Column(DateTime(timezone=True), nullable=False))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    updated_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+
+
 class Customer(SQLModel, table=True):
     """
     End-user diner account (registration / login / order history).

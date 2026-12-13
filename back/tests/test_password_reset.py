@@ -32,6 +32,7 @@ class TestPasswordReset(PgClientTestCase):
         self.session.add(self.user)
         self.session.commit()
         self.session.refresh(self.user)
+        self.user_id = self.user.id
 
     def tearDown(self):
         from app.settings import settings
@@ -117,9 +118,10 @@ class TestPasswordReset(PgClientTestCase):
             json={"token": token, "new_password": "new-secret-88"},
         )
         self.assertEqual(r2.status_code, 200, r2.text)
-        self.session.refresh(self.user)
-        self.assertTrue(security.verify_password("new-secret-88", self.user.hashed_password))
-        self.assertGreaterEqual(self.user.token_version, 1)
+        user = self.session.get(models.User, self.user_id)
+        self.assertIsNotNone(user)
+        self.assertTrue(security.verify_password("new-secret-88", user.hashed_password))
+        self.assertGreaterEqual(user.token_version, 1)
 
         r3 = self.client.post(
             "/password-reset/confirm",

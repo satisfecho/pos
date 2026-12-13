@@ -55,7 +55,7 @@ The app mounted `StaticFiles` on `/uploads` over the entire `uploads/` tree. Sta
 | `/ws-token` | Returns bearer token for WebSocket upgrade; same-origin + CORS limits cross-site reads of the response body. |
 | Password reset | Raw token hashed (SHA-256) in DB; generic API messages to reduce enumeration; rate limits on reset endpoints (`back/app/main.py`). |
 | OTP | `otp_pending` JWT type; TOTP verify with window 1. **Recovery codes (#400):** 8 single-use codes (`XXXX-XXXX`); SHA-256 hashes in `user_otp_recovery_code`; plaintext returned once on enable/regenerate; accepted on `POST /token/otp` as alternative to TOTP; do not log full codes. **Enforce staff 2FA (#481):** `tenant.require_staff_otp` (default off); owner/admin enable only after own OTP is on; staff without OTP get `otp_enrollment_required` (API whitelist + `/account/security`); disable blocked when enforced - use `POST /users/me/otp/reset`. See `docs/0101-enforce-staff-2fa.md`. |
-| Refresh token | **No rotation:** same refresh JWT valid until expiry; compromise window is `REFRESH_TOKEN_EXPIRE_DAYS`. Tracking: [#597](https://github.com/satisfecho/pos/issues/597). |
+| Refresh token | **Rotation + reuse detection (#597):** each login mints a `refresh_token_family` row; `POST /refresh` issues a new refresh JWT (`jti`) and persists it as `current_jti`. Presenting a spent jti in that family revokes the family (other devices keep their own families). Cookies stay `HttpOnly`, `SameSite=lax`, `secure` when `PRODUCTION`. `User.token_version` still globally invalidates JWTs (password change). Regression: `back/tests/test_refresh_token_rotation.py`. |
 
 ## 3. Multi-tenant IDOR (sampled)
 
