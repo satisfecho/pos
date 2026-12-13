@@ -147,7 +147,9 @@
     "DELIVERY": "डिलीवरी",
     "LOYALTY": "लॉयल्टी",
     "FEEDBACK": "प्रतिक्रिया",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "होम",
+    "ABOUT": "परिचय"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "स्टाफ नेविगेशन",
@@ -3023,7 +3025,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "या होस्टनाम पर यह पथ सर्व करें",
     "CUSTOM_DOMAIN_HTTP_BODY": "बॉडी के साथ",
     "CUSTOM_DOMAIN_VERIFY_BTN": "स्वामित्व सत्यापित करें",
-    "CUSTOM_DOMAIN_VERIFYING": "जाँच हो रही है…"
+    "CUSTOM_DOMAIN_VERIFYING": "जाँच हो रही है…",
+    "PUBLIC_LAYOUT_TEMPLATE": "आपके डोमेन पर सार्वजनिक लेआउट",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "केवल सत्यापित कस्टम डोमेन पर लागू। डिफ़ॉल्ट मेनू पहले है। स्टोरफ्रंट एक सरल होम और वैकल्पिक परिचय, बुकिंग, वेटलिस्ट जोड़ता है। satisfecho.de मार्केटिंग नहीं बदलती।",
+    "PUBLIC_LAYOUT_MENU_FIRST": "मेनू पहले (डिफ़ॉल्ट)",
+    "PUBLIC_LAYOUT_STOREFRONT": "सरल स्टोरफ्रंट नेव के साथ",
+    "STOREFRONT_NAV_HINT": "सत्यापित डोमेन नेव में अतिरिक्त पृष्ठ चुनें।",
+    "STOREFRONT_NAV_ABOUT": "परिचय पृष्ठ (रेस्तरां विवरण)",
+    "STOREFRONT_NAV_BOOK": "टेबल बुक करें",
+    "STOREFRONT_NAV_WAITLIST": "वेटलिस्ट"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "दो-चरणीय प्रमाणीकरण चालू करने से पहले ईमेल सत्यापित करें।",
     "SETUP_BUTTON": "दो-चरणीय प्रमाणीकरण चालू करें",
     "DISABLE_PASSWORD": "दो-चरणीय प्रमाणीकरण बंद करने के लिए पासवर्ड दर्ज करें"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "लोड हो रहा है…",
+    "NOT_FOUND": "रेस्तरां नहीं मिला.",
+    "VIEW_MENU": "मेनू देखें",
+    "CTA_BOOK": "टेबल बुक करें",
+    "CTA_WAITLIST": "वेटलिस्ट",
+    "ABOUT_TITLE": "हमारे बारे में",
+    "ABOUT_EMPTY": "इस रेस्तरां ने अभी विवरण नहीं जोड़ा है."
   }
 }

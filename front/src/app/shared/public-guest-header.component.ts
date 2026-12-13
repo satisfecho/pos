@@ -3,6 +3,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
+import { CustomDomainContext } from '../services/custom-domain-context.service';
 import { LanguagePickerComponent } from './language-picker.component';
 import {
   normalizeHex6,
@@ -10,6 +11,8 @@ import {
 } from './public-brand-colors';
 
 export type PublicGuestNavKey =
+  | 'home'
+  | 'about'
   | 'menu'
   | 'book'
   | 'waitlist'
@@ -37,7 +40,7 @@ export type PublicGuestNavKey =
       >
         <a
           class="public-guest-header__brand"
-          [routerLink]="['/public-menu', menuLinkRef()]"
+          [routerLink]="simpleNav() ? ['/site', menuLinkRef()] : ['/public-menu', menuLinkRef()]"
           [attr.title]="name()"
         >
           @if (logoSafe()) {
@@ -48,63 +51,112 @@ export type PublicGuestNavKey =
           }
         </a>
         <nav class="public-guest-header__nav" [attr.aria-label]="'PUBLIC_GUEST_NAV.ARIA' | translate">
-          <a
-            [routerLink]="['/public-menu', menuLinkRef()]"
-            class="public-guest-header__link"
-            [class.is-active]="activePage() === 'menu'"
-            data-testid="public-guest-nav-menu"
-          >
-            {{ 'PUBLIC_GUEST_NAV.MENU' | translate }}
-          </a>
-          <a
-            [routerLink]="bookRouterLink()"
-            class="public-guest-header__link"
-            [class.is-active]="activePage() === 'book'"
-            data-testid="public-guest-nav-book"
-          >
-            {{ 'PUBLIC_GUEST_NAV.BOOK' | translate }}
-          </a>
-          <a
-            [routerLink]="['/waitlist', tenantId()]"
-            class="public-guest-header__link"
-            [class.is-active]="activePage() === 'waitlist'"
-            data-testid="public-guest-nav-waitlist"
-          >
-            {{ 'PUBLIC_GUEST_NAV.WAITLIST' | translate }}
-          </a>
-          <a
-            [routerLink]="['/delivery', tenantId()]"
-            class="public-guest-header__link"
-            [class.is-active]="activePage() === 'delivery'"
-            data-testid="public-guest-nav-delivery"
-          >
-            {{ 'PUBLIC_GUEST_NAV.DELIVERY' | translate }}
-          </a>
-          <a
-            [routerLink]="['/loyalty', tenantId()]"
-            class="public-guest-header__link"
-            [class.is-active]="activePage() === 'loyalty'"
-            data-testid="public-guest-nav-loyalty"
-          >
-            {{ 'PUBLIC_GUEST_NAV.LOYALTY' | translate }}
-          </a>
-          <a
-            [routerLink]="['/feedback', tenantId()]"
-            class="public-guest-header__link"
-            [class.is-active]="activePage() === 'feedback'"
-            data-testid="public-guest-nav-feedback"
-          >
-            {{ 'PUBLIC_GUEST_NAV.FEEDBACK' | translate }}
-          </a>
-          @if (showCareersNav()) {
+          @if (simpleNav()) {
             <a
-              [routerLink]="['/careers', tenantId()]"
+              [routerLink]="['/site', menuLinkRef()]"
               class="public-guest-header__link"
-              [class.is-active]="activePage() === 'careers'"
-              data-testid="public-guest-nav-careers"
+              [class.is-active]="activePage() === 'home'"
+              data-testid="public-guest-nav-home"
             >
-              {{ 'PUBLIC_GUEST_NAV.CAREERS' | translate }}
+              {{ 'PUBLIC_GUEST_NAV.HOME' | translate }}
             </a>
+            <a
+              [routerLink]="['/public-menu', menuLinkRef()]"
+              class="public-guest-header__link"
+              [class.is-active]="activePage() === 'menu'"
+              data-testid="public-guest-nav-menu"
+            >
+              {{ 'PUBLIC_GUEST_NAV.MENU' | translate }}
+            </a>
+            @if (showAboutNav()) {
+              <a
+                [routerLink]="['/site', menuLinkRef(), 'about']"
+                class="public-guest-header__link"
+                [class.is-active]="activePage() === 'about'"
+                data-testid="public-guest-nav-about"
+              >
+                {{ 'PUBLIC_GUEST_NAV.ABOUT' | translate }}
+              </a>
+            }
+            @if (showBookNav()) {
+              <a
+                [routerLink]="bookRouterLink()"
+                class="public-guest-header__link"
+                [class.is-active]="activePage() === 'book'"
+                data-testid="public-guest-nav-book"
+              >
+                {{ 'PUBLIC_GUEST_NAV.BOOK' | translate }}
+              </a>
+            }
+            @if (showWaitlistNav()) {
+              <a
+                [routerLink]="['/waitlist', tenantId()]"
+                class="public-guest-header__link"
+                [class.is-active]="activePage() === 'waitlist'"
+                data-testid="public-guest-nav-waitlist"
+              >
+                {{ 'PUBLIC_GUEST_NAV.WAITLIST' | translate }}
+              </a>
+            }
+          } @else {
+            <a
+              [routerLink]="['/public-menu', menuLinkRef()]"
+              class="public-guest-header__link"
+              [class.is-active]="activePage() === 'menu'"
+              data-testid="public-guest-nav-menu"
+            >
+              {{ 'PUBLIC_GUEST_NAV.MENU' | translate }}
+            </a>
+            <a
+              [routerLink]="bookRouterLink()"
+              class="public-guest-header__link"
+              [class.is-active]="activePage() === 'book'"
+              data-testid="public-guest-nav-book"
+            >
+              {{ 'PUBLIC_GUEST_NAV.BOOK' | translate }}
+            </a>
+            <a
+              [routerLink]="['/waitlist', tenantId()]"
+              class="public-guest-header__link"
+              [class.is-active]="activePage() === 'waitlist'"
+              data-testid="public-guest-nav-waitlist"
+            >
+              {{ 'PUBLIC_GUEST_NAV.WAITLIST' | translate }}
+            </a>
+            <a
+              [routerLink]="['/delivery', tenantId()]"
+              class="public-guest-header__link"
+              [class.is-active]="activePage() === 'delivery'"
+              data-testid="public-guest-nav-delivery"
+            >
+              {{ 'PUBLIC_GUEST_NAV.DELIVERY' | translate }}
+            </a>
+            <a
+              [routerLink]="['/loyalty', tenantId()]"
+              class="public-guest-header__link"
+              [class.is-active]="activePage() === 'loyalty'"
+              data-testid="public-guest-nav-loyalty"
+            >
+              {{ 'PUBLIC_GUEST_NAV.LOYALTY' | translate }}
+            </a>
+            <a
+              [routerLink]="['/feedback', tenantId()]"
+              class="public-guest-header__link"
+              [class.is-active]="activePage() === 'feedback'"
+              data-testid="public-guest-nav-feedback"
+            >
+              {{ 'PUBLIC_GUEST_NAV.FEEDBACK' | translate }}
+            </a>
+            @if (showCareersNav()) {
+              <a
+                [routerLink]="['/careers', tenantId()]"
+                class="public-guest-header__link"
+                [class.is-active]="activePage() === 'careers'"
+                data-testid="public-guest-nav-careers"
+              >
+                {{ 'PUBLIC_GUEST_NAV.CAREERS' | translate }}
+              </a>
+            }
           }
         </nav>
         <app-language-picker class="public-guest-header__lang"></app-language-picker>
@@ -220,6 +272,7 @@ export type PublicGuestNavKey =
 export class PublicGuestHeaderComponent implements OnInit {
   private api = inject(ApiService);
   private sanitizer = inject(DomSanitizer);
+  private customDomain = inject(CustomDomainContext);
 
   tenantId = input(0);
   /** Optional /public-menu path segment (slug preferred). Defaults to tenantId. */
@@ -232,6 +285,8 @@ export class PublicGuestHeaderComponent implements OnInit {
   headerBackgroundColor = input<string | null>(null);
   /** Show Trabaja con nosotros nav when owner enabled careers (#447). */
   careersEnabled = input(false);
+  /** Storefront pages force the simple BYOD nav even on platform host paths. */
+  forceSimpleNav = input(false);
   activePage = input<PublicGuestNavKey>('book');
 
   private fetchedName = signal<string | null>(null);
@@ -240,6 +295,9 @@ export class PublicGuestHeaderComponent implements OnInit {
   private fetchedBg = signal<string | null>(null);
   private fetchedMenuRef = signal<string | number | null>(null);
   private fetchedBookSlug = signal<string | null>(null);
+  private fetchedNavAbout = signal<boolean | null>(null);
+  private fetchedNavBook = signal<boolean | null>(null);
+  private fetchedNavWaitlist = signal<boolean | null>(null);
 
   name = computed(() => this.tenantName()?.trim() || this.fetchedName() || '');
   menuLinkRef = computed(
@@ -272,6 +330,28 @@ export class PublicGuestHeaderComponent implements OnInit {
   /** Effective careers nav flag: explicit input or fetched from public tenant. */
   showCareersNav = computed(() => this.careersEnabled() || this.fetchedCareersEnabled());
 
+  simpleNav = computed(
+    () => this.forceSimpleNav() || this.customDomain.storefrontOnThisHost(),
+  );
+
+  showAboutNav = computed(() => {
+    if (this.customDomain.resolution()?.storefront_nav_about === false) return false;
+    if (this.fetchedNavAbout() === false) return false;
+    return true;
+  });
+
+  showBookNav = computed(() => {
+    if (this.customDomain.resolution()?.storefront_nav_book === false) return false;
+    if (this.fetchedNavBook() === false) return false;
+    return true;
+  });
+
+  showWaitlistNav = computed(() => {
+    if (this.customDomain.resolution()?.storefront_nav_waitlist === false) return false;
+    if (this.fetchedNavWaitlist() === false) return false;
+    return true;
+  });
+
   ngOnInit(): void {
     const id = this.tenantId();
     if (!id) return;
@@ -298,6 +378,9 @@ export class PublicGuestHeaderComponent implements OnInit {
         this.fetchedMenuRef.set(slug || t.id);
         if (!haveBookSlug) this.fetchedBookSlug.set(slug || null);
         this.fetchedCareersEnabled.set(!!t.careers_enabled);
+        this.fetchedNavAbout.set(t.storefront_nav_about !== false);
+        this.fetchedNavBook.set(t.storefront_nav_book !== false);
+        this.fetchedNavWaitlist.set(t.storefront_nav_waitlist !== false);
       },
       error: () => {
         /* Parent pages already show load errors. */

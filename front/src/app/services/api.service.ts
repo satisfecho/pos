@@ -742,6 +742,11 @@ export interface TenantSummary {
   public_slug?: string | null;
   /** Optional BYOD hostname (e.g. menu.restaurant.com); Host → public menu (#570). */
   custom_domain?: string | null;
+  /** menu_first (default) | storefront — custom-domain guest home (#595). */
+  public_layout_template?: 'menu_first' | 'storefront' | string | null;
+  storefront_nav_about?: boolean;
+  storefront_nav_book?: boolean;
+  storefront_nav_waitlist?: boolean;
   opening_hours?: string | null;
   /** Google review URL (tenant settings). */
   public_google_review_url?: string | null;
@@ -2274,6 +2279,11 @@ export interface TenantSettings {
   custom_domain_txt_name?: string | null;
   custom_domain_http_path?: string | null;
   custom_domain_verified_at?: string | null;
+  /** menu_first (default) | storefront (#595). */
+  public_layout_template?: 'menu_first' | 'storefront' | string | null;
+  storefront_nav_about?: boolean;
+  storefront_nav_book?: boolean;
+  storefront_nav_waitlist?: boolean;
   website?: string | null;
   tax_id?: string | null;
   cif?: string | null;
@@ -5236,6 +5246,11 @@ export class ApiService {
     public_slug: string | null;
     custom_domain: string | null;
     public_menu_path: string;
+    root_path?: string;
+    public_layout_template?: string | null;
+    storefront_nav_about?: boolean;
+    storefront_nav_book?: boolean;
+    storefront_nav_waitlist?: boolean;
   }> {
     let params = new HttpParams();
     const h = (host || '').trim();
@@ -5248,6 +5263,11 @@ export class ApiService {
       public_slug: string | null;
       custom_domain: string | null;
       public_menu_path: string;
+      root_path?: string;
+      public_layout_template?: string | null;
+      storefront_nav_about?: boolean;
+      storefront_nav_book?: boolean;
+      storefront_nav_waitlist?: boolean;
     }>(`${this.apiUrl}/public/resolve-host`, { params });
   }
 

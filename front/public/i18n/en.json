@@ -147,7 +147,18 @@
     "DELIVERY": "Delivery",
     "LOYALTY": "Loyalty",
     "FEEDBACK": "Feedback",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "Home",
+    "ABOUT": "About"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Loading…",
+    "NOT_FOUND": "Restaurant not found.",
+    "VIEW_MENU": "View menu",
+    "CTA_BOOK": "Book a table",
+    "CTA_WAITLIST": "Join waitlist",
+    "ABOUT_TITLE": "About us",
+    "ABOUT_EMPTY": "This restaurant has not added a description yet."
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Staff navigation",
@@ -3057,7 +3068,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "Or serve this path on the hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "with body",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Verify ownership",
-    "CUSTOM_DOMAIN_VERIFYING": "Checking…"
+    "CUSTOM_DOMAIN_VERIFYING": "Checking…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Public layout on your domain",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Only applies after the custom domain is verified. Default is menu first (guests land on the public menu). Storefront adds a simple home page with optional About, Book, and Waitlist links. Platform satisfecho.de marketing is unchanged.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Menu first (default)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Simple storefront with nav",
+    "STOREFRONT_NAV_HINT": "Choose which extra pages appear in the storefront nav on your verified domain.",
+    "STOREFRONT_NAV_ABOUT": "About page (uses restaurant description)",
+    "STOREFRONT_NAV_BOOK": "Book a table",
+    "STOREFRONT_NAV_WAITLIST": "Waiting list"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

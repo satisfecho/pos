@@ -147,7 +147,9 @@
     "DELIVERY": "外卖",
     "LOYALTY": "会员",
     "FEEDBACK": "反馈",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "首页",
+    "ABOUT": "关于"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "员工导航",
@@ -3023,7 +3025,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "或在该主机名上提供此路径",
     "CUSTOM_DOMAIN_HTTP_BODY": "正文为",
     "CUSTOM_DOMAIN_VERIFY_BTN": "验证所有权",
-    "CUSTOM_DOMAIN_VERIFYING": "正在检查…"
+    "CUSTOM_DOMAIN_VERIFYING": "正在检查…",
+    "PUBLIC_LAYOUT_TEMPLATE": "自定义域名上的公开布局",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "仅在自定义域名验证后生效。默认先显示菜单。店面布局增加简易首页以及可选的关于、预订、候位导航。satisfecho.de 营销站不变。",
+    "PUBLIC_LAYOUT_MENU_FIRST": "菜单优先（默认）",
+    "PUBLIC_LAYOUT_STOREFRONT": "带导航的简易店面",
+    "STOREFRONT_NAV_HINT": "选择已验证域名导航中显示的额外页面。",
+    "STOREFRONT_NAV_ABOUT": "关于页面（餐厅简介）",
+    "STOREFRONT_NAV_BOOK": "预订餐桌",
+    "STOREFRONT_NAV_WAITLIST": "候位名单"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "启用双重认证前请先验证邮箱。",
     "SETUP_BUTTON": "启用双重认证",
     "DISABLE_PASSWORD": "输入密码以关闭双重认证"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "加载中…",
+    "NOT_FOUND": "未找到餐厅。",
+    "VIEW_MENU": "查看菜单",
+    "CTA_BOOK": "预订餐桌",
+    "CTA_WAITLIST": "排队候位",
+    "ABOUT_TITLE": "关于我们",
+    "ABOUT_EMPTY": "该餐厅尚未添加简介。"
   }
 }

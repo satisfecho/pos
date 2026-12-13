@@ -3195,7 +3195,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "أو قدّم هذا المسار على المضيف",
     "CUSTOM_DOMAIN_HTTP_BODY": "بالمحتوى",
     "CUSTOM_DOMAIN_VERIFY_BTN": "تحقق من الملكية",
-    "CUSTOM_DOMAIN_VERIFYING": "جارٍ التحقق…"
+    "CUSTOM_DOMAIN_VERIFYING": "جارٍ التحقق…",
+    "PUBLIC_LAYOUT_TEMPLATE": "تخطيط عام على نطاقك",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "ينطبق فقط بعد التحقق من النطاق المخصص. الافتراضي القائمة أولاً. الواجهة تضيف صفحة رئيسية بسيطة مع حول، حجز، وقائمة انتظار اختيارية. تسويق satisfecho.de لا يتغير.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "القائمة أولاً (افتراضي)",
+    "PUBLIC_LAYOUT_STOREFRONT": "واجهة بسيطة مع تنقل",
+    "STOREFRONT_NAV_HINT": "اختر الصفحات الإضافية في تنقل نطاقك المُتحقق منه.",
+    "STOREFRONT_NAV_ABOUT": "صفحة حول (وصف المطعم)",
+    "STOREFRONT_NAV_BOOK": "احجز طاولة",
+    "STOREFRONT_NAV_WAITLIST": "قائمة الانتظار"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",
@@ -4064,7 +4072,9 @@
     "DEV_CODE_HINT": "Dev code (SMTP not configured): {{code}}"
   },
   "PUBLIC_GUEST_NAV": {
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "الرئيسية",
+    "ABOUT": "حول"
   },
   "PLATFORM_DIGEST": {
     "NAV": "Feature digest",
@@ -4306,5 +4316,14 @@
     "VERIFY_EMAIL_FIRST": "تحقق من بريدك قبل تفعيل المصادقة الثنائية.",
     "SETUP_BUTTON": "تفعيل المصادقة الثنائية",
     "DISABLE_PASSWORD": "ادخل كلمة المرور لتعطيل المصادقة الثنائية"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "جارٍ التحميل…",
+    "NOT_FOUND": "المطعم غير موجود.",
+    "VIEW_MENU": "عرض القائمة",
+    "CTA_BOOK": "احجز طاولة",
+    "CTA_WAITLIST": "قائمة الانتظار",
+    "ABOUT_TITLE": "من نحن",
+    "ABOUT_EMPTY": "لم يضف هذا المطعم وصفًا بعد."
   }
 }

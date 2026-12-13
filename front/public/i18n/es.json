@@ -147,7 +147,9 @@
     "DELIVERY": "Entrega",
     "LOYALTY": "Fidelización",
     "FEEDBACK": "Opinión",
-    "CAREERS": "Empleo"
+    "CAREERS": "Empleo",
+    "HOME": "Inicio",
+    "ABOUT": "Sobre nosotros"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Navegación de personal",
@@ -2880,7 +2882,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "O sirve esta ruta en el hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "con el cuerpo",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Verificar propiedad",
-    "CUSTOM_DOMAIN_VERIFYING": "Comprobando…"
+    "CUSTOM_DOMAIN_VERIFYING": "Comprobando…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Diseño público en tu dominio",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Solo aplica cuando el dominio propio está verificado. El valor por defecto es menú primero (los invitados llegan al menú público). Tienda añade una portada simple con enlaces opcionales a Sobre nosotros, Reservas y Lista de espera. El marketing de satisfecho.de no cambia.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Menú primero (predeterminado)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Tienda simple con navegación",
+    "STOREFRONT_NAV_HINT": "Elige qué páginas extra aparecen en la navegación de tu dominio verificado.",
+    "STOREFRONT_NAV_ABOUT": "Página Sobre nosotros (usa la descripción del restaurante)",
+    "STOREFRONT_NAV_BOOK": "Reservar mesa",
+    "STOREFRONT_NAV_WAITLIST": "Lista de espera"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "Verifica tu correo antes de activar la autenticación en dos pasos.",
     "SETUP_BUTTON": "Activar autenticación en dos pasos",
     "DISABLE_PASSWORD": "Introduce tu contraseña para desactivar la autenticación en dos pasos"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Cargando…",
+    "NOT_FOUND": "Restaurante no encontrado.",
+    "VIEW_MENU": "Ver menú",
+    "CTA_BOOK": "Reservar mesa",
+    "CTA_WAITLIST": "Lista de espera",
+    "ABOUT_TITLE": "Sobre nosotros",
+    "ABOUT_EMPTY": "Este restaurante aún no ha añadido una descripción."
   }
 }

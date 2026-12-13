@@ -24,7 +24,7 @@ This is **not** a pentest list and **not** a promise of order. Prefer one FEAT p
 | [#592](https://github.com/satisfecho/pos/issues/592) | SMS win-back / segmentation | `0032` #54 leftover |
 | [#593](https://github.com/satisfecho/pos/issues/593) | Delivery maps + auto courier match | `0053` |
 | [#594](https://github.com/satisfecho/pos/issues/594) | BYOD automated ACME TLS | `0120` |
-| [#595](https://github.com/satisfecho/pos/issues/595) | BYOD templates / multi-page nav | `0120` |
+| [#595](https://github.com/satisfecho/pos/issues/595) | BYOD templates / multi-page nav | **Shipped** - `0120`, `0028` |
 | [#596](https://github.com/satisfecho/pos/issues/596) | Guest Stripe/Revolut payment webhooks | `SECURITY-REVIEW` |
 | [#597](https://github.com/satisfecho/pos/issues/597) | Refresh token rotation | `SECURITY-REVIEW` |
 | [#598](https://github.com/satisfecho/pos/issues/598) | WhatsApp templates + per-tenant provider | `0024` |

@@ -147,7 +147,9 @@
     "DELIVERY": "Entrega",
     "LOYALTY": "Fidelització",
     "FEEDBACK": "Opinió",
-    "CAREERS": "Feina"
+    "CAREERS": "Feina",
+    "HOME": "Inici",
+    "ABOUT": "Sobre nosaltres"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Navegació de personal",
@@ -3023,7 +3025,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "O serveix aquest camí a l'hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "amb el cos",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Verificar propietat",
-    "CUSTOM_DOMAIN_VERIFYING": "Comprovant…"
+    "CUSTOM_DOMAIN_VERIFYING": "Comprovant…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Disseny públic al teu domini",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Només s'aplica amb el domini propi verificat. El valor per defecte és menú primer. Botiga afegeix una portada simple amb Sobre nosaltres, Reserva i Llista d'espera opcionals. El màrqueting de satisfecho.de no canvia.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Menú primer (per defecte)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Botiga simple amb navegació",
+    "STOREFRONT_NAV_HINT": "Tria quines pàgines extra es mostren a la navegació del teu domini verificat.",
+    "STOREFRONT_NAV_ABOUT": "Pàgina Sobre nosaltres (descripció del restaurant)",
+    "STOREFRONT_NAV_BOOK": "Reservar taula",
+    "STOREFRONT_NAV_WAITLIST": "Llista d'espera"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "Verifica el correu abans d'activar l'autenticacio de dos factors.",
     "SETUP_BUTTON": "Activa l'autenticacio de dos factors",
     "DISABLE_PASSWORD": "Introdueix la contrasenya per desactivar l'autenticacio de dos factors"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "S'està carregant…",
+    "NOT_FOUND": "Restaurant no trobat.",
+    "VIEW_MENU": "Veure menú",
+    "CTA_BOOK": "Reservar taula",
+    "CTA_WAITLIST": "Llista d'espera",
+    "ABOUT_TITLE": "Sobre nosaltres",
+    "ABOUT_EMPTY": "Aquest restaurant encara no ha afegit una descripció."
   }
 }

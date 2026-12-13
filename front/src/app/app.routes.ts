@@ -151,6 +151,16 @@ export const routes: Routes = [
   { path: 'menu/:token/payment-success', loadComponent: () => import('./menu/payment-success.component').then(m => m.PaymentSuccessComponent) },
   { path: 'public-menu/:tenantId', loadComponent: () => import('./public-menu/public-menu.component').then(m => m.PublicMenuComponent) },
   {
+    path: 'site/:tenantRef/about',
+    loadComponent: () =>
+      import('./storefront/tenant-storefront.component').then((m) => m.TenantStorefrontComponent),
+  },
+  {
+    path: 'site/:tenantRef',
+    loadComponent: () =>
+      import('./storefront/tenant-storefront.component').then((m) => m.TenantStorefrontComponent),
+  },
+  {
     path: 'delivery/:tenantId/payment-success',
     loadComponent: () =>
       import('./delivery/delivery-payment-success.component').then((m) => m.DeliveryPaymentSuccessComponent),

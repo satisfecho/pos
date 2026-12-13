@@ -17,6 +17,17 @@ Restaurants can attach a **custom hostname** so guests open that host and land o
 
 Until verified, saving a hostname only holds a **pending** claim (uniqueness). Guests are **not** routed to that tenant.
 
+### Public layout templates (#595)
+
+In the same Settings block, owners pick **Public layout on your domain**:
+
+| Template | Guest `/` on a **verified** custom Host |
+|----------|-----------------------------------------|
+| **Menu first** (default) | Public menu (`/public-menu/{slug}`), same as before #595 |
+| **Simple storefront** | Storefront home (`/site/{slug}`) with a short nav: Home, Menu, and optional About / Book / Waitlist |
+
+About reuses the restaurant **description**. Book and waitlist reuse existing public routes. Pending / unverified hosts still 404 on `resolve-host`. Platform `satisfecho.de` `/` stays the marketing landing. This is not a CMS.
+
 This field is **not** the same as **Website** (a clickable external marketing link).
 
 ## Guest behaviour
@@ -24,7 +35,8 @@ This field is **not** the same as **Website** (a clickable external marketing li
 | Host | Path `/` | Other paths |
 |------|----------|-------------|
 | Platform (`satisfecho.de`, localhost, shared dev) | Marketing landing (unchanged) | Path-based public routes |
-| **Verified** custom domain | App resolves Host and navigates to `/public-menu/{slug}` | Same SPA: `/public-menu/…`, `/{slug}/book`, etc. still work |
+| **Verified** custom domain (layout **menu first**, default) | App resolves Host and navigates to `/public-menu/{slug}` | Same SPA: `/public-menu/…`, `/{slug}/book`, etc. still work |
+| **Verified** custom domain (layout **storefront**) | App navigates to `/site/{slug}` (simple home + nav) | Nav can include About (`/site/{slug}/about`), Book, Waitlist; menu stays `/public-menu/{slug}` |
 | Pending / unverified custom domain | No tenant resolve (404 from resolve-host) | N/A |
 
 Backend: `GET /public/resolve-host` (optional `?host=` for tests; otherwise `X-Forwarded-Host` / `Host`). Soft-deleted tenants, pending claims, and platform hosts return 404.
@@ -77,10 +89,10 @@ Do **not** hard-code restaurant hostnames in `haproxy.prod.cfg`.
 
 ## Data model
 
-- Columns: `tenant.custom_domain` (nullable `VARCHAR(253)`), partial unique index; `custom_domain_challenge`; `custom_domain_verified_at`
-- Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`
-- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve, HTTP destination checks)
-- Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `POST /tenant/settings/custom-domain/verify`
+- Columns: `tenant.custom_domain` (nullable `VARCHAR(253)`), partial unique index; `custom_domain_challenge`; `custom_domain_verified_at`; `public_layout_template` (`menu_first` default or `storefront`); `storefront_nav_about` / `storefront_nav_book` / `storefront_nav_waitlist` (boolean, default true)
+- Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`, `back/migrations/20261213222000_tenant_public_layout_template.sql`
+- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve, HTTP destination checks); `back/app/public_layout.py` (layout template, storefront nav, `root_path`)
+- Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `public_layout_template` / storefront nav flags; `POST /tenant/settings/custom-domain/verify`
 - HTTP verify (#581): resolve first, refuse non-public destinations, pin the TCP connection to a resolved public IP, path `/.well-known/satisfecho-domain-verification` only, no redirects, do not log challenge bodies. Tests: `back/tests/test_tenant_custom_domain.py` (`TenantCustomDomainHttpSsrfTests`)
 - Soft-delete (inactive housekeeping) **clears** custom domain fields so the unique index cannot squat for the retention window
 
@@ -92,7 +104,6 @@ Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN lab
 - Committing live certs or private keys
 - Changing production DNS without ops
 - Automated ACME for every customer name ([#594](https://github.com/satisfecho/pos/issues/594))
-- Layout templates / multi-page personalized nav on the custom-domain storefront ([#595](https://github.com/satisfecho/pos/issues/595))
 
 ## Related docs
 

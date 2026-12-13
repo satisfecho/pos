@@ -147,7 +147,9 @@
     "DELIVERY": "Доставка",
     "LOYALTY": "Лоялност",
     "FEEDBACK": "Отзив",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "Начало",
+    "ABOUT": "За нас"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Навигация за персонал",
@@ -2880,7 +2882,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "Или сервирайте този път на hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "със съдържание",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Провери собственост",
-    "CUSTOM_DOMAIN_VERIFYING": "Проверка…"
+    "CUSTOM_DOMAIN_VERIFYING": "Проверка…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Публичен изглед на вашия домейн",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Важи само след потвърден собствен домейн. По подразбиране менюто е първо. Витрината добавя начална страница с опционални За нас, Резервация и Лист на чакащи. Маркетингът на satisfecho.de не се променя.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Меню първо (по подразбиране)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Проста витрина с навигация",
+    "STOREFRONT_NAV_HINT": "Изберете допълнителните страници в навигацията на потвърдения домейн.",
+    "STOREFRONT_NAV_ABOUT": "Страница За нас (описание на ресторанта)",
+    "STOREFRONT_NAV_BOOK": "Резервирай маса",
+    "STOREFRONT_NAV_WAITLIST": "Лист на чакащи"
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "Потвърдете имейла преди да включите двуфакторна автентикация.",
     "SETUP_BUTTON": "Включи двуфакторна автентикация",
     "DISABLE_PASSWORD": "Въведете паролата, за да изключите двуфакторната автентикация"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Зареждане…",
+    "NOT_FOUND": "Ресторантът не е намерен.",
+    "VIEW_MENU": "Виж менюто",
+    "CTA_BOOK": "Резервирай маса",
+    "CTA_WAITLIST": "Лист на чакащи",
+    "ABOUT_TITLE": "За нас",
+    "ABOUT_EMPTY": "Този ресторант още няма описание."
   }
 }

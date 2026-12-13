@@ -147,7 +147,9 @@
     "DELIVERY": "Livraison",
     "LOYALTY": "Fidélité",
     "FEEDBACK": "Avis",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "Accueil",
+    "ABOUT": "À propos"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Navigation du personnel",
@@ -2827,7 +2829,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "Ou servez ce chemin sur le nom d'hôte",
     "CUSTOM_DOMAIN_HTTP_BODY": "avec le corps",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Vérifier la propriété",
-    "CUSTOM_DOMAIN_VERIFYING": "Vérification…"
+    "CUSTOM_DOMAIN_VERIFYING": "Vérification…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Mise en page publique sur votre domaine",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "S'applique uniquement après vérification du domaine. Par défaut : menu d'abord. Vitrine ajoute une page d'accueil simple avec À propos, Réservation et Liste d'attente optionnels. Le marketing satisfecho.de reste inchangé.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Menu d'abord (défaut)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Vitrine simple avec navigation",
+    "STOREFRONT_NAV_HINT": "Choisissez les pages extra dans la navigation de votre domaine vérifié.",
+    "STOREFRONT_NAV_ABOUT": "Page À propos (description du restaurant)",
+    "STOREFRONT_NAV_BOOK": "Réserver une table",
+    "STOREFRONT_NAV_WAITLIST": "Liste d'attente"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "Verifiez votre e-mail avant d'activer l'authentification a deux facteurs.",
     "SETUP_BUTTON": "Activer l'authentification a deux facteurs",
     "DISABLE_PASSWORD": "Saisissez votre mot de passe pour desactiver l'authentification a deux facteurs"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Chargement…",
+    "NOT_FOUND": "Restaurant introuvable.",
+    "VIEW_MENU": "Voir le menu",
+    "CTA_BOOK": "Réserver une table",
+    "CTA_WAITLIST": "Liste d'attente",
+    "ABOUT_TITLE": "À propos",
+    "ABOUT_EMPTY": "Ce restaurant n'a pas encore ajouté de description."
   }
 }

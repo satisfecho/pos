@@ -147,7 +147,9 @@
     "DELIVERY": "ڈیلیوری",
     "LOYALTY": "لائلٹی",
     "FEEDBACK": "رائے",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "ہوم",
+    "ABOUT": "تعارف"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "عملہ نیویگیشن",
@@ -2880,7 +2882,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "یا ہوسٹ نیم پر یہ پاتھ سرف کریں",
     "CUSTOM_DOMAIN_HTTP_BODY": "باڈی کے ساتھ",
     "CUSTOM_DOMAIN_VERIFY_BTN": "ملکیت تصدیق کریں",
-    "CUSTOM_DOMAIN_VERIFYING": "جانچ ہو رہی ہے…"
+    "CUSTOM_DOMAIN_VERIFYING": "جانچ ہو رہی ہے…",
+    "PUBLIC_LAYOUT_TEMPLATE": "آپ کے ڈومین پر عوامی لے آؤٹ",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "صرف تصدیق شدہ کسٹم ڈومین پر لاگو۔ ڈیفالٹ مینو پہلے ہے۔ اسٹور فرنٹ سادہ ہوم اور اختیاری تعارف، بکنگ، ویٹ لسٹ دیتا ہے۔ satisfecho.de مارکیٹنگ نہیں بدلتی۔",
+    "PUBLIC_LAYOUT_MENU_FIRST": "مینو پہلے (ڈیفالٹ)",
+    "PUBLIC_LAYOUT_STOREFRONT": "سادہ اسٹور فرنٹ نیو کے ساتھ",
+    "STOREFRONT_NAV_HINT": "تصدیق شدہ ڈومین نیو میں اضافی صفحات منتخب کریں۔",
+    "STOREFRONT_NAV_ABOUT": "تعارف صفحہ (ریسٹورنٹ تفصیل)",
+    "STOREFRONT_NAV_BOOK": "ٹیبل بک کریں",
+    "STOREFRONT_NAV_WAITLIST": "ویٹ لسٹ"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "دو مرحلہ تصدیق آن کرنے سے پہلے ای میل تصدیق کریں۔",
     "SETUP_BUTTON": "دو مرحلہ تصدیق آن کریں",
     "DISABLE_PASSWORD": "دو مرحلہ تصدیق بند کرنے کے لیے پاس ورڈ درج کریں"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "لوڈ ہو رہا ہے…",
+    "NOT_FOUND": "ریسٹورنٹ نہیں ملا۔",
+    "VIEW_MENU": "مینو دیکھیں",
+    "CTA_BOOK": "ٹیبل بک کریں",
+    "CTA_WAITLIST": "ویٹ لسٹ",
+    "ABOUT_TITLE": "ہمارے بارے میں",
+    "ABOUT_EMPTY": "اس ریسٹورنٹ نے ابھی تفصیل نہیں لکھی۔"
   }
 }

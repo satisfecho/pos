@@ -251,6 +251,8 @@ class TenantCustomDomainApiTests(PgClientTestCase):
         self.assertEqual(body["tenant_id"], self.tenant.id)
         self.assertEqual(body["custom_domain"], "guest.byod-cafe.test")
         self.assertEqual(body["public_menu_path"], "/public-menu/byod-cafe-madrid")
+        self.assertEqual(body.get("public_layout_template"), "menu_first")
+        self.assertEqual(body.get("root_path"), "/public-menu/byod-cafe-madrid")
 
         via_query = self.client.get("/public/resolve-host?host=guest.byod-cafe.test")
         self.assertEqual(via_query.status_code, 200, via_query.text)

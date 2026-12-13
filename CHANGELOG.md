@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.72] - 2026-12-13
+
+### Added
+
+- **Custom-domain storefront layout (#595):** On a verified restaurant domain, owners can keep the current **menu first** home or switch to a **simple storefront** with optional About, Book, and Waitlist links. Platform marketing on `satisfecho.de` is unchanged. Unverified domains still do not route guests.
+
 ## [2.3.71] - 2026-12-13
 
 ### Changed

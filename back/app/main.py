@@ -1173,6 +1173,10 @@ class TenantSummary(_BaseModel):
     city: str | None = None
     public_slug: str | None = None
     custom_domain: str | None = None
+    public_layout_template: str = "menu_first"
+    storefront_nav_about: bool = True
+    storefront_nav_book: bool = True
+    storefront_nav_waitlist: bool = True
     opening_hours: str | None = None
     public_background_color: str | None = None
     public_primary_color: str | None = None
@@ -1494,6 +1498,12 @@ def _legal_urls_effective(tenant: models.Tenant) -> tuple[str | None, str | None
     return (t_tos or g_tos, t_priv or g_priv)
 
 
+def _public_layout_summary_kwargs(t: models.Tenant) -> dict:
+    from .public_layout import public_layout_api_fields
+
+    return public_layout_api_fields(t)
+
+
 def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
     take_away_token = _take_away_table_token(session, t.id)
     tos, priv = _legal_urls_effective(t)
@@ -1515,6 +1525,7 @@ def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
             if getattr(t, "custom_domain_verified_at", None) is not None
             else None
         ),
+        **_public_layout_summary_kwargs(t),
         opening_hours=t.opening_hours,
         public_background_color=t.public_background_color,
         public_primary_color=getattr(t, "public_primary_color", None),
@@ -1634,13 +1645,18 @@ def resolve_public_host(
 
     slug = (tenant.public_slug or "").strip() or str(tenant.id)
     domain = getattr(tenant, "custom_domain", None) or normalize_custom_domain(raw_host)
-    return {
+    from .public_layout import public_layout_api_fields, root_path_for_tenant
+
+    payload = {
         "tenant_id": tenant.id,
         "name": tenant.name,
         "public_slug": tenant.public_slug,
         "custom_domain": domain,
         "public_menu_path": f"/public-menu/{slug}",
+        "root_path": root_path_for_tenant(tenant),
     }
+    payload.update(public_layout_api_fields(tenant))
+    return payload
 
 
 @app.get("/.well-known/satisfecho-domain-verification")
@@ -1711,6 +1727,10 @@ def get_public_tenant(
         "city": summary.city,
         "public_slug": summary.public_slug,
         "custom_domain": summary.custom_domain,
+        "public_layout_template": summary.public_layout_template,
+        "storefront_nav_about": summary.storefront_nav_about,
+        "storefront_nav_book": summary.storefront_nav_book,
+        "storefront_nav_waitlist": summary.storefront_nav_waitlist,
         "opening_hours": summary.opening_hours,
         "public_background_color": summary.public_background_color,
         "public_primary_color": summary.public_primary_color,
@@ -5189,6 +5209,9 @@ def get_tenant_settings(
     tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
         tenant
     )
+    from .public_layout import apply_public_layout_api_dict
+
+    apply_public_layout_api_dict(tenant_dict, tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -6001,6 +6024,27 @@ def update_tenant_settings(
             )
         tenant.staff_home_mode = normalize_staff_home_mode(raw_home)
 
+    if tenant_update.public_layout_template is not None:
+        from .public_layout import (
+            VALID_PUBLIC_LAYOUT_TEMPLATES,
+            normalize_public_layout_template,
+        )
+
+        raw_layout = (tenant_update.public_layout_template or "").strip().lower()
+        if raw_layout not in VALID_PUBLIC_LAYOUT_TEMPLATES:
+            raise HTTPException(
+                status_code=400,
+                detail="public_layout_template must be menu_first or storefront",
+            )
+        tenant.public_layout_template = normalize_public_layout_template(raw_layout)
+
+    if tenant_update.storefront_nav_about is not None:
+        tenant.storefront_nav_about = bool(tenant_update.storefront_nav_about)
+    if tenant_update.storefront_nav_book is not None:
+        tenant.storefront_nav_book = bool(tenant_update.storefront_nav_book)
+    if tenant_update.storefront_nav_waitlist is not None:
+        tenant.storefront_nav_waitlist = bool(tenant_update.storefront_nav_waitlist)
+
     if tenant_update.waiter_floor_recent_orders_limit is not None:
         from .waiter_floor_settings import clamp_waiter_floor_recent_orders_limit
 
@@ -6115,6 +6159,9 @@ def update_tenant_settings(
     tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
         tenant
     )
+    from .public_layout import apply_public_layout_api_dict
+
+    apply_public_layout_api_dict(tenant_dict, tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)

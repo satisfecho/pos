@@ -1733,6 +1733,47 @@ import {
                         {{ 'SETTINGS.CUSTOM_DOMAIN_STATUS_VERIFIED' | translate }}
                       </p>
                     }
+                    <label for="public_layout_template">{{ 'SETTINGS.PUBLIC_LAYOUT_TEMPLATE' | translate }}</label>
+                    <select
+                      id="public_layout_template"
+                      name="public_layout_template"
+                      [(ngModel)]="formData.public_layout_template"
+                      data-testid="settings-public-layout-template"
+                    >
+                      <option value="menu_first">{{ 'SETTINGS.PUBLIC_LAYOUT_MENU_FIRST' | translate }}</option>
+                      <option value="storefront">{{ 'SETTINGS.PUBLIC_LAYOUT_STOREFRONT' | translate }}</option>
+                    </select>
+                    <small class="field-hint">{{ 'SETTINGS.PUBLIC_LAYOUT_TEMPLATE_HINT' | translate }}</small>
+                    @if (formData.public_layout_template === 'storefront') {
+                      <p class="field-hint">{{ 'SETTINGS.STOREFRONT_NAV_HINT' | translate }}</p>
+                      <label class="check-label">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.storefront_nav_about"
+                          name="storefront_nav_about"
+                          data-testid="settings-storefront-nav-about"
+                        />
+                        {{ 'SETTINGS.STOREFRONT_NAV_ABOUT' | translate }}
+                      </label>
+                      <label class="check-label">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.storefront_nav_book"
+                          name="storefront_nav_book"
+                          data-testid="settings-storefront-nav-book"
+                        />
+                        {{ 'SETTINGS.STOREFRONT_NAV_BOOK' | translate }}
+                      </label>
+                      <label class="check-label">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.storefront_nav_waitlist"
+                          name="storefront_nav_waitlist"
+                          data-testid="settings-storefront-nav-waitlist"
+                        />
+                        {{ 'SETTINGS.STOREFRONT_NAV_WAITLIST' | translate }}
+                      </label>
+                    }
                   </div>
                   
                   <div class="form-group">
@@ -4734,6 +4775,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     city: null,
     public_slug: null,
     custom_domain: null,
+    public_layout_template: 'menu_first' as 'menu_first' | 'storefront',
+    storefront_nav_about: true,
+    storefront_nav_book: true,
+    storefront_nav_waitlist: true,
     website: null,
     tax_id: null,
     cif: null,
@@ -5127,6 +5172,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           city: settings.city || null,
           public_slug: settings.public_slug || null,
           custom_domain: settings.custom_domain || null,
+          public_layout_template:
+            settings.public_layout_template === 'storefront' ? 'storefront' : 'menu_first',
+          storefront_nav_about: settings.storefront_nav_about !== false,
+          storefront_nav_book: settings.storefront_nav_book !== false,
+          storefront_nav_waitlist: settings.storefront_nav_waitlist !== false,
           website: settings.website || null,
           tax_id: settings.tax_id || null,
           cif: settings.cif || null,
@@ -6604,6 +6654,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     updateData.guest_birthday_capture_enabled = this.formData.guest_birthday_capture_enabled ?? true;
     updateData.guest_birthday_marketing_enabled = this.formData.guest_birthday_marketing_enabled ?? false;
     updateData.guest_birthday_consent_text = (this.formData.guest_birthday_consent_text || '').trim() || null;
+    updateData.public_layout_template =
+      this.formData.public_layout_template === 'storefront' ? 'storefront' : 'menu_first';
+    updateData.storefront_nav_about = this.formData.storefront_nav_about !== false;
+    updateData.storefront_nav_book = this.formData.storefront_nav_book !== false;
+    updateData.storefront_nav_waitlist = this.formData.storefront_nav_waitlist !== false;
     updateData.careers_enabled = !!this.formData.careers_enabled;
     updateData.careers_why_text = (this.formData.careers_why_text || '').trim() || null;
     updateData.careers_retention_days = Number(this.formData.careers_retention_days) || 180;
@@ -6715,6 +6770,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           updatedSettings.waiter_floor_recent_orders_limit,
         );
         this.formData.custom_domain = updatedSettings.custom_domain || null;
+        this.formData.public_layout_template =
+          updatedSettings.public_layout_template === 'storefront' ? 'storefront' : 'menu_first';
+        this.formData.storefront_nav_about = updatedSettings.storefront_nav_about !== false;
+        this.formData.storefront_nav_book = updatedSettings.storefront_nav_book !== false;
+        this.formData.storefront_nav_waitlist = updatedSettings.storefront_nav_waitlist !== false;
         this.customDomainVerifyError.set(null);
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');

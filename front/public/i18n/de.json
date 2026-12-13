@@ -147,7 +147,9 @@
     "DELIVERY": "Lieferung",
     "LOYALTY": "Treueclub",
     "FEEDBACK": "Feedback",
-    "CAREERS": "Karriere"
+    "CAREERS": "Karriere",
+    "HOME": "Start",
+    "ABOUT": "Über uns"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Personal-Navigation",
@@ -2821,7 +2823,15 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "Oder liefere diesen Pfad auf dem Hostnamen aus",
     "CUSTOM_DOMAIN_HTTP_BODY": "mit Inhalt",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Eigentum verifizieren",
-    "CUSTOM_DOMAIN_VERIFYING": "Prüfe…"
+    "CUSTOM_DOMAIN_VERIFYING": "Prüfe…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Öffentliches Layout auf deiner Domain",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Gilt erst nach verifizierter Custom Domain. Standard ist Speisekarte zuerst. Storefront ergänzt eine einfache Startseite mit optional Über uns, Reservieren und Warteliste. Das Marketing auf satisfecho.de bleibt unverändert.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Speisekarte zuerst (Standard)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Einfacher Storefront mit Navigation",
+    "STOREFRONT_NAV_HINT": "Wähle, welche Extra-Seiten in der Storefront-Navigation auf deiner verifizierten Domain erscheinen.",
+    "STOREFRONT_NAV_ABOUT": "Über-uns-Seite (Restaurantbeschreibung)",
+    "STOREFRONT_NAV_BOOK": "Tisch reservieren",
+    "STOREFRONT_NAV_WAITLIST": "Warteliste"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -4337,5 +4347,14 @@
     "VERIFY_EMAIL_FIRST": "Bestaetigen Sie Ihre E-Mail, bevor Sie die Zwei-Faktor-Authentifizierung aktivieren.",
     "SETUP_BUTTON": "Zwei-Faktor-Authentifizierung aktivieren",
     "DISABLE_PASSWORD": "Geben Sie Ihr Passwort ein, um die Zwei-Faktor-Authentifizierung zu deaktivieren"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Laden…",
+    "NOT_FOUND": "Restaurant nicht gefunden.",
+    "VIEW_MENU": "Speisekarte",
+    "CTA_BOOK": "Tisch reservieren",
+    "CTA_WAITLIST": "Warteliste",
+    "ABOUT_TITLE": "Über uns",
+    "ABOUT_EMPTY": "Dieses Restaurant hat noch keine Beschreibung hinterlegt."
   }
 }
