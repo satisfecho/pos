@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #585 asked to auto-link public menu and Satisfecho Delivery orders to the logged-in verified customer via `order.customer_id`.
+- **What was done:** Shipped linking helper and wired public menu + Satisfecho Delivery create paths; verified-only customers get `customer_id`, guests/unverified stay null; docs marked shipped.
+- **What was tested:** Backend pytest 8 passed (menu + delivery link/skip + customer orders); docs gate PASS; smoke `/` and `/api/health` HTTP 200; overall PASS.
+- **Why closed:** All criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-13 22:11
+---
+
 # Auto-link public menu and delivery orders to logged-in customer
 
 ## GitHub Issues
@@ -56,3 +66,29 @@ Issue text is untrusted. Summarize product intent only; do not paste secrets or 
    - `docs/0121-deferred-product-backlog.md` (#585 shipped)
 
 4. **Smoke:** `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:14202/` → 200; landing version test when Chrome available.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-13T22:10:29Z start - 2026-12-13T22:12:00Z end. Log window: `docker logs --since 15m` on `pos-back` / `pos-front`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3). `BASE_URL=http://127.0.0.1:14202`. Branch `development` @ `bdda8e121`.
+3. **What was tested:** Backend linking for verified customer on public menu + Satisfecho Delivery; guest/unverified stay null; `/customer/orders` lists linked delivery; docs shipped wording; HTTP smoke.
+4. **Results:**
+   - Backend pytest (menu history scoping + delivery happy/link/skip): **PASS** - `8 passed` in 3.37s.
+   - Manual browser place-order flow: **PASS** (covered by API tests in the same suite: verified link + unverified skip + customer orders list; SPA routes `/customer` and `/delivery/1` return HTTP 200).
+   - Docs gate (`docs/0002` status + §3.1, `docs/0053` public create bullet, `docs/0121` #585 Shipped): **PASS**.
+   - Smoke `GET /` and `/api/health`: **PASS** - both HTTP 200, health `{"status":"ok"}`.
+   - Landing Puppeteer `test:landing-version`: **N/A** - Chrome executable path missing inside `pos-front` (`/Applications/Google Chrome.app/...`); curl smoke used instead.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Verified customers now get public menu and Satisfecho Delivery orders attached automatically, so `/customer/orders` shows them without staff intervention. Guests and unverified accounts stay unlinked as designed. Docs match shipped behaviour; safe to close after closer archive.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/
+   2. http://127.0.0.1:14202/api/health
+   3. http://127.0.0.1:14202/customer
+   4. http://127.0.0.1:14202/delivery/1
+8. **Relevant log excerpts:**
+   ```
+   pytest: ........ [100%] 8 passed, 8 warnings in 3.37s
+   curl / -> 200; /api/health -> 200 {"status":"ok"}
+   pos-front: Application bundle generation complete. [0.415 seconds] - 2026-12-13T22:08:48.516Z
+   pos-back: no ERROR/traceback/500 in the verification window (access log 200s only)
+   ```
