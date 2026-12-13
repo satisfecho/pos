@@ -1174,7 +1174,11 @@
     "COMBINE_FAILED": "Impossible de fusionner les commandes de la table",
     "PRINT_POPUP_BLOCKED": "Autorisez les pop-ups pour imprimer la facture, puis réessayez.",
     "PRINT_BRIDGE_ALSO_SENT": "Également mis en file sur l’agent d’impression.",
-    "COURIER_OVERRIDE_HINT": "La sélection manuelle du livreur remplace toujours l'assignation automatique."
+    "COURIER_OVERRIDE_HINT": "La sélection manuelle du livreur remplace toujours l'assignation automatique.",
+    "REPLACE_ITEM": "Remplacer l'article",
+    "REPLACE_WITH_PRODUCT": "Remplacer par le produit",
+    "ITEM_REPLACED": "Article remplacé avec succès",
+    "FAILED_TO_REPLACE_ITEM": "Échec du remplacement de l'article"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",

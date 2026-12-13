@@ -4018,6 +4018,41 @@ export class ApiService {
     });
   }
 
+  /** Batch item status update (#586). */
+  updateOrderItemsBatchStatus(
+    orderId: number,
+    items: { item_id: number; status: string }[],
+    userId?: number,
+  ): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/batch-status`, {
+      items,
+      user_id: userId,
+    });
+  }
+
+  /** Mark specific lines delivered in one request (#586). */
+  markOrderItemsDelivered(orderId: number, itemIds: number[], userId?: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/mark-delivered`, {
+      item_ids: itemIds,
+      user_id: userId,
+    });
+  }
+
+  /** Replace product on an unpaid undelivered line (#586). */
+  replaceOrderItemStaff(
+    orderId: number,
+    itemId: number,
+    body: {
+      product_id: number;
+      source?: 'tenant_product' | 'product' | null;
+      notes?: string | null;
+      customization_answers?: Record<string, unknown> | null;
+      line_modifiers?: OrderLineModifiers | Record<string, unknown> | null;
+    },
+  ): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/replace`, body);
+  }
+
   holdOrderItem(orderId: number, itemId: number): Observable<any> {
     return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/hold`, {});
   }

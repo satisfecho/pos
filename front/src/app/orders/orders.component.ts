@@ -1033,10 +1033,42 @@ ModuleRegistry.registerModules([
                           <button type="button" class="btn btn-sm btn-secondary" (click)="toggleModifierEdit(item)">
                             {{ modifierEditItemId === item.id ? ('COMMON.CANCEL' | translate) : ('ORDERS.MODIFIERS' | translate) }}
                           </button>
+                          @if (canReplaceEditItem(order, item)) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-secondary"
+                              (click)="toggleReplaceEdit(item)"
+                              data-testid="orders-replace-item"
+                            >
+                              {{ replaceEditItemId === item.id ? ('COMMON.CANCEL' | translate) : ('ORDERS.REPLACE_ITEM' | translate) }}
+                            </button>
+                          }
                           <button type="button" class="btn btn-sm btn-remove-item" (click)="removeEditItem(order.id, item.id!, item.status ?? 'pending')" [title]="'ORDERS.REMOVE_ITEM' | translate">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                           </button>
                         </div>
+                        @if (replaceEditItemId === item.id) {
+                          <div class="replace-edit-fields" data-testid="orders-replace-item-panel">
+                            <label class="modifier-label">{{ 'ORDERS.REPLACE_WITH_PRODUCT' | translate }}</label>
+                            <div class="add-items-row">
+                              <select class="form-select" [(ngModel)]="replaceProductId" [name]="'replace-prod-' + item.id">
+                                <option [ngValue]="null">{{ 'COMMON.SELECT' | translate }}</option>
+                                @for (p of editOrderTenantProducts(); track p.id) {
+                                  <option [ngValue]="p.id">{{ p.name }} — {{ formatPrice(p.price_cents) }}</option>
+                                }
+                              </select>
+                              <button
+                                type="button"
+                                class="btn btn-primary btn-sm"
+                                (click)="confirmReplaceEditItem(order.id, item)"
+                                [disabled]="!replaceProductId || replacingItem()"
+                                data-testid="orders-replace-item-confirm"
+                              >
+                                {{ replacingItem() ? ('COMMON.LOADING' | translate) : ('ORDERS.REPLACE_ITEM' | translate) }}
+                              </button>
+                            </div>
+                          </div>
+                        }
                         @if (modifierEditItemId === item.id) {
                           <div class="modifier-edit-fields">
                             <label class="modifier-label">{{ 'ORDERS.LINE_MODIFIERS_REMOVE' | translate }}</label>
@@ -2652,6 +2684,10 @@ export class OrdersComponent implements OnInit, OnDestroy {
   modifierEditAdd = '';
   modifierEditSubstitute = '';
   savingItemModifiers = signal(false);
+  /** Replace product on unpaid undelivered line (#586). */
+  replaceEditItemId: number | null = null;
+  replaceProductId: number | null = null;
+  replacingItem = signal(false);
 
   waiterAlert = signal<WaiterAlertItem | null>(null);
 
@@ -3358,6 +3394,54 @@ export class OrdersComponent implements OnInit, OnDestroy {
 
   canAddItemsToOrder(order: Order): boolean {
     return !!(order.table_id != null && order.table_token && order.status !== 'paid' && order.status !== 'cancelled');
+  }
+
+  /** Unpaid, undelivered, active line can be replaced with another product (#586). */
+  canReplaceEditItem(order: Order, item: OrderItem): boolean {
+    if (!item.id || item.removed_by_customer) return false;
+    if (item.status === 'delivered' || item.status === 'cancelled') return false;
+    if (order.paid_at || order.status === 'paid' || order.status === 'cancelled') return false;
+    return true;
+  }
+
+  toggleReplaceEdit(item: OrderItem): void {
+    if (this.replaceEditItemId === item.id) {
+      this.replaceEditItemId = null;
+      this.replaceProductId = null;
+      return;
+    }
+    this.modifierEditItemId = null;
+    this.replaceEditItemId = item.id ?? null;
+    this.replaceProductId = null;
+  }
+
+  confirmReplaceEditItem(orderId: number, item: OrderItem): void {
+    if (!item.id || !this.replaceProductId) return;
+    this.replacingItem.set(true);
+    this.api
+      .replaceOrderItemStaff(orderId, item.id, {
+        product_id: this.replaceProductId,
+        source: 'tenant_product',
+      })
+      .subscribe({
+        next: () => {
+          this.replacingItem.set(false);
+          this.replaceEditItemId = null;
+          this.replaceProductId = null;
+          this.showToast(this.translate.instant('ORDERS.ITEM_REPLACED'), 'success');
+          this.refreshEditOrder(orderId);
+        },
+        error: (err) => {
+          this.replacingItem.set(false);
+          const detail = err?.error?.detail;
+          this.showToast(
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('ORDERS.FAILED_TO_REPLACE_ITEM'),
+            'error',
+          );
+        },
+      });
   }
 
   updateEditItemQuantity(orderId: number, itemId: number, quantity: number) {

@@ -2383,6 +2383,38 @@ class OrderItemStatusUpdate(SQLModel):
     user_id: int | None = None  # Optional: who made the change
 
 
+class OrderItemBatchStatusEntry(SQLModel):
+    """One line in a batch item-status update (#586)."""
+
+    item_id: int
+    status: OrderItemStatus
+
+
+class OrderItemBatchStatusUpdate(SQLModel):
+    """Update several order lines in one request (#586)."""
+
+    items: list[OrderItemBatchStatusEntry]
+    user_id: int | None = None  # Optional: who made the change
+
+
+class OrderItemMarkDelivered(SQLModel):
+    """Mark specific order lines as delivered (#586)."""
+
+    item_ids: list[int]
+    user_id: int | None = None
+
+
+class OrderItemReplace(SQLModel):
+    """Replace product on an unpaid, undelivered line (#586)."""
+
+    product_id: int
+    source: str | None = None  # "tenant_product" or "product" (same as OrderItemCreate)
+    notes: str | None = None
+    # When set, replaces customization; omit to clear customizations on replace
+    customization_answers: dict | None = None
+    line_modifiers: dict | None = None
+
+
 class OrderItemRemove(SQLModel):
     reason: str | None = None  # Optional reason for removal
 

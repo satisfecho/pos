@@ -15,7 +15,7 @@ This is **not** a pentest list and **not** a promise of order. Prefer one FEAT p
 | [#583](https://github.com/satisfecho/pos/issues/583) | Customer portal MFA | **Shipped** - `0002`, `0122` |
 | [#584](https://github.com/satisfecho/pos/issues/584) | Customer self-serve tax invoices | `0002` |
 | [#585](https://github.com/satisfecho/pos/issues/585) | Auto-link public orders to customer | `0002` |
-| [#586](https://github.com/satisfecho/pos/issues/586) | Orders Phase 4 batch / post-payment mods | `0007`, `0008` (audit already #473) |
+| [#586](https://github.com/satisfecho/pos/issues/586) | Orders Phase 4 remainder: post-payment mods + refund, auto ready→delivered, customer menu replace (batch/mark-delivered/unpaid staff replace shipped) | `0007`, `0008` (audit already #473) |
 | [#587](https://github.com/satisfecho/pos/issues/587) | Uber Eats / aggregator delivery | `0032`, ROADMAP |
 | [#588](https://github.com/satisfecho/pos/issues/588) | Warehouse transfers / WMS picking | `0061`, `0032` |
 | [#589](https://github.com/satisfecho/pos/issues/589) | Import historical orders CSV | `0062` |

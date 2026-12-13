@@ -13,8 +13,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Subscription, forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import {
   ApiService,
   BillingCustomer,
@@ -4590,35 +4589,23 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       (i) => i.id != null && i.status === 'ready' && !i.held,
     );
     if (ready.length === 0) return;
+    const itemIds = ready.map((i) => i.id!).filter((id) => id != null);
     this.deliveringAll.set(true);
-    const calls = ready.map((item) =>
-      this.api.updateOrderItemStatus(order.id!, item.id!, 'delivered').pipe(
-        catchError(() => of({ error: true as const })),
-      ),
-    );
-    forkJoin(calls).subscribe({
-      next: (results) => {
+    this.api.markOrderItemsDelivered(order.id, itemIds).subscribe({
+      next: () => {
         this.deliveringAll.set(false);
-        const failed = results.filter((r) => r && typeof r === 'object' && 'error' in r).length;
-        const ok = results.length - failed;
-        if (failed === 0) {
-          this.showToast(
-            this.translate.instant('WAITER_FLOOR.DELIVERED_ALL_OK', { count: ok }),
-            'success',
-          );
-        } else if (ok === 0) {
-          this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_FAIL'), 'error');
-        } else {
-          this.showToast(
-            this.translate.instant('WAITER_FLOOR.DELIVERED_PARTIAL', { ok, failed }),
-            'error',
-          );
-        }
+        this.showToast(
+          this.translate.instant('WAITER_FLOOR.DELIVERED_ALL_OK', { count: itemIds.length }),
+          'success',
+        );
         this.refresh(true);
       },
-      error: () => {
+      error: (err) => {
         this.deliveringAll.set(false);
-        this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_FAIL'), 'error');
+        this.showToast(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.DELIVERED_FAIL'),
+          'error',
+        );
       },
     });
   }

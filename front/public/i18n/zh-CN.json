@@ -1317,7 +1317,11 @@
     "COMBINE_FAILED": "无法合并桌台订单",
     "PRINT_POPUP_BLOCKED": "请允许弹出窗口以打印发票，然后重试。",
     "PRINT_BRIDGE_ALSO_SENT": "已同时加入打印代理队列。",
-    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "替换菜品",
+    "REPLACE_WITH_PRODUCT": "替换为产品",
+    "ITEM_REPLACED": "菜品已成功替换",
+    "FAILED_TO_REPLACE_ITEM": "替换菜品失败"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",

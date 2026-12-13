@@ -1317,7 +1317,11 @@
     "COMBINE_FAILED": "No s'han pogut unir les comandes de la taula",
     "PRINT_POPUP_BLOCKED": "Permet finestres emergents per imprimir la factura i torna-ho a provar.",
     "PRINT_BRIDGE_ALSO_SENT": "També encuat a l’agent d’impressió.",
-    "COURIER_OVERRIDE_HINT": "La selecció manual de repartidor sempre preval sobre l'assignació automàtica."
+    "COURIER_OVERRIDE_HINT": "La selecció manual de repartidor sempre preval sobre l'assignació automàtica.",
+    "REPLACE_ITEM": "Substituir article",
+    "REPLACE_WITH_PRODUCT": "Substituir per producte",
+    "ITEM_REPLACED": "Article substituït correctament",
+    "FAILED_TO_REPLACE_ITEM": "No s'ha pogut substituir l'article"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",

@@ -1174,7 +1174,11 @@
     "COMBINE_FAILED": "No se pudieron unir los pedidos de la mesa",
     "PRINT_POPUP_BLOCKED": "Permite ventanas emergentes para imprimir la factura e inténtalo de nuevo.",
     "PRINT_BRIDGE_ALSO_SENT": "También encolado en el agente de impresión.",
-    "COURIER_OVERRIDE_HINT": "La selección manual de repartidor siempre prevalece sobre la asignación automática."
+    "COURIER_OVERRIDE_HINT": "La selección manual de repartidor siempre prevalece sobre la asignación automática.",
+    "REPLACE_ITEM": "Sustituir artículo",
+    "REPLACE_WITH_PRODUCT": "Sustituir por producto",
+    "ITEM_REPLACED": "Artículo sustituido correctamente",
+    "FAILED_TO_REPLACE_ITEM": "No se pudo sustituir el artículo"
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",

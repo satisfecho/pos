@@ -1317,7 +1317,11 @@
     "COMBINE_FAILED": "टेबल ऑर्डर नहीं मिलाए जा सके",
     "PRINT_POPUP_BLOCKED": "इनवॉइस प्रिंट करने के लिए पॉप-अप अनुमति दें, फिर फिर से कोशिश करें।",
     "PRINT_BRIDGE_ALSO_SENT": "प्रिंट एजेंट कतार में भी भेजा गया।",
-    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "आइटम बदलें",
+    "REPLACE_WITH_PRODUCT": "उत्पाद से बदलें",
+    "ITEM_REPLACED": "आइटम सफलतापूर्वक बदला गया",
+    "FAILED_TO_REPLACE_ITEM": "आइटम बदलने में विफल"
   },
   "CUSTOMERS": {
     "TITLE": "ग्राहक (इनवॉइस)",

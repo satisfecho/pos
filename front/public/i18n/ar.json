@@ -597,7 +597,11 @@
     "COMBINE_FAILED": "تعذر دمج طلبات الطاولة",
     "PRINT_POPUP_BLOCKED": "اسمح بالنوافذ المنبثقة لطباعة الفاتورة ثم أعد المحاولة.",
     "PRINT_BRIDGE_ALSO_SENT": "أُضيف أيضاً إلى طابور وكيل الطباعة.",
-    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "استبدال العنصر",
+    "REPLACE_WITH_PRODUCT": "استبدال بالمنتج",
+    "ITEM_REPLACED": "تم استبدال العنصر بنجاح",
+    "FAILED_TO_REPLACE_ITEM": "فشل استبدال العنصر"
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",

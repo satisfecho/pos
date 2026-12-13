@@ -18,6 +18,7 @@ ACTION_PAYMENT_VOID = "payment_void"
 ACTION_ITEM_CANCEL = "item_cancel"
 ACTION_ITEM_REMOVE = "item_remove"
 ACTION_ITEM_EDIT = "item_edit"
+ACTION_ITEM_REPLACE = "item_replace"
 ACTION_COMBINE_ORDERS = "combine_orders"
 
 

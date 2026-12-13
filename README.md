@@ -110,7 +110,7 @@ Kitchen display and customer menu - a quick visual sense of the product.
 | **Public about** | Company / About us at **`/about`** (no login). Names **Amvara Consulting S.L.**; linked from marketing nav and footer Support. |
 | **Public news** | Product news / blog at **`/news`** (no login; `/blog` alias). Repo markdown under `front/public/news/`; weekly agent **013**. Docs: `docs/0109-public-news-blog.md`. |
 
-Planned, not yet implemented: Order Phase 4 (batch operations, audit, item replacement) and a stricter “must pay before continuing” flow. Further security items (for example CAPTCHA after failed logins) are in [ROADMAP.md](ROADMAP.md).
+Order Phase 4 first slice (#586): batch item status, mark-delivered, and staff unpaid item replace are shipped; post-payment mods with refund and auto ready→delivered remain open. Further security items (for example CAPTCHA after failed logins) are in [ROADMAP.md](ROADMAP.md).
 
 ---
 

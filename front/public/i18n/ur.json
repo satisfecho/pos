@@ -1174,7 +1174,11 @@
     "COMBINE_FAILED": "میز کے آرڈر نہیں جوڑے جا سکے",
     "PRINT_POPUP_BLOCKED": "انوائس پرنٹ کرنے کے لیے پاپ اپس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
     "PRINT_BRIDGE_ALSO_SENT": "پرنٹ ایجنٹ کی قطار میں بھی بھیجا گیا۔",
-    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "آئٹم تبدیل کریں",
+    "REPLACE_WITH_PRODUCT": "پروڈکٹ سے تبدیل کریں",
+    "ITEM_REPLACED": "آئٹم کامیابی سے تبدیل ہو گیا",
+    "FAILED_TO_REPLACE_ITEM": "آئٹم تبدیل کرنے میں ناکامی"
   },
   "CUSTOMERS": {
     "TITLE": "گاہک (انوائس)",

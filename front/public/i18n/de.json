@@ -1174,7 +1174,11 @@
     "COMBINE_FAILED": "Tischbestellungen konnten nicht verbunden werden",
     "PRINT_POPUP_BLOCKED": "Pop-ups erlauben, um die Rechnung zu drucken, und erneut versuchen.",
     "PRINT_BRIDGE_ALSO_SENT": "Zusätzlich in der Druckwarteschlange des Agents.",
-    "COURIER_OVERRIDE_HINT": "Manuelle Kurierauswahl hat Vorrang vor Auto-Zuweisung."
+    "COURIER_OVERRIDE_HINT": "Manuelle Kurierauswahl hat Vorrang vor Auto-Zuweisung.",
+    "REPLACE_ITEM": "Artikel ersetzen",
+    "REPLACE_WITH_PRODUCT": "Durch Produkt ersetzen",
+    "ITEM_REPLACED": "Artikel erfolgreich ersetzt",
+    "FAILED_TO_REPLACE_ITEM": "Artikel konnte nicht ersetzt werden"
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",

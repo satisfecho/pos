@@ -19205,6 +19205,165 @@ def update_order_item_status(
     }
 
 
+@app.put("/orders/{order_id}/items/batch-status")
+def update_order_items_batch_status(
+    order_id: int,
+    body: models.OrderItemBatchStatusUpdate,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Update multiple order item statuses in one request (#586)."""
+    if not body.items:
+        raise HTTPException(status_code=400, detail="items list is required")
+    if len(body.items) > 100:
+        raise HTTPException(status_code=400, detail="At most 100 items per batch")
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    now = datetime.now(timezone.utc)
+    actor_id = body.user_id or current_user.id
+    updates: list[dict] = []
+    became_ready_ids: list[int] = []
+    seen: set[int] = set()
+
+    for entry in body.items:
+        if entry.item_id in seen:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Duplicate item_id {entry.item_id} in batch",
+            )
+        seen.add(entry.item_id)
+        item = session.exec(
+            select(models.OrderItem).where(
+                models.OrderItem.id == entry.item_id,
+                models.OrderItem.order_id == order_id,
+            )
+        ).first()
+        if not item:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Order item {entry.item_id} not found",
+            )
+        if item.removed_by_customer or item.removed_by_user_id is not None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Item {entry.item_id} is removed and cannot change status",
+            )
+        if bool(getattr(item, "held", False)):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Item {entry.item_id} is held; fire it before changing status",
+            )
+        old_status = item.status
+        if old_status == entry.status:
+            continue
+        item.status = entry.status
+        item.status_updated_at = now
+        if entry.status == models.OrderItemStatus.ready:
+            item.prepared_by_user_id = actor_id
+            if old_status != models.OrderItemStatus.ready and item.id is not None:
+                became_ready_ids.append(item.id)
+        elif entry.status == models.OrderItemStatus.delivered:
+            item.delivered_by_user_id = actor_id
+        session.add(item)
+        updates.append(
+            {
+                "item_id": item.id,
+                "old_status": old_status.value if hasattr(old_status, "value") else str(old_status),
+                "new_status": item.status.value,
+            }
+        )
+
+    all_items = session.exec(
+        select(models.OrderItem).where(models.OrderItem.order_id == order_id)
+    ).all()
+    recompute_order_status_preserving_payment(order, list(all_items))
+    session.add(order)
+    session.commit()
+
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_batch_status_update",
+            "order_id": order.id,
+            "updates": updates,
+            "status": order.status.value if hasattr(order.status, "value") else str(order.status),
+            "table_name": table.name if table else "Unknown",
+        },
+        table_id=order.table_id,
+    )
+    if became_ready_ids:
+        tenant_row = session.get(models.Tenant, current_user.tenant_id)
+        ready_payload = dish_ready_alert_svc.build_dish_ready_payload(
+            session=session,
+            tenant=tenant_row,
+            order=order,
+            table=table,
+            actor_user_id=current_user.id,
+            item_ids=became_ready_ids,
+        )
+        if ready_payload:
+            publish_order_update(
+                current_user.tenant_id, ready_payload, table_id=order.table_id
+            )
+
+    return {
+        "status": "updated",
+        "order_id": order.id,
+        "updated": updates,
+        "order_status": order.status.value
+        if hasattr(order.status, "value")
+        else str(order.status),
+    }
+
+
+@app.put("/orders/{order_id}/items/mark-delivered")
+def mark_order_items_delivered(
+    order_id: int,
+    body: models.OrderItemMarkDelivered,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Mark specific order lines as delivered in one request (#586)."""
+    if not body.item_ids:
+        raise HTTPException(status_code=400, detail="item_ids list is required")
+    # Preserve order, drop duplicates
+    unique_ids: list[int] = []
+    seen_ids: set[int] = set()
+    for iid in body.item_ids:
+        if iid in seen_ids:
+            continue
+        seen_ids.add(iid)
+        unique_ids.append(iid)
+    if len(unique_ids) > 100:
+        raise HTTPException(status_code=400, detail="At most 100 items per request")
+
+    batch = models.OrderItemBatchStatusUpdate(
+        items=[
+            models.OrderItemBatchStatusEntry(
+                item_id=iid, status=models.OrderItemStatus.delivered
+            )
+            for iid in unique_ids
+        ],
+        user_id=body.user_id,
+    )
+    result = update_order_items_batch_status(order_id, batch, current_user, session)
+    return {
+        "status": "delivered",
+        "order_id": result["order_id"],
+        "updated": result["updated"],
+        "order_status": result["order_status"],
+    }
+
+
 @app.put("/orders/{order_id}/items/{item_id}/hold")
 def hold_order_item(
     order_id: int,
@@ -19628,6 +19787,301 @@ def update_order_item_staff(
         "item_id": item.id,
         "new_quantity": item.quantity,
         "new_total_cents": new_total
+    }
+
+
+@app.put("/orders/{order_id}/items/{item_id}/replace")
+def replace_order_item_staff(
+    order_id: int,
+    item_id: int,
+    body: models.OrderItemReplace,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_REMOVE_ITEM))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Replace product on an unpaid, undelivered line (#586). Post-payment replace is out of scope."""
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.paid_at is not None or order.status == models.OrderStatus.paid:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot replace items on a paid order (refund/fiscal path not in this slice)",
+        )
+    if order.status == models.OrderStatus.cancelled:
+        raise HTTPException(status_code=400, detail="Cannot replace items on a cancelled order")
+    assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
+
+    item = session.exec(
+        select(models.OrderItem).where(
+            models.OrderItem.id == item_id,
+            models.OrderItem.order_id == order_id,
+        )
+    ).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Order item not found")
+    if item.removed_by_customer or item.removed_by_user_id is not None:
+        raise HTTPException(status_code=400, detail="Cannot replace a removed item")
+    if item.status in (models.OrderItemStatus.delivered, models.OrderItemStatus.cancelled):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot replace item with status {item.status.value}",
+        )
+    if bool(getattr(item, "held", False)):
+        raise HTTPException(
+            status_code=400,
+            detail="Item is held; fire or unhold before replacing",
+        )
+
+    tenant_id = current_user.tenant_id
+    product_name: str | None = None
+    price_cents: int | None = None
+    cost_cents: int | None = None
+    product_tax_id: int | None = None
+    effective_product_id: int
+    line_tenant_product: models.TenantProduct | None = None
+    source = (body.source or "").strip().lower() or None
+
+    if source == "tenant_product" or source is None:
+        tenant_product = session.exec(
+            select(models.TenantProduct).where(
+                models.TenantProduct.id == body.product_id,
+                models.TenantProduct.tenant_id == tenant_id,
+            )
+        ).first()
+        if tenant_product:
+            line_tenant_product = tenant_product
+            product_name = tenant_product.name
+            price_cents = tenant_product.price_cents
+            cost_cents = getattr(tenant_product, "cost_cents", None)
+            product_tax_id = getattr(tenant_product, "tax_id", None)
+            if tenant_product.product_id is not None:
+                effective_product_id = tenant_product.product_id
+            else:
+                link_price = _price_cents_from_tenant_product_row(session, tenant_product)
+                if link_price is None:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=(
+                            f"Menu item «{tenant_product.name}» has no selling price. "
+                            "Set a price in the menu or link a supplier product with a price."
+                        ),
+                    )
+                new_product = models.Product(
+                    name=tenant_product.name,
+                    price_cents=link_price,
+                    cost_cents=cost_cents,
+                    tenant_id=tenant_id,
+                )
+                session.add(new_product)
+                session.flush()
+                effective_product_id = new_product.id
+                tenant_product.product_id = new_product.id
+                if tenant_product.price_cents is None:
+                    tenant_product.price_cents = link_price
+                session.add(tenant_product)
+                price_cents = link_price
+        elif source == "tenant_product":
+            raise HTTPException(
+                status_code=400, detail=f"TenantProduct {body.product_id} not found"
+            )
+        else:
+            product = session.exec(
+                select(models.Product).where(
+                    models.Product.id == body.product_id,
+                    models.Product.tenant_id == tenant_id,
+                )
+            ).first()
+            if not product:
+                raise HTTPException(
+                    status_code=400, detail=f"Product {body.product_id} not found"
+                )
+            product_name = product.name
+            price_cents = product.price_cents
+            cost_cents = getattr(product, "cost_cents", None)
+            product_tax_id = getattr(product, "tax_id", None)
+            effective_product_id = product.id
+    elif source == "product":
+        product = session.exec(
+            select(models.Product).where(
+                models.Product.id == body.product_id,
+                models.Product.tenant_id == tenant_id,
+            )
+        ).first()
+        if not product:
+            raise HTTPException(status_code=400, detail=f"Product {body.product_id} not found")
+        product_name = product.name
+        price_cents = product.price_cents
+        cost_cents = getattr(product, "cost_cents", None)
+        product_tax_id = getattr(product, "tax_id", None)
+        effective_product_id = product.id
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="source must be 'tenant_product', 'product', or omitted",
+        )
+
+    price_cents = _finalize_menu_order_line_price_cents(
+        session,
+        tenant_id=tenant_id,
+        request_product_id=body.product_id,
+        effective_product_id=effective_product_id,
+        line_tenant_product=line_tenant_product,
+        price_cents=price_cents,
+        product_name=product_name,
+    )
+
+    item_answers, cust_summary, cust_delta_cents = validate_and_normalize_customization_answers(
+        session, tenant_id, effective_product_id, body.customization_answers
+    )
+    if cust_delta_cents:
+        price_cents = max(0, int(price_cents) + int(cust_delta_cents))
+
+    product_category = None
+    eff_product = session.get(models.Product, effective_product_id)
+    if eff_product and eff_product.category:
+        product_category = eff_product.category
+    elif line_tenant_product is not None:
+        catalog_item = session.get(models.ProductCatalog, line_tenant_product.catalog_id)
+        if catalog_item and catalog_item.category:
+            product_category = catalog_item.category
+
+    channel = (
+        order.order_channel.value
+        if hasattr(order.order_channel, "value")
+        else str(order.order_channel or models.OrderChannel.table.value)
+    )
+    promo_applied = promo_svc.resolve_line_price(
+        session,
+        tenant_id=tenant_id,
+        list_price_cents=price_cents,
+        product_category=product_category,
+        channel=channel,
+    )
+    list_price_cents = promo_applied["list_price_cents"]
+    unit_discount_cents = promo_applied["discount_cents"]
+    promo_id = promo_applied["promo_id"]
+    promo_snapshot = promo_applied["promo_snapshot"]
+    price_cents = promo_applied["price_cents"]
+
+    order_date = order.created_at.date() if order.created_at else date.today()
+    effective_tax = _get_effective_tax(session, tenant_id, product_tax_id, order_date)
+    tax_id = effective_tax.id if effective_tax else None
+    tax_rate = effective_tax.rate_percent if effective_tax else 0
+    line_tax_cents = (
+        _tax_amount_cents_inclusive(price_cents, item.quantity, tax_rate)
+        if effective_tax
+        else 0
+    )
+
+    # Customization/modifiers: body fields replace prior line answers (None clears).
+    norm_modifiers, lm_summary = validate_and_normalize_line_modifiers(body.line_modifiers)
+    if body.notes is not None:
+        item_note = normalize_order_note(body.notes)
+    else:
+        item_note = item.notes
+
+    previous_product_id = item.product_id
+    previous_product_name = item.product_name
+    previous_price = item.price_cents
+    previous_status = item.status.value if item.status else None
+
+    status_product = session.get(models.Product, effective_product_id)
+    skip_kds = product_skips_kitchen(status_product)
+    tenant = session.get(models.Tenant, tenant_id)
+    course_n, held_n = line_pacing_fields(
+        tenant=tenant, product=status_product, skip_kitchen=skip_kds
+    )
+
+    now = datetime.now(timezone.utc)
+    item.product_id = effective_product_id
+    item.product_name = product_name or item.product_name
+    item.price_cents = price_cents
+    item.cost_cents = cost_cents
+    item.notes = item_note
+    item.customization_answers = item_answers if item_answers else None
+    item.customization_summary = cust_summary
+    item.line_modifiers = norm_modifiers
+    item.line_modifiers_summary = lm_summary
+    item.list_price_cents = list_price_cents
+    item.discount_cents = unit_discount_cents
+    item.promo_id = promo_id
+    item.promo_snapshot = promo_snapshot
+    item.tax_id = tax_id
+    item.tax_rate_percent = tax_rate if effective_tax else None
+    item.tax_amount_cents = line_tax_cents if effective_tax else None
+    item.status = initial_order_item_status(status_product)
+    item.status_updated_at = now
+    item.prepared_by_user_id = None
+    item.delivered_by_user_id = None
+    item.course = course_n
+    item.held = held_n
+    item.modified_by_user_id = current_user.id
+    item.modified_at = now
+    session.add(item)
+
+    all_items = session.exec(
+        select(models.OrderItem).where(models.OrderItem.order_id == order_id)
+    ).all()
+    recompute_order_status_preserving_payment(order, list(all_items))
+    session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_ITEM_REPLACE,
+        summary=f"Replaced item #{item.id}: {previous_product_name} → {item.product_name}",
+        payload={
+            "item_id": item.id,
+            "previous_product_id": previous_product_id,
+            "new_product_id": item.product_id,
+            "previous_product_name": previous_product_name,
+            "new_product_name": item.product_name,
+            "previous_price_cents": previous_price,
+            "new_price_cents": item.price_cents,
+            "previous_status": previous_status,
+            "new_status": item.status.value if item.status else None,
+        },
+    )
+    session.commit()
+
+    active_items = [
+        i for i in all_items if not i.removed_by_customer and i.removed_by_user_id is None
+    ]
+    new_total = sum(i.price_cents * i.quantity for i in active_items)
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_replaced",
+            "order_id": order.id,
+            "item_id": item.id,
+            "product_name": item.product_name,
+            "table_name": table.name if table else "Unknown",
+            "new_total_cents": new_total,
+            "order_status": order.status.value
+            if hasattr(order.status, "value")
+            else str(order.status),
+        },
+        table_id=order.table_id,
+    )
+    return {
+        "status": "item_replaced",
+        "order_id": order.id,
+        "item_id": item.id,
+        "product_id": item.product_id,
+        "product_name": item.product_name,
+        "price_cents": item.price_cents,
+        "item_status": item.status.value if item.status else None,
+        "order_status": order.status.value
+        if hasattr(order.status, "value")
+        else str(order.status),
+        "new_total_cents": new_total,
     }
 
 

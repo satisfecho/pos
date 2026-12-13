@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.79] - 2026-12-13
+
+### Added
+
+- **Orders Phase 4 first slice (#586):** Staff can batch-update order item statuses and mark many lines delivered in one request. Waiter floor "Deliver all ready" uses the mark-delivered API. Orders edit can replace the product on unpaid, undelivered lines (audit `item_replace`). Post-payment mods with refund, customer menu replace, and auto ready→delivered stay open.
+
 ## [2.3.78] - 2026-12-13
 
 ### Added

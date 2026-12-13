@@ -1174,7 +1174,11 @@
     "COMBINE_FAILED": "Неуспешно обединяване на поръчките на масата",
     "PRINT_POPUP_BLOCKED": "Разрешете изскачащите прозорци, за да отпечатате фактурата, и опитайте отново.",
     "PRINT_BRIDGE_ALSO_SENT": "Също поставено на опашката на печатния агент.",
-    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "Замени артикул",
+    "REPLACE_WITH_PRODUCT": "Замени с продукт",
+    "ITEM_REPLACED": "Артикулът е заменен успешно",
+    "FAILED_TO_REPLACE_ITEM": "Неуспешна замяна на артикул"
   },
   "CUSTOMERS": {
     "TITLE": "Клиенти (фактура)",
