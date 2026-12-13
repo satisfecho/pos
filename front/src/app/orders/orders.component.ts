@@ -31,6 +31,7 @@ import { FocusFirstInputDirective } from '../shared/focus-first-input.directive'
 import { DeliveryMapEmbedComponent } from '../shared/delivery-map-embed.component';
 import { OfflineCashSaleComponent } from './offline-cash-sale.component';
 import { OrderPaymentModalComponent } from './order-payment-modal.component';
+import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { intlLocaleFromTranslate } from '../shared/intl-locale';
 import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
@@ -55,12 +56,17 @@ ModuleRegistry.registerModules([
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent, DeliveryMapEmbedComponent],
+  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent, DeliveryMapEmbedComponent, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>
             <h1>{{ 'ORDERS.TITLE' | translate }}</h1>
             <div class="page-header-actions">
+              @if (canDeleteOrder()) {
+                <button type="button" class="btn btn-ghost" (click)="csvImportOpen.set(true)" data-testid="orders-import-csv">
+                  {{ 'ORDERS.IMPORT_CSV' | translate }}
+                </button>
+              }
               @if (canUpdateStatus()) {
                 <button type="button" class="btn btn-primary" (click)="openCreateDeliveryModal()">
                   {{ 'ORDERS.NEW_DELIVERY_ORDER' | translate }}
@@ -74,6 +80,18 @@ ModuleRegistry.registerModules([
               </button>
             </div>
         </app-staff-pos-page-header>
+
+        @if (csvImportOpen()) {
+          <app-migration-csv-import
+            kind="orders"
+            titleKey="ORDERS.IMPORT_CSV_TITLE"
+            ledeKey="ORDERS.IMPORT_CSV_LEDE"
+            hintKey="ORDERS.IMPORT_CSV_HINT"
+            placeholderKey="ORDERS.IMPORT_CSV_PLACEHOLDER"
+            (closed)="csvImportOpen.set(false)"
+            (imported)="onOrdersCsvImported()"
+          />
+        }
 
         <div class="content">
           @if (canMarkPaid() && canUpdateStatus()) {
@@ -2550,6 +2568,12 @@ export class OrdersComponent implements OnInit, OnDestroy {
   canCancelOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:cancel'));
   canRemoveItem = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:remove_item'));
   canDeleteOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:delete'));
+  csvImportOpen = signal(false);
+
+  onOrdersCsvImported(): void {
+    this.csvImportOpen.set(false);
+    this.loadOrders();
+  }
 
   /** Paid/completed orders affect Reports; unpaid cleanup still uses canDeleteOrder. */
   orderAffectsReports(order: Order): boolean {

@@ -64,6 +64,7 @@ from .promo_routes import router as promo_router
 from .product_bulk_import_routes import router as product_bulk_import_router
 from .tables_csv_import_routes import router as tables_csv_import_router
 from .billing_customers_csv_import_routes import router as billing_customers_csv_import_router
+from .orders_csv_import_routes import router as orders_csv_import_router
 from .tenant_subcategory_routes import router as tenant_subcategory_router
 from .reports_routes import router as reports_router
 from .platform_routes import router as platform_router
@@ -928,6 +929,11 @@ app.include_router(
     billing_customers_csv_import_router,
     prefix="/billing-customers/bulk-import",
     tags=["Billing customers"],
+)
+app.include_router(
+    orders_csv_import_router,
+    prefix="/orders/bulk-import",
+    tags=["Orders"],
 )
 app.include_router(
     tenant_subcategory_router,

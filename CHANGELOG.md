@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.81] - 2026-12-13
+
+### Added
+
+- **Historical orders CSV import (#589):** Tenant-scoped preview → confirm (CLI + staff Orders → Import CSV). One CSV row per line item; idempotent via `migration:{external_ref}`. Creates paid history only (no live fiscal numbers, no open-table cutover). See `docs/0062-pos-migration-import.md`.
+
 ## [2.3.80] - 2026-12-13
 
 ### Added

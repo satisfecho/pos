@@ -1179,7 +1179,12 @@
     "REPLACE_ITEM": "Artikel ersetzen",
     "REPLACE_WITH_PRODUCT": "Durch Produkt ersetzen",
     "ITEM_REPLACED": "Artikel erfolgreich ersetzt",
-    "FAILED_TO_REPLACE_ITEM": "Artikel konnte nicht ersetzt werden"
+    "FAILED_TO_REPLACE_ITEM": "Artikel konnte nicht ersetzt werden",
+    "IMPORT_CSV": "CSV importieren",
+    "IMPORT_CSV_TITLE": "Historische Bestellungen aus CSV importieren",
+    "IMPORT_CSV_LEDE": "Jede Bestellung vor dem Speichern prüfen. Erstellt nur bezahlte Historie (keine Live-Fiscal-Nummern, keine offenen Tische). Gleicher external_ref wird übersprungen.",
+    "IMPORT_CSV_HINT": "Eine Zeile pro Position. Pflicht: external_ref, ordered_at, product_name, quantity. Preis über unit_price oder unit_price_cents (sonst Katalogpreis). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",
@@ -4240,7 +4245,8 @@
     "CONFIRMING": "Speichern…",
     "EMPTY": "Zuerst CSV einfügen oder hochladen.",
     "PREVIEW_FAILED": "CSV-Vorschau fehlgeschlagen. Spalten prüfen.",
-    "CONFIRM_FAILED": "Import konnte nicht gespeichert werden."
+    "CONFIRM_FAILED": "Import konnte nicht gespeichert werden.",
+    "SUMMARY_ORDERS": "{{valid}} von {{total}} Bestellungen bereit ({{create}} neu, {{skip}} bereits importiert, {{invalid}} mit Fehlern)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Restaurant-Einrichtung",

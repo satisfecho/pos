@@ -18,7 +18,7 @@ This is **not** a pentest list and **not** a promise of order. Prefer one FEAT p
 | [#586](https://github.com/satisfecho/pos/issues/586) | Orders Phase 4 remainder: post-payment mods + refund, auto ready→delivered, customer menu replace (batch/mark-delivered/unpaid staff replace shipped) | `0007`, `0008` (audit already #473) |
 | [#587](https://github.com/satisfecho/pos/issues/587) | Uber Eats / aggregator delivery | `0032`, ROADMAP |
 | [#588](https://github.com/satisfecho/pos/issues/588) | Warehouse transfers / WMS picking | Shipped in FEAT-588 (see `0061`); full barcode WMS still deferred |
-| [#589](https://github.com/satisfecho/pos/issues/589) | Import historical orders CSV | `0062` |
+| [#589](https://github.com/satisfecho/pos/issues/589) | Import historical orders CSV | Shipped on `development` (see `0062`); await tester/closer |
 | [#590](https://github.com/satisfecho/pos/issues/590) | Offline: add item to open table | `0063` phase 2 |
 | [#591](https://github.com/satisfecho/pos/issues/591) | Offline: cash-only tips | **Shipped** - `0063` phase 3 |
 | [#592](https://github.com/satisfecho/pos/issues/592) | SMS win-back / segmentation (first slice: Twilio + win-back; see [0125](0125-sms-win-back-marketing.md)) | `0032` #54 leftover |

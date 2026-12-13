@@ -602,7 +602,12 @@
     "REPLACE_ITEM": "استبدال العنصر",
     "REPLACE_WITH_PRODUCT": "استبدال بالمنتج",
     "ITEM_REPLACED": "تم استبدال العنصر بنجاح",
-    "FAILED_TO_REPLACE_ITEM": "فشل استبدال العنصر"
+    "FAILED_TO_REPLACE_ITEM": "فشل استبدال العنصر",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import historical orders from CSV",
+    "IMPORT_CSV_LEDE": "Preview every order before saving. Imports create paid history only (no live fiscal numbers, no open table cutover). Re-import with the same external_ref is skipped.",
+    "IMPORT_CSV_HINT": "One row per line item. Required: external_ref, ordered_at, product_name, quantity. Price via unit_price or unit_price_cents (else product catalog price). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",
@@ -4209,7 +4214,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} of {{total}} orders ready ({{create}} new, {{skip}} already imported, {{invalid}} with errors)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Restaurant setup",

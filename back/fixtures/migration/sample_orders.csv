@@ -1,0 +1,4 @@
+external_ref,ordered_at,table,customer_name,payment_method,product_name,quantity,unit_price,notes
+LEGACY-1001,2024-06-15T20:15:00Z,T01,Maria Garcia,cash,Tacos de Carne Asada,2,12.50,Imported sample
+LEGACY-1001,2024-06-15T20:15:00Z,T01,Maria Garcia,cash,Coca Cola,1,2.50,Imported sample
+LEGACY-1002,15/07/2024 13:30,T06,,terminal,Enchiladas,1,9.90,

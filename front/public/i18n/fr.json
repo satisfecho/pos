@@ -1179,7 +1179,12 @@
     "REPLACE_ITEM": "Remplacer l'article",
     "REPLACE_WITH_PRODUCT": "Remplacer par le produit",
     "ITEM_REPLACED": "Article remplacé avec succès",
-    "FAILED_TO_REPLACE_ITEM": "Échec du remplacement de l'article"
+    "FAILED_TO_REPLACE_ITEM": "Échec du remplacement de l'article",
+    "IMPORT_CSV": "Importer CSV",
+    "IMPORT_CSV_TITLE": "Importer des commandes historiques depuis un CSV",
+    "IMPORT_CSV_LEDE": "Prévisualisez chaque commande avant d'enregistrer. Crée uniquement un historique payé (pas de numéros fiscaux live, pas de tables ouvertes). Réimporter le même external_ref est ignoré.",
+    "IMPORT_CSV_HINT": "Une ligne par article. Requis : external_ref, ordered_at, product_name, quantity. Prix via unit_price ou unit_price_cents (sinon prix catalogue). Optionnel : table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",
@@ -4240,7 +4245,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} sur {{total}} commandes prêtes ({{create}} nouvelles, {{skip}} déjà importées, {{invalid}} avec erreurs)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Configuration du restaurant",

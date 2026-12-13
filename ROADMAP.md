@@ -69,7 +69,7 @@ Owner focus: **revenue + ease of use**. Rule: if something can vary by restauran
 | **Docs + handbook ownership** | Implemented (awaiting test) | [#556](https://github.com/satisfecho/pos/issues/556) - coder/tester gates + weekly **008**; not closer / not **015** - `docs/agent-loop.md` |
 | **Roadmap review (this file)** | Implemented (awaiting test) | [#557](https://github.com/satisfecho/pos/issues/557) - refresh vs shipped Dec 2026 |
 | **VeriFactu / TSE live + Wallet certs** | Ops; waiting on human | [#468](https://github.com/satisfecho/pos/issues/468) **CLOSED** on GitHub; product/Settings readiness shipped; live unlock needs creds (parked `FEAT-468`) - `docs/0074` |
-| **#52 leftover themes** | Child issues filed | Transfers/WMS [#588](https://github.com/satisfecho/pos/issues/588); Uber Eats [#587](https://github.com/satisfecho/pos/issues/587); SMS/win-back [#592](https://github.com/satisfecho/pos/issues/592); orders history import [#589](https://github.com/satisfecho/pos/issues/589). Index: `docs/0121`. |
+| **#52 leftover themes** | Child issues filed | Transfers/WMS [#588](https://github.com/satisfecho/pos/issues/588); Uber Eats [#587](https://github.com/satisfecho/pos/issues/587); SMS/win-back [#592](https://github.com/satisfecho/pos/issues/592). Historical orders CSV [#589](https://github.com/satisfecho/pos/issues/589) shipped on `development`. Index: `docs/0121`. |
 
 Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/pos/issues).
 

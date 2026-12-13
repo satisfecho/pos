@@ -1506,7 +1506,7 @@ export interface ProductBulkImportConfirmResult {
   product_ids: number[];
 }
 
-/** Tables / billing-customers CSV migration import (#467). */
+/** Tables / billing-customers / historical-orders CSV migration import (#467 / #589). */
 export interface MigrationCsvPreviewRow {
   row_index: number;
   name: string;
@@ -1526,6 +1526,14 @@ export interface MigrationCsvPreviewRow {
   match_key?: string | null;
   existing_customer_id?: number | null;
   floor_id?: number | null;
+  external_ref?: string | null;
+  ordered_at?: string | null;
+  table_name?: string | null;
+  customer_name?: string | null;
+  payment_method?: string | null;
+  line_count?: number | null;
+  lines_total_cents?: number | null;
+  existing_order_id?: number | null;
 }
 
 export interface MigrationCsvPreviewResponse {
@@ -1536,6 +1544,7 @@ export interface MigrationCsvPreviewResponse {
     invalid: number;
     create: number;
     update: number;
+    skip?: number;
     floors_to_create?: number;
     match_mode?: string;
   };
@@ -1548,6 +1557,7 @@ export interface MigrationCsvConfirmResult {
   floors_created?: number;
   table_ids?: number[];
   customer_ids?: number[];
+  order_ids?: number[];
 }
 
 /** Choice option: plain label, or label + per-option price delta in cents (#451). */
@@ -3516,6 +3526,16 @@ export class ApiService {
       `${this.apiUrl}/billing-customers/bulk-import/confirm`,
       { items }
     );
+  }
+
+  previewOrdersBulkImportCsv(csv: string): Observable<MigrationCsvPreviewResponse> {
+    return this.http.post<MigrationCsvPreviewResponse>(`${this.apiUrl}/orders/bulk-import/preview-csv`, {
+      csv,
+    });
+  }
+
+  confirmOrdersBulkImport(items: MigrationCsvPreviewRow[]): Observable<MigrationCsvConfirmResult> {
+    return this.http.post<MigrationCsvConfirmResult>(`${this.apiUrl}/orders/bulk-import/confirm`, { items });
   }
 
   getProductQuestions(productId: number): Observable<ProductQuestionStaff[]> {
