@@ -106,6 +106,19 @@ def ensure_tenant_public_slug(session: Session, tenant: models.Tenant) -> str:
     slug = allocate_unique_slug(session, base, exclude_tenant_id=tenant.id)
     tenant.public_slug = slug
     session.add(tenant)
+    if tenant.id is not None:
+        try:
+            from app import platform_activation as platform_activation_svc
+
+            platform_activation_svc.claim_activation_event(
+                session,
+                int(tenant.id),
+                platform_activation_svc.EVENT_FIRST_QR_MENU,
+                commit=False,
+            )
+        except Exception:
+            # Never block slug assignment on platform notify bookkeeping.
+            pass
     return slug
 
 

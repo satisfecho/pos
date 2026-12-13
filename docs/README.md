@@ -25,7 +25,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Guest / staff Satisfecho Delivery (checkout, courier, track) | [0053-satisfecho-delivery-order-channel.md](0053-satisfecho-delivery-order-channel.md) |
 | Enable or understand SaaS signup paywall (keep off until runbook) | [0052-saas-signup-paywall.md](0052-saas-signup-paywall.md) |
 | Owner signup email verify + inactive tenant cleanup (#442) | [0088-owner-signup-email-verify-inactive-tenants.md](0088-owner-signup-email-verify-inactive-tenants.md) |
-| Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md), support WhatsApp [0106](0106-platform-support-whatsapp-contacts.md) |
+| Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md), support WhatsApp [0106](0106-platform-support-whatsapp-contacts.md), activation emails [0123](0123-platform-activation-notifications.md) |
 | Manage multi-location restaurant groups | [0054-restaurant-groups.md](0054-restaurant-groups.md) |
 | Rate limits (production) | [0020-rate-limiting-production.md](0020-rate-limiting-production.md) |
 | Tenant MCP / agent API keys (#494, #538) | [0108-tenant-mcp.md](0108-tenant-mcp.md) |
@@ -103,6 +103,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0059-platform-operator-portal.md](0059-platform-operator-portal.md) | Platform operator portal: SaaS metrics and tenant oversight. |
 | [0092-platform-operator-insights.md](0092-platform-operator-insights.md) | Platform operator insights: Top 10 active clients, sort notes, no Angular Material. |
 | [0093-platform-feature-digest.md](0093-platform-feature-digest.md) | Platform monthly feature digest to verified owners (#453): SMTP settings, consent, unsubscribe. |
+| [0123-platform-activation-notifications.md](0123-platform-activation-notifications.md) | Platform opt-in activation + daily usage emails for operators (#600). |
 | [0095-daily-owner-digest.md](0095-daily-owner-digest.md) | Per-tenant daily owner digest email (#464): sales + unpaid + low stock; Settings → Email; default off. |
 | [0097-strict-must-pay-to-close.md](0097-strict-must-pay-to-close.md) | Optional strict must-pay-to-close (#465): block unpaid close/finish/soft-delete by channel; owner/admin password override. |
 | [0096-order-change-audit.md](0096-order-change-audit.md) | Order cash-control audit (#473): mark/unmark paid, payments, item cancel/edit; Orders + Reports UI. |

@@ -89,6 +89,7 @@ from .feature_digest_routes import (
     router as feature_digest_router,
     public_router as feature_digest_public_router,
 )
+from .platform_activation_routes import router as platform_activation_router
 from .careers_routes import router as careers_router, public_router as careers_public_router
 from .print_routes import staff_router as print_staff_router, agent_router as print_agent_router
 from .mcp_routes import staff_router as mcp_staff_router, mcp_router as mcp_http_router
@@ -432,7 +433,29 @@ async def _app_lifespan(app: FastAPI):
     app.state.owner_digest_task = owner_digest_task
     logger.info("Owner digest worker started (runs every 5 minutes)")
 
+    from .platform_activation_worker import platform_activation_worker_loop
+
+    stop_platform_activation = asyncio.Event()
+    platform_activation_task = asyncio.create_task(
+        platform_activation_worker_loop(stop=stop_platform_activation)
+    )
+    app.state.platform_activation_stop = stop_platform_activation
+    app.state.platform_activation_task = platform_activation_task
+    logger.info("Platform activation worker started (runs every 5 minutes)")
+
     yield
+
+    stop_pa = getattr(app.state, "platform_activation_stop", None)
+    task_pa = getattr(app.state, "platform_activation_task", None)
+    if stop_pa:
+        stop_pa.set()
+    if task_pa and not task_pa.done():
+        task_pa.cancel()
+        try:
+            await task_pa
+        except asyncio.CancelledError:
+            pass
+    logger.info("Platform activation worker stopped")
 
     stop_od = getattr(app.state, "owner_digest_stop", None)
     task_od = getattr(app.state, "owner_digest_task", None)
@@ -894,6 +917,11 @@ app.include_router(
     feature_digest_router, prefix="/platform", tags=["Platform - feature digest"]
 )
 app.include_router(feature_digest_public_router, tags=["Platform - feature digest"])
+app.include_router(
+    platform_activation_router,
+    prefix="/platform",
+    tags=["Platform - activation notifications"],
+)
 app.include_router(saas_router, prefix="/saas", tags=["SaaS billing"])
 # Owner-only data export & tenant purge (GitHub #96)
 app.include_router(tenant_lifecycle_router, prefix="/tenant", tags=["Tenant lifecycle"])
@@ -4821,7 +4849,14 @@ def create_user(
         )
     session.commit()
     session.refresh(new_user)
-    
+
+    if new_user.role != models.UserRole.owner:
+        from . import platform_activation as platform_activation_svc
+
+        platform_activation_svc.claim_activation_event_best_effort(
+            current_user.tenant_id, platform_activation_svc.EVENT_FIRST_STAFF
+        )
+
     return models.UserResponse(
         id=new_user.id,
         email=new_user.email,
@@ -7464,6 +7499,11 @@ def create_product(
     session.add(product)
     session.commit()
     session.refresh(product)
+    from . import platform_activation as platform_activation_svc
+
+    platform_activation_svc.claim_activation_event_best_effort(
+        current_user.tenant_id, platform_activation_svc.EVENT_FIRST_MENU_ITEM
+    )
     return product
 
 
@@ -11058,6 +11098,11 @@ def create_table(
     session.add(table)
     session.commit()
     session.refresh(table)
+    from . import platform_activation as platform_activation_svc
+
+    platform_activation_svc.claim_activation_event_best_effort(
+        current_user.tenant_id, platform_activation_svc.EVENT_FIRST_TABLE
+    )
     # Return JSONResponse so slowapi can inject rate-limit headers (it requires a Response instance)
     return JSONResponse(
         content=table.model_dump(mode="json"),
@@ -16348,6 +16393,13 @@ def create_order(
     
     session.commit()
     session.refresh(order)
+
+    if is_new_order:
+        from . import platform_activation as platform_activation_svc
+
+        platform_activation_svc.claim_activation_event_best_effort(
+            table.tenant_id, platform_activation_svc.EVENT_FIRST_ORDER
+        )
 
     # Auto-deduct inventory if enabled for tenant
     tenant = session.get(models.Tenant, table.tenant_id)

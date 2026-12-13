@@ -436,6 +436,21 @@ export interface PlatformSupportContact {
   enabled?: boolean;
 }
 
+export interface PlatformActivationSettings {
+  enabled: boolean;
+  notify_emails?: string | null;
+  event_first_menu_item: boolean;
+  event_first_table: boolean;
+  event_first_qr_menu: boolean;
+  event_first_order: boolean;
+  event_first_staff: boolean;
+  daily_summary_enabled: boolean;
+  daily_summary_send_time: string;
+  daily_summary_last_sent_on?: string | null;
+  primary_recipient?: string | null;
+  updated_at?: string | null;
+}
+
 export interface PlatformFeatureDigestAudience {
   subscribed_owners: number;
   sample_emails: string[];
@@ -3298,6 +3313,21 @@ export class ApiService {
     return this.http.put<PlatformSupportContact[]>(`${this.apiUrl}/platform/support-contacts`, {
       contacts,
     });
+  }
+
+  getPlatformActivationSettings(): Observable<PlatformActivationSettings> {
+    return this.http.get<PlatformActivationSettings>(
+      `${this.apiUrl}/platform/activation-notifications/settings`
+    );
+  }
+
+  putPlatformActivationSettings(
+    body: Partial<PlatformActivationSettings>
+  ): Observable<PlatformActivationSettings> {
+    return this.http.put<PlatformActivationSettings>(
+      `${this.apiUrl}/platform/activation-notifications/settings`,
+      body
+    );
   }
 
   getPublicPlatformSupportContacts(): Observable<PlatformSupportContact[]> {

@@ -3395,6 +3395,46 @@ class PlatformMailSettings(SQLModel, table=True):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+class PlatformActivationSettings(SQLModel, table=True):
+    """Singleton (id=1) platform activation / daily usage email toggles (#600)."""
+
+    __tablename__ = "platform_activation_settings"
+
+    id: int = Field(default=1, primary_key=True)
+    enabled: bool = Field(default=False)
+    notify_emails: str | None = Field(default=None, sa_column=Column(Text, nullable=True))
+    event_first_menu_item: bool = Field(default=True)
+    event_first_table: bool = Field(default=True)
+    event_first_qr_menu: bool = Field(default=True)
+    event_first_order: bool = Field(default=True)
+    event_first_staff: bool = Field(default=True)
+    daily_summary_enabled: bool = Field(default=False)
+    daily_summary_send_time: str = Field(default="08:00", max_length=5)
+    daily_summary_last_sent_on: date | None = Field(
+        default=None, sa_column=Column(Date, nullable=True)
+    )
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PlatformTenantActivationEvent(SQLModel, table=True):
+    """Idempotent per-tenant activation milestone marker (#600)."""
+
+    __tablename__ = "platform_tenant_activation_event"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "event_key", name="uq_platform_tenant_activation_event"
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    tenant_id: int = Field(foreign_key="tenant.id", index=True)
+    event_key: str = Field(max_length=64)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    notified_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+
+
 class PlatformFeatureDigestCampaign(SQLModel, table=True):
     """Platform operator monthly feature digest campaign (#453)."""
 

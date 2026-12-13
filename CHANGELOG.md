@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.74] - 2026-12-13
+
+### Added
+
+- **Platform activation and usage emails (#600):** Opt-in platform operator notifications for first menu item, table, public menu slug, order, and staff invite (once per tenant), plus an optional daily signup/login summary. Configure under `/platform/settings`. Default off. See `docs/0123-platform-activation-notifications.md`.
+
 ## [2.3.73] - 2026-12-13
 
 ### Added
