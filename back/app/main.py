@@ -85,6 +85,8 @@ from .guest_payment_webhooks import (
 )
 from .social_routes import router as social_router
 from .newsletter_routes import router as newsletter_router, public_router as newsletter_public_router
+from .sms_marketing_routes import public_router as sms_marketing_public_router
+from . import sms_marketing as sms_marketing_svc
 from . import feature_digest as feature_digest_svc
 from .feature_digest_routes import (
     router as feature_digest_router,
@@ -398,6 +400,16 @@ async def _app_lifespan(app: FastAPI):
     app.state.reservation_reminder_task = heartbeat_task
     logger.info("Reservation reminder heartbeat started (runs every 5 minutes)")
 
+    from .sms_win_back_heartbeat import sms_win_back_heartbeat_loop
+
+    stop_sms_win_back = asyncio.Event()
+    sms_win_back_task = asyncio.create_task(
+        sms_win_back_heartbeat_loop(stop=stop_sms_win_back)
+    )
+    app.state.sms_win_back_stop = stop_sms_win_back
+    app.state.sms_win_back_task = sms_win_back_task
+    logger.info("SMS win-back heartbeat started (runs every 60 minutes)")
+
     from .social_publish_worker import social_publish_worker_loop
 
     stop_social = asyncio.Event()
@@ -517,6 +529,18 @@ async def _app_lifespan(app: FastAPI):
         except asyncio.CancelledError:
             pass
     logger.info("Reservation reminder heartbeat stopped")
+
+    stop_sms = getattr(app.state, "sms_win_back_stop", None)
+    task_sms = getattr(app.state, "sms_win_back_task", None)
+    if stop_sms:
+        stop_sms.set()
+    if task_sms and not task_sms.done():
+        task_sms.cancel()
+        try:
+            await task_sms
+        except asyncio.CancelledError:
+            pass
+    logger.info("SMS win-back heartbeat stopped")
 
 
 app = FastAPI(
@@ -934,6 +958,7 @@ app.include_router(guest_payment_webhook_router, tags=["Guest payments"])
 app.include_router(social_router, prefix="/tenant", tags=["Marketing — social"])
 app.include_router(newsletter_router, prefix="/tenant", tags=["Marketing — newsletter"])
 app.include_router(newsletter_public_router, tags=["Marketing — newsletter"])
+app.include_router(sms_marketing_public_router, tags=["Marketing — SMS"])
 app.include_router(careers_router, prefix="/tenant", tags=["Careers"])
 app.include_router(careers_public_router, tags=["Careers"])
 app.include_router(
@@ -1233,6 +1258,9 @@ class TenantSummary(_BaseModel):
     guest_birthday_capture_enabled: bool = True
     guest_birthday_marketing_enabled: bool = False
     guest_birthday_consent_text: str | None = None
+    # SMS marketing consent on public book (#592)
+    sms_marketing_enabled: bool = False
+    sms_consent_text: str | None = None
     # Public careers / Trabaja con nosotros (#447)
     careers_enabled: bool = False
     careers_why_text: str | None = None
@@ -1580,6 +1608,8 @@ def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
             getattr(t, "guest_birthday_marketing_enabled", False)
         ),
         guest_birthday_consent_text=getattr(t, "guest_birthday_consent_text", None),
+        sms_marketing_enabled=bool(getattr(t, "sms_marketing_enabled", False)),
+        sms_consent_text=getattr(t, "sms_consent_text", None),
         careers_enabled=bool(getattr(t, "careers_enabled", False)),
         careers_why_text=(getattr(t, "careers_why_text", None) or None)
         if bool(getattr(t, "careers_enabled", False))
@@ -1781,6 +1811,8 @@ def get_public_tenant(
         "guest_birthday_capture_enabled": summary.guest_birthday_capture_enabled,
         "guest_birthday_marketing_enabled": summary.guest_birthday_marketing_enabled,
         "guest_birthday_consent_text": summary.guest_birthday_consent_text,
+        "sms_marketing_enabled": summary.sms_marketing_enabled,
+        "sms_consent_text": summary.sms_consent_text,
         "careers_enabled": summary.careers_enabled,
         "careers_why_text": summary.careers_why_text,
         "careers_retention_days": summary.careers_retention_days,
@@ -5889,6 +5921,30 @@ def update_tenant_settings(
             tenant.guest_birthday_consent_text = stripped or None
         else:
             tenant.guest_birthday_consent_text = None
+
+    if tenant_update.sms_marketing_enabled is not None:
+        tenant.sms_marketing_enabled = bool(tenant_update.sms_marketing_enabled)
+    if tenant_update.sms_win_back_enabled is not None:
+        tenant.sms_win_back_enabled = bool(tenant_update.sms_win_back_enabled)
+        if tenant.sms_win_back_enabled:
+            tenant.sms_marketing_enabled = True
+    if tenant_update.sms_win_back_days is not None:
+        tenant.sms_win_back_days = sms_marketing_svc.clamp_win_back_days(
+            tenant_update.sms_win_back_days
+        )
+    if tenant_update.sms_consent_text is not None:
+        raw_sms_consent = tenant_update.sms_consent_text
+        if isinstance(raw_sms_consent, str):
+            stripped_sms = raw_sms_consent.replace("\x00", "").strip()
+            tenant.sms_consent_text = stripped_sms[:2000] if stripped_sms else None
+        else:
+            tenant.sms_consent_text = None
+    if tenant_update.sms_twilio_from is not None:
+        raw_from = tenant_update.sms_twilio_from
+        if isinstance(raw_from, str) and raw_from.strip():
+            tenant.sms_twilio_from = raw_from.strip()[:32]
+        else:
+            tenant.sms_twilio_from = None
 
     if tenant_update.careers_enabled is not None:
         tenant.careers_enabled = bool(tenant_update.careers_enabled)
@@ -11749,6 +11805,7 @@ def _reservation_to_dict(
         "guest_birthday_marketing_consent": bool(
             getattr(r, "guest_birthday_marketing_consent", False)
         ),
+        "sms_marketing_consent": bool(getattr(r, "sms_marketing_consent", False)),
     }
     pfid = getattr(r, "preferred_floor_id", None)
     if pfid is not None and session:
@@ -12749,6 +12806,7 @@ def create_reservation(
             guest_birthday_month=getattr(data, "guest_birthday_month", None),
             guest_birthday_day=getattr(data, "guest_birthday_day", None),
             guest_birthday_marketing_consent=getattr(data, "guest_birthday_marketing_consent", None),
+            sms_marketing_consent=getattr(data, "sms_marketing_consent", None),
         )
         existing_ledger = find_reservation_idempotency(
             session, tenant_id=tenant_id, idempotency_key=idem_key
@@ -12812,6 +12870,9 @@ def create_reservation(
         raw_consent = getattr(data, "guest_birthday_marketing_consent", None)
         marketing_on = bool(getattr(tenant, "guest_birthday_marketing_enabled", False))
         bday_consent = bool(raw_consent) if marketing_on and bday_month is not None else False
+    sms_consent = False
+    if bool(getattr(tenant, "sms_marketing_enabled", False)):
+        sms_consent = bool(getattr(data, "sms_marketing_consent", None))
     _raise_if_reservation_time_invalid_for_opening_hours(
         session, tenant, res_date, res_time, service_type
     )
@@ -12891,9 +12952,19 @@ def create_reservation(
         guest_birthday_month=bday_month,
         guest_birthday_day=bday_day,
         guest_birthday_marketing_consent=bday_consent,
+        sms_marketing_consent=sms_consent,
     )
     session.add(reservation)
     session.flush()
+    if sms_consent:
+        sms_marketing_svc.upsert_opt_in(
+            session,
+            tenant_id=tenant_id,
+            phone=phone_e164,
+            display_name=data.customer_name,
+            default_country=settings.default_phone_country or "ES",
+            commit=False,
+        )
     if idem_key and request_hash:
         session.add(
             models.ReservationCreateIdempotency(

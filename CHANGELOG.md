@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.78] - 2026-12-13
+
+### Added
+
+- **SMS marketing win-back (#592):** Twilio SMS provider (platform `TWILIO_SMS_FROM` + optional tenant From), guest consent on `/book`, public unsubscribe link, and one automated win-back SMS after N days without a finished visit or paid order (Settings default off). See `docs/0125-sms-win-back-marketing.md`.
+
 ## [2.3.77] - 2026-12-13
 
 ### Added

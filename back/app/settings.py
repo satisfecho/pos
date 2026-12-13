@@ -166,6 +166,11 @@ class Settings(BaseSettings):
         validation_alias="TWILIO_WHATSAPP_CONTENT_SID",
         description="Optional Twilio ContentSid (HX…) for Meta-approved reservation reminder templates",
     )
+    twilio_sms_from: str = Field(
+        default="",
+        validation_alias="TWILIO_SMS_FROM",
+        description="E.164 SMS sender for marketing win-back (#592), e.g. +14155552671; distinct from TWILIO_WHATSAPP_FROM",
+    )
     default_phone_country: str = Field(
         default="ES",
         validation_alias="DEFAULT_PHONE_COUNTRY",

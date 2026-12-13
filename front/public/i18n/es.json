@@ -1719,7 +1719,8 @@
     "BIRTHDAY_DAY": "Día",
     "BIRTHDAY_HINT": "Solo mes y día — no pedimos el año de nacimiento.",
     "BIRTHDAY_CONSENT_DEFAULT": "Acepto que el restaurante use mi cumpleaños para mensajes de marketing.",
-    "BIRTHDAY_INCOMPLETE": "Elige mes y día del cumpleaños, o deja ambos vacíos."
+    "BIRTHDAY_INCOMPLETE": "Elige mes y día del cumpleaños, o deja ambos vacíos.",
+    "SMS_CONSENT_DEFAULT": "Acepto recibir SMS de marketing ocasionales de este restaurante (puedes darte de baja en cualquier momento)."
   },
   "FEEDBACK": {
     "TITLE": "¿Cómo fue tu visita?",
@@ -2894,7 +2895,21 @@
     "STOREFRONT_NAV_WAITLIST": "Lista de espera",
     "DELIVERY_AUTO_ASSIGN": "Asignar repartidor automáticamente",
     "DELIVERY_AUTO_ASSIGN_HINT": "Si está activo, los pedidos de entrega sin repartidor (creación del personal o pago público) reciben el repartidor con menos pedidos abiertos. El personal puede cambiarlo o quitarlo después.",
-    "DELIVERY_MAP_HINT": "Las vistas de personal y repartidor muestran un mapa de OpenStreetMap cuando hay coordenadas del restaurante o del destino. No hace falta una clave de API de mapas de pago. El seguimiento público sigue solo con estado (sin mapa)."
+    "DELIVERY_MAP_HINT": "Las vistas de personal y repartidor muestran un mapa de OpenStreetMap cuando hay coordenadas del restaurante o del destino. No hace falta una clave de API de mapas de pago. El seguimiento público sigue solo con estado (sin mapa).",
+    "SMS_MARKETING": "Marketing por SMS (reactivación)",
+    "SMS_MARKETING_DESC": "Recoge el consentimiento SMS en la reserva y, opcionalmente, envía un SMS de reactivación tras N días sin visita. Usa Twilio (misma cuenta que los recordatorios de WhatsApp).",
+    "SMS_MARKETING_ENABLED": "Mostrar consentimiento de marketing SMS en la reserva pública",
+    "SMS_MARKETING_ENABLED_HINT": "Desactivado por defecto. Quienes opten pueden recibir SMS de reactivación si el disparador está activo.",
+    "SMS_CONSENT_TEXT": "Texto de consentimiento SMS (RGPD)",
+    "SMS_CONSENT_PLACEHOLDER": "Podemos enviarte ofertas ocasionales por SMS…",
+    "SMS_CONSENT_HINT": "Se muestra junto a la casilla en /book. Vacío = traducción por defecto.",
+    "SMS_WIN_BACK_ENABLED": "Enviar SMS de reactivación tras inactividad",
+    "SMS_WIN_BACK_ENABLED_HINT": "Un SMS por periodo de silencio tras una visita finalizada o un pedido pagado. Requiere TWILIO_SMS_FROM (o From del tenant) y consentimiento.",
+    "SMS_WIN_BACK_DAYS": "Días sin visita antes del SMS de reactivación",
+    "SMS_WIN_BACK_DAYS_HINT": "Por defecto 60. Rango permitido 14–365.",
+    "SMS_TWILIO_FROM": "Número From de SMS (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "Opcional. Sobrescribe TWILIO_SMS_FROM. Usa credenciales Twilio de WhatsApp del tenant si están completas; si no, TWILIO_* de plataforma."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

@@ -1719,7 +1719,8 @@
     "MONTH_09": "Септември",
     "MONTH_10": "Октомври",
     "MONTH_11": "Ноември",
-    "MONTH_12": "Декември"
+    "MONTH_12": "Декември",
+    "SMS_CONSENT_DEFAULT": "Съгласявам се да получавам маркетингови SMS от този ресторант (отписване по всяко време)."
   },
   "FEEDBACK": {
     "TITLE": "Как мина посещението ви?",
@@ -2894,7 +2895,21 @@
     "STOREFRONT_NAV_WAITLIST": "Лист на чакащи",
     "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
     "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
-    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS маркетинг (връщане)",
+    "SMS_MARKETING_DESC": "Събирайте SMS съгласие във формата за резервация и по желание изпращайте win-back SMS след N дни без посещение. Използва Twilio (същият акаунт като WhatsApp напомнянията).",
+    "SMS_MARKETING_ENABLED": "Показвай SMS маркетингово съгласие в публичната резервация",
+    "SMS_MARKETING_ENABLED_HINT": "По подразбиране изключено. Гостите с opt-in могат да получат win-back SMS, ако тригерът е включен.",
+    "SMS_CONSENT_TEXT": "Текст за SMS съгласие (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "Можем да изпращаме понякога оферти по SMS…",
+    "SMS_CONSENT_HINT": "До отметката на /book. Празно = стандартен превод.",
+    "SMS_WIN_BACK_ENABLED": "Изпращай win-back SMS след неактивност",
+    "SMS_WIN_BACK_ENABLED_HINT": "Един SMS на тих период след приключено посещение или платенa поръчка. Изисква TWILIO_SMS_FROM (или From на tenant) и съгласие.",
+    "SMS_WIN_BACK_DAYS": "Дни без посещение преди win-back SMS",
+    "SMS_WIN_BACK_DAYS_HINT": "По подразбиране 60. Позволен диапазон 14–365.",
+    "SMS_TWILIO_FROM": "SMS From номер (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "По избор. Презаписва TWILIO_SMS_FROM. Използва tenant WhatsApp Twilio данни ако са пълни, иначе платформени TWILIO_*."
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

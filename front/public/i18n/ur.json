@@ -1719,7 +1719,8 @@
     "MONTH_09": "ستمبر",
     "MONTH_10": "اکتوبر",
     "MONTH_11": "نومبر",
-    "MONTH_12": "دسمبر"
+    "MONTH_12": "دسمبر",
+    "SMS_CONSENT_DEFAULT": "میں اس ریستوراں سے کبھی کبھار مارکیٹنگ SMS وصول کرنے پر رضامند ہوں (کسی بھی وقت ان سبسکرائب کر سکتے ہیں)۔"
   },
   "FEEDBACK": {
     "TITLE": "آپ کی وزٹ کیسی رہی؟",
@@ -2894,7 +2895,21 @@
     "STOREFRONT_NAV_WAITLIST": "ویٹ لسٹ",
     "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
     "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
-    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS مارکیٹنگ (ون بیک)",
+    "SMS_MARKETING_DESC": "بکنگ فارم پر SMS رضامندی لیں اور اختیاری طور پر N دن بغیر وزٹ کے ون بیک SMS بھیجیں۔ Twilio استعمال کرتا ہے (WhatsApp یاددہانی جیسا ہی اکاؤنٹ)۔",
+    "SMS_MARKETING_ENABLED": "عوامی بکنگ پر SMS مارکیٹنگ رضامندی دکھائیں",
+    "SMS_MARKETING_ENABLED_HINT": "ڈیفالٹ بند۔ آپٹ اِن کرنے والے مہمان ون بیک SMS پا سکتے ہیں جب ٹرگر آن ہو۔",
+    "SMS_CONSENT_TEXT": "SMS رضامندی کا متن (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "ہم کبھی کبھار SMS پر آفرز بھیج سکتے ہیں…",
+    "SMS_CONSENT_HINT": "/book پر چیک باکس کے پاس دکھتا ہے۔ خالی = ڈیفالٹ ترجمہ۔",
+    "SMS_WIN_BACK_ENABLED": "غیر فعالیت کے بعد ون بیک SMS بھیجیں",
+    "SMS_WIN_BACK_ENABLED_HINT": "ختم شدہ وزٹ یا ادا شدہ آرڈر کے بعد ایک خاموش مدت پر ایک SMS۔ TWILIO_SMS_FROM (یا ٹیننٹ From) اور رضامندی درکار۔",
+    "SMS_WIN_BACK_DAYS": "ون بیک SMS سے پہلے بغیر وزٹ کے دن",
+    "SMS_WIN_BACK_DAYS_HINT": "ڈیفالٹ 60۔ اجازت 14–365۔",
+    "SMS_TWILIO_FROM": "SMS From نمبر (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "اختیاری۔ TWILIO_SMS_FROM کو اوور رائیڈ کرتا ہے۔ مکمل ٹیننٹ WhatsApp Twilio کریڈینشلز، ورنہ پلیٹ فارم TWILIO_*۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",

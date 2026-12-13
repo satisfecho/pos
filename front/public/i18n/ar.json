@@ -2050,7 +2050,8 @@
     "MONTH_09": "سبتمبر",
     "MONTH_10": "أكتوبر",
     "MONTH_11": "نوفمبر",
-    "MONTH_12": "ديسمبر"
+    "MONTH_12": "ديسمبر",
+    "SMS_CONSENT_DEFAULT": "أوافق على تلقي رسائل SMS تسويقية من هذا المطعم من حين لآخر (يمكنك إلغاء الاشتراك في أي وقت)."
   },
   "INVENTORY": {
     "ITEMS": {
@@ -3230,7 +3231,21 @@
     "STOREFRONT_NAV_WAITLIST": "قائمة الانتظار",
     "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
     "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
-    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "التسويق عبر الرسائل (استعادة الضيوف)",
+    "SMS_MARKETING_DESC": "اجمع موافقة الرسائل في نموذج الحجز وأرسل اختياريًا رسالة استعادة بعد N يومًا دون زيارة. يستخدم Twilio (نفس حساب تذكيرات واتساب).",
+    "SMS_MARKETING_ENABLED": "إظهار موافقة التسويق عبر الرسائل في الحجز العام",
+    "SMS_MARKETING_ENABLED_HINT": "معطل افتراضيًا. يمكن لمن يوافقوا تلقي رسائل الاستعادة عند تفعيل المحفز.",
+    "SMS_CONSENT_TEXT": "نص موافقة الرسائل (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "قد نرسل عروضًا من حين لآخر عبر الرسائل…",
+    "SMS_CONSENT_HINT": "يظهر بجانب خانة الاختيار في /book. فارغ = الترجمة الافتراضية.",
+    "SMS_WIN_BACK_ENABLED": "إرسال رسالة استعادة بعد فترة عدم النشاط",
+    "SMS_WIN_BACK_ENABLED_HINT": "رسالة واحدة لكل فترة هدوء بعد زيارة منتهية أو طلب مدفوع. يتطلب TWILIO_SMS_FROM (أو رقم المستأجر) والموافقة.",
+    "SMS_WIN_BACK_DAYS": "أيام بلا زيارة قبل رسالة الاستعادة",
+    "SMS_WIN_BACK_DAYS_HINT": "الافتراضي 60. النطاق المسموح 14–365.",
+    "SMS_TWILIO_FROM": "رقم مرسل الرسائل (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "اختياري. يتجاوز TWILIO_SMS_FROM. يستخدم بيانات Twilio لواتساب للمستأجر إن اكتملت، وإلا TWILIO_* للمنصة."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

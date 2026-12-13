@@ -54,7 +54,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 **Intent:** Automated **SMS/email** campaigns from triggers; **feedback link** after visit; optional **contact capture**; tie-in to **Google Maps** reviews; loyalty / win-back / special occasions.
 
-**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)). Auto thank-you + Google review email after reservation finished shipped (#462 / [0064](0064-guest-feedback-analytics.md); Settings default off; no guest signup). Still open later: SMS, win-back series, richer segmentation, order-paid trigger ([#592](https://github.com/satisfecho/pos/issues/592)).
+**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)). Auto thank-you + Google review email after reservation finished shipped (#462 / [0064](0064-guest-feedback-analytics.md); Settings default off; no guest signup). First **SMS win-back** slice shipped (#592 / [0125](0125-sms-win-back-marketing.md): Twilio SMS, consent, unsubscribe, inactivity trigger). Still open later: birthday SMS, richer segmentation UI, order-paid thank-you trigger.
 
 **Overlap with codebase:**
 

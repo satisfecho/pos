@@ -1905,7 +1905,8 @@
     "MONTH_09": "September",
     "MONTH_10": "October",
     "MONTH_11": "November",
-    "MONTH_12": "December"
+    "MONTH_12": "December",
+    "SMS_CONSENT_DEFAULT": "I agree to receive occasional marketing SMS from this restaurant (you can unsubscribe anytime)."
   },
   "FEEDBACK": {
     "TITLE": "How was your visit?",
@@ -3080,7 +3081,21 @@
     "STOREFRONT_NAV_WAITLIST": "Waiting list",
     "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
     "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
-    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS marketing (win-back)",
+    "SMS_MARKETING_DESC": "Collect SMS consent on the booking form and optionally send one win-back SMS after guests have not visited for N days. Uses Twilio (same account as WhatsApp reminders).",
+    "SMS_MARKETING_ENABLED": "Show SMS marketing consent on public book",
+    "SMS_MARKETING_ENABLED_HINT": "Default off. Guests who opt in can receive win-back SMS when that trigger is enabled.",
+    "SMS_CONSENT_TEXT": "SMS consent text (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "We may send occasional offers by SMS…",
+    "SMS_CONSENT_HINT": "Shown next to the checkbox on /book. Leave empty for the default translation.",
+    "SMS_WIN_BACK_ENABLED": "Send win-back SMS after inactivity",
+    "SMS_WIN_BACK_ENABLED_HINT": "One SMS per quiet period after a finished visit or paid order. Requires TWILIO_SMS_FROM (or tenant SMS From) and consent.",
+    "SMS_WIN_BACK_DAYS": "Days without visit before win-back SMS",
+    "SMS_WIN_BACK_DAYS_HINT": "Default 60. Allowed range 14–365.",
+    "SMS_TWILIO_FROM": "SMS From number (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "Optional. Overrides TWILIO_SMS_FROM. Uses tenant WhatsApp Twilio credentials when complete, else platform TWILIO_*."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

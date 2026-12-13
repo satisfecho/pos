@@ -43,6 +43,6 @@ Staff can always set birthday on create/edit regardless of capture toggle. Publi
 
 ## Out of scope
 
-- Automated reminders/campaigns
+- Automated birthday email/SMS (marketing SMS win-back uses a separate consent path: [0125](0125-sms-win-back-marketing.md) / #592)
 - Birthday promos / loyalty rewards (#322 / #327)
 - Walk-in waiting-list birthday (can reuse the same pattern later)

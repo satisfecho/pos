@@ -248,6 +248,13 @@ class Tenant(SQLModel, table=True):
     guest_birthday_marketing_enabled: bool = Field(default=False)
     guest_birthday_consent_text: str | None = Field(default=None)  # GDPR copy when marketing enabled
 
+    # SMS marketing / win-back (#592); Twilio SMS; default off
+    sms_marketing_enabled: bool = Field(default=False)
+    sms_win_back_enabled: bool = Field(default=False)
+    sms_win_back_days: int = Field(default=60)
+    sms_consent_text: str | None = Field(default=None)
+    sms_twilio_from: str | None = Field(default=None, max_length=32)
+
     # Satisfecho Delivery: flat fee + coverage (postal list and/or radius from lat/lng)
     delivery_fee_cents: int = Field(default=0)
     delivery_radius_meters: int | None = Field(default=None)
@@ -1294,6 +1301,22 @@ class Reservation(TenantMixin, table=True):
     guest_birthday_month: int | None = Field(default=None)  # 1–12
     guest_birthday_day: int | None = Field(default=None)  # 1–31
     guest_birthday_marketing_consent: bool = Field(default=False)
+    # SMS marketing consent captured at booking (#592)
+    sms_marketing_consent: bool = Field(default=False)
+
+
+class SmsMarketingContact(TenantMixin, table=True):
+    """Tenant-scoped SMS marketing opt-in/out for win-back (#592)."""
+
+    __tablename__ = "sms_marketing_contact"
+    id: int | None = Field(default=None, primary_key=True)
+    phone_e164: str = Field(max_length=40, index=True)
+    display_name: str | None = Field(default=None, max_length=200)
+    opted_in: bool = Field(default=True)
+    unsubscribe_token: str = Field(max_length=64, index=True)
+    last_win_back_sent_at: datetime | None = Field(default=None)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class WaitingListStatus(str, Enum):
@@ -2028,6 +2051,7 @@ class ReservationCreate(SQLModel):
     guest_birthday_month: int | None = None  # 1–12; pair with day or both omit
     guest_birthday_day: int | None = None  # 1–31
     guest_birthday_marketing_consent: bool | None = None
+    sms_marketing_consent: bool | None = None
     # Optional; prefer Idempotency-Key header (#572). Body field for agents/clients without headers.
     idempotency_key: str | None = Field(default=None, max_length=64)
 
@@ -2051,6 +2075,7 @@ class ReservationUpdate(SQLModel):
     guest_birthday_month: int | None = None
     guest_birthday_day: int | None = None
     guest_birthday_marketing_consent: bool | None = None
+    sms_marketing_consent: bool | None = None
 
 
 class ReservationStatusUpdate(SQLModel):
@@ -2199,6 +2224,7 @@ class PublicReservationCreate(SQLModel):
     guest_birthday_month: int | None = None
     guest_birthday_day: int | None = None
     guest_birthday_marketing_consent: bool | None = None
+    sms_marketing_consent: bool | None = None
 
 
 class PublicReservationUpdate(SQLModel):
@@ -2601,6 +2627,12 @@ class TenantUpdate(SQLModel):
     guest_birthday_capture_enabled: bool | None = None
     guest_birthday_marketing_enabled: bool | None = None
     guest_birthday_consent_text: str | None = None
+
+    sms_marketing_enabled: bool | None = None
+    sms_win_back_enabled: bool | None = None
+    sms_win_back_days: int | None = None
+    sms_consent_text: str | None = None
+    sms_twilio_from: str | None = None
 
     # Public careers / Trabaja con nosotros (#447)
     careers_enabled: bool | None = None

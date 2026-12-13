@@ -1462,7 +1462,8 @@
     "MONTH_09": "September",
     "MONTH_10": "Oktober",
     "MONTH_11": "November",
-    "MONTH_12": "Dezember"
+    "MONTH_12": "Dezember",
+    "SMS_CONSENT_DEFAULT": "Ich bin damit einverstanden, gelegentliche Marketing-SMS von diesem Restaurant zu erhalten (Abmeldung jederzeit möglich)."
   },
   "FEEDBACK": {
     "TITLE": "Wie war Ihr Besuch?",
@@ -2835,7 +2836,21 @@
     "STOREFRONT_NAV_WAITLIST": "Warteliste",
     "DELIVERY_AUTO_ASSIGN": "Kurier automatisch zuweisen",
     "DELIVERY_AUTO_ASSIGN_HINT": "Wenn aktiv, erhalten Lieferungen ohne Kurier (Personal-Erstellung oder bezahlte öffentliche Bestellungen) den Kurier mit den wenigsten offenen Aufträgen. Personal kann danach jederzeit ändern oder entfernen.",
-    "DELIVERY_MAP_HINT": "Personal- und Kurieransichten zeigen eine OpenStreetMap-Einbettung, wenn Restaurant- oder Zustellkoordinaten vorhanden sind. Kein kostenpflichtiger Karten-API-Schlüssel nötig. Öffentliche Sendungsverfolgung bleibt nur Status (keine Karte)."
+    "DELIVERY_MAP_HINT": "Personal- und Kurieransichten zeigen eine OpenStreetMap-Einbettung, wenn Restaurant- oder Zustellkoordinaten vorhanden sind. Kein kostenpflichtiger Karten-API-Schlüssel nötig. Öffentliche Sendungsverfolgung bleibt nur Status (keine Karte).",
+    "SMS_MARKETING": "SMS-Marketing (Win-back)",
+    "SMS_MARKETING_DESC": "SMS-Einwilligung im Buchungsformular erfassen und optional nach N Tagen ohne Besuch eine Win-back-SMS senden. Nutzt Twilio (gleiches Konto wie WhatsApp-Erinnerungen).",
+    "SMS_MARKETING_ENABLED": "SMS-Marketing-Einwilligung auf öffentlicher Buchung anzeigen",
+    "SMS_MARKETING_ENABLED_HINT": "Standard aus. Gäste mit Opt-in können Win-back-SMS erhalten, wenn der Trigger aktiv ist.",
+    "SMS_CONSENT_TEXT": "SMS-Einwilligungstext (DSGVO)",
+    "SMS_CONSENT_PLACEHOLDER": "Wir können gelegentlich Angebote per SMS senden…",
+    "SMS_CONSENT_HINT": "Neben der Checkbox auf /book. Leer = Standardübersetzung.",
+    "SMS_WIN_BACK_ENABLED": "Win-back-SMS nach Inaktivität senden",
+    "SMS_WIN_BACK_ENABLED_HINT": "Eine SMS pro Ruhephase nach abgeschlossenem Besuch oder bezahlter Bestellung. Benötigt TWILIO_SMS_FROM (oder Tenant-From) und Einwilligung.",
+    "SMS_WIN_BACK_DAYS": "Tage ohne Besuch vor Win-back-SMS",
+    "SMS_WIN_BACK_DAYS_HINT": "Standard 60. Erlaubt 14–365.",
+    "SMS_TWILIO_FROM": "SMS-Absender (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "Optional. Überschreibt TWILIO_SMS_FROM. Nutzt vollständige Tenant-WhatsApp-Twilio-Daten, sonst Plattform-TWILIO_*."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

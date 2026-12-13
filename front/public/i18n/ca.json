@@ -1862,7 +1862,8 @@
     "MONTH_09": "Setembre",
     "MONTH_10": "Octubre",
     "MONTH_11": "Novembre",
-    "MONTH_12": "Desembre"
+    "MONTH_12": "Desembre",
+    "SMS_CONSENT_DEFAULT": "Accepto rebre SMS de màrqueting ocasionals d'aquest restaurant (et pots donar de baixa en qualsevol moment)."
   },
   "FEEDBACK": {
     "TITLE": "Com ha anat la vostra visita?",
@@ -3037,7 +3038,21 @@
     "STOREFRONT_NAV_WAITLIST": "Llista d'espera",
     "DELIVERY_AUTO_ASSIGN": "Assignar repartidor automàticament",
     "DELIVERY_AUTO_ASSIGN_HINT": "Si està actiu, els enviaments sense repartidor (creació del personal o pagament públic) reben el repartidor amb menys comandes obertes. El personal sempre pot canviar-lo o treure'l després.",
-    "DELIVERY_MAP_HINT": "Les vistes de personal i repartidor mostren un mapa d'OpenStreetMap quan hi ha coordenades del restaurant o del destí. No cal cap clau d'API de mapes de pagament. El seguiment públic segueix només amb estat (sense mapa)."
+    "DELIVERY_MAP_HINT": "Les vistes de personal i repartidor mostren un mapa d'OpenStreetMap quan hi ha coordenades del restaurant o del destí. No cal cap clau d'API de mapes de pagament. El seguiment públic segueix només amb estat (sense mapa).",
+    "SMS_MARKETING": "Màrqueting per SMS (reactivació)",
+    "SMS_MARKETING_DESC": "Recull el consentiment SMS al formulari de reserva i, opcionalment, envia un SMS de reactivació després de N dies sense visita. Usa Twilio (el mateix compte que els recordatoris de WhatsApp).",
+    "SMS_MARKETING_ENABLED": "Mostrar el consentiment de màrqueting SMS a la reserva pública",
+    "SMS_MARKETING_ENABLED_HINT": "Desactivat per defecte. Qui opti pot rebre SMS de reactivació si el disparador està actiu.",
+    "SMS_CONSENT_TEXT": "Text de consentiment SMS (RGPD)",
+    "SMS_CONSENT_PLACEHOLDER": "Podem enviar-te ofertes ocasionals per SMS…",
+    "SMS_CONSENT_HINT": "Es mostra al costat de la casella a /book. Buit = traducció per defecte.",
+    "SMS_WIN_BACK_ENABLED": "Enviar SMS de reactivació després d'inactivitat",
+    "SMS_WIN_BACK_ENABLED_HINT": "Un SMS per període de silenci després d'una visita finalitzada o una comanda pagada. Requereix TWILIO_SMS_FROM (o From del tenant) i consentiment.",
+    "SMS_WIN_BACK_DAYS": "Dies sense visita abans de l'SMS de reactivació",
+    "SMS_WIN_BACK_DAYS_HINT": "Per defecte 60. Interval permès 14–365.",
+    "SMS_TWILIO_FROM": "Número From d'SMS (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "Opcional. Sobreescriu TWILIO_SMS_FROM. Usa les credencials Twilio de WhatsApp del tenant si estan completes; si no, TWILIO_* de plataforma."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

@@ -1862,7 +1862,8 @@
     "MONTH_09": "सितंबर",
     "MONTH_10": "अक्टूबर",
     "MONTH_11": "नवंबर",
-    "MONTH_12": "दिसंबर"
+    "MONTH_12": "दिसंबर",
+    "SMS_CONSENT_DEFAULT": "मैं इस रेस्तरां से कभी-कभी मार्केटिंग SMS प्राप्त करने के लिए सहमत हूँ (किसी भी समय अनसब्सक्राइब कर सकते हैं)।"
   },
   "FEEDBACK": {
     "TITLE": "आपकी मुलाक़ात कैसी रही?",
@@ -3037,7 +3038,21 @@
     "STOREFRONT_NAV_WAITLIST": "वेटलिस्ट",
     "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
     "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
-    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS मार्केटिंग (विन-बैक)",
+    "SMS_MARKETING_DESC": "बुकिंग फ़ॉर्म पर SMS सहमति लें और वैकल्पिक रूप से N दिनों बिना विज़िट के एक विन-बैक SMS भेजें। Twilio उपयोग करता है (WhatsApp रिमाइंडर जैसा ही खाता)।",
+    "SMS_MARKETING_ENABLED": "सार्वजनिक बुकिंग पर SMS मार्केटिंग सहमति दिखाएँ",
+    "SMS_MARKETING_ENABLED_HINT": "डिफ़ॉल्ट बंद। ऑप्ट-इन करने वाले अतिथि विन-बैक SMS पा सकते हैं जब ट्रिगर चालू हो।",
+    "SMS_CONSENT_TEXT": "SMS सहमति पाठ (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "हम कभी-कभी SMS से ऑफर भेज सकते हैं…",
+    "SMS_CONSENT_HINT": "/book पर चेकबॉक्स के पास दिखता है। खाली = डिफ़ॉल्ट अनुवाद।",
+    "SMS_WIN_BACK_ENABLED": "निष्क्रियता के बाद विन-बैक SMS भेजें",
+    "SMS_WIN_BACK_ENABLED_HINT": "समाप्त विज़िट या भुगतान ऑर्डर के बाद एक शांत अवधि पर एक SMS। TWILIO_SMS_FROM (या टेनेंट From) और सहमति आवश्यक।",
+    "SMS_WIN_BACK_DAYS": "विन-बैक SMS से पहले बिना विज़िट के दिन",
+    "SMS_WIN_BACK_DAYS_HINT": "डिफ़ॉल्ट 60। अनुमति 14–365।",
+    "SMS_TWILIO_FROM": "SMS From नंबर (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "वैकल्पिक। TWILIO_SMS_FROM को ओवरराइड करता है। पूरा टेनेंट WhatsApp Twilio क्रेडेंशियल, वरना प्लेटफ़ॉर्म TWILIO_*।"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

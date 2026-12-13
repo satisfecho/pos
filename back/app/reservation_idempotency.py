@@ -52,6 +52,7 @@ def reservation_create_request_hash(
     guest_birthday_month: int | None,
     guest_birthday_day: int | None,
     guest_birthday_marketing_consent: bool | None,
+    sms_marketing_consent: bool | None = None,
 ) -> str:
     """Stable SHA-256 of material booking fields (excludes client fingerprint / UA)."""
     payload: dict[str, Any] = {
@@ -73,6 +74,9 @@ def reservation_create_request_hash(
         "guest_birthday_day": guest_birthday_day,
         "guest_birthday_marketing_consent": bool(guest_birthday_marketing_consent)
         if guest_birthday_marketing_consent is not None
+        else None,
+        "sms_marketing_consent": bool(sms_marketing_consent)
+        if sms_marketing_consent is not None
         else None,
     }
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)

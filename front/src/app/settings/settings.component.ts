@@ -2760,6 +2760,78 @@ import {
                       <small class="field-hint">{{ 'SETTINGS.GUEST_BIRTHDAY_CONSENT_HINT' | translate }}</small>
                     </div>
                   }
+
+                  <h3 class="subsection-title">{{ 'SETTINGS.SMS_MARKETING' | translate }}</h3>
+                  <p class="subsection-desc">{{ 'SETTINGS.SMS_MARKETING_DESC' | translate }}</p>
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="formData.sms_marketing_enabled"
+                        name="sms_marketing_enabled"
+                        data-testid="settings-sms-marketing-enabled"
+                      />
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.SMS_MARKETING_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.SMS_MARKETING_ENABLED_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.sms_marketing_enabled) {
+                    <div class="form-group">
+                      <label for="sms_consent_text">{{ 'SETTINGS.SMS_CONSENT_TEXT' | translate }}</label>
+                      <textarea
+                        id="sms_consent_text"
+                        [(ngModel)]="formData.sms_consent_text"
+                        name="sms_consent_text"
+                        rows="2"
+                        data-testid="settings-sms-consent-text"
+                        [placeholder]="'SETTINGS.SMS_CONSENT_PLACEHOLDER' | translate"
+                      ></textarea>
+                      <small class="field-hint">{{ 'SETTINGS.SMS_CONSENT_HINT' | translate }}</small>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.sms_win_back_enabled"
+                          name="sms_win_back_enabled"
+                          data-testid="settings-sms-win-back-enabled"
+                        />
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.SMS_WIN_BACK_ENABLED' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.SMS_WIN_BACK_ENABLED_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="sms_win_back_days">{{ 'SETTINGS.SMS_WIN_BACK_DAYS' | translate }}</label>
+                      <input
+                        id="sms_win_back_days"
+                        type="number"
+                        min="14"
+                        max="365"
+                        [(ngModel)]="formData.sms_win_back_days"
+                        name="sms_win_back_days"
+                        data-testid="settings-sms-win-back-days"
+                      />
+                      <small class="field-hint">{{ 'SETTINGS.SMS_WIN_BACK_DAYS_HINT' | translate }}</small>
+                    </div>
+                    <div class="form-group">
+                      <label for="sms_twilio_from">{{ 'SETTINGS.SMS_TWILIO_FROM' | translate }}</label>
+                      <input
+                        id="sms_twilio_from"
+                        type="tel"
+                        [(ngModel)]="formData.sms_twilio_from"
+                        name="sms_twilio_from"
+                        data-testid="settings-sms-twilio-from"
+                        [placeholder]="'SETTINGS.SMS_TWILIO_FROM_PLACEHOLDER' | translate"
+                      />
+                      <small class="field-hint">{{ 'SETTINGS.SMS_TWILIO_FROM_HINT' | translate }}</small>
+                    </div>
+                  }
                 </div>
               }
 
@@ -4867,6 +4939,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     guest_birthday_capture_enabled: true,
     guest_birthday_marketing_enabled: false,
     guest_birthday_consent_text: null,
+    sms_marketing_enabled: false,
+    sms_win_back_enabled: false,
+    sms_win_back_days: 60,
+    sms_consent_text: null as string | null,
+    sms_twilio_from: null as string | null,
     careers_enabled: false,
     careers_why_text: null as string | null,
     careers_retention_days: 180,
@@ -5265,6 +5342,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           guest_birthday_capture_enabled: settings.guest_birthday_capture_enabled ?? true,
           guest_birthday_marketing_enabled: settings.guest_birthday_marketing_enabled ?? false,
           guest_birthday_consent_text: settings.guest_birthday_consent_text ?? null,
+          sms_marketing_enabled: settings.sms_marketing_enabled ?? false,
+          sms_win_back_enabled: settings.sms_win_back_enabled ?? false,
+          sms_win_back_days: settings.sms_win_back_days ?? 60,
+          sms_consent_text: settings.sms_consent_text ?? null,
+          sms_twilio_from: settings.sms_twilio_from ?? null,
           careers_enabled: settings.careers_enabled ?? false,
           careers_why_text: settings.careers_why_text ?? null,
           careers_retention_days: settings.careers_retention_days ?? 180,
@@ -6671,6 +6753,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
     updateData.guest_birthday_capture_enabled = this.formData.guest_birthday_capture_enabled ?? true;
     updateData.guest_birthday_marketing_enabled = this.formData.guest_birthday_marketing_enabled ?? false;
     updateData.guest_birthday_consent_text = (this.formData.guest_birthday_consent_text || '').trim() || null;
+    updateData.sms_marketing_enabled = this.formData.sms_marketing_enabled ?? false;
+    updateData.sms_win_back_enabled = this.formData.sms_win_back_enabled ?? false;
+    updateData.sms_win_back_days = Number(this.formData.sms_win_back_days) || 60;
+    updateData.sms_consent_text = (this.formData.sms_consent_text || '').trim() || null;
+    updateData.sms_twilio_from = (this.formData.sms_twilio_from || '').trim() || null;
     updateData.public_layout_template =
       this.formData.public_layout_template === 'storefront' ? 'storefront' : 'menu_first';
     updateData.storefront_nav_about = this.formData.storefront_nav_about !== false;

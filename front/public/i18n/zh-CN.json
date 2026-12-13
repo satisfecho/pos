@@ -1862,7 +1862,8 @@
     "MONTH_09": "九月",
     "MONTH_10": "十月",
     "MONTH_11": "十一月",
-    "MONTH_12": "十二月"
+    "MONTH_12": "十二月",
+    "SMS_CONSENT_DEFAULT": "我同意接收该餐厅的偶尔营销短信（可随时退订）。"
   },
   "FEEDBACK": {
     "TITLE": "本次用餐体验如何？",
@@ -3037,7 +3038,21 @@
     "STOREFRONT_NAV_WAITLIST": "候位名单",
     "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
     "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
-    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "短信营销（召回）",
+    "SMS_MARKETING_DESC": "在预订表单收集短信同意，并可在客人 N 天未到访后发送一条召回短信。使用 Twilio（与 WhatsApp 提醒同一账户）。",
+    "SMS_MARKETING_ENABLED": "在公开预订页显示短信营销同意",
+    "SMS_MARKETING_ENABLED_HINT": "默认关闭。开启召回触发后，已同意的客人可收到召回短信。",
+    "SMS_CONSENT_TEXT": "短信同意文案（GDPR）",
+    "SMS_CONSENT_PLACEHOLDER": "我们可能会偶尔通过短信发送优惠…",
+    "SMS_CONSENT_HINT": "显示在 /book 复选框旁。留空则用默认翻译。",
+    "SMS_WIN_BACK_ENABLED": "在一段时间未到访后发送召回短信",
+    "SMS_WIN_BACK_ENABLED_HINT": "在完成的到访或已付款订单后的每个空窗期只发一条。需要 TWILIO_SMS_FROM（或租户发信号码）及同意。",
+    "SMS_WIN_BACK_DAYS": "发送召回短信前的未到访天数",
+    "SMS_WIN_BACK_DAYS_HINT": "默认 60。允许范围 14–365。",
+    "SMS_TWILIO_FROM": "短信发信号码（Twilio）",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "可选。覆盖 TWILIO_SMS_FROM。租户 WhatsApp Twilio 凭证齐全时用之，否则用平台 TWILIO_*。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",

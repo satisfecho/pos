@@ -798,6 +798,9 @@ export interface TenantSummary {
   guest_birthday_capture_enabled?: boolean;
   guest_birthday_marketing_enabled?: boolean;
   guest_birthday_consent_text?: string | null;
+  /** SMS marketing consent on public book (#592). */
+  sms_marketing_enabled?: boolean;
+  sms_consent_text?: string | null;
   /** Public careers / Trabaja con nosotros (#447). */
   careers_enabled?: boolean;
   careers_why_text?: string | null;
@@ -1782,6 +1785,7 @@ export interface ReservationCreate {
   guest_birthday_month?: number | null;
   guest_birthday_day?: number | null;
   guest_birthday_marketing_consent?: boolean | null;
+  sms_marketing_consent?: boolean | null;
 }
 
 export interface ReservationUpdate {
@@ -1803,6 +1807,7 @@ export interface ReservationUpdate {
   guest_birthday_month?: number | null;
   guest_birthday_day?: number | null;
   guest_birthday_marketing_consent?: boolean | null;
+  sms_marketing_consent?: boolean | null;
 }
 
 /** Public update by token: delay notice, reservation notes, customer notes. */
@@ -2439,6 +2444,12 @@ export interface TenantSettings {
   guest_birthday_marketing_enabled?: boolean | null;
   /** GDPR consent copy shown when marketing is enabled. */
   guest_birthday_consent_text?: string | null;
+  /** SMS marketing / win-back (#592); default off. */
+  sms_marketing_enabled?: boolean | null;
+  sms_win_back_enabled?: boolean | null;
+  sms_win_back_days?: number | null;
+  sms_consent_text?: string | null;
+  sms_twilio_from?: string | null;
   /** Public careers / Trabaja con nosotros (#447). */
   careers_enabled?: boolean | null;
   careers_why_text?: string | null;
