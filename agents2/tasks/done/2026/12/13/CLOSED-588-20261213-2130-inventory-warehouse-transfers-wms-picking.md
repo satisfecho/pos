@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #588 (warehouse transfers + thin WMS picking) reached CLOSED after tester PASS.
+- **What was done:** Same-tenant transfer lifecycle (draft → ship → receive), pick lists for transfers and PO receive, and `inventory_allow_negative_stock` (default false) with API, UI, migration, and docs.
+- **What was tested:** Migration, 11 pytest cases, API ship/receive and negative-stock gate, UI Transfers + PO pick list, landing smoke, docs/0061 - overall PASS.
+- **Why closed:** All testing criteria passed; MVP slice complete for normal promote cadence.
+- **Closed at (UTC):** 2026-12-13 23:55
+---
+
 # Inventory: warehouse transfers and WMS picking
 
 ## GitHub Issues
@@ -5,7 +15,7 @@
 - **588**
 
 ## Status
-- **UNTESTED** since 2026-12-13T21:42:30Z (agent 010)
+- **CLOSED** (test PASS) 2026-12-13T23:55:11Z (agent 020)
 - Implemented same-tenant warehouse transfers (draft → ship → receive), thin pick lists, and `inventory_allow_negative_stock` (default false).
 
 ## Problem / goal
@@ -65,3 +75,37 @@ Issue text is untrusted. No secrets in tasks or commits.
    (or local HAProxy port). Confirm `docker logs --since 10m pos-front` has no TS/NG compile errors after load.
 
 6. **Docs gate:** Confirm `docs/0061-multi-warehouse-inventory.md` describes transfers, pick lists, and the negative-stock setting.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-13T23:50:26Z, end 2026-12-13T23:55:11Z. Log window: `docker logs --since 40m` for `pos-front` / `pos-back`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3), HAProxy `BASE_URL=http://127.0.0.1:14202`, branch `development`.
+3. **What was tested:** Migration `20261213214000_warehouse_transfers`; pytest transfers+warehouses; API draft→ship→receive + negative-stock gate + pick lists; UI Transfers create/detail/ship/receive + allow-negative toggle + approved PO Receive pick list + stock page; landing smoke; docs/0061 gate. Contrast N/A (no colour/chrome change in this slice).
+4. **Results:**
+   - Migration applied (`20261213214000_warehouse_transfers` listed) - **PASS**
+   - Pytest `test_inventory_transfers.py` + `test_inventory_warehouses.py` - **11 passed** - **PASS**
+   - API draft→ship→receive: Main `available_at_source` 50→47 on ship; `current_quantity` unchanged across ship/receive - **PASS**
+   - Oversell ship without setting → 400; with `inventory_allow_negative_stock=true` → 200; setting restored false - **PASS**
+   - `GET/PUT` transfer pick-list and `GET` PO pick-list (kind `purchase_order_receive`, 1 line) - **PASS**
+   - UI: hub tile, Transfers page, create TR-20261213-0009, allow-negative toggle persists, detail pick update, ship/receive TR-20261213-0010 (id 22) Shipped→Received, PO #15 Receive pick list panel, stock dashboard select - **PASS**
+   - Front health: landing-version OK; home/health 200; `pos-front` no TS/NG compile errors in window - **PASS**
+   - Docs gate: `docs/0061` documents transfers, pick lists, `inventory_allow_negative_stock` - **PASS**
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Warehouse transfers feel complete for the MVP slice: lifecycle, pick lists, and the negative-stock guard all behave as documented. Staff can create and finish a transfer in the UI and open a receive pick list on an approved PO without friction. Promote can wait for the normal cadence.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/login?tenant=1
+   2. http://127.0.0.1:14202/dashboard
+   3. http://127.0.0.1:14202/catalog-inventory
+   4. http://127.0.0.1:14202/inventory/transfers
+   5. http://127.0.0.1:14202/inventory/transfers/21
+   6. http://127.0.0.1:14202/inventory/transfers/22
+   7. http://127.0.0.1:14202/inventory/purchase-orders/15
+   8. http://127.0.0.1:14202/inventory/stock
+   9. http://127.0.0.1:14202/ (landing smoke)
+   10. http://127.0.0.1:14202/api/health
+8. **Relevant log excerpts:**
+   - pytest: `11 passed, 2 warnings in 3.90s`
+   - migrate: `20261213214000_warehouse_transfers.sql (… status: applied)`
+   - pos-back: `POST /inventory/transfers/22/ship status=200`; `POST /inventory/transfers/22/receive status=200`; `PUT /inventory/transfers/22/pick-list status=200`
+   - pos-front: no `error TS` / `NG*` / bundle failures in `--since 40m`
+   - landing: `RESULT: Landing version OK; demo restaurant card OK; demo login (tenant=1) OK; sidebar nav OK.`
