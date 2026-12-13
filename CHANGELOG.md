@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.73] - 2026-12-13
+
+### Added
+
+- **Satisfecho Delivery maps + auto-assign (#593):** Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates exist (no paid map API key). Tenant setting `delivery_auto_assign_enabled` (default off) assigns the least-busy courier on staff create or after public pay; Edit delivery still overrides. Drop-off lat/lng persist on the order; public track stays status-only.
+
 ### Changed
 
 - **Marketing home mobile lab (#599):** Recorded a 2026-12-13 production Lighthouse run on `satisfecho.de` (Performance 93, LCP 3.1 s, CLS 0). The 2026-12-06 baseline stays in the docs. LCP is still above 2.5 s.

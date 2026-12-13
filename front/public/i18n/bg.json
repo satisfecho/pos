@@ -1173,7 +1173,8 @@
     "COMBINE_SUCCESS": "Обединено в поръчка #{{id}}. Отворете Плати сега.",
     "COMBINE_FAILED": "Неуспешно обединяване на поръчките на масата",
     "PRINT_POPUP_BLOCKED": "Разрешете изскачащите прозорци, за да отпечатате фактурата, и опитайте отново.",
-    "PRINT_BRIDGE_ALSO_SENT": "Също поставено на опашката на печатния агент."
+    "PRINT_BRIDGE_ALSO_SENT": "Също поставено на опашката на печатния агент.",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
   },
   "CUSTOMERS": {
     "TITLE": "Клиенти (фактура)",
@@ -2890,7 +2891,10 @@
     "STOREFRONT_NAV_HINT": "Изберете допълнителните страници в навигацията на потвърдения домейн.",
     "STOREFRONT_NAV_ABOUT": "Страница За нас (описание на ресторанта)",
     "STOREFRONT_NAV_BOOK": "Резервирай маса",
-    "STOREFRONT_NAV_WAITLIST": "Лист на чакащи"
+    "STOREFRONT_NAV_WAITLIST": "Лист на чакащи",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",
@@ -4356,5 +4360,11 @@
     "CTA_WAITLIST": "Лист на чакащи",
     "ABOUT_TITLE": "За нас",
     "ABOUT_EMPTY": "Този ресторант още няма описание."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

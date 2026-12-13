@@ -184,6 +184,118 @@ class TestSatisfechoDeliveryOrders(PgClientTestCase):
         self.assertIn(self.courier.id, ids)
         self.assertNotIn(self.owner.id, ids)
 
+    def test_auto_assign_off_by_default(self) -> None:
+        h = _bearer_headers(self.owner)
+        r = self.client.post(
+            "/orders/satisfecho-delivery",
+            headers=h,
+            json={
+                "items": [{"product_id": self.product.id, "quantity": 1}],
+                "delivery_address": "Calle Auto 1",
+            },
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertIsNone(r.json()["courier_user_id"])
+
+    def test_auto_assign_picks_least_busy_courier(self) -> None:
+        courier2 = models.User(
+            email="sd-courier2@test.local",
+            hashed_password=security.get_password_hash("secret"),
+            full_name="Courier Two",
+            tenant_id=self.tenant.id,
+            role=models.UserRole.courier,
+        )
+        self.session.add(courier2)
+        self.tenant.delivery_auto_assign_enabled = True
+        self.session.add(self.tenant)
+        # Give first courier an open delivery so second is preferred.
+        busy = models.Order(
+            tenant_id=self.tenant.id,
+            table_id=None,
+            status=models.OrderStatus.ready,
+            order_channel=models.OrderChannel.satisfecho_delivery,
+            delivery_address="Busy Address",
+            courier_user_id=self.courier.id,
+            created_at=datetime.now(timezone.utc),
+        )
+        self.session.add(busy)
+        self.session.flush()
+        self.session.add(
+            models.OrderItem(
+                order_id=busy.id,
+                product_id=self.product.id,
+                product_name=self.product.name,
+                quantity=1,
+                price_cents=self.product.price_cents,
+            )
+        )
+        self.session.commit()
+        self.session.refresh(courier2)
+
+        h = _bearer_headers(self.owner)
+        r = self.client.post(
+            "/orders/satisfecho-delivery",
+            headers=h,
+            json={
+                "items": [{"product_id": self.product.id, "quantity": 1}],
+                "delivery_address": "Calle Auto 2",
+                "delivery_latitude": 40.4168,
+                "delivery_longitude": -3.7038,
+            },
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["courier_user_id"], courier2.id)
+        self.assertAlmostEqual(data["delivery_latitude"], 40.4168, places=4)
+        self.assertAlmostEqual(data["delivery_longitude"], -3.7038, places=4)
+
+        # Manual override still works.
+        r_upd = self.client.put(
+            f"/orders/{data['id']}/delivery",
+            headers=h,
+            json={"courier_user_id": self.courier.id},
+        )
+        self.assertEqual(r_upd.status_code, 200, r_upd.text)
+        self.assertEqual(r_upd.json()["courier_user_id"], self.courier.id)
+
+    def test_courier_detail_includes_map_coords(self) -> None:
+        self.tenant.latitude = 40.42
+        self.tenant.longitude = -3.70
+        self.session.add(self.tenant)
+        order = models.Order(
+            tenant_id=self.tenant.id,
+            table_id=None,
+            status=models.OrderStatus.pending,
+            order_channel=models.OrderChannel.satisfecho_delivery,
+            delivery_address="Plaza Mayor 1",
+            delivery_latitude=40.415,
+            delivery_longitude=-3.707,
+            courier_user_id=self.courier.id,
+            created_at=datetime.now(timezone.utc),
+        )
+        self.session.add(order)
+        self.session.flush()
+        self.session.add(
+            models.OrderItem(
+                order_id=order.id,
+                product_id=self.product.id,
+                product_name=self.product.name,
+                quantity=1,
+                price_cents=self.product.price_cents,
+            )
+        )
+        self.session.commit()
+        self.session.refresh(order)
+
+        h = _bearer_headers(self.courier)
+        r = self.client.get(f"/courier/orders/{order.id}", headers=h)
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertAlmostEqual(data["delivery_latitude"], 40.415, places=4)
+        self.assertAlmostEqual(data["delivery_longitude"], -3.707, places=4)
+        self.assertAlmostEqual(data["pickup_latitude"], 40.42, places=4)
+        self.assertAlmostEqual(data["pickup_longitude"], -3.70, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -596,7 +596,8 @@
     "COMBINE_SUCCESS": "تم الدمج في الطلب #{{id}}. افتح ادفع الآن.",
     "COMBINE_FAILED": "تعذر دمج طلبات الطاولة",
     "PRINT_POPUP_BLOCKED": "اسمح بالنوافذ المنبثقة لطباعة الفاتورة ثم أعد المحاولة.",
-    "PRINT_BRIDGE_ALSO_SENT": "أُضيف أيضاً إلى طابور وكيل الطباعة."
+    "PRINT_BRIDGE_ALSO_SENT": "أُضيف أيضاً إلى طابور وكيل الطباعة.",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",
@@ -3203,7 +3204,10 @@
     "STOREFRONT_NAV_HINT": "اختر الصفحات الإضافية في تنقل نطاقك المُتحقق منه.",
     "STOREFRONT_NAV_ABOUT": "صفحة حول (وصف المطعم)",
     "STOREFRONT_NAV_BOOK": "احجز طاولة",
-    "STOREFRONT_NAV_WAITLIST": "قائمة الانتظار"
+    "STOREFRONT_NAV_WAITLIST": "قائمة الانتظار",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",
@@ -4325,5 +4329,11 @@
     "CTA_WAITLIST": "قائمة الانتظار",
     "ABOUT_TITLE": "من نحن",
     "ABOUT_EMPTY": "لم يضف هذا المطعم وصفًا بعد."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

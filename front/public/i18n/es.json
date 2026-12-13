@@ -1173,7 +1173,8 @@
     "COMBINE_SUCCESS": "Unido en el pedido #{{id}}. Abra Pagar ahora para cobrar.",
     "COMBINE_FAILED": "No se pudieron unir los pedidos de la mesa",
     "PRINT_POPUP_BLOCKED": "Permite ventanas emergentes para imprimir la factura e inténtalo de nuevo.",
-    "PRINT_BRIDGE_ALSO_SENT": "También encolado en el agente de impresión."
+    "PRINT_BRIDGE_ALSO_SENT": "También encolado en el agente de impresión.",
+    "COURIER_OVERRIDE_HINT": "La selección manual de repartidor siempre prevalece sobre la asignación automática."
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",
@@ -2890,7 +2891,10 @@
     "STOREFRONT_NAV_HINT": "Elige qué páginas extra aparecen en la navegación de tu dominio verificado.",
     "STOREFRONT_NAV_ABOUT": "Página Sobre nosotros (usa la descripción del restaurante)",
     "STOREFRONT_NAV_BOOK": "Reservar mesa",
-    "STOREFRONT_NAV_WAITLIST": "Lista de espera"
+    "STOREFRONT_NAV_WAITLIST": "Lista de espera",
+    "DELIVERY_AUTO_ASSIGN": "Asignar repartidor automáticamente",
+    "DELIVERY_AUTO_ASSIGN_HINT": "Si está activo, los pedidos de entrega sin repartidor (creación del personal o pago público) reciben el repartidor con menos pedidos abiertos. El personal puede cambiarlo o quitarlo después.",
+    "DELIVERY_MAP_HINT": "Las vistas de personal y repartidor muestran un mapa de OpenStreetMap cuando hay coordenadas del restaurante o del destino. No hace falta una clave de API de mapas de pago. El seguimiento público sigue solo con estado (sin mapa)."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",
@@ -4356,5 +4360,11 @@
     "CTA_WAITLIST": "Lista de espera",
     "ABOUT_TITLE": "Sobre nosotros",
     "ABOUT_EMPTY": "Este restaurante aún no ha añadido una descripción."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Mapa de entrega",
+    "OPEN_OSM": "Abrir en OpenStreetMap",
+    "OPEN_PICKUP": "Abrir recogida en OpenStreetMap",
+    "OPEN_DROPOFF": "Abrir entrega en OpenStreetMap"
   }
 }

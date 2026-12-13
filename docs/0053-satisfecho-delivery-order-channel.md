@@ -10,6 +10,7 @@ Staff can mark orders as **Satisfecho Delivery** (own channel, not Glovo/Uber). 
 | `delivery_address` | Drop-off address (nullable; required for Satisfecho create) |
 | `customer_phone` | E.164 phone (nullable; **required** on public create) |
 | `courier_user_id` | Optional FK to a `courier` user on the same tenant |
+| `delivery_latitude` / `delivery_longitude` | Optional drop-off coords for staff/courier maps (#593); not on public track |
 | `notes` | Reused as delivery notes (courier `delivery_notes`) |
 
 Marketplace orders still use `delivery_integration_id` / `external_order_ref`; create path sets `order_channel=marketplace`. Satisfecho Delivery does **not** set `delivery_integration_id`; `table_id` is null.
@@ -52,8 +53,13 @@ Staff configure under **Settings → Payments → Satisfecho Delivery** (also vi
 | `delivery_fee_cents` | Flat fee added to public (and staff) Satisfecho Delivery create totals / payment intents (default `0`) |
 | `delivery_postal_codes` | Optional JSON array of allowed postal codes; when set, public create requires a matching `postal_code` |
 | `delivery_radius_meters` | Optional max distance from tenant `latitude`/`longitude`; when set with coords, public create requires `delivery_latitude`/`delivery_longitude` |
+| `delivery_auto_assign_enabled` | When `true`, auto-assign a courier if none is set on staff create or after public pay (`publish_satisfecho_delivery_order`). Default `false`. Rule: least open assigned delivery load, then lowest user id. Staff **Edit delivery** courier dropdown always overrides. |
 
 `Order.delivery_fee_cents` stores the fee snapshot at create time. Guest payment amounts = line items + that fee.
+
+### Maps (#593)
+
+Staff (`/staff/orders` edit delivery) and courier (`/courier/orders/{id}`) show an **OpenStreetMap** embed when restaurant and/or drop-off coordinates exist. No paid map API key; provider is OSM embed only. Public `/delivery/.../track` stays coarse status polling without maps or extra PII.
 
 Public helpers:
 
@@ -64,7 +70,7 @@ Customer track statuses: `awaiting_payment` → `received` → `preparing` → `
 
 `public_order_token` lifetime is **24 hours** (covers pay + track). Unpaid public checkout TTL cleanup remains **2 hours**.
 
-Maps UI and automatic courier matching remain out of scope until [#593](https://github.com/satisfecho/pos/issues/593). Aggregator Uber Eats is [#587](https://github.com/satisfecho/pos/issues/587).
+Maps UI (staff/courier OSM embed) and automatic courier matching (`delivery_auto_assign_enabled`) shipped in [#593](https://github.com/satisfecho/pos/issues/593). Aggregator Uber Eats is [#587](https://github.com/satisfecho/pos/issues/587).
 
 ## Courier status actions
 

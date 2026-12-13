@@ -1173,7 +1173,8 @@
     "COMBINE_SUCCESS": "Verbunden zu Bestellung #{{id}}. Mit Jetzt zahlen abschließen.",
     "COMBINE_FAILED": "Tischbestellungen konnten nicht verbunden werden",
     "PRINT_POPUP_BLOCKED": "Pop-ups erlauben, um die Rechnung zu drucken, und erneut versuchen.",
-    "PRINT_BRIDGE_ALSO_SENT": "Zusätzlich in der Druckwarteschlange des Agents."
+    "PRINT_BRIDGE_ALSO_SENT": "Zusätzlich in der Druckwarteschlange des Agents.",
+    "COURIER_OVERRIDE_HINT": "Manuelle Kurierauswahl hat Vorrang vor Auto-Zuweisung."
   },
   "CUSTOMERS": {
     "TITLE": "Kunden (Rechnung)",
@@ -2831,7 +2832,10 @@
     "STOREFRONT_NAV_HINT": "Wähle, welche Extra-Seiten in der Storefront-Navigation auf deiner verifizierten Domain erscheinen.",
     "STOREFRONT_NAV_ABOUT": "Über-uns-Seite (Restaurantbeschreibung)",
     "STOREFRONT_NAV_BOOK": "Tisch reservieren",
-    "STOREFRONT_NAV_WAITLIST": "Warteliste"
+    "STOREFRONT_NAV_WAITLIST": "Warteliste",
+    "DELIVERY_AUTO_ASSIGN": "Kurier automatisch zuweisen",
+    "DELIVERY_AUTO_ASSIGN_HINT": "Wenn aktiv, erhalten Lieferungen ohne Kurier (Personal-Erstellung oder bezahlte öffentliche Bestellungen) den Kurier mit den wenigsten offenen Aufträgen. Personal kann danach jederzeit ändern oder entfernen.",
+    "DELIVERY_MAP_HINT": "Personal- und Kurieransichten zeigen eine OpenStreetMap-Einbettung, wenn Restaurant- oder Zustellkoordinaten vorhanden sind. Kein kostenpflichtiger Karten-API-Schlüssel nötig. Öffentliche Sendungsverfolgung bleibt nur Status (keine Karte)."
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",
@@ -4356,5 +4360,11 @@
     "CTA_WAITLIST": "Warteliste",
     "ABOUT_TITLE": "Über uns",
     "ABOUT_EMPTY": "Dieses Restaurant hat noch keine Beschreibung hinterlegt."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Lieferkarte",
+    "OPEN_OSM": "In OpenStreetMap öffnen",
+    "OPEN_PICKUP": "Abholung in OpenStreetMap öffnen",
+    "OPEN_DROPOFF": "Zustellung in OpenStreetMap öffnen"
   }
 }

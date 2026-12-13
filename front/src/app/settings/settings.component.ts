@@ -2495,6 +2495,19 @@ import {
                     ></textarea>
                     <p class="hint">{{ 'SETTINGS.DELIVERY_POSTAL_CODES_HINT' | translate }}</p>
                   </div>
+                  <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input
+                        type="checkbox"
+                        id="delivery_auto_assign_enabled"
+                        [(ngModel)]="formData.delivery_auto_assign_enabled"
+                        name="delivery_auto_assign_enabled"
+                      />
+                      {{ 'SETTINGS.DELIVERY_AUTO_ASSIGN' | translate }}
+                    </label>
+                    <p class="hint">{{ 'SETTINGS.DELIVERY_AUTO_ASSIGN_HINT' | translate }}</p>
+                  </div>
+                  <p class="hint">{{ 'SETTINGS.DELIVERY_MAP_HINT' | translate }}</p>
 
                   <div class="divider"></div>
                   <app-delivery-integrations-settings />
@@ -4860,6 +4873,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     delivery_fee_cents: 0,
     delivery_radius_meters: null,
     delivery_postal_codes: null,
+    delivery_auto_assign_enabled: false,
     latitude: null,
     longitude: null,
     location_radius_meters: 100,
@@ -5257,6 +5271,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
           delivery_fee_cents: settings.delivery_fee_cents ?? 0,
           delivery_radius_meters: settings.delivery_radius_meters ?? null,
           delivery_postal_codes: this.formatDeliveryPostalCodesForForm(settings.delivery_postal_codes),
+          delivery_auto_assign_enabled: !!settings.delivery_auto_assign_enabled,
           latitude: settings.latitude ?? null,
           longitude: settings.longitude ?? null,
           location_radius_meters: settings.location_radius_meters ?? 100,
@@ -6642,6 +6657,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     updateData.post_visit_thank_you_email_enabled =
       this.formData.post_visit_thank_you_email_enabled ?? false;
     updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;
+    updateData.delivery_auto_assign_enabled =
+      this.formData.delivery_auto_assign_enabled ?? false;
     updateData.daily_owner_digest_send_time =
       (this.formData.daily_owner_digest_send_time || '07:00').trim() || '07:00';
     updateData.daily_owner_digest_include_unpaid =

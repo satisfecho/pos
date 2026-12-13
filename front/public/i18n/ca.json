@@ -1316,7 +1316,8 @@
     "COMBINE_SUCCESS": "Unit al comanda #{{id}}. Obriu Paga ara.",
     "COMBINE_FAILED": "No s'han pogut unir les comandes de la taula",
     "PRINT_POPUP_BLOCKED": "Permet finestres emergents per imprimir la factura i torna-ho a provar.",
-    "PRINT_BRIDGE_ALSO_SENT": "També encuat a l’agent d’impressió."
+    "PRINT_BRIDGE_ALSO_SENT": "També encuat a l’agent d’impressió.",
+    "COURIER_OVERRIDE_HINT": "La selecció manual de repartidor sempre preval sobre l'assignació automàtica."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",
@@ -3033,7 +3034,10 @@
     "STOREFRONT_NAV_HINT": "Tria quines pàgines extra es mostren a la navegació del teu domini verificat.",
     "STOREFRONT_NAV_ABOUT": "Pàgina Sobre nosaltres (descripció del restaurant)",
     "STOREFRONT_NAV_BOOK": "Reservar taula",
-    "STOREFRONT_NAV_WAITLIST": "Llista d'espera"
+    "STOREFRONT_NAV_WAITLIST": "Llista d'espera",
+    "DELIVERY_AUTO_ASSIGN": "Assignar repartidor automàticament",
+    "DELIVERY_AUTO_ASSIGN_HINT": "Si està actiu, els enviaments sense repartidor (creació del personal o pagament públic) reben el repartidor amb menys comandes obertes. El personal sempre pot canviar-lo o treure'l després.",
+    "DELIVERY_MAP_HINT": "Les vistes de personal i repartidor mostren un mapa d'OpenStreetMap quan hi ha coordenades del restaurant o del destí. No cal cap clau d'API de mapes de pagament. El seguiment públic segueix només amb estat (sense mapa)."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
@@ -4356,5 +4360,11 @@
     "CTA_WAITLIST": "Llista d'espera",
     "ABOUT_TITLE": "Sobre nosaltres",
     "ABOUT_EMPTY": "Aquest restaurant encara no ha afegit una descripció."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Mapa de lliurament",
+    "OPEN_OSM": "Obrir a OpenStreetMap",
+    "OPEN_PICKUP": "Obrir recollida a OpenStreetMap",
+    "OPEN_DROPOFF": "Obrir lliurament a OpenStreetMap"
   }
 }

@@ -1173,7 +1173,8 @@
     "COMBINE_SUCCESS": "Fusionné dans la commande #{{id}}. Ouvrez Payer maintenant.",
     "COMBINE_FAILED": "Impossible de fusionner les commandes de la table",
     "PRINT_POPUP_BLOCKED": "Autorisez les pop-ups pour imprimer la facture, puis réessayez.",
-    "PRINT_BRIDGE_ALSO_SENT": "Également mis en file sur l’agent d’impression."
+    "PRINT_BRIDGE_ALSO_SENT": "Également mis en file sur l’agent d’impression.",
+    "COURIER_OVERRIDE_HINT": "La sélection manuelle du livreur remplace toujours l'assignation automatique."
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Facture)",
@@ -2837,7 +2838,10 @@
     "STOREFRONT_NAV_HINT": "Choisissez les pages extra dans la navigation de votre domaine vérifié.",
     "STOREFRONT_NAV_ABOUT": "Page À propos (description du restaurant)",
     "STOREFRONT_NAV_BOOK": "Réserver une table",
-    "STOREFRONT_NAV_WAITLIST": "Liste d'attente"
+    "STOREFRONT_NAV_WAITLIST": "Liste d'attente",
+    "DELIVERY_AUTO_ASSIGN": "Assigner le livreur automatiquement",
+    "DELIVERY_AUTO_ASSIGN_HINT": "Si activé, les livraisons sans livreur (création staff ou paiement public) reçoivent le livreur avec le moins de courses ouvertes. Le staff peut toujours modifier ou retirer ensuite.",
+    "DELIVERY_MAP_HINT": "Les vues staff et livreur affichent une carte OpenStreetMap lorsque les coordonnées restaurant ou livraison sont disponibles. Aucune clé API cartographique payante. Le suivi public reste statut uniquement (pas de carte)."
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",
@@ -4356,5 +4360,11 @@
     "CTA_WAITLIST": "Liste d'attente",
     "ABOUT_TITLE": "À propos",
     "ABOUT_EMPTY": "Ce restaurant n'a pas encore ajouté de description."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Carte de livraison",
+    "OPEN_OSM": "Ouvrir dans OpenStreetMap",
+    "OPEN_PICKUP": "Ouvrir le retrait dans OpenStreetMap",
+    "OPEN_DROPOFF": "Ouvrir la livraison dans OpenStreetMap"
   }
 }

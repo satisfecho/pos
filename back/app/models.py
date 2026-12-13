@@ -254,6 +254,8 @@ class Tenant(SQLModel, table=True):
     delivery_postal_codes: str | None = Field(
         default=None
     )  # JSON array of allowed postal codes, e.g. ["28001","28002"]
+    # Auto-assign courier when creating/paying Satisfecho Delivery with no courier (#593)
+    delivery_auto_assign_enabled: bool = Field(default=False)
 
     # Public careers / "Trabaja con nosotros" (#447); default off
     careers_enabled: bool = Field(default=False)
@@ -1733,6 +1735,9 @@ class Order(TenantMixin, table=True):
     customer_phone: str | None = Field(default=None, max_length=40)
     courier_user_id: int | None = Field(default=None, foreign_key="user.id", index=True)
     delivery_fee_cents: int = Field(default=0)  # Snapshot of tenant delivery fee at create
+    # Drop-off coords for staff/courier maps (#593); not exposed on public track
+    delivery_latitude: float | None = Field(default=None)
+    delivery_longitude: float | None = Field(default=None)
     # Floor/terrace surcharge snapshotted when paid; while unpaid, payable uses live floor % (#482)
     floor_surcharge_cents: int = Field(default=0)
     floor_surcharge_percent: int = Field(default=0)
@@ -2293,6 +2298,8 @@ class SatisfechoDeliveryOrderCreate(SQLModel):
     customer_name: str | None = None
     notes: str | None = None  # delivery notes (stored on Order.notes)
     courier_user_id: int | None = None
+    delivery_latitude: float | None = None
+    delivery_longitude: float | None = None
 
 
 class PublicSatisfechoDeliveryOrderCreate(SQLModel):
@@ -2316,6 +2323,8 @@ class OrderDeliveryUpdate(SQLModel):
     customer_name: str | None = None
     notes: str | None = None
     courier_user_id: int | None = None
+    delivery_latitude: float | None = None
+    delivery_longitude: float | None = None
 
 
 class OrderStatusUpdate(SQLModel):
@@ -2582,6 +2591,7 @@ class TenantUpdate(SQLModel):
     delivery_fee_cents: int | None = None
     delivery_radius_meters: int | None = None
     delivery_postal_codes: str | None = None  # JSON array string or empty to clear
+    delivery_auto_assign_enabled: bool | None = None
 
     # Public Google / Maps review link (shown on feedback thank-you page)
     public_google_review_url: str | None = None

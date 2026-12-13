@@ -1971,6 +1971,8 @@ def create_public_satisfecho_delivery_order(
         courier_user_id=None,
         notify_kitchen=False,
         delivery_fee_cents=fee,
+        delivery_latitude=body.delivery_latitude,
+        delivery_longitude=body.delivery_longitude,
     )
     if not order:
         detail = outcome.get("detail", "create_failed")
@@ -5949,6 +5951,10 @@ def update_tenant_settings(
         if fee < 0:
             raise HTTPException(status_code=400, detail="delivery_fee_cents must be non-negative")
         tenant.delivery_fee_cents = fee
+    if tenant_update.delivery_auto_assign_enabled is not None:
+        tenant.delivery_auto_assign_enabled = bool(
+            tenant_update.delivery_auto_assign_enabled
+        )
     if tenant_update.delivery_radius_meters is not None:
         r = int(tenant_update.delivery_radius_meters)
         if r < 0:
@@ -8771,11 +8777,15 @@ def _courier_load_delivery_order(
     ).first()
 
 
-def _courier_pickup_context(session: Session, tenant_id: int) -> tuple[str | None, str | None]:
+def _courier_pickup_context(
+    session: Session, tenant_id: int
+) -> tuple[str | None, str | None, float | None, float | None]:
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
-        return None, None
-    return tenant.name, tenant.address
+        return None, None, None, None
+    lat = float(tenant.latitude) if tenant.latitude is not None else None
+    lon = float(tenant.longitude) if tenant.longitude is not None else None
+    return tenant.name, tenant.address, lat, lon
 
 
 def _courier_order_base_query(tenant_id: int):
@@ -8809,6 +8819,8 @@ def _serialize_courier_order_summary(
     *,
     pickup_name: str | None,
     pickup_address: str | None,
+    pickup_latitude: float | None = None,
+    pickup_longitude: float | None = None,
     courier_user_id: int | None = None,
 ) -> dict:
     all_items = session.exec(
@@ -8819,6 +8831,8 @@ def _serialize_courier_order_summary(
         return {}
     status = _courier_effective_order_status(order, all_items)
     total_cents = order_pay_svc.order_due_cents(session, order, include_tip=True)
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     row = {
         "id": order.id,
         "status": status.value,
@@ -8827,7 +8841,11 @@ def _serialize_courier_order_summary(
         "item_summary": _courier_item_summary(all_items),
         "pickup_name": pickup_name,
         "pickup_address": pickup_address,
+        "pickup_latitude": pickup_latitude,
+        "pickup_longitude": pickup_longitude,
         "delivery_address": getattr(order, "delivery_address", None),
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
         "customer_phone": getattr(order, "customer_phone", None),
         "courier_user_id": getattr(order, "courier_user_id", None),
         "order_channel": _order_channel_value(order),
@@ -8846,6 +8864,8 @@ def _serialize_courier_order_detail(
     *,
     pickup_name: str | None,
     pickup_address: str | None,
+    pickup_latitude: float | None = None,
+    pickup_longitude: float | None = None,
     courier_user_id: int | None = None,
 ) -> dict:
     all_items = session.exec(
@@ -8865,6 +8885,8 @@ def _serialize_courier_order_detail(
         }
         for item in active_items
     ]
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     detail = {
         "id": order.id,
         "status": status.value,
@@ -8873,8 +8895,12 @@ def _serialize_courier_order_detail(
         "item_summary": _courier_item_summary(all_items),
         "pickup_name": pickup_name,
         "pickup_address": pickup_address,
+        "pickup_latitude": pickup_latitude,
+        "pickup_longitude": pickup_longitude,
         "delivery_notes": order.notes,
         "delivery_address": getattr(order, "delivery_address", None),
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
         "customer_phone": getattr(order, "customer_phone", None),
         "order_channel": _order_channel_value(order),
         "courier_user_id": getattr(order, "courier_user_id", None),
@@ -8901,7 +8927,9 @@ def courier_list_orders(
     """
     tenant_id = current_user.tenant_id
     assert tenant_id is not None
-    pickup_name, pickup_address = _courier_pickup_context(session, tenant_id)
+    pickup_name, pickup_address, pickup_lat, pickup_lon = _courier_pickup_context(
+        session, tenant_id
+    )
     orders = session.exec(_courier_order_base_query(tenant_id)).all()
     result: list[dict] = []
     for order in orders:
@@ -8910,6 +8938,8 @@ def courier_list_orders(
             order,
             pickup_name=pickup_name,
             pickup_address=pickup_address,
+            pickup_latitude=pickup_lat,
+            pickup_longitude=pickup_lon,
             courier_user_id=current_user.id,
         )
         if row:
@@ -8929,12 +8959,16 @@ def courier_get_order(
     order = _courier_load_delivery_order(session, tenant_id, order_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    pickup_name, pickup_address = _courier_pickup_context(session, tenant_id)
+    pickup_name, pickup_address, pickup_lat, pickup_lon = _courier_pickup_context(
+        session, tenant_id
+    )
     detail = _serialize_courier_order_detail(
         session,
         order,
         pickup_name=pickup_name,
         pickup_address=pickup_address,
+        pickup_latitude=pickup_lat,
+        pickup_longitude=pickup_lon,
         courier_user_id=current_user.id,
     )
     if not detail:
@@ -9017,12 +9051,16 @@ def courier_order_action(
         table_id=order.table_id,
     )
 
-    pickup_name, pickup_address = _courier_pickup_context(session, tenant_id)
+    pickup_name, pickup_address, pickup_lat, pickup_lon = _courier_pickup_context(
+        session, tenant_id
+    )
     detail = _serialize_courier_order_detail(
         session,
         order,
         pickup_name=pickup_name,
         pickup_address=pickup_address,
+        pickup_latitude=pickup_lat,
+        pickup_longitude=pickup_lon,
         courier_user_id=current_user.id,
     )
     if not detail:
@@ -16809,6 +16847,8 @@ def create_satisfecho_delivery_order_endpoint(
         customer_name=body.customer_name,
         notes=body.notes,
         courier_user_id=body.courier_user_id,
+        delivery_latitude=body.delivery_latitude,
+        delivery_longitude=body.delivery_longitude,
     )
     if not order:
         detail = outcome.get("detail", "create_failed")
@@ -16822,6 +16862,8 @@ def create_satisfecho_delivery_order_endpoint(
             raise HTTPException(status_code=400, detail=f"Product not found: {detail.split(':', 1)[-1]}")
         raise HTTPException(status_code=400, detail=str(detail))
 
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     return {
         "id": order.id,
         "status": order.status.value,
@@ -16831,6 +16873,8 @@ def create_satisfecho_delivery_order_endpoint(
         "customer_name": order.customer_name,
         "notes": order.notes,
         "courier_user_id": order.courier_user_id,
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
         "table_id": order.table_id,
         "created_at": order.created_at.isoformat() if order.created_at else None,
     }
@@ -16898,10 +16942,40 @@ def update_order_delivery(
                     detail="courier_user_id must be a courier in this tenant",
                 )
             order.courier_user_id = cid
+    if "delivery_latitude" in updates or "delivery_longitude" in updates:
+        from app.delivery_order_service import _normalize_delivery_coords
+
+        lat_in = updates.get(
+            "delivery_latitude", getattr(order, "delivery_latitude", None)
+        )
+        lon_in = updates.get(
+            "delivery_longitude", getattr(order, "delivery_longitude", None)
+        )
+        # Explicit null clears both; partial updates require a valid pair.
+        if (
+            ("delivery_latitude" in updates and updates["delivery_latitude"] is None)
+            or (
+                "delivery_longitude" in updates
+                and updates["delivery_longitude"] is None
+            )
+        ):
+            order.delivery_latitude = None
+            order.delivery_longitude = None
+        else:
+            lat, lon = _normalize_delivery_coords(lat_in, lon_in)
+            if lat is None or lon is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="delivery_latitude and delivery_longitude must be a valid pair",
+                )
+            order.delivery_latitude = lat
+            order.delivery_longitude = lon
 
     session.add(order)
     session.commit()
     session.refresh(order)
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     return {
         "id": order.id,
         "order_channel": _order_channel_value(order),
@@ -16910,6 +16984,8 @@ def update_order_delivery(
         "customer_name": order.customer_name,
         "notes": order.notes,
         "courier_user_id": order.courier_user_id,
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
     }
 
 
@@ -17119,6 +17195,26 @@ def list_orders(
             "delivery_address": getattr(order, "delivery_address", None),
             "customer_phone": getattr(order, "customer_phone", None),
             "courier_user_id": getattr(order, "courier_user_id", None),
+            "delivery_latitude": (
+                float(order.delivery_latitude)
+                if getattr(order, "delivery_latitude", None) is not None
+                else None
+            ),
+            "delivery_longitude": (
+                float(order.delivery_longitude)
+                if getattr(order, "delivery_longitude", None) is not None
+                else None
+            ),
+            "restaurant_latitude": (
+                float(tenant_row.latitude)
+                if tenant_row is not None and tenant_row.latitude is not None
+                else None
+            ),
+            "restaurant_longitude": (
+                float(tenant_row.longitude)
+                if tenant_row is not None and tenant_row.longitude is not None
+                else None
+            ),
             "delivery_integration_id": getattr(order, "delivery_integration_id", None),
             "external_order_ref": getattr(order, "external_order_ref", None),
             "items": order_items_json,

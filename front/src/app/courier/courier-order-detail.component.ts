@@ -2,11 +2,12 @@ import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiService, CourierOrderAction, CourierOrderDetail } from '../services/api.service';
+import { DeliveryMapEmbedComponent } from '../shared/delivery-map-embed.component';
 
 @Component({
   selector: 'app-courier-order-detail',
   standalone: true,
-  imports: [TranslateModule, RouterLink],
+  imports: [TranslateModule, RouterLink, DeliveryMapEmbedComponent],
   template: `
     <div class="courier-page">
       <header class="courier-header">
@@ -71,6 +72,10 @@ import { ApiService, CourierOrderAction, CourierOrderDetail } from '../services/
           @if (order()!.external_order_ref) {
             <p class="courier-muted">{{ 'COURIER_ORDERS.EXTERNAL_REF' | translate }}: {{ order()!.external_order_ref }}</p>
           }
+          <app-delivery-map-embed
+            [delivery]="deliveryPoint()"
+            [pickup]="pickupPoint()"
+          />
         </section>
 
         <section class="courier-card">
@@ -267,6 +272,32 @@ export class CourierOrderDetailComponent implements OnInit {
   });
 
   canReject = computed(() => this.allowed().has('reject'));
+
+  deliveryPoint = computed(() => {
+    const o = this.order();
+    if (
+      o?.delivery_latitude == null ||
+      o?.delivery_longitude == null ||
+      !Number.isFinite(o.delivery_latitude) ||
+      !Number.isFinite(o.delivery_longitude)
+    ) {
+      return null;
+    }
+    return { lat: o.delivery_latitude, lon: o.delivery_longitude };
+  });
+
+  pickupPoint = computed(() => {
+    const o = this.order();
+    if (
+      o?.pickup_latitude == null ||
+      o?.pickup_longitude == null ||
+      !Number.isFinite(o.pickup_latitude) ||
+      !Number.isFinite(o.pickup_longitude)
+    ) {
+      return null;
+    }
+    return { lat: o.pickup_latitude, lon: o.pickup_longitude };
+  });
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));

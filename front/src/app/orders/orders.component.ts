@@ -28,6 +28,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
+import { DeliveryMapEmbedComponent } from '../shared/delivery-map-embed.component';
 import { OfflineCashSaleComponent } from './offline-cash-sale.component';
 import { OrderPaymentModalComponent } from './order-payment-modal.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -54,7 +55,7 @@ ModuleRegistry.registerModules([
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent],
+  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent, DeliveryMapEmbedComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>
@@ -1234,7 +1235,12 @@ ModuleRegistry.registerModules([
                       <option [ngValue]="c.id">{{ c.full_name || c.email }}</option>
                     }
                   </select>
+                  <p class="hint">{{ 'ORDERS.COURIER_OVERRIDE_HINT' | translate }}</p>
                 </div>
+                <app-delivery-map-embed
+                  [delivery]="editDeliveryMapPoint()"
+                  [pickup]="editDeliveryPickupPoint()"
+                />
               </div>
               <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" (click)="closeEditDeliveryModal()">{{ 'COMMON.CANCEL' | translate }}</button>
@@ -2581,6 +2587,33 @@ export class OrdersComponent implements OnInit, OnDestroy {
   deliveryDraftItems: { product_id: number; name: string; quantity: number }[] = [];
   deliveryAddProductId: number | null = null;
   deliveryAddQuantity = 1;
+
+  editDeliveryMapPoint = computed(() => {
+    const o = this.editDeliveryOrder();
+    if (
+      o?.delivery_latitude == null ||
+      o?.delivery_longitude == null ||
+      !Number.isFinite(o.delivery_latitude) ||
+      !Number.isFinite(o.delivery_longitude)
+    ) {
+      return null;
+    }
+    return { lat: o.delivery_latitude, lon: o.delivery_longitude };
+  });
+
+  editDeliveryPickupPoint = computed(() => {
+    const o = this.editDeliveryOrder();
+    if (
+      o?.restaurant_latitude == null ||
+      o?.restaurant_longitude == null ||
+      !Number.isFinite(o.restaurant_latitude) ||
+      !Number.isFinite(o.restaurant_longitude)
+    ) {
+      return null;
+    }
+    return { lat: o.restaurant_latitude, lon: o.restaurant_longitude };
+  });
+
   orderToMarkPaid = signal<Order | null>(null);
   /** When true, payment modal confirms finish (deliver all + pay) instead of pay-only. */
   paymentModalFinishMode = signal(false);
@@ -3303,6 +3336,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
                   customer_name: res.customer_name ?? undefined,
                   notes: res.notes ?? undefined,
                   courier_user_id: res.courier_user_id,
+                  delivery_latitude: res.delivery_latitude ?? o.delivery_latitude,
+                  delivery_longitude: res.delivery_longitude ?? o.delivery_longitude,
                 }
               : o
           )

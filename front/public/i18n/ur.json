@@ -1173,7 +1173,8 @@
     "COMBINE_SUCCESS": "آرڈر #{{id}} میں جوڑا گیا۔ اب ادائیگی کھولیں۔",
     "COMBINE_FAILED": "میز کے آرڈر نہیں جوڑے جا سکے",
     "PRINT_POPUP_BLOCKED": "انوائس پرنٹ کرنے کے لیے پاپ اپس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
-    "PRINT_BRIDGE_ALSO_SENT": "پرنٹ ایجنٹ کی قطار میں بھی بھیجا گیا۔"
+    "PRINT_BRIDGE_ALSO_SENT": "پرنٹ ایجنٹ کی قطار میں بھی بھیجا گیا۔",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
   },
   "CUSTOMERS": {
     "TITLE": "گاہک (انوائس)",
@@ -2890,7 +2891,10 @@
     "STOREFRONT_NAV_HINT": "تصدیق شدہ ڈومین نیو میں اضافی صفحات منتخب کریں۔",
     "STOREFRONT_NAV_ABOUT": "تعارف صفحہ (ریسٹورنٹ تفصیل)",
     "STOREFRONT_NAV_BOOK": "ٹیبل بک کریں",
-    "STOREFRONT_NAV_WAITLIST": "ویٹ لسٹ"
+    "STOREFRONT_NAV_WAITLIST": "ویٹ لسٹ",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",
@@ -4356,5 +4360,11 @@
     "CTA_WAITLIST": "ویٹ لسٹ",
     "ABOUT_TITLE": "ہمارے بارے میں",
     "ABOUT_EMPTY": "اس ریسٹورنٹ نے ابھی تفصیل نہیں لکھی۔"
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

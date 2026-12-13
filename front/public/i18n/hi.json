@@ -1316,7 +1316,8 @@
     "COMBINE_SUCCESS": "ऑर्डर #{{id}} में मिलाया गया। अब भुगतान खोलें।",
     "COMBINE_FAILED": "टेबल ऑर्डर नहीं मिलाए जा सके",
     "PRINT_POPUP_BLOCKED": "इनवॉइस प्रिंट करने के लिए पॉप-अप अनुमति दें, फिर फिर से कोशिश करें।",
-    "PRINT_BRIDGE_ALSO_SENT": "प्रिंट एजेंट कतार में भी भेजा गया।"
+    "PRINT_BRIDGE_ALSO_SENT": "प्रिंट एजेंट कतार में भी भेजा गया।",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
   },
   "CUSTOMERS": {
     "TITLE": "ग्राहक (इनवॉइस)",
@@ -3033,7 +3034,10 @@
     "STOREFRONT_NAV_HINT": "सत्यापित डोमेन नेव में अतिरिक्त पृष्ठ चुनें।",
     "STOREFRONT_NAV_ABOUT": "परिचय पृष्ठ (रेस्तरां विवरण)",
     "STOREFRONT_NAV_BOOK": "टेबल बुक करें",
-    "STOREFRONT_NAV_WAITLIST": "वेटलिस्ट"
+    "STOREFRONT_NAV_WAITLIST": "वेटलिस्ट",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",
@@ -4356,5 +4360,11 @@
     "CTA_WAITLIST": "वेटलिस्ट",
     "ABOUT_TITLE": "हमारे बारे में",
     "ABOUT_EMPTY": "इस रेस्तरां ने अभी विवरण नहीं जोड़ा है."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

@@ -545,7 +545,11 @@ export interface CourierOrderSummary {
   item_summary: string;
   pickup_name: string | null;
   pickup_address: string | null;
+  pickup_latitude?: number | null;
+  pickup_longitude?: number | null;
   delivery_address?: string | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
   customer_phone?: string | null;
   courier_user_id?: number | null;
   order_channel?: string | null;
@@ -2075,6 +2079,10 @@ export interface Order {
   delivery_address?: string | null;
   customer_phone?: string | null;
   courier_user_id?: number | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
+  restaurant_latitude?: number | null;
+  restaurant_longitude?: number | null;
   delivery_integration_id?: number | null;
   external_order_ref?: string | null;
   hub_fulfillment?: HubFulfillment | null;
@@ -2097,6 +2105,8 @@ export interface OrderDeliveryUpdate {
   customer_name?: string | null;
   notes?: string | null;
   courier_user_id?: number | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
 }
 
 export interface SatisfechoDeliveryOrderResponse {
@@ -2108,6 +2118,8 @@ export interface SatisfechoDeliveryOrderResponse {
   customer_name: string | null;
   notes?: string | null;
   courier_user_id: number | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
   table_id?: number | null;
   created_at?: string | null;
 }
@@ -2345,6 +2357,8 @@ export interface TenantSettings {
   delivery_radius_meters?: number | null;
   /** JSON array string of allowed postal codes, or empty to clear */
   delivery_postal_codes?: string | null;
+  /** Auto-assign least-busy courier when Satisfecho Delivery has no courier (#593) */
+  delivery_auto_assign_enabled?: boolean | null;
   // Per-tenant SMTP / email (optional; fallback to global config)
   smtp_host?: string | null;
   smtp_port?: number | null;

@@ -1359,7 +1359,8 @@
     "COMBINE_SUCCESS": "Combined into order #{{id}}. Open Pay now to settle.",
     "COMBINE_FAILED": "Could not combine table orders",
     "PRINT_POPUP_BLOCKED": "Allow pop-ups to print the invoice, then try again.",
-    "PRINT_BRIDGE_ALSO_SENT": "Also queued on the print agent."
+    "PRINT_BRIDGE_ALSO_SENT": "Also queued on the print agent.",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",
@@ -3076,7 +3077,10 @@
     "STOREFRONT_NAV_HINT": "Choose which extra pages appear in the storefront nav on your verified domain.",
     "STOREFRONT_NAV_ABOUT": "About page (uses restaurant description)",
     "STOREFRONT_NAV_BOOK": "Book a table",
-    "STOREFRONT_NAV_WAITLIST": "Waiting list"
+    "STOREFRONT_NAV_WAITLIST": "Waiting list",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map)."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",
@@ -4356,5 +4360,11 @@
     "VERIFY_EMAIL_FIRST": "Verify your email before enabling two-factor authentication.",
     "SETUP_BUTTON": "Enable two-factor authentication",
     "DISABLE_PASSWORD": "Enter your password to disable two-factor authentication"
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }
