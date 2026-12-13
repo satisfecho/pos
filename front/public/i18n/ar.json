@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "فشل التحقق الأمني. جرّب رمزاً جديداً.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "نطاق البريد الإلكتروني هذا غير مسموح به للتسجيل.",
-    "CSV_CELL_ERROR": "خطأ CSV في الصف {{row}}، العمود \"{{column}}\": {{reason}}. أصلح تلك الخلية ثم أعد المعاينة."
+    "CSV_CELL_ERROR": "خطأ CSV في الصف {{row}}، العمود \"{{column}}\": {{reason}}. أصلح تلك الخلية ثم أعد المعاينة.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "أكد بريدك لطلب فاتورة ضريبية.",
+    "CUSTOMER_FISCAL_DISABLED": "هذا المطعم لم يُعدّ الفوترة الضريبية.",
+    "CUSTOMER_INVOICE_NOT_READY": "يجب أن يكون الطلب مدفوعًا أو مكتملًا قبل طلب فاتورة ضريبية.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "لا توجد فاتورة ضريبية لهذا الطلب."
   },
   "NAV": {
     "HOME": "الرئيسية",
@@ -3375,7 +3379,16 @@
     "COL_ID": "الطلب",
     "COL_STATUS": "الحالة",
     "COL_DATE": "التاريخ",
-    "COL_CHANNEL": "القناة"
+    "COL_CHANNEL": "القناة",
+    "COL_INVOICE": "فاتورة ضريبية",
+    "INVOICE_DOWNLOAD": "تنزيل",
+    "INVOICE_REQUEST": "طلب فاتورة",
+    "INVOICE_BUSY": "جارٍ التحضير…",
+    "INVOICE_FISCAL_OFF": "هذا المطعم لم يُعدّ الفوترة الضريبية.",
+    "INVOICE_NOT_READY": "متاح بعد دفع الطلب.",
+    "INVOICE_VERIFY_EMAIL": "أكد بريدك لطلب فاتورة ضريبية.",
+    "INVOICE_FAILED": "تعذّر إعداد الفاتورة الضريبية.",
+    "INVOICE_HINT": "تستخدم الفواتير الضريبية إعدادات المطعم. إن لم تُفعَّل الفوترة الضريبية يبقى التنزيل غير متاح."
   },
   "PLATFORM_AUTH": {
     "TITLE": "مشغّل المنصة",

@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "Проверката за сигурност не бе успешна. Опитайте нов код.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Този имейл домейн не е разрешен за регистрация.",
-    "CSV_CELL_ERROR": "CSV грешка на ред {{row}}, колона \"{{column}}\": {{reason}}. Поправете клетката и прегледайте отново."
+    "CSV_CELL_ERROR": "CSV грешка на ред {{row}}, колона \"{{column}}\": {{reason}}. Поправете клетката и прегледайте отново.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Потвърдете имейла си, за да заявите данъчна фактура.",
+    "CUSTOMER_FISCAL_DISABLED": "Този ресторант няма конфигурирано данъчно фактуриране.",
+    "CUSTOMER_INVOICE_NOT_READY": "Поръчката трябва да е платена или завършена, преди да заявите данъчна фактура.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Няма данъчна фактура за тази поръчка."
   },
   "NAV": {
     "HOME": "Начало",
@@ -3725,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Данъчна фактура",
+    "INVOICE_DOWNLOAD": "Изтегляне",
+    "INVOICE_REQUEST": "Заяви фактура",
+    "INVOICE_BUSY": "Подготовка…",
+    "INVOICE_FISCAL_OFF": "Този ресторант няма конфигурирано данъчно фактуриране.",
+    "INVOICE_NOT_READY": "Налично след плащане на поръчката.",
+    "INVOICE_VERIFY_EMAIL": "Потвърдете имейла си, за да заявите данъчна фактура.",
+    "INVOICE_FAILED": "Данъчната фактура не можа да бъде подготвена.",
+    "INVOICE_HINT": "Данъчните фактури използват фискалните настройки на ресторанта. Без активна фискална фактура изтеглянето остава недостъпно."
   },
   "TALK": {
     "TITLE": "Talk to POS",

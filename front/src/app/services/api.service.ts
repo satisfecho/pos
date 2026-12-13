@@ -406,6 +406,14 @@ export interface CustomerOrderSummary {
   customer_name?: string | null;
   created_at?: string | null;
   paid_at?: string | null;
+  /** Tenant fiscal_mode for this order's restaurant (#584). */
+  fiscal_mode?: string;
+  /** True when restaurant fiscal_mode is test or live. */
+  fiscal_invoicing_available?: boolean;
+  /** True when an active fiscal alta exists. */
+  has_fiscal_invoice?: boolean;
+  /** True when fiscal is on and order is paid/completed. */
+  invoice_eligible?: boolean;
 }
 
 export interface PlatformInfo {
@@ -3301,6 +3309,33 @@ export class ApiService {
       `${this.apiUrl}/customer/orders`,
       { withCredentials: true },
     );
+  }
+
+  /** Issue or return fiscal alta for a customer-owned order (#584). */
+  issueCustomerOrderFiscalInvoice(orderId: number): Observable<FiscalInvoicePublic> {
+    return this.http.post<FiscalInvoicePublic>(
+      `${this.apiUrl}/customer/orders/${orderId}/fiscal-invoice/issue`,
+      {},
+      { withCredentials: true },
+    );
+  }
+
+  getCustomerOrderFiscalInvoice(orderId: number): Observable<FiscalInvoicePublic> {
+    return this.http.get<FiscalInvoicePublic>(
+      `${this.apiUrl}/customer/orders/${orderId}/fiscal-invoice`,
+      { withCredentials: true },
+    );
+  }
+
+  /**
+   * Download printable Factura HTML (issues fiscal alta when needed).
+   * Uses credentials so the browser cookie is sent; open as blob URL.
+   */
+  getCustomerOrderInvoiceHtml(orderId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/customer/orders/${orderId}/invoice`, {
+      withCredentials: true,
+      responseType: 'blob',
+    });
   }
 
   // Platform operator portal

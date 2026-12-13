@@ -128,6 +128,10 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
       <section class="orders">
         <h2>{{ 'CUSTOMER_HOME.ORDERS_TITLE' | translate }}</h2>
         <p class="muted">{{ 'CUSTOMER_HOME.ORDERS_HINT' | translate }}</p>
+        <p class="muted" data-testid="customer-invoice-hint">{{ 'CUSTOMER_HOME.INVOICE_HINT' | translate }}</p>
+        @if (invoiceError()) {
+          <div class="error-banner" data-testid="customer-invoice-error">{{ invoiceError() }}</div>
+        }
         @if (ordersError()) {
           <div class="error-banner">{{ ordersError() }}</div>
         } @else if (!orders().length) {
@@ -140,6 +144,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
                 <th>{{ 'CUSTOMER_HOME.COL_STATUS' | translate }}</th>
                 <th>{{ 'CUSTOMER_HOME.COL_CHANNEL' | translate }}</th>
                 <th>{{ 'CUSTOMER_HOME.COL_DATE' | translate }}</th>
+                <th>{{ 'CUSTOMER_HOME.COL_INVOICE' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -149,6 +154,31 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
                   <td>{{ o.status }}</td>
                   <td>{{ o.order_channel }}</td>
                   <td>{{ o.created_at || '—' }}</td>
+                  <td class="invoice-cell">
+                    @if (!o.fiscal_invoicing_available) {
+                      <span class="muted small" data-testid="customer-invoice-fiscal-off">{{ 'CUSTOMER_HOME.INVOICE_FISCAL_OFF' | translate }}</span>
+                    } @else if (!me()?.email_verified) {
+                      <span class="warn small" data-testid="customer-invoice-verify-email">{{ 'CUSTOMER_HOME.INVOICE_VERIFY_EMAIL' | translate }}</span>
+                    } @else if (!o.invoice_eligible && !o.has_fiscal_invoice) {
+                      <span class="muted small" data-testid="customer-invoice-not-ready">{{ 'CUSTOMER_HOME.INVOICE_NOT_READY' | translate }}</span>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-link"
+                        [disabled]="invoiceBusyId() === o.id"
+                        (click)="downloadInvoice(o)"
+                        [attr.data-testid]="'customer-invoice-download-' + o.id"
+                      >
+                        {{
+                          invoiceBusyId() === o.id
+                            ? ('CUSTOMER_HOME.INVOICE_BUSY' | translate)
+                            : (o.has_fiscal_invoice
+                                ? ('CUSTOMER_HOME.INVOICE_DOWNLOAD' | translate)
+                                : ('CUSTOMER_HOME.INVOICE_REQUEST' | translate))
+                        }}
+                      </button>
+                    }
+                  </td>
                 </tr>
               }
             </tbody>
@@ -211,11 +241,14 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
     .btn-link:disabled { opacity: 0.6; }
     table { width: 100%; border-collapse: collapse; margin-top: var(--space-3); }
     th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+    .invoice-cell { min-width: 10rem; }
+    .small { font-size: 0.8125rem; }
     .error-banner {
       background: rgba(220, 38, 38, 0.1);
       color: var(--color-error);
       padding: var(--space-3);
       border-radius: var(--radius-md);
+      margin-bottom: var(--space-3);
     }
     .foot { margin-top: var(--space-8); text-align: center; }
     .foot a { color: var(--color-primary); }
@@ -230,6 +263,8 @@ export class CustomerHomeComponent implements OnInit {
   me = signal<CustomerInfo | null>(null);
   orders = signal<CustomerOrderSummary[]>([]);
   ordersError = signal('');
+  invoiceError = signal('');
+  invoiceBusyId = signal<number | null>(null);
   resendLoading = signal(false);
   resendMsg = signal('');
   mfaStatus = signal<CustomerMfaStatus | null>(null);
@@ -258,6 +293,45 @@ export class CustomerHomeComponent implements OnInit {
       next: (res) => this.orders.set(res.orders || []),
       error: (err) =>
         this.ordersError.set(this.apiErr.fromHttpError(err, 'CUSTOMER_HOME.ORDERS_EMPTY')),
+    });
+  }
+
+  downloadInvoice(order: CustomerOrderSummary): void {
+    if (!order?.id || this.invoiceBusyId() === order.id) return;
+    this.invoiceError.set('');
+    this.invoiceBusyId.set(order.id);
+    this.api.getCustomerOrderInvoiceHtml(order.id).subscribe({
+      next: (blob) => {
+        this.invoiceBusyId.set(null);
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank', 'noopener,noreferrer');
+        // Revoke after the new tab has a chance to load.
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        this.loadOrders();
+      },
+      error: async (err: { error?: unknown; status?: number }) => {
+        this.invoiceBusyId.set(null);
+        let message = this.apiErr.fromHttpError(err, 'CUSTOMER_HOME.INVOICE_FAILED');
+        const body = err?.error;
+        if (body instanceof Blob) {
+          try {
+            const text = await body.text();
+            const parsed = JSON.parse(text) as { detail?: { code?: string; message?: string } | string };
+            const detail = parsed?.detail;
+            if (detail && typeof detail === 'object' && detail.code) {
+              message = this.apiErr.fromHttpError(
+                { error: { detail }, status: err.status },
+                'CUSTOMER_HOME.INVOICE_FAILED',
+              );
+            } else if (typeof detail === 'string' && detail.trim()) {
+              message = detail;
+            }
+          } catch {
+            /* keep fallback */
+          }
+        }
+        this.invoiceError.set(message);
+      },
     });
   }
 

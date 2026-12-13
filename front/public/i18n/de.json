@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "Sicherheitsprüfung fehlgeschlagen. Bitte neuen Code versuchen.",
     "STRICT_MUST_PAY_REQUIRED": "Diese Bestellung muss bezahlt werden, bevor Sie fortfahren. Zahlung einziehen oder Owner/Admin um Override bitten.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Diese E-Mail-Domain ist für die Registrierung nicht erlaubt.",
-    "CSV_CELL_ERROR": "CSV-Fehler in Zeile {{row}}, Spalte \"{{column}}\": {{reason}}. Zelle korrigieren und Vorschau erneut laden."
+    "CSV_CELL_ERROR": "CSV-Fehler in Zeile {{row}}, Spalte \"{{column}}\": {{reason}}. Zelle korrigieren und Vorschau erneut laden.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Bestätigen Sie Ihre E-Mail, um eine Steuerrechnung anzufordern.",
+    "CUSTOMER_FISCAL_DISABLED": "Dieses Restaurant hat die Steuerrechnungsstellung nicht konfiguriert.",
+    "CUSTOMER_INVOICE_NOT_READY": "Diese Bestellung muss bezahlt oder abgeschlossen sein, bevor Sie eine Steuerrechnung anfordern können.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Für diese Bestellung wurde keine Steuerrechnung gefunden."
   },
   "NAV": {
     "HOME": "Startseite",
@@ -3725,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Steuerrechnung",
+    "INVOICE_DOWNLOAD": "Herunterladen",
+    "INVOICE_REQUEST": "Rechnung anfordern",
+    "INVOICE_BUSY": "Wird vorbereitet…",
+    "INVOICE_FISCAL_OFF": "Dieses Restaurant hat die Steuerrechnungsstellung nicht konfiguriert.",
+    "INVOICE_NOT_READY": "Verfügbar, sobald die Bestellung bezahlt ist.",
+    "INVOICE_VERIFY_EMAIL": "Bestätigen Sie Ihre E-Mail, um eine Steuerrechnung anzufordern.",
+    "INVOICE_FAILED": "Die Steuerrechnung konnte nicht erstellt werden.",
+    "INVOICE_HINT": "Steuerrechnungen nutzen die Fiskaleinstellungen des Restaurants. Ohne aktivierte Fiskalrechnung bleibt der Download gesperrt."
   },
   "TALK": {
     "TITLE": "Mit POS sprechen",

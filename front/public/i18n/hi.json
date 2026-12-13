@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "सुरक्षा जांच विफल। नया कोड आज़माएँ।",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "यह ईमेल डोमेन साइनअप के लिए अनुमत नहीं है।",
-    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "कर चालान अनुरोध करने के लिए ईमेल सत्यापित करें।",
+    "CUSTOMER_FISCAL_DISABLED": "इस रेस्तरां ने कर चालान कॉन्फ़िगर नहीं किया है।",
+    "CUSTOMER_INVOICE_NOT_READY": "कर चालान अनुरोध से पहले ऑर्डर भुगतान या पूर्ण होना चाहिए।",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "इस ऑर्डर के लिए कोई कर चालान नहीं मिला।"
   },
   "NAV": {
     "HOME": "होम",
@@ -3725,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "कर चालान",
+    "INVOICE_DOWNLOAD": "डाउनलोड",
+    "INVOICE_REQUEST": "चालान अनुरोध",
+    "INVOICE_BUSY": "तैयार हो रहा है…",
+    "INVOICE_FISCAL_OFF": "इस रेस्तरां ने कर चालान कॉन्फ़िगर नहीं किया है।",
+    "INVOICE_NOT_READY": "ऑर्डर भुगतान के बाद उपलब्ध।",
+    "INVOICE_VERIFY_EMAIL": "कर चालान अनुरोध करने के लिए ईमेल सत्यापित करें।",
+    "INVOICE_FAILED": "कर चालान तैयार नहीं हो सका।",
+    "INVOICE_HINT": "कर चालान रेस्तरां की राजकोषीय सेटिंग्स का उपयोग करते हैं। यदि राजकोषीय चालान सक्षम नहीं है, तो डाउनलोड अनुपलब्ध रहता है।"
   },
   "TALK": {
     "TITLE": "Talk to POS",

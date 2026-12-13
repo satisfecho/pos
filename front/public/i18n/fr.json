@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "Échec de la vérification de sécurité. Essayez un nouveau code.",
     "STRICT_MUST_PAY_REQUIRED": "Cette commande doit être payée avant de continuer. Encaissez ou demandez un propriétaire/admin d'annuler le blocage.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Ce domaine e-mail n'est pas autorisé pour l'inscription.",
-    "CSV_CELL_ERROR": "Erreur CSV à la ligne {{row}}, colonne \"{{column}}\" : {{reason}}. Corrigez cette cellule et relancez l'aperçu."
+    "CSV_CELL_ERROR": "Erreur CSV à la ligne {{row}}, colonne \"{{column}}\" : {{reason}}. Corrigez cette cellule et relancez l'aperçu.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Vérifiez votre e-mail pour demander une facture fiscale.",
+    "CUSTOMER_FISCAL_DISABLED": "Ce restaurant n'a pas configuré la facturation fiscale.",
+    "CUSTOMER_INVOICE_NOT_READY": "Cette commande doit être payée ou terminée avant de demander une facture fiscale.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Aucune facture fiscale trouvée pour cette commande."
   },
   "NAV": {
     "HOME": "Accueil",
@@ -3725,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Facture fiscale",
+    "INVOICE_DOWNLOAD": "Télécharger",
+    "INVOICE_REQUEST": "Demander la facture",
+    "INVOICE_BUSY": "Préparation…",
+    "INVOICE_FISCAL_OFF": "Ce restaurant n'a pas configuré la facturation fiscale.",
+    "INVOICE_NOT_READY": "Disponible une fois la commande payée.",
+    "INVOICE_VERIFY_EMAIL": "Vérifiez votre e-mail pour demander une facture fiscale.",
+    "INVOICE_FAILED": "Impossible de préparer la facture fiscale.",
+    "INVOICE_HINT": "Les factures fiscales utilisent les paramètres fiscaux du restaurant. Sans facturation fiscale active, le téléchargement reste indisponible."
   },
   "TALK": {
     "TITLE": "Parler au POS",

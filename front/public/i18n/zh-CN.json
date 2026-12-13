@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "安全验证失败。请尝试新的验证码。",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "不允许使用此邮箱域名注册。",
-    "CSV_CELL_ERROR": "CSV 错误：第 {{row}} 行，列 \"{{column}}\"：{{reason}}。请修正该单元格后重新预览。"
+    "CSV_CELL_ERROR": "CSV 错误：第 {{row}} 行，列 \"{{column}}\"：{{reason}}。请修正该单元格后重新预览。",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "请先验证邮箱后再申请税务发票。",
+    "CUSTOMER_FISCAL_DISABLED": "此餐厅尚未配置税务开票。",
+    "CUSTOMER_INVOICE_NOT_READY": "申请税务发票前，订单须已付款或已完成。",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "未找到此订单的税务发票。"
   },
   "NAV": {
     "HOME": "首页",
@@ -3725,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "税务发票",
+    "INVOICE_DOWNLOAD": "下载",
+    "INVOICE_REQUEST": "申请发票",
+    "INVOICE_BUSY": "准备中…",
+    "INVOICE_FISCAL_OFF": "此餐厅尚未配置税务开票。",
+    "INVOICE_NOT_READY": "订单付款后可用。",
+    "INVOICE_VERIFY_EMAIL": "请先验证邮箱后再申请税务发票。",
+    "INVOICE_FAILED": "无法准备税务发票。",
+    "INVOICE_HINT": "税务发票使用餐厅的财政设置。若餐厅未启用财政开票，则无法下载。"
   },
   "TALK": {
     "TITLE": "Talk to POS",

@@ -10,17 +10,24 @@ from typing import Annotated
 from urllib.parse import urljoin
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from . import email_service as email_svc
+from . import invoice_email as invoice_email_svc
 from . import models
 from . import otp_recovery
 from . import security
 from .api_errors import api_error_payload
 from .contact_validation import normalize_email_address, normalize_signup_email
 from .db import get_session
+from .fiscal_invoice_service import (
+    fiscal_invoice_public_dict,
+    get_fiscal_alta,
+    issue_or_get_fiscal_invoice,
+    order_has_active_fiscal_alta,
+)
 from .language_service import normalize_language_code
 from .messages import get_message
 from .rate_limits import limiter
@@ -308,6 +315,133 @@ async def customer_resend_verification(
     return {"status": "ok", "message": msg}
 
 
+def _fiscal_mode(tenant: models.Tenant) -> str:
+    return (getattr(tenant, "fiscal_mode", None) or "off").strip().lower()
+
+
+def _fiscal_invoicing_available(tenant: models.Tenant) -> bool:
+    return _fiscal_mode(tenant) in ("test", "live")
+
+
+def _order_status_value(order: models.Order) -> str:
+    return order.status.value if hasattr(order.status, "value") else str(order.status)
+
+
+def _order_for_current_customer(
+    session: Session,
+    current: models.Customer,
+    order_id: int,
+    lang: str,
+) -> models.Order:
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.customer_id == current.id,
+            models.Order.deleted_at.is_(None),
+        )
+    ).first()
+    if not order:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=api_error_payload("order_not_found", lang),
+        )
+    return order
+
+
+def _tenant_for_order(session: Session, order: models.Order, lang: str) -> models.Tenant:
+    tenant = session.get(models.Tenant, order.tenant_id)
+    if not tenant:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=api_error_payload("tenant_not_found", lang),
+        )
+    return tenant
+
+
+def _link_billing_customer_from_portal(
+    session: Session,
+    tenant: models.Tenant,
+    order: models.Order,
+    customer: models.Customer,
+) -> models.BillingCustomer | None:
+    """Reuse or create tenant BillingCustomer from portal Customer for Factura bill-to (#584)."""
+    if order_has_active_fiscal_alta(session, tenant.id, order.id):
+        if order.billing_customer_id:
+            bc = session.get(models.BillingCustomer, order.billing_customer_id)
+            if bc and bc.tenant_id == tenant.id:
+                return bc
+        return None
+
+    if order.billing_customer_id:
+        existing = session.get(models.BillingCustomer, order.billing_customer_id)
+        if existing and existing.tenant_id == tenant.id:
+            return existing
+
+    email = (customer.email or "").strip().lower() or None
+    bc: models.BillingCustomer | None = None
+    if email:
+        bc = session.exec(
+            select(models.BillingCustomer).where(
+                models.BillingCustomer.tenant_id == tenant.id,
+                models.BillingCustomer.email == email,
+            )
+        ).first()
+
+    name = (
+        (customer.business_name or "").strip()
+        or (customer.full_name or "").strip()
+        or email
+        or "Customer"
+    )
+    if bc is None:
+        bc = models.BillingCustomer(
+            tenant_id=tenant.id,
+            name=name[:255],
+            company_name=(customer.business_name or None),
+            tax_id=(customer.tax_id or None),
+            address=(customer.address or None),
+            email=email,
+            phone=(customer.phone or None),
+        )
+        session.add(bc)
+        session.flush()
+    else:
+        changed = False
+        if not (bc.company_name or "").strip() and (customer.business_name or "").strip():
+            bc.company_name = customer.business_name
+            changed = True
+        if not (bc.tax_id or "").strip() and (customer.tax_id or "").strip():
+            bc.tax_id = customer.tax_id
+            changed = True
+        if not (bc.address or "").strip() and (customer.address or "").strip():
+            bc.address = customer.address
+            changed = True
+        if changed:
+            bc.updated_at = datetime.now(timezone.utc)
+            session.add(bc)
+
+    if order.billing_customer_id != bc.id:
+        order.billing_customer_id = bc.id
+        session.add(order)
+    return bc
+
+
+def _active_fiscal_order_ids(session: Session, order_ids: list[int]) -> set[int]:
+    if not order_ids:
+        return set()
+    rows = session.exec(
+        select(models.FiscalInvoice.order_id, models.FiscalInvoice.status).where(
+            col(models.FiscalInvoice.order_id).in_(order_ids),
+            models.FiscalInvoice.record_type == "alta",
+        )
+    ).all()
+    return {
+        int(oid)
+        for oid, st in rows
+        if oid is not None and (st or "") not in ("cancelled", "void")
+    }
+
+
 @router.get("/orders")
 def customer_orders(
     current: Annotated[models.Customer, Depends(security.get_current_customer)],
@@ -315,32 +449,166 @@ def customer_orders(
     limit: int = Query(50, ge=1, le=100),
 ) -> dict:
     """List orders linked to this end-user account (empty until public flows attach customer_id)."""
-    rows = session.exec(
-        select(models.Order)
-        .where(
-            models.Order.customer_id == current.id,
-            models.Order.deleted_at.is_(None),
+    rows = list(
+        session.exec(
+            select(models.Order)
+            .where(
+                models.Order.customer_id == current.id,
+                models.Order.deleted_at.is_(None),
+            )
+            .order_by(models.Order.created_at.desc())  # type: ignore[union-attr]
+            .limit(limit)
+        ).all()
+    )
+    tenant_ids = {o.tenant_id for o in rows if o.tenant_id is not None}
+    tenants: dict[int, models.Tenant] = {}
+    if tenant_ids:
+        for t in session.exec(
+            select(models.Tenant).where(col(models.Tenant.id).in_(list(tenant_ids)))
+        ).all():
+            if t.id is not None:
+                tenants[t.id] = t
+    fiscal_ids = _active_fiscal_order_ids(
+        session, [o.id for o in rows if o.id is not None]
+    )
+    issuable = {
+        models.OrderStatus.paid,
+        models.OrderStatus.completed,
+        "paid",
+        "completed",
+    }
+    orders = []
+    for o in rows:
+        tenant = tenants.get(o.tenant_id)
+        mode = _fiscal_mode(tenant) if tenant else "off"
+        available = bool(tenant and _fiscal_invoicing_available(tenant))
+        status_val = _order_status_value(o)
+        status_ok = o.status in issuable or status_val in ("paid", "completed")
+        orders.append(
+            {
+                "id": o.id,
+                "tenant_id": o.tenant_id,
+                "status": status_val,
+                "order_channel": (
+                    o.order_channel.value
+                    if hasattr(o.order_channel, "value")
+                    else str(o.order_channel)
+                ),
+                "customer_name": o.customer_name,
+                "created_at": o.created_at.isoformat() if o.created_at else None,
+                "paid_at": o.paid_at.isoformat() if o.paid_at else None,
+                "fiscal_mode": mode,
+                "fiscal_invoicing_available": available,
+                "has_fiscal_invoice": o.id in fiscal_ids,
+                "invoice_eligible": bool(available and status_ok),
+            }
         )
-        .order_by(models.Order.created_at.desc())  # type: ignore[union-attr]
-        .limit(limit)
-    ).all()
-    orders = [
-        {
-            "id": o.id,
-            "tenant_id": o.tenant_id,
-            "status": o.status.value if hasattr(o.status, "value") else str(o.status),
-            "order_channel": (
-                o.order_channel.value
-                if hasattr(o.order_channel, "value")
-                else str(o.order_channel)
-            ),
-            "customer_name": o.customer_name,
-            "created_at": o.created_at.isoformat() if o.created_at else None,
-            "paid_at": o.paid_at.isoformat() if o.paid_at else None,
-        }
-        for o in rows
-    ]
     return {"orders": orders, "count": len(orders)}
+
+
+@router.get("/orders/{order_id}/fiscal-invoice")
+def customer_get_order_fiscal_invoice(
+    order_id: int,
+    current: Annotated[models.Customer, Depends(security.get_current_customer)],
+    lang: str = Depends(_requested_language),
+    session: Session = Depends(get_session),
+) -> dict:
+    """Read fiscal alta for an order owned by this customer (#584)."""
+    order = _order_for_current_customer(session, current, order_id, lang)
+    fi = get_fiscal_alta(session, order.tenant_id, order.id)
+    if not fi or fi.status in ("cancelled", "void"):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=api_error_payload("customer_fiscal_invoice_not_found", lang),
+        )
+    return fiscal_invoice_public_dict(fi)
+
+
+@router.post("/orders/{order_id}/fiscal-invoice/issue")
+def customer_issue_order_fiscal_invoice(
+    order_id: int,
+    current: Annotated[models.Customer, Depends(security.get_current_customer)],
+    lang: str = Depends(_requested_language),
+    session: Session = Depends(get_session),
+) -> dict:
+    """Issue or return existing fiscal invoice for a customer-owned order (#584)."""
+    _require_verified_customer(current, lang, code="customer_invoice_email_unverified")
+    order = _order_for_current_customer(session, current, order_id, lang)
+    tenant = _tenant_for_order(session, order, lang)
+    if not _fiscal_invoicing_available(tenant):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error_payload("customer_fiscal_disabled", lang),
+        )
+    _link_billing_customer_from_portal(session, tenant, order, current)
+    try:
+        fi = issue_or_get_fiscal_invoice(session, tenant, order)
+    except HTTPException as exc:
+        # Map plain staff strings to portal codes when possible.
+        detail = exc.detail
+        if isinstance(detail, str) and "disabled" in detail.lower():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error_payload("customer_fiscal_disabled", lang),
+            ) from exc
+        if isinstance(detail, str) and "paid or completed" in detail.lower():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error_payload("customer_invoice_not_ready", lang),
+            ) from exc
+        raise
+    session.commit()
+    session.refresh(fi)
+    return fiscal_invoice_public_dict(fi)
+
+
+@router.get("/orders/{order_id}/invoice", response_class=HTMLResponse)
+def customer_order_invoice_html(
+    order_id: int,
+    current: Annotated[models.Customer, Depends(security.get_current_customer)],
+    lang: str = Depends(_requested_language),
+    session: Session = Depends(get_session),
+) -> HTMLResponse:
+    """Issue (when needed) and return printable Factura HTML for a customer-owned order (#584)."""
+    _require_verified_customer(current, lang, code="customer_invoice_email_unverified")
+    order = _order_for_current_customer(session, current, order_id, lang)
+    tenant = _tenant_for_order(session, order, lang)
+    if not _fiscal_invoicing_available(tenant):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error_payload("customer_fiscal_disabled", lang),
+        )
+    billing = _link_billing_customer_from_portal(session, tenant, order, current)
+    try:
+        issue_or_get_fiscal_invoice(session, tenant, order)
+    except HTTPException as exc:
+        detail = exc.detail
+        if isinstance(detail, str) and "disabled" in detail.lower():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error_payload("customer_fiscal_disabled", lang),
+            ) from exc
+        if isinstance(detail, str) and "paid or completed" in detail.lower():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=api_error_payload("customer_invoice_not_ready", lang),
+            ) from exc
+        raise
+    session.commit()
+    session.refresh(order)
+
+    _subject, html_content, _text = invoice_email_svc.build_order_invoice_email_payload(
+        session,
+        tenant,
+        order,
+        billing_customer=billing,
+        include_fiscal=True,
+    )
+    filename = f"invoice-order-{order.id}.html"
+    return HTMLResponse(
+        content=html_content,
+        headers={"Content-Disposition": f'inline; filename="{filename}"'},
+    )
 
 
 class CustomerMfaCodeBody(BaseModel):
@@ -357,12 +625,15 @@ class CustomerMfaVerifyBody(BaseModel):
 
 
 def _require_verified_customer(
-    customer: models.Customer, lang: str
+    customer: models.Customer,
+    lang: str,
+    *,
+    code: str = "customer_mfa_email_unverified",
 ) -> None:
     if not customer.email_verified:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=api_error_payload("customer_mfa_email_unverified", lang),
+            detail=api_error_payload(code, lang),
         )
 
 

@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "La comprovació de seguretat ha fallat. Proveu un codi nou.",
     "STRICT_MUST_PAY_REQUIRED": "Aquesta comanda s'ha de pagar abans de continuar. Cobra el pagament o demana a un propietari/admin que ho anul·li.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Aquest domini de correu no està permès per registrar-se.",
-    "CSV_CELL_ERROR": "Error CSV a la fila {{row}}, columna \"{{column}}\": {{reason}}. Corregiu la cel·la i torneu a previsualitzar."
+    "CSV_CELL_ERROR": "Error CSV a la fila {{row}}, columna \"{{column}}\": {{reason}}. Corregiu la cel·la i torneu a previsualitzar.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Verifica el correu per sol·licitar una factura fiscal.",
+    "CUSTOMER_FISCAL_DISABLED": "Aquest restaurant no té configurada la facturació fiscal.",
+    "CUSTOMER_INVOICE_NOT_READY": "Aquesta comanda ha d'estar pagada o completada abans de sol·licitar una factura fiscal.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No s'ha trobat cap factura fiscal per a aquesta comanda."
   },
   "NAV": {
     "HOME": "Inici",
@@ -3725,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Factura fiscal",
+    "INVOICE_DOWNLOAD": "Descarregar",
+    "INVOICE_REQUEST": "Sol·licitar factura",
+    "INVOICE_BUSY": "Preparant…",
+    "INVOICE_FISCAL_OFF": "Aquest restaurant no té configurada la facturació fiscal.",
+    "INVOICE_NOT_READY": "Disponible quan la comanda estigui pagada.",
+    "INVOICE_VERIFY_EMAIL": "Verifica el correu per sol·licitar una factura fiscal.",
+    "INVOICE_FAILED": "No s'ha pogut preparar la factura fiscal.",
+    "INVOICE_HINT": "Les factures fiscals usen la configuració del restaurant. Si no té facturació fiscal activa, la baixada no estarà disponible."
   },
   "TALK": {
     "TITLE": "Parlar amb el POS",

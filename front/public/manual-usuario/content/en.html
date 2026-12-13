@@ -492,6 +492,9 @@
           (separate from staff login and from fiscal customers in the POS). After they verify email,
           they may optionally enable two-factor authentication with an authenticator app on
           <code>/customer</code>. Sign-in then asks for a 6-digit code or a one-time recovery code.
+          On the same page they can request or download a tax invoice for linked paid orders when the
+          restaurant has fiscal invoicing enabled (<code>fiscal_mode</code> test or live). If fiscal
+          invoicing is off, the portal shows that tax invoices are unavailable for that restaurant.
         </p>
 
         <div class="grid">

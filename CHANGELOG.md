@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.82] - 2026-12-13
+
+### Added
+
+- **Customer portal tax invoices (#584):** Logged-in customers can request or download a tax invoice for their linked paid orders on `/customer`. Reuses the restaurant's existing fiscal / Factura path; shows a clear empty state when fiscal invoicing is off. Email must be verified. See `docs/0017-billing-customers-factura.md` and `docs/0018-verifactu-fiscal-invoicing.md`.
+
 ## [2.3.81] - 2026-12-13
 
 ### Added
