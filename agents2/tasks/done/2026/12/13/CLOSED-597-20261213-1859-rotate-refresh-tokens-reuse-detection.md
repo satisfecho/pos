@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Refresh JWTs stayed valid until expiry with no rotation or reuse detection, so a stolen refresh cookie remained usable for the full window (#597).
+- **What was done:** Shipped `refresh_token_family` migration, mint on login paths, rotate on `POST /refresh`, revoke family on spent-jti reuse and logout; password change/reset still bump `token_version`; updated `docs/SECURITY-REVIEW.md`.
+- **What was tested:** Migration applied; pytest rotation + password suites 18 passed; SECURITY-REVIEW row OK; API smoke login/refresh/reuse returned 200/200/401/401 (PASS).
+- **Why closed:** All testing criteria passed; ready for night promote while `security` stays on #597.
+- **Closed at (UTC):** 2026-12-13 21:24
+---
+
 # Auth: rotate refresh tokens and detect reuse
 
 ## GitHub Issues
@@ -40,3 +50,30 @@ Out of scope: replacing JWT with server sessions unless rotation cannot work wit
 4. Optional smoke: log in via `POST /token`, call `POST /refresh` (new `refresh_token` Set-Cookie), replay the previous refresh cookie (401), then the rotated cookie also 401 after reuse. Do not paste raw tokens into the issue or task.
 
 Coder already ran step 2: `test_refresh_token_rotation.py` 5 passed; password reset / user password update 13 passed after confirm lookup fix.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-13T21:23:29Z; end ~2026-12-13T21:24:00Z. Log window: last ~15m on `pos-back` / `pos-front`.
+2. **Environment:** compose `docker-compose.yml` + `docker-compose.dev.yml` (amvara3-style; HAProxy `127.0.0.1:14202`). Branch `development` @ `bb19d086a`. `BASE_URL=http://127.0.0.1:14202`.
+3. **What was tested:** migration includes `20261213191500_refresh_token_family`; pytest rotation + password suites; SECURITY-REVIEW refresh row; optional login/refresh/reuse API smoke (no tokens recorded).
+4. **Results:**
+   - Migration / schema includes `20261213191500`: **PASS** - `python -m app.migrate` reports applied; DB version `20261213223000`.
+   - `pytest tests/test_refresh_token_rotation.py tests/test_password_reset.py tests/test_user_password_update.py -q`: **PASS** - `18 passed` in ~8s.
+   - `docs/SECURITY-REVIEW.md` Refresh token row describes rotation + reuse detection (#597): **PASS** - row states family mint, `current_jti` rotation, spent-jti family revoke, HttpOnly/SameSite/secure.
+   - Optional API smoke (login → refresh → reuse old → rotated after reuse): **PASS** - HTTP `200` / `200` / `401` / `401`; refresh cookie present after login; no raw tokens logged.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Stolen refresh cookies are now one-shot: reuse kills that device family while other sessions survive. Password change / reset paths still cancel live families via existing tests. Ready for closer and night promote while `security` stays on #597.
+7. **URLs tested:**
+   1. `http://127.0.0.1:14202/` (200)
+   2. `http://127.0.0.1:14202/api/health` (200)
+   3. `http://127.0.0.1:14202/api/token` (POST, 200)
+   4. `http://127.0.0.1:14202/api/refresh` (POST rotate 200; reuse 401; after-reuse 401)
+8. **Relevant log excerpts:**
+   ```
+   migrate: 20261213191500_refresh_token_family.sql (status: applied)
+   pytest: .................. [100%] 18 passed, 2 warnings in 8.04s
+   pos.access POST /token status=200
+   pos.access POST /refresh status=200
+   pos.access POST /refresh status=401
+   ```
+   Note: unrelated `pos-front` TS2322 OfflineQueueItem / tip_amount errors and older IndentationError noise in back logs are outside this task scope.
