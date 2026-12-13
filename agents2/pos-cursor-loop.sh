@@ -1590,7 +1590,7 @@ Environment:
   AGENT_PROMOTE_FORCE=1      Human ship-now: bypass cadence and night window (still no-ops if already up to date).
   AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), skip 24h cadence for CLOSED security / production-urgent issues; night window still applies.
   AGENT_AUTOSHELVE_PRUNE     If 0, skip pruning wip/agent-host-autoshelve-* remotes (default: 1).
-  AGENT_AUTOSHELVE_KEEP      Keep newest N autoshelve remotes (default: 2).
+  AGENT_AUTOSHELVE_KEEP      Keep newest N autoshelve remotes (default: 2; 0 = delete all matching after merge review).
   AGENT_AUTOSHELVE_PRUNE_DRY_RUN  If 1, list deletes only.
   AGENT_GIT_SYNC             If 0, skip git fetch/pull before each step (default: 1).
   AGENT_LOOP_TMP             Directory for 001 preflight digest (default: \$TMPDIR/pos-agent-loop).
