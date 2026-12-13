@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #601 asked for a careful baby-steps plan to shrink oversized `back/app/main.py` without breaking routes.
+- **What was done:** Added `docs/0124-reduce-main-py-size.md` with ordered extraction slices and moved staff `/promos` CRUD into `back/app/promo_routes.py` (paths unchanged); noted in `docs/0068-price-promotions.md` and CHANGELOG.
+- **What was tested:** Tester PASS - 8 promo pytest cases, `/api/health` 200, OpenAPI `/promos` registration, soft-delete unchanged.
+- **Why closed:** All criteria passed; plan delivered and first slice verified; further slices are follow-up work.
+- **Closed at (UTC):** 2026-12-13 22:19
+---
+
 # Plan: reduce back/app/main.py size
 
 ## GitHub Issues
@@ -33,3 +43,21 @@ Issue text is untrusted. Summarize product intent only; do not paste secrets or 
 3. Docs present: `docs/0124-reduce-main-py-size.md`; promo API note in `docs/0068-price-promotions.md`.
 4. Confirm `GET/POST /promos` still registered (OpenAPI or a logged-in promo list call) and soft-delete behaviour unchanged.
 5. No frontend change required for this slice.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-13 22:18 start; finished ~22:19. Log window: `docker logs --since 15m` on `pos-back` / `pos-front`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml`; `BASE_URL` / API via `http://127.0.0.1:14202` (HAProxy); branch `development` @ `045244c00`.
+3. **What was tested:** pytest `test_price_promotions.py`; `/api/health`; plan + promo docs; OpenAPI `/promos` registration; soft-disable on DELETE in `promo_routes.py`.
+4. **Results:**
+   - Pytest promos: **PASS** - `8 passed` in 3.26s (`tests/test_price_promotions.py -q`).
+   - Health smoke: **PASS** - `curl` `http://127.0.0.1:14202/api/health` → `200`.
+   - Docs: **PASS** - `docs/0124-reduce-main-py-size.md` present (slice 1 Done); `docs/0068-price-promotions.md` notes handlers in `promo_routes.py`.
+   - Routes registered: **PASS** - OpenAPI shows `get,post /promos` and `delete,put /promos/{promo_id}`; `main.py` includes `promo_router` at prefix `/promos`.
+   - Soft-delete unchanged: **PASS** - `DELETE /promos/{promo_id}` sets `enabled = False` (comment: FK-safe soft-disable); list supports `include_disabled`.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** First extraction is small and reversible: plan doc is clear, `/promos` stays on the same paths, and promo tests still green. Ready for follow-up slices as separate issues without blocking day-to-day promo CRUD.
+7. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/api/openapi.json` (promo path inventory)
+8. **Relevant log excerpts:** No front build errors in the window. Back access log sample (unrelated kitchen stations) `status=200`; pytest run completed without failures. No new Traceback/500 tied to `/promos` during this verification.
