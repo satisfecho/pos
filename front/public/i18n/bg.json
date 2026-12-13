@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "Завършете проверката за сигурност преди вход.",
     "CAPTCHA_INVALID": "Проверката за сигурност не бе успешна. Опитайте нов код.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "Този имейл домейн не е разрешен за регистрация."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Този имейл домейн не е разрешен за регистрация.",
+    "CSV_CELL_ERROR": "CSV грешка на ред {{row}}, колона \"{{column}}\": {{reason}}. Поправете клетката и прегледайте отново."
   },
   "NAV": {
     "HOME": "Начало",
@@ -914,7 +915,8 @@
     "SKIP_KITCHEN": "Готов продукт (без кухня / бар)",
     "SKIP_KITCHEN_HINT": "Редовете за този продукт не се показват на кухня или бар. За бутилирани напитки, пакетирани закуски и други без подготовка.",
     "COURSE": "Сервизно ястие",
-    "COURSE_HINT": "1 = първо ястие (веднага активно). 2-9 започват задържани, когато ритъмът по ястия е включен в настройките на таймера."
+    "COURSE_HINT": "1 = първо ястие (веднага активно). 2-9 започват задържани, когато ритъмът по ястия е включен в настройките на таймера.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Ред {{row}}, колона \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "ПРОДУКТОВ КАТАЛОГ",
@@ -2852,7 +2854,18 @@
     "SEARCH_RESULTS_ARIA": "Резултати от търсене в настройките",
     "ACCOUNT_SECURITY_TITLE": "Сигурност на акаунта",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Passkeys принадлежат на вашия потребителски акаунт, не на ресторанта. Управлявайте ги в Сигурност на акаунта.",
-    "PASSKEYS_ACCOUNT_LINK": "Управление на passkeys в акаунта"
+    "PASSKEYS_ACCOUNT_LINK": "Управление на passkeys в акаунта",
+    "CUSTOM_DOMAIN": "Собствен домейн (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "По избор. Гостите на този hostname стигат до публичното меню само след проверка на собственост (DNS TXT или HTTP файл). Насочете DNS (CNAME/A) към Satisfecho сървъра и инсталирайте TLS PEM в certbot/haproxy-certs (вижте docs). Празно = само satisfecho.de пътища и public slug. Не е същото като Website.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Изчаква проверка.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Потвърден. Гостите на този hostname могат да достигнат публичното меню.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "Host маршрутизацията е изключена докато не докажете контрол. Използвайте DNS TXT или HTTP файл и натиснете Провери.",
+    "CUSTOM_DOMAIN_DNS_TXT": "Име на DNS TXT запис",
+    "CUSTOM_DOMAIN_HTTP_FILE": "Или сервирайте този път на hostname",
+    "CUSTOM_DOMAIN_HTTP_BODY": "със съдържание",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Провери собственост",
+    "CUSTOM_DOMAIN_VERIFYING": "Проверка…"
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

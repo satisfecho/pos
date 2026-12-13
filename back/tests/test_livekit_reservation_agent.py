@@ -121,6 +121,42 @@ class TestReservationAgentClient(unittest.TestCase):
         self.assertEqual(out["id"], 9)
         _args, kwargs = sess.post.call_args
         self.assertEqual(kwargs["json"]["tenant_id"], 7)
+        # Omitted key → fresh UUID (32 hex) so a single call still sends Idempotency-Key.
+        key = kwargs["headers"]["Idempotency-Key"]
+        self.assertEqual(len(key), 32)
+        self.assertTrue(all(c in "0123456789abcdef" for c in key))
+
+    def test_create_reservation_reuses_passed_idempotency_key(self):
+        sess = MagicMock()
+        resp = MagicMock()
+        resp.ok = True
+        resp.json.return_value = {"id": 9, "token": "tok"}
+        sess.post.return_value = resp
+        client = ReservationAgentClient(
+            "http://pos.test/api", tenant_id=7, session=sess
+        )
+        stable = "agent-idem-key-573-aaaa"
+        client.create_reservation(
+            customer_name="Ada",
+            customer_phone="+34600111222",
+            reservation_date="2026-12-01",
+            reservation_time="19:00",
+            party_size=2,
+            idempotency_key=stable,
+        )
+        client.create_reservation(
+            customer_name="Ada",
+            customer_phone="+34600111222",
+            reservation_date="2026-12-01",
+            reservation_time="19:00",
+            party_size=2,
+            idempotency_key=stable,
+        )
+        self.assertEqual(sess.post.call_count, 2)
+        keys = [
+            call.kwargs["headers"]["Idempotency-Key"] for call in sess.post.call_args_list
+        ]
+        self.assertEqual(keys, [stable, stable])
 
     def test_raises_on_error(self):
         sess = MagicMock()

@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "साइन इन करने से पहले सुरक्षा जांच पूरी करें।",
     "CAPTCHA_INVALID": "सुरक्षा जांच विफल। नया कोड आज़माएँ।",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "यह ईमेल डोमेन साइनअप के लिए अनुमत नहीं है।"
+    "EMAIL_DOMAIN_NOT_ALLOWED": "यह ईमेल डोमेन साइनअप के लिए अनुमत नहीं है।",
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
   },
   "NAV": {
     "HOME": "होम",
@@ -1057,7 +1058,8 @@
     "SKIP_KITCHEN": "तैयार उत्पाद (किचन / बार छोड़ें)",
     "SKIP_KITCHEN_HINT": "इस उत्पाद की पंक्तियाँ किचन/बार डिस्प्ले पर नहीं आतीं। बोतलबंद पेय, पैक्ड स्नैक्स आदि के लिए।",
     "COURSE": "सर्विंग कोर्स",
-    "COURSE_HINT": "1 = पहला कोर्स (तुरंत सक्रिय)। टाइमर सेटिंग्स में कोर्स पेसिंग चालू होने पर 2-9 होल्ड से शुरू होते हैं।"
+    "COURSE_HINT": "1 = पहला कोर्स (तुरंत सक्रिय)। टाइमर सेटिंग्स में कोर्स पेसिंग चालू होने पर 2-9 होल्ड से शुरू होते हैं।",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "उत्पाद कैटलॉग",
@@ -2995,7 +2997,18 @@
     "SEARCH_RESULTS_ARIA": "सेटिंग्स खोज परिणाम",
     "ACCOUNT_SECURITY_TITLE": "खाता सुरक्षा",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "पासकी आपके उपयोगकर्ता खाते से जुड़ी हैं, रेस्तरां से नहीं। उन्हें खाता सुरक्षा में प्रबंधित करें।",
-    "PASSKEYS_ACCOUNT_LINK": "अपने खाते में पासकी प्रबंधित करें"
+    "PASSKEYS_ACCOUNT_LINK": "अपने खाते में पासकी प्रबंधित करें",
+    "CUSTOM_DOMAIN": "कस्टम डोमेन (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "वैकल्पिक। इस होस्टनाम पर आने वाले मेहमान आपके सार्वजनिक मेनू पर केवल स्वामित्व सत्यापन (DNS TXT या HTTP फ़ाइल) के बाद पहुँचते हैं। DNS (CNAME/A) को Satisfecho सर्वर पर पॉइंट करें और TLS PEM को certbot/haproxy-certs में लगाएँ (docs देखें)। खाली = केवल satisfecho.de पथ और public slug। Website से अलग।",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "सत्यापन लंबित।",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "सत्यापित। इस होस्टनाम पर मेहमान आपके सार्वजनिक मेनू तक पहुँच सकते हैं।",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "नियंत्रण सिद्ध होने तक Host रूटिंग बंद रहती है। DNS TXT या HTTP फ़ाइल उपयोग करें, फिर सत्यापित करें पर क्लिक करें।",
+    "CUSTOM_DOMAIN_DNS_TXT": "DNS TXT रिकॉर्ड नाम",
+    "CUSTOM_DOMAIN_HTTP_FILE": "या होस्टनाम पर यह पथ सर्व करें",
+    "CUSTOM_DOMAIN_HTTP_BODY": "बॉडी के साथ",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "स्वामित्व सत्यापित करें",
+    "CUSTOM_DOMAIN_VERIFYING": "जाँच हो रही है…"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

@@ -145,6 +145,10 @@ async def run_inactive_tenant_housekeeping(
                 continue
             tenant.soft_deleted_at = clock
             tenant.hard_delete_after = clock + timedelta(days=hard_delete_days_after_soft)
+            # Release BYOD claim so unique index cannot squat for soft-delete window (#574)
+            from .tenant_custom_domain import clear_custom_domain
+
+            clear_custom_domain(tenant)
             session.add(tenant)
             session.commit()
             soft_deleted.append(tenant.id)

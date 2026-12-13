@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "Completeu la comprovació de seguretat abans d'iniciar la sessió.",
     "CAPTCHA_INVALID": "La comprovació de seguretat ha fallat. Proveu un codi nou.",
     "STRICT_MUST_PAY_REQUIRED": "Aquesta comanda s'ha de pagar abans de continuar. Cobra el pagament o demana a un propietari/admin que ho anul·li.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "Aquest domini de correu no està permès per registrar-se."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Aquest domini de correu no està permès per registrar-se.",
+    "CSV_CELL_ERROR": "Error CSV a la fila {{row}}, columna \"{{column}}\": {{reason}}. Corregiu la cel·la i torneu a previsualitzar."
   },
   "NAV": {
     "HOME": "Inici",
@@ -1057,7 +1058,8 @@
     "SKIP_KITCHEN": "Preparat (ometre cuina / barra)",
     "SKIP_KITCHEN_HINT": "Les línies d'aquest producte no es mostren a cuina ni barra. Per a begudes embotellades, snacks envasats i altres sense preparació.",
     "COURSE": "Plat / servei",
-    "COURSE_HINT": "1 = primer plat (actiu de seguida). 2-9 comencen retinguts si el ritme per plats està actiu a Ajustos del temporitzador."
+    "COURSE_HINT": "1 = primer plat (actiu de seguida). 2-9 comencen retinguts si el ritme per plats està actiu a Ajustos del temporitzador.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Fila {{row}}, columna \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "Catàleg de productes",
@@ -2995,7 +2997,18 @@
     "SEARCH_RESULTS_ARIA": "Resultats de cerca de configuració",
     "ACCOUNT_SECURITY_TITLE": "Seguretat del compte",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Les passkeys pertanyen al teu compte d’usuari, no al restaurant. Gestiona-les a Seguretat del compte.",
-    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys al teu compte"
+    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys al teu compte",
+    "CUSTOM_DOMAIN": "Domini propi (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.teurestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "Opcional. Qui obri aquest hostname arriba al teu menú públic només després de verificar la propietat (DNS TXT o fitxer HTTP). Apunta el DNS (CNAME/A) al servidor Satisfecho i instal·la el PEM TLS a certbot/haproxy-certs (vegeu docs). Buit = només rutes satisfecho.de i el teu slug públic. No és el mateix que Lloc web.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Verificació pendent.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Verificat. Qui usi aquest hostname pot arribar al teu menú públic.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "L'enrutament per Host no s'activa fins que demostris el control. Usa DNS TXT o un fitxer HTTP i fes clic a Verificar.",
+    "CUSTOM_DOMAIN_DNS_TXT": "Nom del registre DNS TXT",
+    "CUSTOM_DOMAIN_HTTP_FILE": "O serveix aquest camí a l'hostname",
+    "CUSTOM_DOMAIN_HTTP_BODY": "amb el cos",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Verificar propietat",
+    "CUSTOM_DOMAIN_VERIFYING": "Comprovant…"
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",

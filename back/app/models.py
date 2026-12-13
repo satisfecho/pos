@@ -102,6 +102,11 @@ class Tenant(SQLModel, table=True):
     city: str | None = Field(default=None, max_length=120)
     # Unique public path segment for /public-menu/{slug}; numeric id still works
     public_slug: str | None = Field(default=None, max_length=160, index=True)
+    # Optional BYOD hostname (e.g. menu.restaurant.com); Host → public menu (#570)
+    custom_domain: str | None = Field(default=None, max_length=253, index=True)
+    # Ownership proof (#574): resolve-host only when verified_at is set
+    custom_domain_verified_at: datetime | None = Field(default=None)
+    custom_domain_challenge: str | None = Field(default=None, max_length=64)
     website: str | None = None
     tax_id: str | None = None  # Tax ID / VAT number (e.g. DE123456789)
     cif: str | None = None  # CIF / NIF (Spain: B12345678)
@@ -1760,6 +1765,25 @@ class OfflineOrderIdempotency(TenantMixin, table=True):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+class ReservationCreateIdempotency(TenantMixin, table=True):
+    """Ledger so public/staff reservation creates can replay safely (#572)."""
+
+    __tablename__ = "reservation_create_idempotency"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id",
+            "idempotency_key",
+            name="uq_reservation_create_idempotency_tenant_key",
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    idempotency_key: str = Field(max_length=64, index=True)
+    reservation_id: int = Field(foreign_key="reservation.id", index=True)
+    request_hash: str = Field(max_length=64)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 class OrderItemStatus(str, Enum):
     pending = "pending"
     preparing = "preparing"
@@ -1922,6 +1946,8 @@ class ReservationCreate(SQLModel):
     guest_birthday_month: int | None = None  # 1–12; pair with day or both omit
     guest_birthday_day: int | None = None  # 1–31
     guest_birthday_marketing_consent: bool | None = None
+    # Optional; prefer Idempotency-Key header (#572). Body field for agents/clients without headers.
+    idempotency_key: str | None = Field(default=None, max_length=64)
 
 
 class ReservationUpdate(SQLModel):
@@ -2366,6 +2392,7 @@ class TenantUpdate(SQLModel):
     address: str | None = None
     city: str | None = None
     public_slug: str | None = None
+    custom_domain: str | None = None
     website: str | None = None
     tax_id: str | None = None
     cif: str | None = None

@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import {
   Observable,
   BehaviorSubject,
@@ -733,6 +733,8 @@ export interface TenantSummary {
   city?: string | null;
   /** Unique public path for /public-menu/{slug} and /{slug}/book; numeric id still works. */
   public_slug?: string | null;
+  /** Optional BYOD hostname (e.g. menu.restaurant.com); Host → public menu (#570). */
+  custom_domain?: string | null;
   opening_hours?: string | null;
   /** Google review URL (tenant settings). */
   public_google_review_url?: string | null;
@@ -2257,6 +2259,14 @@ export interface TenantSettings {
   address?: string | null;
   city?: string | null;
   public_slug?: string | null;
+  /** Optional BYOD hostname (e.g. menu.restaurant.com); unset = platform host + public_slug only (#570). */
+  custom_domain?: string | null;
+  /** none | pending | verified (#574 ownership proof). */
+  custom_domain_status?: 'none' | 'pending' | 'verified' | string | null;
+  custom_domain_challenge?: string | null;
+  custom_domain_txt_name?: string | null;
+  custom_domain_http_path?: string | null;
+  custom_domain_verified_at?: string | null;
   website?: string | null;
   tax_id?: string | null;
   cif?: string | null;
@@ -3532,8 +3542,11 @@ export class ApiService {
     }>(`${this.apiUrl}/reservations/slot-capacity`, { params });
   }
 
-  createReservation(data: ReservationCreate): Observable<Reservation> {
-    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data);
+  createReservation(data: ReservationCreate, idempotencyKey?: string): Observable<Reservation> {
+    const headers = idempotencyKey
+      ? new HttpHeaders({ 'Idempotency-Key': idempotencyKey })
+      : undefined;
+    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data, { headers });
   }
 
   updateReservation(id: number, data: ReservationUpdate): Observable<Reservation> {
@@ -3572,8 +3585,19 @@ export class ApiService {
     return this.http.get<Reservation>(`${this.apiUrl}/reservations/by-token`, { params: { token } });
   }
 
-  createReservationPublic(data: ReservationCreate): Observable<Reservation> {
-    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data);
+  createReservationPublic(data: ReservationCreate, idempotencyKey?: string): Observable<Reservation> {
+    const headers = idempotencyKey
+      ? new HttpHeaders({ 'Idempotency-Key': idempotencyKey })
+      : undefined;
+    return this.http.post<Reservation>(`${this.apiUrl}/reservations`, data, { headers });
+  }
+
+  /** Client key for Idempotency-Key on reservation create (UUID, 8–64 chars). */
+  newReservationIdempotencyKey(): string {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    return `res${Date.now()}${Math.random().toString(36).slice(2, 12)}`;
   }
 
   getNextAvailableReservation(
@@ -4728,6 +4752,27 @@ export class ApiService {
     );
   }
 
+  /** Check DNS TXT / HTTP well-known proof for pending custom_domain (#574). */
+  verifyTenantCustomDomain(): Observable<{
+    ok: boolean;
+    method: string;
+    custom_domain: string | null;
+    custom_domain_status: string;
+    custom_domain_verified_at: string | null;
+    custom_domain_txt_name: string | null;
+    custom_domain_http_path: string | null;
+  }> {
+    return this.http.post<{
+      ok: boolean;
+      method: string;
+      custom_domain: string | null;
+      custom_domain_status: string;
+      custom_domain_verified_at: string | null;
+      custom_domain_txt_name: string | null;
+      custom_domain_http_path: string | null;
+    }>(`${this.apiUrl}/tenant/settings/custom-domain/verify`, {});
+  }
+
   getOpeningHoursSchedule(): Observable<OpeningHoursScheduleResponse> {
     return this.http.get<OpeningHoursScheduleResponse>(`${this.apiUrl}/tenant/opening-hours/schedule`);
   }
@@ -5102,6 +5147,31 @@ export class ApiService {
 
   getPublicTenant(tenantRef: number | string): Observable<TenantSummary> {
     return this.http.get<TenantSummary>(`${this.apiUrl}/public/tenants/${tenantRef}`);
+  }
+
+  /**
+   * Resolve current Host (or explicit host) to a tenant custom domain (#570).
+   * 404 when platform host or no match.
+   */
+  resolvePublicHost(host?: string | null): Observable<{
+    tenant_id: number;
+    name: string;
+    public_slug: string | null;
+    custom_domain: string | null;
+    public_menu_path: string;
+  }> {
+    let params = new HttpParams();
+    const h = (host || '').trim();
+    if (h) {
+      params = params.set('host', h);
+    }
+    return this.http.get<{
+      tenant_id: number;
+      name: string;
+      public_slug: string | null;
+      custom_domain: string | null;
+      public_menu_path: string;
+    }>(`${this.apiUrl}/public/resolve-host`, { params });
   }
 
   /** Read-only grouped menu for a tenant (public marketing / QR menu page). */

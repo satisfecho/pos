@@ -44,7 +44,7 @@ Same contracts as the public book page:
 
 - `GET /reservations/next-available`
 - `GET /reservations/book-day-slots`
-- `POST /reservations` (body includes `tenant_id`)
+- `POST /reservations` (body includes `tenant_id`; client sends `Idempotency-Key` - pass a stable key when retrying the same booking intent, see #573)
 - `GET /reservations/by-token`
 - `PUT /reservations/{id}/cancel?token=…`
 

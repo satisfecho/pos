@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "Complétez la vérification de sécurité avant de vous connecter.",
     "CAPTCHA_INVALID": "Échec de la vérification de sécurité. Essayez un nouveau code.",
     "STRICT_MUST_PAY_REQUIRED": "Cette commande doit être payée avant de continuer. Encaissez ou demandez un propriétaire/admin d'annuler le blocage.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "Ce domaine e-mail n'est pas autorisé pour l'inscription."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Ce domaine e-mail n'est pas autorisé pour l'inscription.",
+    "CSV_CELL_ERROR": "Erreur CSV à la ligne {{row}}, colonne \"{{column}}\" : {{reason}}. Corrigez cette cellule et relancez l'aperçu."
   },
   "NAV": {
     "HOME": "Accueil",
@@ -914,7 +915,8 @@
     "SKIP_KITCHEN": "Prêt à servir (ignorer cuisine / bar)",
     "SKIP_KITCHEN_HINT": "Les lignes de ce produit n'apparaissent pas sur cuisine ni bar. Pour boissons en bouteille, snacks emballés et autres sans préparation.",
     "COURSE": "Service",
-    "COURSE_HINT": "1 = premier service (actif immédiatement). 2-9 démarrent retenus si le rythme par services est activé dans les réglages du minuteur."
+    "COURSE_HINT": "1 = premier service (actif immédiatement). 2-9 démarrent retenus si le rythme par services est activé dans les réglages du minuteur.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Ligne {{row}}, colonne \"{{column}}\" : {{reason}}"
   },
   "CATALOG": {
     "TITLE": "Catalogue produits",
@@ -2799,7 +2801,18 @@
     "SEARCH_RESULTS_ARIA": "Résultats de recherche des paramètres",
     "ACCOUNT_SECURITY_TITLE": "Sécurité du compte",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Les clés d’accès appartiennent à votre compte utilisateur, pas au restaurant. Gérez-les dans Sécurité du compte.",
-    "PASSKEYS_ACCOUNT_LINK": "Gérer les clés d’accès dans votre compte"
+    "PASSKEYS_ACCOUNT_LINK": "Gérer les clés d’accès dans votre compte",
+    "CUSTOM_DOMAIN": "Domaine personnalisé (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.votrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "Facultatif. Les invités qui ouvrent ce nom d'hôte arrivent sur votre menu public seulement après vérification de propriété (TXT DNS ou fichier HTTP). Pointez le DNS (CNAME/A) vers le serveur Satisfecho et installez le PEM TLS sous certbot/haproxy-certs (voir docs). Vide = uniquement les chemins satisfecho.de et votre slug public. Différent du site web.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Vérification en attente.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Vérifié. Les invités sur ce nom d'hôte peuvent atteindre votre menu public.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "Le routage Host reste désactivé jusqu'à la preuve de contrôle. Utilisez un TXT DNS ou un fichier HTTP, puis cliquez sur Vérifier.",
+    "CUSTOM_DOMAIN_DNS_TXT": "Nom de l'enregistrement TXT DNS",
+    "CUSTOM_DOMAIN_HTTP_FILE": "Ou servez ce chemin sur le nom d'hôte",
+    "CUSTOM_DOMAIN_HTTP_BODY": "avec le corps",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Vérifier la propriété",
+    "CUSTOM_DOMAIN_VERIFYING": "Vérification…"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

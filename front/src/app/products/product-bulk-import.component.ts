@@ -491,7 +491,22 @@ export class ProductBulkImportComponent implements OnInit {
       price_must_be_positive: 'PRODUCTS.PRICE_REQUIRED',
       cost_must_be_non_negative: 'PRODUCTS.BULK_IMPORT_COST_INVALID',
     };
-    return this.translate.instant(map[key] || 'PRODUCTS.BULK_IMPORT_ROW_INVALID');
+    const reason = this.translate.instant(map[key] || 'PRODUCTS.BULK_IMPORT_ROW_INVALID');
+    const columnByError: Record<string, string> = {
+      name_required: 'name',
+      price_required: 'price',
+      price_must_be_positive: 'price',
+      cost_must_be_non_negative: 'cost',
+    };
+    const column = columnByError[key];
+    if (!column) return reason;
+    // Spreadsheet line: header is 1; preview row_index 0 → line 2.
+    const sheetRow = row.row_index + 2;
+    return this.translate.instant('PRODUCTS.BULK_IMPORT_ROW_COLUMN_ERROR', {
+      row: sheetRow,
+      column,
+      reason,
+    });
   }
 
   confirmImport() {
@@ -523,8 +538,39 @@ export class ProductBulkImportComponent implements OnInit {
       const cols = code.slice('unmapped_csv_columns:'.length);
       return this.translate.instant('API_ERRORS.UNMAPPED_CSV_COLUMNS', { columns: cols });
     }
+    if (code.startsWith('csv_cell_error:')) {
+      const parsed = this.parseCsvCellError(code);
+      if (parsed) {
+        return this.translate.instant('API_ERRORS.CSV_CELL_ERROR', parsed);
+      }
+    }
+    // Legacy row_N:invalid_column (before #571 structured detail).
+    const legacy = /^row_(\d+):(invalid_([a-z0-9_]+)|.+)$/i.exec(code);
+    if (legacy) {
+      const row = legacy[1];
+      const reason = legacy[2];
+      const column = legacy[3] || 'unknown';
+      return this.translate.instant('API_ERRORS.CSV_CELL_ERROR', { row, column, reason });
+    }
     const key = `API_ERRORS.${code.toUpperCase()}`;
     const translated = this.translate.instant(key);
     return translated !== key ? translated : code;
+  }
+
+  private parseCsvCellError(detail: string): { row: string; column: string; reason: string } | null {
+    const prefix = 'csv_cell_error:';
+    if (!detail.startsWith(prefix)) return null;
+    const out: Record<string, string> = {};
+    for (const part of detail.slice(prefix.length).split(':')) {
+      const eq = part.indexOf('=');
+      if (eq <= 0) continue;
+      const k = part.slice(0, eq);
+      const v = part.slice(eq + 1);
+      if ((k === 'row' || k === 'column' || k === 'reason') && v) out[k] = v;
+    }
+    if (out['row'] && out['column'] && out['reason']) {
+      return { row: out['row'], column: out['column'], reason: out['reason'] };
+    }
+    return null;
   }
 }

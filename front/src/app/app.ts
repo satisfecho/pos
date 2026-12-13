@@ -6,6 +6,12 @@ import { LanguageService } from './services/language.service';
 import { SeoService } from './services/seo.service';
 import { OfflineServiceWorkerService } from './services/offline-service-worker.service';
 import { DishReadyAlertService } from './services/dish-ready-alert.service';
+import { ApiService } from './services/api.service';
+import {
+  isPlatformHost,
+  shouldRedirectCustomDomainRoot,
+  stripHostPort,
+} from './shared/custom-domain-host';
 import { environment } from '../environments/environment';
 
 @Component({
@@ -27,6 +33,7 @@ export class App implements OnInit, OnDestroy {
   private seo = inject(SeoService);
   private offlineSw = inject(OfflineServiceWorkerService);
   private dishReadyAlerts = inject(DishReadyAlertService);
+  private api = inject(ApiService);
 
   ngOnInit() {
     this.seo.start();
@@ -37,6 +44,8 @@ export class App implements OnInit, OnDestroy {
     this.offlineSw.register();
     // Floor dish-ready sound/vibrate on any staff route (#496).
     this.dishReadyAlerts.start();
+    // BYOD (#570): custom Host on `/` → that tenant's public menu.
+    this.maybeRedirectCustomDomainRoot();
 
     // Set initial favicon based on current route
     this.updateFavicon(this.router.url);
@@ -49,6 +58,30 @@ export class App implements OnInit, OnDestroy {
           this.updateFavicon(event.urlAfterRedirects);
         }
       });
+  }
+
+  /** When guests open a configured custom domain at `/`, land on the public menu. */
+  private maybeRedirectCustomDomainRoot(): void {
+    const host = stripHostPort(window.location.host || '');
+    if (isPlatformHost(host)) {
+      return;
+    }
+    const path = window.location.pathname || '/';
+    if (!shouldRedirectCustomDomainRoot(path)) {
+      return;
+    }
+    this.api.resolvePublicHost(host).subscribe({
+      next: (res) => {
+        const target = (res.public_menu_path || '').trim();
+        if (!target || !target.startsWith('/')) {
+          return;
+        }
+        void this.router.navigateByUrl(target, { replaceUrl: true });
+      },
+      error: () => {
+        // Unknown Host: leave marketing / 404 behaviour as-is.
+      },
+    });
   }
 
   ngOnDestroy() {

@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "Complete la comprobación de seguridad antes de iniciar sesión.",
     "CAPTCHA_INVALID": "La comprobación de seguridad falló. Pruebe un código nuevo.",
     "STRICT_MUST_PAY_REQUIRED": "Este pedido debe pagarse antes de continuar. Cobra el pago o pide a un propietario/admin que lo anule.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "Este dominio de correo no está permitido para registrarse."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "Este dominio de correo no está permitido para registrarse.",
+    "CSV_CELL_ERROR": "Error CSV en la fila {{row}}, columna \"{{column}}\": {{reason}}. Corrija esa celda y vuelva a previsualizar."
   },
   "NAV": {
     "HOME": "Inicio",
@@ -914,7 +915,8 @@
     "SKIP_KITCHEN": "Listo para servir (omitir cocina / barra)",
     "SKIP_KITCHEN_HINT": "Las líneas de este producto no aparecen en cocina ni barra. Úsalo para bebidas embotelladas, snacks envasados y otros sin preparación.",
     "COURSE": "Plato / servicio",
-    "COURSE_HINT": "1 = primer plato (activo de inmediato). 2-9 empiezan retenidos si el ritmo por platos está activo en Ajustes del temporizador."
+    "COURSE_HINT": "1 = primer plato (activo de inmediato). 2-9 empiezan retenidos si el ritmo por platos está activo en Ajustes del temporizador.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Fila {{row}}, columna \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "Catálogo de productos",
@@ -2852,7 +2854,18 @@
     "SEARCH_RESULTS_ARIA": "Resultados de búsqueda de ajustes",
     "ACCOUNT_SECURITY_TITLE": "Seguridad de la cuenta",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Las passkeys pertenecen a tu cuenta de usuario, no al restaurante. Gestiónalas en Seguridad de la cuenta.",
-    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys en tu cuenta"
+    "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys en tu cuenta",
+    "CUSTOM_DOMAIN": "Dominio propio (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.turestaurante.com",
+    "CUSTOM_DOMAIN_HINT": "Opcional. Quienes abran este hostname llegan a tu menú público solo tras verificar la propiedad (DNS TXT o archivo HTTP). Apunta el DNS (CNAME/A) al servidor Satisfecho e instala el PEM TLS en certbot/haproxy-certs (ver docs). Vacío = solo rutas satisfecho.de y tu slug público. No es lo mismo que Sitio web.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Verificación pendiente.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Verificado. Quienes usen este hostname pueden llegar a tu menú público.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "El enrutado por Host no se activa hasta que demuestres el control. Usa DNS TXT o un archivo HTTP y pulsa Verificar.",
+    "CUSTOM_DOMAIN_DNS_TXT": "Nombre del registro DNS TXT",
+    "CUSTOM_DOMAIN_HTTP_FILE": "O sirve esta ruta en el hostname",
+    "CUSTOM_DOMAIN_HTTP_BODY": "con el cuerpo",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Verificar propiedad",
+    "CUSTOM_DOMAIN_VERIFYING": "Comprobando…"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

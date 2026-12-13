@@ -394,7 +394,8 @@ export class BookComponent implements OnInit {
         body.guest_birthday_marketing_consent = this.formBirthdayMarketingConsent;
       }
     }
-    this.api.createReservationPublic(body).subscribe({
+    const idempotencyKey = this.api.newReservationIdempotencyKey();
+    this.api.createReservationPublic(body, idempotencyKey).subscribe({
       next: (res) => {
         this.successReservation.set(res);
         this.submitting.set(false);

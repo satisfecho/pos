@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "Complete the security check before signing in.",
     "CAPTCHA_INVALID": "Security check failed. Try a new code.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed for signup."
+    "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed for signup.",
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
   },
   "NAV": {
     "HOME": "Home",
@@ -1091,7 +1092,8 @@
     "SKIP_KITCHEN": "Ready-made (skip kitchen / bar)",
     "SKIP_KITCHEN_HINT": "Order lines for this product stay off kitchen and bar displays. Use for bottled drinks, packaged snacks, and other items that need no prep.",
     "COURSE": "Serving course",
-    "COURSE_HINT": "1 = first course (fires immediately). 2-9 start held when course pacing is enabled in Timer settings."
+    "COURSE_HINT": "1 = first course (fires immediately). 2-9 start held when course pacing is enabled in Timer settings.",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "Product Catalog",
@@ -3029,7 +3031,18 @@
     "SEARCH_RESULTS_ARIA": "Settings search results",
     "ACCOUNT_SECURITY_TITLE": "Account security",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "Passkeys belong to your user account, not the restaurant. Manage them in Account security.",
-    "PASSKEYS_ACCOUNT_LINK": "Manage passkeys in your account"
+    "PASSKEYS_ACCOUNT_LINK": "Manage passkeys in your account",
+    "CUSTOM_DOMAIN": "Custom domain (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "Optional. Guests who open this hostname land on your public menu only after you verify ownership (DNS TXT or HTTP file). Point DNS (CNAME/A) at the Satisfecho server and install TLS PEM under certbot/haproxy-certs (see docs). Leave empty to use only satisfecho.de paths and your public slug. Not the same as Website.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Pending verification.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Verified. Guests on this hostname can reach your public menu.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "Host routing stays off until you prove control. Use DNS TXT or an HTTP file, then click Verify.",
+    "CUSTOM_DOMAIN_DNS_TXT": "DNS TXT record name",
+    "CUSTOM_DOMAIN_HTTP_FILE": "Or serve this path on the hostname",
+    "CUSTOM_DOMAIN_HTTP_BODY": "with body",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Verify ownership",
+    "CUSTOM_DOMAIN_VERIFYING": "Checking…"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

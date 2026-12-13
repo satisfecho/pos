@@ -100,7 +100,8 @@
     "CAPTCHA_REQUIRED": "سائن ان سے پہلے سیکیورٹی چیک مکمل کریں۔",
     "CAPTCHA_INVALID": "سیکیورٹی چیک ناکام۔ نیا کوڈ آزمائیں۔",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
-    "EMAIL_DOMAIN_NOT_ALLOWED": "سائن اپ کے لیے یہ ای میل ڈومین اجازت یافتہ نہیں ہے۔"
+    "EMAIL_DOMAIN_NOT_ALLOWED": "سائن اپ کے لیے یہ ای میل ڈومین اجازت یافتہ نہیں ہے۔",
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
   },
   "NAV": {
     "HOME": "ہوم",
@@ -914,7 +915,8 @@
     "SKIP_KITCHEN": "تیار مصنوعہ (کچن / بار چھوڑیں)",
     "SKIP_KITCHEN_HINT": "اس مصنوعہ کی لائنیں کچن/بار ڈسپلے پر نہیں آتیں۔ بوتل والے مشروبات اور پیکڈ اشیاء کے لیے۔",
     "COURSE": "سرونگ کورس",
-    "COURSE_HINT": "1 = پہلا کورس (فوراً فعال)۔ ٹائمر سیٹنگز میں کورس پیسنگ فعال ہونے پر 2-9 ہولڈ سے شروع ہوتے ہیں۔"
+    "COURSE_HINT": "1 = پہلا کورس (فوراً فعال)۔ ٹائمر سیٹنگز میں کورس پیسنگ فعال ہونے پر 2-9 ہولڈ سے شروع ہوتے ہیں۔",
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}"
   },
   "CATALOG": {
     "TITLE": "پروڈکٹ کیٹلاگ",
@@ -2852,7 +2854,18 @@
     "SEARCH_RESULTS_ARIA": "ترتیبات تلاش کے نتائج",
     "ACCOUNT_SECURITY_TITLE": "اکاؤنٹ سیکیورٹی",
     "PASSKEYS_MANAGE_IN_ACCOUNT": "پاس کیز آپ کے صارف اکاؤنٹ سے تعلق رکھتی ہیں، ریسٹورنٹ سے نہیں۔ انہیں اکاؤنٹ سیکیورٹی میں منظم کریں۔",
-    "PASSKEYS_ACCOUNT_LINK": "اپنے اکاؤنٹ میں پاس کیز منظم کریں"
+    "PASSKEYS_ACCOUNT_LINK": "اپنے اکاؤنٹ میں پاس کیز منظم کریں",
+    "CUSTOM_DOMAIN": "حسب ضرورت ڈومین (BYOD)",
+    "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
+    "CUSTOM_DOMAIN_HINT": "اختیاری۔ اس ہوسٹ نیم پر آنے والے مہمان آپ کے عوامی مینو پر صرف ملکیت کی تصدیق (DNS TXT یا HTTP فائل) کے بعد پہنچتے ہیں۔ DNS (CNAME/A) کو Satisfecho سرور کی طرف پوائنٹ کریں اور TLS PEM کو certbot/haproxy-certs میں انسٹال کریں (docs دیکھیں)۔ خالی = صرف satisfecho.de راستے اور public slug۔ ویب سائٹ سے مختلف۔",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "تصدیق زیر التوا۔",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "تصدیق شدہ۔ اس ہوسٹ نیم پر مہمان آپ کے عوامی مینو تک پہنچ سکتے ہیں۔",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "کنٹرول ثابت ہونے تک Host روٹنگ بند رہتی ہے۔ DNS TXT یا HTTP فائل استعمال کریں، پھر تصدیق پر کلک کریں۔",
+    "CUSTOM_DOMAIN_DNS_TXT": "DNS TXT ریکارڈ نام",
+    "CUSTOM_DOMAIN_HTTP_FILE": "یا ہوسٹ نیم پر یہ پاتھ سرف کریں",
+    "CUSTOM_DOMAIN_HTTP_BODY": "باڈی کے ساتھ",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "ملکیت تصدیق کریں",
+    "CUSTOM_DOMAIN_VERIFYING": "جانچ ہو رہی ہے…"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",
