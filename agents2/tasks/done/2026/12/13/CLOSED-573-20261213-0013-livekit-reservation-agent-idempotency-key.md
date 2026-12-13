@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** LiveKit reservation agent minted a new Idempotency-Key on every call, so timeouts/retries could double-book.
+- **What was done:** Optional stable `idempotency_key` on `ReservationAgentClient.create_reservation`; LiveKit tool reuses one key across retries; docs and CHANGELOG updated.
+- **What was tested:** Pytest (25 passed) including key reuse + helper replay + public ledger replay; docs gate PASS; overall PASS.
+- **Why closed:** All testing criteria passed.
+- **Closed at (UTC):** 2026-12-13 00:34
+---
+
 # Bug: LiveKit reservation agent Idempotency-Key on retries
 
 ## GitHub Issues
@@ -39,3 +49,29 @@ Related: #572 / archived FEAT for OrderRestro idempotent reservation create. Pre
 2. **Docs gate:** Confirm `docs/0011-table-reservation-user-guide.md` mentions LiveKit / #573 idempotency key reuse; `docs/0093-livekit-reservation-agents.md` notes stable `Idempotency-Key` on retry.
 3. **Optional API smoke:** Two `POST /reservations` with the same `Idempotency-Key` and same public body → same `id` / `token` (regression of #572 ledger; agent client uses that path).
 4. **No frontend UX change** - handbook screenshots not required.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-13T00:33:29Z, end 2026-12-13T00:34:10Z. Log window: `docker logs --since 2026-12-13T00:33:00Z` for `pos-back` / `pos-front`.
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml`; branch `development` @ `105858c94`; pytest inside `pos-back`. No browser `BASE_URL` (backend-only).
+3. **What was tested:** Pytest for LiveKit agent client + reservation create idempotency; docs gate for #573 key reuse; optional public replay covered by pytest.
+4. **Results:**
+   - Pytest suite (`test_livekit_reservation_agent.py` + `test_reservation_create_idempotency.py`): **PASS** - 25 passed in 3.33s.
+   - `TestReservationAgentClient::test_create_reservation_reuses_passed_idempotency_key`: **PASS**
+   - `TestReservationCreateIdempotency::test_agent_client_helper_same_key_replays`: **PASS**
+   - Docs gate `docs/0011-table-reservation-user-guide.md` (LiveKit / #573 reuse): **PASS** - bullet under Idempotent create mentions optional key + agent reuse across retries.
+   - Docs gate `docs/0093-livekit-reservation-agents.md` (stable Idempotency-Key on retry): **PASS** - `POST /reservations` note cites stable key / #573.
+   - Optional API smoke (same key → same id/token): **PASS** - `test_public_create_replay_same_key_same_reservation` PASSED (1.92s with named trio).
+   - Contrast / handbook screenshots: **N/A** - no frontend UX change.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Voice-agent retries no longer mint a new Idempotency-Key per attempt, so timeouts should replay the same booking instead of double-confirming. Coverage is solid (unit header reuse + helper + public ledger replay). Docs call out the #573 behavior clearly for operators and agent authors.
+7. **URLs tested:** N/A - no browser
+8. **Relevant log excerpts:**
+   ```
+   .........................                                                [100%]
+   25 passed, 2 warnings in 3.33s
+   TestReservationAgentClient::test_create_reservation_reuses_passed_idempotency_key PASSED
+   TestReservationCreateIdempotency::test_agent_client_helper_same_key_replays PASSED
+   TestReservationCreateIdempotency::test_public_create_replay_same_key_same_reservation PASSED
+   pos-back / pos-front since 00:33Z: no error/exception/traceback/TS build failures in window (access logs only).
+   ```
