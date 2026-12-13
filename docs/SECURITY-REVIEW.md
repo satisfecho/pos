@@ -51,7 +51,7 @@ The app mounted `StaticFiles` on `/uploads` over the entire `uploads/` tree. Sta
 | JWT algorithm | HS256 from settings; no `alg=none` path. |
 | Cookie flags | `httponly=True`, `samesite=lax`, `secure` when `PRODUCTION`. |
 | CSRF | Same-origin SPA + `SameSite=Lax` reduces cross-site cookie use on POST from third-party sites. For future cross-site embeds, evaluate CSRF tokens or `SameSite=strict` for sensitive mutations. |
-| `/users/me` | Uses `get_current_user_optional` - returns `null` for anonymous (no credential leak). |
+| `/users/me` | Uses `get_current_user_optional` - returns `null` for anonymous (no 401). Authenticated body is `UserResponse` (id, email, full_name, role, tenant_id, provider_id). Password hash, OTP secret, email-verify hash, and digest unsubscribe token are excluded from the table model (`exclude=True`) and are not in this schema. |
 | `/ws-token` | Returns bearer token for WebSocket upgrade; same-origin + CORS limits cross-site reads of the response body. |
 | Password reset | Raw token hashed (SHA-256) in DB; generic API messages to reduce enumeration; rate limits on reset endpoints (`back/app/main.py`). |
 | OTP | `otp_pending` JWT type; TOTP verify with window 1. **Recovery codes (#400):** 8 single-use codes (`XXXX-XXXX`); SHA-256 hashes in `user_otp_recovery_code`; plaintext returned once on enable/regenerate; accepted on `POST /token/otp` as alternative to TOTP; do not log full codes. **Enforce staff 2FA (#481):** `tenant.require_staff_otp` (default off); owner/admin enable only after own OTP is on; staff without OTP get `otp_enrollment_required` (API whitelist + `/account/security`); disable blocked when enforced - use `POST /users/me/otp/reset`. See `docs/0101-enforce-staff-2fa.md`. |

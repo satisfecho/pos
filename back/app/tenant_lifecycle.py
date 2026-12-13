@@ -81,7 +81,15 @@ def export_tenant_bundle(session: Session, tenant_id: int) -> dict[str, Any]:
     )
     user_rows = []
     for u in users:
-        row = _model_dump_safe(u, exclude={"hashed_password", "otp_secret"})
+        row = _model_dump_safe(
+            u,
+            exclude={
+                "hashed_password",
+                "otp_secret",
+                "email_verification_code_hash",
+                "feature_digest_unsub_token",
+            },
+        )
         row["has_password"] = bool(u.hashed_password)
         user_rows.append(row)
 

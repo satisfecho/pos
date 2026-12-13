@@ -389,7 +389,7 @@ class Tenant(SQLModel, table=True):
 class User(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     email: str = Field(unique=True, index=True)
-    hashed_password: str
+    hashed_password: str = Field(exclude=True)
     full_name: str | None = None
     token_version: int = Field(default=0)  # Increment to invalidate all tokens
     # DB type is user_role (migrations); SQLAlchemy default would be userrole — bind explicitly.
@@ -420,7 +420,9 @@ class User(SQLModel, table=True):
 
     # Owner signup email verification (#442). Default True so existing / admin-created staff stay active.
     email_verified: bool = Field(default=True)
-    email_verification_code_hash: str | None = Field(default=None, max_length=64, index=True)
+    email_verification_code_hash: str | None = Field(
+        default=None, max_length=64, index=True, exclude=True
+    )
     email_verification_sent_at: datetime | None = Field(
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
@@ -430,7 +432,9 @@ class User(SQLModel, table=True):
 
     # Platform monthly feature digest (#453). Default subscribed; honor unsubscribe token.
     feature_digest_subscribed: bool = Field(default=True)
-    feature_digest_unsub_token: str | None = Field(default=None, max_length=64, index=True)
+    feature_digest_unsub_token: str | None = Field(
+        default=None, max_length=64, index=True, exclude=True
+    )
 
     # Owner onboarding checklist (#463): per-user dismiss (re-open from Settings → Setup)
     onboarding_checklist_dismissed_at: datetime | None = Field(
@@ -1872,13 +1876,26 @@ class UserUpdate(SQLModel):
 
 
 class UserResponse(SQLModel):
-    """Model for user response (without sensitive data)."""
+    """Public staff profile (no password hash, OTP secret, or other credential material)."""
     id: int
     email: str
     full_name: str | None = None
     role: UserRole
     tenant_id: int | None = None
     provider_id: int | None = None
+
+    @classmethod
+    def from_user(cls, user: "User") -> "UserResponse":
+        if user.id is None:
+            raise ValueError("User must be persisted before building a public profile")
+        return cls(
+            id=user.id,
+            email=user.email,
+            full_name=user.full_name,
+            role=user.role,
+            tenant_id=user.tenant_id,
+            provider_id=getattr(user, "provider_id", None),
+        )
 
 
 class ProductUpdate(SQLModel):

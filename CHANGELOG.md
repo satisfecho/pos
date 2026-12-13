@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.66] - 2026-12-13
+
+### Security
+
+- **Staff profile no longer returns secret fields (#582):** `GET /users/me` now returns the public staff profile only (id, email, name, role, tenant, provider). Password hash, OTP secret, email-verify hash, and digest unsubscribe token stay on the server. Anonymous callers still get HTTP 200 with `null`. Tenant export dumps redact the same fields.
+
 ## [2.3.65] - 2026-12-13
 
 ### Changed
