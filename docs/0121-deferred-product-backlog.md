@@ -20,7 +20,7 @@ This is **not** a pentest list and **not** a promise of order. Prefer one FEAT p
 | [#588](https://github.com/satisfecho/pos/issues/588) | Warehouse transfers / WMS picking | `0061`, `0032` |
 | [#589](https://github.com/satisfecho/pos/issues/589) | Import historical orders CSV | `0062` |
 | [#590](https://github.com/satisfecho/pos/issues/590) | Offline: add item to open table | `0063` phase 2 |
-| [#591](https://github.com/satisfecho/pos/issues/591) | Offline: cash-only tips | `0063` phase 3 |
+| [#591](https://github.com/satisfecho/pos/issues/591) | Offline: cash-only tips | **Shipped** - `0063` phase 3 |
 | [#592](https://github.com/satisfecho/pos/issues/592) | SMS win-back / segmentation | `0032` #54 leftover |
 | [#593](https://github.com/satisfecho/pos/issues/593) | Delivery maps + auto courier match | `0053` (shipped: OSM staff/courier map + `delivery_auto_assign_enabled`) |
 | [#594](https://github.com/satisfecho/pos/issues/594) | BYOD automated ACME TLS | `0120` |

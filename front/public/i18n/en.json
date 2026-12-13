@@ -3620,7 +3620,10 @@
     "CONFLICT_APPLY": "Apply anyway",
     "CONFLICT_DISCARDED": "Conflict discarded.",
     "CONFLICT_APPLYING": "Applying queued line on top of server order…",
-    "BANNER_CONFLICT": "{{count}} offline add-item conflict(s) need review on Orders."
+    "BANNER_CONFLICT": "{{count}} offline add-item conflict(s) need review on Orders.",
+    "TIP_AMOUNT": "Tip (cash)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "Optional tip in euros. Applied when the cash sale syncs. Not available for deferred card."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

@@ -3577,7 +3577,10 @@
     "CONFLICT_APPLY": "Appliquer quand même",
     "CONFLICT_DISCARDED": "Conflit écarté.",
     "CONFLICT_APPLYING": "Application de la ligne en file sur la commande serveur…",
-    "BANNER_CONFLICT": "{{count}} conflit(s) d'ajout hors ligne - voir Commandes."
+    "BANNER_CONFLICT": "{{count}} conflit(s) d'ajout hors ligne - voir Commandes.",
+    "TIP_AMOUNT": "Pourboire (espèces)",
+    "TIP_AMOUNT_PH": "0,00",
+    "TIP_CASH_ONLY_HINT": "Pourboire optionnel en euros. Appliqué à la synchro de la vente en espèces. Indisponible pour carte différée."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Club fidélité",

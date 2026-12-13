@@ -4155,6 +4155,8 @@ export class ApiService {
     notes?: string;
     client_created_at?: string;
     payment_intent?: 'cash' | 'card';
+    /** Cash-only tip cents (#591); omit for card. */
+    tip_amount_cents?: number;
   }): Observable<{
     status: string;
     order_id: number;
@@ -4165,6 +4167,7 @@ export class ApiService {
     table_id: number | null;
     table_name: string | null;
     idempotency_key: string;
+    tip_amount_cents?: number | null;
   }> {
     return this.http.post<{
       status: string;
@@ -4176,6 +4179,7 @@ export class ApiService {
       table_id: number | null;
       table_name: string | null;
       idempotency_key: string;
+      tip_amount_cents?: number | null;
     }>(`${this.apiUrl}/orders/offline-cash`, body);
   }
 

@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.77] - 2026-12-13
+
+### Added
+
+- **Offline POS cash-only tips (#591):** Staff can enter an optional tip on offline cash take-away sales. The tip syncs with the paid cash order and payment leg. Deferred-card offline sales reject tips. No offline card tips or fiscal numbering.
+
 ## [2.3.76] - 2026-12-13
 
 ### Added

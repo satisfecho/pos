@@ -3577,7 +3577,10 @@
     "CONFLICT_APPLY": "پھر بھی لاگو کریں",
     "CONFLICT_DISCARDED": "تنازع رد کر دیا۔",
     "CONFLICT_APPLYING": "قطار کی لائن سرور آرڈر پر لاگو ہو رہی ہے…",
-    "BANNER_CONFLICT": "{{count}} آف لائن اضافہ تنازع - آرڈرز میں دیکھیں۔"
+    "BANNER_CONFLICT": "{{count}} آف لائن اضافہ تنازع - آرڈرز میں دیکھیں۔",
+    "TIP_AMOUNT": "ٹپ (نقد)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "اختیاری یورو ٹپ۔ نقد فروخت کے سنک پر لاگو ہوتی ہے۔ ملتوی کارڈ کے لیے دستیاب نہیں۔"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

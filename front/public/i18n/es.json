@@ -3577,7 +3577,10 @@
     "CONFLICT_APPLY": "Aplicar de todos modos",
     "CONFLICT_DISCARDED": "Conflicto descartado.",
     "CONFLICT_APPLYING": "Aplicando la línea encolada sobre el pedido del servidor…",
-    "BANNER_CONFLICT": "{{count}} conflicto(s) offline de añadido - revisa en Pedidos."
+    "BANNER_CONFLICT": "{{count}} conflicto(s) offline de añadido - revisa en Pedidos.",
+    "TIP_AMOUNT": "Propina (efectivo)",
+    "TIP_AMOUNT_PH": "0,00",
+    "TIP_CASH_ONLY_HINT": "Propina opcional en euros. Se aplica al sincronizar la venta en efectivo. No disponible para tarjeta diferida."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Club de fidelidad",

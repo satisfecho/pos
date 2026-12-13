@@ -1,6 +1,6 @@
 # Offline-capable POS client (#319, #333, #461)
 
-**Status:** Phase 0 ADR + MVP cash sync + deferred card (#333) + IndexedDB menu cache + shell service worker (#461) + open-table add-item with conflict UI (#590)  
+**Status:** Phase 0 ADR + MVP cash sync + deferred card (#333) + IndexedDB menu cache + shell service worker (#461) + open-table add-item with conflict UI (#590) + cash-only tips on offline cash path (#591)  
 **Related:** umbrella [#52](https://github.com/satisfecho/pos/issues/52) Issue 4 in [0050](0050-github-issue-52-split-plan.md); fiscal caveats [#203](https://github.com/satisfecho/pos/issues/203) / [0018](0018-verifactu-fiscal-invoicing.md); card/fiscal slice [#333](https://github.com/satisfecho/pos/issues/333); policy confirm [#458](https://github.com/satisfecho/pos/issues/458); menu cache [#461](https://github.com/satisfecho/pos/issues/461); add-item [#590](https://github.com/satisfecho/pos/issues/590); cash tips [#591](https://github.com/satisfecho/pos/issues/591)
 
 ## Decision summary
@@ -8,7 +8,7 @@
 | Topic | Choice |
 |-------|--------|
 | **MVP surface** | Staff-only: take-away sale queued offline, synced with an **idempotency key**. |
-| **Cash** | On sync: paid cash order (`POST /orders/offline-cash`, `payment_intent=cash`). |
+| **Cash** | On sync: paid cash order (`POST /orders/offline-cash`, `payment_intent=cash`); optional `tip_amount_cents` (#591). |
 | **Card** | **Deferred online card** only: queue `payment_intent=card` (metadata). On sync: **unpaid** open order; staff collects card/terminal/Stripe/Revolut **after reconnect**. No PAN/CVV on device. |
 | **True offline card** | **Blocked / out of scope** (confirmed [#458](https://github.com/satisfecho/pos/issues/458)). Stripe/Revolut PaymentIntents and certified terminals need connectivity; storing card data locally is unsafe and not PCI-friendly. Keep deferred card only. |
 | **Fiscal / VeriFactu** | **Online-only, after payment** (confirmed [#458](https://github.com/satisfecho/pos/issues/458)). Offline queue and sync **must not** allocate fiscal series or call issue. Staff issues invoices when online on a **paid** order ([0018](0018-verifactu-fiscal-invoicing.md)). Deferred numbering is **not** approved. |
@@ -30,12 +30,13 @@ Product/table cache (IndexedDB + LS mirror)
 Offline sale UI ──enqueue──►    localStorage queue
   op: cash_sale | add_item
   payment_intent: cash|card (cash_sale)
+  tip_amount_cents (cash_sale, cash only, optional)
   expected_fingerprint (add_item)
      │ online + auth
      └─ flush ───────────────►  POST /orders/offline-cash
                                    idempotency_key UNIQUE(tenant_id, key)
-                                   cash → paid order + OfflineOrderIdempotency
-                                   card → unpaid order + ledger (needs_payment)
+                                   cash → paid order (+ optional tip) + OfflineOrderIdempotency
+                                   card → unpaid order + ledger (needs_payment); tip rejected
                                 POST /orders/offline-add-items
                                    fingerprint match → append lines
                                    mismatch / not open → 409 conflict UI
@@ -64,7 +65,7 @@ Offline sale UI ──enqueue──►    localStorage queue
 | **Duplicate orders** on flaky sync | Client UUID `idempotency_key`; unique `(tenant_id, key)`; replay returns same `order_id`. |
 | **Fraud / forged offline sales** | Same JWT + `order:update_status` + `order:mark_paid` as finish/cash pay; no public offline write. |
 | **Fiscal/VeriFactu gaps** | Offline sync does **not** allocate fiscal numbers; staff issue invoices after pay when online. |
-| **Card data theft from device** | Queue holds product ids + quantities + `payment_intent` only - **no card numbers**. |
+| **Card data theft from device** | Queue holds product ids + quantities + `payment_intent` (+ optional cash tip cents) only - **no card numbers**. |
 | **Unpaid deferred-card tickets** | Order stays open on Take Away `active_order_id`; staff must collect payment online; TSE/inventory follow paid path. |
 | **Clock skew** | Server `paid_at` / `created_at` use server UTC; optional `client_created_at` is advisory only. |
 | **Stale prices** | Cache may be outdated; server re-prices from current `Product` at sync time. |
@@ -83,7 +84,7 @@ Offline sale UI ──enqueue──►    localStorage queue
 
 1. Service worker + IndexedDB for menu assets - **shipped** ([#461](https://github.com/satisfecho/pos/issues/461); keep cash + deferred-card paths; no PAN/CVV; no offline fiscal).
 2. Broader staff writes (add item to open table) with richer conflict UI - **shipped** ([#590](https://github.com/satisfecho/pos/issues/590)).
-3. Optional cash-only tips on offline cash path - [#591](https://github.com/satisfecho/pos/issues/591).
+3. Optional cash-only tips on offline cash path - **shipped** ([#591](https://github.com/satisfecho/pos/issues/591)). Tip amount (cents) on cash queue only; sync sets `Order.tip_amount_cents` and the cash payment leg. Deferred-card + tip → 400. No offline card tips; no fiscal offline.
 4. Provider-certified offline card (Terminal SDK) only if product + compliance later name a vendor and approve it (#458 left this closed). Still separate from VeriFactu offline (rejected).
 
 ## Add-item fingerprint (#590)
@@ -116,3 +117,4 @@ paid|id:qty:status|id:qty:status|...
 - [x] While online, cache includes open-table snapshots with fingerprints (#590).
 - [x] Staff can enqueue add-item for a cached open table; sync uses `POST /orders/offline-add-items` (#590).
 - [x] Fingerprint mismatch / not-open returns 409 and conflict UI (Discard / Apply anyway) - no silent clobber (#590).
+- [x] Optional tip_amount_cents on offline cash sync; payment leg covers tip; card+tip rejected (#591).

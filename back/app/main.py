@@ -16755,6 +16755,7 @@ def create_offline_cash_order_endpoint(
         notes=body.notes,
         customer_name=body.customer_name,
         payment_intent=body.payment_intent or "cash",
+        tip_amount_cents=body.tip_amount_cents,
     )
     if not order:
         detail = outcome.get("detail", "create_failed")
@@ -16765,6 +16766,15 @@ def create_offline_cash_order_endpoint(
                 status_code=400,
                 detail="payment_intent must be 'cash' or 'card'",
             )
+        if detail == "tip_not_allowed_for_card":
+            raise HTTPException(
+                status_code=400,
+                detail="Tips are only allowed on offline cash sales, not deferred card",
+            )
+        if detail in ("invalid_tip_amount_cents",):
+            raise HTTPException(status_code=400, detail="Invalid tip_amount_cents")
+        if detail == "tip_amount_cents_too_large":
+            raise HTTPException(status_code=400, detail="tip_amount_cents too large")
         if detail == "table_not_found":
             raise HTTPException(status_code=404, detail="Table not found")
         if detail == "table_not_active":
@@ -16782,6 +16792,9 @@ def create_offline_cash_order_endpoint(
 
     table = session.get(models.Table, order.table_id) if order.table_id else None
     intent = outcome.get("payment_intent") or (body.payment_intent or "cash")
+    tip_out = outcome.get("tip_amount_cents")
+    if tip_out is None:
+        tip_out = int(order.tip_amount_cents or 0) or None
     return {
         "status": outcome.get("status", "created"),
         "order_id": order.id,
@@ -16792,6 +16805,7 @@ def create_offline_cash_order_endpoint(
         "table_id": order.table_id,
         "table_name": table.name if table else None,
         "idempotency_key": body.idempotency_key.strip(),
+        "tip_amount_cents": tip_out,
     }
 
 

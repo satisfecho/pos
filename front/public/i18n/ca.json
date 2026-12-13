@@ -3577,7 +3577,10 @@
     "CONFLICT_APPLY": "Aplicar igualment",
     "CONFLICT_DISCARDED": "Conflicte descartat.",
     "CONFLICT_APPLYING": "Aplicant la línia encuada sobre la comanda del servidor…",
-    "BANNER_CONFLICT": "{{count}} conflicte(s) offline d'afegit - reviseu a Comandes."
+    "BANNER_CONFLICT": "{{count}} conflicte(s) offline d'afegit - reviseu a Comandes.",
+    "TIP_AMOUNT": "Propina (efectiu)",
+    "TIP_AMOUNT_PH": "0,00",
+    "TIP_CASH_ONLY_HINT": "Propina opcional en euros. S'aplica en sincronitzar la venda en efectiu. No disponible per a targeta diferida."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

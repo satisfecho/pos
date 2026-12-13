@@ -84,11 +84,24 @@ import { ApiService } from '../services/api.service';
           </label>
           <label>
             <span>{{ 'OFFLINE.PAYMENT' | translate }}</span>
-            <select [(ngModel)]="paymentIntent">
+            <select [(ngModel)]="paymentIntent" (ngModelChange)="onPaymentIntentChange($event)">
               <option value="cash">{{ 'OFFLINE.PAYMENT_CASH' | translate }}</option>
               <option value="card">{{ 'OFFLINE.PAYMENT_CARD_DEFERRED' | translate }}</option>
             </select>
           </label>
+          @if (paymentIntent === 'cash') {
+            <label>
+              <span>{{ 'OFFLINE.TIP_AMOUNT' | translate }}</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                [(ngModel)]="tipAmountEuros"
+                [placeholder]="'OFFLINE.TIP_AMOUNT_PH' | translate"
+              />
+            </label>
+            <p class="offline-cash-hint offline-cash-hint--secondary">{{ 'OFFLINE.TIP_CASH_ONLY_HINT' | translate }}</p>
+          }
           <button
             type="button"
             class="btn btn-primary"
@@ -366,6 +379,8 @@ export class OfflineCashSaleComponent implements OnInit {
   quantity = 1;
   customerName = '';
   paymentIntent: OfflinePaymentIntent = 'cash';
+  /** Tip in euros for the cash form; converted to cents on enqueue (#591). */
+  tipAmountEuros: number | null = null;
   readonly submitting = signal(false);
   readonly messageKey = signal<string | null>(null);
 
@@ -412,7 +427,24 @@ export class OfflineCashSaleComponent implements OnInit {
     const intent = q.payment_intent === 'card' ? 'card' : 'cash';
     const oid = q.order_id ? ` (#${q.order_id})` : '';
     const needs = q.needs_payment ? ' · needs card' : '';
-    return `${names} ×${qty} · ${intent}${oid}${needs}`;
+    const tip =
+      intent === 'cash' && q.tip_amount_cents != null && q.tip_amount_cents > 0
+        ? ` · tip ${this.formatPrice(q.tip_amount_cents)}`
+        : '';
+    return `${names} ×${qty} · ${intent}${tip}${oid}${needs}`;
+  }
+
+  onPaymentIntentChange(intent: OfflinePaymentIntent): void {
+    if (intent === 'card') {
+      this.tipAmountEuros = null;
+    }
+  }
+
+  private tipAmountCentsFromForm(): number | undefined {
+    if (this.paymentIntent !== 'cash' || this.tipAmountEuros == null) return undefined;
+    const euros = Number(this.tipAmountEuros);
+    if (!Number.isFinite(euros) || euros <= 0) return undefined;
+    return Math.round(euros * 100);
   }
 
   canUse(): boolean {
@@ -471,6 +503,7 @@ export class OfflineCashSaleComponent implements OnInit {
       quantity: this.quantity,
       customerName: this.customerName,
       paymentIntent: this.paymentIntent,
+      tipAmountCents: this.tipAmountCentsFromForm(),
     });
     this.submitting.set(false);
     if (!item) {
@@ -488,6 +521,7 @@ export class OfflineCashSaleComponent implements OnInit {
     }
     this.quantity = 1;
     this.customerName = '';
+    this.tipAmountEuros = null;
   }
 
   async submitAdd(): Promise<void> {

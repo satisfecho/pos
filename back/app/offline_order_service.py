@@ -247,13 +247,15 @@ def create_offline_cash_order(
     notes: str | None = None,
     customer_name: str | None = None,
     payment_intent: str = "cash",
+    tip_amount_cents: int | None = None,
 ) -> tuple[models.Order | None, dict]:
     """
     Sync a staff sale queued while offline.
 
     payment_intent:
-      - cash: paid cash order (idempotent).
+      - cash: paid cash order (idempotent); optional tip_amount_cents (#591).
       - card: unpaid order; collect card online after reconnect (no PAN/CVV stored).
+        Tips are not allowed on the deferred-card offline path.
 
     Idempotent on (tenant_id, idempotency_key): replay returns the existing order.
     lines: [{"product_id": int, "quantity": int, "notes": str|None}].
@@ -267,6 +269,19 @@ def create_offline_cash_order(
     intent = (payment_intent or "cash").strip().lower()
     if intent not in VALID_PAYMENT_INTENTS:
         return None, {"status": "error", "detail": "invalid_payment_intent"}
+
+    tip_amt = 0
+    if tip_amount_cents is not None:
+        try:
+            tip_amt = int(tip_amount_cents)
+        except (TypeError, ValueError):
+            return None, {"status": "error", "detail": "invalid_tip_amount_cents"}
+        if tip_amt < 0:
+            return None, {"status": "error", "detail": "invalid_tip_amount_cents"}
+        if tip_amt > 100_000_000:
+            return None, {"status": "error", "detail": "tip_amount_cents_too_large"}
+    if tip_amt > 0 and intent == "card":
+        return None, {"status": "error", "detail": "tip_not_allowed_for_card"}
 
     existing = session.exec(
         select(models.OfflineOrderIdempotency).where(
@@ -282,6 +297,7 @@ def create_offline_cash_order(
                 "order_id": order.id,
                 "payment_intent": intent,
                 "needs_payment": order.paid_at is None,
+                "tip_amount_cents": int(order.tip_amount_cents or 0) or None,
             }
         return None, {"status": "error", "detail": "idempotency_orphan"}
 
@@ -317,6 +333,8 @@ def create_offline_cash_order(
             paid_at=now,
             paid_by_user_id=user_id,
             payment_method="cash",
+            tip_amount_cents=tip_amt if tip_amt else None,
+            tip_percent_applied=None,
             created_at=now,
         )
     else:
@@ -377,7 +395,18 @@ def create_offline_cash_order(
     session.add(order)
 
     if intent == "cash":
+        # Attribute tip like online mark-paid when a waiter is assigned (#591).
+        if tip_amt > 0:
+            try:
+                from app.main import _effective_waiter_for_tip
+
+                order.tip_attributed_user_id = _effective_waiter_for_tip(session, order)
+            except Exception:
+                order.tip_attributed_user_id = None
+            session.add(order)
+
         # Audit leg so offline cash matches online mark-paid / split-bill ledger (#318).
+        # Pass tip so due (include_tip) and leg tip_amount_cents cover cash tip (#591).
         try:
             from app.order_payment_service import ensure_full_payment_leg
 
@@ -386,7 +415,7 @@ def create_offline_cash_order(
                 order=order,
                 payment_method="cash",
                 paid_by_user_id=user_id,
-                tip_amount_cents=None,
+                tip_amount_cents=tip_amt if tip_amt else None,
             )
         except Exception:
             pass
@@ -440,4 +469,5 @@ def create_offline_cash_order(
         "order_id": order.id,
         "payment_intent": intent,
         "needs_payment": intent == "card",
+        "tip_amount_cents": tip_amt if tip_amt else None,
     }

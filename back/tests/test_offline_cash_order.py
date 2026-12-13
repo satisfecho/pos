@@ -206,6 +206,71 @@ class TestOfflineCashOrderApi(PgClientTestCase):
         )
         self.assertEqual(bad.status_code, 400, bad.text)
 
+    def test_cash_tip_applied_on_sync(self) -> None:
+        """Cash offline tip sets order tip + payment leg covering tip (#591)."""
+        headers = _bearer_headers(self.owner)
+        payload = {
+            **self._payload(key="offline-tip-key-001"),
+            "payment_intent": "cash",
+            "tip_amount_cents": 100,
+        }
+        r = self.client.post("/orders/offline-cash", json=payload, headers=headers)
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertEqual(body["status"], "created")
+        self.assertEqual(body.get("tip_amount_cents"), 100)
+        oid = body["order_id"]
+
+        order = self.session.get(models.Order, oid)
+        assert order is not None
+        self.assertEqual(order.tip_amount_cents, 100)
+        self.assertEqual(order.payment_method, "cash")
+        self.assertIsNotNone(order.paid_at)
+
+        pays = self.client.get(f"/orders/{oid}/payments", headers=headers)
+        self.assertEqual(pays.status_code, 200, pays.text)
+        pdata = pays.json()
+        # 2 x 250c product + 100c tip
+        self.assertEqual(pdata["amount_paid_cents"], 600)
+        self.assertGreaterEqual(len(pdata["payments"]), 1)
+        tip_on_legs = sum(int(p.get("tip_amount_cents") or 0) for p in pdata["payments"])
+        self.assertEqual(tip_on_legs, 100)
+
+        # Idempotent replay keeps tip; no double charge.
+        r2 = self.client.post("/orders/offline-cash", json=payload, headers=headers)
+        self.assertEqual(r2.status_code, 200, r2.text)
+        self.assertEqual(r2.json()["status"], "duplicate")
+        self.assertEqual(r2.json().get("tip_amount_cents"), 100)
+        self.session.refresh(order)
+        self.assertEqual(order.tip_amount_cents, 100)
+
+    def test_card_intent_rejects_tip(self) -> None:
+        """Deferred card + tip_amount_cents > 0 is rejected (#591)."""
+        headers = _bearer_headers(self.owner)
+        payload = {
+            **self._payload(key="offline-card-tip-bad-01"),
+            "payment_intent": "card",
+            "tip_amount_cents": 50,
+        }
+        r = self.client.post("/orders/offline-cash", json=payload, headers=headers)
+        self.assertEqual(r.status_code, 400, r.text)
+        self.assertIn("tip", (r.json().get("detail") or "").lower())
+
+    def test_cash_tip_zero_ok(self) -> None:
+        """tip_amount_cents=0 on cash is accepted and stores no tip (#591)."""
+        headers = _bearer_headers(self.owner)
+        payload = {
+            **self._payload(key="offline-tip-zero-001"),
+            "tip_amount_cents": 0,
+        }
+        r = self.client.post("/orders/offline-cash", json=payload, headers=headers)
+        self.assertEqual(r.status_code, 200, r.text)
+        oid = r.json()["order_id"]
+        order = self.session.get(models.Order, oid)
+        assert order is not None
+        self.assertTrue(not order.tip_amount_cents)
+
+
 
 if __name__ == "__main__":
     unittest.main()

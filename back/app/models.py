@@ -2413,6 +2413,9 @@ class OfflineCashOrderCreate(SQLModel):
     - ``cash`` (default): create paid cash order on sync (MVP #319).
     - ``card``: create unpaid order; staff collects card online after reconnect (#333).
       Never stores PAN/CVV — intent metadata only.
+
+    ``tip_amount_cents`` (optional, cash only): applied on sync with the paid cash order (#591).
+    Rejected when ``payment_intent`` is ``card`` and tip > 0. No offline card tips.
     """
 
     idempotency_key: str = Field(min_length=8, max_length=64)
@@ -2423,6 +2426,7 @@ class OfflineCashOrderCreate(SQLModel):
     # Client clock at queue time (advisory only; server timestamps win).
     client_created_at: datetime | None = None
     payment_intent: str = "cash"  # cash | card
+    tip_amount_cents: int | None = Field(default=None, ge=0)
 
 
 class OfflineAddItemsCreate(SQLModel):

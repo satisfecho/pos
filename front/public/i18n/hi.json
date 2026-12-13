@@ -3577,7 +3577,10 @@
     "CONFLICT_APPLY": "फिर भी लागू करें",
     "CONFLICT_DISCARDED": "संघर्ष छोड़ दिया।",
     "CONFLICT_APPLYING": "कतारबद्ध पंक्ति सर्वर ऑर्डर पर लागू हो रही है…",
-    "BANNER_CONFLICT": "{{count}} ऑफ़लाइन जोड़ संघर्ष - ऑर्डर में देखें।"
+    "BANNER_CONFLICT": "{{count}} ऑफ़लाइन जोड़ संघर्ष - ऑर्डर में देखें।",
+    "TIP_AMOUNT": "टिप (नकद)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "वैकल्पिक यूरो टिप। नकद बिक्री सिंक पर लागू होती है। विलंबित कार्ड के लिए उपलब्ध नहीं।"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

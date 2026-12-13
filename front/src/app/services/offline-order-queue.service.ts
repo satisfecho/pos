@@ -41,6 +41,8 @@ export interface OfflineCashQueueItem {
   notes?: string;
   /** cash = paid on sync; card = unpaid ticket, collect card online (#333). */
   payment_intent: OfflinePaymentIntent;
+  /** Cash-only tip in cents; omitted/0 for card (#591). */
+  tip_amount_cents?: number;
   client_created_at: string;
   product_names?: string[];
   status: OfflineQueueItemStatus;
@@ -197,6 +199,8 @@ export class OfflineOrderQueueService {
     quantity: number;
     customerName?: string;
     paymentIntent?: OfflinePaymentIntent;
+    /** Cash-only; ignored for card (#591). */
+    tipAmountCents?: number;
   }): OfflineCashQueueItem | null {
     const cache = this.cacheSignal();
     const table = cache?.take_away_table;
@@ -205,6 +209,11 @@ export class OfflineOrderQueueService {
     if (!product || opts.quantity < 1) return null;
 
     const intent: OfflinePaymentIntent = opts.paymentIntent === 'card' ? 'card' : 'cash';
+    let tipCents: number | undefined;
+    if (intent === 'cash' && opts.tipAmountCents != null) {
+      const t = Math.floor(Number(opts.tipAmountCents));
+      if (Number.isFinite(t) && t > 0) tipCents = t;
+    }
     const item: OfflineCashQueueItem = {
       op: 'cash_sale',
       idempotency_key: this.newKey(),
@@ -212,6 +221,7 @@ export class OfflineOrderQueueService {
       items: [{ product_id: opts.productId, quantity: opts.quantity }],
       customer_name: opts.customerName?.trim() || undefined,
       payment_intent: intent,
+      tip_amount_cents: tipCents,
       client_created_at: new Date().toISOString(),
       product_names: [product.name],
       status: 'pending',
@@ -330,17 +340,23 @@ export class OfflineOrderQueueService {
             items[i] = syncedAdd;
           } else {
             const cash = q as OfflineCashQueueItem;
-            const res = await firstValueFrom(
-              this.api.syncOfflineCashOrder({
-                idempotency_key: cash.idempotency_key,
-                table_id: cash.table_id,
-                items: cash.items,
-                customer_name: cash.customer_name,
-                notes: cash.notes,
-                client_created_at: cash.client_created_at,
-                payment_intent: cash.payment_intent || 'cash',
-              })
-            );
+            const syncBody: Parameters<ApiService['syncOfflineCashOrder']>[0] = {
+              idempotency_key: cash.idempotency_key,
+              table_id: cash.table_id,
+              items: cash.items,
+              customer_name: cash.customer_name,
+              notes: cash.notes,
+              client_created_at: cash.client_created_at,
+              payment_intent: cash.payment_intent || 'cash',
+            };
+            if (
+              syncBody.payment_intent === 'cash' &&
+              cash.tip_amount_cents != null &&
+              cash.tip_amount_cents > 0
+            ) {
+              syncBody.tip_amount_cents = cash.tip_amount_cents;
+            }
+            const res = await firstValueFrom(this.api.syncOfflineCashOrder(syncBody));
             const syncedCash: OfflineCashQueueItem = {
               ...cash,
               status: 'synced',

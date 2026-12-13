@@ -3577,7 +3577,10 @@
     "CONFLICT_APPLY": "仍然应用",
     "CONFLICT_DISCARDED": "已丢弃冲突。",
     "CONFLICT_APPLYING": "正在将排队行应用到服务器订单…",
-    "BANNER_CONFLICT": "{{count}} 个离线添加冲突 - 请在订单页处理。"
+    "BANNER_CONFLICT": "{{count}} 个离线添加冲突 - 请在订单页处理。",
+    "TIP_AMOUNT": "小费（现金）",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "可选欧元小费。在现金销售同步时应用。延期刷卡不可用。"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",

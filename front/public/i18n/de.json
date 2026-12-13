@@ -3577,7 +3577,10 @@
     "CONFLICT_APPLY": "Trotzdem anwenden",
     "CONFLICT_DISCARDED": "Konflikt verworfen.",
     "CONFLICT_APPLYING": "Wende gespeicherte Position auf Server-Bestellung an…",
-    "BANNER_CONFLICT": "{{count}} Offline-Konflikt(e) - bitte unter Bestellungen prüfen."
+    "BANNER_CONFLICT": "{{count}} Offline-Konflikt(e) - bitte unter Bestellungen prüfen.",
+    "TIP_AMOUNT": "Trinkgeld (Bar)",
+    "TIP_AMOUNT_PH": "0,00",
+    "TIP_CASH_ONLY_HINT": "Optionales Trinkgeld in Euro. Wird beim Sync der Barzahlung übernommen. Nicht für verzögerte Karte."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Treueclub",
