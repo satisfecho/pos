@@ -32,6 +32,8 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Capture screenshots | [screenshots/how-to-capture-screenshots-automatically.md](screenshots/how-to-capture-screenshots-automatically.md) |
 | Screenshot inventory | [screenshots/README.md](screenshots/README.md) |
 | Record short promo videos (Puppeteer + copyleft bed) | [0075-promo-videos.md](0075-promo-videos.md) |
+| Report a vulnerability (coordinated disclosure) | [../SECURITY.md](../SECURITY.md) |
+| Security program (policy, police 016, CI scanners) | [0114-security-program.md](0114-security-program.md) |
 | Security review notes (structured pass, not a pentest) | [SECURITY-REVIEW.md](SECURITY-REVIEW.md) |
 | Agent loop vs untrusted GitHub input | [0077-agent-untrusted-github-input.md](0077-agent-untrusted-github-input.md) |
 | Open customer counter / coffee-shop order display | [0078-customer-facing-display.md](0078-customer-facing-display.md) |
@@ -161,6 +163,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 |-----|-------------|
 | [agent-loop.md](agent-loop.md) | Multi-agent workflow (task statuses, roles, `agents2/tasks/` + prompts; legacy `agents/` may appear in older notes); modeled on mac-stats-reviewer; links to **`go-ahead-loop.sh`** and testing smokes. |
 | [agent-cursor-rules.md](agent-cursor-rules.md) | Categorized index of **`.cursor/rules/*.mdc`** for agents (Angular, FastAPI/SQLModel, Docker/HAProxy, security, i18n, smoke tests); also linked from **`AGENTS.md`**. |
+| [0114-security-program.md](0114-security-program.md) | GitHub **SECURITY.md**, weekly agent **016**, Dependabot / CodeQL / pip+npm audit. |
 | [SECURITY-REVIEW.md](SECURITY-REVIEW.md) | Structured security pass (uploads, auth, tenant isolation, public/payment surfaces) - **not a penetration test**; repeat after major releases. |
 | [0007-implementation-verification.md](0007-implementation-verification.md) | **Historical** (2026-01-13) verification snapshot vs 0008 - not live line refs; prefer code/tests + 0008 for current order behaviour. |
 | [0012-translation-implementation.md](0012-translation-implementation.md) | Translation (i18n): frontend, backend, DB content. |

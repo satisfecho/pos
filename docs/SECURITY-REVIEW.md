@@ -126,6 +126,8 @@ pip install pip-audit && pip-audit -r back/requirements.txt
 
 ## Related docs and rules
 
+- `SECURITY.md` (GitHub security policy: how to report)
+- `docs/0114-security-program.md` (policy + 016 police + CI scanners)
 - `docs/0009-table-pin-security.md`
 - `docs/0011-table-reservation-user-guide.md` (public waiting list)
 - `docs/0020-rate-limiting-production.md` (public menu / delivery / webhook / waiting-list buckets)
@@ -142,6 +144,7 @@ pip install pip-audit && pip-audit -r back/requirements.txt
 
 | Date | Action |
 |------|--------|
+| 2026-12-13 | Security program: root `SECURITY.md`, agent **016**, Dependabot / CodeQL / audit CI. See `docs/0114-security-program.md`. |
 | 2026-10-05 | Reject placeholder `SECRET_KEY` / `REFRESH_SECRET_KEY` when `PRODUCTION=true` (#423); `test_secret_key_production.py`. |
 | 2026-10-05 | API docs hardening (#422): unmount `/docs` `/redoc` `/openapi.json` when `PRODUCTION=true` unless `ENABLE_API_DOCS`; `test_api_docs_production.py`. |
 | 2026-10-05 | Tenant logo SVG (#419): sanitize on upload; nosniff / attachment / CSP on SVG serve; `test_tenant_logo_svg.py`. |

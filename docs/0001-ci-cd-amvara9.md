@@ -2,6 +2,8 @@
 
 When code is pushed to the **production branch** (**`master`**) of **https://github.com/satisfecho/pos**, GitHub Actions deploys to **amvara9** (167.235.138.59). Pushes to **`development`** do **not** trigger deploy (merge **`development` → `master`** to ship). Rename **`master` → `main`** on GitHub if your policy uses **`main`**; then update `.github/workflows/deploy-amvara9.yml` **`push.branches`** accordingly.
 
+**Security scanners (not deploy):** CodeQL, Dependabot, and `npm`/`pip-audit` workflows run on **`development`** and **`master`**. They do not SSH to amvara9. See [0114-security-program.md](0114-security-program.md) and [SECURITY.md](../SECURITY.md).
+
 **Daily promote (agent loop):** **`agents2/pos-cursor-loop.sh`** step **009** runs **`scripts/promote-development-to-master.sh`** after the committer when **`development`** is ahead of **`master`** and the last master tip is at least **`AGENT_PROMOTE_INTERVAL_HOURS`** old (default **24**). That merge+push to **`master`** is what triggers this workflow. Manual: `AGENT_PROMOTE_FORCE=1 ./scripts/promote-development-to-master.sh` (optional **`AGENT_PROMOTE_WAIT_DEPLOY=1`** to poll the Actions run).
 
 **Downtime policy:** Routine deploy still stops the app tier briefly (build runs while live). Routine **`development` → `master`** promote runs only in the night window **02:00-05:00 Europe/Madrid** (end exclusive; override with `AGENT_PROMOTE_WINDOW_*`). Only human **`AGENT_PROMOTE_FORCE=1`** bypasses the window; security/urgent auto-force skips the 24h cadence but still waits for night. See [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md). Deferred zero-downtime / registry path: [0029](0029-deployment-images-plan-next-month.md).

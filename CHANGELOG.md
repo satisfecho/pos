@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Autoshelve prune after merge review (#576):** `scripts/prune-agent-host-autoshelve-branches.sh` still keeps the newest 2 shelves by default. `AGENT_AUTOSHELVE_KEEP=0` deletes remaining `wip/agent-host-autoshelve-*` remotes after confirming unique product work already landed on `development`. Docs in `docs/agent-loop.md`.
 
+## [2.3.62] - 2026-12-13
+
+### Added
+
+- **Security program:** Public policy in `SECURITY.md` (private GitHub reporting + email, coordinated disclosure). Weekly agent **016** hunts tenant/auth/payment bugs. CI: Dependabot, CodeQL, npm/pip audit (audit jobs do not fail deploy). Docs: `docs/0114-security-program.md`.
+
 ## [2.3.61] - 2026-12-13
 
 ### Security

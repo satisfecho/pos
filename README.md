@@ -297,6 +297,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file config
 
 ## Security Notes
 
+- **Report a vulnerability:** Private GitHub advisory or email. See **[SECURITY.md](SECURITY.md)**. Do not file a public issue for an unfixed vuln.
 - **Production:** Set a strong `SECRET_KEY` and `REFRESH_SECRET_KEY` in `config.env`.
 - **CORS:** Set `CORS_ORIGINS` to your real frontend origin(s). Production refuses `*` at startup; use an exact allowlist (e.g. `https://satisfecho.de`).
 - **Database:** Use strong credentials; do not commit `config.env`.
