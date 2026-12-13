@@ -40,3 +40,32 @@ Related: `docs/0116-waiter-floor-design.md`, `docs/0015-kitchen-display.md`, `fr
 4. Open overflow **⋯**. Same Kitchen/Bar links must appear without covering the map.
 5. Docs gate: `docs/0116-waiter-floor-design.md` keep-split note and out-of-scope #578 row; `docs/0015-kitchen-display.md` section **Waiter floor is not a second KDS**; handbook `front/public/manual-usuario/content/en.html` and `es.html` strip + kitchen paragraphs.
 6. Fail if `/kitchen` or `/bar` was removed, if the strip became a full KDS, or if the hint still only lists cues with no "not a display" wording.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-13T20:25:22Z to 2026-12-13T20:27:11Z. Log window: HAProxy `13/Dec/2026:20:25:50` through `20:26:54`.
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml`. HAProxy `127.0.0.1:14202`. `BASE_URL=http://127.0.0.1:14202`. `HEADLESS=1`. Branch `development` at `76d51b247`.
+3. **What was tested:** Waiter-floor smoke script; staff `/waiter` strip hint and Kitchen/Bar links; overflow menu; sidebar `/kitchen` and `/bar` load fullscreen KDS; docs and handbook gate; contrast of the new strip links and hint (mandatory UI chrome check).
+4. **Results:**
+   - **PASS** - `node front/scripts/test-waiter-floor.mjs` exited 0 and logged `Strip Kitchen/Bar links OK (#578): { kitchenHref: '/kitchen', barHref: '/bar' }` and `Overflow Kitchen/Bar links OK (#578): { kitchenHref: '/kitchen', barHref: '/bar' }`.
+   - **PASS** - Sidebar shows Kitchen Display (`/kitchen`) and Bar Display (`/bar`). Both routes render `.kitchen-view` (`Kitchen display` / `Bar display`) and do not render `waiter-floor-root`.
+   - **PASS** - Expanded strip hint: `Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.` Links read Kitchen Display `/kitchen` and Bar Display `/bar`. No fire, hold, pickup, or mark-ready controls on the floor.
+   - **PASS** - Overflow Kitchen/Bar links present. Menu overlap with the floor canvas was 0 (canvas 578x624, menu 320x448 beside the map).
+   - **PASS** - `docs/0116-waiter-floor-design.md` keep-split note and out-of-scope #578 row; `docs/0015-kitchen-display.md` section **Waiter floor is not a second KDS**; handbook `en.html` and `es.html` strip and kitchen paragraphs say the floor does not replace the prep screens.
+   - **FAIL** - New strip links (`.strip-kds-link`, 0.75rem) use tenant primary `rgb(211, 82, 51)` on `rgb(255, 255, 255)`, contrast **4.18:1** (below WCAG AA 4.5:1 for this text size). Hint text on the same panel is 4.80:1.
+5. **Overall:** **FAIL**. Failed criterion: strip Kitchen/Bar link contrast 4.18:1.
+6. **Product owner feedback:** Staff still get a cues-only strip and can open the real kitchen and bar displays from the strip and the overflow menu. Those links are drawn in the restaurant primary orange on a white panel, and that pair measures 4.18:1, short of the 4.5:1 target for this small text. Darken the link color so it stays readable on the strip, then send the task back for another check.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/login?tenant=1
+   2. http://127.0.0.1:14202/waiter
+   3. http://127.0.0.1:14202/kitchen
+   4. http://127.0.0.1:14202/bar
+8. **Relevant log excerpts:** `pos-front` and `pos-back` had no error/exception lines in the window. HAProxy:
+
+```
+GET /waiter HTTP/1.1  -> 200
+GET /kitchen HTTP/1.1 -> 200
+GET /bar HTTP/1.1     -> 200
+GET /api/tenant/kitchen-stations HTTP/1.1 -> 200
+GET /api/tenant/kitchen-display-settings HTTP/1.1 -> 200
+```
