@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Plan to shrink `main.py` (#601):** Documented an incremental extraction plan in `docs/0124-reduce-main-py-size.md`. First slice: staff `/promos` CRUD moved to `back/app/promo_routes.py` (paths and behaviour unchanged).
+
 ## [2.3.74] - 2026-12-13
 
 ### Added

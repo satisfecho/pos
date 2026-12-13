@@ -1,0 +1,94 @@
+# Plan: reduce `back/app/main.py` size (#601)
+
+**Status:** Plan + first slice shipped. Prefer baby steps; do not big-bang split.
+
+## Inventory (2026-12-13)
+
+| Metric | Value |
+|--------|-------|
+| `main.py` lines (before first slice) | ~20,322 |
+| `@app.*` route handlers still in `main.py` | ~277 after `/promos` extraction (was ~281) |
+| Already extracted `*_routes.py` / routers | ~20 modules (inventory, pricing, reports, platform, SaaS, careers, newsletter, social, print, MCP, customer, WebAuthn, service run, guest payment webhooks, …) |
+| Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
+
+### Major sections still in `main.py` (approx line spans / size)
+
+Ordered by approximate size (largest first). Spans drift as slices move out; use section banners (`# ============ …`) as anchors, not hard line numbers in other docs.
+
+| Domain | Approx size | Notes |
+|--------|-------------|-------|
+| Orders (staff protected) | ~3,050 lines | Highest coupling (status, pay, fiscal, loyalty earn, KDS) |
+| Reservations (+ waiting list staff bits) | ~2,650 lines | Public + staff; email/WhatsApp side effects |
+| Tenant settings | ~1,735 lines | Large surface; many sub-resources |
+| Public tenants / resolve / waiting-list public | ~1,440 lines | Host resolve, public tenant payloads |
+| Public shared table draft cart | ~1,210 lines | Redis cart + order create path |
+| Schedule (working plan) | ~895 lines | |
+| Tables | ~851 lines | with-status, PIN, activate |
+| Products (staff) | ~770 lines | |
+| Club loyalty HTTP | ~660 lines | Logic already in `loyalty_service` / `loyalty_wallet` |
+| Courier portal | ~650 lines | Courier-scoped auth |
+| Public menu | ~595 lines | |
+| Auth / register / token | ~236 + OTP ~195 | Core wiring; extract later |
+| Floors, taxes, catalog, providers, … | smaller blocks | Good mid-queue targets |
+
+**Keep in `main.py` for now:** FastAPI `app` construction, lifespan, CORS/middleware, SaaS paywall middleware, uploads mounts and deny routes, `/health*`, and thin `include_router` wiring.
+
+## Goals and non-goals
+
+**Goals**
+
+- Shrink `main.py` so domain work is reviewable.
+- Preserve HTTP paths, OpenAPI operation behaviour, tenant scoping, and rate limits.
+- One cohesive slice per change; pytest for that domain before the next slice.
+
+**Non-goals**
+
+- Renaming public URLs or operation ids for “cleaner” routers.
+- Moving SQLModel models out of `models.py` in the same change.
+- Extracting orders/reservations first (too coupled).
+
+## Extraction rules (every slice)
+
+1. New module: `back/app/<domain>_routes.py` (or extend an existing router module when the prefix already matches).
+2. Use `APIRouter`; register with `app.include_router(..., prefix=..., tags=...)`.
+3. Import deps from `security`, `permissions`, `db`, `rate_limits`, and domain services - not from `main`.
+4. If a private helper in `main` is needed by the slice only, move it with the slice; if shared by many sections, leave it or extract to a small util module in a separate change.
+5. No behaviour change: same status codes, soft-delete rules, permission names.
+6. Run the domain pytest file(s) + `GET /health` smoke after the move.
+7. Update this doc’s inventory and the feature doc for that domain if paths/module names are listed.
+
+## Ordered low-risk slices
+
+Do **in this order** unless a later slice becomes obviously safer after earlier moves.
+
+| # | Slice | Target module | Why low risk | Approx gain |
+|---|--------|---------------|--------------|-------------|
+| 1 | Staff `/promos` CRUD | `promo_routes.py` | Logic in `promo_service`; 4 routes; tests in `test_price_promotions.py` | **Done** (~70 lines) |
+| 2 | Staff `/loyalty/*` (+ public loyalty/passkit HTTP) | `loyalty_routes.py` | Service layer exists; keep order-linked redeem helpers careful | ~600+ lines |
+| 3 | Provider portal `/provider/me` (+ catalog/product provider routes if clean) | `provider_portal_routes.py` | Provider-scoped auth already in `security` | ~70-400 lines |
+| 4 | Courier portal `/courier/*` | `courier_routes.py` | Courier-scoped auth; smaller than orders | ~650 lines |
+| 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | ~110 lines |
+| 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | ~440 lines |
+| 7 | Floors | `floor_routes.py` | Bounded | ~220 lines |
+| 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | ~895 lines |
+| 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | multi-slice |
+| 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | ~1,100 lines |
+| 11 | Public menu + draft cart + call waiter | `public_menu_routes.py` | High traffic; extract after helpers stabilize | ~1,900 lines |
+| 12 | Public tenants / resolve-host / public waiting-list | `public_tenant_routes.py` | Host/BYOD sensitive; careful tests | ~1,400 lines |
+| 13 | Tenant settings | `tenant_settings_routes.py` | Huge; split by sub-prefix if needed | ~1,700 lines |
+| 14 | Auth / OTP / onboarding checklist HTTP | `auth_routes.py` | Cookie/security sensitive; last among “small” domains | ~1,000 lines |
+| 15 | Reservations | `reservation_routes.py` | Very large; needs shared availability helpers extracted first | ~2,650 lines |
+| 16 | Orders + public order modify + guest payments | `order_routes.py` (+ keep webhook module) | Largest; only after tables/menu helpers live outside `main` | ~3,700+ lines |
+
+## First slice (shipped with this plan)
+
+- **Moved:** `GET/POST /promos`, `PUT/DELETE /promos/{promo_id}` into `back/app/promo_routes.py`.
+- **Wired:** `app.include_router(promo_router, prefix="/promos", tags=["Promotions"])`.
+- **Unchanged:** Menu decoration and line pricing still call `promo_service` from `main.py` (and elsewhere). Soft-delete on DELETE unchanged.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_price_promotions.py -q` and `curl` `/health`.
+
+## Follow-ups
+
+- Open a new GitHub issue (or extend #601) per large slice (loyalty, courier, reservations, orders) so each can be FEAT → UNTESTED on its own.
+- Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
+- Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.
