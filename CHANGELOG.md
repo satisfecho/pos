@@ -8,8 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.65] - 2026-12-13
+
 ### Changed
 
+- **Waiter floor docs (#577):** Rewrote `docs/0116-waiter-floor-design.md` so it opens with what `/waiter` is for, then short sections (map, table detail, waitlist, kitchen strip, pay, themes) with current screenshots. Handbook `waiter-floor.png` matches the new floor capture. Recapture: `npm run capture-waiter-floor`.
 - **Deferred product backlog (#583-#598):** Filed GitHub issues for not-shipped work in ROADMAP / docs (customer MFA/invoices, WMS, Uber Eats, offline phases, BYOD ACME, payment webhooks, and more). Index: `docs/0121-deferred-product-backlog.md`. Did not file rejected items (#458) or research-only docs.
 
 ## [2.3.64] - 2026-12-13

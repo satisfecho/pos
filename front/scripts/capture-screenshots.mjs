@@ -222,6 +222,10 @@ async function main() {
       waitSelector: '.tables-canvas, app-tables, main',
       delayMs: 1000,
     });
+    await capture(page, baseUrl, '/waiter', 'waiter-floor.png', {
+      waitSelector: '[data-testid="waiter-floor-hub"]',
+      delayMs: 1200,
+    });
 
     const tableToken = await getTableToken(baseUrl, loginEmail, loginPassword);
     if (tableToken) {

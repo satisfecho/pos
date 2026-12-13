@@ -30,6 +30,16 @@ LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:4202 \
 # Or: npm run capture-reports-payment --prefix front
 ```
 
+### Waiter floor only (#577)
+
+Refresh `waiter-floor.png` (full hub; also copied to the handbook), plus table detail, overflow/themes, waitlist Seat, and Pay:
+
+```bash
+LOGIN_EMAIL=... LOGIN_PASSWORD=... BASE_URL=http://127.0.0.1:14202 \
+  node front/scripts/capture-waiter-floor-screenshots.mjs
+# Or: npm run capture-waiter-floor --prefix front
+```
+
 ### MCP / Agents settings only (#495, #538)
 
 Captures Settings → MCP / Agents and redacts `smcp_…` secrets in the DOM before saving:
