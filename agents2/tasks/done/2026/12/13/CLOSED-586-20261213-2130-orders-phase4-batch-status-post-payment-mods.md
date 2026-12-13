@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Orders Phase 4 first slice (batch item status, mark-delivered, unpaid staff replace) was implemented and tester-verified.
+- **What was done:** Shipped `batch-status` / `mark-delivered` / unpaid `replace` APIs, waiter Deliver-all-ready and Orders replace UI, docs updates, and pytest coverage; post-payment refund/fiscal and related follow-ons left deferred.
+- **What was tested:** 6 pytest cases plus live API/UI checks (batch, held reject, mark-delivered, waiter single call, unpaid replace, paid 400, audit, docs, regression) - overall PASS.
+- **Why closed:** All acceptance criteria for this slice passed; deferred items are documented follow-ons, not blockers.
+- **Closed at (UTC):** 2026-12-13 23:01
+---
+
 # Orders Phase 4: batch item status and post-payment modifications
 
 ## GitHub Issues
