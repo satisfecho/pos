@@ -87,11 +87,15 @@ Staff screen for running the dining room during service. Layout edit and QR prin
 
 Orders (`/staff/orders`), Waiter floor (`/waiter`), Tables list (`/tables`), and Tables canvas (`/tables/canvas`) share `app-staff-pos-page-header` (wraps `app-staff-pos-toolbar`). The segment bar lives in a fixed toolbar slot so switching routes does not shift the Orders / Waiter Floor / Tables controls. Smoke: `npm run test:staff-pos-header-alignment --prefix front`.
 
-## Out of scope (first release)
+## Out of scope (first release) - still not shipped
 
-- Replacing kitchen or bar display.
-- Full host-stand waitlist product (SMS paging, multi-day host calendar). Thin floor add/list (#551) is shipped in the Reservations rail.
-- Redesigning owner tables setup beyond keeping it off the waiter path.
+Checked 2026-12-13 against code. These are **not** implemented. Tracking issues:
+
+| Deferred item | What exists today | Tracking |
+|---------------|-------------------|----------|
+| Replacing kitchen or bar display | Fullscreen `/kitchen` and `/bar` stay. `/waiter` only has a compact orders strip (not a KDS). | [#578](https://github.com/satisfecho/pos/issues/578) |
+| Full host-stand waitlist (SMS paging, multi-day host calendar) | Thin add/list/notify/seat in the Reservations rail (#551, #558, #561). Notify is WhatsApp and/or email. No SMS paging. Waitlist has no date/time (same-day queue). | [#579](https://github.com/satisfecho/pos/issues/579) |
+| Redesigning owner tables setup | Layout, QR, PIN, décor stay on `/tables` and `/tables/canvas`. `/waiter` has no layout drag, shape palette, or giant QR. | [#580](https://github.com/satisfecho/pos/issues/580) |
 
 ## Issue map
 

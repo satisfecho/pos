@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- **Waiter floor deferred scope (#578 #579 #580):** `docs/0116-waiter-floor-design.md` records that kitchen/bar KDS replacement, host-stand SMS/calendar waitlist, and owner tables-setup redesign are still not shipped.
+
 - **Autoshelve prune after merge review (#576):** `scripts/prune-agent-host-autoshelve-branches.sh` still keeps the newest 2 shelves by default. `AGENT_AUTOSHELVE_KEEP=0` deletes remaining `wip/agent-host-autoshelve-*` remotes after confirming unique product work already landed on `development`. Docs in `docs/agent-loop.md`.
 
 ## [2.3.62] - 2026-12-13
