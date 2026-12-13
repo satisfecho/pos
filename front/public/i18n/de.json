@@ -4209,7 +4209,7 @@
     "COLLAPSE_STRIP": "Einklappen",
     "EXPAND_STRIP": "Ausklappen",
     "STRIP_TITLE": "Küche / Bar / Bestellungen",
-    "STRIP_HINT": "Fertige Gerichte, gehaltene Gänge, offene Checks und Zahlungshinweise",
+    "STRIP_HINT": "Nur Hinweise - kein Küchen- oder Bar-Display. Fertige Gerichte, gehaltene Gänge, offene Checks und Zahlungen.",
     "STRIP_EMPTY": "Gerade nichts Wartendes.",
     "STRIP_READY": "Fertig",
     "STRIP_HELD": "Gehalten",

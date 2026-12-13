@@ -4209,7 +4209,7 @@
     "COLLAPSE_STRIP": "Réduire",
     "EXPAND_STRIP": "Développer",
     "STRIP_TITLE": "Cuisine / bar / commandes",
-    "STRIP_HINT": "Plats prêts, plats en attente, notes ouvertes et paiements",
+    "STRIP_HINT": "Indicateurs seulement - pas un écran cuisine/bar. Plats prêts, plats en attente, notes ouvertes et paiements.",
     "STRIP_EMPTY": "Rien en attente pour le moment.",
     "STRIP_READY": "Prêt",
     "STRIP_HELD": "En attente",

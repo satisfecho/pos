@@ -4178,7 +4178,7 @@
     "COLLAPSE_STRIP": "Collapse",
     "EXPAND_STRIP": "Expand",
     "STRIP_TITLE": "Kitchen / bar / orders",
-    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_HINT": "Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.",
     "STRIP_EMPTY": "Nothing waiting right now.",
     "STRIP_READY": "Ready",
     "STRIP_HELD": "Held",

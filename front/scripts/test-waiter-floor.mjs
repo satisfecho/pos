@@ -376,6 +376,20 @@ async function main() {
       await browser.close();
       process.exit(1);
     }
+    const kdsStrip = await page.evaluate(() => {
+      const kitchen = document.querySelector('[data-testid="waiter-floor-open-kitchen"]');
+      const bar = document.querySelector('[data-testid="waiter-floor-open-bar"]');
+      return {
+        kitchenHref: kitchen?.getAttribute('href') || '',
+        barHref: bar?.getAttribute('href') || '',
+      };
+    });
+    if (!kdsStrip.kitchenHref.includes('/kitchen') || !kdsStrip.barHref.includes('/bar')) {
+      console.log('FAIL: Strip Kitchen/Bar links missing when expanded (#578):', kdsStrip);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   Strip Kitchen/Bar links OK (#578):', kdsStrip);
 
     // Strip cues (#546): when any cue exists, each shows table + waiting age in meta.
     const stripCueMeta = await page.evaluate(() => {
@@ -1453,6 +1467,20 @@ async function main() {
     }
     await overflowBtn.click();
     await sleep(200);
+    const kdsOverflow = await page.evaluate(() => {
+      const kitchen = document.querySelector('[data-testid="waiter-floor-overflow-kitchen"]');
+      const bar = document.querySelector('[data-testid="waiter-floor-overflow-bar"]');
+      return {
+        kitchenHref: kitchen?.getAttribute('href') || '',
+        barHref: bar?.getAttribute('href') || '',
+      };
+    });
+    if (!kdsOverflow.kitchenHref.includes('/kitchen') || !kdsOverflow.barHref.includes('/bar')) {
+      console.log('FAIL: Overflow Kitchen/Bar KDS links missing (#578):', kdsOverflow);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   Overflow Kitchen/Bar links OK (#578):', kdsOverflow);
     const dayThemeBtn = await page.$('[data-testid="waiter-floor-theme-day"]');
     if (!dayThemeBtn) {
       console.log('FAIL: Theme picker missing inside overflow menu.');

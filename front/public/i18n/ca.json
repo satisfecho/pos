@@ -4209,7 +4209,7 @@
     "COLLAPSE_STRIP": "Plegar",
     "EXPAND_STRIP": "Expandir",
     "STRIP_TITLE": "Cuina / barra / comandes",
-    "STRIP_HINT": "Plats a punt, plats en espera, comptes oberts i pagaments",
+    "STRIP_HINT": "Només avisos - no substitueix cuina ni barra. Plats a punt, plats en espera, comptes oberts i pagaments.",
     "STRIP_EMPTY": "Res pendent ara.",
     "STRIP_READY": "A punt",
     "STRIP_HELD": "En espera",

@@ -4209,7 +4209,7 @@
     "COLLAPSE_STRIP": "Plegar",
     "EXPAND_STRIP": "Expandir",
     "STRIP_TITLE": "Cocina / barra / pedidos",
-    "STRIP_HINT": "Platos listos, platos en espera, cuentas abiertas y cobros",
+    "STRIP_HINT": "Solo avisos - no sustituye cocina ni barra. Platos listos, platos en espera, cuentas abiertas y cobros.",
     "STRIP_EMPTY": "Nada pendiente ahora.",
     "STRIP_READY": "Listo",
     "STRIP_HELD": "En espera",

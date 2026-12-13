@@ -62,7 +62,7 @@ Staff screen for running the dining room during service. Layout edit and QR prin
   - **held** - elapsed since item `status_updated_at` (hold / last status change); fallback order `created_at`
   - **open_check** - elapsed since order `created_at` (order open duration)
   - **payment** - elapsed since table `activated_at` (table open duration); dash if unknown
-- Not a replacement for fullscreen Kitchen / Bar KDS.
+- **Keep split (#578):** this strip is **cues only**, not a second KDS. Fullscreen **Kitchen** (`/kitchen`) and **Bar** (`/bar`) stay the prep stations (mark ready, course fire, Call pickup). Staff can open those displays from the strip header (when expanded) and from overflow **⋯** (`data-testid="waiter-floor-overflow-kitchen"` / `waiter-floor-overflow-bar`). Do not add KDS actions on `/waiter`.
 - Collapse prefs remembered locally (tenant-scoped); both panels collapsed keep the same rail width (headers only inside; no canvas jump) (#539, #545).
 
 ### Service cards (not print cards)
@@ -93,7 +93,7 @@ Checked 2026-12-13 against code. These are **not** implemented. Tracking issues:
 
 | Deferred item | What exists today | Tracking |
 |---------------|-------------------|----------|
-| Replacing kitchen or bar display | Fullscreen `/kitchen` and `/bar` stay. `/waiter` only has a compact orders strip (not a KDS). | [#578](https://github.com/satisfecho/pos/issues/578) |
+| Replacing kitchen or bar display | **Keep split (product choice):** fullscreen `/kitchen` and `/bar` stay. `/waiter` strip is cues only, with links to those displays. Growing the strip into a KDS is a new issue. | [#578](https://github.com/satisfecho/pos/issues/578) |
 | Full host-stand waitlist (SMS paging, multi-day host calendar) | Thin add/list/notify/seat in the Reservations rail (#551, #558, #561). Notify is WhatsApp and/or email. No SMS paging. Waitlist has no date/time (same-day queue). | [#579](https://github.com/satisfecho/pos/issues/579) |
 | Redesigning owner tables setup | Layout, QR, PIN, décor stay on `/tables` and `/tables/canvas`. `/waiter` has no layout drag, shape palette, or giant QR. | [#580](https://github.com/satisfecho/pos/issues/580) |
 

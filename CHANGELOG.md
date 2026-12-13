@@ -8,9 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.63] - 2026-12-13
+
 ### Changed
 
-- **Waiter floor deferred scope (#578 #579 #580):** `docs/0116-waiter-floor-design.md` records that kitchen/bar KDS replacement, host-stand SMS/calendar waitlist, and owner tables-setup redesign are still not shipped.
+- **Waiter floor keeps Kitchen and Bar displays (#578):** The kitchen/bar/orders strip stays cues only. Staff can open fullscreen Kitchen and Bar from the expanded strip and from the overflow menu. Copy and docs say this is not a second KDS.
+- **Waiter floor deferred scope (#578 #579 #580):** `docs/0116-waiter-floor-design.md` records that growing the strip into a KDS, host-stand SMS/calendar waitlist, and owner tables-setup redesign are still not shipped.
 - **Autoshelve prune after merge review (#576):** `scripts/prune-agent-host-autoshelve-branches.sh` still keeps the newest 2 shelves by default. `AGENT_AUTOSHELVE_KEEP=0` deletes remaining `wip/agent-host-autoshelve-*` remotes after confirming unique product work already landed on `development`. Docs in `docs/agent-loop.md`.
 - **Autoshelve prune empty inventory (#576):** `scripts/prune-agent-host-autoshelve-branches.sh` exits 0 with `no matching remote branches` when none exist (dry-run or live). A `grep` no-match no longer fails the script under `pipefail`.
 
