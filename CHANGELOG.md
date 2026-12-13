@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Warehouse transfers + pick lists (#588):** Same-tenant stock moves draft → ship → receive between warehouses. Thin WMS pick lists for transfers and PO receive. Negative warehouse stock blocked by default; tenant toggle `inventory_allow_negative_stock` on Inventory → Transfers. See `docs/0061-multi-warehouse-inventory.md`.
+
 ## [2.3.79] - 2026-12-13
 
 ### Added

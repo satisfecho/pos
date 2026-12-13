@@ -177,6 +177,9 @@ class Tenant(SQLModel, table=True):
     #     default=False
     # )  # Enable auto-deduction on orders
 
+    # Warehouse transfers / adjust (#588): allow location qty below zero (default off)
+    inventory_allow_negative_stock: bool = Field(default=False)
+
     # Location verification for GPS-based order validation
     latitude: float | None = Field(default=None)
     longitude: float | None = Field(default=None)
@@ -2601,6 +2604,7 @@ class TenantUpdate(SQLModel):
     revolut_webhook_secret: str | None = None
     cash_only_payments_ack: bool | None = None
     # inventory_tracking_enabled: bool | None = None  # Commented out - migration not applied
+    inventory_allow_negative_stock: bool | None = None
 
     # Location verification settings
     latitude: float | None = None

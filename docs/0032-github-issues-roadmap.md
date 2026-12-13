@@ -16,7 +16,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 | Theme | Status in product | Docs / notes |
 |--------|-------------------|--------------|
-| **Multiple warehouses (“almacenes”)** | MVP shipped (#320) | Named warehouses per tenant; receive/adjust + stock filter by location. Transfers / WMS picking still open - [0061](0061-multi-warehouse-inventory.md). |
+| **Multiple warehouses (“almacenes”)** | MVP shipped (#320); transfers + thin pick lists (#588) | Named warehouses; receive/adjust/stock filter; same-tenant transfers draft→ship→receive; pick lists - [0061](0061-multi-warehouse-inventory.md). |
 | **Split invoice** | Shipped (#318, by-line #331, #443) | Partial payments by amount, line, and guest session; Stripe multi-intent legs; optional per-payer Factura prep; Features marketing - [0071](0071-split-bill.md). |
 | **Join tables** | Floor-plan MVP shipped + Features marketing (#443) | Join/unjoin on `/tables/canvas` - [0051](0051-table-groups-mvp.md); `/features/join-tables`. |
 | **Offline operation** | MVP + SW/IndexedDB cache shipped (#319, deferred-card #333, shell SW + menu cache #461) | ADR + staff cash sale queue/idempotent sync; deferred-card intent (no PAN/CVV); TSE auto-sign on sync (#331); IndexedDB menu cache + shell service worker (#461). True offline card capture and offline fiscal numbering rejected (#458). Broader write queue / conflict UI later - [0063](0063-offline-capable-client.md). |

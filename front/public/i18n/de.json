@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "Katalog & Inventar ein- oder ausklappen",
     "CUSTOMER_DISPLAY": "Kundendisplay",
     "CAREERS": "Karriere",
-    "WAITER_FLOOR": "Kellner-Grundriss"
+    "WAITER_FLOOR": "Kellner-Grundriss",
+    "TRANSFERS": "Transfers"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Restaurantseiten",
@@ -3056,7 +3057,10 @@
       "STATUS_APPROVED": "Genehmigt",
       "STATUS_PARTIALLY_RECEIVED": "Teilweise erhalten",
       "STATUS_RECEIVED": "Erhalten",
-      "STATUS_CANCELLED": "Storniert"
+      "STATUS_CANCELLED": "Storniert",
+      "PICK_LIST": "Wareneingang-Liste",
+      "REMAINING": "Restmenge",
+      "PICK_LIST_EMPTY": "Nichts mehr zu empfangen"
     },
     "DASHBOARD": {
       "TITLE": "Bestands-Dashboard",
@@ -3156,6 +3160,35 @@
       "FAILED_TO_CREATE": "Erstellen fehlgeschlagen",
       "FAILED_TO_UPDATE": "Aktualisieren fehlgeschlagen",
       "FAILED_TO_DELETE": "Löschen fehlgeschlagen"
+    },
+    "TRANSFERS": {
+      "TITLE": "Lagertransfers",
+      "CREATE": "Neuer Transfer",
+      "NEW_TRANSFER": "Neuer Lagertransfer",
+      "LOADING": "Transfers werden geladen...",
+      "NO_TRANSFERS": "Noch keine Transfers",
+      "NO_TRANSFERS_DESC": "Bestand zwischen Lagern bewegen: Entwurf → Versand → Empfang.",
+      "NUMBER": "Transfer #",
+      "FROM": "Von",
+      "TO": "Nach",
+      "STATUS": "Status",
+      "LINES": "Positionen",
+      "ADD_LINE": "Position hinzufügen",
+      "ALL_STATUSES": "Alle Status",
+      "BACK": "Zurück zu Transfers",
+      "SHIP": "Versenden",
+      "RECEIVE": "Empfangen",
+      "PICK_LIST": "Kommissionierliste",
+      "SAVE_PICKED": "Gepickte Menge speichern",
+      "PICKED": "Gepickt",
+      "TO_PICK": "Zu picken",
+      "AVAILABLE": "Verfügbar am Quelllager",
+      "ALLOW_NEGATIVE": "Negativen Lagerbestand erlauben",
+      "ALLOW_NEGATIVE_HINT": "Standard aus. Wenn an, können Versand/Anpassung unter null gehen.",
+      "STATUS_DRAFT": "Entwurf",
+      "STATUS_SHIPPED": "Versendet",
+      "STATUS_RECEIVED": "Empfangen",
+      "STATUS_CANCELLED": "Storniert"
     }
   },
   "ITEM_STATUS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "Bestandsübersicht",
     "STOCK_DESC": "Bestände und Niedrigbestand-Warnungen",
     "REPORTS_TITLE": "Inventarberichte",
-    "REPORTS_DESC": "Bewertung und Lagerbewegungen"
+    "REPORTS_DESC": "Bewertung und Lagerbewegungen",
+    "TRANSFERS_TITLE": "Transfers",
+    "TRANSFERS_DESC": "Bestand zwischen Lagern bewegen"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Ihre Bestellung",

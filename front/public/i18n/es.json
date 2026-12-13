@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "Expandir o contraer Catálogo e inventario",
     "CUSTOMER_DISPLAY": "Pantalla del cliente",
     "CAREERS": "Empleo",
-    "WAITER_FLOOR": "Planta de camarero"
+    "WAITER_FLOOR": "Planta de camarero",
+    "TRANSFERS": "Traspasos"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Páginas del restaurante",
@@ -3046,7 +3047,10 @@
       "QTY": "Cant",
       "ITEM_TOTAL": "Total",
       "CREATE_ORDER": "Crear Pedido",
-      "CREATING": "Creando..."
+      "CREATING": "Creando...",
+      "PICK_LIST": "Lista de recepción",
+      "REMAINING": "Pendiente",
+      "PICK_LIST_EMPTY": "Nada pendiente de recibir"
     },
     "DASHBOARD": {
       "TITLE": "Panel de Stock",
@@ -3215,6 +3219,35 @@
       "FAILED_TO_CREATE": "Error al crear",
       "FAILED_TO_UPDATE": "Error al actualizar",
       "FAILED_TO_DELETE": "Error al eliminar"
+    },
+    "TRANSFERS": {
+      "TITLE": "Traspasos de almacén",
+      "CREATE": "Nuevo traspaso",
+      "NEW_TRANSFER": "Nuevo traspaso de almacén",
+      "LOADING": "Cargando traspasos...",
+      "NO_TRANSFERS": "Aún no hay traspasos",
+      "NO_TRANSFERS_DESC": "Mueve stock entre almacenes: borrador → envío → recepción.",
+      "NUMBER": "Traspaso #",
+      "FROM": "Desde",
+      "TO": "Hacia",
+      "STATUS": "Estado",
+      "LINES": "Líneas",
+      "ADD_LINE": "Añadir línea",
+      "ALL_STATUSES": "Todos los estados",
+      "BACK": "Volver a traspasos",
+      "SHIP": "Enviar",
+      "RECEIVE": "Recibir",
+      "PICK_LIST": "Lista de picking",
+      "SAVE_PICKED": "Guardar qty picking",
+      "PICKED": "Pickeado",
+      "TO_PICK": "A pickear",
+      "AVAILABLE": "Disponible en origen",
+      "ALLOW_NEGATIVE": "Permitir stock negativo por almacén",
+      "ALLOW_NEGATIVE_HINT": "Desactivado por defecto. Si está activo, enviar o ajustar puede dejar una ubicación bajo cero.",
+      "STATUS_DRAFT": "Borrador",
+      "STATUS_SHIPPED": "Enviado",
+      "STATUS_RECEIVED": "Recibido",
+      "STATUS_CANCELLED": "Cancelado"
     }
   },
   "CONTRACTS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "Panel de stock",
     "STOCK_DESC": "Niveles y alertas de stock bajo",
     "REPORTS_TITLE": "Informes de inventario",
-    "REPORTS_DESC": "Valoración y movimientos de stock"
+    "REPORTS_DESC": "Valoración y movimientos de stock",
+    "TRANSFERS_TITLE": "Traspasos",
+    "TRANSFERS_DESC": "Mueve stock entre almacenes"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Su pedido",

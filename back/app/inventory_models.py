@@ -100,8 +100,16 @@ class TransactionType(str, Enum):
     adjustment_add = "adjustment_add"      # Manual positive adjustment
     adjustment_subtract = "adjustment_subtract"  # Manual negative adjustment
     waste = "waste"                # Spoilage, breakage, theft
-    transfer_in = "transfer_in"    # Transfer between locations (future)
-    transfer_out = "transfer_out"
+    transfer_in = "transfer_in"    # Received into destination warehouse
+    transfer_out = "transfer_out"  # Shipped from source warehouse
+
+
+class TransferStatus(str, Enum):
+    """Warehouse transfer lifecycle (#588)"""
+    draft = "draft"
+    shipped = "shipped"
+    received = "received"
+    cancelled = "cancelled"
 
 
 class PurchaseOrderStatus(str, Enum):
@@ -460,6 +468,51 @@ class PurchaseOrderItem(SQLModel, table=True):
     purchase_order: PurchaseOrder = Relationship(back_populates="items")
 
 
+class WarehouseTransfer(TenantMixin, table=True):
+    """
+    Same-tenant stock move between two warehouses (#588).
+    Lifecycle: draft → shipped → received (or cancelled from draft).
+    Ship deducts source warehouse_stock; receive adds destination.
+    Tenant-wide inventory_item.current_quantity is unchanged by transfers.
+    """
+    __tablename__ = "warehouse_transfer"
+
+    id: int | None = Field(default=None, primary_key=True)
+    transfer_number: str = Field(index=True)
+    status: TransferStatus = Field(default=TransferStatus.draft, index=True)
+    from_warehouse_id: int = Field(foreign_key="warehouse.id", index=True)
+    to_warehouse_id: int = Field(foreign_key="warehouse.id", index=True)
+    notes: str | None = None
+    created_by_id: int = Field(foreign_key="user.id")
+    shipped_at: datetime | None = None
+    received_at: datetime | None = None
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+    updated_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
+    items: list["WarehouseTransferItem"] = Relationship(back_populates="transfer")
+
+
+class WarehouseTransferItem(SQLModel, table=True):
+    """Line on a warehouse transfer (qty in the stated unit)."""
+    __tablename__ = "warehouse_transfer_item"
+
+    id: int | None = Field(default=None, primary_key=True)
+    transfer_id: int = Field(foreign_key="warehouse_transfer.id", index=True)
+    inventory_item_id: int = Field(foreign_key="inventory_item.id", index=True)
+    quantity: Decimal = Field(sa_type=Numeric(12, 4))
+    unit: UnitOfMeasure
+    quantity_picked: Decimal = Field(
+        default=Decimal("0"),
+        sa_type=Numeric(12, 4),
+    )
+
+    transfer: WarehouseTransfer = Relationship(back_populates="items")
+
+
 class InventoryTransaction(TenantMixin, table=True):
     """
     Immutable audit log of all stock movements.
@@ -653,6 +706,40 @@ class ReceiveGoodsInput(SQLModel):
     items: list[ReceivedItemInput]
     notes: str | None = None
     warehouse_id: int | None = None  # Destination warehouse; defaults to tenant default
+
+
+class WarehouseTransferItemCreate(SQLModel):
+    """Line when creating/updating a transfer"""
+    inventory_item_id: int
+    quantity: Decimal
+    unit: UnitOfMeasure
+
+
+class WarehouseTransferCreate(SQLModel):
+    """Create a draft warehouse transfer"""
+    from_warehouse_id: int
+    to_warehouse_id: int
+    notes: str | None = None
+    items: list[WarehouseTransferItemCreate]
+
+
+class WarehouseTransferUpdate(SQLModel):
+    """Update a draft transfer (warehouses, notes, replace lines)"""
+    from_warehouse_id: int | None = None
+    to_warehouse_id: int | None = None
+    notes: str | None = None
+    items: list[WarehouseTransferItemCreate] | None = None
+
+
+class TransferPickUpdate(SQLModel):
+    """Mark picked qty on a transfer line (thin WMS)"""
+    transfer_item_id: int
+    quantity_picked: Decimal
+
+
+class TransferPickListUpdate(SQLModel):
+    """Batch update picked quantities on a draft/shipped transfer"""
+    items: list[TransferPickUpdate]
 
 
 class ProductRecipeItemCreate(SQLModel):

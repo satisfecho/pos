@@ -2342,6 +2342,8 @@ export interface TenantSettings {
   strict_must_pay_takeaway?: boolean;
   strict_must_pay_delivery?: boolean;
   strict_must_pay_allow_override?: boolean;
+  /** Warehouse ship/adjust may go below zero when true (#588). Default false. */
+  inventory_allow_negative_stock?: boolean;
   currency?: string | null;
   currency_code?: string | null;
   default_language?: string | null;

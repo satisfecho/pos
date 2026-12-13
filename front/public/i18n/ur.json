@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "کیٹلاگ اور انوینٹری کھولیں یا بند کریں",
     "CUSTOMER_DISPLAY": "کسٹمر ڈسپلے",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "ویٹر فلور"
+    "WAITER_FLOOR": "ویٹر فلور",
+    "TRANSFERS": "منتقلیاں"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "ریستوران کے صفحات",
@@ -3115,7 +3116,10 @@
       "STATUS_APPROVED": "منظور شدہ",
       "STATUS_PARTIALLY_RECEIVED": "جزوی طور پر وصول",
       "STATUS_RECEIVED": "وصول",
-      "STATUS_CANCELLED": "منسوخ شدہ"
+      "STATUS_CANCELLED": "منسوخ شدہ",
+      "PICK_LIST": "وصولی پک فہرست",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "اسٹاک ڈیش بورڈ",
@@ -3215,6 +3219,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "اسٹاک ڈیش بورڈ",
     "STOCK_DESC": "سطحیں اور کم اسٹاک الرٹس",
     "REPORTS_TITLE": "انوینٹری رپورٹس",
-    "REPORTS_DESC": "قدر اور اسٹاک حرکات"
+    "REPORTS_DESC": "قدر اور اسٹاک حرکات",
+    "TRANSFERS_TITLE": "منتقلیاں",
+    "TRANSFERS_DESC": "گوداموں کے درمیان اسٹاک منتقل کریں"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "آپ کا آرڈر",
