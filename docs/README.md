@@ -175,7 +175,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0020-rate-limiting-production.md](0020-rate-limiting-production.md) | Rate limiting: limits (login, register, payment, public menu, upload, admin), Redis, X-Forwarded-For, tests. |
 | [0022-oauth-social-login-notes.md](0022-oauth-social-login-notes.md) | OAuth / social login (Google, Microsoft, etc.): **research notes (not shipped)**; auth remains email/password. |
 | [0023-prioritisation-019-022.md](0023-prioritisation-019-022.md) | Prioritisation: docs 0019-0022 - **0021 done**; **0022** is research/deferred (not an active sprint item). |
-| [0024-whatsapp-reminder-notes.md](0024-whatsapp-reminder-notes.md) | WhatsApp reservation reminder: **shipped** Twilio channel (env + send-reminder); historical design notes. |
+| [0024-whatsapp-reminder-notes.md](0024-whatsapp-reminder-notes.md) | WhatsApp reservation reminder: Twilio (platform or per-tenant), optional ContentSid, view/cancel link; historical design notes. |
 | [0033-postgres-adhoc-sql-table-names.md](0033-postgres-adhoc-sql-table-names.md) | Ad-hoc SQL: no `restaurantorder` table; use `"order"` / `orderitem`, quoting reserved names. |
 | [PRINTING.md](PRINTING.md) | Restaurant LAN / kitchen ticket printing design notes; MVP shipped as Option C - see [0070-hardware-printing.md](0070-hardware-printing.md). |
 | [0070-hardware-printing.md](0070-hardware-printing.md) | Hardware printing ADR + runbook (#317): print-jobs API, LAN agent, ESC/POS, browser fallback. |

@@ -2341,6 +2341,13 @@ export interface TenantSettings {
   smtp_use_tls?: boolean | null;
   smtp_user?: string | null;
   smtp_password?: string | null;
+  /** Twilio ContentSid (HX…) for Meta-approved reservation reminders (#598). */
+  whatsapp_content_sid?: string | null;
+  whatsapp_twilio_account_sid?: string | null;
+  whatsapp_twilio_from?: string | null;
+  /** Write-only; leave blank to keep. */
+  whatsapp_twilio_auth_token?: string | null;
+  whatsapp_twilio_auth_token_set?: boolean;
   email_from?: string | null;
   email_from_name?: string | null;
   /** Plain-text subject/body with {{placeholders}} for reservation confirmations */

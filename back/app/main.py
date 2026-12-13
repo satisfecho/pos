@@ -151,6 +151,7 @@ from . import owner_signup as owner_signup_svc
 from . import inactive_tenant_housekeeping as inactive_tenant_svc
 from .reservation_email_template import MAX_BODY_LEN, MAX_SUBJECT_LEN
 from . import whatsapp_service as whatsapp_svc
+from .whatsapp_credentials import encrypt_whatsapp_auth_token
 from .phone_utils import normalize_phone_to_e164
 from .contact_validation import (
     normalize_email_address,
@@ -1420,6 +1421,9 @@ def _mask_tenant_secret_fields(tenant_dict: dict) -> None:
             )
     if tenant_dict.get("smtp_password"):
         tenant_dict["smtp_password"] = "********"
+    enc_wa = tenant_dict.pop("whatsapp_twilio_auth_token_encrypted", None)
+    tenant_dict.pop("whatsapp_twilio_auth_token", None)
+    tenant_dict["whatsapp_twilio_auth_token_set"] = bool((enc_wa or "").strip())
 
 
 def _tenant_stripe_crypto_configured(tenant: models.Tenant | None) -> bool:
@@ -5664,6 +5668,34 @@ def update_tenant_settings(
         # Only update if non-empty (empty = keep existing)
         if tenant_update.smtp_password.strip():
             tenant.smtp_password = tenant_update.smtp_password.strip()
+    if tenant_update.whatsapp_content_sid is not None:
+        tenant.whatsapp_content_sid = (
+            tenant_update.whatsapp_content_sid.strip()[:64]
+            if isinstance(tenant_update.whatsapp_content_sid, str)
+            and tenant_update.whatsapp_content_sid.strip()
+            else None
+        )
+    if tenant_update.whatsapp_twilio_account_sid is not None:
+        tenant.whatsapp_twilio_account_sid = (
+            tenant_update.whatsapp_twilio_account_sid.strip()[:64]
+            if isinstance(tenant_update.whatsapp_twilio_account_sid, str)
+            and tenant_update.whatsapp_twilio_account_sid.strip()
+            else None
+        )
+    if tenant_update.whatsapp_twilio_from is not None:
+        tenant.whatsapp_twilio_from = (
+            tenant_update.whatsapp_twilio_from.strip()[:32]
+            if isinstance(tenant_update.whatsapp_twilio_from, str)
+            and tenant_update.whatsapp_twilio_from.strip()
+            else None
+        )
+    if tenant_update.whatsapp_twilio_auth_token is not None and isinstance(
+        tenant_update.whatsapp_twilio_auth_token, str
+    ):
+        if tenant_update.whatsapp_twilio_auth_token.strip():
+            tenant.whatsapp_twilio_auth_token_encrypted = encrypt_whatsapp_auth_token(
+                tenant_update.whatsapp_twilio_auth_token.strip()
+            )
     if tenant_update.email_from is not None:
         tenant.email_from = (
             tenant_update.email_from.strip()
@@ -13074,8 +13106,8 @@ async def notify_waiting_list_entry(
     want_email = bool(entry.notify_email)
     phone = (entry.customer_phone or "").strip() or None
     email = (entry.customer_email or "").strip() or None
-    whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
     tenant = session.get(models.Tenant, current_user.tenant_id)
+    whatsapp_ok = whatsapp_svc.is_whatsapp_configured(tenant)
     email_ok = email_svc.smtp_credentials_configured(tenant)
 
     if want_wa and not phone:
@@ -13126,6 +13158,7 @@ async def notify_waiting_list_entry(
             party_size=party_size,
             tenant_name=tenant_name,
             default_country=settings.default_phone_country or "ES",
+            tenant=tenant,
         )
 
     if (want_email or want_wa) and not (email_sent or whatsapp_sent):
@@ -14059,7 +14092,8 @@ async def send_reservation_reminder(
 
     has_email = bool(reservation.customer_email and reservation.customer_email.strip())
     has_phone = bool(reservation.customer_phone and reservation.customer_phone.strip())
-    whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
+    tenant = session.get(models.Tenant, reservation.tenant_id)
+    whatsapp_ok = whatsapp_svc.is_whatsapp_configured(tenant)
 
     if not has_email and not (has_phone and whatsapp_ok):
         raise HTTPException(
@@ -14067,7 +14101,6 @@ async def send_reservation_reminder(
             detail="Reservation has no email address and no phone for WhatsApp reminder (or WhatsApp is not configured)",
         )
 
-    tenant = session.get(models.Tenant, reservation.tenant_id)
     tenant_name = tenant.name if tenant else "Restaurant"
     date_str = reservation.reservation_date.isoformat() if reservation.reservation_date else ""
     time_str = reservation.reservation_time.strftime("%H:%M") if reservation.reservation_time else ""
@@ -14077,7 +14110,7 @@ async def send_reservation_reminder(
     customer_email = reservation.customer_email.strip() if has_email else None
     customer_phone = reservation.customer_phone.strip() if has_phone else None
     view_url = None
-    if has_email and reservation.token and settings.public_app_base_url:
+    if reservation.token and settings.public_app_base_url:
         base = settings.public_app_base_url.rstrip("/")
         view_url = f"{base}/reservation?token={reservation.token}"
     if tenant is not None:
@@ -14115,6 +14148,8 @@ async def send_reservation_reminder(
             party_size=party_size,
             tenant_name=tenant_name,
             default_country=default_country,
+            tenant=tenant,
+            view_url=view_url,
         )
         whatsapp_sent = ok_wa
         if ok_wa:

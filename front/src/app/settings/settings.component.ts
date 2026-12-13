@@ -2775,6 +2775,58 @@ import {
                     <p class="hint">{{ 'SETTINGS.SMTP_TEST_SEND_HINT' | translate }}</p>
                   </div>
                   <div class="section-header" style="margin-top: 1.5rem;">
+                    <h3>{{ 'SETTINGS.WHATSAPP_REMINDER_TITLE' | translate }}</h3>
+                    <p>{{ 'SETTINGS.WHATSAPP_REMINDER_SUBTITLE' | translate }}</p>
+                  </div>
+                  <p class="hint">{{ 'SETTINGS.WHATSAPP_TWILIO_HINT' | translate }}</p>
+                  <div class="form-group">
+                    <label for="whatsapp_content_sid">{{ 'SETTINGS.WHATSAPP_CONTENT_SID' | translate }}</label>
+                    <input
+                      type="text"
+                      id="whatsapp_content_sid"
+                      [(ngModel)]="formData.whatsapp_content_sid"
+                      name="whatsapp_content_sid"
+                      data-testid="settings-whatsapp-content-sid"
+                      autocomplete="off"
+                      [placeholder]="'SETTINGS.WHATSAPP_CONTENT_SID_PLACEHOLDER' | translate"
+                    />
+                    <small class="field-hint">{{ 'SETTINGS.WHATSAPP_CONTENT_SID_HINT' | translate }}</small>
+                  </div>
+                  <div class="form-group">
+                    <label for="whatsapp_twilio_account_sid">{{ 'SETTINGS.WHATSAPP_TWILIO_ACCOUNT_SID' | translate }}</label>
+                    <input
+                      type="text"
+                      id="whatsapp_twilio_account_sid"
+                      [(ngModel)]="formData.whatsapp_twilio_account_sid"
+                      name="whatsapp_twilio_account_sid"
+                      data-testid="settings-whatsapp-twilio-sid"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="whatsapp_twilio_auth_token">{{ 'SETTINGS.WHATSAPP_TWILIO_AUTH_TOKEN' | translate }}</label>
+                    <input
+                      type="password"
+                      id="whatsapp_twilio_auth_token"
+                      [(ngModel)]="formData.whatsapp_twilio_auth_token"
+                      name="whatsapp_twilio_auth_token"
+                      data-testid="settings-whatsapp-twilio-token"
+                      autocomplete="new-password"
+                      [placeholder]="'SETTINGS.WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER' | translate"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="whatsapp_twilio_from">{{ 'SETTINGS.WHATSAPP_TWILIO_FROM' | translate }}</label>
+                    <input
+                      type="tel"
+                      id="whatsapp_twilio_from"
+                      [(ngModel)]="formData.whatsapp_twilio_from"
+                      name="whatsapp_twilio_from"
+                      data-testid="settings-whatsapp-twilio-from"
+                      [placeholder]="'SETTINGS.WHATSAPP_TWILIO_FROM_PLACEHOLDER' | translate"
+                    />
+                  </div>
+                  <div class="section-header" style="margin-top: 1.5rem;">
                     <h3>{{ 'SETTINGS.RESERVATION_CONFIRMATION_EMAIL_TITLE' | translate }}</h3>
                     <p>{{ 'SETTINGS.RESERVATION_CONFIRMATION_EMAIL_DESC' | translate }}</p>
                   </div>
@@ -4716,6 +4768,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     smtp_use_tls: true,
     smtp_user: null,
     smtp_password: null,
+    whatsapp_content_sid: null,
+    whatsapp_twilio_account_sid: null,
+    whatsapp_twilio_from: null,
+    whatsapp_twilio_auth_token: null,
     email_from: null,
     email_from_name: null,
     reservation_confirmation_email_subject: null,
@@ -5110,6 +5166,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
           smtp_use_tls: settings.smtp_use_tls ?? true,
           smtp_user: settings.smtp_user ?? null,
           smtp_password: null,
+          whatsapp_content_sid: settings.whatsapp_content_sid ?? null,
+          whatsapp_twilio_account_sid: settings.whatsapp_twilio_account_sid ?? null,
+          whatsapp_twilio_from: settings.whatsapp_twilio_from ?? null,
+          whatsapp_twilio_auth_token: null,
           email_from: settings.email_from ?? null,
           email_from_name: settings.email_from_name ?? null,
           reservation_confirmation_email_subject: settings.reservation_confirmation_email_subject ?? null,
@@ -6606,6 +6666,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (updateData.smtp_password === '') {
       delete updateData.smtp_password;
     }
+    if (updateData.whatsapp_twilio_auth_token === '') {
+      delete updateData.whatsapp_twilio_auth_token;
+    }
+    delete (updateData as Record<string, unknown>)['whatsapp_twilio_auth_token_set'];
     if (updateData.fiscal_aeat_api_secret === '' || updateData.fiscal_aeat_api_secret == null) {
       delete updateData.fiscal_aeat_api_secret;
     }

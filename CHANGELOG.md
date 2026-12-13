@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.71] - 2026-12-13
+
+### Changed
+
+- **WhatsApp reminder templates and per-tenant Twilio (#598):** Reservation WhatsApp can use a Meta-approved Twilio `ContentSid` (env or Settings). Optional restaurant Twilio credentials (token encrypted at rest) fall back to platform `TWILIO_*`. The public view/cancel link is included when a reservation token and `PUBLIC_APP_BASE_URL` are set. Staff **Send reminder** and the 24h/2h heartbeat share this path.
+
 ## [2.3.70] - 2026-12-13
 
 ### Security

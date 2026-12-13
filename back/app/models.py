@@ -191,6 +191,14 @@ class Tenant(SQLModel, table=True):
     reservation_confirmation_email_subject: str | None = Field(default=None)
     reservation_confirmation_email_body: str | None = Field(default=None)
 
+    # Per-tenant WhatsApp reminders (Twilio); fallback to platform TWILIO_* (#598)
+    whatsapp_content_sid: str | None = Field(default=None, max_length=64)
+    whatsapp_twilio_account_sid: str | None = Field(default=None, max_length=64)
+    whatsapp_twilio_from: str | None = Field(default=None, max_length=32)
+    whatsapp_twilio_auth_token_encrypted: str | None = Field(
+        default=None, sa_column=Column(Text, nullable=True)
+    )
+
     # Working plan: notify owner when staff update the schedule
     working_plan_updated_at: datetime | None = Field(default=None)
     working_plan_owner_seen_at: datetime | None = Field(default=None)
@@ -2517,6 +2525,11 @@ class TenantUpdate(SQLModel):
     email_from_name: str | None = None
     reservation_confirmation_email_subject: str | None = None
     reservation_confirmation_email_body: str | None = None
+
+    whatsapp_content_sid: str | None = None
+    whatsapp_twilio_account_sid: str | None = None
+    whatsapp_twilio_from: str | None = None
+    whatsapp_twilio_auth_token: str | None = None
 
     # Public-facing pages background color (hex, e.g. #1E22AA for RAL5002 Azul)
     public_background_color: str | None = None

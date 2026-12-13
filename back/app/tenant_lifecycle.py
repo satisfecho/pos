@@ -29,6 +29,7 @@ TENANT_SECRET_FIELDS = frozenset(
         "revolut_merchant_secret",
         "revolut_webhook_secret",
         "smtp_password",
+        "whatsapp_twilio_auth_token_encrypted",
     }
 )
 

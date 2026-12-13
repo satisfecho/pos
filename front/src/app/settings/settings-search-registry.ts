@@ -232,7 +232,16 @@ export const SETTINGS_SEARCH_REGISTRY: readonly SettingsSearchRegistryEntry[] = 
     sectionId: 'email',
     titleKey: 'SETTINGS.EMAIL_SETTINGS',
     visibility: 'always',
-    keywords: ['email', 'smtp', 'mail', 'correo', 'e-mail'],
+    keywords: [
+      'email',
+      'smtp',
+      'mail',
+      'correo',
+      'e-mail',
+      'whatsapp',
+      'twilio',
+      'template',
+    ],
   },
   {
     sectionId: 'reservations',

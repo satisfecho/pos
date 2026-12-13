@@ -95,7 +95,7 @@ def _collect_due_reminders(session: Session) -> list[tuple[models.Reservation, m
                 continue
             has_email = bool(r.customer_email and r.customer_email.strip())
             has_phone = bool(r.customer_phone and r.customer_phone.strip())
-            whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
+            whatsapp_ok = whatsapp_svc.is_whatsapp_configured(tenant)
             if not has_email and not (has_phone and whatsapp_ok):
                 continue
             if (
@@ -121,7 +121,7 @@ async def _send_one_reminder(
     Returns True if at least one channel delivered."""
     has_email = bool(reservation.customer_email and reservation.customer_email.strip())
     has_phone = bool(reservation.customer_phone and reservation.customer_phone.strip())
-    whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
+    whatsapp_ok = whatsapp_svc.is_whatsapp_configured(tenant)
     tenant_name = tenant.name if tenant else "Restaurant"
     date_str = reservation.reservation_date.isoformat() if reservation.reservation_date else ""
     time_str = reservation.reservation_time.strftime("%H:%M") if reservation.reservation_time else ""
@@ -154,6 +154,8 @@ async def _send_one_reminder(
             party_size=reservation.party_size,
             tenant_name=tenant_name,
             default_country=default_country,
+            tenant=tenant,
+            view_url=view_url,
         )
     return email_sent or whatsapp_sent
 

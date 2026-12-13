@@ -161,6 +161,11 @@ class Settings(BaseSettings):
         validation_alias="TWILIO_WHATSAPP_FROM",
         description="E.g. +14155238886 (Twilio sandbox) or your WhatsApp Business number",
     )
+    twilio_whatsapp_content_sid: str = Field(
+        default="",
+        validation_alias="TWILIO_WHATSAPP_CONTENT_SID",
+        description="Optional Twilio ContentSid (HX…) for Meta-approved reservation reminder templates",
+    )
     default_phone_country: str = Field(
         default="ES",
         validation_alias="DEFAULT_PHONE_COUNTRY",
