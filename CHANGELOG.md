@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.61] - 2026-12-13
+
+### Security
+
+- **BYOD custom domain ownership proof (#574):** Setting a custom hostname now starts as pending until the restaurant proves DNS TXT or HTTP well-known control. Guests are not routed to that Host until verified; clearing the domain or soft-deleting the tenant releases the unique claim so another owner can use it.
+
 ## [2.3.60] - 2026-12-13
 
 ### Changed

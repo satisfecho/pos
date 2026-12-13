@@ -21,9 +21,13 @@ from app.tenant_public_slug import ensure_tenant_public_slug
 
 
 def iter_map_lines(session: Session) -> list[str]:
+    # Only verified ownership (#574); pending claims must not enter edge maps
     rows = session.exec(
         select(models.Tenant)
-        .where(models.Tenant.custom_domain.is_not(None))
+        .where(
+            models.Tenant.custom_domain.is_not(None),
+            models.Tenant.custom_domain_verified_at.is_not(None),
+        )
         .order_by(models.Tenant.custom_domain)
     ).all()
     lines: list[str] = []

@@ -2804,7 +2804,15 @@
     "PASSKEYS_ACCOUNT_LINK": "Gérer les clés d’accès dans votre compte",
     "CUSTOM_DOMAIN": "Domaine personnalisé (BYOD)",
     "CUSTOM_DOMAIN_PLACEHOLDER": "menu.votrestaurant.com",
-    "CUSTOM_DOMAIN_HINT": "Facultatif. Les invités qui ouvrent ce nom d'hôte arrivent sur votre menu public. Pointez le DNS (CNAME/A) vers le serveur Satisfecho et installez le PEM TLS sous certbot/haproxy-certs (voir docs). Vide = uniquement les chemins satisfecho.de et votre slug public. Différent du site web."
+    "CUSTOM_DOMAIN_HINT": "Facultatif. Les invités qui ouvrent ce nom d'hôte arrivent sur votre menu public seulement après vérification de propriété (TXT DNS ou fichier HTTP). Pointez le DNS (CNAME/A) vers le serveur Satisfecho et installez le PEM TLS sous certbot/haproxy-certs (voir docs). Vide = uniquement les chemins satisfecho.de et votre slug public. Différent du site web.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Vérification en attente.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Vérifié. Les invités sur ce nom d'hôte peuvent atteindre votre menu public.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "Le routage Host reste désactivé jusqu'à la preuve de contrôle. Utilisez un TXT DNS ou un fichier HTTP, puis cliquez sur Vérifier.",
+    "CUSTOM_DOMAIN_DNS_TXT": "Nom de l'enregistrement TXT DNS",
+    "CUSTOM_DOMAIN_HTTP_FILE": "Ou servez ce chemin sur le nom d'hôte",
+    "CUSTOM_DOMAIN_HTTP_BODY": "avec le corps",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Vérifier la propriété",
+    "CUSTOM_DOMAIN_VERIFYING": "Vérification…"
   },
   "PAYMENTS": {
     "PAYMENT": "Paiement",

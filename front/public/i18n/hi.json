@@ -3000,7 +3000,15 @@
     "PASSKEYS_ACCOUNT_LINK": "अपने खाते में पासकी प्रबंधित करें",
     "CUSTOM_DOMAIN": "कस्टम डोमेन (BYOD)",
     "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
-    "CUSTOM_DOMAIN_HINT": "वैकल्पिक। इस होस्टनाम पर आने वाले मेहमान आपके सार्वजनिक मेनू पर पहुँचते हैं। DNS (CNAME/A) को Satisfecho सर्वर पर पॉइंट करें और TLS PEM को certbot/haproxy-certs में लगाएँ (docs देखें)। खाली = केवल satisfecho.de पथ और public slug। Website से अलग।"
+    "CUSTOM_DOMAIN_HINT": "वैकल्पिक। इस होस्टनाम पर आने वाले मेहमान आपके सार्वजनिक मेनू पर केवल स्वामित्व सत्यापन (DNS TXT या HTTP फ़ाइल) के बाद पहुँचते हैं। DNS (CNAME/A) को Satisfecho सर्वर पर पॉइंट करें और TLS PEM को certbot/haproxy-certs में लगाएँ (docs देखें)। खाली = केवल satisfecho.de पथ और public slug। Website से अलग।",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "सत्यापन लंबित।",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "सत्यापित। इस होस्टनाम पर मेहमान आपके सार्वजनिक मेनू तक पहुँच सकते हैं।",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "नियंत्रण सिद्ध होने तक Host रूटिंग बंद रहती है। DNS TXT या HTTP फ़ाइल उपयोग करें, फिर सत्यापित करें पर क्लिक करें।",
+    "CUSTOM_DOMAIN_DNS_TXT": "DNS TXT रिकॉर्ड नाम",
+    "CUSTOM_DOMAIN_HTTP_FILE": "या होस्टनाम पर यह पथ सर्व करें",
+    "CUSTOM_DOMAIN_HTTP_BODY": "बॉडी के साथ",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "स्वामित्व सत्यापित करें",
+    "CUSTOM_DOMAIN_VERIFYING": "जाँच हो रही है…"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",

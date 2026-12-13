@@ -104,6 +104,9 @@ class Tenant(SQLModel, table=True):
     public_slug: str | None = Field(default=None, max_length=160, index=True)
     # Optional BYOD hostname (e.g. menu.restaurant.com); Host → public menu (#570)
     custom_domain: str | None = Field(default=None, max_length=253, index=True)
+    # Ownership proof (#574): resolve-host only when verified_at is set
+    custom_domain_verified_at: datetime | None = Field(default=None)
+    custom_domain_challenge: str | None = Field(default=None, max_length=64)
     website: str | None = None
     tax_id: str | None = None  # Tax ID / VAT number (e.g. DE123456789)
     cif: str | None = None  # CIF / NIF (Spain: B12345678)

@@ -2857,7 +2857,15 @@
     "PASSKEYS_ACCOUNT_LINK": "Gestionar passkeys en tu cuenta",
     "CUSTOM_DOMAIN": "Dominio propio (BYOD)",
     "CUSTOM_DOMAIN_PLACEHOLDER": "menu.turestaurante.com",
-    "CUSTOM_DOMAIN_HINT": "Opcional. Quienes abran este hostname llegan a tu menú público. Apunta el DNS (CNAME/A) al servidor Satisfecho e instala el PEM TLS en certbot/haproxy-certs (ver docs). Vacío = solo rutas satisfecho.de y tu slug público. No es lo mismo que Sitio web."
+    "CUSTOM_DOMAIN_HINT": "Opcional. Quienes abran este hostname llegan a tu menú público solo tras verificar la propiedad (DNS TXT o archivo HTTP). Apunta el DNS (CNAME/A) al servidor Satisfecho e instala el PEM TLS en certbot/haproxy-certs (ver docs). Vacío = solo rutas satisfecho.de y tu slug público. No es lo mismo que Sitio web.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Verificación pendiente.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Verificado. Quienes usen este hostname pueden llegar a tu menú público.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "El enrutado por Host no se activa hasta que demuestres el control. Usa DNS TXT o un archivo HTTP y pulsa Verificar.",
+    "CUSTOM_DOMAIN_DNS_TXT": "Nombre del registro DNS TXT",
+    "CUSTOM_DOMAIN_HTTP_FILE": "O sirve esta ruta en el hostname",
+    "CUSTOM_DOMAIN_HTTP_BODY": "con el cuerpo",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Verificar propiedad",
+    "CUSTOM_DOMAIN_VERIFYING": "Comprobando…"
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",

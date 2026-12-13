@@ -3172,7 +3172,15 @@
     "PASSKEYS_ACCOUNT_LINK": "إدارة مفاتيح المرور في حسابك",
     "CUSTOM_DOMAIN": "نطاق مخصص (BYOD)",
     "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
-    "CUSTOM_DOMAIN_HINT": "اختياري. الزوار الذين يفتحون هذا المضيف يصلون إلى قائمتك العامة. وجّه DNS (CNAME/A) إلى خادم Satisfecho وثبّت شهادة TLS PEM تحت certbot/haproxy-certs (انظر المستندات). اتركه فارغًا لاستخدام مسارات satisfecho.de والـ slug فقط. يختلف عن الموقع الإلكتروني."
+    "CUSTOM_DOMAIN_HINT": "اختياري. الزوار الذين يفتحون هذا المضيف يصلون إلى قائمتك العامة فقط بعد التحقق من الملكية (DNS TXT أو ملف HTTP). وجّه DNS (CNAME/A) إلى خادم Satisfecho وثبّت شهادة TLS PEM تحت certbot/haproxy-certs (انظر المستندات). اتركه فارغًا لاستخدام مسارات satisfecho.de والـ slug فقط. يختلف عن الموقع الإلكتروني.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "بانتظار التحقق.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "تم التحقق. يمكن للزوار على هذا المضيف الوصول إلى قائمتك العامة.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "يبقى توجيه Host متوقفًا حتى تثبت التحكم. استخدم DNS TXT أو ملف HTTP ثم انقر تحقق.",
+    "CUSTOM_DOMAIN_DNS_TXT": "اسم سجل DNS TXT",
+    "CUSTOM_DOMAIN_HTTP_FILE": "أو قدّم هذا المسار على المضيف",
+    "CUSTOM_DOMAIN_HTTP_BODY": "بالمحتوى",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "تحقق من الملكية",
+    "CUSTOM_DOMAIN_VERIFYING": "جارٍ التحقق…"
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",

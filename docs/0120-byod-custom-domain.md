@@ -1,4 +1,4 @@
-# BYOD: bring your own domain (#570)
+# BYOD: bring your own domain (#570 / #574)
 
 Restaurants can attach a **custom hostname** so guests open that host and land on the restaurant **public menu**, instead of only `satisfecho.de` path URLs (`/public-menu/{slug}`).
 
@@ -8,8 +8,14 @@ Restaurants can attach a **custom hostname** so guests open that host and land o
 
 1. **Settings → Business profile → Custom domain (BYOD)**
 2. Enter a hostname only (e.g. `menu.yourrestaurant.com`). URLs like `https://menu.yourrestaurant.com/` are normalized to the hostname.
-3. Save. Empty clears the domain.
-4. Point DNS at the Satisfecho edge (see below), then arrange TLS.
+3. Save. Empty clears the domain and releases the unique claim.
+4. **Verify ownership** before Host routing is active (#574):
+   - **DNS TXT:** create a TXT record named `_satisfecho-domain.<your-hostname>` whose value is the challenge token shown in Settings (or `satisfecho-domain-verification=<token>`).
+   - **HTTP:** serve `/.well-known/satisfecho-domain-verification` on that hostname with the challenge token as the body (plain text). When DNS already points at Satisfecho, the edge serves this path from the API.
+5. Click **Verify ownership**. On success the domain becomes **verified** and `GET /public/resolve-host` can map Host to your tenant.
+6. Point DNS at the Satisfecho edge (if not already), then arrange TLS.
+
+Until verified, saving a hostname only holds a **pending** claim (uniqueness). Guests are **not** routed to that tenant.
 
 This field is **not** the same as **Website** (a clickable external marketing link).
 
@@ -18,9 +24,12 @@ This field is **not** the same as **Website** (a clickable external marketing li
 | Host | Path `/` | Other paths |
 |------|----------|-------------|
 | Platform (`satisfecho.de`, localhost, shared dev) | Marketing landing (unchanged) | Path-based public routes |
-| Configured custom domain | App resolves Host and navigates to `/public-menu/{slug}` | Same SPA: `/public-menu/…`, `/{slug}/book`, etc. still work |
+| **Verified** custom domain | App resolves Host and navigates to `/public-menu/{slug}` | Same SPA: `/public-menu/…`, `/{slug}/book`, etc. still work |
+| Pending / unverified custom domain | No tenant resolve (404 from resolve-host) | N/A |
 
-Backend: `GET /public/resolve-host` (optional `?host=` for tests; otherwise `X-Forwarded-Host` / `Host`). Soft-deleted tenants and platform hosts return 404.
+Backend: `GET /public/resolve-host` (optional `?host=` for tests; otherwise `X-Forwarded-Host` / `Host`). Soft-deleted tenants, pending claims, and platform hosts return 404.
+
+HTTP challenge: `GET /.well-known/satisfecho-domain-verification` (HAProxy/nginx → API). Optional `?host=` for tests.
 
 ## DNS
 
@@ -29,7 +38,12 @@ Typical options (ops choose per customer):
 - **CNAME** `menu.customer.com` → the Satisfecho production hostname (or a stable alias you document for amvara9).
 - **A / AAAA** apex or name → the Satisfecho edge IP(s).
 
-Until DNS points at the edge, Host resolve will not see live traffic for that name.
+Ownership TXT (required for verify unless HTTP challenge succeeds):
+
+- Name: `_satisfecho-domain.menu.customer.com`
+- Value: challenge token from Settings
+
+Until ownership is verified, Host resolve will not map guests to the tenant even if DNS already points at the edge.
 
 ## TLS (manual PEM first)
 
@@ -48,6 +62,8 @@ ACME HTTP-01 for new names still uses `/.well-known/acme-challenge` on port 80 (
 
 Custom domains that resolve to the same edge as `satisfecho.de` already hit the same front/API backends (path routing only; no per-tenant Host ACL required for MVP).
 
+`/.well-known/satisfecho-domain-verification` is routed to the API (see `haproxy*.cfg` and `front/nginx.conf`).
+
 Optional ops helper (not required for app routing):
 
 ```bash
@@ -55,18 +71,19 @@ Optional ops helper (not required for app routing):
 docker compose exec back python -m app.export_custom_domains_map
 ```
 
-Writes `hostname public_menu_path` lines suitable for an HAProxy map (edge rewrite later). App-layer resolve remains the source of truth for MVP.
+Writes `hostname public_menu_path` lines for **verified** domains only. App-layer resolve remains the source of truth for MVP.
 
 Do **not** hard-code restaurant hostnames in `haproxy.prod.cfg`.
 
 ## Data model
 
-- Column: `tenant.custom_domain` (nullable `VARCHAR(253)`), partial unique index.
-- Migration: `back/migrations/20261212123000_tenant_custom_domain.sql`
-- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, resolve)
-- Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`)
+- Columns: `tenant.custom_domain` (nullable `VARCHAR(253)`), partial unique index; `custom_domain_challenge`; `custom_domain_verified_at`
+- Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`
+- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve)
+- Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `POST /tenant/settings/custom-domain/verify`
+- Soft-delete (inactive housekeeping) **clears** custom domain fields so the unique index cannot squat for the retention window
 
-Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN labels, collisions, soft-deleted tenants on resolve.
+Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN labels, collisions, soft-deleted / unverified tenants on resolve.
 
 ## Out of scope (this slice)
 

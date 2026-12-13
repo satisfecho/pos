@@ -2798,7 +2798,15 @@
     "PASSKEYS_ACCOUNT_LINK": "Passkeys im Konto verwalten",
     "CUSTOM_DOMAIN": "Eigene Domain (BYOD)",
     "CUSTOM_DOMAIN_PLACEHOLDER": "menu.deinrestaurant.com",
-    "CUSTOM_DOMAIN_HINT": "Optional. Gäste mit diesem Hostnamen landen auf deinem öffentlichen Menü. DNS (CNAME/A) auf den Satisfecho-Server zeigen und TLS-PEM unter certbot/haproxy-certs ablegen (siehe Docs). Leer = nur satisfecho.de-Pfade und Public-Slug. Nicht dasselbe wie Website."
+    "CUSTOM_DOMAIN_HINT": "Optional. Gäste mit diesem Hostnamen landen erst nach Eigentumsnachweis (DNS-TXT oder HTTP-Datei) auf deinem öffentlichen Menü. DNS (CNAME/A) auf den Satisfecho-Server zeigen und TLS-PEM unter certbot/haproxy-certs ablegen (siehe Docs). Leer = nur satisfecho.de-Pfade und Public-Slug. Nicht dasselbe wie Website.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Verifizierung ausstehend.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Verifiziert. Gäste mit diesem Hostnamen erreichen dein öffentliches Menü.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "Host-Routing bleibt aus, bis du die Kontrolle nachweist. Nutze DNS-TXT oder eine HTTP-Datei und klicke auf Verifizieren.",
+    "CUSTOM_DOMAIN_DNS_TXT": "DNS-TXT-Eintragsname",
+    "CUSTOM_DOMAIN_HTTP_FILE": "Oder liefere diesen Pfad auf dem Hostnamen aus",
+    "CUSTOM_DOMAIN_HTTP_BODY": "mit Inhalt",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Eigentum verifizieren",
+    "CUSTOM_DOMAIN_VERIFYING": "Prüfe…"
   },
   "PAYMENTS": {
     "PAYMENT": "Zahlung",

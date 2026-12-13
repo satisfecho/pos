@@ -3034,7 +3034,15 @@
     "PASSKEYS_ACCOUNT_LINK": "Manage passkeys in your account",
     "CUSTOM_DOMAIN": "Custom domain (BYOD)",
     "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
-    "CUSTOM_DOMAIN_HINT": "Optional. Guests who open this hostname land on your public menu. Point DNS (CNAME/A) at the Satisfecho server and install TLS PEM under certbot/haproxy-certs (see docs). Leave empty to use only satisfecho.de paths and your public slug. Not the same as Website."
+    "CUSTOM_DOMAIN_HINT": "Optional. Guests who open this hostname land on your public menu only after you verify ownership (DNS TXT or HTTP file). Point DNS (CNAME/A) at the Satisfecho server and install TLS PEM under certbot/haproxy-certs (see docs). Leave empty to use only satisfecho.de paths and your public slug. Not the same as Website.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Pending verification.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Verified. Guests on this hostname can reach your public menu.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "Host routing stays off until you prove control. Use DNS TXT or an HTTP file, then click Verify.",
+    "CUSTOM_DOMAIN_DNS_TXT": "DNS TXT record name",
+    "CUSTOM_DOMAIN_HTTP_FILE": "Or serve this path on the hostname",
+    "CUSTOM_DOMAIN_HTTP_BODY": "with body",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Verify ownership",
+    "CUSTOM_DOMAIN_VERIFYING": "Checking…"
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",

@@ -1500,7 +1500,12 @@ def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
         address=t.address,
         city=getattr(t, "city", None),
         public_slug=getattr(t, "public_slug", None),
-        custom_domain=getattr(t, "custom_domain", None),
+        # Public surfaces only advertise verified BYOD hosts (#574)
+        custom_domain=(
+            getattr(t, "custom_domain", None)
+            if getattr(t, "custom_domain_verified_at", None) is not None
+            else None
+        ),
         opening_hours=t.opening_hours,
         public_background_color=t.public_background_color,
         public_primary_color=getattr(t, "public_primary_color", None),
@@ -1586,10 +1591,10 @@ def resolve_public_host(
     host: str | None = None,
 ) -> dict:
     """
-    Resolve HTTP Host (or ``?host=`` for tests) to a tenant custom domain (#570).
+    Resolve HTTP Host (or ``?host=`` for tests) to a tenant custom domain (#570/#574).
 
     Returns tenant id, public_slug, custom_domain, and public_menu_path when matched.
-    Platform hosts and unknown Hosts return 404. Soft-deleted tenants are skipped.
+    Platform hosts, unknown Hosts, soft-deleted tenants, and **unverified** claims return 404.
     """
     from .tenant_custom_domain import (
         is_platform_host,
@@ -1627,6 +1632,37 @@ def resolve_public_host(
         "custom_domain": domain,
         "public_menu_path": f"/public-menu/{slug}",
     }
+
+
+@app.get("/.well-known/satisfecho-domain-verification")
+@public_menu_ip_limit()
+def public_custom_domain_verification(
+    request: Request,
+    response: Response,
+    session: Session = Depends(get_session),
+    host: str | None = None,
+) -> PlainTextResponse:
+    """
+    HTTP ownership challenge body for BYOD (#574).
+
+    Looks up Host (or ``?host=``) among tenants with a pending/verified custom_domain
+    and returns the challenge token as text/plain.
+    """
+    from .tenant_custom_domain import lookup_tenant_for_well_known, strip_host_port
+
+    raw_host = (host or "").strip()
+    if not raw_host:
+        xf = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+        raw_host = xf or (request.headers.get("host") or "")
+    raw_host = strip_host_port(raw_host)
+
+    tenant = lookup_tenant_for_well_known(session, raw_host)
+    if not tenant:
+        raise HTTPException(status_code=404, detail="no challenge for host")
+    token = (getattr(tenant, "custom_domain_challenge", None) or "").strip()
+    if not token:
+        raise HTTPException(status_code=404, detail="no challenge for host")
+    return PlainTextResponse(token, media_type="text/plain; charset=utf-8")
 
 
 @app.get("/public/tenants/{tenant_ref}")
@@ -5224,6 +5260,27 @@ def get_tenant_settings(
 
     _attach_platform_readiness_to_tenant_dict(tenant_dict, tenant)
 
+    # BYOD ownership UX (#574): status + challenge instructions for Settings
+    from .tenant_custom_domain import (
+        WELL_KNOWN_PATH,
+        custom_domain_status,
+        custom_domain_txt_name,
+    )
+
+    status = custom_domain_status(tenant)
+    tenant_dict["custom_domain_status"] = status
+    domain = (tenant.custom_domain or "").strip()
+    challenge = (getattr(tenant, "custom_domain_challenge", None) or "").strip() or None
+    tenant_dict["custom_domain_challenge"] = challenge
+    tenant_dict["custom_domain_txt_name"] = (
+        custom_domain_txt_name(domain) if domain else None
+    )
+    tenant_dict["custom_domain_http_path"] = WELL_KNOWN_PATH if domain else None
+    verified_at = getattr(tenant, "custom_domain_verified_at", None)
+    tenant_dict["custom_domain_verified_at"] = (
+        verified_at.isoformat() if verified_at is not None else None
+    )
+
     return tenant_dict
 
 
@@ -5311,7 +5368,12 @@ def update_tenant_settings(
                 )
             tenant.public_slug = norm
     if tenant_update.custom_domain is not None:
-        from .tenant_custom_domain import CustomDomainError, normalize_custom_domain
+        from .tenant_custom_domain import (
+            CustomDomainError,
+            assign_custom_domain_pending,
+            clear_custom_domain,
+            normalize_custom_domain,
+        )
 
         raw_domain = (
             tenant_update.custom_domain.strip()
@@ -5319,14 +5381,14 @@ def update_tenant_settings(
             else ""
         )
         if not raw_domain:
-            tenant.custom_domain = None
+            clear_custom_domain(tenant)
         else:
             try:
                 norm_domain = normalize_custom_domain(raw_domain)
             except CustomDomainError as exc:
                 raise HTTPException(status_code=400, detail=exc.message) from exc
             if not norm_domain:
-                tenant.custom_domain = None
+                clear_custom_domain(tenant)
             else:
                 taken = session.exec(
                     select(models.Tenant).where(
@@ -5339,7 +5401,7 @@ def update_tenant_settings(
                         status_code=400,
                         detail="custom_domain is already in use by another restaurant",
                     )
-                tenant.custom_domain = norm_domain
+                assign_custom_domain_pending(tenant, norm_domain)
     if tenant_update.website is not None:
         tenant.website = (
             tenant_update.website.strip() if tenant_update.website else None
@@ -6108,7 +6170,86 @@ def update_tenant_settings(
 
     _attach_platform_readiness_to_tenant_dict(tenant_dict, tenant)
 
+    from .tenant_custom_domain import (
+        WELL_KNOWN_PATH,
+        custom_domain_status,
+        custom_domain_txt_name,
+    )
+
+    domain = (tenant.custom_domain or "").strip()
+    challenge = (getattr(tenant, "custom_domain_challenge", None) or "").strip() or None
+    tenant_dict["custom_domain_status"] = custom_domain_status(tenant)
+    tenant_dict["custom_domain_challenge"] = challenge
+    tenant_dict["custom_domain_txt_name"] = (
+        custom_domain_txt_name(domain) if domain else None
+    )
+    tenant_dict["custom_domain_http_path"] = WELL_KNOWN_PATH if domain else None
+    verified_at = getattr(tenant, "custom_domain_verified_at", None)
+    tenant_dict["custom_domain_verified_at"] = (
+        verified_at.isoformat() if verified_at is not None else None
+    )
+
     return tenant_dict
+
+
+@app.post("/tenant/settings/custom-domain/verify")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_admin_per_minute', 30)}/minute",
+    key_func=_rate_limit_key_user,
+)
+def verify_tenant_custom_domain(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.SETTINGS_UPDATE))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """
+    Check DNS TXT or HTTP well-known ownership proof for the pending custom_domain (#574).
+
+    On success sets custom_domain_verified_at so resolve-host can route Host traffic.
+    """
+    from .tenant_custom_domain import (
+        WELL_KNOWN_PATH,
+        custom_domain_status,
+        custom_domain_txt_name,
+        verify_custom_domain_ownership,
+    )
+
+    tenant = session.exec(
+        select(models.Tenant).where(models.Tenant.id == current_user.tenant_id)
+    ).first()
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    if not (tenant.custom_domain or "").strip():
+        raise HTTPException(status_code=400, detail="No custom_domain set to verify")
+
+    ok, method = verify_custom_domain_ownership(tenant)
+    if not ok:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Ownership not verified. Add the DNS TXT record or serve the HTTP "
+                "challenge file, then try again."
+            ),
+        )
+    session.add(tenant)
+    session.commit()
+    session.refresh(tenant)
+
+    domain = (tenant.custom_domain or "").strip()
+    return {
+        "ok": True,
+        "method": method,
+        "custom_domain": domain,
+        "custom_domain_status": custom_domain_status(tenant),
+        "custom_domain_verified_at": (
+            tenant.custom_domain_verified_at.isoformat()
+            if tenant.custom_domain_verified_at
+            else None
+        ),
+        "custom_domain_txt_name": custom_domain_txt_name(domain) if domain else None,
+        "custom_domain_http_path": WELL_KNOWN_PATH if domain else None,
+    }
 
 
 class TenantSmtpTestEmailBody(_BaseModel):

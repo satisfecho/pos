@@ -2857,7 +2857,15 @@
     "PASSKEYS_ACCOUNT_LINK": "Управление на passkeys в акаунта",
     "CUSTOM_DOMAIN": "Собствен домейн (BYOD)",
     "CUSTOM_DOMAIN_PLACEHOLDER": "menu.yourrestaurant.com",
-    "CUSTOM_DOMAIN_HINT": "По избор. Гостите на този hostname стигат до публичното меню. Насочете DNS (CNAME/A) към Satisfecho сървъра и инсталирайте TLS PEM в certbot/haproxy-certs (вижте docs). Празно = само satisfecho.de пътища и public slug. Не е същото като Website."
+    "CUSTOM_DOMAIN_HINT": "По избор. Гостите на този hostname стигат до публичното меню само след проверка на собственост (DNS TXT или HTTP файл). Насочете DNS (CNAME/A) към Satisfecho сървъра и инсталирайте TLS PEM в certbot/haproxy-certs (вижте docs). Празно = само satisfecho.de пътища и public slug. Не е същото като Website.",
+    "CUSTOM_DOMAIN_STATUS_PENDING": "Изчаква проверка.",
+    "CUSTOM_DOMAIN_STATUS_VERIFIED": "Потвърден. Гостите на този hostname могат да достигнат публичното меню.",
+    "CUSTOM_DOMAIN_VERIFY_INTRO": "Host маршрутизацията е изключена докато не докажете контрол. Използвайте DNS TXT или HTTP файл и натиснете Провери.",
+    "CUSTOM_DOMAIN_DNS_TXT": "Име на DNS TXT запис",
+    "CUSTOM_DOMAIN_HTTP_FILE": "Или сервирайте този път на hostname",
+    "CUSTOM_DOMAIN_HTTP_BODY": "със съдържание",
+    "CUSTOM_DOMAIN_VERIFY_BTN": "Провери собственост",
+    "CUSTOM_DOMAIN_VERIFYING": "Проверка…"
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",

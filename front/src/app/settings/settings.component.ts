@@ -1692,6 +1692,47 @@ import {
                       [placeholder]="'SETTINGS.CUSTOM_DOMAIN_PLACEHOLDER' | translate"
                     />
                     <small class="field-hint">{{ 'SETTINGS.CUSTOM_DOMAIN_HINT' | translate }}</small>
+                    @if (customDomainStatus() === 'pending') {
+                      <div class="form-description" data-testid="settings-custom-domain-pending">
+                        <p>
+                          <strong>{{ 'SETTINGS.CUSTOM_DOMAIN_STATUS_PENDING' | translate }}</strong>
+                          {{ 'SETTINGS.CUSTOM_DOMAIN_VERIFY_INTRO' | translate }}
+                        </p>
+                        <p>
+                          {{ 'SETTINGS.CUSTOM_DOMAIN_DNS_TXT' | translate }}
+                          <code>{{ customDomainTxtName() || '—' }}</code>
+                          =
+                          <code>{{ customDomainChallenge() || '—' }}</code>
+                        </p>
+                        <p>
+                          {{ 'SETTINGS.CUSTOM_DOMAIN_HTTP_FILE' | translate }}
+                          <code>{{ customDomainHttpPath() || '/.well-known/satisfecho-domain-verification' }}</code>
+                          {{ 'SETTINGS.CUSTOM_DOMAIN_HTTP_BODY' | translate }}
+                          <code>{{ customDomainChallenge() || '—' }}</code>
+                        </p>
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          data-testid="settings-custom-domain-verify"
+                          [disabled]="customDomainVerifying()"
+                          (click)="verifyCustomDomain()"
+                        >
+                          {{
+                            customDomainVerifying()
+                              ? ('SETTINGS.CUSTOM_DOMAIN_VERIFYING' | translate)
+                              : ('SETTINGS.CUSTOM_DOMAIN_VERIFY_BTN' | translate)
+                          }}
+                        </button>
+                        @if (customDomainVerifyError()) {
+                          <p class="field-error" role="alert">{{ customDomainVerifyError() }}</p>
+                        }
+                      </div>
+                    }
+                    @if (customDomainStatus() === 'verified') {
+                      <p class="field-hint" data-testid="settings-custom-domain-verified">
+                        {{ 'SETTINGS.CUSTOM_DOMAIN_STATUS_VERIFIED' | translate }}
+                      </p>
+                    }
                   </div>
                   
                   <div class="form-group">
@@ -4455,6 +4496,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   saving = signal<boolean>(false);
   smtpTestSending = signal<boolean>(false);
   reservationConfirmationTestSending = signal<boolean>(false);
+  customDomainVerifying = signal(false);
+  customDomainVerifyError = signal<string | null>(null);
   error = signal<string | null>(null);
   success = signal<string | null>(null);
   /** Auto-hide save success toast; manual dismiss still works. */
@@ -6581,6 +6624,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.formData.waiter_floor_recent_orders_limit = this.clampWaiterFloorRecentOrdersLimit(
           updatedSettings.waiter_floor_recent_orders_limit,
         );
+        this.formData.custom_domain = updatedSettings.custom_domain || null;
+        this.customDomainVerifyError.set(null);
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');
         this.scheduleSuccessDismiss();
@@ -6592,6 +6637,55 @@ export class SettingsComponent implements OnInit, OnDestroy {
         this.saving.set(false);
         console.error('Error updating settings:', err);
       }
+    });
+  }
+
+  customDomainStatus(): string {
+    const s = this.settings()?.custom_domain_status;
+    if (s === 'pending' || s === 'verified') return s;
+    return (this.settings()?.custom_domain || '').trim() ? 'pending' : 'none';
+  }
+
+  customDomainChallenge(): string | null {
+    return (this.settings()?.custom_domain_challenge || '').trim() || null;
+  }
+
+  customDomainTxtName(): string | null {
+    return (this.settings()?.custom_domain_txt_name || '').trim() || null;
+  }
+
+  customDomainHttpPath(): string | null {
+    return (this.settings()?.custom_domain_http_path || '').trim() || null;
+  }
+
+  verifyCustomDomain(): void {
+    this.customDomainVerifying.set(true);
+    this.customDomainVerifyError.set(null);
+    this.api.verifyTenantCustomDomain().subscribe({
+      next: (res) => {
+        const cur = this.settings();
+        if (cur) {
+          this.settings.set({
+            ...cur,
+            custom_domain: res.custom_domain ?? cur.custom_domain,
+            custom_domain_status: res.custom_domain_status,
+            custom_domain_verified_at: res.custom_domain_verified_at,
+            custom_domain_txt_name: res.custom_domain_txt_name,
+            custom_domain_http_path: res.custom_domain_http_path,
+          });
+        }
+        this.customDomainVerifying.set(false);
+        this.success.set('Custom domain verified.');
+        this.scheduleSuccessDismiss();
+      },
+      error: (err) => {
+        const detail =
+          err?.error?.detail ||
+          err?.message ||
+          'Ownership not verified. Check DNS TXT or HTTP challenge and try again.';
+        this.customDomainVerifyError.set(typeof detail === 'string' ? detail : String(detail));
+        this.customDomainVerifying.set(false);
+      },
     });
   }
 

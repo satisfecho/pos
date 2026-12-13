@@ -2261,6 +2261,12 @@ export interface TenantSettings {
   public_slug?: string | null;
   /** Optional BYOD hostname (e.g. menu.restaurant.com); unset = platform host + public_slug only (#570). */
   custom_domain?: string | null;
+  /** none | pending | verified (#574 ownership proof). */
+  custom_domain_status?: 'none' | 'pending' | 'verified' | string | null;
+  custom_domain_challenge?: string | null;
+  custom_domain_txt_name?: string | null;
+  custom_domain_http_path?: string | null;
+  custom_domain_verified_at?: string | null;
   website?: string | null;
   tax_id?: string | null;
   cif?: string | null;
@@ -4744,6 +4750,27 @@ export class ApiService {
         }
       })
     );
+  }
+
+  /** Check DNS TXT / HTTP well-known proof for pending custom_domain (#574). */
+  verifyTenantCustomDomain(): Observable<{
+    ok: boolean;
+    method: string;
+    custom_domain: string | null;
+    custom_domain_status: string;
+    custom_domain_verified_at: string | null;
+    custom_domain_txt_name: string | null;
+    custom_domain_http_path: string | null;
+  }> {
+    return this.http.post<{
+      ok: boolean;
+      method: string;
+      custom_domain: string | null;
+      custom_domain_status: string;
+      custom_domain_verified_at: string | null;
+      custom_domain_txt_name: string | null;
+      custom_domain_http_path: string | null;
+    }>(`${this.apiUrl}/tenant/settings/custom-domain/verify`, {});
   }
 
   getOpeningHoursSchedule(): Observable<OpeningHoursScheduleResponse> {
