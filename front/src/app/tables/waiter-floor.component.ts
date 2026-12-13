@@ -1976,12 +1976,14 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       font-size: 0.75rem;
     }
     .strip-kds-link {
-      color: var(--color-primary, #2563eb);
+      /* Darken primary so small strip text stays WCAG AA on white (#578) */
+      color: var(--color-primary-hover, color-mix(in srgb, var(--color-primary, #2563eb) 82%, black));
       text-decoration: none;
       font-weight: 550;
     }
     .strip-kds-link:hover {
       text-decoration: underline;
+      color: color-mix(in srgb, var(--color-primary, #2563eb) 70%, black);
     }
     .strip-kds-sep {
       color: var(--color-text-muted, #6b7280);

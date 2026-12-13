@@ -390,6 +390,73 @@ async function main() {
       process.exit(1);
     }
     console.log('   Strip Kitchen/Bar links OK (#578):', kdsStrip);
+    // Strip KDS link text vs panel bg must meet WCAG AA (~4.5:1) for small type (#578).
+    const kdsContrast = await page.evaluate(() => {
+      const parseRgb = (css) => {
+        const s = css || '';
+        let m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+        // color-mix() may serialize as color(srgb 0-1 channels)
+        m = s.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/i);
+        if (m) {
+          return [
+            Math.round(Number(m[1]) * 255),
+            Math.round(Number(m[2]) * 255),
+            Math.round(Number(m[3]) * 255),
+          ];
+        }
+        return null;
+      };
+      const channel = (c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      const lum = (rgb) => 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+      const ratioOf = (a, b) => {
+        const L1 = lum(a);
+        const L2 = lum(b);
+        const lighter = Math.max(L1, L2);
+        const darker = Math.min(L1, L2);
+        return (lighter + 0.05) / (darker + 0.05);
+      };
+      const opaqueBg = (el) => {
+        let node = el;
+        while (node) {
+          const bg = window.getComputedStyle(node).backgroundColor;
+          if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+            const rgb = parseRgb(bg);
+            if (rgb) return { bg, rgb };
+          }
+          node = node.parentElement;
+        }
+        return { bg: 'rgb(255, 255, 255)', rgb: [255, 255, 255] };
+      };
+      const results = [];
+      for (const testId of ['waiter-floor-open-kitchen', 'waiter-floor-open-bar']) {
+        const el = document.querySelector(`[data-testid="${testId}"]`);
+        if (!el) {
+          results.push({ testId, ok: false, ratio: 0, reason: 'missing' });
+          continue;
+        }
+        const fgCss = window.getComputedStyle(el).color;
+        const fg = parseRgb(fgCss);
+        const { bg, rgb: bgRgb } = opaqueBg(el);
+        if (!fg || !bgRgb) {
+          results.push({ testId, ok: false, ratio: 0, fg: fgCss, bg });
+          continue;
+        }
+        const ratio = Math.round(ratioOf(fg, bgRgb) * 100) / 100;
+        results.push({ testId, ok: ratio >= 4.5, ratio, fg: fgCss, bg });
+      }
+      return results;
+    });
+    const contrastFail = kdsContrast.find((r) => !r.ok);
+    if (contrastFail) {
+      console.log('FAIL: Strip Kitchen/Bar link contrast < 4.5:1 (#578):', kdsContrast);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   Strip Kitchen/Bar link contrast OK (#578):', kdsContrast);
 
     // Strip cues (#546): when any cue exists, each shows table + waiting age in meta.
     const stripCueMeta = await page.evaluate(() => {

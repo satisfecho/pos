@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.75] - 2026-12-13
+
+### Fixed
+
+- **Waiter floor Kitchen/Bar strip link contrast (#578):** Darkened the strip jump-link colour (via `--color-primary-hover`) so small text clears WCAG AA on the white panel (~5.8:1). Smoke test asserts contrast >= 4.5:1.
+
 ### Changed
 
 - **Plan to shrink `main.py` (#601):** Documented an incremental extraction plan in `docs/0124-reduce-main-py-size.md`. First slice: staff `/promos` CRUD moved to `back/app/promo_routes.py` (paths and behaviour unchanged).
