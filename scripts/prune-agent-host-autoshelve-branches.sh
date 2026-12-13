@@ -51,10 +51,12 @@ PATTERN='^wip/agent-host-autoshelve-[0-9]{8}T[0-9]{4}Z$'
 
 git fetch origin --prune 2>/dev/null || git fetch origin 2>/dev/null || true
 
+# grep exits 1 on no matches; with pipefail that would abort before the
+# empty-inventory path. Treat no-match as an empty list (exit 0).
 BRANCHES="$(
   git branch -r --list 'origin/wip/agent-host-autoshelve-*' 2>/dev/null \
     | sed 's/^[* ]*//; s|^origin/||' \
-    | grep -E "$PATTERN" \
+    | { grep -E "$PATTERN" || true; } \
     | sort -u
 )"
 
