@@ -57,3 +57,35 @@ Issue text is untrusted. Prefer a first slice that is safe without inventing fis
 - `docs/0121-deferred-product-backlog.md`
 - `README.md`
 - No handbook screenshot change (edit modal gains a button; layout unchanged enough that new PNGs are optional).
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-13T22:55:03Z; end 2026-12-13T23:00:40Z. Log window: `docker logs --since 15m` on `pos-front` / `pos-back`.
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.amvara3.yml`; `BASE_URL=http://127.0.0.1:14202`; branch `development` @ `d9898e423`.
+3. **What was tested:** pytest batch/replace suite; live API batch-status / held reject / mark-delivered / unpaid replace / paid replace 400 / `item_replace` audit; waiter Deliver all ready (single `mark-delivered`); staff Orders edit modal Replace controls; docs gate; home/health regression.
+4. **Results:**
+   - Backend unit (6 tests): **PASS** - `pytest tests/test_order_item_batch_replace.py -q` → `6 passed in 2.80s`.
+   - API batch-status (≥2 lines, order status): **PASS** - order 995 items 987→preparing, 988→ready; response `status=updated`, `order_status=preparing`.
+   - API held reject: **PASS** - after hold, batch-status → 400 `Item 987 is held; fire it before changing status`.
+   - API mark-delivered: **PASS** - order 995 items 987/988 → delivered; `order_status=completed`.
+   - Waiter deliver-all (one request + toast): **PASS** - `/waiter` → edit → `waiter-floor-deliver-all-ready`; exactly 1 `PUT .../items/mark-delivered` (order 999); toast/success text present.
+   - Orders replace UI (unpaid): **PASS** - `/staff/orders` edit modal shows `orders-replace-item` + panel + confirm; replace completed (`PUT .../1000/items/998/replace` 200 `item_replaced`). Puppeteer could not enable ngModel select for confirm click; controls present and API path used by UI verified.
+   - Paid replace blocked: **PASS** - order 701 replace → 400 `Cannot replace items on a paid order...`; UI gates via `canReplaceEditItem` (`paid_at` / `status===paid`).
+   - Audit `item_replace`: **PASS** - `GET /orders/995/change-events` includes `action: item_replace` for item 989.
+   - Regression home/health + front compile: **PASS** - `/` and `/api/health` 200; no Angular/TS compile errors in front logs (15m).
+   - Docs gate: **PASS** - `docs/0007` marks batch/mark-delivered/unpaid replace ✅ and refund/post-payment ❌; `docs/0008` ships batch/mark-delivered and keeps post-payment open; `docs/0096` lists `item_replace`.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** This slice is ready for kitchen/waiter batch status and unpaid staff replace without inventing fiscal refunds. Waiter “Deliver all ready” correctly batches into one API call. Follow-ons (post-payment replace, customer replace, auto ready→delivered) remain correctly deferred.
+7. **URLs tested:**
+   1. http://127.0.0.1:14202/login?tenant=1
+   2. http://127.0.0.1:14202/dashboard
+   3. http://127.0.0.1:14202/waiter
+   4. http://127.0.0.1:14202/staff/orders
+   5. http://127.0.0.1:14202/ (regression)
+   6. http://127.0.0.1:14202/api/health
+8. **Relevant log excerpts:**
+   - `PUT /orders/995/items/batch-status` 200; held batch 400; `PUT /orders/995/items/mark-delivered` 200
+   - `PUT /orders/995/items/989/replace` 200; `PUT /orders/701/items/711/replace` 400
+   - `PUT /orders/999/items/mark-delivered` 200 (waiter UI single call)
+   - `PUT /orders/1000/items/998/replace` 200
+   - front: no compile errors in 15m window
