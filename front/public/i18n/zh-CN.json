@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "展开或折叠目录与库存",
     "CUSTOMER_DISPLAY": "顾客显示屏",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "服务员平面图"
+    "WAITER_FLOOR": "服务员平面图",
+    "TRANSFERS": "调拨"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "餐厅页面",
@@ -3258,7 +3259,10 @@
       "STATUS_APPROVED": "已批准",
       "STATUS_PARTIALLY_RECEIVED": "部分到货",
       "STATUS_RECEIVED": "已到货",
-      "STATUS_CANCELLED": "已取消"
+      "STATUS_CANCELLED": "已取消",
+      "PICK_LIST": "收货拣货单",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "库存概览",
@@ -3358,6 +3362,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "库存看板",
     "STOCK_DESC": "库存水平与低库存提醒",
     "REPORTS_TITLE": "库存报表",
-    "REPORTS_DESC": "估值与库存变动"
+    "REPORTS_DESC": "估值与库存变动",
+    "TRANSFERS_TITLE": "调拨",
+    "TRANSFERS_DESC": "在仓库之间调拨库存"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "您的订单",

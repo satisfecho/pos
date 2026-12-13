@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "Разгъване или свиване на Каталог и инвентар",
     "CUSTOMER_DISPLAY": "Клиентски дисплей",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "План за сервитьор"
+    "WAITER_FLOOR": "План за сервитьор",
+    "TRANSFERS": "Трансфери"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Страници на ресторанта",
@@ -3115,7 +3116,10 @@
       "STATUS_APPROVED": "Одобрена",
       "STATUS_PARTIALLY_RECEIVED": "Частично получено",
       "STATUS_RECEIVED": "Received",
-      "STATUS_CANCELLED": "Отказано"
+      "STATUS_CANCELLED": "Отказано",
+      "PICK_LIST": "Списък за прием",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "Табло за управление на наличностите",
@@ -3215,6 +3219,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "Табло за наличности",
     "STOCK_DESC": "Нива и предупреждения за нисък запас",
     "REPORTS_TITLE": "Инвентарни отчети",
-    "REPORTS_DESC": "Оценка и движения на запас"
+    "REPORTS_DESC": "Оценка и движения на запас",
+    "TRANSFERS_TITLE": "Трансфери",
+    "TRANSFERS_DESC": "Преместване на склад между складове"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Вашата поръчка",

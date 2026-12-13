@@ -82,7 +82,7 @@ Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/po
 | **Customer self-serve invoices / auto-link orders** | After #340 account slice | Invoices [#584](https://github.com/satisfecho/pos/issues/584); auto-link public orders [#585](https://github.com/satisfecho/pos/issues/585) - `docs/0002`. MFA shipped [#583](https://github.com/satisfecho/pos/issues/583) (`docs/0122`). |
 | **Order management Phase 4** | Advanced ops | Batch status, post-payment mods [#586](https://github.com/satisfecho/pos/issues/586) (audit already #473) - `docs/0007` |
 | **Aggregator delivery (Uber Eats, etc.)** | Distinct from Satisfecho Delivery | [#587](https://github.com/satisfecho/pos/issues/587); `docs/0032` |
-| **Warehouse transfers / full WMS** | Beyond multi-warehouse MVP | [#588](https://github.com/satisfecho/pos/issues/588); `docs/0061` |
+| **Full WMS / barcode multi-bin** | Beyond transfers + thin pick lists (#588 shipped) | [#588](https://github.com/satisfecho/pos/issues/588) leftovers; `docs/0061` |
 | **Broader offline staff writes** | After SW/IndexedDB cache | Add item to open table + conflict UI [#590](https://github.com/satisfecho/pos/issues/590) - `docs/0063` phase 2 |
 | **Cash-only tips on offline cash path** | After core offline cache | [#591](https://github.com/satisfecho/pos/issues/591) - `docs/0063` phase 3 |
 

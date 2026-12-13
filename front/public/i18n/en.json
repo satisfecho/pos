@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "Expand or collapse Catalog & Inventory",
     "CUSTOMER_DISPLAY": "Customer display",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "Waiter floor"
+    "WAITER_FLOOR": "Waiter floor",
+    "TRANSFERS": "Transfers"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Restaurant pages",
@@ -3301,7 +3302,10 @@
       "STATUS_APPROVED": "Approved",
       "STATUS_PARTIALLY_RECEIVED": "Partially Received",
       "STATUS_RECEIVED": "Received",
-      "STATUS_CANCELLED": "Cancelled"
+      "STATUS_CANCELLED": "Cancelled",
+      "PICK_LIST": "Receive pick list",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "Stock Dashboard",
@@ -3401,6 +3405,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -4081,7 +4114,9 @@
     "STOCK_TITLE": "Stock Dashboard",
     "STOCK_DESC": "Levels and low-stock alerts",
     "REPORTS_TITLE": "Inventory Reports",
-    "REPORTS_DESC": "Valuation and stock movements"
+    "REPORTS_DESC": "Valuation and stock movements",
+    "TRANSFERS_TITLE": "Transfers",
+    "TRANSFERS_DESC": "Move stock between warehouses"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Your order",

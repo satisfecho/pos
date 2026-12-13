@@ -5388,6 +5388,10 @@ def update_tenant_settings(
         tenant.immediate_payment_required = tenant_update.immediate_payment_required
     if tenant_update.strict_must_pay_to_close is not None:
         tenant.strict_must_pay_to_close = bool(tenant_update.strict_must_pay_to_close)
+    if tenant_update.inventory_allow_negative_stock is not None:
+        tenant.inventory_allow_negative_stock = bool(
+            tenant_update.inventory_allow_negative_stock
+        )
     if tenant_update.strict_must_pay_dine_in is not None:
         tenant.strict_must_pay_dine_in = bool(tenant_update.strict_must_pay_dine_in)
     if tenant_update.strict_must_pay_takeaway is not None:

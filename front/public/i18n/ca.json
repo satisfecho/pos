@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "Expandeix o contrau Catàleg i inventari",
     "CUSTOMER_DISPLAY": "Pantalla del client",
     "CAREERS": "Feina",
-    "WAITER_FLOOR": "Planta de cambrer"
+    "WAITER_FLOOR": "Planta de cambrer",
+    "TRANSFERS": "Traspassos"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Pàgines del restaurant",
@@ -3258,7 +3259,10 @@
       "STATUS_APPROVED": "Aprovat",
       "STATUS_PARTIALLY_RECEIVED": "Rebut Parcialment",
       "STATUS_RECEIVED": "Rebut",
-      "STATUS_CANCELLED": "Cancel·lat"
+      "STATUS_CANCELLED": "Cancel·lat",
+      "PICK_LIST": "Llista de recepció",
+      "REMAINING": "Pendent",
+      "PICK_LIST_EMPTY": "Res pendent de rebre"
     },
     "DASHBOARD": {
       "TITLE": "Tauler d'Estoc",
@@ -3358,6 +3362,35 @@
       "FAILED_TO_CREATE": "Error al crear",
       "FAILED_TO_UPDATE": "Error al actualizar",
       "FAILED_TO_DELETE": "Error al eliminar"
+    },
+    "TRANSFERS": {
+      "TITLE": "Traspassos de magatzem",
+      "CREATE": "Nou traspàs",
+      "NEW_TRANSFER": "Nou traspàs de magatzem",
+      "LOADING": "Carregant traspassos...",
+      "NO_TRANSFERS": "Encara no hi ha traspassos",
+      "NO_TRANSFERS_DESC": "Mou estoc entre magatzems: esborrany → enviament → recepció.",
+      "NUMBER": "Traspàs #",
+      "FROM": "Des de",
+      "TO": "Cap a",
+      "STATUS": "Estat",
+      "LINES": "Línies",
+      "ADD_LINE": "Afegeix línia",
+      "ALL_STATUSES": "Tots els estats",
+      "BACK": "Torna als traspassos",
+      "SHIP": "Envia",
+      "RECEIVE": "Rep",
+      "PICK_LIST": "Llista de picking",
+      "SAVE_PICKED": "Desa qty picking",
+      "PICKED": "Pickeja't",
+      "TO_PICK": "A pickejar",
+      "AVAILABLE": "Disponible a l'origen",
+      "ALLOW_NEGATIVE": "Permet estoc negatiu per magatzem",
+      "ALLOW_NEGATIVE_HINT": "Desactivat per defecte. Si està actiu, enviar o ajustar pot deixar una ubicació sota zero.",
+      "STATUS_DRAFT": "Esborrany",
+      "STATUS_SHIPPED": "Enviat",
+      "STATUS_RECEIVED": "Rebut",
+      "STATUS_CANCELLED": "Cancel·lat"
     }
   },
   "CONTRACTS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "Tauler d'estoc",
     "STOCK_DESC": "Nivells i alertes d'estoc baix",
     "REPORTS_TITLE": "Informes d'inventari",
-    "REPORTS_DESC": "Valoració i moviments d'estoc"
+    "REPORTS_DESC": "Valoració i moviments d'estoc",
+    "TRANSFERS_TITLE": "Traspassos",
+    "TRANSFERS_DESC": "Mou estoc entre magatzems"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "La vostra comanda",

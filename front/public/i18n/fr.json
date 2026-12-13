@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "Développer ou réduire Catalogue et inventaire",
     "CUSTOMER_DISPLAY": "Écran client",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "Plan salle serveur"
+    "WAITER_FLOOR": "Plan salle serveur",
+    "TRANSFERS": "Transferts"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Pages du restaurant",
@@ -3062,7 +3063,10 @@
       "STATUS_APPROVED": "Approuvée",
       "STATUS_PARTIALLY_RECEIVED": "Partiellement reçue",
       "STATUS_RECEIVED": "Reçue",
-      "STATUS_CANCELLED": "Annulée"
+      "STATUS_CANCELLED": "Annulée",
+      "PICK_LIST": "Liste de réception",
+      "REMAINING": "Restant",
+      "PICK_LIST_EMPTY": "Rien à recevoir"
     },
     "DASHBOARD": {
       "TITLE": "Tableau de bord stock",
@@ -3162,6 +3166,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Transferts d'entrepôt",
+      "CREATE": "Nouveau transfert",
+      "NEW_TRANSFER": "Nouveau transfert d'entrepôt",
+      "LOADING": "Chargement des transferts...",
+      "NO_TRANSFERS": "Aucun transfert",
+      "NO_TRANSFERS_DESC": "Déplacer le stock entre entrepôts : brouillon → expédition → réception.",
+      "NUMBER": "Transfert #",
+      "FROM": "De",
+      "TO": "Vers",
+      "STATUS": "Statut",
+      "LINES": "Lignes",
+      "ADD_LINE": "Ajouter une ligne",
+      "ALL_STATUSES": "Tous les statuts",
+      "BACK": "Retour aux transferts",
+      "SHIP": "Expédier",
+      "RECEIVE": "Recevoir",
+      "PICK_LIST": "Liste de picking",
+      "SAVE_PICKED": "Enregistrer les qté pickées",
+      "PICKED": "Pické",
+      "TO_PICK": "À picker",
+      "AVAILABLE": "Dispo à la source",
+      "ALLOW_NEGATIVE": "Autoriser stock négatif par entrepôt",
+      "ALLOW_NEGATIVE_HINT": "Désactivé par défaut. Si activé, expédition/ajustement peut passer sous zéro.",
+      "STATUS_DRAFT": "Brouillon",
+      "STATUS_SHIPPED": "Expédié",
+      "STATUS_RECEIVED": "Reçu",
+      "STATUS_CANCELLED": "Annulé"
     }
   },
   "CONTRACTS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "Tableau de stock",
     "STOCK_DESC": "Niveaux et alertes de stock bas",
     "REPORTS_TITLE": "Rapports d'inventaire",
-    "REPORTS_DESC": "Valorisation et mouvements de stock"
+    "REPORTS_DESC": "Valorisation et mouvements de stock",
+    "TRANSFERS_TITLE": "Transferts",
+    "TRANSFERS_DESC": "Déplacer le stock entre entrepôts"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Votre commande",

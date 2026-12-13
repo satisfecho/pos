@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "कैटलॉग और इन्वेंटरी खोलें या बंद करें",
     "CUSTOMER_DISPLAY": "ग्राहक डिस्प्ले",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "वेटर फ्लोर"
+    "WAITER_FLOOR": "वेटर फ्लोर",
+    "TRANSFERS": "स्थानांतरण"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "रेस्तरां पृष्ठ",
@@ -3258,7 +3259,10 @@
       "STATUS_APPROVED": "अनुमोदित",
       "STATUS_PARTIALLY_RECEIVED": "आंशिक रूप से प्राप्त",
       "STATUS_RECEIVED": "प्राप्त",
-      "STATUS_CANCELLED": "रद्द"
+      "STATUS_CANCELLED": "रद्द",
+      "PICK_LIST": "प्राप्ति पिक सूची",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "स्टॉक डैशबोर्ड",
@@ -3358,6 +3362,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -4072,7 +4105,9 @@
     "STOCK_TITLE": "स्टॉक डैशबोर्ड",
     "STOCK_DESC": "स्तर और कम स्टॉक अलर्ट",
     "REPORTS_TITLE": "इन्वेंटरी रिपोर्ट",
-    "REPORTS_DESC": "मूल्यांकन और स्टॉक गतियाँ"
+    "REPORTS_DESC": "मूल्यांकन और स्टॉक गतियाँ",
+    "TRANSFERS_TITLE": "स्थानांतरण",
+    "TRANSFERS_DESC": "गोदामों के बीच स्टॉक स्थानांतरित करें"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "आपका ऑर्डर",

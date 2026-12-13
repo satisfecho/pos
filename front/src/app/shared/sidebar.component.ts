@@ -316,6 +316,9 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
                           <a routerLink="/inventory/warehouses" routerLinkActive="active" class="nav-sublink nav-sublink--nested" (click)="closeSidebar()">
                             <span>{{ 'NAV.WAREHOUSES' | translate }}</span>
                           </a>
+                          <a routerLink="/inventory/transfers" routerLinkActive="active" class="nav-sublink nav-sublink--nested" (click)="closeSidebar()">
+                            <span>{{ 'NAV.TRANSFERS' | translate }}</span>
+                          </a>
                           <a routerLink="/inventory/purchase-orders" routerLinkActive="active" class="nav-sublink nav-sublink--nested" (click)="closeSidebar()">
                             <span>{{ 'NAV.PURCHASE_ORDERS' | translate }}</span>
                           </a>

@@ -306,6 +306,24 @@ def delete_tenant_cascade(session: Session, tenant_id: int) -> list[str]:
             inventory_models.PurchaseOrderItem.purchase_order_id.in_(po_ids_subq)
         )
     )
+    transfer_ids_subq = select(inventory_models.WarehouseTransfer.id).where(
+        inventory_models.WarehouseTransfer.tenant_id == tenant_id
+    )
+    session.exec(
+        delete(inventory_models.WarehouseTransferItem).where(
+            inventory_models.WarehouseTransferItem.transfer_id.in_(transfer_ids_subq)
+        )
+    )
+    session.exec(
+        delete(inventory_models.WarehouseTransfer).where(
+            inventory_models.WarehouseTransfer.tenant_id == tenant_id
+        )
+    )
+    session.exec(
+        delete(inventory_models.WarehouseStock).where(
+            inventory_models.WarehouseStock.tenant_id == tenant_id
+        )
+    )
     session.exec(
         delete(inventory_models.InventoryBatch).where(
             inventory_models.InventoryBatch.tenant_id == tenant_id
@@ -324,6 +342,11 @@ def delete_tenant_cascade(session: Session, tenant_id: int) -> list[str]:
     session.exec(
         delete(inventory_models.InventoryItem).where(
             inventory_models.InventoryItem.tenant_id == tenant_id
+        )
+    )
+    session.exec(
+        delete(inventory_models.Warehouse).where(
+            inventory_models.Warehouse.tenant_id == tenant_id
         )
     )
     session.exec(

@@ -137,7 +137,8 @@
     "GROUP_CATALOG_TOGGLE": "توسيع أو طي الكتالوج والمخزون",
     "CUSTOMER_DISPLAY": "شاشة العميل",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "طابق النادل"
+    "WAITER_FLOOR": "طابق النادل",
+    "TRANSFERS": "تحويلات"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "تنقل الموظفين",
@@ -2205,7 +2206,10 @@
       "STATUS_APPROVED": "معتمد",
       "STATUS_PARTIALLY_RECEIVED": "مستلم جزئيًا",
       "STATUS_RECEIVED": "مستلم",
-      "STATUS_CANCELLED": "ملغى"
+      "STATUS_CANCELLED": "ملغى",
+      "PICK_LIST": "قائمة استلام",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "لوحة المخزون",
@@ -2305,6 +2309,35 @@
       "FAILED_TO_CREATE": "فشل الإنشاء",
       "FAILED_TO_UPDATE": "فشل التحديث",
       "FAILED_TO_DELETE": "فشل الحذف"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "SETTINGS": {
@@ -4036,7 +4069,9 @@
     "STOCK_TITLE": "لوحة المخزون",
     "STOCK_DESC": "المستويات وتنبيهات انخفاض المخزون",
     "REPORTS_TITLE": "تقارير المخزون",
-    "REPORTS_DESC": "التقييم وحركات المخزون"
+    "REPORTS_DESC": "التقييم وحركات المخزون",
+    "TRANSFERS_TITLE": "تحويلات",
+    "TRANSFERS_DESC": "نقل المخزون بين المستودعات"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "طلبك",
