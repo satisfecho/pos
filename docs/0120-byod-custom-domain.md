@@ -11,7 +11,7 @@ Restaurants can attach a **custom hostname** so guests open that host and land o
 3. Save. Empty clears the domain and releases the unique claim.
 4. **Verify ownership** before Host routing is active (#574):
    - **DNS TXT:** create a TXT record named `_satisfecho-domain.<your-hostname>` whose value is the challenge token shown in Settings (or `satisfecho-domain-verification=<token>`).
-   - **HTTP:** serve `/.well-known/satisfecho-domain-verification` on that hostname with the challenge token as the body (plain text). When DNS already points at Satisfecho, the edge serves this path from the API.
+   - **HTTP (optional extra):** serve `/.well-known/satisfecho-domain-verification` on that hostname with the challenge token as the body (plain text). When DNS already points at Satisfecho, the edge serves this path from the API. The verify API only fetches that path after DNS resolve, and only if every address is a public unicast IP (no loopback, RFC1918, link-local, unique-local, or metadata-style ranges). Redirects are not followed. Prefer TLS; HTTP is fallback. DNS TXT remains the primary proof.
 5. Click **Verify ownership**. On success the domain becomes **verified** and `GET /public/resolve-host` can map Host to your tenant.
 6. Point DNS at the Satisfecho edge (if not already), then arrange TLS.
 
@@ -38,7 +38,7 @@ Typical options (ops choose per customer):
 - **CNAME** `menu.customer.com` → the Satisfecho production hostname (or a stable alias you document for amvara9).
 - **A / AAAA** apex or name → the Satisfecho edge IP(s).
 
-Ownership TXT (required for verify unless HTTP challenge succeeds):
+Ownership TXT (preferred verify path; HTTP well-known is a constrained extra):
 
 - Name: `_satisfecho-domain.menu.customer.com`
 - Value: challenge token from Settings
@@ -79,8 +79,9 @@ Do **not** hard-code restaurant hostnames in `haproxy.prod.cfg`.
 
 - Columns: `tenant.custom_domain` (nullable `VARCHAR(253)`), partial unique index; `custom_domain_challenge`; `custom_domain_verified_at`
 - Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`
-- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve)
+- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve, HTTP destination checks)
 - Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `POST /tenant/settings/custom-domain/verify`
+- HTTP verify (#581): resolve first, refuse non-public destinations, pin the TCP connection to a resolved public IP, path `/.well-known/satisfecho-domain-verification` only, no redirects, do not log challenge bodies. Tests: `back/tests/test_tenant_custom_domain.py` (`TenantCustomDomainHttpSsrfTests`)
 - Soft-delete (inactive housekeeping) **clears** custom domain fields so the unique index cannot squat for the retention window
 
 Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN labels, collisions, soft-deleted / unverified tenants on resolve.

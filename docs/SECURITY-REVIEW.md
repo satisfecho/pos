@@ -98,7 +98,7 @@ The app mounted `StaticFiles` on `/uploads` over the entire `uploads/` tree. Sta
 - **SQL:** Prefer SQLModel/ORM; migrations use raw SQL (offline). Grep for ad-hoc `text(` when changing data access.
 - **HTML / print:** Staff contract merge escapes placeholder values with `html.escape` (`staff_contract_template_merge.py`). Template HTML is trusted admin content.
 - **Uploads:** Image routes validate type/size; contract PDF max size enforced in `staff_contract_routes.py`.
-- **SSRF:** Review any new feature that fetches user-supplied URLs server-side (allowlist + timeout).
+- **SSRF:** Review any new feature that fetches user-supplied URLs server-side (allowlist + timeout). **BYOD HTTP ownership (#581):** `POST /tenant/settings/custom-domain/verify` may GET `https://<saved-hostname>/.well-known/satisfecho-domain-verification` (HTTP fallback). The hostname is DNS-resolved first; the fetch is refused if any address is non-public (loopback, RFC1918, CGNAT, link-local / metadata-style, IPv6 unique-local, multicast, reserved). The TCP connection is pinned to a resolved public IP with SNI/Host of the original name. Redirects are not followed. Timeouts stay short. Response bodies and challenge tokens are not logged. DNS TXT remains the preferred proof. Tests: `back/tests/test_tenant_custom_domain.py`.
 
 ## 6. Secrets, config, logging
 

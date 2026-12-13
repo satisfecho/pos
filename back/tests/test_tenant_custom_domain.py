@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import socket
 import unittest
+from unittest.mock import patch
 
 from pg_client_mixin import PgClientTestCase
 
@@ -15,8 +17,11 @@ from app.tenant_custom_domain import (
     clear_custom_domain,
     custom_domain_status,
     custom_domain_txt_name,
+    fetch_http_challenge_body,
     is_platform_host,
+    is_public_ip,
     normalize_custom_domain,
+    resolve_public_destination_ips,
     resolve_tenant_by_host,
     strip_host_port,
     verify_custom_domain_ownership,
@@ -78,6 +83,103 @@ class TenantCustomDomainUnitTests(unittest.TestCase):
         clear_custom_domain(t)
         self.assertEqual(custom_domain_status(t), "none")
         self.assertIsNone(t.custom_domain_challenge)
+
+
+def _gai_ipv4(*addrs: str):
+    def _resolver(host, port, *args, **kwargs):
+        return [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", (addr, 0))
+            for addr in addrs
+        ]
+
+    return _resolver
+
+
+class TenantCustomDomainHttpSsrfTests(unittest.TestCase):
+    """HTTP well-known ownership fetch must refuse non-public destinations (#581)."""
+
+    def test_is_public_ip_rejects_private_and_special(self):
+        self.assertTrue(is_public_ip("8.8.8.8"))
+        self.assertTrue(is_public_ip("1.1.1.1"))
+        self.assertFalse(is_public_ip("127.0.0.1"))
+        self.assertFalse(is_public_ip("10.0.0.1"))
+        self.assertFalse(is_public_ip("192.168.1.1"))
+        self.assertFalse(is_public_ip("172.16.0.1"))
+        self.assertFalse(is_public_ip("169.254.169.254"))
+        self.assertFalse(is_public_ip("100.64.0.1"))
+        self.assertFalse(is_public_ip("0.0.0.0"))
+        self.assertFalse(is_public_ip("::1"))
+        self.assertFalse(is_public_ip("fc00::1"))
+        self.assertFalse(is_public_ip("fe80::1"))
+        self.assertFalse(is_public_ip("::ffff:10.0.0.1"))
+        self.assertFalse(is_public_ip("not-an-ip"))
+
+    def test_resolve_refuses_when_any_address_is_private(self):
+        self.assertEqual(
+            resolve_public_destination_ips("menu.cafe.test", resolver=_gai_ipv4("10.0.0.8")),
+            [],
+        )
+        self.assertEqual(
+            resolve_public_destination_ips(
+                "menu.cafe.test", resolver=_gai_ipv4("8.8.8.8", "10.0.0.8")
+            ),
+            [],
+        )
+        self.assertEqual(
+            resolve_public_destination_ips("menu.cafe.test", resolver=_gai_ipv4("127.0.0.1")),
+            [],
+        )
+        self.assertEqual(
+            resolve_public_destination_ips(
+                "menu.cafe.test", resolver=_gai_ipv4("169.254.169.254")
+            ),
+            [],
+        )
+
+    def test_resolve_returns_public_addresses(self):
+        self.assertEqual(
+            resolve_public_destination_ips(
+                "menu.cafe.test", resolver=_gai_ipv4("8.8.8.8", "1.1.1.1")
+            ),
+            ["8.8.8.8", "1.1.1.1"],
+        )
+
+    def test_resolve_refuses_ip_literal_hostname(self):
+        self.assertEqual(resolve_public_destination_ips("8.8.8.8"), [])
+
+    @patch("app.tenant_custom_domain._http_get_well_known_at_ip")
+    def test_fetch_does_not_connect_when_destination_is_private(self, mock_http):
+        with patch(
+            "app.tenant_custom_domain.socket.getaddrinfo",
+            side_effect=_gai_ipv4("192.168.0.10"),
+        ):
+            self.assertIsNone(fetch_http_challenge_body("menu.cafe.test"))
+        mock_http.assert_not_called()
+
+    @patch("app.tenant_custom_domain._http_get_well_known_at_ip", return_value="challenge-token")
+    def test_fetch_public_well_known_succeeds_when_mocked(self, mock_http):
+        with patch(
+            "app.tenant_custom_domain.socket.getaddrinfo",
+            side_effect=_gai_ipv4("8.8.8.8"),
+        ):
+            body = fetch_http_challenge_body("menu.cafe.test")
+        self.assertEqual(body, "challenge-token")
+        mock_http.assert_called()
+        args, kwargs = mock_http.call_args
+        self.assertEqual(args[0], "menu.cafe.test")
+        self.assertEqual(args[1], "8.8.8.8")
+        self.assertTrue(kwargs.get("use_tls"))
+
+    @patch("app.tenant_custom_domain._http_get_well_known_at_ip", return_value="wrong")
+    def test_http_challenge_token_match_uses_fetch(self, _mock_http):
+        from app.tenant_custom_domain import check_http_challenge
+
+        with patch(
+            "app.tenant_custom_domain.socket.getaddrinfo",
+            side_effect=_gai_ipv4("8.8.8.8"),
+        ):
+            self.assertFalse(check_http_challenge("menu.cafe.test", "expected-token"))
+            self.assertTrue(check_http_challenge("menu.cafe.test", "wrong"))
 
 
 class TenantCustomDomainApiTests(PgClientTestCase):

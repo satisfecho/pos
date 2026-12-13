@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import http.client
+import ipaddress
 import json
 import logging
 import re
 import secrets
+import socket
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,6 +53,14 @@ _RESERVED_SUFFIXES = (
 
 WELL_KNOWN_PATH = "/.well-known/satisfecho-domain-verification"
 TXT_LABEL_PREFIX = "_satisfecho-domain"
+_HTTP_CHALLENGE_TIMEOUT = 5.0
+_HTTP_CHALLENGE_MAX_BODY = 4096
+_HTTP_CHALLENGE_UA = "satisfecho-pos-byod/1"
+# Extra blocked IPv4 (CGNAT / metadata-style) if ipaddress.is_global is too loose.
+_BLOCKED_V4_NETS = (
+    ipaddress.ip_network("100.64.0.0/10"),  # shared address space (CGNAT)
+    ipaddress.ip_network("169.254.0.0/16"),  # link-local / cloud metadata
+)
 
 
 class CustomDomainError(ValueError):
@@ -321,26 +333,141 @@ def check_dns_txt_challenge(hostname: str, token: str) -> bool:
     return _txt_records_contain_token(records, token)
 
 
-def fetch_http_challenge_body(hostname: str, *, timeout: float = 5.0) -> str | None:
-    """GET ``https://<host>/.well-known/satisfecho-domain-verification`` body (or http)."""
-    path = WELL_KNOWN_PATH
-    for scheme in ("https", "http"):
-        url = f"{scheme}://{hostname}{path}"
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": "satisfecho-pos-byod/1"},
-            method="GET",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                if getattr(resp, "status", 200) >= 400:
-                    continue
-                body = resp.read(4096).decode("utf-8", errors="replace").strip()
-                if body:
-                    return body
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            logger.debug("BYOD HTTP challenge fetch failed url=%s err=%s", url, exc)
+def is_public_ip(value: str) -> bool:
+    """True when ``value`` is a globally routable unicast address (HTTP challenge may contact it)."""
+    try:
+        ip = ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if mapped is not None:
+        ip = mapped
+    if ip.is_unspecified or ip.is_loopback or ip.is_link_local or ip.is_multicast:
+        return False
+    if ip.is_private or ip.is_reserved or not ip.is_global:
+        return False
+    if ip.version == 4:
+        for net in _BLOCKED_V4_NETS:
+            if ip in net:
+                return False
+    return True
+
+
+def resolve_public_destination_ips(
+    hostname: str,
+    *,
+    resolver: Callable[..., list] | None = None,
+) -> list[str]:
+    """
+    Resolve ``hostname`` and return unique public IPs.
+
+    Returns empty if resolution fails or **any** address is non-public (loopback,
+    RFC1918, link-local, unique-local, metadata-style, multicast, reserved).
+    """
+    host = (hostname or "").strip().lower().rstrip(".")
+    if not host or not _HOSTNAME_RE.match(host):
+        return []
+    try:
+        # Literal IPs must not be used as BYOD HTTP targets.
+        ipaddress.ip_address(host)
+        return []
+    except ValueError:
+        pass
+    getaddr = resolver or socket.getaddrinfo
+    try:
+        infos = getaddr(host, None, type=socket.SOCK_STREAM)
+    except (socket.gaierror, OSError, TimeoutError) as exc:
+        logger.info("BYOD HTTP challenge DNS failed host=%s err=%s", host, type(exc).__name__)
+        return []
+    seen: list[str] = []
+    for info in infos:
+        sockaddr = info[4]
+        if not sockaddr:
             continue
+        addr = sockaddr[0]
+        if addr in seen:
+            continue
+        seen.append(addr)
+        if not is_public_ip(addr):
+            logger.info(
+                "BYOD HTTP challenge refused non-public destination host=%s",
+                host,
+            )
+            return []
+    return seen
+
+
+def _http_get_well_known_at_ip(
+    hostname: str,
+    ip: str,
+    *,
+    use_tls: bool,
+    timeout: float,
+) -> str | None:
+    """GET the well-known path only, pinned to ``ip``, no redirects, Host = hostname."""
+    port = 443 if use_tls else 80
+    conn: http.client.HTTPConnection | None = None
+    try:
+        if use_tls:
+            ctx = ssl.create_default_context()
+            sock = socket.create_connection((ip, port), timeout=timeout)
+            ssock = ctx.wrap_socket(sock, server_hostname=hostname)
+            conn = http.client.HTTPSConnection(hostname, port=port, timeout=timeout, context=ctx)
+            conn.sock = ssock
+        else:
+            conn = http.client.HTTPConnection(ip, port=port, timeout=timeout)
+        conn.request(
+            "GET",
+            WELL_KNOWN_PATH,
+            headers={
+                "Host": hostname,
+                "User-Agent": _HTTP_CHALLENGE_UA,
+                "Accept": "text/plain, */*;q=0.1",
+                "Connection": "close",
+            },
+        )
+        resp = conn.getresponse()
+        status = int(resp.status)
+        # Do not follow redirects (open redirect / SSRF hop).
+        if status != 200:
+            resp.read(_HTTP_CHALLENGE_MAX_BODY)
+            return None
+        raw = resp.read(_HTTP_CHALLENGE_MAX_BODY)
+        return raw.decode("utf-8", errors="replace").strip() or None
+    except (OSError, TimeoutError, ssl.SSLError, http.client.HTTPException, UnicodeError) as exc:
+        logger.debug(
+            "BYOD HTTP challenge fetch failed host=%s tls=%s err=%s",
+            hostname,
+            use_tls,
+            type(exc).__name__,
+        )
+        return None
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except OSError:
+                pass
+
+
+def fetch_http_challenge_body(hostname: str, *, timeout: float = _HTTP_CHALLENGE_TIMEOUT) -> str | None:
+    """
+    GET ``https://<host>/.well-known/satisfecho-domain-verification`` (HTTP fallback).
+
+    Resolves DNS first and refuses non-public destinations. Connects to a resolved
+    public IP with SNI/Host of the original hostname. Does not follow redirects.
+    Does not log response bodies or challenge tokens.
+    """
+    host = (hostname or "").strip().lower().rstrip(".")
+    if not host:
+        return None
+    ips = resolve_public_destination_ips(host)
+    if not ips:
+        return None
+    for use_tls in (True, False):
+        body = _http_get_well_known_at_ip(host, ips[0], use_tls=use_tls, timeout=timeout)
+        if body:
+            return body
     return None
 
 

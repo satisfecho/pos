@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.67] - 2026-12-13
+
+### Security
+
+- **BYOD HTTP ownership check destination lock (#581):** Custom-domain verify still prefers DNS TXT. The optional HTTP well-known GET now resolves the hostname first, refuses non-public destinations, does not follow redirects, and connects only to a public IP with the well-known path.
+
 ## [2.3.66] - 2026-12-13
 
 ### Security

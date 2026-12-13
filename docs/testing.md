@@ -206,7 +206,7 @@ npm run test:public-product-detail --prefix front
 
 ### 2a6. BYOD custom domain resolve-host (#570 / #574)
 
-API smoke: platform Host returns 404 from `GET /api/public/resolve-host`, unknown Host 404, landing still OK. Ownership: pending claims do not resolve until DNS TXT or HTTP well-known verify (`POST /tenant/settings/custom-domain/verify`). Full cases in `back/tests/test_tenant_custom_domain.py`. Docs: `docs/0120-byod-custom-domain.md`.
+API smoke: platform Host returns 404 from `GET /api/public/resolve-host`, unknown Host 404, landing still OK. Ownership: pending claims do not resolve until DNS TXT or HTTP well-known verify (`POST /tenant/settings/custom-domain/verify`). HTTP verify refuses non-public destinations (#581). Full cases in `back/tests/test_tenant_custom_domain.py`. Docs: `docs/0120-byod-custom-domain.md`.
 
 ```bash
 BASE_URL=http://127.0.0.1:14202 npm run test:byod-resolve-host --prefix front
