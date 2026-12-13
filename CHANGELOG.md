@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.70] - 2026-12-13
+
+### Security
+
+- **Guest Stripe and Revolut payment webhooks (#596):** Signed public endpoints (`/public/webhooks/stripe/{tenant_id}` and `/public/webhooks/revolut/{tenant_id}`) mark guest orders paid only when the provider signature, amount, currency, and order metadata match. Settings stores per-restaurant webhook secrets; leaving those fields blank does not overwrite existing secrets. Browser retrieve confirm stays as the fast path. Platform SaaS billing (`/saas/webhook`) is unchanged.
+
 ## [2.3.69] - 2026-12-13
 
 ### Added

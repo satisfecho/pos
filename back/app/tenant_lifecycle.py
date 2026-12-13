@@ -25,7 +25,9 @@ logger = logging.getLogger(__name__)
 TENANT_SECRET_FIELDS = frozenset(
     {
         "stripe_secret_key",
+        "stripe_webhook_secret",
         "revolut_merchant_secret",
+        "revolut_webhook_secret",
         "smtp_password",
     }
 )

@@ -2137,6 +2137,14 @@ import {
                     <label>{{ 'SETTINGS.STRIPE_SECRET_KEY' | translate }}</label>
                     <input type="password" [(ngModel)]="formData.stripe_secret_key" name="stripe_secret_key" placeholder="••••••••••••••••" />
                   </div>
+                  <div class="form-group">
+                    <label>{{ 'SETTINGS.STRIPE_WEBHOOK_SECRET' | translate }}</label>
+                    <input type="password" [(ngModel)]="formData.stripe_webhook_secret" name="stripe_webhook_secret" placeholder="••••••••••••••••" />
+                    <p class="hint">{{ 'SETTINGS.STRIPE_WEBHOOK_SECRET_HINT' | translate }}</p>
+                    @if (settings()?.id) {
+                      <p class="hint"><code>/api/public/webhooks/stripe/{{ settings()?.id }}</code></p>
+                    }
+                  </div>
                   <div class="form-group checkbox-group">
                     <label>
                       <input
@@ -2154,6 +2162,14 @@ import {
                     <label>{{ 'SETTINGS.REVOLUT_MERCHANT_SECRET' | translate }}</label>
                     <input type="password" [(ngModel)]="formData.revolut_merchant_secret" name="revolut_merchant_secret" placeholder="••••••••••••••••" />
                     <p class="hint">{{ 'SETTINGS.REVOLUT_MERCHANT_SECRET_HINT' | translate }}</p>
+                  </div>
+                  <div class="form-group">
+                    <label>{{ 'SETTINGS.REVOLUT_WEBHOOK_SECRET' | translate }}</label>
+                    <input type="password" [(ngModel)]="formData.revolut_webhook_secret" name="revolut_webhook_secret" placeholder="••••••••••••••••" />
+                    <p class="hint">{{ 'SETTINGS.REVOLUT_WEBHOOK_SECRET_HINT' | translate }}</p>
+                    @if (settings()?.id) {
+                      <p class="hint"><code>/api/public/webhooks/revolut/{{ settings()?.id }}</code></p>
+                    }
                   </div>
 
                   <div class="form-group checkbox-group">
@@ -4679,8 +4695,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     currency_code: 'EUR',
     stripe_secret_key: null,
     stripe_publishable_key: null,
+    stripe_webhook_secret: null,
     stripe_crypto_enabled: false,
     revolut_merchant_secret: null,
+    revolut_webhook_secret: null,
     cash_only_payments_ack: false,
     immediate_payment_required: false,
     strict_must_pay_to_close: false,
@@ -5068,8 +5086,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
           currency_code: settings.currency_code || 'EUR',
           stripe_secret_key: null,
           stripe_publishable_key: settings.stripe_publishable_key || null,
+          stripe_webhook_secret: null,
           stripe_crypto_enabled: !!settings.stripe_crypto_enabled,
           revolut_merchant_secret: null,
+          revolut_webhook_secret: null,
           cash_only_payments_ack: !!settings.cash_only_payments_ack,
           immediate_payment_required: settings.immediate_payment_required || false,
           strict_must_pay_to_close: settings.strict_must_pay_to_close || false,
@@ -6574,8 +6594,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (updateData.stripe_secret_key === '') {
       delete updateData.stripe_secret_key;
     }
+    if (updateData.stripe_webhook_secret === '') {
+      delete updateData.stripe_webhook_secret;
+    }
     if (updateData.revolut_merchant_secret === '') {
       delete updateData.revolut_merchant_secret;
+    }
+    if (updateData.revolut_webhook_secret === '') {
+      delete updateData.revolut_webhook_secret;
     }
     if (updateData.smtp_password === '') {
       delete updateData.smtp_password;

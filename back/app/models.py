@@ -155,10 +155,14 @@ class Tenant(SQLModel, table=True):
     )  # Stripe publishable key for this tenant
     # Guest Pay with crypto (Stripe stablecoin / Crypto payment method); requires Stripe keys + Dashboard enablement
     stripe_crypto_enabled: bool = Field(default=False)
+    # Stripe Dashboard signing secret (whsec_…) for POST /public/webhooks/stripe/{tenant_id} (#596)
+    stripe_webhook_secret: str | None = Field(default=None)
 
     revolut_merchant_secret: str | None = Field(
         default=None
     )  # Revolut Merchant API secret for this tenant (online payments via Revolut)
+    # Revolut Merchant webhook signing secret for POST /public/webhooks/revolut/{tenant_id} (#596)
+    revolut_webhook_secret: str | None = Field(default=None)
 
     # Owner onboarding checklist (#463): explicit cash-only path (no Stripe/Revolut)
     cash_only_payments_ack: bool = Field(default=False)
@@ -2488,7 +2492,9 @@ class TenantUpdate(SQLModel):
     stripe_secret_key: str | None = None
     stripe_publishable_key: str | None = None
     stripe_crypto_enabled: bool | None = None
+    stripe_webhook_secret: str | None = None
     revolut_merchant_secret: str | None = None
+    revolut_webhook_secret: str | None = None
     cash_only_payments_ack: bool | None = None
     # inventory_tracking_enabled: bool | None = None  # Commented out - migration not applied
 

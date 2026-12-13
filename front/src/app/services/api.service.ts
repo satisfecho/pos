@@ -2308,9 +2308,13 @@ export interface TenantSettings {
   country_code?: string | null;
   stripe_secret_key?: string | null;
   stripe_publishable_key?: string | null;
+  /** Stripe Dashboard webhook signing secret (whsec_…); leave blank to keep (#596). */
+  stripe_webhook_secret?: string | null;
   /** When true, guest menu/delivery may offer Stripe stablecoin (crypto) pay (#439). */
   stripe_crypto_enabled?: boolean;
   revolut_merchant_secret?: string | null;
+  /** Revolut Merchant webhook signing secret; leave blank to keep (#596). */
+  revolut_webhook_secret?: string | null;
   /** Owner checklist (#463): cash-only OK without Stripe/Revolut. */
   cash_only_payments_ack?: boolean;
   logo_size_bytes?: number | null;

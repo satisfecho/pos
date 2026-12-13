@@ -76,6 +76,12 @@ from .delivery_integration_routes import (
     router as delivery_integration_router,
     public_router as delivery_public_router,
 )
+from .guest_payment_webhooks import (
+    apply_completed_revolut_order,
+    apply_succeeded_stripe_intent,
+    public_router as guest_payment_webhook_router,
+    stripe_metadata_get as _stripe_metadata_get,
+)
 from .social_routes import router as social_router
 from .newsletter_routes import router as newsletter_router, public_router as newsletter_public_router
 from . import feature_digest as feature_digest_svc
@@ -893,6 +899,7 @@ app.include_router(tenant_lifecycle_router, prefix="/tenant", tags=["Tenant life
 app.include_router(staff_contract_router, prefix="/staff-contracts", tags=["Staff contracts"])
 app.include_router(delivery_integration_router, prefix="/tenant", tags=["Delivery integrations"])
 app.include_router(delivery_public_router, tags=["Delivery integrations"])
+app.include_router(guest_payment_webhook_router, tags=["Guest payments"])
 app.include_router(social_router, prefix="/tenant", tags=["Marketing — social"])
 app.include_router(newsletter_router, prefix="/tenant", tags=["Marketing — newsletter"])
 app.include_router(newsletter_public_router, tags=["Marketing — newsletter"])
@@ -1396,25 +1403,23 @@ def _guest_order_payable_total_cents(session: Session, order: models.Order) -> i
     return order_pay_svc.order_due_cents(session, order, include_tip=False)
 
 
-def _stripe_metadata_get(metadata: Any, key: str, default: Any = None) -> Any:
-    """Read a key from Stripe metadata (plain dict or stripe-python StripeObject).
-
-    stripe-python 16+ exposes PaymentIntent.metadata as StripeObject, which is
-    not a dict and has no ``.get`` — calling ``.get`` raises AttributeError (#427).
-    """
-    if metadata is None:
-        return default
-    to_dict = getattr(metadata, "to_dict", None)
-    if callable(to_dict):
-        try:
-            as_dict = to_dict()
-            if isinstance(as_dict, dict):
-                return as_dict.get(key, default)
-        except Exception:
-            pass
-    if isinstance(metadata, dict):
-        return metadata.get(key, default)
-    return getattr(metadata, key, default)
+def _mask_tenant_secret_fields(tenant_dict: dict) -> None:
+    """Redact payment and SMTP secrets in tenant settings API responses."""
+    for key in (
+        "stripe_secret_key",
+        "stripe_webhook_secret",
+        "revolut_merchant_secret",
+        "revolut_webhook_secret",
+        "fiscal_aeat_api_secret",
+        "tse_api_secret",
+    ):
+        val = tenant_dict.get(key)
+        if val:
+            tenant_dict[key] = (
+                f"{val[:7]}...{val[-4:]}" if len(str(val)) > 11 else "***"
+            )
+    if tenant_dict.get("smtp_password"):
+        tenant_dict["smtp_password"] = "********"
 
 
 def _tenant_stripe_crypto_configured(tenant: models.Tenant | None) -> bool:
@@ -5169,31 +5174,7 @@ def get_tenant_settings(
     tenant_dict["logo_size_bytes"] = logo_size
     tenant_dict["logo_size_formatted"] = format_file_size(logo_size)
 
-    # Don't expose full secret key - only show last 4 characters for verification
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("fiscal_aeat_api_secret"):
-        sk = tenant_dict["fiscal_aeat_api_secret"]
-        tenant_dict["fiscal_aeat_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("tse_api_secret"):
-        sk = tenant_dict["tse_api_secret"]
-        tenant_dict["tse_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-
-    # Don't expose SMTP password; indicate if configured
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
@@ -5524,6 +5505,18 @@ def update_tenant_settings(
         ):
             tenant.revolut_merchant_secret = tenant_update.revolut_merchant_secret.strip()
         # Empty = don't change (same as Stripe secret)
+    if tenant_update.stripe_webhook_secret is not None:
+        if (
+            isinstance(tenant_update.stripe_webhook_secret, str)
+            and tenant_update.stripe_webhook_secret.strip()
+        ):
+            tenant.stripe_webhook_secret = tenant_update.stripe_webhook_secret.strip()
+    if tenant_update.revolut_webhook_secret is not None:
+        if (
+            isinstance(tenant_update.revolut_webhook_secret, str)
+            and tenant_update.revolut_webhook_secret.strip()
+        ):
+            tenant.revolut_webhook_secret = tenant_update.revolut_webhook_secret.strip()
     if tenant_update.stripe_crypto_enabled is not None:
         tenant.stripe_crypto_enabled = bool(tenant_update.stripe_crypto_enabled)
     if tenant_update.cash_only_payments_ack is not None:
@@ -6079,31 +6072,7 @@ def update_tenant_settings(
     tenant_dict["logo_size_bytes"] = logo_size
     tenant_dict["logo_size_formatted"] = format_file_size(logo_size)
 
-    # Don't expose full secret key - only show last 4 characters for verification
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("fiscal_aeat_api_secret"):
-        sk = tenant_dict["fiscal_aeat_api_secret"]
-        tenant_dict["fiscal_aeat_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("tse_api_secret"):
-        sk = tenant_dict["tse_api_secret"]
-        tenant_dict["tse_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-
-    # Don't expose SMTP password; indicate if configured
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
@@ -7117,19 +7086,7 @@ async def upload_tenant_logo(
     tenant_dict["logo_size_formatted"] = format_file_size(logo_size)
 
     # Don't expose full secret key - only show last 4 characters for verification
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    # Don't expose SMTP password; indicate if configured
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
 
     return tenant_dict
 
@@ -7167,18 +7124,7 @@ def delete_tenant_logo(
     tenant_dict["logo_size_bytes"] = None
     tenant_dict["logo_size_formatted"] = format_file_size(None)
 
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
     return JSONResponse(content=tenant_dict)
 
 
@@ -7240,18 +7186,7 @@ async def upload_tenant_header_background(
 
     tenant_dict = tenant.model_dump(mode="json", exclude={"users"})
     tenant_dict["id"] = tenant.id
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
     return JSONResponse(content=tenant_dict)
 
 
@@ -7285,18 +7220,7 @@ def delete_tenant_header_background(
 
     tenant_dict = tenant.model_dump(mode="json", exclude={"users"})
     tenant_dict["id"] = tenant.id
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
     return JSONResponse(content=tenant_dict)
 
 
@@ -19991,159 +19915,17 @@ def confirm_payment(
             status_code=400, detail="Stripe not configured for this tenant"
         )
 
-    # Verify payment with Stripe
     try:
         intent = stripe.PaymentIntent.retrieve(
             payment_intent_id, api_key=stripe_secret_key
         )
-        if intent.status != "succeeded":
-            raise HTTPException(status_code=400, detail="Payment not completed")
-
-        # Validation: Verify intent matches order
-        # 1. Check order ID in metadata (StripeObject has no .get — see #427)
-        intent_order_id = _stripe_metadata_get(intent.metadata, "order_id")
-        if not intent_order_id or str(intent_order_id) != str(order.id):
-            raise HTTPException(
-                status_code=400,
-                detail="Payment mismatch: Payment does not belong to this order",
-            )
-
-        # Idempotent: same PaymentIntent already recorded
-        existing_leg = order_pay_svc.find_payment_by_stripe_intent(
-            session, order_id=order.id, stripe_payment_intent_id=payment_intent_id
-        )
-        if existing_leg is not None:
-            recon = order_pay_svc.reconciliation_dict(session, order)
-            return JSONResponse(
-                content={
-                    "status": "paid" if order.paid_at else "partial",
-                    "order_id": order.id,
-                    "amount_remaining_cents": recon.get("amount_remaining_cents"),
-                    "payment": order_pay_svc.payment_to_dict(session, existing_leg),
-                }
-            )
-
-        if order.paid_at or order.status == models.OrderStatus.paid:
-            raise HTTPException(status_code=400, detail="Order is already paid")
-
-        recon_before = order_pay_svc.reconciliation_dict(session, order)
-        remaining = int(recon_before.get("amount_remaining_cents") or 0)
-        if remaining <= 0:
-            remaining = _guest_order_payable_total_cents(session, order)
-
-        split_pay = str(_stripe_metadata_get(intent.metadata, "split_pay") or "0") == "1"
-        meta_ids_raw = _stripe_metadata_get(intent.metadata, "order_item_ids") or ""
-        guest_sid = _stripe_metadata_get(intent.metadata, "guest_session_id")
-        line_ids: list[int] | None = None
-        if meta_ids_raw:
-            try:
-                line_ids = [int(x) for x in str(meta_ids_raw).split(",") if str(x).strip()]
-            except ValueError as exc:
-                raise HTTPException(
-                    status_code=400, detail="Payment mismatch: invalid order_item_ids metadata"
-                ) from exc
-
-        # Amount rules: partial intents must match remaining or selected lines;
-        # legacy full intents must match remaining (or full order when no prior legs).
-        if intent.amount < 1 or intent.amount > remaining:
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    f"Payment mismatch: Amount {intent.amount} is not valid for "
-                    f"remaining balance {remaining}"
-                ),
-            )
-        if not split_pay and intent.amount != remaining:
-            # Legacy full-pay path: still accept exact remaining (handles prior staff legs).
-            total_cents = _guest_order_payable_total_cents(session, order)
-            if intent.amount != total_cents and intent.amount != remaining:
-                raise HTTPException(
-                    status_code=400,
-                    detail=(
-                        f"Payment mismatch: Amount {intent.amount} does not match "
-                        f"order total {total_cents}"
-                    ),
-                )
-
-        pay_kind = _stripe_metadata_get(intent.metadata, "pay_kind")
-        settlement_method = "crypto" if pay_kind == "crypto" else "stripe"
-        was_unpaid = order.paid_at is None
-
-        # Prefer explicit line ids from intent metadata; guest_session_id is label-only then.
-        use_guest = str(guest_sid) if (guest_sid and not line_ids) else None
-        payment, recon = order_pay_svc.record_payment(
-            session,
-            order=order,
-            amount_cents=int(intent.amount) if not line_ids and not use_guest else None,
-            payment_method=settlement_method,
-            paid_by_user_id=None,
-            payer_label=(f"Guest {str(guest_sid)[:8]}" if guest_sid else None),
-            stripe_payment_intent_id=payment_intent_id,
-            order_item_ids=line_ids,
-            guest_session_id=use_guest,
-            settle_if_covered=True,
-            note=f"Stripe {payment_intent_id}",
-        )
-
-        if order.paid_at:
-            order.bill_requested_at = None
-            order.notes = f"{order.notes or ''}\n[PAID: {payment_intent_id}]".strip()
-            session.add(order)
-            session.commit()
-            session.refresh(order)
-            try:
-                if loyalty_svc.award_on_order_paid(session, order):
-                    session.commit()
-            except Exception:
-                logging.getLogger(__name__).exception(
-                    "loyalty award failed after stripe confirm order_id=%s", order.id
-                )
-
-            if (
-                was_unpaid
-                and table is None
-                and _order_channel_value(order) == models.OrderChannel.satisfecho_delivery.value
-            ):
-                from app.delivery_order_service import publish_satisfecho_delivery_order
-
-                publish_satisfecho_delivery_order(session, order)
-
-            publish_order_update(
-                order.tenant_id,
-                {
-                    "type": "order_paid",
-                    "order_id": order.id,
-                    "table_name": display_name,
-                    "status": order.status.value,
-                },
-                table_id=order.table_id,
-            )
-            return JSONResponse(
-                content={
-                    "status": "paid",
-                    "order_id": order.id,
-                    "amount_remaining_cents": 0,
-                    "payment": order_pay_svc.payment_to_dict(session, payment),
-                }
-            )
-
-        publish_order_update(
-            order.tenant_id,
-            {
-                "type": "order_payment_recorded",
-                "order_id": order.id,
-                "table_name": display_name,
-                "amount_cents": payment.amount_cents,
-                "amount_remaining_cents": recon.get("amount_remaining_cents"),
-            },
-            table_id=order.table_id,
-        )
+        result = apply_succeeded_stripe_intent(session, order=order, intent=intent)
         return JSONResponse(
             content={
-                "status": "partial",
-                "order_id": order.id,
-                "amount_remaining_cents": recon.get("amount_remaining_cents"),
-                "payment": order_pay_svc.payment_to_dict(session, payment),
+                "status": result["status"],
+                "order_id": result["order_id"],
+                "amount_remaining_cents": result.get("amount_remaining_cents"),
+                "payment": result.get("payment"),
             }
         )
     except stripe.error.StripeError as e:
@@ -20304,67 +20086,7 @@ def confirm_revolut_payment(
             detail="Revolut request failed",
         ) from e
 
-    state = (rev_order.get("state") or rev_order.get("status") or "").upper()
-    if state not in ("COMPLETED", "AUTHORISED", "CAPTURED"):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Revolut order not completed (state: {state})",
-        )
-
-    items = session.exec(
-        select(models.OrderItem).where(models.OrderItem.order_id == order_id)
-    ).all()
-    total_cents = _guest_order_payable_total_cents(session, order)
-    rev_amount = rev_order.get("order_amount") or rev_order.get("amount")
-    if rev_amount is not None and int(rev_amount) != total_cents:
-        raise HTTPException(
-            status_code=400,
-            detail="Payment amount does not match order total",
-        )
-
-    was_unpaid = order.status != models.OrderStatus.paid and order.paid_at is None
-    order.payment_method = "revolut"
-    order.paid_at = datetime.now(timezone.utc)
-    order.bill_requested_at = None
-    order.notes = f"{order.notes or ''}\n[PAID: Revolut {order.revolut_order_id}]".strip()
-    order.status = order_pay_svc.status_after_full_payment(session, order)
-    session.add(order)
-    session.flush()
-    order_pay_svc.ensure_full_payment_leg(
-        session,
-        order=order,
-        payment_method="revolut",
-        paid_by_user_id=None,
+    result = apply_completed_revolut_order(
+        session, order=order, tenant=tenant, rev_order=rev_order
     )
-    session.commit()
-
-    try:
-        session.refresh(order)
-        if loyalty_svc.award_on_order_paid(session, order):
-            session.commit()
-    except Exception:
-        logging.getLogger(__name__).exception(
-            "loyalty award failed after revolut confirm order_id=%s", order.id
-        )
-
-    if (
-        was_unpaid
-        and table is None
-        and _order_channel_value(order) == models.OrderChannel.satisfecho_delivery.value
-    ):
-        from app.delivery_order_service import publish_satisfecho_delivery_order
-
-        publish_satisfecho_delivery_order(session, order)
-
-    publish_order_update(
-        order.tenant_id,
-        {
-            "type": "order_paid",
-            "order_id": order.id,
-            "table_name": display_name,
-            "status": order.status.value,
-        },
-        table_id=order.table_id,
-    )
-
-    return {"status": "paid", "order_id": order.id}
+    return {"status": result["status"], "order_id": result["order_id"]}

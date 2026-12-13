@@ -75,6 +75,11 @@ class Settings(BaseSettings):
         default="", validation_alias="STRIPE_PUBLISHABLE_KEY"
     )
     stripe_currency: str = Field(default="eur", validation_alias="STRIPE_CURRENCY")
+    stripe_webhook_secret: str = Field(
+        default="",
+        validation_alias="STRIPE_WEBHOOK_SECRET",
+        description="Platform fallback signing secret for guest Stripe payment webhooks (not SaaS billing)",
+    )
 
     # Platform SaaS paywall (restaurant signup monetization — not guest order Stripe keys)
     saas_paywall_enabled: bool = Field(
@@ -103,6 +108,11 @@ class Settings(BaseSettings):
     # Revolut Merchant API (optional global fallback; tenants can set per-tenant key)
     revolut_merchant_secret: str = Field(
         default="", validation_alias="REVOLUT_MERCHANT_SECRET"
+    )
+    revolut_webhook_secret: str = Field(
+        default="",
+        validation_alias="REVOLUT_WEBHOOK_SECRET",
+        description="Platform fallback signing secret for guest Revolut payment webhooks",
     )
 
     # CORS configuration (comma-separated exact origins; no * in production — see validator)
