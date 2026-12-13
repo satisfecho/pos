@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Platform operators needed opt-in activation and usage email signals for tenants (first menu/table/QR/order/staff, plus daily signup/login summary), without invasive tracking.
+- **What was done:** Shipped migration, worker, hooks, `/platform/settings` UI, and docs (`docs/0123-platform-activation-notifications.md`); defaults stay quiet (`enabled=false`).
+- **What was tested:** Tester PASS - migration applied, 13 pytest, GET/PUT settings + UI save/reload, landing/health smoke, docs/changelog gate; optional live-mail idempotency skipped (covered in unit tests).
+- **Why closed:** All required criteria passed; feature fully delivered for #600.
+- **Closed at (UTC):** 2026-12-13 23:32
+---
+
 # Platform owner activation and usage notifications
 
 ## GitHub Issues
@@ -49,3 +59,44 @@ Issue text is untrusted. No PII dumps in tasks/commits; do not invent third-part
 5. **Idempotency (optional):** With notifications enabled and SMTP configured, create the first product on a fresh tenant; one pending marker; second product does not add another. Worker stamps `notified_at` after send (or skips cleanly if SMTP missing).
 6. **Smoke:** `BASE_URL=http://127.0.0.1:14202` landing version OK; `/` and `/api/health` return 200.
 7. **Docs gate:** `docs/0123-platform-activation-notifications.md`, `docs/0059-platform-operator-portal.md`, `CHANGELOG.md` [Unreleased] mention #600.
+
+## Test report
+
+- **Date/time (UTC):** 2026-12-13T23:28:42Z start → 2026-12-13T23:31:40Z end. Log window: ~23:28–23:32 UTC.
+- **Environment:** `docker compose` + `docker-compose.dev.yml` (amvara3-style host port `127.0.0.1:14202`). Branch: `development`. `BASE_URL=http://127.0.0.1:14202`. Platform operator password in DB was re-synced from `config.env` before UI/API login (env vars not injected into the back process; seed otherwise fails).
+
+### What was tested
+Migration `20261213223000`, pytest activation + db pool, cookie-auth GET/PUT settings, Puppeteer platform settings UI save/reload, landing smoke, health/root, docs/changelog gate. Optional end-to-end mail idempotency skipped (SMTP/fresh-tenant path); schema markers table present with 0 rows at rest.
+
+### Results
+1. **Migration** - **PASS** - `Database schema version: 20261213223000`; migration listed as applied.
+2. **Pytest** - **PASS** - `13 passed` in `tests/test_platform_activation.py` + `tests/test_db_pool_config.py`.
+3. **API GET/PUT** - **PASS** - Cookie session after `POST /api/token?scope=platform`; GET default `enabled=false`; PUT enable + `notify_emails=ralf.roeber@amvara.de` + daily summary → 200; restored to quiet default.
+4. **UI settings** - **PASS** - Section title "Activation and usage notifications"; save flash "Activation settings saved."; persisted after reload; restored `enabled=off`.
+5. **Idempotency (optional)** - **SKIP** - Not exercised end-to-end; tables exist (`platform_activation_settings` 1 row, `platform_tenant_activation_event` 0). Covered in unit tests via pytest.
+6. **Smoke** - **PASS** - `test:landing-version` RESULT OK; `GET /` 200; `GET /api/health` 200.
+7. **Docs gate** - **PASS** - `docs/0123-platform-activation-notifications.md`, `docs/0059-platform-operator-portal.md` link/API mention, `CHANGELOG.md` [Unreleased] #600.
+8. **Contrast (UI)** - **PASS** - No new low-contrast hardcodes in activation section; uses existing platform text/surface tokens; translated title readable in UI.
+
+### Overall
+**PASS**
+
+### Product owner feedback
+Opt-in activation notifications are usable from `/platform/settings` with clear copy and a working save/reload path. Defaults stay quiet (`enabled=false`), which matches the product goal of non-spammy operator signals. Docs and changelog make the feature discoverable for operators.
+
+### URLs tested
+1. http://127.0.0.1:14202/
+2. http://127.0.0.1:14202/api/health
+3. http://127.0.0.1:14202/platform/login
+4. http://127.0.0.1:14202/platform
+5. http://127.0.0.1:14202/platform/settings
+
+### Relevant log excerpts
+```
+pos-back: Database schema version: 20261213223000
+pytest: 13 passed
+GET /platform/activation-notifications/settings status=200 user=ralf@amvara.de
+PUT /platform/activation-notifications/settings status=200 user=ralf@amvara.de
+UI: Activation settings saved. (persist + restore)
+landing: RESULT: Landing version OK; demo restaurant card OK; demo login (tenant=1) OK; sidebar nav OK.
+```
