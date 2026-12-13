@@ -35,7 +35,7 @@ Reservation reminders already support **email** and/or **WhatsApp** (Twilio). St
 |------|----------------|
 | **Configured?** | Set all three `TWILIO_*` in `config.env` (and restart `back`). Optional: `DEFAULT_PHONE_COUNTRY` (default `ES`). Confirm with code: `_whatsapp_configured()` requires SID + token + from. |
 | **How to test locally** | (1) Book-page CTA only: ensure tenant Settings WhatsApp is set → `BASE_URL=http://127.0.0.1:4202 npm run test:book-whatsapp --prefix front`. (2) Reminder send: Twilio sandbox + guest phone joined to sandbox → staff Reservations → **Send reminder** on a booked row with phone → expect `whatsapp_sent: true` (and/or check Twilio console / phone). Heartbeat uses the same send path when 24h/2h flags are on. |
-| **Gaps** | Sandbox: recipients must opt in to Twilio’s sandbox. Production: plain-text body likely blocked without Meta-approved template / `ContentSid` (not implemented). Global Twilio creds only (no per-tenant WhatsApp provider). No view/cancel link in WhatsApp body. Book CTA ≠ reminder channel. |
+| **Gaps** | Sandbox: recipients must opt in to Twilio sandbox. Production: plain-text body likely blocked without Meta-approved template / `ContentSid` (not implemented). Global Twilio creds only (no per-tenant WhatsApp provider). No view/cancel link in WhatsApp body. Book CTA != reminder channel. Tracking: [#598](https://github.com/satisfecho/pos/issues/598). |
 
 ---
 

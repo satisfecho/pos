@@ -90,8 +90,8 @@ Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN lab
 - Buying domains for customers
 - Committing live certs or private keys
 - Changing production DNS without ops
-- Automated ACME for every customer name
-- Layout templates / multi-page personalized nav on the custom-domain storefront (follow-on)
+- Automated ACME for every customer name ([#594](https://github.com/satisfecho/pos/issues/594))
+- Layout templates / multi-page personalized nav on the custom-domain storefront ([#595](https://github.com/satisfecho/pos/issues/595))
 
 ## Related docs
 

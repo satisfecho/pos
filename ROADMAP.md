@@ -4,7 +4,7 @@ High-level product status for Satisfecho POS. Prefer this file for “what’s d
 
 **Umbrella tracks:** [#52](https://github.com/satisfecho/pos/issues/52)-[#54](https://github.com/satisfecho/pos/issues/54) are **CLOSED**. Theme status lives in [`docs/0032-github-issues-roadmap.md`](docs/0032-github-issues-roadmap.md). File **new child issues** for remaining gaps (do not reopen the umbrellas).
 
-**Last roadmap refresh:** 2026-12-06.
+**Last roadmap refresh:** 2026-12-13. Deferred gaps now have child issues; index [`docs/0121-deferred-product-backlog.md`](docs/0121-deferred-product-backlog.md).
 
 ---
 
@@ -69,7 +69,7 @@ Owner focus: **revenue + ease of use**. Rule: if something can vary by restauran
 | **Docs + handbook ownership** | Implemented (awaiting test) | [#556](https://github.com/satisfecho/pos/issues/556) - coder/tester gates + weekly **008**; not closer / not **015** - `docs/agent-loop.md` |
 | **Roadmap review (this file)** | Implemented (awaiting test) | [#557](https://github.com/satisfecho/pos/issues/557) - refresh vs shipped Dec 2026 |
 | **VeriFactu / TSE live + Wallet certs** | Ops; waiting on human | [#468](https://github.com/satisfecho/pos/issues/468) **CLOSED** on GitHub; product/Settings readiness shipped; live unlock needs creds (parked `FEAT-468`) - `docs/0074` |
-| **#52 leftover themes** | Parent **CLOSED** | Transfers/WMS, Uber Eats, SMS/win-back still deferred - no open child issues yet; see Deferred + `docs/0032` |
+| **#52 leftover themes** | Child issues filed | Transfers/WMS [#588](https://github.com/satisfecho/pos/issues/588); Uber Eats [#587](https://github.com/satisfecho/pos/issues/587); SMS/win-back [#592](https://github.com/satisfecho/pos/issues/592); orders history import [#589](https://github.com/satisfecho/pos/issues/589). Index: `docs/0121`. |
 
 Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/pos/issues).
 
@@ -79,12 +79,12 @@ Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/po
 
 | Item | Why deferred | Notes |
 |------|--------------|--------|
-| **Customer MFA / self-serve invoices** | After #340 account slice | MFA, tax invoices, auto-link public menu/delivery orders to logged-in customer - `docs/0002` |
-| **Order management Phase 4** | Advanced ops | Batch status, audit history, post-payment mods - `docs/0007` |
-| **Aggregator delivery (Uber Eats, etc.)** | Distinct from Satisfecho Delivery | Former #52 theme; file a child issue when starting |
-| **Warehouse transfers / full WMS** | Beyond multi-warehouse MVP | Former #52 theme; file a child issue when starting |
-| **Broader offline staff writes** | After SW/IndexedDB cache | Add item to open table + conflict UI - `docs/0063` phase 2 |
-| **Cash-only tips on offline cash path** | After core offline cache | `docs/0063` phase 3 |
+| **Customer MFA / self-serve invoices** | After #340 account slice | MFA [#583](https://github.com/satisfecho/pos/issues/583); invoices [#584](https://github.com/satisfecho/pos/issues/584); auto-link public orders [#585](https://github.com/satisfecho/pos/issues/585) - `docs/0002` |
+| **Order management Phase 4** | Advanced ops | Batch status, post-payment mods [#586](https://github.com/satisfecho/pos/issues/586) (audit already #473) - `docs/0007` |
+| **Aggregator delivery (Uber Eats, etc.)** | Distinct from Satisfecho Delivery | [#587](https://github.com/satisfecho/pos/issues/587); `docs/0032` |
+| **Warehouse transfers / full WMS** | Beyond multi-warehouse MVP | [#588](https://github.com/satisfecho/pos/issues/588); `docs/0061` |
+| **Broader offline staff writes** | After SW/IndexedDB cache | Add item to open table + conflict UI [#590](https://github.com/satisfecho/pos/issues/590) - `docs/0063` phase 2 |
+| **Cash-only tips on offline cash path** | After core offline cache | [#591](https://github.com/satisfecho/pos/issues/591) - `docs/0063` phase 3 |
 
 ---
 
@@ -103,5 +103,6 @@ Open issues: [github.com/satisfecho/pos/issues](https://github.com/satisfecho/po
 - [`CHANGELOG.md`](CHANGELOG.md) - what shipped in each version
 - [`docs/README.md`](docs/README.md) - doc index
 - [`docs/0032-github-issues-roadmap.md`](docs/0032-github-issues-roadmap.md) - #52-#54 theme table
+- [`docs/0121-deferred-product-backlog.md`](docs/0121-deferred-product-backlog.md) - open issues for deferred work
 - [`docs/agent-loop.md`](docs/agent-loop.md) - agent pipeline (includes roadmap refresh note)
 - [`docs/0020-rate-limiting-production.md`](docs/0020-rate-limiting-production.md) - rate limits (implementation guide; not duplicated here)

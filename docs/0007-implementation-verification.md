@@ -106,7 +106,9 @@ This document verifies what has been implemented against the requirements in `00
 
 ---
 
-## ⚠️ NOT IMPLEMENTED (Phase 4 - Advanced Features)
+## NOT IMPLEMENTED (Phase 4 - Advanced Features)
+
+Tracking: [#586](https://github.com/satisfecho/pos/issues/586) (order change audit already shipped as #473 / `docs/0096`). Do not treat this 2026-01 snapshot as live line numbers.
 
 ### Item-Level Status Tracking - Phase 4
 **Status**: ❌ **NOT IMPLEMENTED** (Low Priority)

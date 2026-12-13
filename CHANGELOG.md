@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Deferred product backlog (#583-#598):** Filed GitHub issues for not-shipped work in ROADMAP / docs (customer MFA/invoices, WMS, Uber Eats, offline phases, BYOD ACME, payment webhooks, and more). Index: `docs/0121-deferred-product-backlog.md`. Did not file rejected items (#458) or research-only docs.
+
 ## [2.3.64] - 2026-12-13
 
 ### Changed

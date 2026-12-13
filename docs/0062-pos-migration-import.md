@@ -23,7 +23,7 @@ Restaurants switching from another system can load:
 2. **Tables** - name, seats, floor (creates floor if missing) (#467).
 3. **Billing customers (Factura)** - name plus email and/or tax id, optional company/address/phone (#467).
 
-Historical **orders** remain out of scope.
+Historical **orders** remain out of scope until [#589](https://github.com/satisfecho/pos/issues/589).
 
 ## Column map (CSV ↔ `Product`)
 

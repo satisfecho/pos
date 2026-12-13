@@ -64,7 +64,7 @@ Customer track statuses: `awaiting_payment` → `received` → `preparing` → `
 
 `public_order_token` lifetime is **24 hours** (covers pay + track). Unpaid public checkout TTL cleanup remains **2 hours**.
 
-Maps UI and automatic courier matching remain out of scope.
+Maps UI and automatic courier matching remain out of scope until [#593](https://github.com/satisfecho/pos/issues/593). Aggregator Uber Eats is [#587](https://github.com/satisfecho/pos/issues/587).
 
 ## Courier status actions
 

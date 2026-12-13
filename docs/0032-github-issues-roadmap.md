@@ -6,7 +6,7 @@ This file **summarizes** large, multi-track items that were tracked on GitHub. I
 
 **Keep in sync with** root [`ROADMAP.md`](../ROADMAP.md): after a batch of product **`CLOSED-*`** tasks (or on the weekly **008** enhancement pass), update this table so “Status in product” matches what actually shipped. Do not leave shipped MVPs listed as “Not started”.
 
-**Last refresh:** 2026-12-06.
+**Last refresh:** 2026-12-13. Leftover child issues: [`0121-deferred-product-backlog.md`](0121-deferred-product-backlog.md).
 
 ---
 
@@ -30,7 +30,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 **Dedicated issues & phased plan:** Specs (copy-paste titles/bodies), dependency graph, and filing instructions are in **[0050-github-issue-52-split-plan.md](0050-github-issue-52-split-plan.md)**. After creating the GitHub issues, add their numbers in a comment on [#52](https://github.com/satisfecho/pos/issues/52) and optionally add an **Issue** column to the table above.
 
-**Recommendation:** Parent **#52 is CLOSED**. File child issues for leftover themes (transfers/WMS, Uber Eats, orders-history migration) when a human prioritizes them. Offline SW + IndexedDB menu cache (#461) and tables/customers CSV (#467) are shipped. Keep this table updated.
+**Recommendation:** Parent **#52 is CLOSED**. Child issues for leftovers: transfers/WMS [#588](https://github.com/satisfecho/pos/issues/588), Uber Eats [#587](https://github.com/satisfecho/pos/issues/587), orders-history import [#589](https://github.com/satisfecho/pos/issues/589). Offline SW + IndexedDB menu cache (#461) and tables/customers CSV (#467) are shipped. Keep this table updated.
 
 ---
 
@@ -54,7 +54,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 **Intent:** Automated **SMS/email** campaigns from triggers; **feedback link** after visit; optional **contact capture**; tie-in to **Google Maps** reviews; loyalty / win-back / special occasions.
 
-**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)). Auto thank-you + Google review email after reservation finished shipped (#462 / [0064](0064-guest-feedback-analytics.md); Settings default off; no guest signup). Still open later: SMS, win-back series, richer segmentation, order-paid trigger.
+**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)). Auto thank-you + Google review email after reservation finished shipped (#462 / [0064](0064-guest-feedback-analytics.md); Settings default off; no guest signup). Still open later: SMS, win-back series, richer segmentation, order-paid trigger ([#592](https://github.com/satisfecho/pos/issues/592)).
 
 **Overlap with codebase:**
 
