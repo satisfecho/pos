@@ -4315,5 +4315,12 @@
     "FREEING": "Alliberant…",
     "FREE_NOW_OK": "Taula alliberada",
     "FREE_NOW_FAIL": "No s'ha pogut alliberar la taula"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Autenticacio de dos factors",
+    "HINT": "Quan el correu estigui verificat, pots afegir una app d'autenticacio. Es opcional.",
+    "VERIFY_EMAIL_FIRST": "Verifica el correu abans d'activar l'autenticacio de dos factors.",
+    "SETUP_BUTTON": "Activa l'autenticacio de dos factors",
+    "DISABLE_PASSWORD": "Introdueix la contrasenya per desactivar l'autenticacio de dos factors"
   }
 }

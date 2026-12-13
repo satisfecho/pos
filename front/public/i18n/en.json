@@ -4315,5 +4315,12 @@
     "FREEING": "Freeing…",
     "FREE_NOW_OK": "Table freed",
     "FREE_NOW_FAIL": "Could not free table"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Two-factor authentication",
+    "HINT": "After your email is verified, you can add an authenticator app. This is optional.",
+    "VERIFY_EMAIL_FIRST": "Verify your email before enabling two-factor authentication.",
+    "SETUP_BUTTON": "Enable two-factor authentication",
+    "DISABLE_PASSWORD": "Enter your password to disable two-factor authentication"
   }
 }

@@ -111,6 +111,18 @@ def create_otp_pending_token(data: dict) -> str:
     return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
 
+def create_customer_otp_pending_token(data: dict) -> str:
+    """Short-lived JWT after customer password check; not a session cookie (#583)."""
+    to_encode = data.copy()
+    to_encode.update(
+        {
+            "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+            "type": "customer_otp_pending",
+        }
+    )
+    return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
+
+
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """
     Create a refresh token with longer expiry and 'refresh' type.
@@ -422,6 +434,14 @@ def decode_otp_pending_token(token: str) -> dict:
     """Decode and validate OTP-pending token; return payload. Raises JWTError if invalid or not type otp_pending."""
     payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
     if payload.get("type") != "otp_pending":
+        raise JWTError("Invalid token type")
+    return payload
+
+
+def decode_customer_otp_pending_token(token: str) -> dict:
+    """Decode customer MFA pending token. Distinct from staff otp_pending (#583)."""
+    payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+    if payload.get("type") != "customer_otp_pending":
         raise JWTError("Invalid token type")
     return payload
 

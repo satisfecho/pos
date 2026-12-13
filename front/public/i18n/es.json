@@ -4315,5 +4315,12 @@
     "FREEING": "Liberando…",
     "FREE_NOW_OK": "Mesa liberada",
     "FREE_NOW_FAIL": "No se pudo liberar la mesa"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Autenticación en dos pasos",
+    "HINT": "Cuando el correo esté verificado, puedes añadir una app de autenticación. Es opcional.",
+    "VERIFY_EMAIL_FIRST": "Verifica tu correo antes de activar la autenticación en dos pasos.",
+    "SETUP_BUTTON": "Activar autenticación en dos pasos",
+    "DISABLE_PASSWORD": "Introduce tu contraseña para desactivar la autenticación en dos pasos"
   }
 }

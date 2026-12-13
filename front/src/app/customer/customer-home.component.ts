@@ -1,13 +1,19 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { ApiService, CustomerInfo, CustomerOrderSummary } from '../services/api.service';
+import {
+  ApiService,
+  CustomerInfo,
+  CustomerMfaStatus,
+  CustomerOrderSummary,
+} from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 
 @Component({
   selector: 'app-customer-home',
   standalone: true,
-  imports: [RouterLink, TranslateModule],
+  imports: [RouterLink, TranslateModule, FormsModule],
   template: `
     <div class="page" data-testid="customer-home">
       <header class="page-header">
@@ -42,6 +48,82 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
           }
         </div>
       }
+
+      <section class="mfa" data-testid="customer-mfa">
+        <h2>{{ 'CUSTOMER_MFA.TITLE' | translate }}</h2>
+        <p class="muted">{{ 'CUSTOMER_MFA.HINT' | translate }}</p>
+        @if (mfaError()) {
+          <div class="error-banner">{{ mfaError() }}</div>
+        }
+        @if (me() && !me()!.email_verified) {
+          <p class="warn" data-testid="customer-mfa-verify-email-first">{{ 'CUSTOMER_MFA.VERIFY_EMAIL_FIRST' | translate }}</p>
+        } @else if (mfaRecoveryCodes().length) {
+          <div class="mfa-card" data-testid="customer-mfa-recovery">
+            <p>{{ 'SETTINGS.OTP_RECOVERY_HINT' | translate }}</p>
+            <ul class="codes">
+              @for (c of mfaRecoveryCodes(); track c) {
+                <li><code>{{ c }}</code></li>
+              }
+            </ul>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="mfaRecoverySaved" name="mfaRecoverySaved" data-testid="customer-mfa-recovery-saved" />
+              {{ 'SETTINGS.OTP_RECOVERY_SAVED_CONFIRM' | translate }}
+            </label>
+            <button type="button" class="btn-primary" [disabled]="!mfaRecoverySaved" (click)="dismissMfaRecovery()" data-testid="customer-mfa-recovery-continue">
+              {{ 'SETTINGS.OTP_RECOVERY_CONTINUE' | translate }}
+            </button>
+          </div>
+        } @else if (mfaSetup()) {
+          <div class="mfa-card" data-testid="customer-mfa-setup">
+            @if (mfaQrDataUrl()) {
+              <img class="qr" [src]="mfaQrDataUrl()!" alt="" data-testid="customer-mfa-qr" />
+            }
+            <p class="muted">{{ 'SETTINGS.OTP_ADD_TO_APP' | translate }}</p>
+            <code class="secret" data-testid="customer-mfa-secret">{{ mfaSetup()!.secret }}</code>
+            <div class="form-group">
+              <label for="customer-mfa-confirm">{{ 'SETTINGS.OTP_ENTER_CODE' | translate }}</label>
+              <input
+                id="customer-mfa-confirm"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                [(ngModel)]="mfaConfirmCode"
+                name="mfaConfirmCode"
+                data-testid="customer-mfa-confirm-code"
+                [placeholder]="'SETTINGS.OTP_CODE_PLACEHOLDER' | translate"
+              />
+            </div>
+            <button type="button" class="btn-primary" [disabled]="mfaConfirmCode.length !== 6 || mfaBusy()" (click)="confirmMfa()" data-testid="customer-mfa-confirm">
+              {{ mfaBusy() ? ('SETTINGS.OTP_CONFIRMING' | translate) : ('SETTINGS.OTP_ENABLE' | translate) }}
+            </button>
+            <button type="button" class="btn-logout" (click)="cancelMfaSetup()">{{ 'COMMON.CANCEL' | translate }}</button>
+          </div>
+        } @else if (mfaStatus()?.mfa_enabled) {
+          <p class="ok" data-testid="customer-mfa-enabled">{{ 'SETTINGS.OTP_ENABLED' | translate }}</p>
+          <p class="muted">{{ 'SETTINGS.OTP_RECOVERY_REMAINING' | translate: { count: mfaStatus()?.recovery_codes_remaining ?? 0 } }}</p>
+          <div class="form-group">
+            <label for="customer-mfa-disable-pw">{{ 'CUSTOMER_MFA.DISABLE_PASSWORD' | translate }}</label>
+            <input
+              id="customer-mfa-disable-pw"
+              type="password"
+              autocomplete="current-password"
+              [(ngModel)]="mfaPassword"
+              name="mfaPassword"
+              data-testid="customer-mfa-disable-password"
+            />
+          </div>
+          <button type="button" class="btn-logout" [disabled]="!mfaPassword.trim() || mfaBusy()" (click)="disableMfa()" data-testid="customer-mfa-disable">
+            {{ mfaBusy() ? ('SETTINGS.OTP_DISABLING' | translate) : ('SETTINGS.OTP_DISABLE' | translate) }}
+          </button>
+          <button type="button" class="btn-link" [disabled]="!mfaPassword.trim() || mfaBusy()" (click)="regenBackupCodes()" data-testid="customer-mfa-regen">
+            {{ 'SETTINGS.OTP_RECOVERY_REGENERATE' | translate }}
+          </button>
+        } @else {
+          <button type="button" class="btn-primary" [disabled]="mfaBusy()" (click)="startMfaSetup()" data-testid="customer-mfa-enable">
+            {{ mfaBusy() ? ('SETTINGS.OTP_SETTING_UP' | translate) : ('CUSTOMER_MFA.SETUP_BUTTON' | translate) }}
+          </button>
+        }
+      </section>
 
       <section class="orders">
         <h2>{{ 'CUSTOMER_HOME.ORDERS_TITLE' | translate }}</h2>
@@ -98,12 +180,30 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
       background: var(--color-surface);
       cursor: pointer;
     }
-    .banner-warn {
+    .banner-warn, .mfa {
       background: rgba(245, 158, 11, 0.12);
       border-radius: var(--radius-md);
       padding: var(--space-4);
       margin-bottom: var(--space-5);
     }
+    .mfa { background: var(--color-surface); border: 1px solid var(--color-border); }
+    .mfa-card { margin-top: var(--space-3); }
+    .codes { list-style: none; padding: 0; columns: 2; gap: var(--space-3); }
+    .secret { display: block; word-break: break-all; margin: var(--space-2) 0; }
+    .qr { width: 160px; height: 160px; margin: var(--space-2) 0; }
+    .check { display: flex; gap: var(--space-2); align-items: center; margin: var(--space-3) 0; }
+    .form-group { margin: var(--space-3) 0; }
+    .form-group label { display: block; margin-bottom: var(--space-2); font-weight: 500; }
+    .form-group input {
+      width: 100%; padding: var(--space-3);
+      border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    }
+    .btn-primary {
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-primary); color: white; border: none;
+      border-radius: var(--radius-md); cursor: pointer; margin-right: var(--space-2);
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-link {
       background: none; border: none; color: var(--color-primary);
       font-weight: 500; cursor: pointer; padding: 0; margin-top: var(--space-2);
@@ -132,12 +232,22 @@ export class CustomerHomeComponent implements OnInit {
   ordersError = signal('');
   resendLoading = signal(false);
   resendMsg = signal('');
+  mfaStatus = signal<CustomerMfaStatus | null>(null);
+  mfaSetup = signal<{ secret: string; provisioning_uri: string } | null>(null);
+  mfaQrDataUrl = signal<string | null>(null);
+  mfaRecoveryCodes = signal<string[]>([]);
+  mfaError = signal('');
+  mfaBusy = signal(false);
+  mfaConfirmCode = '';
+  mfaPassword = '';
+  mfaRecoverySaved = false;
 
   ngOnInit(): void {
     this.api.getCustomerMe().subscribe({
       next: (me) => {
         this.me.set(me);
         this.loadOrders();
+        this.loadMfaStatus();
       },
       error: () => void this.router.navigate(['/customer/login']),
     });
@@ -164,6 +274,107 @@ export class CustomerHomeComponent implements OnInit {
       error: () => {
         this.resendLoading.set(false);
         this.resendMsg.set(this.translate.instant('CUSTOMER_AUTH.RESEND_SENT'));
+      },
+    });
+  }
+
+  private loadMfaStatus(): void {
+    this.api.getCustomerMfaStatus().subscribe({
+      next: (st) => this.mfaStatus.set(st),
+      error: () => this.mfaStatus.set(null),
+    });
+  }
+
+  startMfaSetup(): void {
+    this.mfaError.set('');
+    this.mfaBusy.set(true);
+    this.api.setupCustomerMfa().subscribe({
+      next: async (res) => {
+        this.mfaBusy.set(false);
+        this.mfaSetup.set(res);
+        try {
+          const QR = await import('qrcode');
+          this.mfaQrDataUrl.set(await QR.toDataURL(res.provisioning_uri, { margin: 1, width: 160 }));
+        } catch {
+          this.mfaQrDataUrl.set(null);
+        }
+      },
+      error: (err: { error?: unknown; status?: number }) => {
+        this.mfaBusy.set(false);
+        this.mfaError.set(this.apiErr.fromHttpError(err, 'SETTINGS.OTP_SETUP_FAILED'));
+      },
+    });
+  }
+
+  confirmMfa(): void {
+    if (this.mfaConfirmCode.length !== 6) return;
+    this.mfaBusy.set(true);
+    this.mfaError.set('');
+    this.api.confirmCustomerMfa(this.mfaConfirmCode).subscribe({
+      next: (res) => {
+        this.mfaBusy.set(false);
+        this.mfaSetup.set(null);
+        this.mfaQrDataUrl.set(null);
+        this.mfaConfirmCode = '';
+        this.mfaRecoveryCodes.set(res.recovery_codes || []);
+        this.loadMfaStatus();
+        const me = this.me();
+        if (me) this.me.set({ ...me, mfa_enabled: true });
+      },
+      error: (err: { error?: unknown; status?: number }) => {
+        this.mfaBusy.set(false);
+        this.mfaError.set(this.apiErr.fromHttpError(err, 'SETTINGS.OTP_CONFIRM_FAILED'));
+      },
+    });
+  }
+
+  cancelMfaSetup(): void {
+    this.mfaSetup.set(null);
+    this.mfaQrDataUrl.set(null);
+    this.mfaConfirmCode = '';
+    this.mfaError.set('');
+  }
+
+  dismissMfaRecovery(): void {
+    this.mfaRecoveryCodes.set([]);
+    this.mfaRecoverySaved = false;
+  }
+
+  disableMfa(): void {
+    const password = this.mfaPassword.trim();
+    if (!password) return;
+    this.mfaBusy.set(true);
+    this.mfaError.set('');
+    this.api.disableCustomerMfa(password).subscribe({
+      next: () => {
+        this.mfaBusy.set(false);
+        this.mfaPassword = '';
+        this.loadMfaStatus();
+        const me = this.me();
+        if (me) this.me.set({ ...me, mfa_enabled: false });
+      },
+      error: (err: { error?: unknown; status?: number }) => {
+        this.mfaBusy.set(false);
+        this.mfaError.set(this.apiErr.fromHttpError(err, 'SETTINGS.OTP_DISABLE_FAILED'));
+      },
+    });
+  }
+
+  regenBackupCodes(): void {
+    const password = this.mfaPassword.trim();
+    if (!password) return;
+    this.mfaBusy.set(true);
+    this.mfaError.set('');
+    this.api.regenerateCustomerMfaBackupCodes(password).subscribe({
+      next: (res) => {
+        this.mfaBusy.set(false);
+        this.mfaPassword = '';
+        this.mfaRecoveryCodes.set(res.recovery_codes || []);
+        this.loadMfaStatus();
+      },
+      error: (err: { error?: unknown; status?: number }) => {
+        this.mfaBusy.set(false);
+        this.mfaError.set(this.apiErr.fromHttpError(err, 'SETTINGS.OTP_RECOVERY_REGENERATE_FAILED'));
       },
     });
   }

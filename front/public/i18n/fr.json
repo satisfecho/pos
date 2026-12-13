@@ -4315,5 +4315,12 @@
     "FREEING": "Libération…",
     "FREE_NOW_OK": "Table libérée",
     "FREE_NOW_FAIL": "Impossible de libérer la table"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Authentification a deux facteurs",
+    "HINT": "Apres verification de l'e-mail, vous pouvez ajouter une application d'authentification. C'est facultatif.",
+    "VERIFY_EMAIL_FIRST": "Verifiez votre e-mail avant d'activer l'authentification a deux facteurs.",
+    "SETUP_BUTTON": "Activer l'authentification a deux facteurs",
+    "DISABLE_PASSWORD": "Saisissez votre mot de passe pour desactiver l'authentification a deux facteurs"
   }
 }

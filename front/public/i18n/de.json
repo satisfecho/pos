@@ -4315,5 +4315,12 @@
     "FREEING": "Wird freigegeben…",
     "FREE_NOW_OK": "Tisch freigegeben",
     "FREE_NOW_FAIL": "Tisch konnte nicht freigegeben werden"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Zwei-Faktor-Authentifizierung",
+    "HINT": "Nach der E-Mail-Bestaetigung koennen Sie optional eine Authenticator-App hinzufuegen.",
+    "VERIFY_EMAIL_FIRST": "Bestaetigen Sie Ihre E-Mail, bevor Sie die Zwei-Faktor-Authentifizierung aktivieren.",
+    "SETUP_BUTTON": "Zwei-Faktor-Authentifizierung aktivieren",
+    "DISABLE_PASSWORD": "Geben Sie Ihr Passwort ein, um die Zwei-Faktor-Authentifizierung zu deaktivieren"
   }
 }

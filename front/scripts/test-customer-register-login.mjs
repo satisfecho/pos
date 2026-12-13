@@ -83,6 +83,13 @@ async function main() {
       throw new Error('Expected empty orders message on new account');
     }
     console.log('3. Orders empty state OK');
+
+    await page.waitForSelector('[data-testid="customer-mfa"]', { timeout: 10000 });
+    const verifyFirst = await page.$('[data-testid="customer-mfa-verify-email-first"]');
+    if (!verifyFirst) {
+      throw new Error('Expected MFA gated on unverified email for a new account');
+    }
+    console.log('4. MFA section (verify email first) OK');
     console.log('PASS');
   } catch (err) {
     console.error('FAIL:', err.message || err);

@@ -4315,5 +4315,12 @@
     "FREEING": "正在空台…",
     "FREE_NOW_OK": "餐桌已空出",
     "FREE_NOW_FAIL": "无法空出餐桌"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "双重认证",
+    "HINT": "验证邮箱后可以添加身份验证器应用。此功能为可选项。",
+    "VERIFY_EMAIL_FIRST": "启用双重认证前请先验证邮箱。",
+    "SETUP_BUTTON": "启用双重认证",
+    "DISABLE_PASSWORD": "输入密码以关闭双重认证"
   }
 }

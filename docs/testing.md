@@ -549,7 +549,7 @@ npm run test:customer-register-login --prefix front
 ```
 
 - **Env:** `BASE_URL`, `CUSTOMER_EMAIL` (default: `customer-<timestamp>@amvara.de`), `CUSTOMER_PASSWORD`, `CUSTOMER_FULL_NAME`, `HEADLESS`.
-- Opens `/customer/register`, submits, then `/customer/login` → `/customer`; asserts empty orders state.
+- Opens `/customer/register`, submits, then `/customer/login` → `/customer`; asserts empty orders state and MFA section gated on unverified email (#583).
 
 **Talk to POS** (#344; staff voice/text navigation demo):
 

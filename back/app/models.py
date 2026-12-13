@@ -593,11 +593,31 @@ class Customer(SQLModel, table=True):
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
     token_version: int = Field(default=0)
+    # Optional TOTP (#583). Never serialize secrets on CustomerResponse /me.
+    otp_secret: str | None = Field(default=None, max_length=64, exclude=True)
+    otp_enabled: bool = Field(default=False)
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
     updated_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+
+
+class CustomerOtpRecoveryCode(SQLModel, table=True):
+    """Hashed single-use recovery codes for end-user Customer MFA (#583)."""
+
+    __tablename__ = "customer_otp_recovery_code"
+
+    id: int | None = Field(default=None, primary_key=True)
+    customer_id: int = Field(foreign_key="customer.id", index=True)
+    code_hash: str = Field(max_length=64, index=True)
+    used_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
@@ -627,6 +647,7 @@ class CustomerResponse(SQLModel):
     tax_id: str | None = None
     address: str | None = None
     email_verified: bool = False
+    mfa_enabled: bool = False
     created_at: datetime | None = None
 
 

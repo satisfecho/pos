@@ -388,7 +388,14 @@ export interface CustomerInfo {
   tax_id?: string | null;
   address?: string | null;
   email_verified: boolean;
+  mfa_enabled?: boolean;
   created_at?: string | null;
+}
+
+export interface CustomerMfaStatus {
+  mfa_enabled: boolean;
+  email_verified: boolean;
+  recovery_codes_remaining: number;
 }
 
 export interface CustomerOrderSummary {
@@ -3119,13 +3126,72 @@ export class ApiService {
     }>(`${this.apiUrl}/customer/register`, body, { params });
   }
 
-  customerLogin(email: string, password: string): Observable<{ status: string; email_verified: boolean }> {
+  customerLogin(email: string, password: string): Observable<{ status: string; email_verified: boolean; mfa_enabled?: boolean }> {
     const params = new HttpParams().set('lang', this.language.getLanguage());
-    return this.http.post<{ status: string; email_verified: boolean }>(
+    return this.http.post<{ status: string; email_verified: boolean; mfa_enabled?: boolean }>(
       `${this.apiUrl}/customer/token`,
       { email, password },
       { params, withCredentials: true },
     );
+  }
+
+  customerVerifyMfa(tempToken: string, code: string): Observable<{ status: string; email_verified: boolean; mfa_enabled?: boolean }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ status: string; email_verified: boolean; mfa_enabled?: boolean }>(
+      `${this.apiUrl}/customer/mfa/verify`,
+      { temp_token: tempToken, code },
+      { params, withCredentials: true },
+    );
+  }
+
+  getCustomerMfaStatus(): Observable<CustomerMfaStatus> {
+    return this.http.get<CustomerMfaStatus>(`${this.apiUrl}/customer/mfa/status`, {
+      withCredentials: true,
+    });
+  }
+
+  setupCustomerMfa(): Observable<{ secret: string; provisioning_uri: string }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ secret: string; provisioning_uri: string }>(
+      `${this.apiUrl}/customer/mfa/setup`,
+      {},
+      { params, withCredentials: true },
+    );
+  }
+
+  confirmCustomerMfa(code: string): Observable<{
+    status: string;
+    mfa_enabled: boolean;
+    recovery_codes: string[];
+  }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ status: string; mfa_enabled: boolean; recovery_codes: string[] }>(
+      `${this.apiUrl}/customer/mfa/confirm`,
+      { code },
+      { params, withCredentials: true },
+    );
+  }
+
+  disableCustomerMfa(password: string): Observable<{ status: string; mfa_enabled: boolean }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ status: string; mfa_enabled: boolean }>(
+      `${this.apiUrl}/customer/mfa/disable`,
+      { password },
+      { params, withCredentials: true },
+    );
+  }
+
+  regenerateCustomerMfaBackupCodes(password: string): Observable<{
+    status: string;
+    recovery_codes: string[];
+    recovery_codes_remaining: number;
+  }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{
+      status: string;
+      recovery_codes: string[];
+      recovery_codes_remaining: number;
+    }>(`${this.apiUrl}/customer/mfa/backup-codes`, { password }, { params, withCredentials: true });
   }
 
   customerLogout(): Observable<unknown> {

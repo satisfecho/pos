@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.69] - 2026-12-13
+
+### Added
+
+- **Customer portal TOTP MFA (#583):** After email verify, `/customer` accounts can enable an authenticator app plus hashed recovery codes. Login then asks for a 6-digit code or unused recovery code. Disable and new recovery codes need the account password. Staff 2FA is unchanged. MFA stays optional.
+
 ## [2.3.68] - 2026-12-13
 
 ### Security
