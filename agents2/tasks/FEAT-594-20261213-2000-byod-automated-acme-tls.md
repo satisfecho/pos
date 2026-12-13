@@ -4,6 +4,11 @@
 - **Issue:** https://github.com/satisfecho/pos/issues/594
 - **594**
 
+## Status
+- **Waiting for human** - hard gate: ACME operator contact and production CA access. Do **not** add `agent:wip` or issue certificates until a human records the operator email and confirms the production Let's Encrypt account on the edge may issue for verified custom hostnames.
+- **Waiting notice posted:** 2026-12-13T20:15:11Z
+- This host has certbot directories for staging and production ACME, but both registration bodies have no contact. `config.env` has no ACME contact. `amvara9` was not reachable from this host (name resolution), so edge CA access is unconfirmed. No satisfecho.de renewal config is present here.
+
 ## Problem / goal
 BYOD hostname + ownership proof shipped (#570/#574). TLS for extra names is still **manual PEM** on the production edge (`docs/0120-byod-custom-domain.md`, `docs/0026-haproxy-ssl-amvara9.md`). Automated ACME for arbitrary **verified** customer domains is the remaining follow-on.
 
