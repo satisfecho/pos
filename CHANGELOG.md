@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Marketing home mobile lab (#599):** Recorded a 2026-12-13 production Lighthouse run on `satisfecho.de` (Performance 93, LCP 3.1 s, CLS 0). The 2026-12-06 baseline stays in the docs. LCP is still above 2.5 s.
+
 ## [2.3.72] - 2026-12-13
 
 ### Added

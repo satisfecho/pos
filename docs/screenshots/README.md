@@ -128,12 +128,13 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 
 ---
 
-### Lighthouse / CWV lab (#565)
+### Lighthouse / CWV lab (#565, remeasure #599)
 
 | File | Use |
 |------|-----|
-| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Mobile lab snapshot (Performance 56; LCP 5.9s; CLS 0.594; Agentic 1/3) - `docs/0117` / #565 |
-| `lighthouse-satisfecho-de-image-delivery-2026-12-06.jpg` | Opportunity: hero `/landing/hero-pos-restaurant.jpg` oversized + not modern format (~235 KiB) - #565 |
+| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Baseline mobile lab (Performance 56; LCP 5.9s; CLS 0.594; Agentic 1/3) - `docs/0117` / #565 |
+| `lighthouse-satisfecho-de-image-delivery-2026-12-06.jpg` | Baseline opportunity: hero `/landing/hero-pos-restaurant.jpg` oversized + not modern format (~235 KiB) - #565 |
+| `lighthouse-satisfecho-de-mobile-2026-12-13.png` | Production remeasure after #565 (Performance 93; LCP 3.1s; CLS 0; Agentic 2/3) - `docs/0117` / #599 |
 
 ## Capturing screenshots
 

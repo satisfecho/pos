@@ -69,18 +69,28 @@ Manual **PageSpeed Insights / Lighthouse** on apex home (emulated **Moto G Power
 
 **Field (CrUX / GSC):** not pulled in this pass. Prefer field for real-user claims after fixes land.
 
-## Fix shipped on development (#565) - 2026-12-06
+## Fix shipped (#565) - 2026-12-06
 
-Code on **`development`** (needs promote + amvara9 deploy before production lab re-run):
+Shipped on **`development`** and **live on `https://satisfecho.de/`** at the 2026-12-13 lab (HTML has `main#main-content`, hero AVIF `srcset` + LCP preload, and `/.well-known/ard.json` returns `application/json` 404).
 
 - Hero: AVIF/WebP/JPEG `srcset` + `sizes`, compressed display widths (384-1152), `fetchpriority="high"`, LCP preload in landing head.
 - CLS: self-hosted Instrument Serif with `font-display: optional`; system UI stack on landing (no Inter remote FOUT); defer orb/tilt motion until after first paint; reserved 4:3 hero box.
 - A11y: landing primary content wrapped in `<main id="main-content">`.
 - Agentic soft-404: nginx + `serve-seo-static` return **hard JSON 404** for `/.well-known/ard.json` and `/.well-known/ai-catalog.json` (no HTML `error_page` body). No invented WebMCP/ARD catalog.
 
+## Snapshot - 2026-12-13 (lab, production after #565)
+
+**Lighthouse CLI 13.8.0** on `https://satisfecho.de/en/` (emulated **Moto G Power (2022)**, **simulated Slow 4G**: RTT 150 ms, throughput 1638.4 Kbps, CPU slowdown 4x). Same mobile / Slow 4G class as the 2026-12-06 UI run. PageSpeed Insights API returned HTTP **429** (daily quota), so this pass did not use PSI. Screenshot: [`screenshots/lighthouse-satisfecho-de-mobile-2026-12-13.png`](screenshots/lighthouse-satisfecho-de-mobile-2026-12-13.png). Fetch time **2026-12-13T20:21:00Z**. The 2026-12-06 files stay as the baseline.
+
+Simulated metrics are in the table. The lab host saw a root-document server time of about **4 ms**; Lantern then applied Slow 4G. Do not read 3.1 s as a stopwatch on that fast path.
+
 | URL | Strategy | Tool | LCP | INP / TBT | CLS | Perf score | Notes |
 |-----|----------|------|-----|-----------|-----|------------|-------|
-| `https://satisfecho.de/en/` (marketing home) | mobile | PSI / Lighthouse UI | *re-measure after deploy* | - | *target ≤0.1* | *target ≥90* | Re-run mobile lab after amvara9 ships this commit; attach screenshot under `docs/screenshots/` and fill this row. |
+| `https://satisfecho.de/en/` (marketing home) | mobile Slow 4G simulated | Lighthouse CLI 13.8.0 | **3.1 s** | TBT 120 ms | **0** | **93** | FCP 1.0 s; Speed Index 1.5 s; A11y 100 / BP 100 / SEO 100. **Agentic 2/3** (accessibility tree and CLS pass; `llms.txt` fails: no links; ARD and WebMCP not applicable). LCP element is the hero image. #565 targets: perf ≥90 met, CLS ≤0.1 met, LCP ≤2.5 s not met. |
+
+**Still open (no landing rewrite in this pass).** Image delivery leftover is about **18 KiB** (hero `hero-pos-restaurant-960w.avif` is 960x720 for a roughly 634x475 display; estimated LCP save about 150 ms), which does not clear 2.5 s. Unused JS about **138 KiB** (Google tag script and the main bundle) had **no LCP savings** on this trace. Render-blocking `runtime-config.js` is about **90 ms** on FCP only. Back/forward cache is blocked by `Cache-Control: no-store`.
+
+**Field (CrUX / GSC):** not pulled in this pass.
 
 ## Snapshot - 2026-12-05
 
