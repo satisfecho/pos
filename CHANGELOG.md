@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.60] - 2026-12-13
+
+### Changed
+
+- **LiveKit reservation agent Idempotency-Key on retries (#573):** `ReservationAgentClient.create_reservation` accepts an optional stable `idempotency_key` (mints a UUID only when omitted). The voice agent reuses one key across HTTP retries of the same booking attempt so timeouts no longer create duplicate reservations.
+
 ## [2.3.59] - 2026-12-12
 
 ### Added

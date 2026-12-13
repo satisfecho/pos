@@ -126,8 +126,13 @@ class ReservationAgentClient:
         service_type: str | None = None,
         seating_preference: str | None = None,
         preferred_floor_id: int | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
-        """POST /reservations (public: tenant_id in body)."""
+        """POST /reservations (public: tenant_id in body).
+
+        Pass the same ``idempotency_key`` when retrying one booking intent (#573).
+        When omitted, a fresh UUID is minted for this call only.
+        """
         payload: dict[str, Any] = {
             "tenant_id": self.tenant_id,
             "customer_name": customer_name,
@@ -146,14 +151,14 @@ class ReservationAgentClient:
             payload["seating_preference"] = seating_preference
         if preferred_floor_id is not None:
             payload["preferred_floor_id"] = preferred_floor_id
-        # Fresh key per call; callers that retry the same booking should pass the same key later (#572).
+        key = (idempotency_key or "").strip() or uuid.uuid4().hex
         resp = self._session.post(
             self._url("/reservations"),
             json=payload,
             timeout=self.timeout_seconds,
             headers={
                 "User-Agent": "satisfecho-livekit-reservation-agent/1.0",
-                "Idempotency-Key": uuid.uuid4().hex,
+                "Idempotency-Key": key,
             },
         )
         self._raise_for_status(resp)

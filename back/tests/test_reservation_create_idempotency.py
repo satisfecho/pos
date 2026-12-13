@@ -215,3 +215,58 @@ class TestReservationCreateIdempotency(PgClientTestCase):
     def test_without_key_still_creates(self) -> None:
         r = self.client.post("/reservations", json=self._public_body(customer_phone="+34612345905"))
         self.assertEqual(r.status_code, 200, r.text)
+
+    def test_agent_client_helper_same_key_replays(self) -> None:
+        """ReservationAgentClient must reuse Idempotency-Key so retries do not double-book (#573)."""
+        from urllib.parse import urlparse
+
+        from app.reservation_agent_client import ReservationAgentClient
+
+        class _TestClientSession:
+            def __init__(self, tc):
+                self._tc = tc
+
+            def post(self, url, json=None, timeout=None, headers=None):
+                path = urlparse(url).path
+                if path.startswith("/api/"):
+                    path = path[4:]
+                raw = self._tc.post(path, json=json, headers=headers or {})
+
+                class _Resp:
+                    def __init__(self, r):
+                        self.status_code = r.status_code
+                        self.text = r.text
+                        self.ok = 200 <= r.status_code < 300
+
+                    def json(self):
+                        return raw.json()
+
+                return _Resp(raw)
+
+        client = ReservationAgentClient(
+            "http://pos.test/api",
+            tenant_id=self.tenant.id,
+            session=_TestClientSession(self.client),
+        )
+        key = "agent-client-idem-573-01"
+        body_kw = dict(
+            customer_name="Agent Idem Guest",
+            customer_phone="+34612345906",
+            reservation_date=self._future_date(),
+            reservation_time="20:00",
+            party_size=2,
+            idempotency_key=key,
+        )
+        first = client.create_reservation(**body_kw)
+        second = client.create_reservation(**body_kw)
+        self.assertEqual(first["id"], second["id"])
+        self.assertEqual(first["token"], second["token"])
+        rows = list(
+            self.session.exec(
+                select(models.Reservation).where(
+                    models.Reservation.tenant_id == self.tenant.id,
+                    models.Reservation.customer_name == "Agent Idem Guest",
+                )
+            ).all()
+        )
+        self.assertEqual(len(rows), 1)

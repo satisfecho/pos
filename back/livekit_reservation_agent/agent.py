@@ -18,6 +18,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import uuid
 from pathlib import Path
 
 # Allow ``from app.reservation_agent_client import …`` when run as a module from back/
@@ -107,18 +108,43 @@ def _register_tools():
         except Exception:
             pass
         client = _build_client()
-        try:
-            return client.create_reservation(
-                customer_name=customer_name.strip(),
-                customer_phone=customer_phone.strip(),
-                reservation_date=reservation_date.strip(),
-                reservation_time=reservation_time.strip(),
-                party_size=max(1, int(party_size)),
-                customer_email=customer_email.strip() or None,
-                client_notes=notes.strip() or None,
-            )
-        except ReservationAgentApiError as e:
-            return {"error": str(e), "status_code": e.status_code}
+        # One key for this booking attempt; reuse on HTTP retries so #572 ledger replays (#573).
+        idem_key = uuid.uuid4().hex
+        import requests
+
+        last_error: dict | None = None
+        for attempt in range(3):
+            try:
+                return client.create_reservation(
+                    customer_name=customer_name.strip(),
+                    customer_phone=customer_phone.strip(),
+                    reservation_date=reservation_date.strip(),
+                    reservation_time=reservation_time.strip(),
+                    party_size=max(1, int(party_size)),
+                    customer_email=customer_email.strip() or None,
+                    client_notes=notes.strip() or None,
+                    idempotency_key=idem_key,
+                )
+            except ReservationAgentApiError as e:
+                last_error = {"error": str(e), "status_code": e.status_code}
+                # Retry transient 5xx; keep the same Idempotency-Key.
+                if e.status_code is None or e.status_code < 500 or attempt >= 2:
+                    return last_error
+                logger.warning(
+                    "create_reservation HTTP %s on attempt %s; retrying with same idempotency key",
+                    e.status_code,
+                    attempt + 1,
+                )
+            except requests.RequestException as e:
+                last_error = {"error": str(e), "status_code": None}
+                if attempt >= 2:
+                    return last_error
+                logger.warning(
+                    "create_reservation transport error on attempt %s (%s); retrying with same idempotency key",
+                    attempt + 1,
+                    e,
+                )
+        return last_error or {"error": "create_reservation failed", "status_code": None}
 
     @function_tool()
     async def lookup_reservation(
