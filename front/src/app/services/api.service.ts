@@ -4020,9 +4020,11 @@ export class ApiService {
     tenantId: number,
     body: PublicSatisfechoDeliveryOrderCreate,
   ): Observable<PublicSatisfechoDeliveryOrderResponse> {
+    // withCredentials so a verified customer_access_token cookie can link order.customer_id (#585).
     return this.http.post<PublicSatisfechoDeliveryOrderResponse>(
       `${this.apiUrl}/public/tenants/${tenantId}/satisfecho-delivery`,
       body,
+      { withCredentials: true },
     );
   }
 

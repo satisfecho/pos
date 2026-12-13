@@ -1968,10 +1968,14 @@ def create_public_satisfecho_delivery_order(
     response: Response,
     tenant_id: int,
     body: models.PublicSatisfechoDeliveryOrderCreate,
+    customer: Annotated[
+        models.Customer | None, Depends(security.get_current_customer_optional)
+    ] = None,
     session: Session = Depends(get_session),
 ) -> dict:
     """
-    Unauthenticated: create a Satisfecho Delivery order (no table) for guest checkout.
+    Public Satisfecho Delivery checkout (no table). Guests need no auth; when a
+    verified end-user customer cookie is present, the new order gets customer_id (#585).
     Kitchen is notified only after successful payment (via public_order_token pay endpoints).
     """
     tenant = session.get(models.Tenant, tenant_id)
@@ -2028,6 +2032,8 @@ def create_public_satisfecho_delivery_order(
         for it in body.items
     ]
     fee = tenant_delivery_fee_cents(tenant)
+    from app.customer_order_link import verified_customer_id
+
     order, outcome = create_satisfecho_delivery_order(
         session,
         tenant_id=tenant_id,
@@ -2041,6 +2047,7 @@ def create_public_satisfecho_delivery_order(
         delivery_fee_cents=fee,
         delivery_latitude=body.delivery_latitude,
         delivery_longitude=body.delivery_longitude,
+        customer_id=verified_customer_id(customer),
     )
     if not order:
         detail = outcome.get("detail", "create_failed")
@@ -16149,8 +16156,10 @@ def create_order(
     if order_data.customer_name and not order.customer_name:
         order.customer_name = order_data.customer_name
 
-    if customer and not order.customer_id:
-        order.customer_id = customer.id
+    # Link verified end-user customer when cookie present (#585); guests stay null.
+    from app.customer_order_link import maybe_link_verified_customer
+
+    maybe_link_verified_customer(order, customer)
 
     # Append notes if provided
     order_note = normalize_order_note(order_data.notes)

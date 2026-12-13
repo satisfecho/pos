@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.83] - 2026-12-13
+
+### Added
+
+- **Auto-link public orders to customer (#585):** When a verified customer is logged in, public menu and Satisfecho Delivery checkouts set `order.customer_id` so the order appears under `/customer` orders. Guests and unverified accounts stay unlinked. See `docs/0002-customer-features-plan.md` and `docs/0053-satisfecho-delivery-order-channel.md`.
+
 ## [2.3.82] - 2026-12-13
 
 ### Added

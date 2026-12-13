@@ -544,6 +544,7 @@ def create_satisfecho_delivery_order(
     delivery_fee_cents: int | None = None,
     delivery_latitude: float | None = None,
     delivery_longitude: float | None = None,
+    customer_id: int | None = None,
 ) -> tuple[models.Order | None, dict]:
     """
     Create a first-party Satisfecho Delivery order (no marketplace integration, no table).
@@ -553,6 +554,9 @@ def create_satisfecho_delivery_order(
     inventory deduct until payment confirmation calls publish_satisfecho_delivery_order.
     Auto-assign runs only when notify_kitchen is True (staff create) so unpaid public
     checkouts do not reserve a courier.
+
+    customer_id: optional end-user Customer link (#585); callers must only pass a
+    verified customer. Guests leave this None.
     """
     address = (delivery_address or "").strip()
     if not address:
@@ -597,6 +601,7 @@ def create_satisfecho_delivery_order(
         delivery_fee_cents=fee,
         delivery_latitude=lat,
         delivery_longitude=lon,
+        customer_id=customer_id,
     )
     session.add(order)
     session.flush()

@@ -448,7 +448,7 @@ def customer_orders(
     session: Session = Depends(get_session),
     limit: int = Query(50, ge=1, le=100),
 ) -> dict:
-    """List orders linked to this end-user account (empty until public flows attach customer_id)."""
+    """List orders linked to this end-user account (public menu/delivery set customer_id when verified, #585)."""
     rows = list(
         session.exec(
             select(models.Order)
