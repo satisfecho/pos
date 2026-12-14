@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-8 shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-8 shipped; slice 9a (staff `/products` CRUD + questions) shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -14,8 +14,9 @@
 | `main.py` lines (after taxes / IVA slice) | ~19,576 |
 | `main.py` lines (after floors slice) | ~19,278 |
 | `main.py` lines (after schedule / working plan slice) | ~18,382 |
-| `@app.*` route handlers still in `main.py` | ~230 after schedule extraction |
-| Already extracted `*_routes.py` / routers | ~27 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, `tax_routes`, `floor_routes`, `schedule_routes`, …) |
+| `main.py` lines (after staff products 9a slice) | ~17,681 |
+| `@app.*` route handlers still in `main.py` | ~220 after products 9a extraction |
+| Already extracted `*_routes.py` / routers | ~28 modules (… + `schedule_routes`, `product_routes`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -31,7 +32,7 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Public shared table draft cart | ~1,210 lines | Redis cart + order create path |
 | Schedule (working plan) | done → `schedule_routes.py` | Staff `/schedule` CRUD, export, planned-vs-actual, compliance |
 | Tables | ~851 lines | with-status, PIN, activate |
-| Products (staff) | ~770 lines | |
+| Products (staff) | 9a done → `product_routes.py` | CRUD + questions; image upload still in `main`; catalog/providers/tenant-products still in `main` |
 | Club loyalty HTTP | done → `loyalty_routes.py` | Staff `/loyalty` + public loyalty/passkit; order-linked redeem still in `main` |
 | Provider portal | done → `provider_portal_routes.py` | `/provider/me`, catalog, products CRUD; image upload still in `main` |
 | Courier portal | done → `courier_routes.py` | Courier-scoped auth; `_order_channel_value` remains in `main` (shared) |
@@ -82,7 +83,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | **Done** (~160 lines) |
 | 7 | Floors | `floor_routes.py` | Bounded | **Done** (~300 lines incl. write helpers) |
 | 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | **Done** (~895 lines) |
-| 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | multi-slice |
+| 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | **9a done** (staff `/products`); 9b+ catalog/providers/tenant-products remain |
 | 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | ~1,100 lines |
 | 11 | Public menu + draft cart + call waiter | `public_menu_routes.py` | High traffic; extract after helpers stabilize | ~1,900 lines |
 | 12 | Public tenants / resolve-host / public waiting-list | `public_tenant_routes.py` | Host/BYOD sensitive; careful tests | ~1,400 lines |
@@ -147,8 +148,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** Tenant opening-hours schedule (`/tenant/opening-hours/schedule*`) stays in `main.py`; attendance / work-session clock routes stay elsewhere.
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_schedule_auth.py tests/test_schedule_bulk.py tests/test_schedule_copy_week.py tests/test_schedule_export.py -q` and `curl` `/health`; spot-check OpenAPI `/schedule` paths.
 
+## Ninth slice (#631) - 9a staff products
+
+- **Moved:** `GET/POST /products`, `PUT/DELETE /products/{product_id}`, `DELETE /products/all`, product questions CRUD + reorder into `back/app/product_routes.py`. Shared price helper → `back/app/product_pricing.py` (`price_cents_from_tenant_product_row`; `main` keeps a `_price_cents_from_tenant_product_row` alias for menu/order paths).
+- **Wired:** `app.include_router(product_router, prefix="/products", tags=["Products"])` (bulk-import router unchanged under `/products/bulk-import`).
+- **Unchanged:** `POST /products/{id}/image` and `POST /provider/products/{id}/image` stay in `main.py` (shared `optimize_image` / raster helpers); staff `/catalog*`, `/providers*`, `/tenant-products*` stay in `main` for 9b+.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_list_products_image_backfill.py tests/test_products_delete_all.py tests/test_product_customization.py tests/test_product_bulk_import.py tests/test_tenant_product_price_not_null.py -q` and `curl` `/health`; spot-check OpenAPI `/products` paths.
+
 ## Follow-ups
 
-- Next ordered slice: staff products / catalog / providers (#9 in table). Open a GitHub follow-up issue when closing #630 if only this slice lands (see #623 partial-close gate).
+- Next ordered sub-slice: staff catalog / providers / tenant-products (remainder of #9), then tables (#10). Open a GitHub follow-up issue when closing #631 if only 9a lands (see #623 partial-close gate).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.

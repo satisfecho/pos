@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.111] - 2026-12-14
+
+### Changed
+
+- **Staff products HTTP moved out of `main.py` (#631):** `GET/POST /products`, `PUT/DELETE /products/{id}`, `DELETE /products/all`, and product questions CRUD/reorder now live in `product_routes.py` (same paths and permission gates). Shared sell-price helper lives in `product_pricing.py`. Product image upload and catalog/providers/tenant-products stay in `main.py` for the next sub-slice. Continues the #601 size-reduction plan (slice 9a).
+
 ## [2.3.110] - 2026-12-14
 
 ### Fixed
