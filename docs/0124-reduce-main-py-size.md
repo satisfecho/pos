@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-4 shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-5 shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -10,8 +10,9 @@
 | `main.py` lines (after loyalty slice) | ~20,459 (was ~21,035 before this slice) |
 | `main.py` lines (after provider portal slice) | ~20,202 |
 | `main.py` lines (after courier portal slice) | ~19,827 |
-| `@app.*` route handlers still in `main.py` | ~252 after courier portal extraction |
-| Already extracted `*_routes.py` / routers | ~23 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, …) |
+| `main.py` lines (after translations / i18n slice) | ~19,736 |
+| `@app.*` route handlers still in `main.py` | ~250 after translations extraction |
+| Already extracted `*_routes.py` / routers | ~24 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -31,6 +32,7 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Club loyalty HTTP | done → `loyalty_routes.py` | Staff `/loyalty` + public loyalty/passkit; order-linked redeem still in `main` |
 | Provider portal | done → `provider_portal_routes.py` | `/provider/me`, catalog, products CRUD; image upload still in `main` |
 | Courier portal | done → `courier_routes.py` | Courier-scoped auth; `_order_channel_value` remains in `main` (shared) |
+| Translations / i18n | done → `translation_routes.py` | Staff `/i18n` CRUD; `TranslationService` still used from menu/public paths in `main` |
 | Public menu | ~595 lines | |
 | Auth / register / token | ~236 + OTP ~195 | Core wiring; extract later |
 | Floors, taxes, catalog, providers, … | smaller blocks | Good mid-queue targets |
@@ -71,7 +73,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | 2 | Staff `/loyalty/*` (+ public loyalty/passkit HTTP) | `loyalty_routes.py` | Service layer exists; order-linked `/orders/.../loyalty*` stays in `main` | **Done** (~580 lines) |
 | 3 | Provider portal `/provider/me` (+ catalog/product provider routes if clean) | `provider_portal_routes.py` | Provider-scoped auth already in `security` | **Done** (~250 lines; image upload remains in `main`) |
 | 4 | Courier portal `/courier/*` | `courier_routes.py` | Courier-scoped auth; smaller than orders | **Done** (~390 lines; shared `_order_channel_value` stays in `main`) |
-| 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | ~110 lines |
+| 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | **Done** (~110 lines) |
 | 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | ~440 lines |
 | 7 | Floors | `floor_routes.py` | Bounded | ~220 lines |
 | 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | ~895 lines |
@@ -112,8 +114,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** staff `/users/couriers` and order assignment fields stay in `main.py`; shared `_order_channel_value` stays in `main` (public delivery / order payloads).
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_courier_orders.py -q` and `curl` `/health`.
 
+## Fifth slice (#627)
+
+- **Moved:** `GET/PUT /i18n/{entity_type}/{entity_id}` into `back/app/translation_routes.py`.
+- **Wired:** `app.include_router(translation_router, prefix="/i18n", tags=["Translations"])`.
+- **Unchanged:** `TranslationService` usage for public/menu display fields stays in `main.py`.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_report_export_i18n.py -q` (related i18n helpers) and `curl` `/health`; spot-check OpenAPI `/i18n` paths.
+
 ## Follow-ups
 
-- Next ordered slice: translations / i18n (#5 in table). Open a GitHub follow-up issue when closing #626 if only this slice lands (see #623 partial-close gate).
+- Next ordered slice: taxes / IVA (#6 in table). Open a GitHub follow-up issue when closing #627 if only this slice lands (see #623 partial-close gate).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.

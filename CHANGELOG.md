@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.103] - 2026-12-14
+
+### Changed
+
+- **Translations / i18n HTTP moved out of `main.py` (#627):** `GET/PUT /i18n/{entity_type}/{entity_id}` now live in `translation_routes.py` (same paths and `TRANSLATION_READ` / `TRANSLATION_WRITE` gates). Continues the #601 size-reduction plan (slice 5).
+
 ## [2.3.102] - 2026-12-14
 
 ### Fixed

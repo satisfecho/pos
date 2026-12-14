@@ -64,6 +64,7 @@ from .promo_routes import router as promo_router
 from .loyalty_routes import router as loyalty_router, public_router as loyalty_public_router
 from .provider_portal_routes import router as provider_portal_router
 from .courier_routes import router as courier_router
+from .translation_routes import router as translation_router
 from .product_bulk_import_routes import router as product_bulk_import_router
 from .tables_csv_import_routes import router as tables_csv_import_router
 from .billing_customers_csv_import_routes import router as billing_customers_csv_import_router
@@ -939,6 +940,7 @@ app.include_router(loyalty_router, prefix="/loyalty", tags=["Loyalty"])
 app.include_router(loyalty_public_router, tags=["Loyalty"])
 app.include_router(provider_portal_router, prefix="/provider", tags=["Provider"])
 app.include_router(courier_router, prefix="/courier", tags=["Courier"])
+app.include_router(translation_router, prefix="/i18n", tags=["Translations"])
 app.include_router(
     product_bulk_import_router,
     prefix="/products/bulk-import",
@@ -4498,116 +4500,6 @@ def delete_user(
     session.commit()
     
     return {"message": "User deleted successfully"}
-
-
-# ============ TRANSLATIONS ============
-
-
-@app.get("/i18n/{entity_type}/{entity_id}")
-def get_translations_for_entity(
-    entity_type: str,
-    entity_id: int,
-    current_user: Annotated[models.User, Depends(require_permission(Permission.TRANSLATION_READ))],
-    session: Session = Depends(get_session),
-) -> dict:
-    """Get all translations for a specific entity."""
-    # Validate entity type and ensure user has access
-    allowed_types = ["tenant", "product", "tenant_product", "product_catalog"]
-    if entity_type not in allowed_types:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Invalid entity type. Allowed: {', '.join(allowed_types)}",
-        )
-
-    # Check tenant ownership for tenant-scoped entities
-    if entity_type in ["tenant", "product", "tenant_product"]:
-        # For tenant entity, entity_id should match current tenant
-        if entity_type == "tenant" and entity_id != current_user.tenant_id:
-            raise HTTPException(status_code=403, detail="Access denied")
-        # For products, check tenant ownership
-        elif entity_type == "product":
-            product = session.exec(
-                select(models.Product).where(models.Product.id == entity_id)
-            ).first()
-            if not product or product.tenant_id != current_user.tenant_id:
-                raise HTTPException(status_code=404, detail="Product not found")
-        elif entity_type == "tenant_product":
-            tp = session.exec(
-                select(models.TenantProduct).where(models.TenantProduct.id == entity_id)
-            ).first()
-            if not tp or tp.tenant_id != current_user.tenant_id:
-                raise HTTPException(status_code=404, detail="Product not found")
-
-    # Get all translations for this entity
-    translations = TranslationService.get_all_translations_for_entity(
-        session, current_user.tenant_id, entity_type, entity_id
-    )
-
-    return {
-        "entity_type": entity_type,
-        "entity_id": entity_id,
-        "translations": translations,
-    }
-
-
-@app.put("/i18n/{entity_type}/{entity_id}")
-def update_translations_for_entity(
-    entity_type: str,
-    entity_id: int,
-    translations: Dict[str, Dict[str, str]],  # {field: {lang: text}}
-    current_user: Annotated[models.User, Depends(require_permission(Permission.TRANSLATION_WRITE))],
-    session: Session = Depends(get_session),
-) -> dict:
-    """Update translations for a specific entity."""
-    # Validate entity type
-    allowed_types = ["tenant", "product", "tenant_product", "product_catalog"]
-    if entity_type not in allowed_types:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Invalid entity type. Allowed: {', '.join(allowed_types)}",
-        )
-
-    # Check tenant ownership for tenant-scoped entities
-    if entity_type in ["tenant", "product", "tenant_product"]:
-        if entity_type == "tenant" and entity_id != current_user.tenant_id:
-            raise HTTPException(status_code=403, detail="Access denied")
-        elif entity_type == "product":
-            product = session.exec(
-                select(models.Product).where(models.Product.id == entity_id)
-            ).first()
-            if not product or product.tenant_id != current_user.tenant_id:
-                raise HTTPException(status_code=404, detail="Product not found")
-        elif entity_type == "tenant_product":
-            tp = session.exec(
-                select(models.TenantProduct).where(models.TenantProduct.id == entity_id)
-            ).first()
-            if not tp or tp.tenant_id != current_user.tenant_id:
-                raise HTTPException(status_code=404, detail="Product not found")
-
-    # Update translations
-    updated_fields = []
-    for field, lang_translations in translations.items():
-        for lang, text in lang_translations.items():
-            # Skip empty strings (use None to delete)
-            if text.strip() == "":
-                continue
-
-            TranslationService.set_translation(
-                session,
-                current_user.tenant_id,
-                entity_type,
-                entity_id,
-                field,
-                lang,
-                text.strip(),
-            )
-            updated_fields.append(f"{field}.{lang}")
-
-    session.commit()
-    return {
-        "message": f"Updated {len(updated_fields)} translations",
-        "updated": updated_fields,
-    }
 
 
 # ============ TENANT SETTINGS ============
