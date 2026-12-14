@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Agent 017 Dependabot steward:** Loop step lists open Dependabot PRs, comments `@dependabot rebase` on conflicts (cooldown), and can run a cursor agent for stuck conflicts. Dependabot-only; no GitHub issues. See `docs/agent-loop.md` and `agents2/017-dependabot-steward/NOTES.md`.
+
 ## [2.3.86] - 2026-12-14
 
 ### Fixed

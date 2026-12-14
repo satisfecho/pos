@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "open_count": 16,
+  "conflict_count": 0,
+  "failed_ci_count": 3,
+  "needs_rebase": 0,
+  "needs_cursor": 0,
+  "cursor_daily_due": 0,
+  "rebase_list": "",
+  "cursor_list": "",
+  "failed_ci_list": "617,612,608"
+}
