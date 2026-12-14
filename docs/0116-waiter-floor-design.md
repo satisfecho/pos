@@ -123,7 +123,7 @@ Checked 2026-12-13 against code.
 | Deferred item | What exists today | Tracking |
 |---------------|-------------------|----------|
 | Replacing kitchen or bar display | Strip is cues only, with links to `/kitchen` and `/bar`. | [#578](https://github.com/satisfecho/pos/issues/578) |
-| Full host-stand waitlist (SMS paging, multi-day host calendar) | Thin add/list/notify/seat in the Reservations rail. Notify is WhatsApp and/or email. Same-day queue only. | [#579](https://github.com/satisfecho/pos/issues/579) |
+| Multi-day host calendar (host-stand waitlist) | Thin add/list/notify/seat in the Reservations rail. Notify is WhatsApp and/or email. Same-day queue only; no multi-day host calendar UI yet. **SMS paging** is product backlog (legacy vs WhatsApp/email); not part of #579. | [#579](https://github.com/satisfecho/pos/issues/579) |
 | Redesigning owner tables setup | Layout, QR, PIN, décor stay on `/tables` and `/tables/canvas`. | [#580](https://github.com/satisfecho/pos/issues/580) |
 
 ## Issue map
