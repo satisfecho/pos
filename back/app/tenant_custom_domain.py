@@ -409,7 +409,9 @@ def _http_get_well_known_at_ip(
     conn: http.client.HTTPConnection | None = None
     try:
         if use_tls:
+            # CodeQL py/insecure-protocol: default context still allows TLS 1.0/1.1.
             ctx = ssl.create_default_context()
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
             sock = socket.create_connection((ip, port), timeout=timeout)
             ssock = ctx.wrap_socket(sock, server_hostname=hostname)
             conn = http.client.HTTPSConnection(hostname, port=port, timeout=timeout, context=ctx)

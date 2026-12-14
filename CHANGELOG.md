@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **BYOD HTTP challenge TLS floor is TLS 1.2+ (code-scanning:#25):** Custom-domain well-known HTTPS fetch sets `ssl.TLSVersion.TLSv1_2` on the default context so TLS 1.0/1.1 are not offered (`py/insecure-protocol`).
+
 ## [2.3.117] - 2026-12-14
 
 ### Changed

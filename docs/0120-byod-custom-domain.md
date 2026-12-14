@@ -125,7 +125,7 @@ Do **not** hard-code restaurant hostnames in `haproxy.prod.cfg`.
 - Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`, `back/migrations/20261213222000_tenant_public_layout_template.sql`
 - Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve, HTTP destination checks); `back/app/public_layout.py` (layout template, storefront nav, `root_path`)
 - Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `public_layout_template` / storefront nav flags; `POST /tenant/settings/custom-domain/verify`
-- HTTP verify (#581): resolve first, refuse non-public destinations, pin the TCP connection to a resolved public IP, path `/.well-known/satisfecho-domain-verification` only, no redirects, do not log challenge bodies. Tests: `back/tests/test_tenant_custom_domain.py` (`TenantCustomDomainHttpSsrfTests`)
+- HTTP verify (#581): resolve first, refuse non-public destinations, pin the TCP connection to a resolved public IP, path `/.well-known/satisfecho-domain-verification` only, HTTPS TLS 1.2+ only, no redirects, do not log challenge bodies. Tests: `back/tests/test_tenant_custom_domain.py` (`TenantCustomDomainHttpSsrfTests`)
 - Soft-delete (inactive housekeeping) **clears** custom domain fields so the unique index cannot squat for the retention window
 
 Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN labels, collisions, soft-deleted / unverified tenants on resolve.

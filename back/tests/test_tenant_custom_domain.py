@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 import socket
+import ssl
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from pg_client_mixin import PgClientTestCase
 
@@ -25,6 +26,7 @@ from app.tenant_custom_domain import (
     resolve_tenant_by_host,
     strip_host_port,
     verify_custom_domain_ownership,
+    _http_get_well_known_at_ip,
     _txt_records_contain_token,
 )
 
@@ -180,6 +182,31 @@ class TenantCustomDomainHttpSsrfTests(unittest.TestCase):
         ):
             self.assertFalse(check_http_challenge("menu.cafe.test", "expected-token"))
             self.assertTrue(check_http_challenge("menu.cafe.test", "wrong"))
+
+    def test_http_get_tls_requires_tlsv1_2(self):
+        """BYOD HTTPS challenge must not allow TLS 1.0/1.1 (code-scanning:#25)."""
+        ctx = ssl.create_default_context()
+        with (
+            patch(
+                "app.tenant_custom_domain.ssl.create_default_context",
+                return_value=ctx,
+            ) as mock_cdc,
+            patch(
+                "app.tenant_custom_domain.socket.create_connection",
+                return_value=MagicMock(),
+            ),
+            patch.object(ctx, "wrap_socket", side_effect=OSError("stop-after-tls-floor")),
+        ):
+            self.assertIsNone(
+                _http_get_well_known_at_ip(
+                    "menu.cafe.test",
+                    "8.8.8.8",
+                    use_tls=True,
+                    timeout=1.0,
+                )
+            )
+        mock_cdc.assert_called_once()
+        self.assertEqual(ctx.minimum_version, ssl.TLSVersion.TLSv1_2)
 
 
 class TenantCustomDomainApiTests(PgClientTestCase):
