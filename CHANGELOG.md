@@ -8,8 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.91] - 2026-12-14
+
 ### Fixed
 
+- **Demo product seed no longer pollutes paying tenants (#621):** `seed_demo_products` seeds the demo restaurant (tenant 1) only and removes seed-like demo rows (matching name, price, and category, with no image) from other tenants so public delivery and menus stop showing Tecate/Enchiladas on real restaurants.
 - **Public book form Spanish name label:** Guest booking uses **Tu nombre** (`BOOK.YOUR_NAME`) instead of staff wording **Nombre del cliente**.
 
 ## [2.3.90] - 2026-12-14
