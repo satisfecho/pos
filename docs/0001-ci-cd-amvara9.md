@@ -87,9 +87,13 @@ MARKETING_SYNC_FORCE=1 MARKETING_VERIFY_NO_PLACEHOLDERS=1 bash scripts/sync-all-
 - **Trigger:** Push to **`master`** only (not **`development`**); **`workflow_dispatch`** for manual deploy
 - **Concurrency:** A single **`deploy-amvara9`** group queues jobs so two pushes cannot overlap on the same server checkout.
 - **Steps:** Fetch marketing artifacts (see above) → SSH to amvara9 (port **`DEPLOY_SSH_PORT`**, default **60022**) → `git fetch` → **`git checkout` + `reset --hard` to the pushed branch** (`${{ github.ref_name }}`, e.g. `master`) → marketing rsync → **`bash scripts/deploy-amvara9.sh`**
-- **Deploy script behaviour (GitHub #49):**
+- **Deploy script behaviour (GitHub #49 / #618):**
   - **`docker compose build`** for **back** and **front** runs **before** stopping app containers; a failed build leaves the previous stack running.
-  - By default, **`docker compose down` is not used**; only **front**, **haproxy**, **ws-bridge**, and **back** are stopped so **db** and **redis** stay up. Override with **`DEPLOY_FULL_DOWN=1`** on the server for a full teardown.
+  - By default, **`docker compose down` is not used**; **front**, **ws-bridge**, and **back** are stopped for migrate while **haproxy** stays up until the final recreate (shorter empty-edge window). **db** and **redis** stay up. Override with **`DEPLOY_FULL_DOWN=1`** on the server for a full teardown.
+  - After app-tier stop, deploy writes **`tmp/pos-deploy-amvara9.lock`**. An **EXIT** trap (and INT/TERM/HUP) best-effort runs **`docker compose up -d`** if the script dies before a successful **`up -d`**. Force-remove **`pos-haproxy`** only when **`up`** fails (name/port binds), not before migrate.
+  - Workflow SSH uses **`ConnectTimeout`** + keepalives; the deploy step has **`timeout-minutes: 20`**. On deploy-step failure, Actions runs **`FORCE_RECOVER=1 bash scripts/recover-amvara9-app-tier.sh`** on the host (job stays **failed** so incomplete deploys are visible).
+  - One-command manual recovery: **`cd /development/pos && FORCE_RECOVER=1 bash scripts/recover-amvara9-app-tier.sh`**.
+  - Optional host watchdog (every 5 min): **`scripts/watchdog-amvara9-app-tier.sh`** - skips while the deploy lock is fresh; if **`pos-haproxy` / `pos-back` / `pos-front`** are missing, runs recovery. Distinct from the agent-loop watchdog.
   - **`git remote get-url origin`** must contain **`satisfecho/pos`** unless **`SKIP_ORIGIN_CHECK=1`** (forks/mirrors).
   - Migrations run with **strict failure** (script exits if migrate or sync-idempotent fails).
   - After **`up -d`**, the script waits for **`http://127.0.0.1:8020/health`** inside the **back** container (retries) instead of a fixed long sleep.
@@ -160,6 +164,21 @@ Or add the line manually with `crontab -e`:
 ```
 
 Ensure the script is executable (`chmod +x scripts/reset-demo-data-on-server.sh`; it is committed executable in the repo). If `check_demo_tables` fails (missing T01-T10), repair tables first (`python -m app.seeds.seed_demo_tables`) before relying on the daily reset.
+
+## App-tier watchdog after interrupted deploy (#618)
+
+If CI/SSH dies after app containers were stopped and before **`up -d`**, **`unless-stopped`** does **not** restart them (explicit **`stop`**). Deploy itself traps and best-effort restores; Actions also runs **`scripts/recover-amvara9-app-tier.sh`** when the deploy step fails.
+
+**Optional host cron (every 5 min)** as a second line of defense (skips while **`tmp/pos-deploy-amvara9.lock`** is fresh, default 45 min):
+
+```bash
+crontab -l 2>/dev/null | grep -q 'watchdog-amvara9-app-tier.sh' || (
+  crontab -l 2>/dev/null
+  echo '*/5 * * * * cd /development/pos && ./scripts/watchdog-amvara9-app-tier.sh >>/var/log/pos-app-tier-watchdog.log 2>&1'
+) | crontab -
+```
+
+Status only: **`./scripts/watchdog-amvara9-app-tier.sh --status`**. Disable auto-recover with **`POS_APP_TIER_AUTO_RECOVER=0`**. Static check: **`./scripts/test-deploy-amvara9-recovery.sh`**.
 
 ## Unpaid public Satisfecho Delivery cleanup (all tenants)
 
