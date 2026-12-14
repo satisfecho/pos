@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.93] - 2026-12-14
+
+### Changed
+
+- **Angular 22.3.x coordinated bump:** Align `@angular/*` packages (core/common/… 22.3.3, build/cli/ssr 22.3.1) so Dependabot single-package PRs stop failing `npm ci` peer resolution. Supersedes open PRs #612 and #608.
+
 ## [2.3.92] - 2026-12-14
 
 ### Fixed

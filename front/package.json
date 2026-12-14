@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.92",
+  "version": "2.3.93",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -130,14 +130,14 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/common": "22.3.0",
-    "@angular/compiler": "22.3.0",
-    "@angular/core": "22.3.0",
-    "@angular/forms": "22.3.0",
-    "@angular/platform-browser": "22.3.0",
-    "@angular/platform-server": "22.3.0",
-    "@angular/router": "22.3.0",
-    "@angular/ssr": "22.3.0",
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/platform-server": "22.3.3",
+    "@angular/router": "22.3.3",
+    "@angular/ssr": "22.3.1",
     "@ngx-translate/core": "16.0.4",
     "@ngx-translate/http-loader": "16.0.1",
     "ag-grid-angular": "35.0.0",
@@ -151,9 +151,9 @@
     "zone.js": "0.15.1"
   },
   "devDependencies": {
-    "@angular/build": "22.3.0",
-    "@angular/cli": "22.3.0",
-    "@angular/compiler-cli": "22.3.0",
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/compiler-cli": "22.3.3",
     "@types/express": "5.0.6",
     "@types/jasmine": "5.1.13",
     "@types/node": "22.20.7",
