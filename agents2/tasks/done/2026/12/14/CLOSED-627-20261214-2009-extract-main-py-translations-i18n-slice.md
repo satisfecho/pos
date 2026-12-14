@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Plan slice 5 extracted translations / i18n CRUD from `main.py` into `translation_routes.py` with unchanged `/i18n` paths and auth.
+- **What was done:** Added `back/app/translation_routes.py`, wired `include_router` in `main.py`, and marked slice 5 Done in `docs/0124-reduce-main-py-size.md` / `docs/0012-translation-implementation.md`.
+- **What was tested:** Tester PASS - health 200, OpenAPI get+put on `/i18n/{entity_type}/{entity_id}`, `test_report_export_i18n.py` 3 passed, docs inventory OK.
+- **Delivery:** partial
+- **Follow-ups:** Created follow-up: #628
+- **Why closed:** Slice 5 acceptance passed; remaining plan slices continue via follow-up (#623 partial-close gate).
+- **Closed at (UTC):** 2026-12-14 20:17
+---
+
 # Follow-up #626: extract next main.py slice (translations / i18n)
 
 ## GitHub Issues
@@ -44,3 +56,26 @@ Already done: slice 1 promos (#601), slice 2 loyalty (#624), slice 3 provider po
 6. Closer (#623): before archive, create GitHub follow-up issue for plan slice 6 (taxes / `tax_routes.py`); do not invent a FEAT file here.
 
 Coder smoke (2026-12-14): health 200; OpenAPI get+put on `/i18n/{entity_type}/{entity_id}`; `test_report_export_i18n.py` 3 passed; `main.py` ~19,736 lines.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T20:16:25Z start → 2026-12-14T20:16:41Z end. Log window: ~20:13–20:17 UTC.
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml` (amvara3-style: HAProxy `127.0.0.1:14202`). Branch: `development`. `BASE_URL` N/A (API-only).
+3. **What was tested:** Wiring of `translation_routes.py` + `include_router`; health; OpenAPI `/i18n/{entity_type}/{entity_id}` get+put; pytest `test_report_export_i18n.py`; docs inventory for slice 5 Done and taxes #6 next; closer #623 reminder (no FEAT invented).
+4. **Results:**
+   - `translation_routes.py` exists (108 lines); `main.py` has `include_router(translation_router, prefix="/i18n", tags=["Translations"])` at L943; no inline `@app.get/put("/i18n/...")` — **PASS**
+   - Health `curl http://127.0.0.1:14202/api/health` → `200` — **PASS**
+   - OpenAPI path `/i18n/{entity_type}/{entity_id}` exposes `get` + `put`, tags `["Translations"]` — **PASS**
+   - `pytest tests/test_report_export_i18n.py -q` → `3 passed in 0.02s` — **PASS**
+   - Docs: `docs/0124-reduce-main-py-size.md` slice 5 **Done** → `translation_routes.py`; slice 6 Taxes → `tax_routes.py`. `docs/0012-translation-implementation.md` references `translation_routes.py` — **PASS**
+   - Closer gate #623 noted (create follow-up for taxes / slice 6; no FEAT file invented by tester) — **PASS** (handoff)
+5. **Overall:** **PASS**
+6. **Delivery:** **partial** (slice 5 only; taxes #6+ remaining for closer follow-up issue)
+7. **Product owner feedback:** Translations CRUD is cleanly extracted behind the same `/i18n` paths and permission gates with no behaviour change. Health and OpenAPI still advertise get/put under the Translations tag. Remaining main.py reduction should continue with taxes as the next planned slice via a new GitHub issue.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health` (200)
+   2. `http://127.0.0.1:8020/openapi.json` (via back container; path `/i18n/{entity_type}/{entity_id}` get+put)
+9. **Relevant log excerpts:**
+   - HAProxy: `GET /api/health HTTP/1.1` → 200 at 20:16:28 UTC
+   - Back: `GET /openapi.json` → 200 (`request_id=40e8fe0a-…` at 20:16:35 UTC)
+   - Pytest: `3 passed in 0.02s`
