@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.117] - 2026-12-14
+
+### Changed
+
+- **Public tenants / resolve-host / public waiting-list HTTP moved out of `main.py` (#635):** `GET /public/tenants`, legal-urls, resolve-host, BYOD well-known verification, public tenant get/menu, Satisfecho Delivery public create/config/status, reservation-agent + book-zones, table-lookup, public guest-feedback + waiting-list create, and staff `/tenant/guest-feedback*` now live in `public_tenant_routes.py` with shared summary/legal/waiting-list helpers in `public_tenant_helpers.py` (same paths and rate limits). Staff waiting-list CRUD and tenant settings stay in `main.py`. Continues the #601 size-reduction plan (slice 12).
+
 ## [2.3.116] - 2026-12-14
 
 ### Changed

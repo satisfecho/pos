@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-10 shipped; slice 11 (public menu + draft cart + call waiter) shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-11 shipped; slice 12 (public tenants / resolve-host / public waiting-list) shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -18,8 +18,9 @@
 | `main.py` lines (after catalog / providers / tenant-products 9b slice) | ~16,820 |
 | `main.py` lines (after tables / table session 10 slice) | ~15,561 |
 | `main.py` lines (after public menu / draft cart / call waiter 11 slice) | ~13,638 |
-| `@app.*` route handlers still in `main.py` | ~181 after public-menu extraction |
-| Already extracted `*_routes.py` / routers | ~35 modules (… + `public_menu_routes`, `public_menu_helpers`, …) |
+| `main.py` lines (after public tenants / resolve-host / waiting-list 12 slice) | ~12,390 |
+| `@app.*` route handlers still in `main.py` | ~163 after public-tenant extraction |
+| Already extracted `*_routes.py` / routers | ~37 modules (… + `public_tenant_routes`, `public_tenant_helpers`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -31,7 +32,7 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Orders (staff protected) | ~3,050 lines | Highest coupling (status, pay, fiscal, loyalty earn, KDS) |
 | Reservations (+ waiting list staff bits) | ~2,650 lines | Public + staff; email/WhatsApp side effects |
 | Tenant settings | ~1,735 lines | Large surface; many sub-resources |
-| Public tenants / resolve / waiting-list public | ~1,440 lines | Host resolve, public tenant payloads |
+| Public tenants / resolve / waiting-list public | 12 done → `public_tenant_routes.py` (+ `public_tenant_helpers.py`) | Host resolve, public tenant payloads; staff waiting-list CRUD stays in `main` |
 | Public menu + draft cart + call waiter | 11 done → `public_menu_routes.py` (+ `public_menu_helpers.py`) | `/menu/{table_token}*`; public order-item modify still in `main` (slice 16) |
 | Schedule (working plan) | done → `schedule_routes.py` | Staff `/schedule` CRUD, export, planned-vs-actual, compliance |
 | Tables + table session | 10 done → `table_routes.py` (+ `table_helpers.py`) | CRUD, with-status, groups, activate/close/PIN/assign-waiter/staff-menu-token |
@@ -88,7 +89,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | **9a+9b done** (staff `/products` + catalog/providers/tenant-products); image uploads remain in `main` |
 | 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | **Done** (~1,250 lines; shared helpers → `table_helpers.py`) |
 | 11 | Public menu + draft cart + call waiter | `public_menu_routes.py` | High traffic; extract after helpers stabilize | **Done** (~1,900 lines; helpers → `public_menu_helpers.py`) |
-| 12 | Public tenants / resolve-host / public waiting-list | `public_tenant_routes.py` | Host/BYOD sensitive; careful tests | ~1,400 lines |
+| 12 | Public tenants / resolve-host / public waiting-list | `public_tenant_routes.py` | Host/BYOD sensitive; careful tests | **Done** (~1,250 lines; helpers → `public_tenant_helpers.py`) |
 | 13 | Tenant settings | `tenant_settings_routes.py` | Huge; split by sub-prefix if needed | ~1,700 lines |
 | 14 | Auth / OTP / onboarding checklist HTTP | `auth_routes.py` | Cookie/security sensitive; last among “small” domains | ~1,000 lines |
 | 15 | Reservations | `reservation_routes.py` | Very large; needs shared availability helpers extracted first | ~2,650 lines |
@@ -178,8 +179,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** `/internal/validate-table/{token}`; staff menu token sign/verify + Redis `publish_order_update` / PIN helpers stay in `main` (lazy-imported from routes); public order-item modify (`DELETE/PUT /menu/.../order/{id}/items/...`, `DELETE .../order/{id}`) stays in `main` until slice 16.
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_get_menu_dedup.py tests/test_public_menu_order_response.py tests/test_menu_order_history_scoping.py tests/test_menu_order_staff_inactive_table.py tests/test_menu_order_line_price_fallback.py tests/test_menu_stock_alert.py tests/test_table_cart.py tests/test_table_cart_api.py tests/test_public_tenant_menu.py -q` and `curl` `/api/health`; spot-check OpenAPI `/menu` paths.
 
+## Twelfth slice (#635) - public tenants / resolve-host / public waiting-list
+
+- **Moved:** `GET /public/tenants`, `GET /public/legal-urls`, `GET /public/resolve-host`, `GET /.well-known/satisfecho-domain-verification`, `GET /public/tenants/{tenant_ref}` (+ `/menu`), Satisfecho Delivery public create/config/status, reservation-agent + book-zones, `GET /public/table-lookup`, public guest-feedback + waiting-list create, staff `/tenant/guest-feedback*` into `back/app/public_tenant_routes.py`. Shared summary / legal URL / waiting-list helpers → `back/app/public_tenant_helpers.py` (aliases remain in `main` for tenant settings + staff waiting-list).
+- **Wired:** `app.include_router(public_tenant_router)` (full `/public/...` and related paths; OpenAPI tags unchanged).
+- **Unchanged:** staff menu token helpers, public delivery order token / guest-payment resolvers, `_tenant_stripe_crypto_configured`, and staff `/waiting-list*` CRUD stay in `main` (routes lazy-import where needed).
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_public_tenants_list.py tests/test_public_tenant_whatsapp.py tests/test_public_tenant_menu.py tests/test_tenant_custom_domain.py tests/test_public_table_lookup.py tests/test_public_satisfecho_delivery.py tests/test_guest_feedback.py tests/test_waiting_list_seat_table.py tests/test_waiting_list_soft_delete.py tests/test_livekit_reservation_agent.py -q` and `curl` `/api/health`; spot-check OpenAPI `/public/tenants`, `/public/resolve-host`, waiting-list public paths. Note: `test_public_tenant_includes_google_review_url` expects no global legal URL fallback - clear `PUBLIC_APP_BASE_URL` when that env is set on the host.
+
 ## Follow-ups
 
-- Next ordered slice: public tenants / resolve-host / public waiting-list (#12). Open a GitHub follow-up issue when closing #634 for plan #12+ (see #623 partial-close gate if only docs/plan remain).
+- Next ordered slice: tenant settings (#13). Open a GitHub follow-up issue when closing #635 for plan #13+ (see #623 partial-close gate if only docs/plan remain).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.
