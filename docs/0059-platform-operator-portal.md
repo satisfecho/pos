@@ -15,7 +15,7 @@ Platform operators can:
   - Login activity (total count, last login time, last 24 hours / 7 days)
   - **Usage over time** chart: **7 / 30 / 90** days (daily buckets) plus **1 year / 3 years** (monthly buckets)
   - **Top 10 most active clients** for the selected period (staff logins by `login_event.tenant_id`)
-  - **All tenants** AG Grid: sort, column filters, quick filter, pagination (default **500** rows/page), client logins desc by default
+  - **All tenants** AG Grid: sort, column filters, quick filter, pagination (default **500** rows/page), client logins desc by default. Name / owner / actions use Angular navigation (or mailto / new-tab menu) so AG Grid cell focus does not swallow clicks (#619).
   - Recent login events (who logged in, which tenant, scope)
 - Open a **tenant detail** page at `/platform/tenants/{id}` with:
   - Owner and business contact (email, phone)

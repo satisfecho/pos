@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **Platform overview tenant grid links (#619):** Name, owner mailto, Menu, and Details on the All tenants AG Grid navigate again (Angular Router / explicit open; grid no longer steals cell focus from links).
+
 ## [2.3.85] - 2026-12-14
 
 ### Added

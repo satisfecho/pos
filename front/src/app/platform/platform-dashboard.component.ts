@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
+  CellClickedEvent,
   ColDef,
   ModuleRegistry,
   ClientSideRowModelModule,
@@ -14,6 +15,7 @@ import {
   ICellRendererParams,
 } from 'ag-grid-community';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import {
   ApiService,
   PlatformActiveTenant,
@@ -239,6 +241,8 @@ ModuleRegistry.registerModules([
                 [paginationPageSize]="500"
                 [paginationPageSizeSelector]="[100, 250, 500, 1000]"
                 [animateRows]="true"
+                [suppressCellFocus]="true"
+                (cellClicked)="onTenantGridCellClicked($event)"
               />
             </div>
           }
@@ -286,7 +290,7 @@ ModuleRegistry.registerModules([
       }
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Default,
   styles: [`
     .platform-page {
       min-height: 100vh;
@@ -482,6 +486,13 @@ ModuleRegistry.registerModules([
     }
     .top-stats { text-align: right; }
     .tenant-link { font-weight: 500; }
+    .action-link + .action-link { margin-left: 0.5rem; }
+    .tenants-grid a.tenant-link,
+    .tenants-grid a.action-link,
+    .tenants-grid a.owner-link {
+      cursor: pointer;
+      pointer-events: auto;
+    }
     .activity-count { display: block; font-weight: 600; }
     .activity-last { display: block; color: var(--color-text-muted); font-size: 0.75rem; }
     .table-wrap { overflow-x: auto; }
@@ -511,10 +522,11 @@ ModuleRegistry.registerModules([
     .platform-error { color: var(--color-error); }
   `]
 })
-export class PlatformDashboardComponent implements OnInit {
+export class PlatformDashboardComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private router = inject(Router);
   private translate = inject(TranslateService);
+  private langSub?: Subscription;
 
   profile = signal<PlatformInfo | null>(null);
   metrics = signal<PlatformMetrics | null>(null);
@@ -552,90 +564,12 @@ export class PlatformDashboardComponent implements OnInit {
     floatingFilter: true,
   };
 
-  get columnDefs(): ColDef[] {
-    const t = (key: string) => this.translate.instant(key);
-    return [
-      {
-        field: 'id',
-        headerName: t('PLATFORM_DASHBOARD.COL_ID'),
-        width: 90,
-        filter: 'agNumberColumnFilter',
-      },
-      {
-        field: 'name',
-        headerName: t('PLATFORM_DASHBOARD.COL_NAME'),
-        flex: 1.4,
-        minWidth: 160,
-        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
-          const id = params.data?.id;
-          const name = this.escapeHtml(params.value ?? '');
-          if (id == null) return name;
-          return `<a class="tenant-link" href="/platform/tenants/${id}">${name}</a>`;
-        },
-      },
-      {
-        colId: 'owner',
-        headerName: t('PLATFORM_DASHBOARD.OWNER_CONTACT'),
-        flex: 1.2,
-        minWidth: 140,
-        valueGetter: (p) => p.data?.owner_name || p.data?.owner_email || '',
-        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
-          const email = params.data?.owner_email;
-          const label = this.escapeHtml(params.value || email || '');
-          if (!email) {
-            return `<span class="platform-muted">${this.escapeHtml(t('PLATFORM_DASHBOARD.NO_CONTACT'))}</span>`;
-          }
-          return `<a href="mailto:${this.escapeAttr(email)}">${label || this.escapeHtml(email)}</a>`;
-        },
-      },
-      {
-        field: 'tenant_login_count',
-        headerName: t('PLATFORM_DASHBOARD.COL_TENANT_LOGINS'),
-        width: 130,
-        sort: 'desc',
-        filter: 'agNumberColumnFilter',
-        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
-          const count = params.value ?? 0;
-          const last = params.data?.tenant_last_login_at
-            ? this.formatShortDate(params.data.tenant_last_login_at)
-            : '—';
-          return `<span data-testid="tenant-login-count"><span class="activity-count">${count}</span><span class="activity-last">${this.escapeHtml(last)}</span></span>`;
-        },
-      },
-      {
-        field: 'product_count',
-        headerName: t('PLATFORM_DASHBOARD.COL_PRODUCTS'),
-        width: 110,
-        filter: 'agNumberColumnFilter',
-      },
-      {
-        field: 'created_at',
-        headerName: t('PLATFORM_DASHBOARD.COL_CREATED'),
-        width: 120,
-        valueFormatter: (p) => (p.value ? this.formatShortDate(p.value) : ''),
-      },
-      {
-        headerName: t('PLATFORM_DASHBOARD.COL_ACTIONS'),
-        colId: 'actions',
-        width: 140,
-        sortable: false,
-        filter: false,
-        floatingFilter: false,
-        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
-          const row = params.data;
-          if (!row) return '';
-          const menu = this.escapeAttr(this.publicUrl('public-menu', row));
-          const details = `/platform/tenants/${row.id}`;
-          const menuLabel = this.escapeHtml(t('PLATFORM_DASHBOARD.LINK_MENU'));
-          const detailsLabel = this.escapeHtml(t('PLATFORM_DASHBOARD.VIEW_TENANT'));
-          return `<a class="action-link" href="${menu}" target="_blank" rel="noopener noreferrer">${menuLabel}</a>
-            <a class="action-link" href="${details}">${detailsLabel}</a>`;
-        },
-      },
-    ];
-  }
+  /** Stable reference so AG Grid does not rebuild columns every change detection. */
+  columnDefs: ColDef[] = [];
 
   ngOnInit(): void {
+    this.rebuildColumnDefs();
+    this.langSub = this.translate.onLangChange.subscribe(() => this.rebuildColumnDefs());
     let metricsDone = false;
     let tenantsDone = false;
     const maybeDone = () => {
@@ -712,9 +646,135 @@ export class PlatformDashboardComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.langSub?.unsubscribe();
+  }
+
   onQuickFilter(event: Event): void {
     const value = (event.target as HTMLInputElement | null)?.value ?? '';
     this.quickFilter.set(value);
+  }
+
+  /**
+   * AG Grid can steal cell focus (esp. Safari) and cancel native <a> navigation.
+   * Route in-app links through Angular; open mailto / public menu explicitly.
+   */
+  onTenantGridCellClicked(event: CellClickedEvent<PlatformTenantSummary>): void {
+    const row = event.data;
+    if (!row?.id) return;
+    const mouse = event.event as MouseEvent | undefined;
+    const target = (mouse?.target as HTMLElement | null) ?? null;
+    const anchor = target?.closest?.('a') as HTMLAnchorElement | null;
+    const colId = event.column?.getColId?.() ?? '';
+
+    if (anchor?.classList.contains('action-link') && anchor.target === '_blank') {
+      mouse?.preventDefault?.();
+      const href = anchor.getAttribute('href');
+      if (href) window.open(href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (anchor?.classList.contains('owner-link') || (colId === 'owner' && row.owner_email)) {
+      mouse?.preventDefault?.();
+      const email = row.owner_email;
+      if (email) window.location.href = `mailto:${email}`;
+      return;
+    }
+    if (
+      colId === 'name' ||
+      colId === 'actions' ||
+      anchor?.classList.contains('tenant-link') ||
+      (anchor?.classList.contains('action-link') && !anchor.target)
+    ) {
+      mouse?.preventDefault?.();
+      void this.router.navigate(['/platform/tenants', row.id]);
+    }
+  }
+
+  private rebuildColumnDefs(): void {
+    const t = (key: string) => this.translate.instant(key);
+    const suppressMouse = () => true;
+    this.columnDefs = [
+      {
+        field: 'id',
+        headerName: t('PLATFORM_DASHBOARD.COL_ID'),
+        width: 90,
+        filter: 'agNumberColumnFilter',
+      },
+      {
+        field: 'name',
+        headerName: t('PLATFORM_DASHBOARD.COL_NAME'),
+        flex: 1.4,
+        minWidth: 160,
+        cellRendererParams: { suppressMouseEventHandling: suppressMouse },
+        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
+          const id = params.data?.id;
+          const name = this.escapeHtml(params.value ?? '');
+          if (id == null) return name;
+          return `<a class="tenant-link" href="/platform/tenants/${id}" data-tenant-id="${id}">${name}</a>`;
+        },
+      },
+      {
+        colId: 'owner',
+        headerName: t('PLATFORM_DASHBOARD.OWNER_CONTACT'),
+        flex: 1.2,
+        minWidth: 140,
+        valueGetter: (p) => p.data?.owner_name || p.data?.owner_email || '',
+        cellRendererParams: { suppressMouseEventHandling: suppressMouse },
+        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
+          const email = params.data?.owner_email;
+          const label = this.escapeHtml(params.value || email || '');
+          if (!email) {
+            return `<span class="platform-muted">${this.escapeHtml(t('PLATFORM_DASHBOARD.NO_CONTACT'))}</span>`;
+          }
+          return `<a class="owner-link" href="mailto:${this.escapeAttr(email)}">${label || this.escapeHtml(email)}</a>`;
+        },
+      },
+      {
+        field: 'tenant_login_count',
+        headerName: t('PLATFORM_DASHBOARD.COL_TENANT_LOGINS'),
+        width: 130,
+        sort: 'desc',
+        filter: 'agNumberColumnFilter',
+        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
+          const count = params.value ?? 0;
+          const last = params.data?.tenant_last_login_at
+            ? this.formatShortDate(params.data.tenant_last_login_at)
+            : '—';
+          return `<span data-testid="tenant-login-count"><span class="activity-count">${count}</span><span class="activity-last">${this.escapeHtml(last)}</span></span>`;
+        },
+      },
+      {
+        field: 'product_count',
+        headerName: t('PLATFORM_DASHBOARD.COL_PRODUCTS'),
+        width: 110,
+        filter: 'agNumberColumnFilter',
+      },
+      {
+        field: 'created_at',
+        headerName: t('PLATFORM_DASHBOARD.COL_CREATED'),
+        width: 120,
+        valueFormatter: (p) => (p.value ? this.formatShortDate(p.value) : ''),
+      },
+      {
+        headerName: t('PLATFORM_DASHBOARD.COL_ACTIONS'),
+        colId: 'actions',
+        width: 160,
+        sortable: false,
+        filter: false,
+        floatingFilter: false,
+        cellRendererParams: { suppressMouseEventHandling: suppressMouse },
+        cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
+          const row = params.data;
+          if (!row) return '';
+          const menu = this.escapeAttr(this.publicUrl('public-menu', row));
+          const details = `/platform/tenants/${row.id}`;
+          const menuLabel = this.escapeHtml(t('PLATFORM_DASHBOARD.LINK_MENU'));
+          const detailsLabel = this.escapeHtml(t('PLATFORM_DASHBOARD.VIEW_TENANT'));
+          return `<a class="action-link" href="${menu}" target="_blank" rel="noopener noreferrer">${menuLabel}</a>
+            <a class="action-link" href="${details}" data-tenant-id="${row.id}">${detailsLabel}</a>`;
+        },
+      },
+    ];
   }
 
   private usageMax(): number {

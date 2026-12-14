@@ -126,7 +126,21 @@ async function main() {
       await page.waitForSelector('[data-testid="tenants-grid"] a.tenant-link', { timeout: 10000 });
     }
 
-    await page.click('[data-testid="tenants-grid"] a.tenant-link');
+    // Prefer clicking the AG Grid cell (not only the <a>) so cellClicked handlers stay covered (#619).
+    const nameCellClicked = await page.evaluate(() => {
+      const cells = [
+        ...document.querySelectorAll(
+          '[data-testid="tenants-grid"] .ag-center-cols-container .ag-row .ag-cell',
+        ),
+      ];
+      const nameCell = cells.find((c) => c.querySelector('a.tenant-link'));
+      if (!nameCell) return false;
+      nameCell.click();
+      return true;
+    });
+    if (!nameCellClicked) {
+      await page.click('[data-testid="tenants-grid"] a.tenant-link');
+    }
     await page.waitForFunction(
       () => /^\/platform\/tenants\/\d+$/.test(window.location.pathname),
       { timeout: 15000 },
