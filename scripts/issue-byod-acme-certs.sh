@@ -102,6 +102,11 @@ mapfile -t VERIFIED < <(
 )
 
 if [[ ${#VERIFIED[@]} -eq 0 || -z "${VERIFIED[0]:-}" ]]; then
+  # Explicit hostname with empty verified list: refuse (exit 1), not success.
+  if [[ -n "$HOST_FILTER" ]]; then
+    echo "Refuse ACME: hostname not in verified list: $HOST_FILTER" >&2
+    exit 1
+  fi
   echo "No verified custom domains - nothing to issue (fail closed)."
   exit 0
 fi

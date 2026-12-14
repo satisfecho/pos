@@ -8,9 +8,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.88] - 2026-12-14
+
 ### Added
 
 - **Agent 017 Dependabot steward:** Loop step lists open Dependabot PRs, comments `@dependabot rebase` on conflicts (cooldown), and can run a cursor agent for stuck conflicts. Dependabot-only; no GitHub issues. See `docs/agent-loop.md` and `agents2/017-dependabot-steward/NOTES.md`.
+
+### Changed
+
+- **BYOD ACME issue script refuse on empty verified list (#594):** `issue-byod-acme-certs.sh --dry-run <hostname>` exits 1 with `Refuse ACME: hostname not in verified list` when the DB has no verified hosts (or the host is not listed), instead of exiting 0 on the empty-list short-circuit.
 
 ## [2.3.87] - 2026-12-14
 
