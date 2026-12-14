@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.100] - 2026-12-14
+
+### Fixed
+
+- **Meta OAuth callback no longer puts provider error text in the redirect URL (code-scanning:#6):** `/tenant/social/oauth/meta/callback` redirects to a fixed `socialOAuth=error` settings URL only (`py/url-redirection`). The Settings UI already used generic copy and ignored `reason`.
+
 ## [2.3.99] - 2026-12-14
 
 ### Changed
