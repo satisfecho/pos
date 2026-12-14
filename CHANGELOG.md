@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.92] - 2026-12-14
+
+### Fixed
+
+- **Fiskaly SIGN ES error logs no longer include response bodies:** Avoids clear-text logging of tenant fiscal client ids that can appear in provider error paths (CodeQL `py/clear-text-logging-sensitive-data`).
+
 ### Added
 
 - **Agent 017 one safe Dependabot merge per loop:** Local steward squash-merges at most one green patch/minor Dependabot PR into `development` each cycle; majors stay manual (`AGENT_017_AUTO_MERGE`).
