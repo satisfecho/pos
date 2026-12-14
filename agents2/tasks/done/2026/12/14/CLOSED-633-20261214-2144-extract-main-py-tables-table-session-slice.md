@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Slice 10 of the main.py reduction: tables + table session HTTP moved out of main.py.
+- **What was done:** Added `table_routes.py` and `table_helpers.py`; moved `get_requested_language` to `language_service.py`; wired via `include_router`; docs inventory marks slice 10 done (~15,561 lines).
+- **What was tested:** Domain pytest 36 passed; `/api/health` 200; OpenAPI tables/table-groups paths present; docs slice 10 gate - overall PASS.
+- **Delivery:** partial
+- **Follow-ups:** Created follow-up: #634
+- **Why closed:** Slice 10 acceptance passed; remaining plan work (public menu #11+) linked on open issue #634 (partial-close gate).
+- **Closed at (UTC):** 2026-12-14 21:53
+---
+
 # Follow-up #632: extract next main.py slice (tables + table session)
 
 ## GitHub Issues
@@ -59,3 +71,25 @@ Expect all passed (coder run: 36 passed).
 4. Docs gate: `docs/0124-reduce-main-py-size.md` marks slice 10 done and lists next slice as public menu (#11).
 
 **Coder verification (2026-12-14):** pytest 36 passed; `/api/health` 200 on `:14202`; OpenAPI paths OK after restart.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14 21:52:32 start - 21:52:53 end. Log window: `docker logs --since 5m pos-back`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml`; HAProxy `http://127.0.0.1:14202`; branch `development` (synced via `./scripts/git-sync-development.sh`).
+3. **What was tested:** Stack `/api/health`; domain pytest for tables / table-groups / import / public lookup; OpenAPI path spot-check for moved routes; docs inventory for slice 10 → next public menu (#11).
+4. **Results:**
+   - Health `GET /api/health` → **PASS** - HTTP 200, body `{"status":"ok"}` on `:14202`.
+   - Domain pytest (8 files) → **PASS** - `36 passed, 2 warnings in 9.74s`.
+   - OpenAPI spot-check → **PASS** - all listed paths present (`/tables`, `/tables/with-status`, activate/close/regenerate-pin/assign-waiter/staff-menu-token/combine-open-orders, `/table-groups`, `/table-groups/{group_id}`); `table_routes.py` + `table_helpers.py` present; `main.py` `include_router` at lines 920-921.
+   - Docs gate → **PASS** - `docs/0124-reduce-main-py-size.md` marks slice 10 **Done**, status says slice 10 shipped, next ordered slice public menu (#11).
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Slice 10 extraction is solid: table HTTP surface lives in `table_routes.py` with helpers extracted, OpenAPI paths unchanged, and regression coverage still green. Ready for closer archive; next plan item remains public menu (#11) under normal cadence.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. N/A for browser UI - verification used TestClient `/openapi.json` inside `pos-back` (no SPA flow required).
+9. **Relevant log excerpts:**
+   - Health: `curl` → `200` / `{"status":"ok"}`
+   - Pytest: `36 passed, 2 warnings in 9.74s`
+   - OpenAPI: `GET http://testserver/openapi.json "HTTP/1.1 200 OK"`; all wanted paths `OK`
+   - `pos-back` during window: access logs for `/docs` 200; no traceback/500 tied to table routes in the 5m window (grep noise was migration filenames containing `150000`-style stamps, not HTTP 500s).
