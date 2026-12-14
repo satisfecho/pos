@@ -27,7 +27,7 @@ slowapi>=0.1.9
 stripe>=14.1.0
 
 # Image processing
-Pillow>=12.1.0
+Pillow>=13.0.0
 
 # HTTP requests for wine import
 requests>=2.32.5
