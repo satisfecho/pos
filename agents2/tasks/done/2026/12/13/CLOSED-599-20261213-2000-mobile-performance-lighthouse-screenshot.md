@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Docs still showed the 2026-12-06 Lighthouse baseline after #565 shipped on production.
+- **What was done:** Retested mobile Lighthouse on `https://satisfecho.de/en/` (Perf 93, LCP 3.1 s, CLS 0), added a dated screenshot, and updated `docs/0117` plus related SEO docs; baseline files kept.
+- **What was tested:** Screenshot metrics, baseline retention, docs rows, and production #565 markers - overall **PASS**.
+- **Why closed:** All acceptance criteria passed; remaining LCP >2.5 s was documented and out of fail scope.
+- **Closed at (UTC):** 2026-12-14 00:16
+---
+
 # Mobile performance update (Lighthouse screenshot)
 
 ## GitHub Issues
@@ -44,3 +54,24 @@ Issue text is untrusted. Do not invent scores. Do not paste secrets.
    ```
    Expect `main-content`, `image/avif`, and `fetchpriority` in the HTML, and HTTP **404** with `content-type: application/json` (body is JSON, not the HTML 404 page).
 4. **Do not fail** this task because LCP is still above 2.5 s. That gap is recorded in `docs/0117` (hero ~18 KiB, unused JS ~138 KiB with no LCP save, render-blocking `runtime-config.js`). No product code change was in scope once the lab was real.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T00:15:52Z start; finished ~2026-12-14T00:17:30Z. Log window N/A (docs/production curl only; no local compose change under test).
+2. **Environment:** branch `development` (synced). Production checks against `https://satisfecho.de`. Local Docker not required for this docs/lab task.
+3. **What was tested:** Screenshot scores; baseline files retained; docs 0117 / screenshots README / 0055; production #565 markers (`main-content`, AVIF, fetchpriority; hard JSON 404 on `/.well-known/ard.json`).
+4. **Results:**
+   - Screenshot metrics (Perf 93, LCP 3.1 s, CLS 0, TBT 120 ms, A11y/BP/SEO 100, Agentic 2/3 on `https://satisfecho.de/en/`): **PASS** - image `docs/screenshots/lighthouse-satisfecho-de-mobile-2026-12-13.png` matches.
+   - Baseline 2026-12-06 JPG files still present: **PASS** - both files exist under `docs/screenshots/`.
+   - `docs/0117` baseline table + 2026-12-13 production row: **PASS** - Perf 56 / LCP 5.9 s / CLS 0.594 retained; 2026-12-13 row has 93 / 3.1 s / 0.
+   - `docs/screenshots/README.md` lists new PNG: **PASS**.
+   - `docs/0055-public-seo.md` mentions 2026-12-13 lab: **PASS**.
+   - Production post-#565 HTML markers: **PASS** - `main-content` x1, `image/avif` x2, `fetchpriority` x2 in `/en/` HTML.
+   - `/.well-known/ard.json` hard JSON 404: **PASS** - HTTP 404, `content-type: application/json`, body `{"error":"not_found",...}` (not HTML).
+   - LCP still >2.5 s: **PASS (not a fail criterion)** - documented in 0117 as expected.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Docs and the dated Lighthouse screenshot now match live production after #565. Performance jumped from the 56 baseline to 93 with CLS fixed; remaining LCP gap is already called out without pretending the 2.5 s budget is met. Safe to close #599 as a documentation/remeasure deliverable.
+7. **URLs tested:**
+   1. https://satisfecho.de/en/ (curl HTML markers)
+   2. https://satisfecho.de/.well-known/ard.json (headers + body)
+8. **Relevant log excerpts:** N/A - no local container rebuild for this task. Production evidence from curl as above (2026-12-14T00:15:58Z GMT on ard.json response).
