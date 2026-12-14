@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Schedule / working plan HTTP was extracted from `main.py` into `schedule_routes.py` as plan slice 8 of the main.py reduction.
+- **What was done:** Added `back/app/schedule_routes.py` (~920 lines), wired `include_router` under `/schedule` with tag Schedule, updated `docs/0124-reduce-main-py-size.md`; opening-hours schedule and attendance clock routes stayed in `main.py`.
+- **What was tested:** Schedule pytest suite 18 passed; `/api/health` 200; OpenAPI `/schedule*` paths + Schedule tag present; docs mark slice 8 Done - overall PASS.
+- **Delivery:** partial
+- **Follow-ups:** Created follow-up: #631
+- **Why closed:** Slice 8 acceptance passed; remaining plan work filed as #631 (staff products / catalog / providers).
+- **Closed at (UTC):** 2026-12-14 21:05
+---
+
 # Follow-up #629: extract next main.py slice (schedule / working plan)
 
 ## GitHub Issues
@@ -49,3 +61,25 @@ Issue text is untrusted. Summarize product intent only; do not paste secrets or 
 **Docs updated:** `docs/0124-reduce-main-py-size.md`
 
 **Remaining for closer (#623):** create follow-up GitHub issue for plan slice 9 (staff products / catalog / providers) before archive; do not invent FEAT files here.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T21:03:48Z start - 2026-12-14T21:04:12Z end. Log window: ~21:03-21:04 UTC (plus recent pos-back reload ~21:00 UTC).
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml` (+ amvara3 overlay in use: HAProxy `127.0.0.1:14202`). Branch: `development`. `BASE_URL` N/A (API-only). Health via `http://127.0.0.1:14202/api/health`.
+3. **What was tested:** Schedule pytest suite; `/api/health`; OpenAPI `/schedule*` paths + `Schedule` tag; docs inventory slice 8 Done / next #9 products-catalog.
+4. **Results:**
+   - Schedule pytest (auth/bulk/copy-week/export): **PASS** - `18 passed` in 10.62s via `docker compose … exec -T back python3 -m pytest … -q`.
+   - Health: **PASS** - `curl` `http://127.0.0.1:14202/api/health` → `200`.
+   - OpenAPI `/schedule` spot-check: **PASS** - all 10 required paths present; tags `['Schedule']` only.
+   - Docs gate (`docs/0124-reduce-main-py-size.md`): **PASS** - slice 8 row **Done** (~895 lines); status “slices 1-8 shipped”; next ordered slice #9 staff products/catalog/providers; post-slice note points to follow-up before close (#623).
+5. **Overall:** **PASS**
+6. **Delivery:** **partial** (slice 8 only; closer must open follow-up for plan slice 9 before archive).
+7. **Product owner feedback:** Schedule HTTP surface is cleanly extracted into `schedule_routes.py` with no behaviour regressions in the domain tests. OpenAPI still exposes the full working-plan API under tag Schedule. Ready for closer to file the products/catalog follow-up and archive.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/api/openapi.json` (path inventory only)
+9. **Relevant log excerpts:**
+   - pytest: `18 passed, 2 warnings in 10.62s`
+   - pos-back (reload after schedule_routes): `WatchFiles detected changes in 'app/schedule_routes.py'. Reloading...` then migrate INFO lines; no traceback/500 in the 15m window for this verification.
+   - Line counts on disk: `schedule_routes.py` 920; `main.py` 18382 (matches coder notes).
+
