@@ -16,6 +16,9 @@
 #   DEPLOY_FULL_DOWN=1   — use docker compose down instead of stopping app-tier only.
 # Optional env (GitHub #73):
 #   SKIP_BUILDX_PRUNE=1  — skip docker buildx prune after image builds (disk vs cache trade-off).
+# Optional env (GitHub #618):
+#   DEPLOY_LOCK_FILE     — lock path so host watchdog skips during deploy (default ./tmp/pos-deploy-amvara9.lock).
+#   SKIP_DEPLOY_RECOVERY=1 — do not best-effort `up -d` on EXIT after app-tier stop (debug only).
 
 set -e
 # Expect to be run from repo root on server, e.g. cd /development/pos && bash -s
@@ -24,6 +27,57 @@ COMPOSE_OPTS="--env-file config.env -f docker-compose.yml -f docker-compose.prod
 if [ -f .secrets ]; then
   COMPOSE_OPTS="--env-file config.env --env-file .secrets -f docker-compose.yml -f docker-compose.prod.yml"
 fi
+
+# Fail-closed after app-tier stop (#618): if SSH drops / script errors before a successful
+# `up -d`, EXIT trap best-effort restores a serving stack. Watchdog uses the same lock file.
+DEPLOY_LOCK_FILE="${DEPLOY_LOCK_FILE:-$(pwd)/tmp/pos-deploy-amvara9.lock}"
+APP_TIER_CRITICAL=0
+DEPLOY_UP_OK=0
+
+write_deploy_lock() {
+  mkdir -p "$(dirname "$DEPLOY_LOCK_FILE")"
+  {
+    echo "pid=$$"
+    echo "started_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "host=$(hostname 2>/dev/null || echo unknown)"
+  } >"$DEPLOY_LOCK_FILE"
+}
+
+clear_deploy_lock() {
+  rm -f "$DEPLOY_LOCK_FILE" 2>/dev/null || true
+}
+
+best_effort_restore_app_tier() {
+  echo "::error::Deploy failed or interrupted after app-tier stop; best-effort docker compose up -d..."
+  docker compose $COMPOSE_OPTS up -d db redis 2>/dev/null || true
+  if ! docker compose $COMPOSE_OPTS up -d --remove-orphans; then
+    echo "::error::Recovery up failed once; force-removing pos-haproxy and retrying..."
+    docker rm -f pos-haproxy 2>/dev/null || true
+    sleep 3
+    docker compose $COMPOSE_OPTS up -d --remove-orphans || true
+  fi
+  docker compose $COMPOSE_OPTS ps 2>/dev/null || true
+}
+
+on_deploy_signal() {
+  echo "::error::Deploy received interrupt/terminate signal after critical section may have started."
+  # EXIT trap performs recovery when APP_TIER_CRITICAL=1 and DEPLOY_UP_OK!=1.
+  exit 143
+}
+
+on_deploy_exit() {
+  local ec=$?
+  trap - EXIT INT TERM HUP
+  if [ "$APP_TIER_CRITICAL" = "1" ] && [ "$DEPLOY_UP_OK" != "1" ] && [ "${SKIP_DEPLOY_RECOVERY:-0}" != "1" ]; then
+    best_effort_restore_app_tier
+  fi
+  clear_deploy_lock
+  exit "$ec"
+}
+
+trap on_deploy_exit EXIT
+trap on_deploy_signal INT TERM HUP
+
 echo "Deploy path: $(pwd)"
 if [ ! -f config.env ]; then
   echo "Creating config.env from config.env.example (virgin deploy)..."
@@ -119,17 +173,17 @@ echo "Ensure certbot dirs exist (webroot for certbot, haproxy-certs for combined
 mkdir -p certbot/www certbot/haproxy-certs
 
 # Prefer stopping app-tier only so PostgreSQL/Redis keep running (shorter outage, no full stack teardown).
-echo "Stopping app-tier containers (downtime starts here; db/redis stay up unless DEPLOY_FULL_DOWN=1)..."
+# Keep haproxy up through migrate when possible (#618): if SSH dies mid-migrate, 80/443 still accept
+# (backends 502) instead of a missing edge. Force-rm haproxy only if `up -d` fails on name/port binds.
+echo "Stopping app-tier app containers (downtime starts here; db/redis stay up unless DEPLOY_FULL_DOWN=1)..."
+write_deploy_lock
+APP_TIER_CRITICAL=1
 if [ "${DEPLOY_FULL_DOWN:-0}" = "1" ]; then
   echo "DEPLOY_FULL_DOWN=1: full docker compose down (legacy / emergency)."
   docker compose $COMPOSE_OPTS down --remove-orphans || true
 else
-  docker compose $COMPOSE_OPTS stop front haproxy ws-bridge back 2>/dev/null || true
+  docker compose $COMPOSE_OPTS stop front ws-bridge back 2>/dev/null || true
 fi
-echo "Force-remove haproxy container if present (clears stuck name/port binds)..."
-docker rm -f pos-haproxy 2>/dev/null || true
-echo "Brief pause for port release..."
-sleep 3
 
 echo "Ensuring db and redis are up for migrations..."
 docker compose $COMPOSE_OPTS up -d db redis
@@ -146,11 +200,20 @@ echo "Running migration sync (repair if schema_version was wrong)..."
 docker compose $COMPOSE_OPTS run --rm back python -m app.migrate --sync-idempotent
 
 echo "Starting all services (back, front, haproxy, ws-bridge use newly built images)..."
+# Brief edge restart window: stop haproxy immediately before up so the new container can bind 80/443.
+if [ "${DEPLOY_FULL_DOWN:-0}" != "1" ]; then
+  docker compose $COMPOSE_OPTS stop haproxy 2>/dev/null || true
+fi
 if ! docker compose $COMPOSE_OPTS up -d --remove-orphans; then
-  echo "First up failed (possible port race); waiting 10s and retrying..."
+  echo "First up failed (possible name/port race); force-removing pos-haproxy, waiting, retrying..."
+  docker rm -f pos-haproxy 2>/dev/null || true
   sleep 10
   docker compose $COMPOSE_OPTS up -d --remove-orphans
 fi
+# Mark serving restored so EXIT trap does not re-run recovery on later seed failures.
+DEPLOY_UP_OK=1
+clear_deploy_lock
+APP_TIER_CRITICAL=0
 
 echo "Waiting for back /health (retry loop)..."
 BACK_HEALTH_OK=""

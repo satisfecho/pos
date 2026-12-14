@@ -70,8 +70,11 @@ Redmine / planning talk of blue-green matches the deferred plan in [0029](0029-d
 - Security / production-urgent: ship in the **next night window** without waiting 24h (cadence bypass only).
 - Hotfix / true daytime ship: `AGENT_PROMOTE_FORCE=1` or manual merge to **`master`** with eyes on traffic.
 - Failed deploy: fix forward or roll **`master`** / images; db and redis usually still up.
+- **Interrupted deploy after app-tier stop (#618):** `unless-stopped` does not restart containers after an explicit `stop`. `deploy-amvara9.sh` keeps haproxy up through migrate when possible, traps EXIT/signals for best-effort `up -d`, and Actions runs `scripts/recover-amvara9-app-tier.sh` if the deploy step fails. Manual: `FORCE_RECOVER=1 bash scripts/recover-amvara9-app-tier.sh`. Optional cron: `scripts/watchdog-amvara9-app-tier.sh` (see [0001](0001-ci-cd-amvara9.md)).
 
 **Incident 2026-12-05:** Turning promote on while security auto-force still bypassed the night window caused an evening production deploy (`#490`). Fixed: only human `AGENT_PROMOTE_FORCE=1` bypasses the window.
+
+**Incident 2026-12-14:** Deploy stopped app containers and removed haproxy, then the session ended before `up -d` - public edge stayed down until manual recovery (`#618`). Mitigated by deferred haproxy remove, EXIT trap recovery, Actions recovery step, and optional host watchdog.
 
 ---
 

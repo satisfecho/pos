@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.84] - 2026-12-14
+
+### Fixed
+
+- **Amvara9 deploy no longer leaves the site offline after a mid-deploy failure (#618):** If SSH or CI dies after app containers are stopped, deploy now best-effort brings the stack back up, keeps HAProxy available longer through migrate, and Actions runs a recovery script when the deploy step fails (job still fails so the problem stays visible). Optional host watchdog and one-command recovery are documented in `docs/0001-ci-cd-amvara9.md`.
+
 ## [2.3.83] - 2026-12-13
 
 ### Added

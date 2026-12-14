@@ -88,14 +88,45 @@ jobs:
             ./front/sites/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/front/sites/"
 
       - name: Build and restart stack on amvara9
+        id: deploy_stack
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST || '167.235.138.59' }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'root' }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/development/pos' }}
         timeout-minutes: 20
         run: |
-          ssh -p "$DEPLOY_SSH_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=60 -o ServerAliveCountMax=10 \
-            "${DEPLOY_USER}@${DEPLOY_HOST}" "cd '${DEPLOY_PATH}' && bash scripts/deploy-amvara9.sh"
+          set -euo pipefail
+          # ConnectTimeout + keepalives: hung SSH must fail the job (not silent success).
+          # Remote deploy script traps INT/TERM/HUP and best-effort `up -d` after app-tier stop (#618).
+          ssh -p "$DEPLOY_SSH_PORT" -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=30 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=10 \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "cd '${DEPLOY_PATH}' && bash scripts/deploy-amvara9.sh"
+          echo "Remote deploy-amvara9.sh finished with exit 0."
+
+      # If SSH timed out / cancelled / script died after stop, restore a serving edge (#618).
+      # Job stays failed even when recovery succeeds (deploy did not complete cleanly).
+      - name: Recover app tier if deploy step failed
+        if: failure() && steps.deploy_stack.outcome == 'failure'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST || '167.235.138.59' }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'root' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '/development/pos' }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          echo "::error::Deploy step failed or timed out; running recover-amvara9-app-tier.sh on host (FORCE_RECOVER=1)."
+          ssh -p "$DEPLOY_SSH_PORT" -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=30 \
+            -o ServerAliveInterval=15 \
+            -o ServerAliveCountMax=4 \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "cd '${DEPLOY_PATH}' && FORCE_RECOVER=1 bash scripts/recover-amvara9-app-tier.sh"
+          echo "Recovery script finished; deploy job remains failed so the incomplete deploy is visible."
 
       - name: Smoke test (landing, version, API health)
         env:
