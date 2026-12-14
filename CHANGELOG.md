@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.105] - 2026-12-14
+
+### Changed
+
+- **Taxes / IVA HTTP moved out of `main.py` (#628):** `GET/POST /taxes` and `PUT/DELETE /taxes/{tax_id}` now live in `tax_routes.py` (same paths and `SETTINGS_READ` / `SETTINGS_UPDATE` gates). Continues the #601 size-reduction plan (slice 6).
+
 ## [2.3.104] - 2026-12-14
 
 ### Fixed

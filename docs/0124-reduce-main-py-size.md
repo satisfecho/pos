@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-5 shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-6 shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -11,8 +11,9 @@
 | `main.py` lines (after provider portal slice) | ~20,202 |
 | `main.py` lines (after courier portal slice) | ~19,827 |
 | `main.py` lines (after translations / i18n slice) | ~19,736 |
-| `@app.*` route handlers still in `main.py` | ~250 after translations extraction |
-| Already extracted `*_routes.py` / routers | ~24 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, …) |
+| `main.py` lines (after taxes / IVA slice) | ~19,576 |
+| `@app.*` route handlers still in `main.py` | ~246 after taxes extraction |
+| Already extracted `*_routes.py` / routers | ~25 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, `tax_routes`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -33,9 +34,10 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Provider portal | done → `provider_portal_routes.py` | `/provider/me`, catalog, products CRUD; image upload still in `main` |
 | Courier portal | done → `courier_routes.py` | Courier-scoped auth; `_order_channel_value` remains in `main` (shared) |
 | Translations / i18n | done → `translation_routes.py` | Staff `/i18n` CRUD; `TranslationService` still used from menu/public paths in `main` |
+| Taxes (IVA) | done → `tax_routes.py` | Staff `/taxes` CRUD; default_tax_id / product tax / order math stay in `main` |
 | Public menu | ~595 lines | |
 | Auth / register / token | ~236 + OTP ~195 | Core wiring; extract later |
-| Floors, taxes, catalog, providers, … | smaller blocks | Good mid-queue targets |
+| Floors, catalog, providers, … | smaller blocks | Good mid-queue targets |
 
 **Keep in `main.py` for now:** FastAPI `app` construction, lifespan, CORS/middleware, SaaS paywall middleware, uploads mounts and deny routes, `/health*`, and thin `include_router` wiring.
 
@@ -74,7 +76,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | 3 | Provider portal `/provider/me` (+ catalog/product provider routes if clean) | `provider_portal_routes.py` | Provider-scoped auth already in `security` | **Done** (~250 lines; image upload remains in `main`) |
 | 4 | Courier portal `/courier/*` | `courier_routes.py` | Courier-scoped auth; smaller than orders | **Done** (~390 lines; shared `_order_channel_value` stays in `main`) |
 | 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | **Done** (~110 lines) |
-| 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | ~440 lines |
+| 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | **Done** (~160 lines) |
 | 7 | Floors | `floor_routes.py` | Bounded | ~220 lines |
 | 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | ~895 lines |
 | 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | multi-slice |
@@ -121,8 +123,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** `TranslationService` usage for public/menu display fields stays in `main.py`.
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_report_export_i18n.py -q` (related i18n helpers) and `curl` `/health`; spot-check OpenAPI `/i18n` paths.
 
+## Sixth slice (#628)
+
+- **Moved:** `GET/POST /taxes`, `PUT/DELETE /taxes/{tax_id}` into `back/app/tax_routes.py`.
+- **Wired:** `app.include_router(tax_router, prefix="/taxes", tags=["Taxes"])`.
+- **Unchanged:** Tenant `default_tax_id` settings, product tax assignment, and order-line tax math stay in `main.py` / domain helpers.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_default_tax_settings.py -q` and `curl` `/health`; spot-check OpenAPI `/taxes` paths.
+
 ## Follow-ups
 
-- Next ordered slice: taxes / IVA (#6 in table). Open a GitHub follow-up issue when closing #627 if only this slice lands (see #623 partial-close gate).
+- Next ordered slice: floors (#7 in table). Open a GitHub follow-up issue when closing #628 if only this slice lands (see #623 partial-close gate).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.
