@@ -989,7 +989,8 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:rate-limit` | `scripts/test-rate-limit.mjs` (API rate limiting: login 5/15min, register 3/hour; expects 429 after limit) |
 | `test:rate-limit-puppeteer` | `scripts/test-rate-limit-puppeteer.mjs` (Puppeteer: login page, 6 wrong attempts, expects error banner) |
 | `test:paywall` | `scripts/test-paywall.mjs` (SaaS hard paywall: register → `/paywall` → Start free trial → dashboard; skips exit 0 when `SAAS_PAYWALL_ENABLED=false`) |
-| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → tenant detail delivery link; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
+| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → tenant detail delivery link → feature-digest test-email UI; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
+| design-review surface | `scripts/test-design-review-surface.mjs` (agent **018**; `DESIGN_SURFACE_PATH` / `DESIGN_SURFACE_AUTH` / `DESIGN_VIEWPORT`) |
 | `test:waiting-list` | `scripts/test-waiting-list.mjs` (public `/waitlist/:tenant` join → success; staff Reservations → Waitlist tab + GET `/waiting-list`) |
 | `test:restaurant-groups` | `scripts/test-restaurant-groups.mjs` (Settings → Restaurant group tab; create/join or member/leave UI; owner/admin) |
 | `test:order-comments` | `scripts/test-order-comments.mjs` (public Take Away menu: item + order comments → kitchen `.item-notes` / `.order-notes`; needs `LOGIN_*` / `DEMO_LOGIN_*`) |

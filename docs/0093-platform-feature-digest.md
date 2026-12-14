@@ -19,6 +19,7 @@ Platform operators can email **verified restaurant owners** a monthly “what is
 - Save SMTP + locale
 - See subscribed audience count
 - Compose subject + HTML body → queue send (~30 messages/minute via background worker)
+- **Send test email:** enter any real inbox address and send one wrapped preview (subject prefixed with `[TEST]`). Does not mail the owner audience. Blocks `example.com` (and similar reserved) addresses.
 
 ## API
 
@@ -27,6 +28,7 @@ Platform operators can email **verified restaurant owners** a monthly “what is
 | `GET`/`PUT` | `/platform/feature-digest/settings` | platform operator |
 | `GET` | `/platform/feature-digest/audience` | platform operator |
 | `GET`/`POST` | `/platform/feature-digest/campaigns` | platform operator |
+| `POST` | `/platform/feature-digest/test-send` | platform operator (one preview to `to_email`) |
 | `GET` | `/public/feature-digest/unsubscribe/{token}` | public HTML |
 
 ## Privacy

@@ -4256,7 +4256,15 @@
     "COL_SUBJECT": "Subject",
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
-    "LOAD_FAILED": "Daten konnten nicht geladen werden. Bitte erneut anmelden."
+    "LOAD_FAILED": "Daten konnten nicht geladen werden. Bitte erneut anmelden.",
+    "TEST_SEND_TITLE": "Test-E-Mail senden",
+    "TEST_SEND_HINT": "Sendet eine Vorschau an die eingegebene Adresse (nicht an alle Inhaber). Betreff beginnt mit [TEST].",
+    "TEST_EMAIL": "Test-Empfänger-E-Mail",
+    "TEST_SEND_BUTTON": "Test-E-Mail senden",
+    "TEST_EMAIL_REQUIRED": "Bitte eine Test-E-Mail eingeben.",
+    "TEST_SENT": "Test-E-Mail gesendet. Posteingang prüfen.",
+    "TEST_SEND_FAILED": "Test-E-Mail konnte nicht gesendet werden.",
+    "TEST_EMAIL_EXAMPLE_BLOCKED": "Keine example.com-Adressen; echte Inbox verwenden."
   },
   "MIGRATION_CSV": {
     "FILE": "CSV- oder TSV-Datei hochladen",

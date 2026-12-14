@@ -243,6 +243,18 @@ async function main() {
       throw new Error(`Delivery link label missing or untranslated: ${deliveryLabel}`);
     }
     console.log(`OK: tenant detail delivery link → ${deliveryHref}`);
+
+    await page.goto(`${BASE_URL}/platform/feature-digest`, {
+      waitUntil: 'networkidle0',
+      timeout: 30000,
+    });
+    await page.waitForSelector('[data-testid="digest-test-send"]', { timeout: 15000 });
+    const testEmailInput = await page.$('[data-testid="digest-test-email"]');
+    const testSendBtn = await page.$('[data-testid="digest-test-send-btn"]');
+    if (!testEmailInput || !testSendBtn) {
+      throw new Error('Feature digest test-email controls missing');
+    }
+    console.log('OK: feature digest test-email UI visible');
   } finally {
     await browser.close();
   }

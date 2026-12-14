@@ -3450,6 +3450,18 @@ export class ApiService {
     );
   }
 
+  sendPlatformFeatureDigestTest(body: {
+    to_email: string;
+    subject: string;
+    body_html: string;
+    body_text?: string;
+  }): Observable<{ ok: boolean; to_email: string; detail?: string | null }> {
+    return this.http.post<{ ok: boolean; to_email: string; detail?: string | null }>(
+      `${this.apiUrl}/platform/feature-digest/test-send`,
+      body
+    );
+  }
+
   getCourierOrders(): Observable<CourierOrderSummary[]> {
     return this.http.get<CourierOrderSummary[]>(`${this.apiUrl}/courier/orders`);
   }

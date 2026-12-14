@@ -120,12 +120,41 @@ import {
           <span>{{ 'PLATFORM_DIGEST.BODY_HTML' | translate }}</span>
           <textarea [(ngModel)]="bodyHtml" name="body_html" rows="10"></textarea>
         </label>
-        <button type="button" class="btn-primary" [disabled]="sending()" (click)="sendCampaign()">
-          {{ 'PLATFORM_DIGEST.SEND_NOW' | translate }}
-        </button>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" [disabled]="sending()" (click)="sendCampaign()">
+            {{ 'PLATFORM_DIGEST.SEND_NOW' | translate }}
+          </button>
+        </div>
         @if (sendMsg(); as qMsg) {
           <p class="flash">{{ qMsg | translate }}</p>
         }
+
+        <div class="test-send-box" data-testid="digest-test-send">
+          <h3>{{ 'PLATFORM_DIGEST.TEST_SEND_TITLE' | translate }}</h3>
+          <p class="hint">{{ 'PLATFORM_DIGEST.TEST_SEND_HINT' | translate }}</p>
+          <label class="full">
+            <span>{{ 'PLATFORM_DIGEST.TEST_EMAIL' | translate }}</span>
+            <input
+              type="email"
+              [(ngModel)]="testEmail"
+              name="test_email"
+              data-testid="digest-test-email"
+              autocomplete="email"
+            />
+          </label>
+          <button
+            type="button"
+            class="btn-secondary"
+            data-testid="digest-test-send-btn"
+            [disabled]="testingSend()"
+            (click)="sendTestEmail()"
+          >
+            {{ 'PLATFORM_DIGEST.TEST_SEND_BUTTON' | translate }}
+          </button>
+          @if (testMsg(); as tMsg) {
+            <p class="flash" [class.flash-error]="testMsgError()">{{ tMsg | translate }}</p>
+          }
+        </div>
       </section>
 
       <section class="digest-section">
@@ -157,7 +186,7 @@ import {
       </section>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Default,
   styles: [
     `
       .platform-page {
@@ -226,22 +255,53 @@ import {
         border-radius: 4px;
         font: inherit;
       }
-      .btn-primary {
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
         margin-top: 0.5rem;
-        background: #0b5fff;
-        color: #fff;
+      }
+      .btn-primary,
+      .btn-secondary {
+        margin-top: 0.5rem;
         border: none;
         border-radius: 4px;
         padding: 0.5rem 1rem;
         cursor: pointer;
+        font: inherit;
       }
-      .btn-primary:disabled {
+      .btn-primary {
+        background: #0b5fff;
+        color: #fff;
+      }
+      .btn-secondary {
+        background: #fff;
+        color: #0b5fff;
+        border: 1px solid #0b5fff;
+      }
+      .btn-primary:disabled,
+      .btn-secondary:disabled {
         opacity: 0.6;
         cursor: default;
+      }
+      .test-send-box {
+        margin-top: 1.25rem;
+        padding: 0.85rem 1rem;
+        border: 1px dashed #c5c5c5;
+        border-radius: 6px;
+        background: #fafafa;
+      }
+      .test-send-box h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+        font-weight: 600;
       }
       .flash {
         margin-top: 0.5rem;
         color: #0a7a32;
+      }
+      .flash-error {
+        color: #b00020;
       }
       .smtp-status {
         font-size: 0.9rem;
@@ -269,8 +329,11 @@ export class PlatformFeatureDigestComponent implements OnInit {
   loadError = signal<string | null>(null);
   savingSettings = signal(false);
   sending = signal(false);
+  testingSend = signal(false);
   settingsMsg = signal<string | null>(null);
   sendMsg = signal<string | null>(null);
+  testMsg = signal<string | null>(null);
+  testMsgError = signal(false);
   smtpConfigured = signal(false);
   smtpPasswordSet = signal(false);
 
@@ -284,6 +347,7 @@ export class PlatformFeatureDigestComponent implements OnInit {
   emailFromName = '';
   subject = '';
   bodyHtml = '';
+  testEmail = '';
 
   ngOnInit(): void {
     this.reload();
@@ -370,6 +434,48 @@ export class PlatformFeatureDigestComponent implements OnInit {
         error: () => {
           this.sending.set(false);
           this.sendMsg.set('PLATFORM_DIGEST.SEND_FAILED');
+        },
+      });
+  }
+
+  sendTestEmail(): void {
+    this.testMsg.set(null);
+    this.testMsgError.set(false);
+    const to = this.testEmail.trim();
+    if (!to || !to.includes('@')) {
+      this.testMsg.set('PLATFORM_DIGEST.TEST_EMAIL_REQUIRED');
+      this.testMsgError.set(true);
+      return;
+    }
+    if (!this.subject.trim() || !this.bodyHtml.trim()) {
+      this.testMsg.set('PLATFORM_DIGEST.SUBJECT_BODY_REQUIRED');
+      this.testMsgError.set(true);
+      return;
+    }
+    this.testingSend.set(true);
+    this.api
+      .sendPlatformFeatureDigestTest({
+        to_email: to,
+        subject: this.subject.trim(),
+        body_html: this.bodyHtml.trim(),
+      })
+      .subscribe({
+        next: () => {
+          this.testingSend.set(false);
+          this.testMsg.set('PLATFORM_DIGEST.TEST_SENT');
+          this.testMsgError.set(false);
+        },
+        error: (err) => {
+          this.testingSend.set(false);
+          this.testMsgError.set(true);
+          const detail = err?.error?.detail;
+          if (typeof detail === 'string' && /example\.com/i.test(detail)) {
+            this.testMsg.set('PLATFORM_DIGEST.TEST_EMAIL_EXAMPLE_BLOCKED');
+          } else if (err?.status === 503) {
+            this.testMsg.set('PLATFORM_DIGEST.SMTP_MISSING');
+          } else {
+            this.testMsg.set('PLATFORM_DIGEST.TEST_SEND_FAILED');
+          }
         },
       });
   }

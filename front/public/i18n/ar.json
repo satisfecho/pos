@@ -4225,7 +4225,15 @@
     "COL_SUBJECT": "Subject",
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
-    "LOAD_FAILED": "Could not load feature digest data. Please sign in again."
+    "LOAD_FAILED": "Could not load feature digest data. Please sign in again.",
+    "TEST_SEND_TITLE": "Send test email",
+    "TEST_SEND_HINT": "Send one wrapped preview to an address you type (does not email the owner audience). Subject is prefixed with [TEST].",
+    "TEST_EMAIL": "Test recipient email",
+    "TEST_SEND_BUTTON": "Send test email",
+    "TEST_EMAIL_REQUIRED": "Enter a test recipient email.",
+    "TEST_SENT": "Test email sent. Check that inbox.",
+    "TEST_SEND_FAILED": "Could not send test email.",
+    "TEST_EMAIL_EXAMPLE_BLOCKED": "Do not use example.com addresses; use a real inbox."
   },
   "MIGRATION_CSV": {
     "FILE": "Upload CSV or TSV file",

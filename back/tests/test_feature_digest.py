@@ -137,3 +137,44 @@ class TestFeatureDigestApi(PgClientTestCase):
         self.assertEqual(r.status_code, 201, r.text)
         self.assertEqual(r.json()["status"], "queued")
         self.assertGreaterEqual(r.json()["recipient_count"], 1)
+
+    @patch("app.email_service.send_email", new_callable=AsyncMock)
+    def test_test_send(self, mock_send):
+        mock_send.return_value = True
+        h = _platform_headers(self.operator)
+        self.client.put(
+            "/platform/feature-digest/settings",
+            headers=h,
+            json={
+                "smtp_user": "platform@amvara.de",
+                "smtp_password": "secret",
+                "email_from": "platform@amvara.de",
+            },
+        )
+        r = self.client.post(
+            "/platform/feature-digest/test-send",
+            headers=h,
+            json={
+                "to_email": "ralf.roeber@amvara.de",
+                "subject": "Preview digest",
+                "body_html": "<p>Hello preview</p>",
+            },
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertTrue(r.json()["ok"])
+        self.assertEqual(r.json()["to_email"], "ralf.roeber@amvara.de")
+        self.assertTrue(mock_send.await_count >= 1)
+        args, kwargs = mock_send.await_args
+        self.assertIn("[TEST]", args[1])
+        self.assertIn("Hello preview", args[2])
+
+        r = self.client.post(
+            "/platform/feature-digest/test-send",
+            headers=h,
+            json={
+                "to_email": "nobody@example.com",
+                "subject": "Nope",
+                "body_html": "<p>x</p>",
+            },
+        )
+        self.assertEqual(r.status_code, 400, r.text)

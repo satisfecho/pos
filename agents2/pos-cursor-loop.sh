@@ -34,6 +34,7 @@ CODE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/code-reviewer-preflight.sh"
 SECURITY_POLICE_PREFLIGHT="${REPO_ROOT}/scripts/security-police-preflight.sh"
 DEPENDABOT_STEWARD_PREFLIGHT="${REPO_ROOT}/scripts/dependabot-steward-preflight.sh"
 DEPENDABOT_STEWARD_LOCAL="${REPO_ROOT}/scripts/dependabot-steward.sh"
+DESIGN_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/design-review-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
@@ -108,7 +109,7 @@ cursor_agent_timeout_seconds_for() {
     handoff) mins="${AGENT_HANDOFF_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     closing) mins="${AGENT_CLOSING_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     committer) mins="${AGENT_COMMITTER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
-    log|marketing|enhancement|upstream|blog|console|code-review|security-police|dependabot) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
+    log|marketing|enhancement|upstream|blog|console|code-review|security-police|dependabot|design-review) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
     *) mins="${AGENT_CURSOR_TIMEOUT_MINUTES:-25}" ;;
   esac
   echo $((mins * 60))
@@ -598,6 +599,8 @@ committer_paths_all_local_stamp_allowlist() {
       agents2/017-dependabot-steward/time-of-last-review.txt) ;;
       agents2/017-dependabot-steward/last-scan.json) ;;
       agents2/017-dependabot-steward/last-actions.json) ;;
+      agents2/018-design-reviewer/time-of-last-review.txt) ;;
+      agents2/018-design-reviewer/last-scan.json) ;;
       *) return 1 ;;
     esac
   done < <(committer_changed_paths)
@@ -643,6 +646,8 @@ non_stamp_dirty_path_count() {
       agents2/017-dependabot-steward/time-of-last-review.txt) continue ;;
       agents2/017-dependabot-steward/last-scan.json) continue ;;
       agents2/017-dependabot-steward/last-actions.json) continue ;;
+      agents2/018-design-reviewer/time-of-last-review.txt) continue ;;
+      agents2/018-design-reviewer/last-scan.json) continue ;;
     esac
     n=$((n + 1))
   done < <(committer_changed_paths)
@@ -1418,6 +1423,94 @@ Then follow 017-dependabot-steward.md. Work ONLY on Dependabot PRs. Prefer @depe
   fi
 }
 
+# G018_* set by scripts/design-review-preflight.sh
+prepare_018_preflight_context() {
+  local ctx="$1"
+  G018_OK=0
+  G018_DAILY_DUE=0
+  G018_OPEN_DESIGN_ISSUES=0
+  G018_SKIP_OPEN=0
+  G018_SURFACE_ID=""
+  G018_SURFACE_PATH=""
+  G018_SURFACE_AUTH=""
+  G018_SURFACE_VIEWPORT=""
+  if [[ ! -f "$DESIGN_REVIEW_PREFLIGHT" ]]; then
+    echo "G018 preflight script missing: $DESIGN_REVIEW_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" bash "$DESIGN_REVIEW_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      G018_OK=*) eval "$line" 2>/dev/null || true ;;
+      G018_DAILY_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G018_OPEN_DESIGN_ISSUES=*) eval "$line" 2>/dev/null || true ;;
+      G018_SKIP_OPEN=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_ID=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_PATH=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_AUTH=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_VIEWPORT=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G018_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_018_cursor_agent() {
+  if [[ "${AGENT_DESIGN_REVIEWER_ALWAYS:-0}" == "1" ]]; then
+    [[ "${G018_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  fi
+  [[ "${AGENT_018_SKIP_PREFLIGHT:-0}" == "1" ]] && {
+    [[ "${G018_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${G018_OK:-0}" != "1" ]] && return 1
+  [[ "${G018_SKIP_OPEN:-0}" == "1" ]] && return 1
+  [[ "${G018_DAILY_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_design_reviewer() {
+  echo "-----> design reviewer (018) <----"
+  apply_agent_loop_mode
+  if is_prod_ops_mode; then
+    echo "----- design reviewer (018) (skip: prod-ops)"
+    return 0
+  fi
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/018-latest-context.txt"
+  prepare_018_preflight_context "$ctx"
+  echo "----- 018 preflight digest: $ctx (surface=${G018_SURFACE_ID:-?} path=${G018_SURFACE_PATH:-?} due=${G018_DAILY_DUE:-0})"
+  if [[ "${G018_SKIP_OPEN:-0}" == "1" ]]; then
+    echo "----- design reviewer (018) (skip: ${G018_OPEN_DESIGN_ISSUES:-?} open design-review issue(s))"
+    echo "----- Override only with AGENT_018_ALLOW_WITH_OPEN=1"
+    return 0
+  fi
+  if should_run_018_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- design reviewer (018) (skip: cursor-agent not on PATH)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- design reviewer (018) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 018: Read the preflight digest first (absolute path): $ctx
+Then follow 018-design-reviewer.md. Today's surface is ${G018_SURFACE_ID} at ${G018_SURFACE_PATH} (auth=${G018_SURFACE_AUTH}, viewport=${G018_SURFACE_VIEWPORT}). Run front/scripts/test-design-review-surface.mjs with those env vars. File at most 2 design-review issues or stamp CLEAN. Do not create FEAT files. Stamp agents2/018-design-reviewer/time-of-last-review.txt. Do your job."
+    run_agent "design reviewer (018)" \
+      "true" \
+      "018-design-reviewer.md" \
+      "$msg" \
+      "design-review"
+  else
+    if [[ "${G018_DAILY_DUE:-0}" != "1" ]]; then
+      echo "----- design reviewer (018) (skip: daily not due; hours since stamp)"
+    else
+      echo "----- design reviewer (018) (skip: preflight not OK)"
+    fi
+    echo "----- Override: AGENT_DESIGN_REVIEWER_ALWAYS=1 or AGENT_018_SKIP_PREFLIGHT=1"
+  fi
+}
+
 step_feat() {
   if ! any_root_task_glob 'FEAT-*.md'; then
     echo "----- feature coding (FEAT) (skip: no FEAT-*.md — no sync, no agent)"
@@ -1690,6 +1783,7 @@ run_full_cycle() {
   run_step "015 code reviewer" step_code_reviewer
   run_step "016 security police" step_security_police
   run_step "017 dependabot steward" step_dependabot_steward
+  run_step "018 design reviewer" step_design_reviewer
   run_step "006b feat stale-reject" step_feat_stale_reject
   local i=0
   local has_feat has_actionable_feat
@@ -1752,6 +1846,7 @@ Usage: $(basename "$0") [COMMAND]
     code-review, code, 015   Weekly senior code review → code-review issues (skip if any open)
     security-police, security, 016  Weekly security police → security-police issues (skip if any open)
     dependabot, dependabot-steward, 017  Dependabot PR steward (rebase comments + optional cursor; no issues)
+    design-review, design, 018  Daily rotating design review → design-review issues (skip if any open)
     feat, feature   Feature coder (FEAT-*.md in agents2/tasks/)
     feat-stale-reject, stale-reject, 006b  Reject waiting FEATs with no human reply ≥ AGENT_FEAT_WAITING_REJECT_DAYS
     coder           Coder (NEW-*.md or WIP-*.md; prompt agents2/002-coder/CODER.md)
@@ -1796,7 +1891,7 @@ Environment:
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32; deploy poll + prod checks).
   AGENT_FEAT_TIMEOUT_MINUTES       Feature coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
   AGENT_CODER_TIMEOUT_MINUTES      Main coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
-  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 / 013 / 014 / 015 / 016 / 017 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
+  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 / 013 / 014 / 015 / 016 / 017 / 018 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
   AGENT_DEPENDABOT_STEWARD         If 0, skip 017 entirely (default: 1).
   AGENT_DEPENDABOT_STEWARD_ALWAYS  If 1, always invoke 017 cursor-agent when open Dependabot PRs exist.
   AGENT_017_SKIP_PREFLIGHT         If 1, always invoke 017 cursor (after local steward).
@@ -1804,6 +1899,9 @@ Environment:
   AGENT_017_REBASE_COOLDOWN_HOURS  Min hours between @dependabot rebase on the same PR (default: 24).
   AGENT_017_CURSOR_INTERVAL_HOURS  Min hours between optional failed-CI cursor passes (default: 24).
   AGENT_017_CURSOR_ON_FAILED_CI    If 1, also wake 017 cursor about daily when Dependabot CI is red (default: 0; stuck conflicts still wake cursor).
+  AGENT_DESIGN_REVIEWER_ALWAYS     If 1, always invoke 018 cursor-agent (still skips when open design-review issues).
+  AGENT_018_SKIP_PREFLIGHT         If 1, always invoke 018 (legacy always-run; still respects open-issue skip).
+  AGENT_018_ALLOW_WITH_OPEN        If 1, allow 018 even when open design-review issues exist.
   AGENT_UPSTREAM_MONITOR_ALWAYS  If 1, always invoke 011 cursor-agent.
   AGENT_011_SKIP_PREFLIGHT         If 1, always invoke 011 (legacy always-run).
   AGENT_WEEKLY_BLOG_ALWAYS         If 1, always invoke 013 cursor-agent.
@@ -1831,7 +1929,7 @@ Docker / app stack: start separately from repo root with ./run.sh -dev
 
 Git: FEAT/NEW-WIP/tester/closing/committer run scripts/git-sync-development.sh only when that step has work (queue or uncommitted changes). 001 syncs when its gate opens.
 
-Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 016-security-police.md, 017-dependabot-steward.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
+Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 016-security-police.md, 017-dependabot-steward.md, 018-design-reviewer.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
 EOF
 }
 
@@ -1850,6 +1948,7 @@ if [[ -n "${1:-}" ]]; then
     code-review | code | 015) step_code_reviewer ;;
     security-police | security | 016) step_security_police ;;
     dependabot | dependabot-steward | 017) step_dependabot_steward ;;
+    design-review | design | 018) step_design_reviewer ;;
     feat | feature) step_feat ;;
     feat-stale-reject | stale-reject | 006b) step_feat_stale_reject ;;
     coder) step_coder ;;

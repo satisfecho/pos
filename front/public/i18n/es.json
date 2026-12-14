@@ -4256,7 +4256,15 @@
     "COL_SUBJECT": "Subject",
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
-    "LOAD_FAILED": "No se pudieron cargar los datos. Vuelve a iniciar sesión."
+    "LOAD_FAILED": "No se pudieron cargar los datos. Vuelve a iniciar sesión.",
+    "TEST_SEND_TITLE": "Enviar correo de prueba",
+    "TEST_SEND_HINT": "Envía una vista previa a la dirección que indiques (no a todos los propietarios). El asunto lleva el prefijo [TEST].",
+    "TEST_EMAIL": "Email de prueba",
+    "TEST_SEND_BUTTON": "Enviar correo de prueba",
+    "TEST_EMAIL_REQUIRED": "Introduce un email de prueba.",
+    "TEST_SENT": "Correo de prueba enviado. Revisa la bandeja.",
+    "TEST_SEND_FAILED": "No se pudo enviar el correo de prueba.",
+    "TEST_EMAIL_EXAMPLE_BLOCKED": "No uses example.com; usa una bandeja real."
   },
   "MIGRATION_CSV": {
     "FILE": "Subir archivo CSV o TSV",

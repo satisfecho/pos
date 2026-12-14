@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.90] - 2026-12-14
+
+### Added
+
+- **Agent 018 daily design reviewer:** Rotates one UI surface per day (landing, public menu, delivery, book, platform, waiter, …) via `config/design-review-surfaces.json`. Files `design-review` issues for overlap / oversized sticky chrome. See `docs/agent-loop.md`.
+- **Platform feature digest test email:** On `/platform/feature-digest`, operators can enter a recipient and send one wrapped `[TEST]` preview without mailing the owner audience.
+
 ## [2.3.89] - 2026-12-14
 
 ### Fixed

@@ -60,6 +60,21 @@ class FeatureDigestCampaignCreate(BaseModel):
     send_now: bool = True
 
 
+class FeatureDigestTestSend(BaseModel):
+    """One-off preview email to a manually entered address (not the owner audience)."""
+
+    to_email: str = Field(min_length=3, max_length=320)
+    subject: str = Field(min_length=1, max_length=digest_svc.MAX_SUBJECT_LEN)
+    body_html: str = Field(min_length=1, max_length=digest_svc.MAX_BODY_LEN)
+    body_text: str | None = Field(default=None, max_length=digest_svc.MAX_BODY_LEN)
+
+
+class FeatureDigestTestSendResult(BaseModel):
+    ok: bool
+    to_email: str
+    detail: str | None = None
+
+
 class FeatureDigestCampaignPublic(BaseModel):
     id: int
     subject: str
@@ -165,6 +180,73 @@ def list_feature_digest_campaigns(
         .limit(50)
     ).all()
     return [_campaign_public(c) for c in rows]
+
+
+def _validate_test_recipient(raw: str) -> str:
+    email = (raw or "").strip().lower()
+    if not email or "@" not in email or "." not in email.split("@")[-1]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Enter a valid email address",
+        )
+    # RFC 2606 reserved - never use as a real send target in this product.
+    domain = email.rsplit("@", 1)[-1]
+    if domain in ("example.com", "example.org", "example.net") or domain.endswith(
+        ".example"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Do not use example.com (or similar reserved) addresses; use a real inbox",
+        )
+    return email
+
+
+@router.post(
+    "/feature-digest/test-send",
+    response_model=FeatureDigestTestSendResult,
+)
+async def send_feature_digest_test(
+    body: FeatureDigestTestSend,
+    session: Annotated[Session, Depends(get_session)],
+    _: Annotated[models.User, Depends(_require_platform_operator)],
+) -> FeatureDigestTestSendResult:
+    """Send one wrapped digest preview to a manually entered address."""
+    from app import email_service as email_svc
+    from app.newsletter_html import plain_fallback
+
+    to_email = _validate_test_recipient(body.to_email)
+    if not digest_svc.platform_smtp_configured(session):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Platform SMTP is not configured",
+        )
+    mail_row = digest_svc.get_or_create_mail_settings(session)
+    lang = digest_svc.normalize_locale(mail_row.locale)
+    # Preview uses a non-functional placeholder unsubscribe (not a real user token).
+    unsub_href = digest_svc.unsubscribe_url("test-preview-token")
+    html_doc = digest_svc.wrap_digest_html(
+        body.body_html.strip(), unsubscribe_href=unsub_href, lang=lang
+    )
+    text = plain_fallback(body.body_html, body.body_text)
+    text = f"{text}\n\nUnsubscribe (preview link): {unsub_href}"
+    subject = body.subject.strip()
+    if not subject.lower().startswith("[test]"):
+        subject = f"[TEST] {subject}"
+    smtp_cfg = digest_svc.platform_smtp_config(session)
+    ok = await email_svc.send_email(
+        to_email,
+        subject,
+        html_doc,
+        text_content=text,
+        smtp_cfg=smtp_cfg,
+    )
+    if not ok:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="SMTP send failed",
+        )
+    logger.info("platform feature digest test-send ok to=%s", to_email)
+    return FeatureDigestTestSendResult(ok=True, to_email=to_email)
 
 
 @router.post(
