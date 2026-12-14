@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Slice 9b of the main.py reduction: staff catalog, providers, and tenant-products HTTP moved out of main.py.
+- **What was done:** Added `catalog_routes.py`, `providers_routes.py`, and `tenant_product_routes.py`; wired via `include_router`; left product/provider image uploads in `main.py`; docs inventory marks 9b done (~16,820 lines).
+- **What was tested:** Domain pytest 43 passed; `/api/health` 200; OpenAPI catalog/providers/tenant-products paths present; docs 9b gate - overall PASS.
+- **Delivery:** partial
+- **Follow-ups:** Created follow-up: #633
+- **Why closed:** Slice 9b acceptance passed; remaining plan work (tables + table session #10+) linked on open issue #633 (partial-close gate).
+- **Closed at (UTC):** 2026-12-14 21:37
+---
+
 # Follow-up #631: extract main.py catalog / providers / tenant-products (slice 9b)
 
 ## GitHub Issues
@@ -67,3 +79,30 @@ Expect: all pass (coder saw 26 + 17 passed across two runs).
 4. Docs: `docs/0124-reduce-main-py-size.md` marks slice 9b done and lists the new modules.
 
 5. No frontend change; no handbook screenshots required (backend refactor only).
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T21:35:53Z start; finished 2026-12-14T21:36:12Z. Log window: ~15m on `pos-back` / `pos-front`.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml` (amvara3-style stack; HAProxy `127.0.0.1:14202`). Branch `development` @ `cd7ed5a5b`. `BASE_URL=http://127.0.0.1:14202` for HTTP checks.
+3. **What was tested:** Domain pytest for catalog/providers/tenant-products surface; `/api/health`; OpenAPI presence of moved paths; docs inventory for slice 9b; route modules wired in `main.py`.
+4. **Results:**
+   - Domain pytest (9 files): **PASS** - `43 passed, 2 warnings in 12.09s`.
+   - Health `GET /api/health`: **PASS** - HTTP 200 `{"status":"ok"}`.
+   - OpenAPI paths (`/catalog`, `/catalog/categories`, `/catalog/{catalog_id}`, `/providers`, `/providers/{provider_id}`, `/providers/{provider_id}/products`, `/tenant-products`, `/tenant-products/{tenant_product_id}`): **PASS** - all present in `/api/openapi.json`.
+   - Docs `docs/0124-reduce-main-py-size.md` marks 9b done + new modules: **PASS** - status/inventory/ninth-slice sections name `catalog_routes` / `providers_routes` / `tenant_product_routes`.
+   - Modules + `include_router` wiring: **PASS** - three files present; `main.py` lines 952-954 include routers; `main.py` ~16820 lines.
+5. **Overall:** **PASS**
+6. **Delivery:** **complete**
+7. **Product owner feedback:** Slice 9b landed cleanly: staff catalog, providers, and tenant-products live in dedicated routers with no behaviour regressions in the domain suite. Health and OpenAPI still expose the same paths. Safe to close and let the normal promote cadence take the refactor.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/api/openapi.json`
+9. **Relevant log excerpts:**
+```
+INFO:     172.23.0.7:49908 - "GET /health HTTP/1.1" 200 OK
+2026-12-14 21:35:59,747 - pos.access - INFO - ... method=GET path=/openapi.json status=200 ...
+WARNING:  WatchFiles detected changes in 'app/catalog_routes.py'. Reloading...
+WARNING:  WatchFiles detected changes in 'app/providers_routes.py'. Reloading...
+...........................................  [100%]
+43 passed, 2 warnings in 12.09s
+```
