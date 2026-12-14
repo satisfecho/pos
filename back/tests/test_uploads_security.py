@@ -71,6 +71,36 @@ class TestUploadsSecurity(PgClientTestCase):
         r_ok = self.client.get("/uploads/999001/header/ok.png")
         self.assertEqual(r_ok.status_code, 200, r_ok.text)
 
+    def test_provider_product_path_rejects_traversal(self) -> None:
+        """Provider product serve must not follow ../ token/filename parts (code-scanning:#11)."""
+        token = "11111111-1111-1111-1111-111111111111"
+        product_dir = UPLOADS_DIR / "providers" / token / "products"
+        product_dir.mkdir(parents=True, exist_ok=True)
+        (product_dir / "ok.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        self.addCleanup(shutil.rmtree, UPLOADS_DIR / "providers" / token, ignore_errors=True)
+
+        r = self.client.get(
+            "/uploads/providers/"
+            + quote("../etc", safe="")
+            + "/products/"
+            + quote("passwd", safe="")
+        )
+        self.assertIn(r.status_code, (404, 400), r.text)
+
+        r2 = self.client.get(
+            f"/uploads/providers/{token}/products/" + quote("../ok.png", safe="")
+        )
+        self.assertIn(r2.status_code, (404, 400), r2.text)
+
+        ok = _safe_uploads_filename("ok.png")
+        safe_token = _safe_uploads_filename(token)
+        path = _resolved_under_uploads("providers", safe_token, "products", ok)
+        self.assertTrue(path.is_file())
+        self.assertTrue(path.is_relative_to(UPLOADS_DIR.resolve()))
+
+        r_ok = self.client.get(f"/uploads/providers/{token}/products/ok.png")
+        self.assertEqual(r_ok.status_code, 200, r_ok.text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -875,16 +875,16 @@ def serve_tenant_header_background(tenant_id: int, filename: str):
 # Serve provider product images via explicit route (StaticFiles often 404s on nested paths behind a proxy)
 @app.get("/uploads/providers/{provider_token}/products/{filename}", include_in_schema=False)
 def serve_provider_product_image(provider_token: str, filename: str):
-    """Serve a provider product image. Filename must be a single path component (no slashes)."""
-    if "/" in filename or "\\" in filename or filename.startswith("."):
-        raise HTTPException(status_code=404, detail="Invalid filename")
-    path = UPLOADS_DIR / "providers" / provider_token / "products" / filename
+    """Serve a provider product image. Token and filename must be single path components (no slashes)."""
+    safe_token = _safe_uploads_filename(provider_token)
+    safe = _safe_uploads_filename(filename)
+    path = _resolved_under_uploads("providers", safe_token, "products", safe)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Image not found")
-    is_svg = filename.lower().endswith(".svg")
+    is_svg = safe.lower().endswith(".svg")
     return FileResponse(
         path,
-        headers=_uploads_media_headers(is_svg=is_svg, download_name=filename),
+        headers=_uploads_media_headers(is_svg=is_svg, download_name=safe),
     )
 
 
