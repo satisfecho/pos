@@ -139,7 +139,7 @@
     "@angular/router": "22.3.3",
     "@angular/ssr": "22.3.1",
     "@ngx-translate/core": "16.0.4",
-    "@ngx-translate/http-loader": "16.0.1",
+    "@ngx-translate/http-loader": "18.1.0",
     "ag-grid-angular": "35.0.0",
     "ag-grid-community": "35.0.0",
     "angularx-qrcode": "22.0.1",
