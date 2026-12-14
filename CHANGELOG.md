@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.95] - 2026-12-14
+
+### Changed
+
+- **Loyalty HTTP moved out of `main.py` (#624):** Staff `/loyalty/*` and public loyalty/passkit routes now live in `loyalty_routes.py` (same paths and auth). Order-linked loyalty membership/redeem stay in `main.py`. Continues the #601 size-reduction plan (slice 2).
+
 ## [2.3.94] - 2026-12-14
 
 ### Fixed
