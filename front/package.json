@@ -131,7 +131,7 @@
   "dependencies": {
     "@angular/common": "22.3.0",
     "@angular/compiler": "22.3.0",
-    "@angular/core": "22.3.0",
+    "@angular/core": "22.3.3",
     "@angular/forms": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "@angular/platform-server": "22.3.0",
