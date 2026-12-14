@@ -25,9 +25,9 @@ Staff must confirm opt-in (`consent_confirmed`) before a campaign is queued. The
 When `PUBLIC_APP_BASE_URL` (and optional `ROOT_PATH`) is set:
 
 - **Opens:** 1×1 pixel at `/public/newsletter/o/{tracking_token}`
-- **Clicks:** redirect at `/public/newsletter/c/{tracking_token}?u=<http(s) url>`
+- **Clicks:** redirect at `/public/newsletter/c/{tracking_token}?u=<http(s) url>&s=<hmac>`
 
-Tokens are opaque (no email in the URL). Only `http`/`https` destinations are allowed for click redirects.
+Tokens are opaque (no email in the URL). Click redirects require a valid recipient token and an HMAC (`s`) over `token` + canonical `http`/`https` URL (signed at send time with `SECRET_KEY`) so the endpoint cannot be abused as an open redirect.
 
 ## Staff API (auth)
 

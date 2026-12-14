@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.98] - 2026-12-14
+
+### Fixed
+
+- **Newsletter click redirect requires HMAC + known recipient (code-scanning:#5):** Public `/public/newsletter/c/{token}` no longer redirects on an unsigned `u` query alone (`py/url-redirection`). Links get `s=<hmac>` at send time; only `http`/`https` canonical URLs with a valid signature and recipient token redirect.
+
 ## [2.3.97] - 2026-12-14
 
 ### Fixed
