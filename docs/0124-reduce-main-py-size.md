@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-7 shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-8 shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -13,8 +13,9 @@
 | `main.py` lines (after translations / i18n slice) | ~19,736 |
 | `main.py` lines (after taxes / IVA slice) | ~19,576 |
 | `main.py` lines (after floors slice) | ~19,278 |
-| `@app.*` route handlers still in `main.py` | ~241 after floors extraction |
-| Already extracted `*_routes.py` / routers | ~26 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, `tax_routes`, `floor_routes`, …) |
+| `main.py` lines (after schedule / working plan slice) | ~18,382 |
+| `@app.*` route handlers still in `main.py` | ~230 after schedule extraction |
+| Already extracted `*_routes.py` / routers | ~27 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, `tax_routes`, `floor_routes`, `schedule_routes`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -28,7 +29,7 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Tenant settings | ~1,735 lines | Large surface; many sub-resources |
 | Public tenants / resolve / waiting-list public | ~1,440 lines | Host resolve, public tenant payloads |
 | Public shared table draft cart | ~1,210 lines | Redis cart + order create path |
-| Schedule (working plan) | ~895 lines | |
+| Schedule (working plan) | done → `schedule_routes.py` | Staff `/schedule` CRUD, export, planned-vs-actual, compliance |
 | Tables | ~851 lines | with-status, PIN, activate |
 | Products (staff) | ~770 lines | |
 | Club loyalty HTTP | done → `loyalty_routes.py` | Staff `/loyalty` + public loyalty/passkit; order-linked redeem still in `main` |
@@ -80,7 +81,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | **Done** (~110 lines) |
 | 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | **Done** (~160 lines) |
 | 7 | Floors | `floor_routes.py` | Bounded | **Done** (~300 lines incl. write helpers) |
-| 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | ~895 lines |
+| 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | **Done** (~895 lines) |
 | 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | multi-slice |
 | 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | ~1,100 lines |
 | 11 | Public menu + draft cart + call waiter | `public_menu_routes.py` | High traffic; extract after helpers stabilize | ~1,900 lines |
@@ -139,8 +140,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** Public bookable-floor helpers (`_bookable_floors_for_public`, seating preference matching) stay in `main.py` for reservations / public book.
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_delete_floor_api.py tests/test_floor_decorations.py tests/test_floor_surcharge.py -q` and `curl` `/health`; spot-check OpenAPI `/floors` paths.
 
+## Eighth slice (#630)
+
+- **Moved:** `GET/POST /schedule`, `GET/PUT/DELETE /schedule/{shift_id}`, `POST /schedule/bulk`, `POST /schedule/copy-week`, `GET /schedule/notification`, `GET /schedule/export`, `GET /schedule/plan-users`, `GET /schedule/planned-vs-actual` (+ export), `GET /schedule/compliance-summary` into `back/app/schedule_routes.py` (helpers moved with the slice).
+- **Wired:** `app.include_router(schedule_router, prefix="/schedule", tags=["Schedule"])`.
+- **Unchanged:** Tenant opening-hours schedule (`/tenant/opening-hours/schedule*`) stays in `main.py`; attendance / work-session clock routes stay elsewhere.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_schedule_auth.py tests/test_schedule_bulk.py tests/test_schedule_copy_week.py tests/test_schedule_export.py -q` and `curl` `/health`; spot-check OpenAPI `/schedule` paths.
+
 ## Follow-ups
 
-- Next ordered slice: schedule / working plan (#8 in table). Open a GitHub follow-up issue when closing #629 if only this slice lands (see #623 partial-close gate).
+- Next ordered slice: staff products / catalog / providers (#9 in table). Open a GitHub follow-up issue when closing #630 if only this slice lands (see #623 partial-close gate).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.

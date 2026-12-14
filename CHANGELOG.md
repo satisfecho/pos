@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.109] - 2026-12-14
+
+### Changed
+
+- **Schedule / working plan HTTP moved out of `main.py` (#630):** `/schedule` list, shift CRUD, bulk, copy-week, notification, export, plan-users, planned-vs-actual (+ export), and compliance-summary now live in `schedule_routes.py` (same paths and permission gates). Tenant opening-hours schedule and attendance clock routes stay in `main.py`. Continues the #601 size-reduction plan (slice 8).
+
 ## [2.3.108] - 2026-12-14
 
 ### Fixed
