@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.116] - 2026-12-14
+
+### Changed
+
+- **Public menu / draft cart / call waiter HTTP moved out of `main.py` (#634):** `GET /menu/{table_token}`, draft cart CRUD, current order / invoice-email / order-history / create order, request-payment, and call-waiter now live in `public_menu_routes.py` with shared tax/geo/price helpers in `public_menu_helpers.py` (same paths and rate limits). Public order-item modify and `/internal/validate-table` stay in `main.py`. Continues the #601 size-reduction plan (slice 11).
+
 ## [2.3.115] - 2026-12-14
 
 ### Changed
