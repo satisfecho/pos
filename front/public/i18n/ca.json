@@ -1877,7 +1877,8 @@
     "MONTH_10": "Octubre",
     "MONTH_11": "Novembre",
     "MONTH_12": "Desembre",
-    "SMS_CONSENT_DEFAULT": "Accepto rebre SMS de màrqueting ocasionals d'aquest restaurant (et pots donar de baixa en qualsevol moment)."
+    "SMS_CONSENT_DEFAULT": "Accepto rebre SMS de màrqueting ocasionals d'aquest restaurant (et pots donar de baixa en qualsevol moment).",
+    "YOUR_NAME": "El teu nom"
   },
   "FEEDBACK": {
     "TITLE": "Com ha anat la vostra visita?",

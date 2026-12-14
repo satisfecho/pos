@@ -1929,7 +1929,8 @@
     "MONTH_10": "October",
     "MONTH_11": "November",
     "MONTH_12": "December",
-    "SMS_CONSENT_DEFAULT": "I agree to receive occasional marketing SMS from this restaurant (you can unsubscribe anytime)."
+    "SMS_CONSENT_DEFAULT": "I agree to receive occasional marketing SMS from this restaurant (you can unsubscribe anytime).",
+    "YOUR_NAME": "Your name"
   },
   "FEEDBACK": {
     "TITLE": "How was your visit?",

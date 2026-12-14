@@ -1877,7 +1877,8 @@
     "MONTH_10": "十月",
     "MONTH_11": "十一月",
     "MONTH_12": "十二月",
-    "SMS_CONSENT_DEFAULT": "我同意接收该餐厅的偶尔营销短信（可随时退订）。"
+    "SMS_CONSENT_DEFAULT": "我同意接收该餐厅的偶尔营销短信（可随时退订）。",
+    "YOUR_NAME": "您的姓名"
   },
   "FEEDBACK": {
     "TITLE": "本次用餐体验如何？",

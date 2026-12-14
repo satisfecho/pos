@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **Public book form Spanish name label:** Guest booking uses **Tu nombre** (`BOOK.YOUR_NAME`) instead of staff wording **Nombre del cliente**.
+
 ## [2.3.90] - 2026-12-14
 
 ### Added

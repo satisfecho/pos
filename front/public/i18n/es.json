@@ -1734,7 +1734,8 @@
     "BIRTHDAY_HINT": "Solo mes y día — no pedimos el año de nacimiento.",
     "BIRTHDAY_CONSENT_DEFAULT": "Acepto que el restaurante use mi cumpleaños para mensajes de marketing.",
     "BIRTHDAY_INCOMPLETE": "Elige mes y día del cumpleaños, o deja ambos vacíos.",
-    "SMS_CONSENT_DEFAULT": "Acepto recibir SMS de marketing ocasionales de este restaurante (puedes darte de baja en cualquier momento)."
+    "SMS_CONSENT_DEFAULT": "Acepto recibir SMS de marketing ocasionales de este restaurante (puedes darte de baja en cualquier momento).",
+    "YOUR_NAME": "Tu nombre"
   },
   "FEEDBACK": {
     "TITLE": "¿Cómo fue tu visita?",

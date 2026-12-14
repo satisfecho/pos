@@ -1734,7 +1734,8 @@
     "MONTH_10": "Octobre",
     "MONTH_11": "Novembre",
     "MONTH_12": "Décembre",
-    "SMS_CONSENT_DEFAULT": "J'accepte de recevoir occasionnellement des SMS marketing de ce restaurant (désinscription possible à tout moment)."
+    "SMS_CONSENT_DEFAULT": "J'accepte de recevoir occasionnellement des SMS marketing de ce restaurant (désinscription possible à tout moment).",
+    "YOUR_NAME": "Votre nom"
   },
   "RESERVATIONS": {
     "TITLE": "Réservations",

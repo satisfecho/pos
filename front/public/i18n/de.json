@@ -1477,7 +1477,8 @@
     "MONTH_10": "Oktober",
     "MONTH_11": "November",
     "MONTH_12": "Dezember",
-    "SMS_CONSENT_DEFAULT": "Ich bin damit einverstanden, gelegentliche Marketing-SMS von diesem Restaurant zu erhalten (Abmeldung jederzeit möglich)."
+    "SMS_CONSENT_DEFAULT": "Ich bin damit einverstanden, gelegentliche Marketing-SMS von diesem Restaurant zu erhalten (Abmeldung jederzeit möglich).",
+    "YOUR_NAME": "Dein Name"
   },
   "FEEDBACK": {
     "TITLE": "Wie war Ihr Besuch?",
