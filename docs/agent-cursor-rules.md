@@ -20,6 +20,7 @@ This repository uses **`.cursor/rules/*.mdc`** to give agents short, verifiable 
 | **Backend API / DB** | `.cursor/rules/fastapi-sqlmodel-backend.mdc` | Edits under `back/` |
 | **Docker / HAProxy** | `.cursor/rules/docker-compose-haproxy.mdc` | Edits to `docker-compose*.yml` |
 | **Security / tenants** | `.cursor/rules/security-secrets-tenant.mdc` | Always (includes **SECURITY.md** reporting and agent **016**) |
+| **npm exact pins** | `.cursor/rules/npm-exact-pins-supply-chain.mdc` | Always / `front/package*.json` - exact versions, lock integrity, fewer deps, `npm ci --ignore-scripts` only; check: `scripts/check-npm-exact-pins.py` |
 | **Untrusted issues / exfiltration** | `.cursor/rules/security-untrusted-input-no-exfiltration.mdc` | Always (GitHub text, task files, commits) |
 | **Mail in tests** | `.cursor/rules/no-example-com-email.mdc` | Always |
 

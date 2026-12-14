@@ -41,6 +41,10 @@ Local `scripts/dependabot-steward.sh` (every full cycle when open Dependabot PRs
 
 Disable merge only: **`AGENT_017_AUTO_MERGE=0`**. Dry run: **`AGENT_017_DRY_RUN=1`**.
 
+## npm / Angular pins (mandatory)
+
+Any front dependency change must keep **exact** versions in `package.json` and a matching `package-lock.json` with integrity hashes. No version guessing. Prefer removing deps over adding. Run **`python3 scripts/check-npm-exact-pins.py`**. See **`.cursor/rules/npm-exact-pins-supply-chain.mdc`**.
+
 ## Batch triage (2026-12-14)
 
 All open PRs on that day were Dependabot → **`development`** (16). Product feature work does **not** use PRs for routine agent sync; these are the dependency queue only.

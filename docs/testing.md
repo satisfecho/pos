@@ -1039,6 +1039,8 @@ When adding ngx-translate keys, every shipped locale under `front/public/i18n/*.
 
 ```bash
 python3 scripts/check-i18n-locale-parity.py
+# Front npm exact pins (no ^/~; lock matches package.json):
+#   python3 scripts/check-npm-exact-pins.py
 # Sample more missing paths: python3 scripts/check-i18n-locale-parity.py --sample 20
 # Report drift without failing (optional CI / loop soft mode):
 #   I18N_PARITY_WARN_ONLY=1 python3 scripts/check-i18n-locale-parity.py
