@@ -126,25 +126,80 @@ async function main() {
       await page.waitForSelector('[data-testid="tenants-grid"] a.tenant-link', { timeout: 10000 });
     }
 
-    // Prefer clicking the AG Grid cell (not only the <a>) so cellClicked handlers stay covered (#619).
-    const nameCellClicked = await page.evaluate(() => {
-      const cells = [
-        ...document.querySelectorAll(
-          '[data-testid="tenants-grid"] .ag-center-cols-container .ag-row .ag-cell',
-        ),
-      ];
-      const nameCell = cells.find((c) => c.querySelector('a.tenant-link'));
-      if (!nameCell) return false;
-      nameCell.click();
+    // Owner mailto + Menu (new tab) + Details (#619) before navigating away via Name.
+    const ownerHref = await page.$eval(
+      '[data-testid="tenants-grid"] a.owner-link',
+      (el) => el.getAttribute('href') || '',
+    );
+    if (!ownerHref.startsWith('mailto:')) {
+      throw new Error(`Owner link should be mailto:, got: ${ownerHref}`);
+    }
+    const ownerPathBefore = await page.evaluate(() => window.location.pathname);
+    await page.evaluate(() => {
+      document.querySelector('[data-testid="tenants-grid"] a.owner-link')?.closest('.ag-cell')?.click();
+    });
+    await new Promise((r) => setTimeout(r, 300));
+    const ownerPathAfter = await page.evaluate(() => window.location.pathname);
+    if (ownerPathAfter !== ownerPathBefore) {
+      throw new Error(`Owner click should not change route (was ${ownerPathBefore}, now ${ownerPathAfter})`);
+    }
+    console.log(`OK: owner contact mailto (${ownerHref}) without SPA navigation`);
+
+    const gridMenuHref = await page.$eval(
+      '[data-testid="tenants-grid"] a.action-link[target="_blank"]',
+      (el) => el.getAttribute('href') || '',
+    );
+    if (!gridMenuHref.includes('/public-menu/')) {
+      throw new Error(`Menu action link should open public-menu, got: ${gridMenuHref}`);
+    }
+    const [menuPopup] = await Promise.all([
+      new Promise((resolve) => {
+        const t = setTimeout(() => resolve(null), 5000);
+        browser.once('targetcreated', async (target) => {
+          clearTimeout(t);
+          resolve(await target.page());
+        });
+      }),
+      page.evaluate(() => {
+        document
+          .querySelector('[data-testid="tenants-grid"] a.action-link[target="_blank"]')
+          ?.click();
+      }),
+    ]);
+    if (menuPopup) {
+      await menuPopup.waitForFunction(() => location.href.includes('/public-menu/'), {
+        timeout: 10000,
+      });
+      console.log(`OK: Menu (Karte) opens new tab → ${menuPopup.url()}`);
+      await menuPopup.close();
+    } else {
+      console.log(`WARN: Menu popup not captured; href ok → ${gridMenuHref}`);
+    }
+
+    const nameHref = await page.$eval(
+      '[data-testid="tenants-grid"] a.tenant-link',
+      (el) => el.getAttribute('href') || '',
+    );
+    if (!/^\/platform\/tenants\/\d+$/.test(nameHref)) {
+      throw new Error(`Name link should be /platform/tenants/{id}, got: ${nameHref}`);
+    }
+
+    // Navigate via Actions → Details (and cellClicked) so Actions stay covered (#619).
+    const detailsClicked = await page.evaluate(() => {
+      const links = [...document.querySelectorAll('[data-testid="tenants-grid"] a.action-link')];
+      const details = links.find(
+        (a) => !a.target && (a.getAttribute('href') || '').includes('/platform/tenants/'),
+      );
+      if (!details) return false;
+      details.click();
       return true;
     });
-    if (!nameCellClicked) {
-      await page.click('[data-testid="tenants-grid"] a.tenant-link');
-    }
+    if (!detailsClicked) throw new Error('Details action-link missing in tenants grid');
     await page.waitForFunction(
       () => /^\/platform\/tenants\/\d+$/.test(window.location.pathname),
       { timeout: 15000 },
     );
+    console.log(`OK: Name href ${nameHref}; Actions Details navigates to tenant detail`);
     const tenantId = await page.evaluate(() => {
       const m = window.location.pathname.match(/\/platform\/tenants\/(\d+)$/);
       return m ? m[1] : null;
