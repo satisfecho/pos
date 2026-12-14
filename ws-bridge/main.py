@@ -419,10 +419,9 @@ async def websocket_tenant_endpoint(websocket: WebSocket, tenant_id: int):
 
     token_info = validate_jwt_token(token)
     if not token_info:
+        # Avoid SECRET_KEY-derived values in logs (CodeQL py/clear-text-logging-sensitive-data #2).
         logger.warning(
-            f"WebSocket /ws/tenant/{tenant_id}: Invalid token from {client_host} "
-            f"(secret_key_configured={bool(SECRET_KEY) and not SECRET_KEY_IS_PLACEHOLDER}, "
-            f"secret_key_is_placeholder={SECRET_KEY_IS_PLACEHOLDER}). "
+            f"WebSocket /ws/tenant/{tenant_id}: Invalid token from {client_host}. "
             "If HTTP login works but WS fails, SECRET_KEY likely differs from pos-back."
         )
         await websocket.close(code=1008, reason="Invalid authentication token")

@@ -1,11 +1,15 @@
 {
   "ok": true,
   "open_count": 25,
-  "open_issues": 1,
-  "skip_open": 1,
-  "due": 0,
-  "alert_number": "1",
+  "actionable_count": 1,
+  "promote_pending_count": 1,
+  "open_work_issues": 0,
+  "skip_open": 0,
+  "due": 1,
+  "alert_number": "2",
   "alert_rule": "py/clear-text-logging-sensitive-data",
   "alert_severity": "error",
-  "alert_path": "back/app/fiscal_providers.py"
+  "alert_path": "ws-bridge/main.py",
+  "outcome": "fixed",
+  "note": "Removed SECRET_KEY-derived flags from invalid-token WebSocket warning log"
 }

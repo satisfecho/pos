@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.94] - 2026-12-14
+
+### Fixed
+
+- **ws-bridge invalid-token logs no longer include SECRET_KEY-derived flags:** Avoids CodeQL `py/clear-text-logging-sensitive-data` on staff WebSocket auth failures (code-scanning:#2). Operators still see placeholder vs configured via `/health` and startup logs.
+
 ### Changed
 
 - **Closer partial-delivery hard gate (#623):** Closing reviewer must create open GitHub follow-up issues before archiving partial work; prompts/docs updated (`030-closing-reviewer`, agent-loop, TASKS-README). Prevents #601-style forgotten slices.
