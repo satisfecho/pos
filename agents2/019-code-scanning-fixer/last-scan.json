@@ -2,14 +2,14 @@
   "ok": true,
   "open_count": 25,
   "actionable_count": 1,
-  "promote_pending_count": 14,
+  "promote_pending_count": 15,
   "open_work_issues": 0,
   "skip_open": 0,
   "due": 1,
-  "alert_number": "15",
-  "alert_rule": "js/server-side-unvalidated-url-redirection",
+  "alert_number": "16",
+  "alert_rule": "js/insecure-randomness",
   "alert_severity": "warning",
-  "alert_path": "front/scripts/serve-seo-static.mjs",
+  "alert_path": "front/src/app/menu/menu.component.ts",
   "outcome": "fixed",
-  "reviewed_at": "2026-12-14T21:15:14Z"
+  "note": "generateUUID uses crypto.randomUUID / getRandomValues"
 }

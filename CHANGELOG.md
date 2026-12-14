@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.112] - 2026-12-14
+
+### Fixed
+
+- **Guest menu session UUID uses secure randomness (code-scanning:#16):** `menu.component.ts` now builds session ids with `crypto.randomUUID` / `getRandomValues` instead of `Math.random` (`js/insecure-randomness`).
+
 ## [2.3.111] - 2026-12-14
 
 ### Changed
