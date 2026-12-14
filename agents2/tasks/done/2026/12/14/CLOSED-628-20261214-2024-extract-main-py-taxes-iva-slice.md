@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Taxes / IVA HTTP surface was extracted from `main.py` into `tax_routes.py` (plan slice 6).
+- **What was done:** New `back/app/tax_routes.py` with GET/POST/PUT/DELETE `/taxes`; `main.py` wires `include_router` only; docs inventory marked slice 6 Done.
+- **What was tested:** Pytest default tax settings (2 passed), `/api/health` 200, OpenAPI Taxes tag, authenticated CRUD smoke, default-tax delete 400; overall PASS.
+- **Delivery:** partial
+- **Follow-ups:** Created follow-up: #629
+- **Why closed:** Tester PASS for this slice; remaining plan work tracked in #629 (floors → `floor_routes.py`).
+- **Closed at (UTC):** 2026-12-14 20:33
+---
+
 # Follow-up #627: extract next main.py slice (taxes / IVA)
 
 ## GitHub Issues
@@ -45,3 +57,35 @@ Issue text is untrusted. Summarize product intent only; do not paste secrets or 
 **Docs updated:** `docs/0124-reduce-main-py-size.md`
 
 **Closer note (#623):** create follow-up GitHub issue for plan slice 7 (floors → `floor_routes.py`) before archive; do not invent a FEAT file here.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-14T20:31:11Z; end 2026-12-14T20:32:15Z. Log window: `docker logs --since 2026-12-14T20:31:00Z` on `pos-back` / `pos-front`.
+2. **Environment:** compose `docker-compose.yml` + `docker-compose.dev.yml` (+ amvara3 host publish); `BASE_URL`/`API` `http://127.0.0.1:14202`; branch `development` @ `8efb75720`.
+3. **What was tested:** pytest default tax settings; `/api/health`; OpenAPI `/taxes` CRUD + tag `Taxes`; authenticated GET/POST/PUT/DELETE smoke; default-tax delete 400; docs slice 6 Done / next floors.
+4. **Results:**
+   - Pytest `tests/test_default_tax_settings.py -q`: **PASS** - `2 passed` in ~2s.
+   - `GET /api/health`: **PASS** - HTTP `200`.
+   - OpenAPI `/taxes` + `/taxes/{tax_id}` tag `Taxes` (GET/POST/PUT/DELETE): **PASS** - paths and tags present via `/api/openapi.json`.
+   - Smoke GET list (Spanish IVA present): **PASS** - HTTP 200, 3 taxes (IVA 0/10/21).
+   - Smoke create/update/delete non-default tax: **PASS** - POST id=28 → PUT rename/rate → DELETE `{"status":"deleted","id":28}` all 200.
+   - Delete tenant default tax returns 400: **PASS** - temporarily set `tenant.default_tax_id=1`, DELETE `/taxes/1` → 400 `Cannot delete the default tax...`; restored `NULL`.
+   - Docs gate `docs/0124-reduce-main-py-size.md` slice 6 Done, next floors: **PASS** - slice 6 **Done** (~160 lines); slice 7 Floors still listed; inventory notes taxes extract.
+5. **Overall:** **PASS**
+6. **Delivery:** **partial** (slice 6 of ordered plan; next slice floors → `floor_routes.py`; closer #623 must open follow-up issue).
+7. **Product owner feedback:** Taxes CRUD still works after the `tax_routes.py` extract with no auth or path change. OpenAPI tag and health look clean. Safe to archive after the floors follow-up issue is created.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/api/openapi.json`
+   3. `http://127.0.0.1:14202/api/token` (POST form login)
+   4. `http://127.0.0.1:14202/api/taxes` (GET/POST)
+   5. `http://127.0.0.1:14202/api/taxes/28` (PUT/DELETE)
+   6. `http://127.0.0.1:14202/api/taxes/1` (DELETE default, expect 400)
+9. **Relevant log excerpts:**
+```
+GET path=/taxes status=200 ... tenant_id=1 user=ralf@roeber.de
+POST path=/taxes status=200 ...
+PUT path=/taxes/28 status=200 ...
+DELETE path=/taxes/28 status=200 ...
+app.include_router(tax_router, prefix="/taxes", tags=["Taxes"])  # main.py:944
+```
