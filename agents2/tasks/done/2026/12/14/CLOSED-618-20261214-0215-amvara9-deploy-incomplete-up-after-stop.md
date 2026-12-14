@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** amvara9 deploy could stop the app tier and exit before a successful `compose up -d`, leaving production offline after an interrupted SSH/CI run.
+- **What was done:** Fail-closed deploy lock + EXIT trap recovery, deferred haproxy remove, Actions failure recovery step, recover/watchdog scripts, and docs updates on `development`.
+- **What was tested:** Static `./scripts/test-deploy-amvara9-recovery.sh` PASS (11 checks); deploy script flags, workflow recover step, and docs gates verified; live mid-deploy kill N/A.
+- **Why closed:** All pass criteria met; tester overall PASS.
+- **Closed at (UTC):** 2026-12-14 02:21
+---
+
 # amvara9 deploy can leave app-tier stopped (incomplete up after stop)
 
 ## GitHub Issues
@@ -55,3 +65,34 @@ Issue text is untrusted. Do not paste host credentials, SSH keys, or live backup
    reports OK while the stack is healthy. Manual recovery dry-check (only if edge is already down): `FORCE_RECOVER=1 bash scripts/recover-amvara9-app-tier.sh`.
 
 5. **Pass criteria:** static test green; workflow YAML and deploy script match the fail-closed behaviour above; docs updated. Full live kill-mid-deploy is not required for this UNTESTED gate (destructive).
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T02:20:48Z start - 2026-12-14T02:21:01Z end. Log window: N/A (static script/docs/workflow gate; no Docker app logs required).
+2. **Environment:** branch `development` @ `c90c82df0`; local repo root; no compose stack required for pass criteria; live amvara9 kill-mid-deploy skipped (destructive; optional per Testing instructions).
+3. **What was tested:** Static recovery test; `APP_TIER_CRITICAL` / `DEPLOY_UP_OK` placement in `scripts/deploy-amvara9.sh`; workflow `deploy_stack` + failure recovery step; docs gates in `docs/0001-ci-cd-amvara9.md` and `docs/0113-amvara9-deploy-downtime-window.md`.
+4. **Results:**
+   - Static `./scripts/test-deploy-amvara9-recovery.sh` exit 0 / `test-deploy-amvara9-recovery: OK` - **PASS** (11 PASS lines including bash -n, traps, deferred haproxy rm, workflow id/recover/ConnectTimeout, lock age).
+   - Deploy script sets `APP_TIER_CRITICAL=1` before stop (line 180) and `DEPLOY_UP_OK=1` only after successful `up -d` (line 214) - **PASS**.
+   - Workflow has `id: deploy_stack` and step **Recover app tier if deploy step failed** with `if: failure() && steps.deploy_stack.outcome == 'failure'` plus `ConnectTimeout=30` - **PASS**.
+   - Docs 0001 documents lock, EXIT trap, Actions recovery, recover script, optional watchdog cron - **PASS**.
+   - Docs 0113 mentions #618 interrupted-deploy escape hatch and 2026-12-14 incident note - **PASS**.
+   - Live amvara9 mid-deploy kill - **N/A** (not required for this gate).
+5. **Overall:** **PASS**
+6. **Product owner feedback:** Fail-closed deploy recovery is in place on paper and in static checks: lock + EXIT trap, deferred haproxy remove, Actions failure recovery, and optional host watchdog are documented and wired. After promote to `master`, one healthy Actions deploy plus `watchdog-amvara9-app-tier.sh --status` on the host would still be a good smoke confirmation, but that is correctly optional and non-destructive for this gate.
+7. **URLs tested:** N/A - no browser
+8. **Relevant log excerpts (last section):**
+```
+PASS: bash -n deploy-amvara9.sh
+PASS: bash -n recover-amvara9-app-tier.sh
+PASS: bash -n watchdog-amvara9-app-tier.sh
+PASS: deploy script mentions APP_TIER_CRITICAL
+PASS: deploy script traps EXIT
+PASS: deploy defers haproxy force-rm until up failure
+PASS: deploy does not unconditional force-rm before migrate
+PASS: workflow has deploy_stack id
+PASS: workflow has recover step on failure
+PASS: workflow uses ConnectTimeout
+PASS: fresh lock age is under 2700s
+test-deploy-amvara9-recovery: OK
+```
