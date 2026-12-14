@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.108] - 2026-12-14
+
+### Fixed
+
+- **Tenant product upload path injection hardened (code-scanning:#11):** `/uploads/{tenant_id}/products/{filename}` now sanitizes the filename to a single path component and requires the resolved path to stay under `uploads/` (`py/path-injection`).
+
 ## [2.3.107] - 2026-12-14
 
 ### Changed
@@ -18,7 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
-- **Provider product upload path injection hardened (code-scanning:#11):** `/uploads/providers/{token}/products/{filename}` now sanitizes token and filename to single path components and requires the resolved path to stay under `uploads/` (`py/path-injection`).
+- **Provider product upload path injection hardened:** `/uploads/providers/{token}/products/{filename}` now sanitizes token and filename to single path components and requires the resolved path to stay under `uploads/` (`py/path-injection`).
 
 ## [2.3.105] - 2026-12-14
 

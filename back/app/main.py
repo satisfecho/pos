@@ -893,15 +893,14 @@ def serve_provider_product_image(provider_token: str, filename: str):
 @app.get("/uploads/{tenant_id}/products/{filename}", include_in_schema=False)
 def serve_tenant_product_image(tenant_id: int, filename: str):
     """Serve a tenant product image. Filename must be a single path component (no slashes)."""
-    if "/" in filename or "\\" in filename or filename.startswith("."):
-        raise HTTPException(status_code=404, detail="Invalid filename")
-    path = UPLOADS_DIR / str(tenant_id) / "products" / filename
+    safe = _safe_uploads_filename(filename)
+    path = _resolved_under_uploads(str(tenant_id), "products", safe)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Image not found")
-    is_svg = filename.lower().endswith(".svg")
+    is_svg = safe.lower().endswith(".svg")
     return FileResponse(
         path,
-        headers=_uploads_media_headers(is_svg=is_svg, download_name=filename),
+        headers=_uploads_media_headers(is_svg=is_svg, download_name=safe),
     )
 
 

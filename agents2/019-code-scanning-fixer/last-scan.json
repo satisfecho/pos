@@ -10,6 +10,5 @@
   "alert_rule": "py/path-injection",
   "alert_severity": "error",
   "alert_path": "back/app/main.py",
-  "outcome": "fixed",
-  "note": "provider product image path sanitize + resolve under uploads"
+  "outcome": "fixed"
 }

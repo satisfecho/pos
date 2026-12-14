@@ -72,7 +72,7 @@ class TestUploadsSecurity(PgClientTestCase):
         self.assertEqual(r_ok.status_code, 200, r_ok.text)
 
     def test_provider_product_path_rejects_traversal(self) -> None:
-        """Provider product serve must not follow ../ token/filename parts (code-scanning:#11)."""
+        """Provider product serve must not follow ../ token/filename parts (py/path-injection)."""
         token = "11111111-1111-1111-1111-111111111111"
         product_dir = UPLOADS_DIR / "providers" / token / "products"
         product_dir.mkdir(parents=True, exist_ok=True)
@@ -99,6 +99,25 @@ class TestUploadsSecurity(PgClientTestCase):
         self.assertTrue(path.is_relative_to(UPLOADS_DIR.resolve()))
 
         r_ok = self.client.get(f"/uploads/providers/{token}/products/ok.png")
+        self.assertEqual(r_ok.status_code, 200, r_ok.text)
+
+    def test_tenant_product_path_rejects_traversal(self) -> None:
+        """Tenant product serve must not follow ../ filename parts (code-scanning:#11)."""
+        product_dir = UPLOADS_DIR / "999001" / "products"
+        product_dir.mkdir(parents=True, exist_ok=True)
+        (product_dir / "ok.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+
+        r = self.client.get(
+            "/uploads/999001/products/" + quote("../contracts/secret.pdf", safe="")
+        )
+        self.assertIn(r.status_code, (404, 400), r.text)
+
+        ok = _safe_uploads_filename("ok.png")
+        path = _resolved_under_uploads("999001", "products", ok)
+        self.assertTrue(path.is_file())
+        self.assertTrue(path.is_relative_to(UPLOADS_DIR.resolve()))
+
+        r_ok = self.client.get("/uploads/999001/products/ok.png")
         self.assertEqual(r_ok.status_code, 200, r_ok.text)
 
 
