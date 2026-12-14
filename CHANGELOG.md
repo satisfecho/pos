@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.101] - 2026-12-14
+
+### Changed
+
+- **Courier portal HTTP moved out of `main.py` (#626):** `/courier/me` and `/courier/orders*` now live in `courier_routes.py` (same paths and courier-scoped auth). Shared `_order_channel_value` stays in `main.py` for public delivery / order payloads. Continues the #601 size-reduction plan (slice 4).
+
 ## [2.3.100] - 2026-12-14
 
 ### Fixed
