@@ -8,10 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-## [Unreleased]
-
 ### Changed
 
+- **Closer partial-delivery hard gate (#623):** Closing reviewer must create open GitHub follow-up issues before archiving partial work; prompts/docs updated (`030-closing-reviewer`, agent-loop, TASKS-README). Prevents #601-style forgotten slices.
 - **019 Code Scanning drain:** Preflight skips alerts already fixed on `development` (promote-pending on master) and no longer blocks the queue on promote-only issues. Dependabot lessons recorded in `agents2/017-dependabot-steward/NOTES.md` for the loop.
 
 ## [2.3.93] - 2026-12-14
