@@ -2,14 +2,13 @@
   "ok": true,
   "open_count": 25,
   "actionable_count": 1,
-  "promote_pending_count": 5,
+  "promote_pending_count": 6,
   "open_work_issues": 0,
   "skip_open": 0,
   "due": 1,
-  "alert_number": "6",
-  "alert_rule": "py/url-redirection",
+  "alert_number": "7",
+  "alert_rule": "py/path-injection",
   "alert_severity": "error",
-  "alert_path": "back/app/social_routes.py",
-  "outcome": "fixed",
-  "note": "Omit OAuth error_description from RedirectResponse Location"
+  "alert_path": "back/app/main.py",
+  "outcome": "fixed"
 }

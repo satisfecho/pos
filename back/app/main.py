@@ -818,21 +818,39 @@ def _uploads_media_headers(*, is_svg: bool, download_name: str = "file") -> dict
     return headers
 
 
+def _safe_uploads_filename(filename: str) -> str:
+    """Reject path separators / hidden / traversal; return a single path component (code-scanning:#7)."""
+    if not filename or "/" in filename or "\\" in filename:
+        raise HTTPException(status_code=404, detail="Invalid filename")
+    safe = Path(filename).name
+    if safe != filename or safe in (".", "..") or safe.startswith("."):
+        raise HTTPException(status_code=404, detail="Invalid filename")
+    return safe
+
+
+def _resolved_under_uploads(*parts: str) -> Path:
+    """Join under UPLOADS_DIR, resolve, and require the result stays inside uploads (py/path-injection)."""
+    uploads_root = UPLOADS_DIR.resolve()
+    path = UPLOADS_DIR.joinpath(*parts).resolve()
+    if not path.is_relative_to(uploads_root):
+        raise HTTPException(status_code=404, detail="Invalid filename")
+    return path
+
+
 # Serve tenant logos via explicit route so path resolution is reliable (StaticFiles 404 in some setups)
 @app.get("/uploads/{tenant_id}/logo/{filename}", include_in_schema=False)
 def serve_tenant_logo(tenant_id: int, filename: str):
     """Serve a tenant logo file. Filename must be a single path component (no slashes)."""
-    if "/" in filename or "\\" in filename or filename.startswith("."):
-        raise HTTPException(status_code=404, detail="Invalid filename")
-    path = UPLOADS_DIR / str(tenant_id) / "logo" / filename
+    safe = _safe_uploads_filename(filename)
+    path = _resolved_under_uploads(str(tenant_id), "logo", safe)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Logo not found")
-    is_svg = filename.lower().endswith(".svg")
+    is_svg = safe.lower().endswith(".svg")
     media_type = "image/svg+xml" if is_svg else None
     return FileResponse(
         path,
         media_type=media_type,
-        headers=_uploads_media_headers(is_svg=is_svg, download_name=filename),
+        headers=_uploads_media_headers(is_svg=is_svg, download_name=safe),
     )
 
 

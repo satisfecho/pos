@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.102] - 2026-12-14
+
+### Fixed
+
+- **Tenant logo upload path injection hardened (code-scanning:#7):** `/uploads/{tenant_id}/logo/{filename}` now sanitizes to a single path component and requires the resolved path to stay under `uploads/` (`py/path-injection`).
+
 ## [2.3.101] - 2026-12-14
 
 ### Changed
