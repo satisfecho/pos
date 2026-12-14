@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.97] - 2026-12-14
+
+### Fixed
+
+- **Menu order location-check debug logs no longer include customer GPS:** Avoids CodeQL `py/clear-text-logging-sensitive-data` on public menu order placement (code-scanning:#3). Distance and radius remain for debugging.
+
 ## [2.3.96] - 2026-12-14
 
 ### Changed

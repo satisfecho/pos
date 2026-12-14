@@ -2,14 +2,14 @@
   "ok": true,
   "open_count": 25,
   "actionable_count": 1,
-  "promote_pending_count": 1,
+  "promote_pending_count": 2,
   "open_work_issues": 0,
   "skip_open": 0,
   "due": 1,
-  "alert_number": "2",
+  "alert_number": "3",
   "alert_rule": "py/clear-text-logging-sensitive-data",
   "alert_severity": "error",
-  "alert_path": "ws-bridge/main.py",
+  "alert_path": "back/app/main.py",
   "outcome": "fixed",
-  "note": "Removed SECRET_KEY-derived flags from invalid-token WebSocket warning log"
+  "note": "Removed customer lat/lon from menu order location-check debug log (distance/radius only)"
 }

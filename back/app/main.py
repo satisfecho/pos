@@ -15701,10 +15701,9 @@ def create_order(
                 tenant.latitude, tenant.longitude,
                 order_data.latitude, order_data.longitude
             )
+            # Do not log customer GPS coordinates (CodeQL py/clear-text-logging-sensitive-data #3).
             logger.debug(
-                "Location check: lat=%s lon=%s distance_m=%.0f radius_m=%s",
-                order_data.latitude,
-                order_data.longitude,
+                "Location check: distance_m=%.0f radius_m=%s",
                 distance,
                 tenant.location_radius_meters,
             )
