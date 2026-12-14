@@ -1,3 +1,13 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Code Scanning alert #1 (clear-text logging of Fiskaly SIGN ES error bodies) was already fixed on `development`; this task verified the fix and prepared security promote to `master`.
+- **What was done:** Confirmed commit `608de0b2b` on `origin/development` (not yet on `master`); SIGN ES HTTP >=400 path logs only status code, not response body; kept `security` and `code-scanning` labels for loop 009.
+- **What was tested:** Ancestor/source/label checks all **PASS** (no Fiskaly runtime call); fix waiting for night security promote.
+- **Why closed:** All pass-fail criteria met; archive so step 009 can auto-promote with `security` label retained.
+- **Closed at (UTC):** 2026-12-14 16:31
+---
+
 # code-scanning:#1 clear-text logging - promote fix to master
 
 ## GitHub Issues
@@ -56,3 +66,19 @@ gh issue view 622 --json labels --jq '.labels[].name'
 ### Pass-fail criteria
 - **PASS:** Ancestor check on development OK; SIGN ES HTTP error log has no body/`%s: %s` with body; labels `security` + `code-scanning` present; task can proceed to CLOSED so 009 can promote.
 - **FAIL:** Fix missing on development; old clear-text body logging restored; security/code-scanning labels removed.
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T16:31:03Z start; 2026-12-14T16:31:11Z end. Log window N/A (git/source/label checks only; no runtime exercise of Fiskaly).
+2. **Environment:** branch `development` (synced via `./scripts/git-sync-development.sh`); `git fetch origin`; compose stack up (`pos-back`, `pos-front`, `pos-haproxy`, `pos-postgres`, `pos-redis`, `pos-ws-bridge`). **BASE_URL:** N/A - no browser.
+3. **What was tested:** Ancestor of `608de0b2b` on `origin/development` vs `origin/master`; SIGN ES HTTP >=400 warning does not log response body; no old `fiskaly SIGN ES HTTP %s: %s` pattern; #622 labels `security` + `code-scanning`; no secrets introduced in this verification pass.
+4. **Results:**
+   - Fix on development: **PASS** - `git merge-base --is-ancestor 608de0b2b origin/development` → OK_dev; commit subject `Stop logging Fiskaly SIGN ES error response bodies (v2.3.92)`; contained on `origin/development` only.
+   - Fix vs master: **PASS** (pre-promote) - `master_exit=1` (not yet ancestor of `origin/master`; expected until loop 009 night security promote after CLOSED).
+   - Source gate no clear-text body log: **PASS** - `back/app/fiscal_providers.py:276` is `logger.warning("fiskaly SIGN ES HTTP %s", resp.status_code)` with comment not to log body; `rg 'fiskaly SIGN ES HTTP %s: %s'` → NO_OLD_PATTERN.
+   - Labels security + code-scanning: **PASS** - `gh issue view 622` labels include `security`, `code-scanning` (also `agent:testing` after claim).
+   - No secrets in task/issue from this work: **PASS** - verification only; no fiscal client ids, API secrets, or response bodies pasted into task or tester comment.
+5. **Overall:** **PASS**
+6. **Product owner feedback:** The sensitive Fiskaly SIGN ES error path no longer logs response bodies that could echo fiscal client material; the fix is on development and correctly waiting for the security promote path to master. After closer archives this CLOSED task, loop 009 can clear alert #1 on the default branch in the next night window.
+7. **URLs tested:** N/A - no browser
+8. **Relevant log excerpts (last section):** N/A for containers (no API call to Fiskaly). Evidence lines: `OK_dev`; `master_exit=1`; `276: logger.warning("fiskaly SIGN ES HTTP %s", resp.status_code)`; labels `agent:testing`, `security`, `code-scanning`.
