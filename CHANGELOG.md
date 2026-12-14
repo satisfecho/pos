@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.110] - 2026-12-14
+
+### Fixed
+
+- **SEO static signup redirects use a locale allowlist (code-scanning:#15):** `serve-seo-static.mjs` maps `/{en|de|es}/signup` to fixed `/en|/de|/es/register` Location values (`js/server-side-unvalidated-url-redirection`).
+
 ## [2.3.109] - 2026-12-14
 
 ### Changed

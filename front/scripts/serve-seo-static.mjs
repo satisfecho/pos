@@ -85,6 +85,13 @@ const LEGACY_EXACT = new Set([
   '/manual-usuario',
 ]);
 
+/** Fixed register redirects for locale signup paths (code-scanning:#15). */
+const SIGNUP_LOCALE_REGISTER = Object.freeze({
+  en: '/en/register',
+  de: '/de/register',
+  es: '/es/register',
+});
+
 function preferredLocale(acceptLanguage) {
   const raw = String(acceptLanguage || '');
   const first = raw.split(',')[0]?.trim().toLowerCase() || '';
@@ -131,9 +138,12 @@ const server = http.createServer((req, res) => {
   }
   const signupLocale = /^\/(en|de|es)\/signup\/?$/.exec(urlPath);
   if (signupLocale) {
-    res.writeHead(301, { Location: `/${signupLocale[1]}/register` });
-    res.end();
-    return;
+    const dest = SIGNUP_LOCALE_REGISTER[signupLocale[1]];
+    if (dest) {
+      res.writeHead(301, { Location: dest });
+      res.end();
+      return;
+    }
   }
   if (LEGACY_EXACT.has(urlPath)) {
     res.writeHead(301, { Location: `/en${urlPath}` });
