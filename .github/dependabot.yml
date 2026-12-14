@@ -1,0 +1,65 @@
+# Dependabot: weekly PRs onto development (not master).
+# Review and test before merge. Do not blind-merge audit-fix force upgrades.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /front
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    target-branch: development
+    labels:
+      - dependencies
+      - security
+
+  - package-ecosystem: pip
+    directory: /back
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    target-branch: development
+    labels:
+      - dependencies
+      - security
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    target-branch: development
+    labels:
+      - dependencies
+
+  - package-ecosystem: docker
+    directory: /back
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    target-branch: development
+    labels:
+      - dependencies
+
+  - package-ecosystem: docker
+    directory: /front
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    target-branch: development
+    labels:
+      - dependencies
+
+  - package-ecosystem: docker
+    directory: /ws-bridge
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    target-branch: development
+    labels:
+      - dependencies

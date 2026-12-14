@@ -18,6 +18,8 @@ import {
   ReceiveGoodsInput,
   ReceivedItemInput,
   Warehouse,
+  PickList,
+  inventoryUnitKey,
 } from '../inventory.types';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -59,6 +61,9 @@ import {
               </button>
             }
             @if (canReceive(order()!.status)) {
+              <button class="btn btn-secondary" type="button" [disabled]="statusUpdating()" (click)="togglePickList()">
+                {{ 'INVENTORY.PURCHASE_ORDERS.PICK_LIST' | translate }}
+              </button>
               <button class="btn btn-primary" [disabled]="statusUpdating()" (click)="showReceiveModal.set(true)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="22 2 13.5 11 9 8"/>
@@ -164,6 +169,36 @@ import {
             </div>
           </div>
 
+          @if (showPickList() && pickList()) {
+            <div class="section">
+              <h2>{{ 'INVENTORY.PURCHASE_ORDERS.PICK_LIST' | translate }}</h2>
+              <div class="table-card">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{{ 'INVENTORY.ITEMS.SKU' | translate }}</th>
+                      <th>{{ 'INVENTORY.ITEMS.NAME' | translate }}</th>
+                      <th>{{ 'INVENTORY.PURCHASE_ORDERS.REMAINING' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (line of pickList()!.lines; track line.purchase_order_item_id) {
+                      <tr>
+                        <td>{{ line.sku }}</td>
+                        <td>{{ line.name }}</td>
+                        <td>{{ line.quantity }} {{ inventoryUnitKey(line.unit) | translate }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="3">{{ 'INVENTORY.PURCHASE_ORDERS.PICK_LIST_EMPTY' | translate }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+
           @if (order()!.notes) {
             <div class="notes-section">
               <h3>{{ 'INVENTORY.ITEMS.NOTES' | translate }}</h3>
@@ -252,8 +287,10 @@ export class PurchaseOrderDetailComponent implements OnInit {
 
   order = signal<PurchaseOrder | null>(null);
   warehouses = signal<Warehouse[]>([]);
+  pickList = signal<PickList | null>(null);
   loading = signal(true);
   showReceiveModal = signal(false);
+  showPickList = signal(false);
   showStatusHelp = signal(false);
   receiving = signal(false);
   statusUpdating = signal(false);
@@ -271,6 +308,7 @@ export class PurchaseOrderDetailComponent implements OnInit {
   readonly purchaseOrderActionLabelKey = purchaseOrderActionLabelKey;
   readonly canReceive = canReceivePurchaseOrder;
   readonly canCancel = canCancelPurchaseOrder;
+  readonly inventoryUnitKey = inventoryUnitKey;
 
   receiveQuantities: number[] = [];
   receiveNotes = '';
@@ -284,6 +322,19 @@ export class PurchaseOrderDetailComponent implements OnInit {
 
   toggleStatusHelp() {
     this.showStatusHelp.update((open) => !open);
+  }
+
+  togglePickList() {
+    const order = this.order();
+    if (!order) return;
+    const next = !this.showPickList();
+    this.showPickList.set(next);
+    if (next) {
+      this.inventoryService.getPurchaseOrderPickList(order.id).subscribe({
+        next: (pick) => this.pickList.set(pick),
+        error: () => this.pickList.set({ kind: 'purchase_order_receive', lines: [] }),
+      });
+    }
   }
 
   loadWarehouses() {

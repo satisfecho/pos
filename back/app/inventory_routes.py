@@ -49,23 +49,37 @@ from .inventory_models import (
     SupplierCreate,
     SupplierUpdate,
     TransactionType,
+    TransferPickListUpdate,
+    TransferStatus,
     UnitOfMeasure,
     Warehouse,
     WarehouseCreate,
     WarehouseResponse,
     WarehouseStock,
+    WarehouseTransfer,
+    WarehouseTransferCreate,
+    WarehouseTransferUpdate,
     WarehouseUpdate,
 )
 from .inventory_service import (
+    NegativeStockNotAllowedError,
     adjust_stock,
+    build_po_receive_pick_list,
+    build_transfer_pick_list,
     calculate_fifo_valuation,
     calculate_product_cost,
+    cancel_warehouse_transfer,
+    create_warehouse_transfer,
     generate_po_number,
     get_low_stock_items,
     get_or_create_default_warehouse,
     receive_goods,
+    receive_warehouse_transfer,
     resolve_warehouse,
     set_default_warehouse,
+    ship_warehouse_transfer,
+    update_transfer_picked_quantities,
+    update_warehouse_transfer,
 )
 
 
@@ -363,6 +377,8 @@ def adjust_inventory_stock(
             created_by_id=current_user.id,
             warehouse_id=adjustment.warehouse_id,
         )
+    except NegativeStockNotAllowedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     
@@ -1361,6 +1377,269 @@ def get_inventory_transactions(
         })
     
     return result
+
+
+# ============ WAREHOUSE TRANSFERS (#588) ============
+
+def _transfer_response(session: Session, transfer: WarehouseTransfer) -> dict:
+    from_wh = session.get(Warehouse, transfer.from_warehouse_id)
+    to_wh = session.get(Warehouse, transfer.to_warehouse_id)
+    items = []
+    for line in transfer.items:
+        inv = session.get(InventoryItem, line.inventory_item_id)
+        items.append({
+            "id": line.id,
+            "inventory_item_id": line.inventory_item_id,
+            "inventory_item_name": inv.name if inv else None,
+            "inventory_item_sku": inv.sku if inv else None,
+            "quantity": float(line.quantity),
+            "quantity_picked": float(line.quantity_picked or 0),
+            "unit": line.unit.value if hasattr(line.unit, "value") else str(line.unit),
+        })
+    return {
+        "id": transfer.id,
+        "transfer_number": transfer.transfer_number,
+        "status": transfer.status.value,
+        "from_warehouse_id": transfer.from_warehouse_id,
+        "from_warehouse_name": from_wh.name if from_wh else None,
+        "to_warehouse_id": transfer.to_warehouse_id,
+        "to_warehouse_name": to_wh.name if to_wh else None,
+        "notes": transfer.notes,
+        "items": items,
+        "items_count": len(items),
+        "shipped_at": transfer.shipped_at.isoformat() if transfer.shipped_at else None,
+        "received_at": transfer.received_at.isoformat() if transfer.received_at else None,
+        "created_at": transfer.created_at.isoformat(),
+        "updated_at": transfer.updated_at.isoformat(),
+    }
+
+
+@router.get("/transfers")
+@admin_user_limit()
+def list_transfers(
+    request: Request,
+    response: Response,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_READ))],
+    session: Session = Depends(get_session),
+    status: TransferStatus | None = None,
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+):
+    """List warehouse transfers for the tenant."""
+    statement = (
+        select(WarehouseTransfer)
+        .where(WarehouseTransfer.tenant_id == current_user.tenant_id)
+    )
+    if status is not None:
+        statement = statement.where(WarehouseTransfer.status == status)
+    statement = (
+        statement.order_by(WarehouseTransfer.created_at.desc())
+        .offset(offset)
+        .limit(limit)
+    )
+    transfers = session.exec(statement).all()
+    return [_transfer_response(session, t) for t in transfers]
+
+
+@router.post("/transfers")
+@admin_user_limit()
+def create_transfer(
+    request: Request,
+    response: Response,
+    payload: WarehouseTransferCreate,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_WRITE))],
+    session: Session = Depends(get_session),
+):
+    """Create a draft warehouse transfer."""
+    try:
+        transfer = create_warehouse_transfer(
+            session,
+            tenant_id=current_user.tenant_id,
+            from_warehouse_id=payload.from_warehouse_id,
+            to_warehouse_id=payload.to_warehouse_id,
+            items=payload.items,
+            created_by_id=current_user.id,
+            notes=payload.notes,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    session.commit()
+    session.refresh(transfer)
+    return _transfer_response(session, transfer)
+
+
+@router.get("/transfers/{transfer_id}")
+@admin_user_limit()
+def get_transfer(
+    request: Request,
+    response: Response,
+    transfer_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_READ))],
+    session: Session = Depends(get_session),
+):
+    """Get one warehouse transfer with lines."""
+    transfer = session.get(WarehouseTransfer, transfer_id)
+    if not transfer or transfer.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    return _transfer_response(session, transfer)
+
+
+@router.put("/transfers/{transfer_id}")
+@admin_user_limit()
+def update_transfer(
+    request: Request,
+    response: Response,
+    transfer_id: int,
+    payload: WarehouseTransferUpdate,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_WRITE))],
+    session: Session = Depends(get_session),
+):
+    """Update a draft warehouse transfer."""
+    transfer = session.get(WarehouseTransfer, transfer_id)
+    if not transfer or transfer.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    data = payload.model_dump(exclude_unset=True)
+    try:
+        update_warehouse_transfer(
+            session,
+            transfer,
+            from_warehouse_id=data.get("from_warehouse_id"),
+            to_warehouse_id=data.get("to_warehouse_id"),
+            notes=data.get("notes") if "notes" in data else None,
+            items=payload.items if "items" in data else None,
+            notes_set="notes" in data,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    session.commit()
+    session.refresh(transfer)
+    return _transfer_response(session, transfer)
+
+
+@router.post("/transfers/{transfer_id}/ship")
+@admin_user_limit()
+def ship_transfer(
+    request: Request,
+    response: Response,
+    transfer_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_WRITE))],
+    session: Session = Depends(get_session),
+):
+    """Ship a draft transfer (deduct source warehouse stock)."""
+    transfer = session.get(WarehouseTransfer, transfer_id)
+    if not transfer or transfer.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    try:
+        ship_warehouse_transfer(session, transfer, created_by_id=current_user.id)
+    except NegativeStockNotAllowedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    session.commit()
+    session.refresh(transfer)
+    return _transfer_response(session, transfer)
+
+
+@router.post("/transfers/{transfer_id}/receive")
+@admin_user_limit()
+def receive_transfer(
+    request: Request,
+    response: Response,
+    transfer_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_WRITE))],
+    session: Session = Depends(get_session),
+):
+    """Receive a shipped transfer (add destination warehouse stock)."""
+    transfer = session.get(WarehouseTransfer, transfer_id)
+    if not transfer or transfer.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    try:
+        receive_warehouse_transfer(session, transfer, created_by_id=current_user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    session.commit()
+    session.refresh(transfer)
+    return _transfer_response(session, transfer)
+
+
+@router.post("/transfers/{transfer_id}/cancel")
+@admin_user_limit()
+def cancel_transfer(
+    request: Request,
+    response: Response,
+    transfer_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_WRITE))],
+    session: Session = Depends(get_session),
+):
+    """Cancel a draft transfer."""
+    transfer = session.get(WarehouseTransfer, transfer_id)
+    if not transfer or transfer.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    try:
+        cancel_warehouse_transfer(session, transfer)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    session.commit()
+    session.refresh(transfer)
+    return _transfer_response(session, transfer)
+
+
+@router.get("/transfers/{transfer_id}/pick-list")
+@admin_user_limit()
+def get_transfer_pick_list(
+    request: Request,
+    response: Response,
+    transfer_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_READ))],
+    session: Session = Depends(get_session),
+):
+    """Simple WMS pick list for a warehouse transfer."""
+    transfer = session.get(WarehouseTransfer, transfer_id)
+    if not transfer or transfer.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    return build_transfer_pick_list(session, transfer)
+
+
+@router.put("/transfers/{transfer_id}/pick-list")
+@admin_user_limit()
+def update_transfer_pick_list(
+    request: Request,
+    response: Response,
+    transfer_id: int,
+    payload: TransferPickListUpdate,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_WRITE))],
+    session: Session = Depends(get_session),
+):
+    """Update picked quantities on a transfer pick list."""
+    transfer = session.get(WarehouseTransfer, transfer_id)
+    if not transfer or transfer.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    updates = [
+        (row.transfer_item_id, row.quantity_picked) for row in payload.items
+    ]
+    try:
+        update_transfer_picked_quantities(session, transfer, updates)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    session.commit()
+    session.refresh(transfer)
+    return build_transfer_pick_list(session, transfer)
+
+
+@router.get("/purchase-orders/{po_id}/pick-list")
+@admin_user_limit()
+def get_po_receive_pick_list(
+    request: Request,
+    response: Response,
+    po_id: int,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.INVENTORY_READ))],
+    session: Session = Depends(get_session),
+):
+    """Simple put-away / remaining-receive pick list for a purchase order."""
+    po = session.get(PurchaseOrder, po_id)
+    if not po or po.tenant_id != current_user.tenant_id:
+        raise HTTPException(status_code=404, detail="Purchase order not found")
+    return build_po_receive_pick_list(session, po)
 
 
 # ============ UNIT OF MEASURE INFO ============

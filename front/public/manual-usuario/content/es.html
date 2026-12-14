@@ -218,6 +218,11 @@
           <strong>Verificar propiedad</strong>. Solo un dominio verificado enruta a tu menú público.
           Apunta el DNS a Satisfecho y coordina el TLS con operaciones; déjalo vacío para
           seguir usando solo las rutas de Satisfecho y tu slug público. No es lo mismo que el enlace de sitio web.
+          Cuando el dominio esté verificado puedes elegir un <strong>diseño público</strong>:
+          mantener <strong>menú primero</strong> (predeterminado, llegan al menú público) o
+          <strong>tienda simple</strong> (portada con enlaces opcionales a Sobre nosotros,
+          Reservas y Lista de espera). Las páginas de marketing de Satisfecho en este host de
+          plataforma no cambian.
         </p>
         <figure>
           <img src="/manual-usuario/img/settings-profile.png" alt="Configuración de perfil, marca, logo y cabecera" loading="lazy" />
@@ -294,6 +299,12 @@
           Si tu despliegue tiene SMTP habilitado, úsalo para recuperación de contraseña, recordatorios,
           confirmaciones y comunicaciones relacionadas con reservas. Prueba el correo antes de activar
           recordatorios automáticos.
+        </p>
+        <p>
+          En la misma sección de correo puedes configurar, de forma opcional, una cuenta Twilio del
+          restaurante y una plantilla de WhatsApp aprobada para los recordatorios de reserva. Deja
+          esos campos vacíos para usar el envío WhatsApp de la plataforma. Esto no es el botón de
+          WhatsApp de la página pública de reservas (ese usa el número de Contacto).
         </p>
 
         <h3>Impuestos e IVA</h3>
@@ -477,6 +488,16 @@
           El cliente puede usar el menú sin instalar nada. Entra por QR de mesa, enlace, búsqueda de
           mesa en la página pública o ruta de pedidos para llevar cuando el restaurante la tenga activa.
         </p>
+        <p>
+          También puede crear una cuenta de cliente Satisfecho en <code>/customer/register</code>
+          (aparte del login de personal y de los clientes fiscales del POS). Tras verificar el correo,
+          puede activar de forma opcional la autenticación en dos pasos con una app en
+          <code>/customer</code>. El acceso pedirá un código de 6 dígitos o un código de recuperación
+          de un solo uso. En la misma página puede solicitar o descargar una factura fiscal de
+          pedidos vinculados pagados cuando el restaurante tiene facturación fiscal activa
+          (<code>fiscal_mode</code> test o live). Si la facturación fiscal está desactivada, el
+          portal indica que no hay facturas fiscales disponibles para ese restaurante.
+        </p>
 
         <div class="grid">
           <div class="col-6">
@@ -570,8 +591,10 @@
         <p>
           Abre <strong>Piso waiter</strong> (<code>/waiter</code>) para dirigir la sala: plano de solo
           lectura a la izquierda y un panel lateral a la derecha. Toca una mesa para seleccionarla y ver
-          cubiertos, duración abierta, estado y un resumen del pedido sin salir del piso. La edición del
-          layout y la impresión de QR siguen en Mesas para propietarios y admins.
+          cubiertos, duración abierta, estado y un resumen del pedido sin salir del piso. Propietarios y
+          admins mueven mesas, decoración e imprimen QR o PIN en <strong>Mesas</strong> y el plano
+          (<code>/tables</code>, <code>/tables/canvas</code>). La opción <strong>Mesas</strong> del menú
+          <strong>⋯</strong> solo abre ese plano; no añade un editor en el piso waiter.
         </p>
         <figure>
           <img src="/manual-usuario/img/waiter-floor.png" alt="Piso waiter con plano y panel lateral" loading="lazy" />
@@ -585,7 +608,7 @@
           <li><strong>Email factura:</strong> desde el detalle de mesa, busca clientes de facturación por nombre, email o CIF, o abre un formulario a pantalla completa para que el comensal introduzca nombre y email (y datos de empresa opcionales) antes de enviar.</li>
           <li><strong>Reservas próximas:</strong> reservas cercanas del día con Sentar cuando hay mesa; aviso de capacidad (OK / Ajustado / Sobrerreservado).</li>
           <li><strong>Lista de espera:</strong> añade clientes y Notificar / Sentar / Quitar desde el mismo panel. <strong>Sentar</strong> abre un diálogo pequeño que exige elegir mesa; al confirmar, el comensal queda sentado y esa mesa se selecciona en el piso (las herramientas completas también están en Reservas).</li>
-          <li><strong>Franja cocina / pedidos:</strong> avisos compactos de listo, en espera, cuenta abierta y pago, con mesa y tiempo de espera.</li>
+          <li><strong>Franja cocina / pedidos:</strong> avisos compactos de listo, en espera, cuenta abierta y pago, con mesa y tiempo de espera. No sustituye las pantallas de cocina ni barra; abre <strong>Pantalla de cocina</strong> o <strong>Pantalla de barra</strong> desde la franja (al expandirla) o el menú <strong>⋯</strong> para marcar listo y preparar.</li>
           <li><strong>Service run:</strong> checklist opcional de servicio en el detalle de mesa (bienvenida → cierre) con Hecho / Saltar y franja de nombre / alergias / VIP cuando se conoce. Los dueños configuran flujos en Configuración → Service run.</li>
           <li><strong>Temas del piso:</strong> abre el menú <strong>⋯</strong> para elegir Noche, Día, Cuadrícula o Sala suave. Los colores de estado no cambian; el tema se recuerda en este navegador. Zoom, la leyenda y Mesas también están bajo <strong>⋯</strong> para dejar el plano despejado en servicio.</li>
         </ul>
@@ -647,6 +670,7 @@
         <p>
           Cocina muestra las líneas que requieren preparación. El equipo puede avanzar estados sin
           entrar a cobros ni configuración. Si usas estaciones, cada producto llega a la zona asignada.
+          El piso waiter solo muestra avisos compactos; no sustituye esta pantalla.
         </p>
         <figure>
           <img src="/manual-usuario/img/kitchen.png" alt="Pantalla de cocina con pedidos por preparar" loading="lazy" />

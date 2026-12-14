@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "Security check failed. Try a new code.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "This email domain is not allowed for signup.",
-    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Verify your email to request a tax invoice.",
+    "CUSTOMER_FISCAL_DISABLED": "This restaurant has not configured tax invoicing.",
+    "CUSTOMER_INVOICE_NOT_READY": "This order must be paid or completed before you can request a tax invoice.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No tax invoice found for this order."
   },
   "NAV": {
     "HOME": "Home",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "Expand or collapse Catalog & Inventory",
     "CUSTOMER_DISPLAY": "Customer display",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "Waiter floor"
+    "WAITER_FLOOR": "Waiter floor",
+    "TRANSFERS": "Transfers"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Restaurant pages",
@@ -147,7 +152,18 @@
     "DELIVERY": "Delivery",
     "LOYALTY": "Loyalty",
     "FEEDBACK": "Feedback",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "Home",
+    "ABOUT": "About"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Loading…",
+    "NOT_FOUND": "Restaurant not found.",
+    "VIEW_MENU": "View menu",
+    "CTA_BOOK": "Book a table",
+    "CTA_WAITLIST": "Join waitlist",
+    "ABOUT_TITLE": "About us",
+    "ABOUT_EMPTY": "This restaurant has not added a description yet."
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Staff navigation",
@@ -557,7 +573,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Tax invoice",
+    "INVOICE_DOWNLOAD": "Download",
+    "INVOICE_REQUEST": "Request invoice",
+    "INVOICE_BUSY": "Preparing…",
+    "INVOICE_FISCAL_OFF": "This restaurant has not configured tax invoicing.",
+    "INVOICE_NOT_READY": "Available after the order is paid.",
+    "INVOICE_VERIFY_EMAIL": "Verify your email to request a tax invoice.",
+    "INVOICE_FAILED": "Could not prepare the tax invoice.",
+    "INVOICE_HINT": "Tax invoices use the restaurant's fiscal settings. If a restaurant has not enabled fiscal invoicing, download stays unavailable."
   },
   "PLATFORM_AUTH": {
     "TITLE": "Platform operator",
@@ -1136,6 +1161,11 @@
   "ORDERS": {
     "TITLE": "Orders",
     "REFRESH": "Refresh",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import historical orders from CSV",
+    "IMPORT_CSV_LEDE": "Preview every order before saving. Imports create paid history only (no live fiscal numbers, no open table cutover). Re-import with the same external_ref is skipped.",
+    "IMPORT_CSV_HINT": "One row per line item. Required: external_ref, ordered_at, product_name, quantity. Price via unit_price or unit_price_cents (else product catalog price). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50",
     "LOADING": "Loading orders...",
     "ORDER_ID": "Order #",
     "YOUR_ORDER_STATUS": "Your order status",
@@ -1166,6 +1196,10 @@
     "CLICK_TO_CHANGE_STATUS": "Click to change status",
     "EDIT_ORDER": "Edit order",
     "ADD_ITEM": "Add item",
+    "REPLACE_ITEM": "Replace item",
+    "REPLACE_WITH_PRODUCT": "Replace with product",
+    "ITEM_REPLACED": "Item replaced successfully",
+    "FAILED_TO_REPLACE_ITEM": "Failed to replace item",
     "MODIFIERS": "Modifiers",
     "LINE_MODIFIERS_REMOVE": "Remove",
     "LINE_MODIFIERS_ADD": "Add",
@@ -1348,7 +1382,8 @@
     "COMBINE_SUCCESS": "Combined into order #{{id}}. Open Pay now to settle.",
     "COMBINE_FAILED": "Could not combine table orders",
     "PRINT_POPUP_BLOCKED": "Allow pop-ups to print the invoice, then try again.",
-    "PRINT_BRIDGE_ALSO_SENT": "Also queued on the print agent."
+    "PRINT_BRIDGE_ALSO_SENT": "Also queued on the print agent.",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign."
   },
   "CUSTOMERS": {
     "TITLE": "Customers (Invoice)",
@@ -1893,7 +1928,8 @@
     "MONTH_09": "September",
     "MONTH_10": "October",
     "MONTH_11": "November",
-    "MONTH_12": "December"
+    "MONTH_12": "December",
+    "SMS_CONSENT_DEFAULT": "I agree to receive occasional marketing SMS from this restaurant (you can unsubscribe anytime)."
   },
   "FEEDBACK": {
     "TITLE": "How was your visit?",
@@ -2478,9 +2514,13 @@
     "STRIPE_SECRET_KEY": "Stripe Secret Key",
     "STRIPE_SECRET_PLACEHOLDER": "sk_test_... or leave blank to keep current",
     "STRIPE_SECRET_HINT": "Your Stripe secret key (starts with sk_test_ or sk_live_). Leave blank to keep current value.",
+    "STRIPE_WEBHOOK_SECRET": "Stripe webhook signing secret",
+    "STRIPE_WEBHOOK_SECRET_HINT": "From Stripe Dashboard - Webhooks (whsec_…). Point the endpoint at /api/public/webhooks/stripe/{tenant id}. Leave blank to keep current. Platform STRIPE_WEBHOOK_SECRET is fallback for demo.",
     "REVOLUT_INTEGRATION": "Revolut Integration",
     "REVOLUT_MERCHANT_SECRET": "Revolut Merchant API Secret",
     "REVOLUT_MERCHANT_SECRET_HINT": "Merchant secret from Revolut Business. Leave blank to keep current. Enables Pay with Revolut on the customer menu.",
+    "REVOLUT_WEBHOOK_SECRET": "Revolut webhook signing secret",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "Signing secret from Revolut Merchant webhooks. Point the URL at /api/public/webhooks/revolut/{tenant id}. Leave blank to keep current. Platform REVOLUT_WEBHOOK_SECRET is fallback for demo.",
     "FISCAL_INVOICING_TITLE": "Fiscal invoicing (Spain / VeriFactu preparation)",
     "FISCAL_INVOICING_DESC": "When enabled (test), printing a Factura issues a server fiscal record with hash chain, AEAT ValidarQR URL, and sandbox submit. Live mode stays locked until FISCAL_LIVE_UNLOCK and certified middleware credentials (Fiskaly SIGN ES) are ready. Direct AEAT SOAP is not invented in-app.",
     "FISCAL_MODE": "Fiscal mode",
@@ -2635,6 +2675,17 @@
     "EMAIL_FROM_NAME": "From name",
     "EMAIL_FROM_PLACEHOLDER": "e.g. Your Restaurant Name",
     "EMAIL_FROM_NAME_HINT": "Leave blank to use Business Name as the sender name.",
+    "WHATSAPP_REMINDER_TITLE": "WhatsApp reminders (Twilio)",
+    "WHATSAPP_REMINDER_SUBTITLE": "Optional restaurant Twilio account and Meta-approved template. Leave empty to use the platform Twilio configuration.",
+    "WHATSAPP_TWILIO_HINT": "This is the reminder send channel (staff Send reminder and the 24h/2h heartbeat). It is not the public book-page WhatsApp button (that uses the restaurant number under Contact).",
+    "WHATSAPP_CONTENT_SID": "Approved template ID (ContentSid)",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "Twilio ContentSid for a Meta-approved template. Variables: 1 guest name, 2 restaurant, 3 date, 4 time, 5 party size, 6 view/cancel URL. Empty uses a free-form body (sandbox).",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "Leave blank to keep current",
+    "WHATSAPP_TWILIO_FROM": "WhatsApp sender number",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "Reservation confirmation email",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "Write the email in plain text. Insert values by wrapping an allowed name in double curly braces (for example customer_name). Only those names are filled in—no code or scripts. Leave blank to use the built-in default.",
     "RESERVATION_CONFIRMATION_SUBJECT": "Email subject",
@@ -3042,7 +3093,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "Or serve this path on the hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "with body",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Verify ownership",
-    "CUSTOM_DOMAIN_VERIFYING": "Checking…"
+    "CUSTOM_DOMAIN_VERIFYING": "Checking…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Public layout on your domain",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Only applies after the custom domain is verified. Default is menu first (guests land on the public menu). Storefront adds a simple home page with optional About, Book, and Waitlist links. Platform satisfecho.de marketing is unchanged.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Menu first (default)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Simple storefront with nav",
+    "STOREFRONT_NAV_HINT": "Choose which extra pages appear in the storefront nav on your verified domain.",
+    "STOREFRONT_NAV_ABOUT": "About page (uses restaurant description)",
+    "STOREFRONT_NAV_BOOK": "Book a table",
+    "STOREFRONT_NAV_WAITLIST": "Waiting list",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS marketing (win-back)",
+    "SMS_MARKETING_DESC": "Collect SMS consent on the booking form and optionally send one win-back SMS after guests have not visited for N days. Uses Twilio (same account as WhatsApp reminders).",
+    "SMS_MARKETING_ENABLED": "Show SMS marketing consent on public book",
+    "SMS_MARKETING_ENABLED_HINT": "Default off. Guests who opt in can receive win-back SMS when that trigger is enabled.",
+    "SMS_CONSENT_TEXT": "SMS consent text (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "We may send occasional offers by SMS…",
+    "SMS_CONSENT_HINT": "Shown next to the checkbox on /book. Leave empty for the default translation.",
+    "SMS_WIN_BACK_ENABLED": "Send win-back SMS after inactivity",
+    "SMS_WIN_BACK_ENABLED_HINT": "One SMS per quiet period after a finished visit or paid order. Requires TWILIO_SMS_FROM (or tenant SMS From) and consent.",
+    "SMS_WIN_BACK_DAYS": "Days without visit before win-back SMS",
+    "SMS_WIN_BACK_DAYS_HINT": "Default 60. Allowed range 14–365.",
+    "SMS_TWILIO_FROM": "SMS From number (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "Optional. Overrides TWILIO_SMS_FROM. Uses tenant WhatsApp Twilio credentials when complete, else platform TWILIO_*."
   },
   "PAYMENTS": {
     "PAYMENT": "Payment",
@@ -3244,7 +3320,10 @@
       "STATUS_APPROVED": "Approved",
       "STATUS_PARTIALLY_RECEIVED": "Partially Received",
       "STATUS_RECEIVED": "Received",
-      "STATUS_CANCELLED": "Cancelled"
+      "STATUS_CANCELLED": "Cancelled",
+      "PICK_LIST": "Receive pick list",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "Stock Dashboard",
@@ -3344,6 +3423,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -3562,7 +3670,30 @@
     "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
     "CACHE_UPDATED_AT": "Menu cache: {{time}}",
     "CACHE_STALE_HINT": "Cache may be outdated. Prices are re-checked on the server when you sync.",
-    "CANNOT_SELL_OFFLINE": "Cannot sell offline: no cached products or Take Away table. Go online and refresh the cache."
+    "CANNOT_SELL_OFFLINE": "Cannot sell offline: no cached products or Take Away table. Go online and refresh the cache.",
+    "ADD_ITEM_TITLE": "Add to open table",
+    "ADD_ITEM_HINT": "Queue a product onto an already-open table order while offline. On sync, if the server order changed you will see a conflict - we never silently overwrite.",
+    "OPEN_ORDER": "Open order",
+    "SELECT_OPEN_ORDER": "Select open table…",
+    "NO_OPEN_ORDERS": "No open table orders in cache. Go online and refresh while tables have active tickets.",
+    "RECORD_ADD_ITEM": "Add to order",
+    "QUEUE_ADD_ITEM": "Queue add to order",
+    "ENQUEUE_ADD_FAILED": "Could not queue add-item (need open order + product cache).",
+    "QUEUED_ADD_ONLINE": "Add-item submitted for sync.",
+    "QUEUED_ADD_OFFLINE": "Add-item queued - will sync when back online.",
+    "CONFLICT_COUNT": "{{count}} sync conflict(s)",
+    "CONFLICT_TITLE": "Sync conflicts",
+    "CONFLICT_HINT": "The server order changed after you queued this line. Discard the queued line, or apply it anyway on top of the current server state.",
+    "CONFLICT_LOCAL": "Queued",
+    "CONFLICT_SERVER": "Server now",
+    "CONFLICT_DISCARD": "Discard",
+    "CONFLICT_APPLY": "Apply anyway",
+    "CONFLICT_DISCARDED": "Conflict discarded.",
+    "CONFLICT_APPLYING": "Applying queued line on top of server order…",
+    "BANNER_CONFLICT": "{{count}} offline add-item conflict(s) need review on Orders.",
+    "TIP_AMOUNT": "Tip (cash)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "Optional tip in euros. Applied when the cash sale syncs. Not available for deferred card."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",
@@ -4001,7 +4132,9 @@
     "STOCK_TITLE": "Stock Dashboard",
     "STOCK_DESC": "Levels and low-stock alerts",
     "REPORTS_TITLE": "Inventory Reports",
-    "REPORTS_DESC": "Valuation and stock movements"
+    "REPORTS_DESC": "Valuation and stock movements",
+    "TRANSFERS_TITLE": "Transfers",
+    "TRANSFERS_DESC": "Move stock between warehouses"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Your order",
@@ -4086,7 +4219,7 @@
     "NAV": "Settings",
     "BACK": "Back to overview",
     "TITLE": "Platform settings",
-    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "SUBTITLE": "Support contacts and optional activation emails for platform operators.",
     "WHATSAPP_TITLE": "WhatsApp support contacts",
     "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
     "DISPLAY_NAME": "Name",
@@ -4098,7 +4231,24 @@
     "VALIDATION": "Each contact needs a name and WhatsApp number.",
     "SAVED": "Support contacts saved.",
     "SAVE_FAILED": "Could not save support contacts.",
-    "LOAD_FAILED": "Could not load platform settings. Please sign in again."
+    "LOAD_FAILED": "Could not load platform settings. Please sign in again.",
+    "ACTIVATION_TITLE": "Activation and usage notifications",
+    "ACTIVATION_HINT": "Opt-in emails when a restaurant hits early milestones (first menu item, table, public menu, order, staff). Tenant-level only - not people tracking. Default off. Uses platform SMTP from Feature digest settings (or global SMTP).",
+    "ACTIVATION_ENABLED": "Enable activation notifications",
+    "ACTIVATION_PRIMARY": "Primary recipient (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "not set",
+    "ACTIVATION_EXTRA_EMAILS": "Extra notify emails (comma-separated)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "First menu item created",
+    "EVENT_FIRST_TABLE": "First table created",
+    "EVENT_FIRST_QR": "First public menu / QR slug published",
+    "EVENT_FIRST_ORDER": "First order placed",
+    "EVENT_FIRST_STAFF": "First staff user invited",
+    "DAILY_SUMMARY_ENABLED": "Daily signup / login usage summary",
+    "DAILY_SUMMARY_TIME": "Send time (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Save activation settings",
+    "ACTIVATION_SAVED": "Activation settings saved.",
+    "ACTIVATION_SAVE_FAILED": "Could not save activation settings."
   },
   "PLATFORM_DIGEST": {
     "NAV": "Feature digest",
@@ -4145,6 +4295,7 @@
     "PASTE": "Or paste CSV / TSV",
     "PREVIEW": "Preview import",
     "SUMMARY": "{{valid}} of {{total}} rows ready ({{create}} new, {{update}} updates, {{invalid}} with errors).",
+    "SUMMARY_ORDERS": "{{valid}} of {{total}} orders ready ({{create}} new, {{skip}} already imported, {{invalid}} with errors).",
     "NAME": "Name",
     "ACTION": "Action",
     "STATUS": "Status",
@@ -4209,7 +4360,7 @@
     "COLLAPSE_STRIP": "Collapse",
     "EXPAND_STRIP": "Expand",
     "STRIP_TITLE": "Kitchen / bar / orders",
-    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_HINT": "Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.",
     "STRIP_EMPTY": "Nothing waiting right now.",
     "STRIP_READY": "Ready",
     "STRIP_HELD": "Held",
@@ -4315,5 +4466,18 @@
     "FREEING": "Freeing…",
     "FREE_NOW_OK": "Table freed",
     "FREE_NOW_FAIL": "Could not free table"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Two-factor authentication",
+    "HINT": "After your email is verified, you can add an authenticator app. This is optional.",
+    "VERIFY_EMAIL_FIRST": "Verify your email before enabling two-factor authentication.",
+    "SETUP_BUTTON": "Enable two-factor authentication",
+    "DISABLE_PASSWORD": "Enter your password to disable two-factor authentication"
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

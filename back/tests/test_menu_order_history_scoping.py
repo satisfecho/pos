@@ -157,6 +157,37 @@ class TestMenuOrderHistoryScoping(PgClientTestCase):
         order = self.session.get(models.Order, order_id)
         self.assertEqual(order.customer_id, self.customer.id)
 
+    def test_create_order_skips_customer_id_when_unverified(self):
+        unverified = models.Customer(
+            email="menu-unverified@amvara.de",
+            hashed_password=security.get_password_hash("secretpass1"),
+            email_verified=False,
+        )
+        self.session.add(unverified)
+        self.session.commit()
+        self.session.refresh(unverified)
+        token = security.create_access_token(
+            {
+                "sub": unverified.email,
+                "customer_id": unverified.id,
+                "type": "customer",
+                "token_version": unverified.token_version,
+            }
+        )
+        payload = {
+            "items": [{"product_id": self.product.id, "quantity": 1}],
+            "session_id": self.session_c,
+            "pin": self.table.order_pin,
+        }
+        r = self.client.post(
+            f"/menu/{self.table.token}/order",
+            json=payload,
+            cookies={security.CUSTOMER_ACCESS_COOKIE: token},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        order = self.session.get(models.Order, r.json()["order_id"])
+        self.assertIsNone(order.customer_id)
+
 
 if __name__ == "__main__":
     unittest.main()

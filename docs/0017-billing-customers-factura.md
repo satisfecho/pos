@@ -82,6 +82,12 @@ Locales: English, Spanish (others can be added following the same keys).
 
 ---
 
+## End-user customer portal (#584)
+
+Logged-in diners at **`/customer`** can request or download a tax invoice for **orders linked to their** `customer_id` when the restaurant has **`fiscal_mode`** `test` or `live`. The portal reuses the same **`FiscalInvoice`** engine and Factura HTML as staff (no second invoice system). Profile fields on end-user `Customer` (`business_name`, `tax_id`, `address`) are mapped into a tenant **`BillingCustomer`** for the “Bill to” block when the order is still fiscally mutable. If fiscal invoicing is **`off`**, the UI shows an unavailable message and APIs return **`customer_fiscal_disabled`**. Email must be verified before issue/download.
+
+See **`docs/0018-verifactu-fiscal-invoicing.md`** for the portal API paths.
+
 ## VeriFactu preparation (Spain)
 
 For **server-side fiscal issuance**, tenant **`fiscal_mode`**, persisted fiscal documents, and the **QR / legal text print path**, see **`docs/0018-verifactu-fiscal-invoicing.md`**.

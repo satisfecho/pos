@@ -35,6 +35,9 @@ Configure via **Settings → Payments** (fiscal section) or **PUT `/tenant/setti
 | **POST** | `/orders/{order_id}/payments/{payment_id}/fiscal-invoice/issue` | Optional per-payer **alta** after the order is fully paid (#443). Mutually exclusive with order-level alta. |
 | **GET** | `/orders/{order_id}/fiscal-invoice` | Read persisted fiscal **alta** if present. |
 | **POST** | `/orders/{order_id}/fiscal-invoice/cancel` | Issue **anulación** (credit-note cancel) for the alta; then order may be deleted/edited again. |
+| **POST** | `/customer/orders/{order_id}/fiscal-invoice/issue` | End-user portal (#584): same engine; order must have `customer_id` = authenticated customer; email verified; `fiscal_mode` test/live. |
+| **GET** | `/customer/orders/{order_id}/fiscal-invoice` | End-user portal: read alta for a linked order. |
+| **GET** | `/customer/orders/{order_id}/invoice` | End-user portal: issue if needed, return printable Factura HTML. Fail closed when `fiscal_mode` is `off`. |
 
 ### Issuance rules
 

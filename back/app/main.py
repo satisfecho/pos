@@ -60,9 +60,11 @@ from .provider_images import (
 from .settings import settings
 from .inventory_routes import router as inventory_router
 from .pricing_routes import router as pricing_router
+from .promo_routes import router as promo_router
 from .product_bulk_import_routes import router as product_bulk_import_router
 from .tables_csv_import_routes import router as tables_csv_import_router
 from .billing_customers_csv_import_routes import router as billing_customers_csv_import_router
+from .orders_csv_import_routes import router as orders_csv_import_router
 from .tenant_subcategory_routes import router as tenant_subcategory_router
 from .reports_routes import router as reports_router
 from .platform_routes import router as platform_router
@@ -76,13 +78,22 @@ from .delivery_integration_routes import (
     router as delivery_integration_router,
     public_router as delivery_public_router,
 )
+from .guest_payment_webhooks import (
+    apply_completed_revolut_order,
+    apply_succeeded_stripe_intent,
+    public_router as guest_payment_webhook_router,
+    stripe_metadata_get as _stripe_metadata_get,
+)
 from .social_routes import router as social_router
 from .newsletter_routes import router as newsletter_router, public_router as newsletter_public_router
+from .sms_marketing_routes import public_router as sms_marketing_public_router
+from . import sms_marketing as sms_marketing_svc
 from . import feature_digest as feature_digest_svc
 from .feature_digest_routes import (
     router as feature_digest_router,
     public_router as feature_digest_public_router,
 )
+from .platform_activation_routes import router as platform_activation_router
 from .careers_routes import router as careers_router, public_router as careers_public_router
 from .print_routes import staff_router as print_staff_router, agent_router as print_agent_router
 from .mcp_routes import staff_router as mcp_staff_router, mcp_router as mcp_http_router
@@ -145,6 +156,7 @@ from . import owner_signup as owner_signup_svc
 from . import inactive_tenant_housekeeping as inactive_tenant_svc
 from .reservation_email_template import MAX_BODY_LEN, MAX_SUBJECT_LEN
 from . import whatsapp_service as whatsapp_svc
+from .whatsapp_credentials import encrypt_whatsapp_auth_token
 from .phone_utils import normalize_phone_to_e164
 from .contact_validation import (
     normalize_email_address,
@@ -389,6 +401,16 @@ async def _app_lifespan(app: FastAPI):
     app.state.reservation_reminder_task = heartbeat_task
     logger.info("Reservation reminder heartbeat started (runs every 5 minutes)")
 
+    from .sms_win_back_heartbeat import sms_win_back_heartbeat_loop
+
+    stop_sms_win_back = asyncio.Event()
+    sms_win_back_task = asyncio.create_task(
+        sms_win_back_heartbeat_loop(stop=stop_sms_win_back)
+    )
+    app.state.sms_win_back_stop = stop_sms_win_back
+    app.state.sms_win_back_task = sms_win_back_task
+    logger.info("SMS win-back heartbeat started (runs every 60 minutes)")
+
     from .social_publish_worker import social_publish_worker_loop
 
     stop_social = asyncio.Event()
@@ -425,7 +447,29 @@ async def _app_lifespan(app: FastAPI):
     app.state.owner_digest_task = owner_digest_task
     logger.info("Owner digest worker started (runs every 5 minutes)")
 
+    from .platform_activation_worker import platform_activation_worker_loop
+
+    stop_platform_activation = asyncio.Event()
+    platform_activation_task = asyncio.create_task(
+        platform_activation_worker_loop(stop=stop_platform_activation)
+    )
+    app.state.platform_activation_stop = stop_platform_activation
+    app.state.platform_activation_task = platform_activation_task
+    logger.info("Platform activation worker started (runs every 5 minutes)")
+
     yield
+
+    stop_pa = getattr(app.state, "platform_activation_stop", None)
+    task_pa = getattr(app.state, "platform_activation_task", None)
+    if stop_pa:
+        stop_pa.set()
+    if task_pa and not task_pa.done():
+        task_pa.cancel()
+        try:
+            await task_pa
+        except asyncio.CancelledError:
+            pass
+    logger.info("Platform activation worker stopped")
 
     stop_od = getattr(app.state, "owner_digest_stop", None)
     task_od = getattr(app.state, "owner_digest_task", None)
@@ -486,6 +530,18 @@ async def _app_lifespan(app: FastAPI):
         except asyncio.CancelledError:
             pass
     logger.info("Reservation reminder heartbeat stopped")
+
+    stop_sms = getattr(app.state, "sms_win_back_stop", None)
+    task_sms = getattr(app.state, "sms_win_back_task", None)
+    if stop_sms:
+        stop_sms.set()
+    if task_sms and not task_sms.done():
+        task_sms.cancel()
+        try:
+            await task_sms
+        except asyncio.CancelledError:
+            pass
+    logger.info("SMS win-back heartbeat stopped")
 
 
 app = FastAPI(
@@ -858,6 +914,7 @@ app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 # Register Inventory API router
 app.include_router(inventory_router, prefix="/inventory", tags=["Inventory"])
 app.include_router(pricing_router, prefix="/pricing", tags=["Pricing"])
+app.include_router(promo_router, prefix="/promos", tags=["Promotions"])
 app.include_router(
     product_bulk_import_router,
     prefix="/products/bulk-import",
@@ -874,6 +931,11 @@ app.include_router(
     tags=["Billing customers"],
 )
 app.include_router(
+    orders_csv_import_router,
+    prefix="/orders/bulk-import",
+    tags=["Orders"],
+)
+app.include_router(
     tenant_subcategory_router,
     prefix="/tenant/subcategories",
     tags=["Products"],
@@ -887,15 +949,22 @@ app.include_router(
     feature_digest_router, prefix="/platform", tags=["Platform - feature digest"]
 )
 app.include_router(feature_digest_public_router, tags=["Platform - feature digest"])
+app.include_router(
+    platform_activation_router,
+    prefix="/platform",
+    tags=["Platform - activation notifications"],
+)
 app.include_router(saas_router, prefix="/saas", tags=["SaaS billing"])
 # Owner-only data export & tenant purge (GitHub #96)
 app.include_router(tenant_lifecycle_router, prefix="/tenant", tags=["Tenant lifecycle"])
 app.include_router(staff_contract_router, prefix="/staff-contracts", tags=["Staff contracts"])
 app.include_router(delivery_integration_router, prefix="/tenant", tags=["Delivery integrations"])
 app.include_router(delivery_public_router, tags=["Delivery integrations"])
+app.include_router(guest_payment_webhook_router, tags=["Guest payments"])
 app.include_router(social_router, prefix="/tenant", tags=["Marketing — social"])
 app.include_router(newsletter_router, prefix="/tenant", tags=["Marketing — newsletter"])
 app.include_router(newsletter_public_router, tags=["Marketing — newsletter"])
+app.include_router(sms_marketing_public_router, tags=["Marketing — SMS"])
 app.include_router(careers_router, prefix="/tenant", tags=["Careers"])
 app.include_router(careers_public_router, tags=["Careers"])
 app.include_router(
@@ -1165,6 +1234,10 @@ class TenantSummary(_BaseModel):
     city: str | None = None
     public_slug: str | None = None
     custom_domain: str | None = None
+    public_layout_template: str = "menu_first"
+    storefront_nav_about: bool = True
+    storefront_nav_book: bool = True
+    storefront_nav_waitlist: bool = True
     opening_hours: str | None = None
     public_background_color: str | None = None
     public_primary_color: str | None = None
@@ -1191,6 +1264,9 @@ class TenantSummary(_BaseModel):
     guest_birthday_capture_enabled: bool = True
     guest_birthday_marketing_enabled: bool = False
     guest_birthday_consent_text: str | None = None
+    # SMS marketing consent on public book (#592)
+    sms_marketing_enabled: bool = False
+    sms_consent_text: str | None = None
     # Public careers / Trabaja con nosotros (#447)
     careers_enabled: bool = False
     careers_why_text: str | None = None
@@ -1396,25 +1472,26 @@ def _guest_order_payable_total_cents(session: Session, order: models.Order) -> i
     return order_pay_svc.order_due_cents(session, order, include_tip=False)
 
 
-def _stripe_metadata_get(metadata: Any, key: str, default: Any = None) -> Any:
-    """Read a key from Stripe metadata (plain dict or stripe-python StripeObject).
-
-    stripe-python 16+ exposes PaymentIntent.metadata as StripeObject, which is
-    not a dict and has no ``.get`` — calling ``.get`` raises AttributeError (#427).
-    """
-    if metadata is None:
-        return default
-    to_dict = getattr(metadata, "to_dict", None)
-    if callable(to_dict):
-        try:
-            as_dict = to_dict()
-            if isinstance(as_dict, dict):
-                return as_dict.get(key, default)
-        except Exception:
-            pass
-    if isinstance(metadata, dict):
-        return metadata.get(key, default)
-    return getattr(metadata, key, default)
+def _mask_tenant_secret_fields(tenant_dict: dict) -> None:
+    """Redact payment and SMTP secrets in tenant settings API responses."""
+    for key in (
+        "stripe_secret_key",
+        "stripe_webhook_secret",
+        "revolut_merchant_secret",
+        "revolut_webhook_secret",
+        "fiscal_aeat_api_secret",
+        "tse_api_secret",
+    ):
+        val = tenant_dict.get(key)
+        if val:
+            tenant_dict[key] = (
+                f"{val[:7]}...{val[-4:]}" if len(str(val)) > 11 else "***"
+            )
+    if tenant_dict.get("smtp_password"):
+        tenant_dict["smtp_password"] = "********"
+    enc_wa = tenant_dict.pop("whatsapp_twilio_auth_token_encrypted", None)
+    tenant_dict.pop("whatsapp_twilio_auth_token", None)
+    tenant_dict["whatsapp_twilio_auth_token_set"] = bool((enc_wa or "").strip())
 
 
 def _tenant_stripe_crypto_configured(tenant: models.Tenant | None) -> bool:
@@ -1485,6 +1562,12 @@ def _legal_urls_effective(tenant: models.Tenant) -> tuple[str | None, str | None
     return (t_tos or g_tos, t_priv or g_priv)
 
 
+def _public_layout_summary_kwargs(t: models.Tenant) -> dict:
+    from .public_layout import public_layout_api_fields
+
+    return public_layout_api_fields(t)
+
+
 def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
     take_away_token = _take_away_table_token(session, t.id)
     tos, priv = _legal_urls_effective(t)
@@ -1506,6 +1589,7 @@ def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
             if getattr(t, "custom_domain_verified_at", None) is not None
             else None
         ),
+        **_public_layout_summary_kwargs(t),
         opening_hours=t.opening_hours,
         public_background_color=t.public_background_color,
         public_primary_color=getattr(t, "public_primary_color", None),
@@ -1530,6 +1614,8 @@ def _tenant_to_summary(t: models.Tenant, session: Session) -> TenantSummary:
             getattr(t, "guest_birthday_marketing_enabled", False)
         ),
         guest_birthday_consent_text=getattr(t, "guest_birthday_consent_text", None),
+        sms_marketing_enabled=bool(getattr(t, "sms_marketing_enabled", False)),
+        sms_consent_text=getattr(t, "sms_consent_text", None),
         careers_enabled=bool(getattr(t, "careers_enabled", False)),
         careers_why_text=(getattr(t, "careers_why_text", None) or None)
         if bool(getattr(t, "careers_enabled", False))
@@ -1625,13 +1711,18 @@ def resolve_public_host(
 
     slug = (tenant.public_slug or "").strip() or str(tenant.id)
     domain = getattr(tenant, "custom_domain", None) or normalize_custom_domain(raw_host)
-    return {
+    from .public_layout import public_layout_api_fields, root_path_for_tenant
+
+    payload = {
         "tenant_id": tenant.id,
         "name": tenant.name,
         "public_slug": tenant.public_slug,
         "custom_domain": domain,
         "public_menu_path": f"/public-menu/{slug}",
+        "root_path": root_path_for_tenant(tenant),
     }
+    payload.update(public_layout_api_fields(tenant))
+    return payload
 
 
 @app.get("/.well-known/satisfecho-domain-verification")
@@ -1702,6 +1793,10 @@ def get_public_tenant(
         "city": summary.city,
         "public_slug": summary.public_slug,
         "custom_domain": summary.custom_domain,
+        "public_layout_template": summary.public_layout_template,
+        "storefront_nav_about": summary.storefront_nav_about,
+        "storefront_nav_book": summary.storefront_nav_book,
+        "storefront_nav_waitlist": summary.storefront_nav_waitlist,
         "opening_hours": summary.opening_hours,
         "public_background_color": summary.public_background_color,
         "public_primary_color": summary.public_primary_color,
@@ -1722,6 +1817,8 @@ def get_public_tenant(
         "guest_birthday_capture_enabled": summary.guest_birthday_capture_enabled,
         "guest_birthday_marketing_enabled": summary.guest_birthday_marketing_enabled,
         "guest_birthday_consent_text": summary.guest_birthday_consent_text,
+        "sms_marketing_enabled": summary.sms_marketing_enabled,
+        "sms_consent_text": summary.sms_consent_text,
         "careers_enabled": summary.careers_enabled,
         "careers_why_text": summary.careers_why_text,
         "careers_retention_days": summary.careers_retention_days,
@@ -1871,10 +1968,14 @@ def create_public_satisfecho_delivery_order(
     response: Response,
     tenant_id: int,
     body: models.PublicSatisfechoDeliveryOrderCreate,
+    customer: Annotated[
+        models.Customer | None, Depends(security.get_current_customer_optional)
+    ] = None,
     session: Session = Depends(get_session),
 ) -> dict:
     """
-    Unauthenticated: create a Satisfecho Delivery order (no table) for guest checkout.
+    Public Satisfecho Delivery checkout (no table). Guests need no auth; when a
+    verified end-user customer cookie is present, the new order gets customer_id (#585).
     Kitchen is notified only after successful payment (via public_order_token pay endpoints).
     """
     tenant = session.get(models.Tenant, tenant_id)
@@ -1931,6 +2032,8 @@ def create_public_satisfecho_delivery_order(
         for it in body.items
     ]
     fee = tenant_delivery_fee_cents(tenant)
+    from app.customer_order_link import verified_customer_id
+
     order, outcome = create_satisfecho_delivery_order(
         session,
         tenant_id=tenant_id,
@@ -1942,6 +2045,9 @@ def create_public_satisfecho_delivery_order(
         courier_user_id=None,
         notify_kitchen=False,
         delivery_fee_cents=fee,
+        delivery_latitude=body.delivery_latitude,
+        delivery_longitude=body.delivery_longitude,
+        customer_id=verified_customer_id(customer),
     )
     if not order:
         detail = outcome.get("detail", "create_failed")
@@ -3225,77 +3331,6 @@ def redeem_loyalty_on_order(
     return result
 
 
-# ============ PRICE PROMOTIONS (#322) ============
-
-
-@app.get("/promos")
-def list_promos(
-    current_user: Annotated[models.User, Depends(require_permission(Permission.PROMO_READ))],
-    session: Session = Depends(get_session),
-    include_disabled: bool = Query(default=True),
-) -> list[dict]:
-    q = select(models.PricePromotion).where(
-        models.PricePromotion.tenant_id == current_user.tenant_id
-    )
-    if not include_disabled:
-        q = q.where(models.PricePromotion.enabled == True)  # noqa: E712
-    rows = session.exec(q.order_by(models.PricePromotion.id.desc())).all()
-    return [promo_svc.promo_to_dict(p) for p in rows]
-
-
-@app.post("/promos")
-def create_promo(
-    body: models.PricePromotionCreate,
-    current_user: Annotated[models.User, Depends(require_permission(Permission.PROMO_WRITE))],
-    session: Session = Depends(get_session),
-) -> dict:
-    promo = models.PricePromotion(
-        tenant_id=current_user.tenant_id,
-        name="",
-        percent_off=1,
-        category="",
-    )
-    promo_svc.validate_and_apply_body(promo, body, creating=True)
-    session.add(promo)
-    session.commit()
-    session.refresh(promo)
-    return promo_svc.promo_to_dict(promo)
-
-
-@app.put("/promos/{promo_id}")
-def update_promo(
-    promo_id: int,
-    body: models.PricePromotionUpdate,
-    current_user: Annotated[models.User, Depends(require_permission(Permission.PROMO_WRITE))],
-    session: Session = Depends(get_session),
-) -> dict:
-    promo = session.get(models.PricePromotion, promo_id)
-    if not promo or promo.tenant_id != current_user.tenant_id:
-        raise HTTPException(status_code=404, detail="Promo not found")
-    promo_svc.validate_and_apply_body(promo, body, creating=False)
-    session.add(promo)
-    session.commit()
-    session.refresh(promo)
-    return promo_svc.promo_to_dict(promo)
-
-
-@app.delete("/promos/{promo_id}")
-def delete_promo(
-    promo_id: int,
-    current_user: Annotated[models.User, Depends(require_permission(Permission.PROMO_WRITE))],
-    session: Session = Depends(get_session),
-) -> dict:
-    promo = session.get(models.PricePromotion, promo_id)
-    if not promo or promo.tenant_id != current_user.tenant_id:
-        raise HTTPException(status_code=404, detail="Promo not found")
-    # Soft-disable so order_item.promo_id FK stays valid
-    promo.enabled = False
-    promo.updated_at = datetime.now(timezone.utc)
-    session.add(promo)
-    session.commit()
-    return {"ok": True, "id": promo_id, "enabled": False}
-
-
 # ============ AUTH ============
 
 
@@ -3846,38 +3881,13 @@ def login_for_access_token(
         data=token_data,
         expires_delta=security.timedelta(minutes=settings.access_token_expire_minutes),
     )
-    
-    refresh_token = security.create_refresh_token(
-        data=token_data,
-        expires_delta=security.timedelta(days=settings.refresh_token_expire_days),
-    )
 
     _record_login_event(session, user, scope)
+    refresh_token = security.issue_refresh_token(session, user, token_data)
 
     response = JSONResponse(content={"status": "success", "message": "Logged in"})
-    
-    # Set access token (short-lived, for all paths)
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=settings.is_production,  # Only enforce HTTPS in production
-        samesite="lax",
-        path="/",  # Ensure cookie is sent with all API requests
-        max_age=settings.access_token_expire_minutes * 60,
-    )
-    
-    # Set refresh token (long-lived)
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",  # Send to all paths so it works with proxy prefixes like /api/refresh
-        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
-    )
-    
+    security.set_access_cookie(response, access_token)
+    security.set_refresh_cookie(response, refresh_token)
     return response
 
 
@@ -3961,40 +3971,24 @@ def login_with_otp(
         data=token_data,
         expires_delta=security.timedelta(minutes=settings.access_token_expire_minutes),
     )
-    refresh_token = security.create_refresh_token(
-        data=token_data,
-        expires_delta=security.timedelta(days=settings.refresh_token_expire_days),
-    )
     login_scope = "platform" if payload.get("is_platform_operator") else (
         "provider" if provider_id is not None else "tenant"
     )
     _record_login_event(session, user, login_scope)
+    refresh_token = security.issue_refresh_token(session, user, token_data)
     response = JSONResponse(content={"status": "success", "message": "Logged in"})
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.access_token_expire_minutes * 60,
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
-    )
+    security.set_access_cookie(response, access_token)
+    security.set_refresh_cookie(response, refresh_token)
     return response
 
 
 @app.post("/logout")
-def logout():
+def logout(
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    security.revoke_refresh_family_from_raw(session, request.cookies.get("refresh_token"))
     response = JSONResponse(content={"status": "success", "message": "Logged out"})
-    # Clear both access and refresh tokens
     response.delete_cookie(key="access_token", path="/")
     response.delete_cookie(key="refresh_token", path="/")
     return response
@@ -4137,6 +4131,7 @@ def password_reset_confirm(
     row.used_at = now
     user.hashed_password = security.get_password_hash(body.new_password)
     user.token_version = (user.token_version or 0) + 1
+    security.revoke_all_refresh_families(session, user.id)
     session.add(row)
     session.add(user)
     session.commit()
@@ -4149,8 +4144,8 @@ def refresh_access_token(
     session: Session = Depends(get_session),
 ) -> JSONResponse:
     """
-    Exchange a valid refresh token for a new access token.
-    The refresh token remains valid until it expires or is revoked.
+    Exchange a valid refresh token for a new access token and a rotated refresh token.
+    Presenting a spent refresh token revokes that token family.
     """
     refresh_token = request.cookies.get("refresh_token")
     
@@ -4160,8 +4155,7 @@ def refresh_access_token(
             detail="No refresh token provided",
         )
     
-    # Validate refresh token and get user
-    user = security.validate_refresh_token(refresh_token, session)
+    user, new_refresh = security.rotate_refresh_token(session, refresh_token)
     token_data = _token_data_for_user(user)
     
     access_token = security.create_access_token(
@@ -4170,16 +4164,8 @@ def refresh_access_token(
     )
     
     response = JSONResponse(content={"status": "success", "message": "Token refreshed"})
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.access_token_expire_minutes * 60,
-    )
-    
+    security.set_access_cookie(response, access_token)
+    security.set_refresh_cookie(response, new_refresh)
     return response
 
 
@@ -4195,12 +4181,14 @@ def get_ws_token(
     return {"access_token": token}
 
 
-@app.get("/users/me", response_model=models.User | None)
+@app.get("/users/me", response_model=models.UserResponse | None)
 def read_users_me(
     current_user: Annotated[models.User | None, Depends(security.get_current_user_optional)],
-) -> models.User | None:
+) -> models.UserResponse | None:
     """Current user when a valid session cookie is present; **200 with JSON `null`** when anonymous (no 401 noise for SPA bootstrap)."""
-    return current_user
+    if current_user is None:
+        return None
+    return models.UserResponse.from_user(current_user)
 
 
 # ============ USER OTP (optional two-factor) ============
@@ -4837,7 +4825,14 @@ def create_user(
         )
     session.commit()
     session.refresh(new_user)
-    
+
+    if new_user.role != models.UserRole.owner:
+        from . import platform_activation as platform_activation_svc
+
+        platform_activation_svc.claim_activation_event_best_effort(
+            current_user.tenant_id, platform_activation_svc.EVENT_FIRST_STAFF
+        )
+
     return models.UserResponse(
         id=new_user.id,
         email=new_user.email,
@@ -4947,6 +4942,7 @@ def update_user(
         target_user.hashed_password = security.get_password_hash(new_password)
         # Increment token version to invalidate existing tokens
         target_user.token_version += 1
+        security.revoke_all_refresh_families(session, target_user.id)
     
     session.add(target_user)
     if (
@@ -5215,31 +5211,7 @@ def get_tenant_settings(
     tenant_dict["logo_size_bytes"] = logo_size
     tenant_dict["logo_size_formatted"] = format_file_size(logo_size)
 
-    # Don't expose full secret key - only show last 4 characters for verification
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("fiscal_aeat_api_secret"):
-        sk = tenant_dict["fiscal_aeat_api_secret"]
-        tenant_dict["fiscal_aeat_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("tse_api_secret"):
-        sk = tenant_dict["tse_api_secret"]
-        tenant_dict["tse_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-
-    # Don't expose SMTP password; indicate if configured
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
@@ -5250,6 +5222,9 @@ def get_tenant_settings(
     tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
         tenant
     )
+    from .public_layout import apply_public_layout_api_dict
+
+    apply_public_layout_api_dict(tenant_dict, tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -5426,6 +5401,10 @@ def update_tenant_settings(
         tenant.immediate_payment_required = tenant_update.immediate_payment_required
     if tenant_update.strict_must_pay_to_close is not None:
         tenant.strict_must_pay_to_close = bool(tenant_update.strict_must_pay_to_close)
+    if tenant_update.inventory_allow_negative_stock is not None:
+        tenant.inventory_allow_negative_stock = bool(
+            tenant_update.inventory_allow_negative_stock
+        )
     if tenant_update.strict_must_pay_dine_in is not None:
         tenant.strict_must_pay_dine_in = bool(tenant_update.strict_must_pay_dine_in)
     if tenant_update.strict_must_pay_takeaway is not None:
@@ -5570,6 +5549,18 @@ def update_tenant_settings(
         ):
             tenant.revolut_merchant_secret = tenant_update.revolut_merchant_secret.strip()
         # Empty = don't change (same as Stripe secret)
+    if tenant_update.stripe_webhook_secret is not None:
+        if (
+            isinstance(tenant_update.stripe_webhook_secret, str)
+            and tenant_update.stripe_webhook_secret.strip()
+        ):
+            tenant.stripe_webhook_secret = tenant_update.stripe_webhook_secret.strip()
+    if tenant_update.revolut_webhook_secret is not None:
+        if (
+            isinstance(tenant_update.revolut_webhook_secret, str)
+            and tenant_update.revolut_webhook_secret.strip()
+        ):
+            tenant.revolut_webhook_secret = tenant_update.revolut_webhook_secret.strip()
     if tenant_update.stripe_crypto_enabled is not None:
         tenant.stripe_crypto_enabled = bool(tenant_update.stripe_crypto_enabled)
     if tenant_update.cash_only_payments_ack is not None:
@@ -5717,6 +5708,34 @@ def update_tenant_settings(
         # Only update if non-empty (empty = keep existing)
         if tenant_update.smtp_password.strip():
             tenant.smtp_password = tenant_update.smtp_password.strip()
+    if tenant_update.whatsapp_content_sid is not None:
+        tenant.whatsapp_content_sid = (
+            tenant_update.whatsapp_content_sid.strip()[:64]
+            if isinstance(tenant_update.whatsapp_content_sid, str)
+            and tenant_update.whatsapp_content_sid.strip()
+            else None
+        )
+    if tenant_update.whatsapp_twilio_account_sid is not None:
+        tenant.whatsapp_twilio_account_sid = (
+            tenant_update.whatsapp_twilio_account_sid.strip()[:64]
+            if isinstance(tenant_update.whatsapp_twilio_account_sid, str)
+            and tenant_update.whatsapp_twilio_account_sid.strip()
+            else None
+        )
+    if tenant_update.whatsapp_twilio_from is not None:
+        tenant.whatsapp_twilio_from = (
+            tenant_update.whatsapp_twilio_from.strip()[:32]
+            if isinstance(tenant_update.whatsapp_twilio_from, str)
+            and tenant_update.whatsapp_twilio_from.strip()
+            else None
+        )
+    if tenant_update.whatsapp_twilio_auth_token is not None and isinstance(
+        tenant_update.whatsapp_twilio_auth_token, str
+    ):
+        if tenant_update.whatsapp_twilio_auth_token.strip():
+            tenant.whatsapp_twilio_auth_token_encrypted = encrypt_whatsapp_auth_token(
+                tenant_update.whatsapp_twilio_auth_token.strip()
+            )
     if tenant_update.email_from is not None:
         tenant.email_from = (
             tenant_update.email_from.strip()
@@ -5920,6 +5939,30 @@ def update_tenant_settings(
         else:
             tenant.guest_birthday_consent_text = None
 
+    if tenant_update.sms_marketing_enabled is not None:
+        tenant.sms_marketing_enabled = bool(tenant_update.sms_marketing_enabled)
+    if tenant_update.sms_win_back_enabled is not None:
+        tenant.sms_win_back_enabled = bool(tenant_update.sms_win_back_enabled)
+        if tenant.sms_win_back_enabled:
+            tenant.sms_marketing_enabled = True
+    if tenant_update.sms_win_back_days is not None:
+        tenant.sms_win_back_days = sms_marketing_svc.clamp_win_back_days(
+            tenant_update.sms_win_back_days
+        )
+    if tenant_update.sms_consent_text is not None:
+        raw_sms_consent = tenant_update.sms_consent_text
+        if isinstance(raw_sms_consent, str):
+            stripped_sms = raw_sms_consent.replace("\x00", "").strip()
+            tenant.sms_consent_text = stripped_sms[:2000] if stripped_sms else None
+        else:
+            tenant.sms_consent_text = None
+    if tenant_update.sms_twilio_from is not None:
+        raw_from = tenant_update.sms_twilio_from
+        if isinstance(raw_from, str) and raw_from.strip():
+            tenant.sms_twilio_from = raw_from.strip()[:32]
+        else:
+            tenant.sms_twilio_from = None
+
     if tenant_update.careers_enabled is not None:
         tenant.careers_enabled = bool(tenant_update.careers_enabled)
     if tenant_update.careers_why_text is not None:
@@ -5947,6 +5990,10 @@ def update_tenant_settings(
         if fee < 0:
             raise HTTPException(status_code=400, detail="delivery_fee_cents must be non-negative")
         tenant.delivery_fee_cents = fee
+    if tenant_update.delivery_auto_assign_enabled is not None:
+        tenant.delivery_auto_assign_enabled = bool(
+            tenant_update.delivery_auto_assign_enabled
+        )
     if tenant_update.delivery_radius_meters is not None:
         r = int(tenant_update.delivery_radius_meters)
         if r < 0:
@@ -6021,6 +6068,27 @@ def update_tenant_settings(
                 detail="staff_home_mode must be dashboard, tables_canvas, or waiter_floor",
             )
         tenant.staff_home_mode = normalize_staff_home_mode(raw_home)
+
+    if tenant_update.public_layout_template is not None:
+        from .public_layout import (
+            VALID_PUBLIC_LAYOUT_TEMPLATES,
+            normalize_public_layout_template,
+        )
+
+        raw_layout = (tenant_update.public_layout_template or "").strip().lower()
+        if raw_layout not in VALID_PUBLIC_LAYOUT_TEMPLATES:
+            raise HTTPException(
+                status_code=400,
+                detail="public_layout_template must be menu_first or storefront",
+            )
+        tenant.public_layout_template = normalize_public_layout_template(raw_layout)
+
+    if tenant_update.storefront_nav_about is not None:
+        tenant.storefront_nav_about = bool(tenant_update.storefront_nav_about)
+    if tenant_update.storefront_nav_book is not None:
+        tenant.storefront_nav_book = bool(tenant_update.storefront_nav_book)
+    if tenant_update.storefront_nav_waitlist is not None:
+        tenant.storefront_nav_waitlist = bool(tenant_update.storefront_nav_waitlist)
 
     if tenant_update.waiter_floor_recent_orders_limit is not None:
         from .waiter_floor_settings import clamp_waiter_floor_recent_orders_limit
@@ -6125,31 +6193,7 @@ def update_tenant_settings(
     tenant_dict["logo_size_bytes"] = logo_size
     tenant_dict["logo_size_formatted"] = format_file_size(logo_size)
 
-    # Don't expose full secret key - only show last 4 characters for verification
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("fiscal_aeat_api_secret"):
-        sk = tenant_dict["fiscal_aeat_api_secret"]
-        tenant_dict["fiscal_aeat_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("tse_api_secret"):
-        sk = tenant_dict["tse_api_secret"]
-        tenant_dict["tse_api_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-
-    # Don't expose SMTP password; indicate if configured
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
 
     apply_tenant_currency_api_dict(tenant_dict)
     tenant_dict["ui_modules"] = resolve_tenant_ui_modules(tenant.ui_modules)
@@ -6160,6 +6204,9 @@ def update_tenant_settings(
     tenant_dict["waiter_floor_recent_orders_limit"] = tenant_waiter_floor_recent_orders_limit(
         tenant
     )
+    from .public_layout import apply_public_layout_api_dict
+
+    apply_public_layout_api_dict(tenant_dict, tenant)
 
     tenant_dict.pop("clock_qr_token_hash", None)
     tenant_dict.pop("clock_qr_token_encrypted", None)
@@ -7163,19 +7210,7 @@ async def upload_tenant_logo(
     tenant_dict["logo_size_formatted"] = format_file_size(logo_size)
 
     # Don't expose full secret key - only show last 4 characters for verification
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    # Don't expose SMTP password; indicate if configured
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
 
     return tenant_dict
 
@@ -7213,18 +7248,7 @@ def delete_tenant_logo(
     tenant_dict["logo_size_bytes"] = None
     tenant_dict["logo_size_formatted"] = format_file_size(None)
 
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
     return JSONResponse(content=tenant_dict)
 
 
@@ -7286,18 +7310,7 @@ async def upload_tenant_header_background(
 
     tenant_dict = tenant.model_dump(mode="json", exclude={"users"})
     tenant_dict["id"] = tenant.id
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
     return JSONResponse(content=tenant_dict)
 
 
@@ -7331,18 +7344,7 @@ def delete_tenant_header_background(
 
     tenant_dict = tenant.model_dump(mode="json", exclude={"users"})
     tenant_dict["id"] = tenant.id
-    if tenant_dict.get("stripe_secret_key"):
-        secret_key = tenant_dict["stripe_secret_key"]
-        tenant_dict["stripe_secret_key"] = (
-            f"{secret_key[:7]}...{secret_key[-4:]}" if len(secret_key) > 11 else "***"
-        )
-    if tenant_dict.get("revolut_merchant_secret"):
-        sk = tenant_dict["revolut_merchant_secret"]
-        tenant_dict["revolut_merchant_secret"] = (
-            f"{sk[:7]}...{sk[-4:]}" if len(sk) > 11 else "***"
-        )
-    if tenant_dict.get("smtp_password"):
-        tenant_dict["smtp_password"] = "********"
+    _mask_tenant_secret_fields(tenant_dict)
     return JSONResponse(content=tenant_dict)
 
 
@@ -7501,6 +7503,11 @@ def create_product(
     session.add(product)
     session.commit()
     session.refresh(product)
+    from . import platform_activation as platform_activation_svc
+
+    platform_activation_svc.claim_activation_event_best_effort(
+        current_user.tenant_id, platform_activation_svc.EVENT_FIRST_MENU_ITEM
+    )
     return product
 
 
@@ -8814,11 +8821,15 @@ def _courier_load_delivery_order(
     ).first()
 
 
-def _courier_pickup_context(session: Session, tenant_id: int) -> tuple[str | None, str | None]:
+def _courier_pickup_context(
+    session: Session, tenant_id: int
+) -> tuple[str | None, str | None, float | None, float | None]:
     tenant = session.get(models.Tenant, tenant_id)
     if not tenant:
-        return None, None
-    return tenant.name, tenant.address
+        return None, None, None, None
+    lat = float(tenant.latitude) if tenant.latitude is not None else None
+    lon = float(tenant.longitude) if tenant.longitude is not None else None
+    return tenant.name, tenant.address, lat, lon
 
 
 def _courier_order_base_query(tenant_id: int):
@@ -8852,6 +8863,8 @@ def _serialize_courier_order_summary(
     *,
     pickup_name: str | None,
     pickup_address: str | None,
+    pickup_latitude: float | None = None,
+    pickup_longitude: float | None = None,
     courier_user_id: int | None = None,
 ) -> dict:
     all_items = session.exec(
@@ -8862,6 +8875,8 @@ def _serialize_courier_order_summary(
         return {}
     status = _courier_effective_order_status(order, all_items)
     total_cents = order_pay_svc.order_due_cents(session, order, include_tip=True)
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     row = {
         "id": order.id,
         "status": status.value,
@@ -8870,7 +8885,11 @@ def _serialize_courier_order_summary(
         "item_summary": _courier_item_summary(all_items),
         "pickup_name": pickup_name,
         "pickup_address": pickup_address,
+        "pickup_latitude": pickup_latitude,
+        "pickup_longitude": pickup_longitude,
         "delivery_address": getattr(order, "delivery_address", None),
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
         "customer_phone": getattr(order, "customer_phone", None),
         "courier_user_id": getattr(order, "courier_user_id", None),
         "order_channel": _order_channel_value(order),
@@ -8889,6 +8908,8 @@ def _serialize_courier_order_detail(
     *,
     pickup_name: str | None,
     pickup_address: str | None,
+    pickup_latitude: float | None = None,
+    pickup_longitude: float | None = None,
     courier_user_id: int | None = None,
 ) -> dict:
     all_items = session.exec(
@@ -8908,6 +8929,8 @@ def _serialize_courier_order_detail(
         }
         for item in active_items
     ]
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     detail = {
         "id": order.id,
         "status": status.value,
@@ -8916,8 +8939,12 @@ def _serialize_courier_order_detail(
         "item_summary": _courier_item_summary(all_items),
         "pickup_name": pickup_name,
         "pickup_address": pickup_address,
+        "pickup_latitude": pickup_latitude,
+        "pickup_longitude": pickup_longitude,
         "delivery_notes": order.notes,
         "delivery_address": getattr(order, "delivery_address", None),
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
         "customer_phone": getattr(order, "customer_phone", None),
         "order_channel": _order_channel_value(order),
         "courier_user_id": getattr(order, "courier_user_id", None),
@@ -8944,7 +8971,9 @@ def courier_list_orders(
     """
     tenant_id = current_user.tenant_id
     assert tenant_id is not None
-    pickup_name, pickup_address = _courier_pickup_context(session, tenant_id)
+    pickup_name, pickup_address, pickup_lat, pickup_lon = _courier_pickup_context(
+        session, tenant_id
+    )
     orders = session.exec(_courier_order_base_query(tenant_id)).all()
     result: list[dict] = []
     for order in orders:
@@ -8953,6 +8982,8 @@ def courier_list_orders(
             order,
             pickup_name=pickup_name,
             pickup_address=pickup_address,
+            pickup_latitude=pickup_lat,
+            pickup_longitude=pickup_lon,
             courier_user_id=current_user.id,
         )
         if row:
@@ -8972,12 +9003,16 @@ def courier_get_order(
     order = _courier_load_delivery_order(session, tenant_id, order_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    pickup_name, pickup_address = _courier_pickup_context(session, tenant_id)
+    pickup_name, pickup_address, pickup_lat, pickup_lon = _courier_pickup_context(
+        session, tenant_id
+    )
     detail = _serialize_courier_order_detail(
         session,
         order,
         pickup_name=pickup_name,
         pickup_address=pickup_address,
+        pickup_latitude=pickup_lat,
+        pickup_longitude=pickup_lon,
         courier_user_id=current_user.id,
     )
     if not detail:
@@ -9060,12 +9095,16 @@ def courier_order_action(
         table_id=order.table_id,
     )
 
-    pickup_name, pickup_address = _courier_pickup_context(session, tenant_id)
+    pickup_name, pickup_address, pickup_lat, pickup_lon = _courier_pickup_context(
+        session, tenant_id
+    )
     detail = _serialize_courier_order_detail(
         session,
         order,
         pickup_name=pickup_name,
         pickup_address=pickup_address,
+        pickup_latitude=pickup_lat,
+        pickup_longitude=pickup_lon,
         courier_user_id=current_user.id,
     )
     if not detail:
@@ -11063,6 +11102,11 @@ def create_table(
     session.add(table)
     session.commit()
     session.refresh(table)
+    from . import platform_activation as platform_activation_svc
+
+    platform_activation_svc.claim_activation_event_best_effort(
+        current_user.tenant_id, platform_activation_svc.EVENT_FIRST_TABLE
+    )
     # Return JSONResponse so slowapi can inject rate-limit headers (it requires a Response instance)
     return JSONResponse(
         content=table.model_dump(mode="json"),
@@ -11778,6 +11822,7 @@ def _reservation_to_dict(
         "guest_birthday_marketing_consent": bool(
             getattr(r, "guest_birthday_marketing_consent", False)
         ),
+        "sms_marketing_consent": bool(getattr(r, "sms_marketing_consent", False)),
     }
     pfid = getattr(r, "preferred_floor_id", None)
     if pfid is not None and session:
@@ -12778,6 +12823,7 @@ def create_reservation(
             guest_birthday_month=getattr(data, "guest_birthday_month", None),
             guest_birthday_day=getattr(data, "guest_birthday_day", None),
             guest_birthday_marketing_consent=getattr(data, "guest_birthday_marketing_consent", None),
+            sms_marketing_consent=getattr(data, "sms_marketing_consent", None),
         )
         existing_ledger = find_reservation_idempotency(
             session, tenant_id=tenant_id, idempotency_key=idem_key
@@ -12841,6 +12887,9 @@ def create_reservation(
         raw_consent = getattr(data, "guest_birthday_marketing_consent", None)
         marketing_on = bool(getattr(tenant, "guest_birthday_marketing_enabled", False))
         bday_consent = bool(raw_consent) if marketing_on and bday_month is not None else False
+    sms_consent = False
+    if bool(getattr(tenant, "sms_marketing_enabled", False)):
+        sms_consent = bool(getattr(data, "sms_marketing_consent", None))
     _raise_if_reservation_time_invalid_for_opening_hours(
         session, tenant, res_date, res_time, service_type
     )
@@ -12920,9 +12969,19 @@ def create_reservation(
         guest_birthday_month=bday_month,
         guest_birthday_day=bday_day,
         guest_birthday_marketing_consent=bday_consent,
+        sms_marketing_consent=sms_consent,
     )
     session.add(reservation)
     session.flush()
+    if sms_consent:
+        sms_marketing_svc.upsert_opt_in(
+            session,
+            tenant_id=tenant_id,
+            phone=phone_e164,
+            display_name=data.customer_name,
+            default_country=settings.default_phone_country or "ES",
+            commit=False,
+        )
     if idem_key and request_hash:
         session.add(
             models.ReservationCreateIdempotency(
@@ -13196,8 +13255,8 @@ async def notify_waiting_list_entry(
     want_email = bool(entry.notify_email)
     phone = (entry.customer_phone or "").strip() or None
     email = (entry.customer_email or "").strip() or None
-    whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
     tenant = session.get(models.Tenant, current_user.tenant_id)
+    whatsapp_ok = whatsapp_svc.is_whatsapp_configured(tenant)
     email_ok = email_svc.smtp_credentials_configured(tenant)
 
     if want_wa and not phone:
@@ -13248,6 +13307,7 @@ async def notify_waiting_list_entry(
             party_size=party_size,
             tenant_name=tenant_name,
             default_country=settings.default_phone_country or "ES",
+            tenant=tenant,
         )
 
     if (want_email or want_wa) and not (email_sent or whatsapp_sent):
@@ -14181,7 +14241,8 @@ async def send_reservation_reminder(
 
     has_email = bool(reservation.customer_email and reservation.customer_email.strip())
     has_phone = bool(reservation.customer_phone and reservation.customer_phone.strip())
-    whatsapp_ok = whatsapp_svc.is_whatsapp_configured()
+    tenant = session.get(models.Tenant, reservation.tenant_id)
+    whatsapp_ok = whatsapp_svc.is_whatsapp_configured(tenant)
 
     if not has_email and not (has_phone and whatsapp_ok):
         raise HTTPException(
@@ -14189,7 +14250,6 @@ async def send_reservation_reminder(
             detail="Reservation has no email address and no phone for WhatsApp reminder (or WhatsApp is not configured)",
         )
 
-    tenant = session.get(models.Tenant, reservation.tenant_id)
     tenant_name = tenant.name if tenant else "Restaurant"
     date_str = reservation.reservation_date.isoformat() if reservation.reservation_date else ""
     time_str = reservation.reservation_time.strftime("%H:%M") if reservation.reservation_time else ""
@@ -14199,7 +14259,7 @@ async def send_reservation_reminder(
     customer_email = reservation.customer_email.strip() if has_email else None
     customer_phone = reservation.customer_phone.strip() if has_phone else None
     view_url = None
-    if has_email and reservation.token and settings.public_app_base_url:
+    if reservation.token and settings.public_app_base_url:
         base = settings.public_app_base_url.rstrip("/")
         view_url = f"{base}/reservation?token={reservation.token}"
     if tenant is not None:
@@ -14237,6 +14297,8 @@ async def send_reservation_reminder(
             party_size=party_size,
             tenant_name=tenant_name,
             default_country=default_country,
+            tenant=tenant,
+            view_url=view_url,
         )
         whatsapp_sent = ok_wa
         if ok_wa:
@@ -16094,8 +16156,10 @@ def create_order(
     if order_data.customer_name and not order.customer_name:
         order.customer_name = order_data.customer_name
 
-    if customer and not order.customer_id:
-        order.customer_id = customer.id
+    # Link verified end-user customer when cookie present (#585); guests stay null.
+    from app.customer_order_link import maybe_link_verified_customer
+
+    maybe_link_verified_customer(order, customer)
 
     # Append notes if provided
     order_note = normalize_order_note(order_data.notes)
@@ -16350,6 +16414,13 @@ def create_order(
     
     session.commit()
     session.refresh(order)
+
+    if is_new_order:
+        from . import platform_activation as platform_activation_svc
+
+        platform_activation_svc.claim_activation_event_best_effort(
+            table.tenant_id, platform_activation_svc.EVENT_FIRST_ORDER
+        )
 
     # Auto-deduct inventory if enabled for tenant
     tenant = session.get(models.Tenant, table.tenant_id)
@@ -16774,6 +16845,7 @@ def create_offline_cash_order_endpoint(
         notes=body.notes,
         customer_name=body.customer_name,
         payment_intent=body.payment_intent or "cash",
+        tip_amount_cents=body.tip_amount_cents,
     )
     if not order:
         detail = outcome.get("detail", "create_failed")
@@ -16784,6 +16856,15 @@ def create_offline_cash_order_endpoint(
                 status_code=400,
                 detail="payment_intent must be 'cash' or 'card'",
             )
+        if detail == "tip_not_allowed_for_card":
+            raise HTTPException(
+                status_code=400,
+                detail="Tips are only allowed on offline cash sales, not deferred card",
+            )
+        if detail in ("invalid_tip_amount_cents",):
+            raise HTTPException(status_code=400, detail="Invalid tip_amount_cents")
+        if detail == "tip_amount_cents_too_large":
+            raise HTTPException(status_code=400, detail="tip_amount_cents too large")
         if detail == "table_not_found":
             raise HTTPException(status_code=404, detail="Table not found")
         if detail == "table_not_active":
@@ -16801,6 +16882,9 @@ def create_offline_cash_order_endpoint(
 
     table = session.get(models.Table, order.table_id) if order.table_id else None
     intent = outcome.get("payment_intent") or (body.payment_intent or "cash")
+    tip_out = outcome.get("tip_amount_cents")
+    if tip_out is None:
+        tip_out = int(order.tip_amount_cents or 0) or None
     return {
         "status": outcome.get("status", "created"),
         "order_id": order.id,
@@ -16810,6 +16894,89 @@ def create_offline_cash_order_endpoint(
         "paid_at": order.paid_at.isoformat() if order.paid_at else None,
         "table_id": order.table_id,
         "table_name": table.name if table else None,
+        "idempotency_key": body.idempotency_key.strip(),
+        "tip_amount_cents": tip_out,
+    }
+
+
+@app.post("/orders/offline-add-items")
+def offline_add_items_endpoint(
+    body: models.OfflineAddItemsCreate,
+    current_user: Annotated[
+        models.User,
+        Depends(require_permission(Permission.ORDER_UPDATE_STATUS)),
+    ],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Staff: sync add-item queued while offline onto an open table order. Idempotent; 409 on conflict (#590)."""
+    if not body.items:
+        raise HTTPException(status_code=400, detail="Order must have at least one item")
+
+    from app.offline_order_service import add_items_to_open_order_offline
+
+    lines = [
+        {"product_id": it.product_id, "quantity": it.quantity, "notes": it.notes}
+        for it in body.items
+    ]
+    order, outcome = add_items_to_open_order_offline(
+        session,
+        tenant_id=current_user.tenant_id,
+        user_id=current_user.id,
+        idempotency_key=body.idempotency_key,
+        order_id=body.order_id,
+        table_id=body.table_id,
+        lines=lines,
+        expected_fingerprint=body.expected_fingerprint,
+        force=bool(body.force),
+    )
+    if outcome.get("status") == "conflict":
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": outcome.get("code") or outcome.get("detail") or "order_changed",
+                "message": (
+                    "Order is no longer open for offline add-item"
+                    if outcome.get("code") == "order_not_open"
+                    else "Server order changed since this add-item was queued"
+                ),
+                "order_id": outcome.get("order_id"),
+                "order_status": outcome.get("order_status"),
+                "paid": outcome.get("paid"),
+                "current_fingerprint": outcome.get("current_fingerprint"),
+                "expected_fingerprint": outcome.get("expected_fingerprint"),
+                "items_summary": outcome.get("items_summary") or [],
+            },
+        )
+    if not order:
+        detail = outcome.get("detail", "add_failed")
+        if detail in ("invalid_idempotency_key",):
+            raise HTTPException(status_code=400, detail="idempotency_key must be 8–64 characters")
+        if detail == "invalid_expected_fingerprint":
+            raise HTTPException(
+                status_code=400,
+                detail="expected_fingerprint must be 8–64 characters",
+            )
+        if detail == "order_not_found":
+            raise HTTPException(status_code=404, detail="Order not found")
+        if detail == "table_not_found":
+            raise HTTPException(status_code=404, detail="Table not found")
+        if detail == "order_table_mismatch":
+            raise HTTPException(status_code=400, detail="Order does not belong to this table")
+        if detail == "no_lines":
+            raise HTTPException(status_code=400, detail="Order must have at least one item")
+        if str(detail).startswith("product_not_found"):
+            raise HTTPException(status_code=400, detail=f"Product not found: {detail.split(':', 1)[-1]}")
+        if detail == "idempotency_orphan":
+            raise HTTPException(status_code=409, detail="Idempotency key refers to a missing order")
+        raise HTTPException(status_code=400, detail=str(detail))
+
+    table = session.get(models.Table, order.table_id) if order.table_id else None
+    return {
+        "status": outcome.get("status", "created"),
+        "order_id": order.id,
+        "table_id": order.table_id,
+        "table_name": table.name if table else None,
+        "fingerprint": outcome.get("fingerprint"),
         "idempotency_key": body.idempotency_key.strip(),
     }
 
@@ -16849,6 +17016,8 @@ def create_satisfecho_delivery_order_endpoint(
         customer_name=body.customer_name,
         notes=body.notes,
         courier_user_id=body.courier_user_id,
+        delivery_latitude=body.delivery_latitude,
+        delivery_longitude=body.delivery_longitude,
     )
     if not order:
         detail = outcome.get("detail", "create_failed")
@@ -16862,6 +17031,8 @@ def create_satisfecho_delivery_order_endpoint(
             raise HTTPException(status_code=400, detail=f"Product not found: {detail.split(':', 1)[-1]}")
         raise HTTPException(status_code=400, detail=str(detail))
 
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     return {
         "id": order.id,
         "status": order.status.value,
@@ -16871,6 +17042,8 @@ def create_satisfecho_delivery_order_endpoint(
         "customer_name": order.customer_name,
         "notes": order.notes,
         "courier_user_id": order.courier_user_id,
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
         "table_id": order.table_id,
         "created_at": order.created_at.isoformat() if order.created_at else None,
     }
@@ -16938,10 +17111,40 @@ def update_order_delivery(
                     detail="courier_user_id must be a courier in this tenant",
                 )
             order.courier_user_id = cid
+    if "delivery_latitude" in updates or "delivery_longitude" in updates:
+        from app.delivery_order_service import _normalize_delivery_coords
+
+        lat_in = updates.get(
+            "delivery_latitude", getattr(order, "delivery_latitude", None)
+        )
+        lon_in = updates.get(
+            "delivery_longitude", getattr(order, "delivery_longitude", None)
+        )
+        # Explicit null clears both; partial updates require a valid pair.
+        if (
+            ("delivery_latitude" in updates and updates["delivery_latitude"] is None)
+            or (
+                "delivery_longitude" in updates
+                and updates["delivery_longitude"] is None
+            )
+        ):
+            order.delivery_latitude = None
+            order.delivery_longitude = None
+        else:
+            lat, lon = _normalize_delivery_coords(lat_in, lon_in)
+            if lat is None or lon is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="delivery_latitude and delivery_longitude must be a valid pair",
+                )
+            order.delivery_latitude = lat
+            order.delivery_longitude = lon
 
     session.add(order)
     session.commit()
     session.refresh(order)
+    d_lat = getattr(order, "delivery_latitude", None)
+    d_lon = getattr(order, "delivery_longitude", None)
     return {
         "id": order.id,
         "order_channel": _order_channel_value(order),
@@ -16950,6 +17153,8 @@ def update_order_delivery(
         "customer_name": order.customer_name,
         "notes": order.notes,
         "courier_user_id": order.courier_user_id,
+        "delivery_latitude": float(d_lat) if d_lat is not None else None,
+        "delivery_longitude": float(d_lon) if d_lon is not None else None,
     }
 
 
@@ -17159,6 +17364,26 @@ def list_orders(
             "delivery_address": getattr(order, "delivery_address", None),
             "customer_phone": getattr(order, "customer_phone", None),
             "courier_user_id": getattr(order, "courier_user_id", None),
+            "delivery_latitude": (
+                float(order.delivery_latitude)
+                if getattr(order, "delivery_latitude", None) is not None
+                else None
+            ),
+            "delivery_longitude": (
+                float(order.delivery_longitude)
+                if getattr(order, "delivery_longitude", None) is not None
+                else None
+            ),
+            "restaurant_latitude": (
+                float(tenant_row.latitude)
+                if tenant_row is not None and tenant_row.latitude is not None
+                else None
+            ),
+            "restaurant_longitude": (
+                float(tenant_row.longitude)
+                if tenant_row is not None and tenant_row.longitude is not None
+                else None
+            ),
             "delivery_integration_id": getattr(order, "delivery_integration_id", None),
             "external_order_ref": getattr(order, "external_order_ref", None),
             "items": order_items_json,
@@ -18999,6 +19224,165 @@ def update_order_item_status(
     }
 
 
+@app.put("/orders/{order_id}/items/batch-status")
+def update_order_items_batch_status(
+    order_id: int,
+    body: models.OrderItemBatchStatusUpdate,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Update multiple order item statuses in one request (#586)."""
+    if not body.items:
+        raise HTTPException(status_code=400, detail="items list is required")
+    if len(body.items) > 100:
+        raise HTTPException(status_code=400, detail="At most 100 items per batch")
+
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    now = datetime.now(timezone.utc)
+    actor_id = body.user_id or current_user.id
+    updates: list[dict] = []
+    became_ready_ids: list[int] = []
+    seen: set[int] = set()
+
+    for entry in body.items:
+        if entry.item_id in seen:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Duplicate item_id {entry.item_id} in batch",
+            )
+        seen.add(entry.item_id)
+        item = session.exec(
+            select(models.OrderItem).where(
+                models.OrderItem.id == entry.item_id,
+                models.OrderItem.order_id == order_id,
+            )
+        ).first()
+        if not item:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Order item {entry.item_id} not found",
+            )
+        if item.removed_by_customer or item.removed_by_user_id is not None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Item {entry.item_id} is removed and cannot change status",
+            )
+        if bool(getattr(item, "held", False)):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Item {entry.item_id} is held; fire it before changing status",
+            )
+        old_status = item.status
+        if old_status == entry.status:
+            continue
+        item.status = entry.status
+        item.status_updated_at = now
+        if entry.status == models.OrderItemStatus.ready:
+            item.prepared_by_user_id = actor_id
+            if old_status != models.OrderItemStatus.ready and item.id is not None:
+                became_ready_ids.append(item.id)
+        elif entry.status == models.OrderItemStatus.delivered:
+            item.delivered_by_user_id = actor_id
+        session.add(item)
+        updates.append(
+            {
+                "item_id": item.id,
+                "old_status": old_status.value if hasattr(old_status, "value") else str(old_status),
+                "new_status": item.status.value,
+            }
+        )
+
+    all_items = session.exec(
+        select(models.OrderItem).where(models.OrderItem.order_id == order_id)
+    ).all()
+    recompute_order_status_preserving_payment(order, list(all_items))
+    session.add(order)
+    session.commit()
+
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_batch_status_update",
+            "order_id": order.id,
+            "updates": updates,
+            "status": order.status.value if hasattr(order.status, "value") else str(order.status),
+            "table_name": table.name if table else "Unknown",
+        },
+        table_id=order.table_id,
+    )
+    if became_ready_ids:
+        tenant_row = session.get(models.Tenant, current_user.tenant_id)
+        ready_payload = dish_ready_alert_svc.build_dish_ready_payload(
+            session=session,
+            tenant=tenant_row,
+            order=order,
+            table=table,
+            actor_user_id=current_user.id,
+            item_ids=became_ready_ids,
+        )
+        if ready_payload:
+            publish_order_update(
+                current_user.tenant_id, ready_payload, table_id=order.table_id
+            )
+
+    return {
+        "status": "updated",
+        "order_id": order.id,
+        "updated": updates,
+        "order_status": order.status.value
+        if hasattr(order.status, "value")
+        else str(order.status),
+    }
+
+
+@app.put("/orders/{order_id}/items/mark-delivered")
+def mark_order_items_delivered(
+    order_id: int,
+    body: models.OrderItemMarkDelivered,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_ITEM_STATUS))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Mark specific order lines as delivered in one request (#586)."""
+    if not body.item_ids:
+        raise HTTPException(status_code=400, detail="item_ids list is required")
+    # Preserve order, drop duplicates
+    unique_ids: list[int] = []
+    seen_ids: set[int] = set()
+    for iid in body.item_ids:
+        if iid in seen_ids:
+            continue
+        seen_ids.add(iid)
+        unique_ids.append(iid)
+    if len(unique_ids) > 100:
+        raise HTTPException(status_code=400, detail="At most 100 items per request")
+
+    batch = models.OrderItemBatchStatusUpdate(
+        items=[
+            models.OrderItemBatchStatusEntry(
+                item_id=iid, status=models.OrderItemStatus.delivered
+            )
+            for iid in unique_ids
+        ],
+        user_id=body.user_id,
+    )
+    result = update_order_items_batch_status(order_id, batch, current_user, session)
+    return {
+        "status": "delivered",
+        "order_id": result["order_id"],
+        "updated": result["updated"],
+        "order_status": result["order_status"],
+    }
+
+
 @app.put("/orders/{order_id}/items/{item_id}/hold")
 def hold_order_item(
     order_id: int,
@@ -19422,6 +19806,301 @@ def update_order_item_staff(
         "item_id": item.id,
         "new_quantity": item.quantity,
         "new_total_cents": new_total
+    }
+
+
+@app.put("/orders/{order_id}/items/{item_id}/replace")
+def replace_order_item_staff(
+    order_id: int,
+    item_id: int,
+    body: models.OrderItemReplace,
+    current_user: Annotated[models.User, Depends(require_permission(Permission.ORDER_REMOVE_ITEM))],
+    session: Session = Depends(get_session),
+) -> dict:
+    """Replace product on an unpaid, undelivered line (#586). Post-payment replace is out of scope."""
+    order = session.exec(
+        select(models.Order).where(
+            models.Order.id == order_id,
+            models.Order.tenant_id == current_user.tenant_id,
+        )
+    ).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.paid_at is not None or order.status == models.OrderStatus.paid:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot replace items on a paid order (refund/fiscal path not in this slice)",
+        )
+    if order.status == models.OrderStatus.cancelled:
+        raise HTTPException(status_code=400, detail="Cannot replace items on a cancelled order")
+    assert_order_fiscally_mutable(session, current_user.tenant_id, order.id)
+
+    item = session.exec(
+        select(models.OrderItem).where(
+            models.OrderItem.id == item_id,
+            models.OrderItem.order_id == order_id,
+        )
+    ).first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Order item not found")
+    if item.removed_by_customer or item.removed_by_user_id is not None:
+        raise HTTPException(status_code=400, detail="Cannot replace a removed item")
+    if item.status in (models.OrderItemStatus.delivered, models.OrderItemStatus.cancelled):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot replace item with status {item.status.value}",
+        )
+    if bool(getattr(item, "held", False)):
+        raise HTTPException(
+            status_code=400,
+            detail="Item is held; fire or unhold before replacing",
+        )
+
+    tenant_id = current_user.tenant_id
+    product_name: str | None = None
+    price_cents: int | None = None
+    cost_cents: int | None = None
+    product_tax_id: int | None = None
+    effective_product_id: int
+    line_tenant_product: models.TenantProduct | None = None
+    source = (body.source or "").strip().lower() or None
+
+    if source == "tenant_product" or source is None:
+        tenant_product = session.exec(
+            select(models.TenantProduct).where(
+                models.TenantProduct.id == body.product_id,
+                models.TenantProduct.tenant_id == tenant_id,
+            )
+        ).first()
+        if tenant_product:
+            line_tenant_product = tenant_product
+            product_name = tenant_product.name
+            price_cents = tenant_product.price_cents
+            cost_cents = getattr(tenant_product, "cost_cents", None)
+            product_tax_id = getattr(tenant_product, "tax_id", None)
+            if tenant_product.product_id is not None:
+                effective_product_id = tenant_product.product_id
+            else:
+                link_price = _price_cents_from_tenant_product_row(session, tenant_product)
+                if link_price is None:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=(
+                            f"Menu item «{tenant_product.name}» has no selling price. "
+                            "Set a price in the menu or link a supplier product with a price."
+                        ),
+                    )
+                new_product = models.Product(
+                    name=tenant_product.name,
+                    price_cents=link_price,
+                    cost_cents=cost_cents,
+                    tenant_id=tenant_id,
+                )
+                session.add(new_product)
+                session.flush()
+                effective_product_id = new_product.id
+                tenant_product.product_id = new_product.id
+                if tenant_product.price_cents is None:
+                    tenant_product.price_cents = link_price
+                session.add(tenant_product)
+                price_cents = link_price
+        elif source == "tenant_product":
+            raise HTTPException(
+                status_code=400, detail=f"TenantProduct {body.product_id} not found"
+            )
+        else:
+            product = session.exec(
+                select(models.Product).where(
+                    models.Product.id == body.product_id,
+                    models.Product.tenant_id == tenant_id,
+                )
+            ).first()
+            if not product:
+                raise HTTPException(
+                    status_code=400, detail=f"Product {body.product_id} not found"
+                )
+            product_name = product.name
+            price_cents = product.price_cents
+            cost_cents = getattr(product, "cost_cents", None)
+            product_tax_id = getattr(product, "tax_id", None)
+            effective_product_id = product.id
+    elif source == "product":
+        product = session.exec(
+            select(models.Product).where(
+                models.Product.id == body.product_id,
+                models.Product.tenant_id == tenant_id,
+            )
+        ).first()
+        if not product:
+            raise HTTPException(status_code=400, detail=f"Product {body.product_id} not found")
+        product_name = product.name
+        price_cents = product.price_cents
+        cost_cents = getattr(product, "cost_cents", None)
+        product_tax_id = getattr(product, "tax_id", None)
+        effective_product_id = product.id
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="source must be 'tenant_product', 'product', or omitted",
+        )
+
+    price_cents = _finalize_menu_order_line_price_cents(
+        session,
+        tenant_id=tenant_id,
+        request_product_id=body.product_id,
+        effective_product_id=effective_product_id,
+        line_tenant_product=line_tenant_product,
+        price_cents=price_cents,
+        product_name=product_name,
+    )
+
+    item_answers, cust_summary, cust_delta_cents = validate_and_normalize_customization_answers(
+        session, tenant_id, effective_product_id, body.customization_answers
+    )
+    if cust_delta_cents:
+        price_cents = max(0, int(price_cents) + int(cust_delta_cents))
+
+    product_category = None
+    eff_product = session.get(models.Product, effective_product_id)
+    if eff_product and eff_product.category:
+        product_category = eff_product.category
+    elif line_tenant_product is not None:
+        catalog_item = session.get(models.ProductCatalog, line_tenant_product.catalog_id)
+        if catalog_item and catalog_item.category:
+            product_category = catalog_item.category
+
+    channel = (
+        order.order_channel.value
+        if hasattr(order.order_channel, "value")
+        else str(order.order_channel or models.OrderChannel.table.value)
+    )
+    promo_applied = promo_svc.resolve_line_price(
+        session,
+        tenant_id=tenant_id,
+        list_price_cents=price_cents,
+        product_category=product_category,
+        channel=channel,
+    )
+    list_price_cents = promo_applied["list_price_cents"]
+    unit_discount_cents = promo_applied["discount_cents"]
+    promo_id = promo_applied["promo_id"]
+    promo_snapshot = promo_applied["promo_snapshot"]
+    price_cents = promo_applied["price_cents"]
+
+    order_date = order.created_at.date() if order.created_at else date.today()
+    effective_tax = _get_effective_tax(session, tenant_id, product_tax_id, order_date)
+    tax_id = effective_tax.id if effective_tax else None
+    tax_rate = effective_tax.rate_percent if effective_tax else 0
+    line_tax_cents = (
+        _tax_amount_cents_inclusive(price_cents, item.quantity, tax_rate)
+        if effective_tax
+        else 0
+    )
+
+    # Customization/modifiers: body fields replace prior line answers (None clears).
+    norm_modifiers, lm_summary = validate_and_normalize_line_modifiers(body.line_modifiers)
+    if body.notes is not None:
+        item_note = normalize_order_note(body.notes)
+    else:
+        item_note = item.notes
+
+    previous_product_id = item.product_id
+    previous_product_name = item.product_name
+    previous_price = item.price_cents
+    previous_status = item.status.value if item.status else None
+
+    status_product = session.get(models.Product, effective_product_id)
+    skip_kds = product_skips_kitchen(status_product)
+    tenant = session.get(models.Tenant, tenant_id)
+    course_n, held_n = line_pacing_fields(
+        tenant=tenant, product=status_product, skip_kitchen=skip_kds
+    )
+
+    now = datetime.now(timezone.utc)
+    item.product_id = effective_product_id
+    item.product_name = product_name or item.product_name
+    item.price_cents = price_cents
+    item.cost_cents = cost_cents
+    item.notes = item_note
+    item.customization_answers = item_answers if item_answers else None
+    item.customization_summary = cust_summary
+    item.line_modifiers = norm_modifiers
+    item.line_modifiers_summary = lm_summary
+    item.list_price_cents = list_price_cents
+    item.discount_cents = unit_discount_cents
+    item.promo_id = promo_id
+    item.promo_snapshot = promo_snapshot
+    item.tax_id = tax_id
+    item.tax_rate_percent = tax_rate if effective_tax else None
+    item.tax_amount_cents = line_tax_cents if effective_tax else None
+    item.status = initial_order_item_status(status_product)
+    item.status_updated_at = now
+    item.prepared_by_user_id = None
+    item.delivered_by_user_id = None
+    item.course = course_n
+    item.held = held_n
+    item.modified_by_user_id = current_user.id
+    item.modified_at = now
+    session.add(item)
+
+    all_items = session.exec(
+        select(models.OrderItem).where(models.OrderItem.order_id == order_id)
+    ).all()
+    recompute_order_status_preserving_payment(order, list(all_items))
+    session.add(order)
+    order_audit_svc.record_order_change(
+        session,
+        tenant_id=tenant_id,
+        order_id=order.id,
+        actor_user_id=current_user.id,
+        action=order_audit_svc.ACTION_ITEM_REPLACE,
+        summary=f"Replaced item #{item.id}: {previous_product_name} → {item.product_name}",
+        payload={
+            "item_id": item.id,
+            "previous_product_id": previous_product_id,
+            "new_product_id": item.product_id,
+            "previous_product_name": previous_product_name,
+            "new_product_name": item.product_name,
+            "previous_price_cents": previous_price,
+            "new_price_cents": item.price_cents,
+            "previous_status": previous_status,
+            "new_status": item.status.value if item.status else None,
+        },
+    )
+    session.commit()
+
+    active_items = [
+        i for i in all_items if not i.removed_by_customer and i.removed_by_user_id is None
+    ]
+    new_total = sum(i.price_cents * i.quantity for i in active_items)
+    table = session.exec(select(models.Table).where(models.Table.id == order.table_id)).first()
+    publish_order_update(
+        current_user.tenant_id,
+        {
+            "type": "item_replaced",
+            "order_id": order.id,
+            "item_id": item.id,
+            "product_name": item.product_name,
+            "table_name": table.name if table else "Unknown",
+            "new_total_cents": new_total,
+            "order_status": order.status.value
+            if hasattr(order.status, "value")
+            else str(order.status),
+        },
+        table_id=order.table_id,
+    )
+    return {
+        "status": "item_replaced",
+        "order_id": order.id,
+        "item_id": item.id,
+        "product_id": item.product_id,
+        "product_name": item.product_name,
+        "price_cents": item.price_cents,
+        "item_status": item.status.value if item.status else None,
+        "order_status": order.status.value
+        if hasattr(order.status, "value")
+        else str(order.status),
+        "new_total_cents": new_total,
     }
 
 
@@ -20037,159 +20716,17 @@ def confirm_payment(
             status_code=400, detail="Stripe not configured for this tenant"
         )
 
-    # Verify payment with Stripe
     try:
         intent = stripe.PaymentIntent.retrieve(
             payment_intent_id, api_key=stripe_secret_key
         )
-        if intent.status != "succeeded":
-            raise HTTPException(status_code=400, detail="Payment not completed")
-
-        # Validation: Verify intent matches order
-        # 1. Check order ID in metadata (StripeObject has no .get — see #427)
-        intent_order_id = _stripe_metadata_get(intent.metadata, "order_id")
-        if not intent_order_id or str(intent_order_id) != str(order.id):
-            raise HTTPException(
-                status_code=400,
-                detail="Payment mismatch: Payment does not belong to this order",
-            )
-
-        # Idempotent: same PaymentIntent already recorded
-        existing_leg = order_pay_svc.find_payment_by_stripe_intent(
-            session, order_id=order.id, stripe_payment_intent_id=payment_intent_id
-        )
-        if existing_leg is not None:
-            recon = order_pay_svc.reconciliation_dict(session, order)
-            return JSONResponse(
-                content={
-                    "status": "paid" if order.paid_at else "partial",
-                    "order_id": order.id,
-                    "amount_remaining_cents": recon.get("amount_remaining_cents"),
-                    "payment": order_pay_svc.payment_to_dict(session, existing_leg),
-                }
-            )
-
-        if order.paid_at or order.status == models.OrderStatus.paid:
-            raise HTTPException(status_code=400, detail="Order is already paid")
-
-        recon_before = order_pay_svc.reconciliation_dict(session, order)
-        remaining = int(recon_before.get("amount_remaining_cents") or 0)
-        if remaining <= 0:
-            remaining = _guest_order_payable_total_cents(session, order)
-
-        split_pay = str(_stripe_metadata_get(intent.metadata, "split_pay") or "0") == "1"
-        meta_ids_raw = _stripe_metadata_get(intent.metadata, "order_item_ids") or ""
-        guest_sid = _stripe_metadata_get(intent.metadata, "guest_session_id")
-        line_ids: list[int] | None = None
-        if meta_ids_raw:
-            try:
-                line_ids = [int(x) for x in str(meta_ids_raw).split(",") if str(x).strip()]
-            except ValueError as exc:
-                raise HTTPException(
-                    status_code=400, detail="Payment mismatch: invalid order_item_ids metadata"
-                ) from exc
-
-        # Amount rules: partial intents must match remaining or selected lines;
-        # legacy full intents must match remaining (or full order when no prior legs).
-        if intent.amount < 1 or intent.amount > remaining:
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    f"Payment mismatch: Amount {intent.amount} is not valid for "
-                    f"remaining balance {remaining}"
-                ),
-            )
-        if not split_pay and intent.amount != remaining:
-            # Legacy full-pay path: still accept exact remaining (handles prior staff legs).
-            total_cents = _guest_order_payable_total_cents(session, order)
-            if intent.amount != total_cents and intent.amount != remaining:
-                raise HTTPException(
-                    status_code=400,
-                    detail=(
-                        f"Payment mismatch: Amount {intent.amount} does not match "
-                        f"order total {total_cents}"
-                    ),
-                )
-
-        pay_kind = _stripe_metadata_get(intent.metadata, "pay_kind")
-        settlement_method = "crypto" if pay_kind == "crypto" else "stripe"
-        was_unpaid = order.paid_at is None
-
-        # Prefer explicit line ids from intent metadata; guest_session_id is label-only then.
-        use_guest = str(guest_sid) if (guest_sid and not line_ids) else None
-        payment, recon = order_pay_svc.record_payment(
-            session,
-            order=order,
-            amount_cents=int(intent.amount) if not line_ids and not use_guest else None,
-            payment_method=settlement_method,
-            paid_by_user_id=None,
-            payer_label=(f"Guest {str(guest_sid)[:8]}" if guest_sid else None),
-            stripe_payment_intent_id=payment_intent_id,
-            order_item_ids=line_ids,
-            guest_session_id=use_guest,
-            settle_if_covered=True,
-            note=f"Stripe {payment_intent_id}",
-        )
-
-        if order.paid_at:
-            order.bill_requested_at = None
-            order.notes = f"{order.notes or ''}\n[PAID: {payment_intent_id}]".strip()
-            session.add(order)
-            session.commit()
-            session.refresh(order)
-            try:
-                if loyalty_svc.award_on_order_paid(session, order):
-                    session.commit()
-            except Exception:
-                logging.getLogger(__name__).exception(
-                    "loyalty award failed after stripe confirm order_id=%s", order.id
-                )
-
-            if (
-                was_unpaid
-                and table is None
-                and _order_channel_value(order) == models.OrderChannel.satisfecho_delivery.value
-            ):
-                from app.delivery_order_service import publish_satisfecho_delivery_order
-
-                publish_satisfecho_delivery_order(session, order)
-
-            publish_order_update(
-                order.tenant_id,
-                {
-                    "type": "order_paid",
-                    "order_id": order.id,
-                    "table_name": display_name,
-                    "status": order.status.value,
-                },
-                table_id=order.table_id,
-            )
-            return JSONResponse(
-                content={
-                    "status": "paid",
-                    "order_id": order.id,
-                    "amount_remaining_cents": 0,
-                    "payment": order_pay_svc.payment_to_dict(session, payment),
-                }
-            )
-
-        publish_order_update(
-            order.tenant_id,
-            {
-                "type": "order_payment_recorded",
-                "order_id": order.id,
-                "table_name": display_name,
-                "amount_cents": payment.amount_cents,
-                "amount_remaining_cents": recon.get("amount_remaining_cents"),
-            },
-            table_id=order.table_id,
-        )
+        result = apply_succeeded_stripe_intent(session, order=order, intent=intent)
         return JSONResponse(
             content={
-                "status": "partial",
-                "order_id": order.id,
-                "amount_remaining_cents": recon.get("amount_remaining_cents"),
-                "payment": order_pay_svc.payment_to_dict(session, payment),
+                "status": result["status"],
+                "order_id": result["order_id"],
+                "amount_remaining_cents": result.get("amount_remaining_cents"),
+                "payment": result.get("payment"),
             }
         )
     except stripe.error.StripeError as e:
@@ -20350,67 +20887,7 @@ def confirm_revolut_payment(
             detail="Revolut request failed",
         ) from e
 
-    state = (rev_order.get("state") or rev_order.get("status") or "").upper()
-    if state not in ("COMPLETED", "AUTHORISED", "CAPTURED"):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Revolut order not completed (state: {state})",
-        )
-
-    items = session.exec(
-        select(models.OrderItem).where(models.OrderItem.order_id == order_id)
-    ).all()
-    total_cents = _guest_order_payable_total_cents(session, order)
-    rev_amount = rev_order.get("order_amount") or rev_order.get("amount")
-    if rev_amount is not None and int(rev_amount) != total_cents:
-        raise HTTPException(
-            status_code=400,
-            detail="Payment amount does not match order total",
-        )
-
-    was_unpaid = order.status != models.OrderStatus.paid and order.paid_at is None
-    order.payment_method = "revolut"
-    order.paid_at = datetime.now(timezone.utc)
-    order.bill_requested_at = None
-    order.notes = f"{order.notes or ''}\n[PAID: Revolut {order.revolut_order_id}]".strip()
-    order.status = order_pay_svc.status_after_full_payment(session, order)
-    session.add(order)
-    session.flush()
-    order_pay_svc.ensure_full_payment_leg(
-        session,
-        order=order,
-        payment_method="revolut",
-        paid_by_user_id=None,
+    result = apply_completed_revolut_order(
+        session, order=order, tenant=tenant, rev_order=rev_order
     )
-    session.commit()
-
-    try:
-        session.refresh(order)
-        if loyalty_svc.award_on_order_paid(session, order):
-            session.commit()
-    except Exception:
-        logging.getLogger(__name__).exception(
-            "loyalty award failed after revolut confirm order_id=%s", order.id
-        )
-
-    if (
-        was_unpaid
-        and table is None
-        and _order_channel_value(order) == models.OrderChannel.satisfecho_delivery.value
-    ):
-        from app.delivery_order_service import publish_satisfecho_delivery_order
-
-        publish_satisfecho_delivery_order(session, order)
-
-    publish_order_update(
-        order.tenant_id,
-        {
-            "type": "order_paid",
-            "order_id": order.id,
-            "table_name": display_name,
-            "status": order.status.value,
-        },
-        table_id=order.table_id,
-    )
-
-    return {"status": "paid", "order_id": order.id}
+    return {"status": result["status"], "order_id": result["order_id"]}

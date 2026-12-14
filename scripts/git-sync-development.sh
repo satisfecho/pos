@@ -136,6 +136,14 @@ is_stamp_allowlist_path() {
     agents2/008-enhancement-reviewer/last-scan.json) return 0 ;;
     agents2/011-upstream-monitor/time-of-last-review.txt) return 0 ;;
     agents2/011-upstream-monitor/last-scan.json) return 0 ;;
+    agents2/013-weekly-blog/time-of-last-review.txt) return 0 ;;
+    agents2/013-weekly-blog/last-scan.json) return 0 ;;
+    agents2/014-console-reviewer/time-of-last-review.txt) return 0 ;;
+    agents2/014-console-reviewer/last-scan.json) return 0 ;;
+    agents2/015-code-reviewer/time-of-last-review.txt) return 0 ;;
+    agents2/015-code-reviewer/last-scan.json) return 0 ;;
+    agents2/016-security-police/time-of-last-review.txt) return 0 ;;
+    agents2/016-security-police/last-scan.json) return 0 ;;
     *) return 1 ;;
   esac
 }

@@ -5,16 +5,21 @@
 # Usage (from repo root):
 #   ./scripts/prune-agent-host-autoshelve-branches.sh
 #   AGENT_AUTOSHELVE_KEEP=2 ./scripts/prune-agent-host-autoshelve-branches.sh
+#   AGENT_AUTOSHELVE_KEEP=0 ./scripts/prune-agent-host-autoshelve-branches.sh
 #   AGENT_AUTOSHELVE_PRUNE_DRY_RUN=1 ./scripts/prune-agent-host-autoshelve-branches.sh
 #
 # Environment:
 #   AGENT_AUTOSHELVE_PRUNE=0           Disable (exit 0).
 #   AGENT_AUTOSHELVE_KEEP              Keep newest N branches (default: 2).
+#                                      0 = delete all matching remotes after a merge
+#                                      review (still never master/development/human WIP).
 #   AGENT_AUTOSHELVE_PRUNE_DRY_RUN=1   List deletes only; no push/delete.
 #   AGENT_AUTOSHELVE_PRUNE_LOCAL=1     Also delete matching local branches (default: 1).
 #
 # Safety: only deletes refs matching wip/agent-host-autoshelve-YYYYMMDDTHHMMZ.
 # Never touches master, development, gilberto-dev, or other WIP names.
+# Keep-N is a rolling backup, not a merge-base check. Confirm unique product
+# work already landed on development before KEEP=0.
 #
 # Exit: 0 = ok (including nothing to prune / disabled); 1 = error.
 set -euo pipefail
@@ -31,8 +36,8 @@ KEEP="${AGENT_AUTOSHELVE_KEEP:-2}"
 DRY_RUN="${AGENT_AUTOSHELVE_PRUNE_DRY_RUN:-0}"
 PRUNE_LOCAL="${AGENT_AUTOSHELVE_PRUNE_LOCAL:-1}"
 
-if ! [[ "$KEEP" =~ ^[0-9]+$ ]] || (( KEEP < 1 )); then
-  echo "prune-agent-host-autoshelve: AGENT_AUTOSHELVE_KEEP must be an integer >= 1 (got: ${KEEP})" >&2
+if ! [[ "$KEEP" =~ ^[0-9]+$ ]]; then
+  echo "prune-agent-host-autoshelve: AGENT_AUTOSHELVE_KEEP must be an integer >= 0 (got: ${KEEP})" >&2
   exit 1
 fi
 
@@ -46,10 +51,12 @@ PATTERN='^wip/agent-host-autoshelve-[0-9]{8}T[0-9]{4}Z$'
 
 git fetch origin --prune 2>/dev/null || git fetch origin 2>/dev/null || true
 
+# grep exits 1 on no matches; with pipefail that would abort before the
+# empty-inventory path. Treat no-match as an empty list (exit 0).
 BRANCHES="$(
   git branch -r --list 'origin/wip/agent-host-autoshelve-*' 2>/dev/null \
     | sed 's/^[* ]*//; s|^origin/||' \
-    | grep -E "$PATTERN" \
+    | { grep -E "$PATTERN" || true; } \
     | sort -u
 )"
 

@@ -74,6 +74,7 @@ export class BookComponent implements OnInit {
   formBirthdayMonth: number | null = null;
   formBirthdayDay: number | null = null;
   formBirthdayMarketingConsent = false;
+  formSmsMarketingConsent = false;
   readonly birthdayMonths = [
     { value: 1, labelKey: 'BOOK.MONTH_01' },
     { value: 2, labelKey: 'BOOK.MONTH_02' },
@@ -393,6 +394,9 @@ export class BookComponent implements OnInit {
       if (this.tenant()?.guest_birthday_marketing_enabled) {
         body.guest_birthday_marketing_consent = this.formBirthdayMarketingConsent;
       }
+    }
+    if (this.tenant()?.sms_marketing_enabled) {
+      body.sms_marketing_consent = this.formSmsMarketingConsent;
     }
     const idempotencyKey = this.api.newReservationIdempotencyKey();
     this.api.createReservationPublic(body, idempotencyKey).subscribe({

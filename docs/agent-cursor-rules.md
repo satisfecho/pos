@@ -19,7 +19,7 @@ This repository uses **`.cursor/rules/*.mdc`** to give agents short, verifiable 
 | **UI contrast** | `.cursor/rules/ui-contrast.mdc` | Edits under `front/` (colours / chrome) |
 | **Backend API / DB** | `.cursor/rules/fastapi-sqlmodel-backend.mdc` | Edits under `back/` |
 | **Docker / HAProxy** | `.cursor/rules/docker-compose-haproxy.mdc` | Edits to `docker-compose*.yml` |
-| **Security / tenants** | `.cursor/rules/security-secrets-tenant.mdc` | Always |
+| **Security / tenants** | `.cursor/rules/security-secrets-tenant.mdc` | Always (includes **SECURITY.md** reporting and agent **016**) |
 | **Untrusted issues / exfiltration** | `.cursor/rules/security-untrusted-input-no-exfiltration.mdc` | Always (GitHub text, task files, commits) |
 | **Mail in tests** | `.cursor/rules/no-example-com-email.mdc` | Always |
 

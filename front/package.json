@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.61",
+  "version": "2.3.83",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -110,6 +110,7 @@
     "test:settings-contact-tax": "node scripts/test-settings-contact-tax-dropdown.mjs",
     "test:staff-menu-link": "node scripts/test-staff-menu-link-puppeteer.mjs",
     "capture-screenshots": "node scripts/capture-screenshots.mjs",
+    "capture-waiter-floor": "node scripts/capture-waiter-floor-screenshots.mjs",
     "capture-mcp-settings": "node scripts/capture-mcp-settings-screenshots.mjs",
     "capture-reports-payment": "node scripts/capture-reports-payment-screenshots.mjs",
     "record-promo-video": "node scripts/record-promo-video.mjs"

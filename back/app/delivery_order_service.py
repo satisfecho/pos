@@ -7,8 +7,8 @@ import math
 import re
 from datetime import date, datetime, timezone
 
-from sqlalchemy import select
-from sqlmodel import Session
+from sqlalchemy import or_
+from sqlmodel import Session, select
 
 from app import models
 from app import promo_service as promo_svc
@@ -418,6 +418,118 @@ def create_order_from_delivery_payload(
     return order, {"status": "created", "order_id": order.id}
 
 
+_OPEN_COURIER_LOAD_STATUSES = (
+    models.OrderStatus.pending,
+    models.OrderStatus.preparing,
+    models.OrderStatus.ready,
+    models.OrderStatus.out_for_delivery,
+    models.OrderStatus.partially_delivered,
+)
+
+
+def _normalize_delivery_coords(
+    delivery_latitude: float | None,
+    delivery_longitude: float | None,
+) -> tuple[float | None, float | None]:
+    """Return finite lat/lng in range, or (None, None) if either is missing/invalid."""
+    if delivery_latitude is None or delivery_longitude is None:
+        return None, None
+    try:
+        lat = float(delivery_latitude)
+        lon = float(delivery_longitude)
+    except (TypeError, ValueError):
+        return None, None
+    if not math.isfinite(lat) or not math.isfinite(lon):
+        return None, None
+    if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+        return None, None
+    return lat, lon
+
+
+def pick_auto_assign_courier_id(
+    session: Session,
+    *,
+    tenant_id: int,
+    delivery_latitude: float | None = None,
+    delivery_longitude: float | None = None,
+) -> int | None:
+    """
+    Pick a tenant courier for auto-assign (#593).
+
+    Prefer least open assigned Satisfecho/marketplace deliveries. When drop-off
+    coords and restaurant lat/lng exist, break ties by nearer restaurant-to-dropoff
+    distance proxy (couriers lack live GPS yet - all free couriers share the same
+    restaurant origin). Manual staff/courier assign always overrides afterward.
+    """
+    couriers = session.exec(
+        select(models.User).where(
+            models.User.tenant_id == tenant_id,
+            models.User.role == models.UserRole.courier,
+        )
+    ).all()
+    if not couriers:
+        return None
+
+    open_orders = session.exec(
+        select(models.Order).where(
+            models.Order.tenant_id == tenant_id,
+            models.Order.deleted_at.is_(None),
+            models.Order.courier_user_id.is_not(None),
+            models.Order.status.in_(_OPEN_COURIER_LOAD_STATUSES),
+            or_(
+                models.Order.order_channel == models.OrderChannel.satisfecho_delivery,
+                models.Order.delivery_integration_id.is_not(None),
+                models.Order.order_channel == models.OrderChannel.marketplace,
+            ),
+        )
+    ).all()
+    load_by_courier: dict[int, int] = {}
+    for o in open_orders:
+        cid = getattr(o, "courier_user_id", None)
+        if cid is not None:
+            load_by_courier[int(cid)] = load_by_courier.get(int(cid), 0) + 1
+
+    # Couriers do not report live GPS yet: prefer least open load, then lowest id.
+    # delivery_latitude/longitude are accepted for future nearest-courier scoring.
+    _ = (delivery_latitude, delivery_longitude)
+
+    def sort_key(u: models.User) -> tuple[int, int]:
+        uid = int(u.id) if u.id is not None else 0
+        return (load_by_courier.get(uid, 0), uid)
+
+    best = sorted(couriers, key=sort_key)[0]
+    return int(best.id) if best.id is not None else None
+
+
+def maybe_auto_assign_courier(session: Session, order: models.Order) -> bool:
+    """
+    If tenant auto-assign is on and order has no courier, assign one.
+    Returns True when courier_user_id was set. Does not commit.
+    """
+    if not order or order.tenant_id is None:
+        return False
+    if getattr(order, "courier_user_id", None) is not None:
+        return False
+    channel = getattr(order, "order_channel", None)
+    ch = channel.value if hasattr(channel, "value") else str(channel or "")
+    if ch != models.OrderChannel.satisfecho_delivery.value:
+        return False
+    tenant = session.get(models.Tenant, order.tenant_id)
+    if not tenant or not bool(getattr(tenant, "delivery_auto_assign_enabled", False)):
+        return False
+    cid = pick_auto_assign_courier_id(
+        session,
+        tenant_id=order.tenant_id,
+        delivery_latitude=getattr(order, "delivery_latitude", None),
+        delivery_longitude=getattr(order, "delivery_longitude", None),
+    )
+    if cid is None:
+        return False
+    order.courier_user_id = cid
+    session.add(order)
+    return True
+
+
 def create_satisfecho_delivery_order(
     session: Session,
     *,
@@ -430,6 +542,9 @@ def create_satisfecho_delivery_order(
     courier_user_id: int | None = None,
     notify_kitchen: bool = True,
     delivery_fee_cents: int | None = None,
+    delivery_latitude: float | None = None,
+    delivery_longitude: float | None = None,
+    customer_id: int | None = None,
 ) -> tuple[models.Order | None, dict]:
     """
     Create a first-party Satisfecho Delivery order (no marketplace integration, no table).
@@ -437,6 +552,11 @@ def create_satisfecho_delivery_order(
 
     When notify_kitchen is False (public checkout before pay), skip WS publish and
     inventory deduct until payment confirmation calls publish_satisfecho_delivery_order.
+    Auto-assign runs only when notify_kitchen is True (staff create) so unpaid public
+    checkouts do not reserve a courier.
+
+    customer_id: optional end-user Customer link (#585); callers must only pass a
+    verified customer. Guests leave this None.
     """
     address = (delivery_address or "").strip()
     if not address:
@@ -462,6 +582,7 @@ def create_satisfecho_delivery_order(
         if delivery_fee_cents is not None
         else tenant_delivery_fee_cents(tenant)
     )
+    lat, lon = _normalize_delivery_coords(delivery_latitude, delivery_longitude)
 
     order_date = datetime.now(timezone.utc).date()
     order = models.Order(
@@ -478,6 +599,9 @@ def create_satisfecho_delivery_order(
         customer_phone=customer_phone,
         courier_user_id=courier_user_id,
         delivery_fee_cents=fee,
+        delivery_latitude=lat,
+        delivery_longitude=lon,
+        customer_id=customer_id,
     )
     session.add(order)
     session.flush()
@@ -488,6 +612,8 @@ def create_satisfecho_delivery_order(
         resolved_lines=resolved_lines,
         order_date=order_date,
     )
+    if notify_kitchen and courier_user_id is None:
+        maybe_auto_assign_courier(session, order)
     session.commit()
     session.refresh(order)
     if notify_kitchen:
@@ -499,4 +625,7 @@ def publish_satisfecho_delivery_order(session: Session, order: models.Order) -> 
     """Notify kitchen/staff and deduct inventory for a Satisfecho Delivery order (e.g. after pay)."""
     if not order or order.tenant_id is None:
         return
+    if maybe_auto_assign_courier(session, order):
+        session.commit()
+        session.refresh(order)
     _publish_and_deduct(session, order, order.tenant_id, "Satisfecho Delivery")

@@ -37,7 +37,7 @@ Printing bridge may embed a QR later; the URL format is already stable:
 
 - NPS / multi-question survey templates
 - Automated Google review posting (not allowed by Google; keep deep-link only)
-- SMS / win-back series / segmentation UI
+- Richer segmentation UI (first SMS win-back slice: [0125](0125-sms-win-back-marketing.md) / #592)
 
 ## Related: post-visit thank-you email (#462)
 

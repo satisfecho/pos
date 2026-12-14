@@ -1,10 +1,17 @@
+import hashlib
+import hmac
+import json
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
+from fastapi import HTTPException
 from pg_client_mixin import PgClientTestCase
 from stripe import StripeObject
+import stripe
 
 from app import models
+from app.guest_payment_webhooks import verify_revolut_webhook_signature
 from app.main import _stripe_metadata_get
 
 
@@ -341,6 +348,277 @@ class TestPaymentSecurity(PgClientTestCase):
         self.assertEqual(response.status_code, 200, response.text)
         kwargs = mock_create.call_args.kwargs
         self.assertEqual(kwargs["amount"], 20000)
+
+    def _stripe_signed_headers(self, secret: str, payload: bytes) -> dict[str, str]:
+        timestamp = int(time.time())
+        signed = stripe.WebhookSignature._compute_signature(  # noqa: SLF001
+            f"{timestamp}.{payload.decode('utf-8')}", secret
+        )
+        return {"Stripe-Signature": f"t={timestamp},v1={signed}"}
+
+    def _revolut_signed_headers(self, secret: str, payload: bytes) -> dict[str, str]:
+        timestamp = str(int(time.time() * 1000))
+        to_sign = f"v1.{timestamp}.{payload.decode('utf-8')}"
+        digest = hmac.new(
+            secret.encode("utf-8"),
+            to_sign.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        return {
+            "Revolut-Request-Timestamp": timestamp,
+            "Revolut-Signature": f"v1={digest}",
+        }
+
+    def test_guest_stripe_webhook_rejects_unsigned(self):
+        self.tenant.stripe_webhook_secret = "whsec_guest_test_secret"
+        self.session.add(self.tenant)
+        self.session.commit()
+        response = self.client.post(
+            f"/public/webhooks/stripe/{self.tenant.id}",
+            content=b'{"type":"payment_intent.succeeded"}',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["detail"]["code"], "missing_signature")
+
+    def test_guest_stripe_webhook_rejects_bad_signature(self):
+        self.tenant.stripe_webhook_secret = "whsec_guest_test_secret"
+        self.session.add(self.tenant)
+        self.session.commit()
+        response = self.client.post(
+            f"/public/webhooks/stripe/{self.tenant.id}",
+            content=b'{"type":"payment_intent.succeeded"}',
+            headers={"Stripe-Signature": "t=1,v1=bad"},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["detail"]["code"], "invalid_signature")
+
+    def test_guest_stripe_webhook_marks_order_paid_and_is_idempotent(self):
+        secret = "whsec_guest_test_secret"
+        self.tenant.stripe_webhook_secret = secret
+        self.session.add(self.tenant)
+        self.session.commit()
+
+        created = self.client.post(
+            f"/menu/{self.table.token}/order",
+            json={"items": [{"product_id": self.product.id, "quantity": 1}]},
+        )
+        self.assertEqual(created.status_code, 200)
+        order_id = created.json()["order_id"]
+
+        event = {
+            "id": "evt_guest_pi",
+            "object": "event",
+            "type": "payment_intent.succeeded",
+            "data": {
+                "object": {
+                    "id": "pi_webhook_ok",
+                    "object": "payment_intent",
+                    "status": "succeeded",
+                    "amount": 10000,
+                    "metadata": {
+                        "order_id": str(order_id),
+                        "tenant_id": str(self.tenant.id),
+                    },
+                }
+            },
+        }
+        payload = json.dumps(event, separators=(",", ":")).encode("utf-8")
+        headers = self._stripe_signed_headers(secret, payload)
+
+        response = self.client.post(
+            f"/public/webhooks/stripe/{self.tenant.id}",
+            content=payload,
+            headers=headers,
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertTrue(body["received"])
+        self.assertTrue(body["handled"])
+        self.assertEqual(body["status"], "paid")
+        self.assertFalse(body.get("duplicate"))
+
+        order = self.session.get(models.Order, order_id)
+        self.session.refresh(order)
+        self.assertIsNotNone(order.paid_at)
+
+        dup = self.client.post(
+            f"/public/webhooks/stripe/{self.tenant.id}",
+            content=payload,
+            headers=headers,
+        )
+        self.assertEqual(dup.status_code, 200, dup.text)
+        self.assertTrue(dup.json()["handled"])
+        self.assertTrue(dup.json()["duplicate"])
+
+    def test_guest_stripe_webhook_amount_mismatch_does_not_pay(self):
+        secret = "whsec_guest_test_secret"
+        self.tenant.stripe_webhook_secret = secret
+        self.session.add(self.tenant)
+        self.session.commit()
+
+        created = self.client.post(
+            f"/menu/{self.table.token}/order",
+            json={"items": [{"product_id": self.product.id, "quantity": 1}]},
+        )
+        order_id = created.json()["order_id"]
+        event = {
+            "id": "evt_guest_cheap",
+            "object": "event",
+            "type": "payment_intent.succeeded",
+            "data": {
+                "object": {
+                    "id": "pi_webhook_cheap",
+                    "object": "payment_intent",
+                    "status": "succeeded",
+                    "amount": 100,
+                    "metadata": {
+                        "order_id": str(order_id),
+                        "tenant_id": str(self.tenant.id),
+                    },
+                }
+            },
+        }
+        payload = json.dumps(event, separators=(",", ":")).encode("utf-8")
+        response = self.client.post(
+            f"/public/webhooks/stripe/{self.tenant.id}",
+            content=payload,
+            headers=self._stripe_signed_headers(secret, payload),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["handled"])
+        self.assertEqual(response.json()["reason"], "settle_rejected")
+        order = self.session.get(models.Order, order_id)
+        self.session.refresh(order)
+        self.assertIsNone(order.paid_at)
+
+    def test_guest_stripe_webhook_wrong_tenant_metadata_not_paid(self):
+        secret = "whsec_guest_test_secret"
+        self.tenant.stripe_webhook_secret = secret
+        self.session.add(self.tenant)
+        self.session.commit()
+
+        created = self.client.post(
+            f"/menu/{self.table.token}/order",
+            json={"items": [{"product_id": self.product.id, "quantity": 1}]},
+        )
+        order_id = created.json()["order_id"]
+        event = {
+            "id": "evt_guest_wrong_tid",
+            "object": "event",
+            "type": "payment_intent.succeeded",
+            "data": {
+                "object": {
+                    "id": "pi_wrong_tid",
+                    "object": "payment_intent",
+                    "status": "succeeded",
+                    "amount": 10000,
+                    "metadata": {
+                        "order_id": str(order_id),
+                        "tenant_id": "999999",
+                    },
+                }
+            },
+        }
+        payload = json.dumps(event, separators=(",", ":")).encode("utf-8")
+        response = self.client.post(
+            f"/public/webhooks/stripe/{self.tenant.id}",
+            content=payload,
+            headers=self._stripe_signed_headers(secret, payload),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["handled"])
+        self.assertEqual(response.json()["reason"], "tenant_mismatch")
+        order = self.session.get(models.Order, order_id)
+        self.session.refresh(order)
+        self.assertIsNone(order.paid_at)
+
+    def test_guest_revolut_webhook_rejects_unsigned(self):
+        self.tenant.revolut_webhook_secret = "wsk_test_secret"
+        self.session.add(self.tenant)
+        self.session.commit()
+        response = self.client.post(
+            f"/public/webhooks/revolut/{self.tenant.id}",
+            content=b'{"event":"ORDER_COMPLETED"}',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["detail"]["code"], "missing_signature")
+
+    @patch("app.guest_payment_webhooks.revolut_retrieve_order")
+    def test_guest_revolut_webhook_marks_order_paid(self, mock_retrieve):
+        secret = "wsk_test_secret"
+        self.tenant.revolut_webhook_secret = secret
+        self.tenant.revolut_merchant_secret = "sk_rev_test"
+        self.session.add(self.tenant)
+        self.session.commit()
+
+        created = self.client.post(
+            f"/menu/{self.table.token}/order",
+            json={"items": [{"product_id": self.product.id, "quantity": 1}]},
+        )
+        self.assertEqual(created.status_code, 200)
+        order_id = created.json()["order_id"]
+        order = self.session.get(models.Order, order_id)
+        order.revolut_order_id = "rev_order_webhook"
+        self.session.add(order)
+        self.session.commit()
+
+        mock_retrieve.return_value = {
+            "id": "rev_order_webhook",
+            "state": "COMPLETED",
+            "amount": 10000,
+            "merchant_order_ext_ref": str(order_id),
+        }
+        payload = json.dumps(
+            {
+                "event": "ORDER_COMPLETED",
+                "order_id": "rev_order_webhook",
+                "merchant_order_ext_ref": str(order_id),
+            },
+            separators=(",", ":"),
+        ).encode("utf-8")
+        response = self.client.post(
+            f"/public/webhooks/revolut/{self.tenant.id}",
+            content=payload,
+            headers=self._revolut_signed_headers(secret, payload),
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertTrue(body["handled"])
+        self.assertEqual(body["status"], "paid")
+        order = self.session.get(models.Order, order_id)
+        self.session.refresh(order)
+        self.assertEqual(order.payment_method, "revolut")
+        self.assertIsNotNone(order.paid_at)
+
+        dup = self.client.post(
+            f"/public/webhooks/revolut/{self.tenant.id}",
+            content=payload,
+            headers=self._revolut_signed_headers(secret, payload),
+        )
+        self.assertEqual(dup.status_code, 200)
+        self.assertTrue(dup.json()["duplicate"])
+
+    def test_verify_revolut_signature_roundtrip(self):
+        secret = "wsk_roundtrip"
+        payload = b'{"event":"ORDER_COMPLETED","order_id":"abc"}'
+        headers = self._revolut_signed_headers(secret, payload)
+        verify_revolut_webhook_signature(
+            payload,
+            headers["Revolut-Request-Timestamp"],
+            headers["Revolut-Signature"],
+            secret,
+        )
+        try:
+            verify_revolut_webhook_signature(
+                payload,
+                headers["Revolut-Request-Timestamp"],
+                "v1=deadbeef",
+                secret,
+            )
+            self.fail("expected HTTPException")
+        except HTTPException as exc:
+            self.assertEqual(exc.status_code, 400)
+            self.assertEqual(exc.detail["code"], "invalid_signature")
 
 
 if __name__ == "__main__":

@@ -32,8 +32,9 @@ Migration: `back/migrations/20260726171000_price_promotions.sql`.
 
 ## APIs
 
-- Staff: `GET/POST /promos`, `PUT/DELETE /promos/{id}` (`promo:read` / `promo:write`; delete soft-disables)
+- Staff: `GET/POST /promos`, `PUT/DELETE /promos/{id}` (`promo:read` / `promo:write`; delete soft-disables). HTTP handlers live in `back/app/promo_routes.py` (included from `main.py`; see `docs/0124-reduce-main-py-size.md`).
 - Apply is automatic at menu load and order-item create (table + delivery)
+
 
 ## Permissions
 

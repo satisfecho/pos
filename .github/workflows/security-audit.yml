@@ -1,0 +1,73 @@
+# Dependency audit (informational). Known frontend advisories may exist
+# (see docs/SECURITY-REVIEW.md). Do not use npm install / npx.
+# continue-on-error: keep the Security tab / logs without blocking deploy.
+name: Dependency audit
+
+on:
+  push:
+    branches:
+      - development
+      - master
+    paths:
+      - 'front/package.json'
+      - 'front/package-lock.json'
+      - 'back/requirements.txt'
+      - '.github/workflows/security-audit.yml'
+  pull_request:
+    branches:
+      - development
+      - master
+    paths:
+      - 'front/package.json'
+      - 'front/package-lock.json'
+      - 'back/requirements.txt'
+      - '.github/workflows/security-audit.yml'
+  schedule:
+    - cron: '20 4 * * 1'
+  workflow_dispatch:
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+
+      - name: npm ci (ignore scripts)
+        run: npm ci --ignore-scripts
+
+      - name: npm audit (high+)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
+  pip-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: pip-audit
+        continue-on-error: true
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pip-audit
+          pip-audit -r back/requirements.txt --progress-spinner off

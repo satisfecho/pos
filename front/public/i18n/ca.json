@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "La comprovació de seguretat ha fallat. Proveu un codi nou.",
     "STRICT_MUST_PAY_REQUIRED": "Aquesta comanda s'ha de pagar abans de continuar. Cobra el pagament o demana a un propietari/admin que ho anul·li.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Aquest domini de correu no està permès per registrar-se.",
-    "CSV_CELL_ERROR": "Error CSV a la fila {{row}}, columna \"{{column}}\": {{reason}}. Corregiu la cel·la i torneu a previsualitzar."
+    "CSV_CELL_ERROR": "Error CSV a la fila {{row}}, columna \"{{column}}\": {{reason}}. Corregiu la cel·la i torneu a previsualitzar.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Verifica el correu per sol·licitar una factura fiscal.",
+    "CUSTOMER_FISCAL_DISABLED": "Aquest restaurant no té configurada la facturació fiscal.",
+    "CUSTOMER_INVOICE_NOT_READY": "Aquesta comanda ha d'estar pagada o completada abans de sol·licitar una factura fiscal.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No s'ha trobat cap factura fiscal per a aquesta comanda."
   },
   "NAV": {
     "HOME": "Inici",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "Expandeix o contrau Catàleg i inventari",
     "CUSTOMER_DISPLAY": "Pantalla del client",
     "CAREERS": "Feina",
-    "WAITER_FLOOR": "Planta de cambrer"
+    "WAITER_FLOOR": "Planta de cambrer",
+    "TRANSFERS": "Traspassos"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Pàgines del restaurant",
@@ -147,7 +152,9 @@
     "DELIVERY": "Entrega",
     "LOYALTY": "Fidelització",
     "FEEDBACK": "Opinió",
-    "CAREERS": "Feina"
+    "CAREERS": "Feina",
+    "HOME": "Inici",
+    "ABOUT": "Sobre nosaltres"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Navegació de personal",
@@ -1314,7 +1321,17 @@
     "COMBINE_SUCCESS": "Unit al comanda #{{id}}. Obriu Paga ara.",
     "COMBINE_FAILED": "No s'han pogut unir les comandes de la taula",
     "PRINT_POPUP_BLOCKED": "Permet finestres emergents per imprimir la factura i torna-ho a provar.",
-    "PRINT_BRIDGE_ALSO_SENT": "També encuat a l’agent d’impressió."
+    "PRINT_BRIDGE_ALSO_SENT": "També encuat a l’agent d’impressió.",
+    "COURIER_OVERRIDE_HINT": "La selecció manual de repartidor sempre preval sobre l'assignació automàtica.",
+    "REPLACE_ITEM": "Substituir article",
+    "REPLACE_WITH_PRODUCT": "Substituir per producte",
+    "ITEM_REPLACED": "Article substituït correctament",
+    "FAILED_TO_REPLACE_ITEM": "No s'ha pogut substituir l'article",
+    "IMPORT_CSV": "Importar CSV",
+    "IMPORT_CSV_TITLE": "Importar comandes històriques des de CSV",
+    "IMPORT_CSV_LEDE": "Previsualitza cada comanda abans de desar. Només crea historial pagat (sense números fiscals en viu ni taules obertes). Reimportar el mateix external_ref s'omet.",
+    "IMPORT_CSV_HINT": "Una fila per línia. Obligatori: external_ref, ordered_at, product_name, quantity. Preu amb unit_price o unit_price_cents (si no, preu del catàleg). Opcional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "Clients (Factura)",
@@ -1859,7 +1876,8 @@
     "MONTH_09": "Setembre",
     "MONTH_10": "Octubre",
     "MONTH_11": "Novembre",
-    "MONTH_12": "Desembre"
+    "MONTH_12": "Desembre",
+    "SMS_CONSENT_DEFAULT": "Accepto rebre SMS de màrqueting ocasionals d'aquest restaurant (et pots donar de baixa en qualsevol moment)."
   },
   "FEEDBACK": {
     "TITLE": "Com ha anat la vostra visita?",
@@ -2416,9 +2434,13 @@
     "STRIPE_SECRET_KEY": "Clau Secreta de Stripe",
     "STRIPE_SECRET_PLACEHOLDER": "sk_test_... o deixar en blanc per mantenir l'actual",
     "STRIPE_SECRET_HINT": "La teva clau secreta de Stripe. Deixar en blanc per mantenir el valor actual.",
+    "STRIPE_WEBHOOK_SECRET": "Secret de signatura del webhook de Stripe",
+    "STRIPE_WEBHOOK_SECRET_HINT": "Des del Stripe Dashboard - Webhooks (whsec_…). Endpoint: /api/public/webhooks/stripe/{id del tenant}. Deixar en blanc per mantenir. STRIPE_WEBHOOK_SECRET de plataforma és el recanvi de demo.",
     "REVOLUT_INTEGRATION": "Integració Revolut",
     "REVOLUT_MERCHANT_SECRET": "Revolut Merchant API Secret",
     "REVOLUT_MERCHANT_SECRET_HINT": "Clau secreta de Revolut Business. Deixar en blanc per mantenir. Activa «Pagar amb Revolut» al menú.",
+    "REVOLUT_WEBHOOK_SECRET": "Secret de signatura del webhook de Revolut",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "Secret de signatura dels webhooks Merchant de Revolut. URL: /api/public/webhooks/revolut/{id del tenant}. Deixar en blanc per mantenir. REVOLUT_WEBHOOK_SECRET de plataforma és el recanvi de demo.",
     "FISCAL_INVOICING_TITLE": "Facturació fiscal (Espanya / preparació VeriFactu)",
     "FISCAL_INVOICING_DESC": "En mode prova, en imprimir Factura s’emet un registre fiscal amb cadena hash, URL ValidarQR de l’AEAT i enviament sandbox. El mode producció resta blocat fins configurar middleware certificat. No s’inventa SOAP AEAT a l’app.",
     "FISCAL_MODE": "Mode fiscal",
@@ -2573,6 +2595,17 @@
     "EMAIL_FROM_NAME": "Nom del remitent",
     "EMAIL_FROM_PLACEHOLDER": "p. ex. Nom del teu restaurant",
     "EMAIL_FROM_NAME_HINT": "Deixa-ho en blanc per usar el Nom del negoci com a remitent.",
+    "WHATSAPP_REMINDER_TITLE": "Recordatoris WhatsApp (Twilio)",
+    "WHATSAPP_REMINDER_SUBTITLE": "Compte Twilio opcional del restaurant i plantilla aprovada per Meta. Deixeu-ho buit per usar la configuració Twilio de la plataforma.",
+    "WHATSAPP_TWILIO_HINT": "Aquest és el canal d’enviament de recordatoris (Envia recordatori i el heartbeat 24h/2h). No és el botó de WhatsApp de la pàgina pública de reserves (aquest usa el número de Contacte).",
+    "WHATSAPP_CONTENT_SID": "ID de plantilla aprovada (ContentSid)",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "ContentSid de Twilio per a una plantilla aprovada per Meta. Variables: 1 nom, 2 restaurant, 3 data, 4 hora, 5 comensals, 6 URL veure/cancel·lar. Buit usa text lliure (sandbox).",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "Deixa-ho en blanc per mantenir l’actual",
+    "WHATSAPP_TWILIO_FROM": "Número d’enviament de WhatsApp",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "Correu de confirmació de reserva",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "Escriu el correu en text pla. Per inserir valors, posa un nom permès entre claus dobles (per exemple customer_name). Només aquests noms es substitueixen; no s’executa codi ni scripts. Deixa-ho buit per usar el text integrat per defecte.",
     "RESERVATION_CONFIRMATION_SUBJECT": "Assumpte del correu",
@@ -3008,7 +3041,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "O serveix aquest camí a l'hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "amb el cos",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Verificar propietat",
-    "CUSTOM_DOMAIN_VERIFYING": "Comprovant…"
+    "CUSTOM_DOMAIN_VERIFYING": "Comprovant…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Disseny públic al teu domini",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Només s'aplica amb el domini propi verificat. El valor per defecte és menú primer. Botiga afegeix una portada simple amb Sobre nosaltres, Reserva i Llista d'espera opcionals. El màrqueting de satisfecho.de no canvia.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Menú primer (per defecte)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Botiga simple amb navegació",
+    "STOREFRONT_NAV_HINT": "Tria quines pàgines extra es mostren a la navegació del teu domini verificat.",
+    "STOREFRONT_NAV_ABOUT": "Pàgina Sobre nosaltres (descripció del restaurant)",
+    "STOREFRONT_NAV_BOOK": "Reservar taula",
+    "STOREFRONT_NAV_WAITLIST": "Llista d'espera",
+    "DELIVERY_AUTO_ASSIGN": "Assignar repartidor automàticament",
+    "DELIVERY_AUTO_ASSIGN_HINT": "Si està actiu, els enviaments sense repartidor (creació del personal o pagament públic) reben el repartidor amb menys comandes obertes. El personal sempre pot canviar-lo o treure'l després.",
+    "DELIVERY_MAP_HINT": "Les vistes de personal i repartidor mostren un mapa d'OpenStreetMap quan hi ha coordenades del restaurant o del destí. No cal cap clau d'API de mapes de pagament. El seguiment públic segueix només amb estat (sense mapa).",
+    "SMS_MARKETING": "Màrqueting per SMS (reactivació)",
+    "SMS_MARKETING_DESC": "Recull el consentiment SMS al formulari de reserva i, opcionalment, envia un SMS de reactivació després de N dies sense visita. Usa Twilio (el mateix compte que els recordatoris de WhatsApp).",
+    "SMS_MARKETING_ENABLED": "Mostrar el consentiment de màrqueting SMS a la reserva pública",
+    "SMS_MARKETING_ENABLED_HINT": "Desactivat per defecte. Qui opti pot rebre SMS de reactivació si el disparador està actiu.",
+    "SMS_CONSENT_TEXT": "Text de consentiment SMS (RGPD)",
+    "SMS_CONSENT_PLACEHOLDER": "Podem enviar-te ofertes ocasionals per SMS…",
+    "SMS_CONSENT_HINT": "Es mostra al costat de la casella a /book. Buit = traducció per defecte.",
+    "SMS_WIN_BACK_ENABLED": "Enviar SMS de reactivació després d'inactivitat",
+    "SMS_WIN_BACK_ENABLED_HINT": "Un SMS per període de silenci després d'una visita finalitzada o una comanda pagada. Requereix TWILIO_SMS_FROM (o From del tenant) i consentiment.",
+    "SMS_WIN_BACK_DAYS": "Dies sense visita abans de l'SMS de reactivació",
+    "SMS_WIN_BACK_DAYS_HINT": "Per defecte 60. Interval permès 14–365.",
+    "SMS_TWILIO_FROM": "Número From d'SMS (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "Opcional. Sobreescriu TWILIO_SMS_FROM. Usa les credencials Twilio de WhatsApp del tenant si estan completes; si no, TWILIO_* de plataforma."
   },
   "PAYMENTS": {
     "PAYMENT": "Pagament",
@@ -3210,7 +3268,10 @@
       "STATUS_APPROVED": "Aprovat",
       "STATUS_PARTIALLY_RECEIVED": "Rebut Parcialment",
       "STATUS_RECEIVED": "Rebut",
-      "STATUS_CANCELLED": "Cancel·lat"
+      "STATUS_CANCELLED": "Cancel·lat",
+      "PICK_LIST": "Llista de recepció",
+      "REMAINING": "Pendent",
+      "PICK_LIST_EMPTY": "Res pendent de rebre"
     },
     "DASHBOARD": {
       "TITLE": "Tauler d'Estoc",
@@ -3310,6 +3371,35 @@
       "FAILED_TO_CREATE": "Error al crear",
       "FAILED_TO_UPDATE": "Error al actualizar",
       "FAILED_TO_DELETE": "Error al eliminar"
+    },
+    "TRANSFERS": {
+      "TITLE": "Traspassos de magatzem",
+      "CREATE": "Nou traspàs",
+      "NEW_TRANSFER": "Nou traspàs de magatzem",
+      "LOADING": "Carregant traspassos...",
+      "NO_TRANSFERS": "Encara no hi ha traspassos",
+      "NO_TRANSFERS_DESC": "Mou estoc entre magatzems: esborrany → enviament → recepció.",
+      "NUMBER": "Traspàs #",
+      "FROM": "Des de",
+      "TO": "Cap a",
+      "STATUS": "Estat",
+      "LINES": "Línies",
+      "ADD_LINE": "Afegeix línia",
+      "ALL_STATUSES": "Tots els estats",
+      "BACK": "Torna als traspassos",
+      "SHIP": "Envia",
+      "RECEIVE": "Rep",
+      "PICK_LIST": "Llista de picking",
+      "SAVE_PICKED": "Desa qty picking",
+      "PICKED": "Pickeja't",
+      "TO_PICK": "A pickejar",
+      "AVAILABLE": "Disponible a l'origen",
+      "ALLOW_NEGATIVE": "Permet estoc negatiu per magatzem",
+      "ALLOW_NEGATIVE_HINT": "Desactivat per defecte. Si està actiu, enviar o ajustar pot deixar una ubicació sota zero.",
+      "STATUS_DRAFT": "Esborrany",
+      "STATUS_SHIPPED": "Enviat",
+      "STATUS_RECEIVED": "Rebut",
+      "STATUS_CANCELLED": "Cancel·lat"
     }
   },
   "CONTRACTS": {
@@ -3528,7 +3618,30 @@
     "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
     "CACHE_UPDATED_AT": "Memòria cau del menú: {{time}}",
     "CACHE_STALE_HINT": "La memòria cau pot estar desactualitzada. Els preus es tornen a comprovar al servidor en sincronitzar.",
-    "CANNOT_SELL_OFFLINE": "No es pot vendre sense connexió: no hi ha productes en memòria cau ni taula Take Away. Connecteu-vos i actualitzeu la memòria cau."
+    "CANNOT_SELL_OFFLINE": "No es pot vendre sense connexió: no hi ha productes en memòria cau ni taula Take Away. Connecteu-vos i actualitzeu la memòria cau.",
+    "ADD_ITEM_TITLE": "Afegir a taula oberta",
+    "ADD_ITEM_HINT": "Encua un producte en una comanda de taula ja oberta sense connexió. En sincronitzar, si la comanda del servidor ha canviat veureu un conflicte: mai no sobreescrivim en silenci.",
+    "OPEN_ORDER": "Comanda oberta",
+    "SELECT_OPEN_ORDER": "Seleccioneu taula oberta…",
+    "NO_OPEN_ORDERS": "No hi ha comandes de taula obertes a la memòria cau. Connecteu-vos i actualitzeu mentre les taules tinguin tiquets actius.",
+    "RECORD_ADD_ITEM": "Afegir a la comanda",
+    "QUEUE_ADD_ITEM": "Encua afegir a la comanda",
+    "ENQUEUE_ADD_FAILED": "No s'ha pogut encuar l'afegit (cal comanda oberta + memòria cau de productes).",
+    "QUEUED_ADD_ONLINE": "Afegit enviat per sincronitzar.",
+    "QUEUED_ADD_OFFLINE": "Afegit encuat - se sincronitzarà en tornar la connexió.",
+    "CONFLICT_COUNT": "{{count}} conflicte(s) de sync",
+    "CONFLICT_TITLE": "Conflictes de sincronització",
+    "CONFLICT_HINT": "La comanda del servidor ha canviat després d'encuar. Descartar la línia o aplicar-la igualment sobre l'estat actual.",
+    "CONFLICT_LOCAL": "Encuat",
+    "CONFLICT_SERVER": "Servidor ara",
+    "CONFLICT_DISCARD": "Descartar",
+    "CONFLICT_APPLY": "Aplicar igualment",
+    "CONFLICT_DISCARDED": "Conflicte descartat.",
+    "CONFLICT_APPLYING": "Aplicant la línia encuada sobre la comanda del servidor…",
+    "BANNER_CONFLICT": "{{count}} conflicte(s) offline d'afegit - reviseu a Comandes.",
+    "TIP_AMOUNT": "Propina (efectiu)",
+    "TIP_AMOUNT_PH": "0,00",
+    "TIP_CASH_ONLY_HINT": "Propina opcional en euros. S'aplica en sincronitzar la venda en efectiu. No disponible per a targeta diferida."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",
@@ -3616,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Factura fiscal",
+    "INVOICE_DOWNLOAD": "Descarregar",
+    "INVOICE_REQUEST": "Sol·licitar factura",
+    "INVOICE_BUSY": "Preparant…",
+    "INVOICE_FISCAL_OFF": "Aquest restaurant no té configurada la facturació fiscal.",
+    "INVOICE_NOT_READY": "Disponible quan la comanda estigui pagada.",
+    "INVOICE_VERIFY_EMAIL": "Verifica el correu per sol·licitar una factura fiscal.",
+    "INVOICE_FAILED": "No s'ha pogut preparar la factura fiscal.",
+    "INVOICE_HINT": "Les factures fiscals usen la configuració del restaurant. Si no té facturació fiscal activa, la baixada no estarà disponible."
   },
   "TALK": {
     "TITLE": "Parlar amb el POS",
@@ -4001,7 +4123,9 @@
     "STOCK_TITLE": "Tauler d'estoc",
     "STOCK_DESC": "Nivells i alertes d'estoc baix",
     "REPORTS_TITLE": "Informes d'inventari",
-    "REPORTS_DESC": "Valoració i moviments d'estoc"
+    "REPORTS_DESC": "Valoració i moviments d'estoc",
+    "TRANSFERS_TITLE": "Traspassos",
+    "TRANSFERS_DESC": "Mou estoc entre magatzems"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "La vostra comanda",
@@ -4134,7 +4258,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} de {{total}} comandes a punt ({{create}} noves, {{skip}} ja importades, {{invalid}} amb errors)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Configuració del restaurant",
@@ -4152,7 +4277,7 @@
     "NAV": "Configuracio",
     "BACK": "Tornar al resum",
     "TITLE": "Configuracio de plataforma",
-    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "SUBTITLE": "Contactes de suport i correus opcionals d'activacio per a operadors de plataforma.",
     "WHATSAPP_TITLE": "Contactes de suport WhatsApp",
     "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
     "DISPLAY_NAME": "Nom",
@@ -4164,7 +4289,24 @@
     "VALIDATION": "Cada contacte necessita nom i numero de WhatsApp.",
     "SAVED": "Contactes de suport desats.",
     "SAVE_FAILED": "No s'han pogut desar els contactes.",
-    "LOAD_FAILED": "No s'ha pogut carregar la configuracio. Torna a iniciar sessio."
+    "LOAD_FAILED": "No s'ha pogut carregar la configuracio. Torna a iniciar sessio.",
+    "ACTIVATION_TITLE": "Notificacions d'activacio i us",
+    "ACTIVATION_HINT": "Correus opcionals quan un restaurant assoleix fites. Nomes a nivell de tenant. Desactivat per defecte. Usa l'SMTP de plataforma del digest (o SMTP global).",
+    "ACTIVATION_ENABLED": "Activar les notificacions d'activacio",
+    "ACTIVATION_PRIMARY": "Destinatari principal (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "no configurat",
+    "ACTIVATION_EXTRA_EMAILS": "Correus addicionals (separats per comes)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "Primer producte creat",
+    "EVENT_FIRST_TABLE": "Primera taula creada",
+    "EVENT_FIRST_QR": "Primer menu public / slug QR publicat",
+    "EVENT_FIRST_ORDER": "Primera comanda feta",
+    "EVENT_FIRST_STAFF": "Primer usuari de personal convidat",
+    "DAILY_SUMMARY_ENABLED": "Resum diari d'altes / logins",
+    "DAILY_SUMMARY_TIME": "Hora d'enviament (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Desar la configuracio d'activacio",
+    "ACTIVATION_SAVED": "Configuracio d'activacio desada.",
+    "ACTIVATION_SAVE_FAILED": "No s'ha pogut desar la configuracio d'activacio."
   },
   "NEWS_PAGE": {
     "BADGE": "Novetats del producte",
@@ -4209,7 +4351,7 @@
     "COLLAPSE_STRIP": "Plegar",
     "EXPAND_STRIP": "Expandir",
     "STRIP_TITLE": "Cuina / barra / comandes",
-    "STRIP_HINT": "Plats a punt, plats en espera, comptes oberts i pagaments",
+    "STRIP_HINT": "Només avisos - no substitueix cuina ni barra. Plats a punt, plats en espera, comptes oberts i pagaments.",
     "STRIP_EMPTY": "Res pendent ara.",
     "STRIP_READY": "A punt",
     "STRIP_HELD": "En espera",
@@ -4315,5 +4457,27 @@
     "FREEING": "Alliberant…",
     "FREE_NOW_OK": "Taula alliberada",
     "FREE_NOW_FAIL": "No s'ha pogut alliberar la taula"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Autenticacio de dos factors",
+    "HINT": "Quan el correu estigui verificat, pots afegir una app d'autenticacio. Es opcional.",
+    "VERIFY_EMAIL_FIRST": "Verifica el correu abans d'activar l'autenticacio de dos factors.",
+    "SETUP_BUTTON": "Activa l'autenticacio de dos factors",
+    "DISABLE_PASSWORD": "Introdueix la contrasenya per desactivar l'autenticacio de dos factors"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "S'està carregant…",
+    "NOT_FOUND": "Restaurant no trobat.",
+    "VIEW_MENU": "Veure menú",
+    "CTA_BOOK": "Reservar taula",
+    "CTA_WAITLIST": "Llista d'espera",
+    "ABOUT_TITLE": "Sobre nosaltres",
+    "ABOUT_EMPTY": "Aquest restaurant encara no ha afegit una descripció."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Mapa de lliurament",
+    "OPEN_OSM": "Obrir a OpenStreetMap",
+    "OPEN_PICKUP": "Obrir recollida a OpenStreetMap",
+    "OPEN_DROPOFF": "Obrir lliurament a OpenStreetMap"
   }
 }

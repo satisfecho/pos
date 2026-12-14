@@ -1,0 +1,113 @@
+<div
+  class="book-page tenant-storefront-page"
+  data-testid="tenant-storefront"
+  [attr.data-page]="page()"
+  [style.--color-bg]="tenant()?.public_background_color ?? null"
+  [style.--hero-header-bg]="tenant()?.public_background_color ?? null"
+  [style.--color-primary]="resolvePublicPrimaryColor(tenant()?.public_primary_color)"
+>
+  <app-public-guest-header
+    [tenantId]="tenantId()"
+    [publicMenuRef]="menuRef()"
+    [publicBookSlug]="tenant()?.public_slug?.trim() || null"
+    [tenantName]="tenant()?.name ?? null"
+    [logoUrl]="logoUrl()"
+    [headerBackgroundColor]="tenant()?.public_background_color ?? null"
+    [forceSimpleNav]="true"
+    [activePage]="page() === 'about' ? 'about' : 'home'"
+  />
+  @if (loading()) {
+    <div class="public-menu-shell">
+      <div class="loading-screen">
+        <p>{{ 'PUBLIC_STOREFRONT.LOADING' | translate }}</p>
+      </div>
+    </div>
+  } @else if (errorKind()) {
+    <div class="public-menu-shell">
+      <main class="book-content">
+        <div class="book-card">
+          <h1>{{ 'PUBLIC_STOREFRONT.NOT_FOUND' | translate }}</h1>
+        </div>
+      </main>
+    </div>
+  } @else {
+    <header
+      class="hero-header"
+      [class.has-bg-image]="tenant()?.header_background_filename"
+      [style.background-image]="headerBackgroundStyle()"
+    >
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-top-row">
+          @if (logoUrl()) {
+            <div class="logo-container">
+              <img [src]="getLogoSafeUrl(logoUrl())" [alt]="displayName()" class="tenant-logo" />
+            </div>
+          }
+        </div>
+        <div class="hero-info">
+          <h1 class="restaurant-name" data-testid="tenant-storefront-name">{{ displayName() }}</h1>
+          @if (page() === 'home' && description()) {
+            <p class="restaurant-description">{{ description() }}</p>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="book-content tenant-storefront-content">
+      @if (page() === 'home') {
+        <div class="tenant-storefront-ctas">
+          <a
+            [routerLink]="['/public-menu', menuRef()]"
+            class="btn btn-primary"
+            data-testid="tenant-storefront-menu"
+          >
+            {{ 'PUBLIC_STOREFRONT.VIEW_MENU' | translate }}
+          </a>
+          @if (showBook()) {
+            <a [routerLink]="bookLink()" class="btn btn-secondary" data-testid="tenant-storefront-book">
+              {{ 'PUBLIC_STOREFRONT.CTA_BOOK' | translate }}
+            </a>
+          }
+          @if (showWaitlist()) {
+            <a
+              [routerLink]="['/waitlist', tenantId()]"
+              class="btn btn-secondary"
+              data-testid="tenant-storefront-waitlist"
+            >
+              {{ 'PUBLIC_STOREFRONT.CTA_WAITLIST' | translate }}
+            </a>
+          }
+          @if (showAbout()) {
+            <a
+              [routerLink]="['/site', menuRef(), 'about']"
+              class="btn btn-secondary"
+              data-testid="tenant-storefront-about"
+            >
+              {{ 'PUBLIC_GUEST_NAV.ABOUT' | translate }}
+            </a>
+          }
+        </div>
+      } @else {
+        <section class="book-card tenant-storefront-about" data-testid="tenant-storefront-about-page">
+          <h2>{{ 'PUBLIC_STOREFRONT.ABOUT_TITLE' | translate }}</h2>
+          @if (description()) {
+            <p class="tenant-storefront-about-body">{{ description() }}</p>
+          } @else {
+            <p class="tenant-storefront-about-body">{{ 'PUBLIC_STOREFRONT.ABOUT_EMPTY' | translate }}</p>
+          }
+          @if (tenant()?.address?.trim()) {
+            <p class="tenant-storefront-meta">{{ tenant()!.address }}</p>
+          }
+          @if (tenant()?.phone?.trim()) {
+            <p class="tenant-storefront-meta">{{ tenant()!.phone }}</p>
+          }
+        </section>
+      }
+      <app-legal-links
+        [termsUrl]="tenant()?.terms_of_service_url"
+        [privacyUrl]="tenant()?.privacy_policy_url"
+      />
+    </main>
+  }
+</div>

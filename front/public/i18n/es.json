@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "La comprobación de seguridad falló. Pruebe un código nuevo.",
     "STRICT_MUST_PAY_REQUIRED": "Este pedido debe pagarse antes de continuar. Cobra el pago o pide a un propietario/admin que lo anule.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Este dominio de correo no está permitido para registrarse.",
-    "CSV_CELL_ERROR": "Error CSV en la fila {{row}}, columna \"{{column}}\": {{reason}}. Corrija esa celda y vuelva a previsualizar."
+    "CSV_CELL_ERROR": "Error CSV en la fila {{row}}, columna \"{{column}}\": {{reason}}. Corrija esa celda y vuelva a previsualizar.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Verifica tu correo para solicitar una factura fiscal.",
+    "CUSTOMER_FISCAL_DISABLED": "Este restaurante no tiene configurada la facturación fiscal.",
+    "CUSTOMER_INVOICE_NOT_READY": "Este pedido debe estar pagado o completado antes de solicitar una factura fiscal.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No hay factura fiscal para este pedido."
   },
   "NAV": {
     "HOME": "Inicio",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "Expandir o contraer Catálogo e inventario",
     "CUSTOMER_DISPLAY": "Pantalla del cliente",
     "CAREERS": "Empleo",
-    "WAITER_FLOOR": "Planta de camarero"
+    "WAITER_FLOOR": "Planta de camarero",
+    "TRANSFERS": "Traspasos"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Páginas del restaurante",
@@ -147,7 +152,9 @@
     "DELIVERY": "Entrega",
     "LOYALTY": "Fidelización",
     "FEEDBACK": "Opinión",
-    "CAREERS": "Empleo"
+    "CAREERS": "Empleo",
+    "HOME": "Inicio",
+    "ABOUT": "Sobre nosotros"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Navegación de personal",
@@ -1171,7 +1178,17 @@
     "COMBINE_SUCCESS": "Unido en el pedido #{{id}}. Abra Pagar ahora para cobrar.",
     "COMBINE_FAILED": "No se pudieron unir los pedidos de la mesa",
     "PRINT_POPUP_BLOCKED": "Permite ventanas emergentes para imprimir la factura e inténtalo de nuevo.",
-    "PRINT_BRIDGE_ALSO_SENT": "También encolado en el agente de impresión."
+    "PRINT_BRIDGE_ALSO_SENT": "También encolado en el agente de impresión.",
+    "COURIER_OVERRIDE_HINT": "La selección manual de repartidor siempre prevalece sobre la asignación automática.",
+    "REPLACE_ITEM": "Sustituir artículo",
+    "REPLACE_WITH_PRODUCT": "Sustituir por producto",
+    "ITEM_REPLACED": "Artículo sustituido correctamente",
+    "FAILED_TO_REPLACE_ITEM": "No se pudo sustituir el artículo",
+    "IMPORT_CSV": "Importar CSV",
+    "IMPORT_CSV_TITLE": "Importar pedidos históricos desde CSV",
+    "IMPORT_CSV_LEDE": "Previsualiza cada pedido antes de guardar. Solo crea historial pagado (sin números fiscales en vivo ni mesas abiertas). Reimportar el mismo external_ref se omite.",
+    "IMPORT_CSV_HINT": "Una fila por línea. Obligatorio: external_ref, ordered_at, product_name, quantity. Precio con unit_price o unit_price_cents (si no, precio del catálogo). Opcional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "Clientes (Factura)",
@@ -1716,7 +1733,8 @@
     "BIRTHDAY_DAY": "Día",
     "BIRTHDAY_HINT": "Solo mes y día — no pedimos el año de nacimiento.",
     "BIRTHDAY_CONSENT_DEFAULT": "Acepto que el restaurante use mi cumpleaños para mensajes de marketing.",
-    "BIRTHDAY_INCOMPLETE": "Elige mes y día del cumpleaños, o deja ambos vacíos."
+    "BIRTHDAY_INCOMPLETE": "Elige mes y día del cumpleaños, o deja ambos vacíos.",
+    "SMS_CONSENT_DEFAULT": "Acepto recibir SMS de marketing ocasionales de este restaurante (puedes darte de baja en cualquier momento)."
   },
   "FEEDBACK": {
     "TITLE": "¿Cómo fue tu visita?",
@@ -2208,9 +2226,13 @@
     "STRIPE_PUBLISHABLE_HINT": "Comienza con pk_",
     "STRIPE_SECRET_KEY": "Clave Secreta de Stripe",
     "STRIPE_SECRET_HINT": "Comienza con sk_ (almacenada de forma segura)",
+    "STRIPE_WEBHOOK_SECRET": "Secreto de firma del webhook de Stripe",
+    "STRIPE_WEBHOOK_SECRET_HINT": "En Stripe Dashboard - Webhooks (whsec_…). Apunta el endpoint a /api/public/webhooks/stripe/{id del tenant}. Dejar en blanco para mantener. STRIPE_WEBHOOK_SECRET de plataforma es el respaldo de demo.",
     "REVOLUT_INTEGRATION": "Integración Revolut",
     "REVOLUT_MERCHANT_SECRET": "Revolut Merchant API Secret",
     "REVOLUT_MERCHANT_SECRET_HINT": "Clave secreta de Revolut Business. Dejar en blanco para mantener. Activa Pagar con Revolut en el menú.",
+    "REVOLUT_WEBHOOK_SECRET": "Secreto de firma del webhook de Revolut",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "Secreto de firma de webhooks Merchant de Revolut. URL: /api/public/webhooks/revolut/{id del tenant}. Dejar en blanco para mantener. REVOLUT_WEBHOOK_SECRET de plataforma es el respaldo de demo.",
     "FISCAL_INVOICING_TITLE": "Facturación fiscal (España / preparación VeriFactu)",
     "FISCAL_INVOICING_DESC": "En modo prueba, al imprimir Factura se emite un registro fiscal con cadena hash, URL ValidarQR de la AEAT y envío sandbox. El modo producción permanece bloqueado hasta configurar middleware certificado. No se inventa SOAP AEAT en la app.",
     "FISCAL_MODE": "Modo fiscal",
@@ -2421,6 +2443,17 @@
     "EMAIL_FROM_NAME": "Nombre del remitente",
     "EMAIL_FROM_PLACEHOLDER": "p. ej. Nombre de tu restaurante",
     "EMAIL_FROM_NAME_HINT": "Déjalo vacío para usar el Nombre del negocio como remitente.",
+    "WHATSAPP_REMINDER_TITLE": "Recordatorios WhatsApp (Twilio)",
+    "WHATSAPP_REMINDER_SUBTITLE": "Cuenta Twilio opcional del restaurante y plantilla aprobada por Meta. Déjelo vacío para usar la configuración Twilio de la plataforma.",
+    "WHATSAPP_TWILIO_HINT": "Este es el canal de envío de recordatorios (Enviar recordatorio y el heartbeat de 24h/2h). No es el botón de WhatsApp de la página de reservas públicas (ese usa el número de Contacto).",
+    "WHATSAPP_CONTENT_SID": "ID de plantilla aprobada (ContentSid)",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "ContentSid de Twilio para una plantilla aprobada por Meta. Variables: 1 nombre, 2 restaurante, 3 fecha, 4 hora, 5 comensales, 6 URL ver/cancelar. Vacío usa texto libre (sandbox).",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "Déjalo en blanco para mantener la actual",
+    "WHATSAPP_TWILIO_FROM": "Número de envío de WhatsApp",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "Correo de confirmación de reserva",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "Escribe el correo en texto plano. Para insertar valores, escribe un nombre permitido entre llaves dobles (por ejemplo customer_name). Solo esos nombres se sustituyen; no se ejecuta código ni scripts. Déjalo en blanco para usar el texto integrado por defecto.",
     "RESERVATION_CONFIRMATION_SUBJECT": "Asunto del correo",
@@ -2865,7 +2898,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "O sirve esta ruta en el hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "con el cuerpo",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Verificar propiedad",
-    "CUSTOM_DOMAIN_VERIFYING": "Comprobando…"
+    "CUSTOM_DOMAIN_VERIFYING": "Comprobando…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Diseño público en tu dominio",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Solo aplica cuando el dominio propio está verificado. El valor por defecto es menú primero (los invitados llegan al menú público). Tienda añade una portada simple con enlaces opcionales a Sobre nosotros, Reservas y Lista de espera. El marketing de satisfecho.de no cambia.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Menú primero (predeterminado)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Tienda simple con navegación",
+    "STOREFRONT_NAV_HINT": "Elige qué páginas extra aparecen en la navegación de tu dominio verificado.",
+    "STOREFRONT_NAV_ABOUT": "Página Sobre nosotros (usa la descripción del restaurante)",
+    "STOREFRONT_NAV_BOOK": "Reservar mesa",
+    "STOREFRONT_NAV_WAITLIST": "Lista de espera",
+    "DELIVERY_AUTO_ASSIGN": "Asignar repartidor automáticamente",
+    "DELIVERY_AUTO_ASSIGN_HINT": "Si está activo, los pedidos de entrega sin repartidor (creación del personal o pago público) reciben el repartidor con menos pedidos abiertos. El personal puede cambiarlo o quitarlo después.",
+    "DELIVERY_MAP_HINT": "Las vistas de personal y repartidor muestran un mapa de OpenStreetMap cuando hay coordenadas del restaurante o del destino. No hace falta una clave de API de mapas de pago. El seguimiento público sigue solo con estado (sin mapa).",
+    "SMS_MARKETING": "Marketing por SMS (reactivación)",
+    "SMS_MARKETING_DESC": "Recoge el consentimiento SMS en la reserva y, opcionalmente, envía un SMS de reactivación tras N días sin visita. Usa Twilio (misma cuenta que los recordatorios de WhatsApp).",
+    "SMS_MARKETING_ENABLED": "Mostrar consentimiento de marketing SMS en la reserva pública",
+    "SMS_MARKETING_ENABLED_HINT": "Desactivado por defecto. Quienes opten pueden recibir SMS de reactivación si el disparador está activo.",
+    "SMS_CONSENT_TEXT": "Texto de consentimiento SMS (RGPD)",
+    "SMS_CONSENT_PLACEHOLDER": "Podemos enviarte ofertas ocasionales por SMS…",
+    "SMS_CONSENT_HINT": "Se muestra junto a la casilla en /book. Vacío = traducción por defecto.",
+    "SMS_WIN_BACK_ENABLED": "Enviar SMS de reactivación tras inactividad",
+    "SMS_WIN_BACK_ENABLED_HINT": "Un SMS por periodo de silencio tras una visita finalizada o un pedido pagado. Requiere TWILIO_SMS_FROM (o From del tenant) y consentimiento.",
+    "SMS_WIN_BACK_DAYS": "Días sin visita antes del SMS de reactivación",
+    "SMS_WIN_BACK_DAYS_HINT": "Por defecto 60. Rango permitido 14–365.",
+    "SMS_TWILIO_FROM": "Número From de SMS (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "Opcional. Sobrescribe TWILIO_SMS_FROM. Usa credenciales Twilio de WhatsApp del tenant si están completas; si no, TWILIO_* de plataforma."
   },
   "PAYMENTS": {
     "PAYMENT": "Pago",
@@ -2998,7 +3056,10 @@
       "QTY": "Cant",
       "ITEM_TOTAL": "Total",
       "CREATE_ORDER": "Crear Pedido",
-      "CREATING": "Creando..."
+      "CREATING": "Creando...",
+      "PICK_LIST": "Lista de recepción",
+      "REMAINING": "Pendiente",
+      "PICK_LIST_EMPTY": "Nada pendiente de recibir"
     },
     "DASHBOARD": {
       "TITLE": "Panel de Stock",
@@ -3167,6 +3228,35 @@
       "FAILED_TO_CREATE": "Error al crear",
       "FAILED_TO_UPDATE": "Error al actualizar",
       "FAILED_TO_DELETE": "Error al eliminar"
+    },
+    "TRANSFERS": {
+      "TITLE": "Traspasos de almacén",
+      "CREATE": "Nuevo traspaso",
+      "NEW_TRANSFER": "Nuevo traspaso de almacén",
+      "LOADING": "Cargando traspasos...",
+      "NO_TRANSFERS": "Aún no hay traspasos",
+      "NO_TRANSFERS_DESC": "Mueve stock entre almacenes: borrador → envío → recepción.",
+      "NUMBER": "Traspaso #",
+      "FROM": "Desde",
+      "TO": "Hacia",
+      "STATUS": "Estado",
+      "LINES": "Líneas",
+      "ADD_LINE": "Añadir línea",
+      "ALL_STATUSES": "Todos los estados",
+      "BACK": "Volver a traspasos",
+      "SHIP": "Enviar",
+      "RECEIVE": "Recibir",
+      "PICK_LIST": "Lista de picking",
+      "SAVE_PICKED": "Guardar qty picking",
+      "PICKED": "Pickeado",
+      "TO_PICK": "A pickear",
+      "AVAILABLE": "Disponible en origen",
+      "ALLOW_NEGATIVE": "Permitir stock negativo por almacén",
+      "ALLOW_NEGATIVE_HINT": "Desactivado por defecto. Si está activo, enviar o ajustar puede dejar una ubicación bajo cero.",
+      "STATUS_DRAFT": "Borrador",
+      "STATUS_SHIPPED": "Enviado",
+      "STATUS_RECEIVED": "Recibido",
+      "STATUS_CANCELLED": "Cancelado"
     }
   },
   "CONTRACTS": {
@@ -3528,7 +3618,30 @@
     "BANNER_PENDING": "{{count}} venta(s) sin conexión esperando sync…",
     "CACHE_UPDATED_AT": "Caché del menú: {{time}}",
     "CACHE_STALE_HINT": "La caché puede estar desactualizada. Los precios se revisan en el servidor al sincronizar.",
-    "CANNOT_SELL_OFFLINE": "No se puede vender sin conexión: no hay productos en caché ni mesa Take Away. Conéctate y actualiza la caché."
+    "CANNOT_SELL_OFFLINE": "No se puede vender sin conexión: no hay productos en caché ni mesa Take Away. Conéctate y actualiza la caché.",
+    "ADD_ITEM_TITLE": "Añadir a mesa abierta",
+    "ADD_ITEM_HINT": "Encola un producto en un pedido de mesa ya abierto sin conexión. Al sincronizar, si el pedido del servidor cambió verás un conflicto: nunca sobrescribimos en silencio.",
+    "OPEN_ORDER": "Pedido abierto",
+    "SELECT_OPEN_ORDER": "Seleccionar mesa abierta…",
+    "NO_OPEN_ORDERS": "No hay pedidos de mesa abiertos en caché. Conéctate y actualiza mientras las mesas tengan tickets activos.",
+    "RECORD_ADD_ITEM": "Añadir al pedido",
+    "QUEUE_ADD_ITEM": "Encolar añadir al pedido",
+    "ENQUEUE_ADD_FAILED": "No se pudo encolar el añadido (hace falta pedido abierto + caché de productos).",
+    "QUEUED_ADD_ONLINE": "Añadido enviado para sincronizar.",
+    "QUEUED_ADD_OFFLINE": "Añadido en cola - se sincronizará al volver la conexión.",
+    "CONFLICT_COUNT": "{{count}} conflicto(s) de sync",
+    "CONFLICT_TITLE": "Conflictos de sincronización",
+    "CONFLICT_HINT": "El pedido del servidor cambió después de encolar. Descarta la línea o aplícala de todos modos sobre el estado actual.",
+    "CONFLICT_LOCAL": "Encolado",
+    "CONFLICT_SERVER": "Servidor ahora",
+    "CONFLICT_DISCARD": "Descartar",
+    "CONFLICT_APPLY": "Aplicar de todos modos",
+    "CONFLICT_DISCARDED": "Conflicto descartado.",
+    "CONFLICT_APPLYING": "Aplicando la línea encolada sobre el pedido del servidor…",
+    "BANNER_CONFLICT": "{{count}} conflicto(s) offline de añadido - revisa en Pedidos.",
+    "TIP_AMOUNT": "Propina (efectivo)",
+    "TIP_AMOUNT_PH": "0,00",
+    "TIP_CASH_ONLY_HINT": "Propina opcional en euros. Se aplica al sincronizar la venta en efectivo. No disponible para tarjeta diferida."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Club de fidelidad",
@@ -3616,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Factura fiscal",
+    "INVOICE_DOWNLOAD": "Descargar",
+    "INVOICE_REQUEST": "Solicitar factura",
+    "INVOICE_BUSY": "Preparando…",
+    "INVOICE_FISCAL_OFF": "Este restaurante no tiene configurada la facturación fiscal.",
+    "INVOICE_NOT_READY": "Disponible cuando el pedido esté pagado.",
+    "INVOICE_VERIFY_EMAIL": "Verifica tu correo para solicitar una factura fiscal.",
+    "INVOICE_FAILED": "No se pudo preparar la factura fiscal.",
+    "INVOICE_HINT": "Las facturas fiscales usan la configuración del restaurante. Si no tiene facturación fiscal activa, la descarga no estará disponible."
   },
   "TALK": {
     "TITLE": "Hablar con el POS",
@@ -4001,7 +4123,9 @@
     "STOCK_TITLE": "Panel de stock",
     "STOCK_DESC": "Niveles y alertas de stock bajo",
     "REPORTS_TITLE": "Informes de inventario",
-    "REPORTS_DESC": "Valoración y movimientos de stock"
+    "REPORTS_DESC": "Valoración y movimientos de stock",
+    "TRANSFERS_TITLE": "Traspasos",
+    "TRANSFERS_DESC": "Mueve stock entre almacenes"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Su pedido",
@@ -4134,7 +4258,8 @@
     "CONFIRMING": "Guardando…",
     "EMPTY": "Pega o sube un CSV primero.",
     "PREVIEW_FAILED": "No se pudo previsualizar el CSV. Revisa las columnas.",
-    "CONFIRM_FAILED": "No se pudo guardar la importación."
+    "CONFIRM_FAILED": "No se pudo guardar la importación.",
+    "SUMMARY_ORDERS": "{{valid}} de {{total}} pedidos listos ({{create}} nuevos, {{skip}} ya importados, {{invalid}} con errores)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Configuración del restaurante",
@@ -4152,7 +4277,7 @@
     "NAV": "Ajustes",
     "BACK": "Volver al resumen",
     "TITLE": "Ajustes de plataforma",
-    "SUBTITLE": "Contactos de soporte en la seccion Necesitas ayuda? del panel del personal.",
+    "SUBTITLE": "Contactos de soporte y emails opcionales de activacion para operadores de plataforma.",
     "WHATSAPP_TITLE": "Contactos de soporte por WhatsApp",
     "WHATSAPP_HINT": "Anade una o mas personas (por ejemplo Yoel y Ralf). Cada contacto activo se muestra como boton de WhatsApp para el personal.",
     "DISPLAY_NAME": "Nombre",
@@ -4164,7 +4289,24 @@
     "VALIDATION": "Cada contacto necesita nombre y numero de WhatsApp.",
     "SAVED": "Contactos de soporte guardados.",
     "SAVE_FAILED": "No se pudieron guardar los contactos de soporte.",
-    "LOAD_FAILED": "No se pudieron cargar los ajustes. Vuelve a iniciar sesion."
+    "LOAD_FAILED": "No se pudieron cargar los ajustes. Vuelve a iniciar sesion.",
+    "ACTIVATION_TITLE": "Notificaciones de activacion y uso",
+    "ACTIVATION_HINT": "Emails opcionales cuando un restaurante alcanza hitos tempranos (primer plato, mesa, menu publico, pedido, personal). Solo a nivel de tenant. Desactivado por defecto. Usa el SMTP de plataforma del digest de funciones (o SMTP global).",
+    "ACTIVATION_ENABLED": "Activar notificaciones de activacion",
+    "ACTIVATION_PRIMARY": "Destinatario principal (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "no configurado",
+    "ACTIVATION_EXTRA_EMAILS": "Emails adicionales (separados por comas)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "Primer plato / producto creado",
+    "EVENT_FIRST_TABLE": "Primera mesa creada",
+    "EVENT_FIRST_QR": "Primer menu publico / slug QR publicado",
+    "EVENT_FIRST_ORDER": "Primer pedido realizado",
+    "EVENT_FIRST_STAFF": "Primer usuario de personal invitado",
+    "DAILY_SUMMARY_ENABLED": "Resumen diario de altas / logins",
+    "DAILY_SUMMARY_TIME": "Hora de envio (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Guardar ajustes de activacion",
+    "ACTIVATION_SAVED": "Ajustes de activacion guardados.",
+    "ACTIVATION_SAVE_FAILED": "No se pudieron guardar los ajustes de activacion."
   },
   "NEWS_PAGE": {
     "BADGE": "Novedades del producto",
@@ -4209,7 +4351,7 @@
     "COLLAPSE_STRIP": "Plegar",
     "EXPAND_STRIP": "Expandir",
     "STRIP_TITLE": "Cocina / barra / pedidos",
-    "STRIP_HINT": "Platos listos, platos en espera, cuentas abiertas y cobros",
+    "STRIP_HINT": "Solo avisos - no sustituye cocina ni barra. Platos listos, platos en espera, cuentas abiertas y cobros.",
     "STRIP_EMPTY": "Nada pendiente ahora.",
     "STRIP_READY": "Listo",
     "STRIP_HELD": "En espera",
@@ -4315,5 +4457,27 @@
     "FREEING": "Liberando…",
     "FREE_NOW_OK": "Mesa liberada",
     "FREE_NOW_FAIL": "No se pudo liberar la mesa"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Autenticación en dos pasos",
+    "HINT": "Cuando el correo esté verificado, puedes añadir una app de autenticación. Es opcional.",
+    "VERIFY_EMAIL_FIRST": "Verifica tu correo antes de activar la autenticación en dos pasos.",
+    "SETUP_BUTTON": "Activar autenticación en dos pasos",
+    "DISABLE_PASSWORD": "Introduce tu contraseña para desactivar la autenticación en dos pasos"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Cargando…",
+    "NOT_FOUND": "Restaurante no encontrado.",
+    "VIEW_MENU": "Ver menú",
+    "CTA_BOOK": "Reservar mesa",
+    "CTA_WAITLIST": "Lista de espera",
+    "ABOUT_TITLE": "Sobre nosotros",
+    "ABOUT_EMPTY": "Este restaurante aún no ha añadido una descripción."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Mapa de entrega",
+    "OPEN_OSM": "Abrir en OpenStreetMap",
+    "OPEN_PICKUP": "Abrir recogida en OpenStreetMap",
+    "OPEN_DROPOFF": "Abrir entrega en OpenStreetMap"
   }
 }

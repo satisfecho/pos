@@ -38,9 +38,17 @@ Tables canvas and floor plan.
 
 ### Waiter floor
 
-Staff service screen at `/waiter` (plan + side rail). Used in the public handbook. See [docs/0116-waiter-floor-design.md](../0116-waiter-floor-design.md).
+Staff service screen at `/waiter` (plan + side rail). Used in the public handbook. See [docs/0116-waiter-floor-design.md](../0116-waiter-floor-design.md). Recapture: `npm run capture-waiter-floor --prefix front`.
 
 ![Waiter floor at /waiter](waiter-floor.png)
+
+![Table detail with assign waiter](waiter-floor-table-detail.png)
+
+![Overflow menu: themes, legend, zoom](waiter-floor-overflow-themes.png)
+
+![Waitlist Seat dialog](waiter-floor-waitlist-seat.png)
+
+![Pay dialog from Waiter floor](waiter-floor-pay.png)
 
 ### Customer menu
 
@@ -102,6 +110,11 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 | `reports-payment-method.png` | docs/0016-reports.md (cash / TPV overview #470) |
 | `reservations.png` | docs/0011-table-reservation-user-guide.md |
 | `tables.png` | - |
+| `waiter-floor.png` | docs/0116-waiter-floor-design.md; handbook `front/public/manual-usuario/img/waiter-floor.png` |
+| `waiter-floor-table-detail.png` | docs/0116-waiter-floor-design.md (table detail / assign waiter) |
+| `waiter-floor-overflow-themes.png` | docs/0116-waiter-floor-design.md (overflow / themes) |
+| `waiter-floor-waitlist-seat.png` | docs/0116-waiter-floor-design.md (waitlist Seat) |
+| `waiter-floor-pay.png` | docs/0116-waiter-floor-design.md (Pay / Free now) |
 | `menu.png` | Main README (screenshot collage) |
 | `provider.png` | docs/0014-provider-portal.md |
 | `delivery.png` | docs/0053-satisfecho-delivery-order-channel.md (optional) |
@@ -115,12 +128,13 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 
 ---
 
-### Lighthouse / CWV lab (#565)
+### Lighthouse / CWV lab (#565, remeasure #599)
 
 | File | Use |
 |------|-----|
-| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Mobile lab snapshot (Performance 56; LCP 5.9s; CLS 0.594; Agentic 1/3) - `docs/0117` / #565 |
-| `lighthouse-satisfecho-de-image-delivery-2026-12-06.jpg` | Opportunity: hero `/landing/hero-pos-restaurant.jpg` oversized + not modern format (~235 KiB) - #565 |
+| `lighthouse-satisfecho-de-mobile-2026-12-06.jpg` | Baseline mobile lab (Performance 56; LCP 5.9s; CLS 0.594; Agentic 1/3) - `docs/0117` / #565 |
+| `lighthouse-satisfecho-de-image-delivery-2026-12-06.jpg` | Baseline opportunity: hero `/landing/hero-pos-restaurant.jpg` oversized + not modern format (~235 KiB) - #565 |
+| `lighthouse-satisfecho-de-mobile-2026-12-13.png` | Production remeasure after #565 (Performance 93; LCP 3.1s; CLS 0; Agentic 2/3) - `docs/0117` / #599 |
 
 ## Capturing screenshots
 

@@ -9,7 +9,7 @@ import {
   MigrationCsvPreviewRow,
 } from '../services/api.service';
 
-export type MigrationCsvKind = 'tables' | 'billing-customers';
+export type MigrationCsvKind = 'tables' | 'billing-customers' | 'orders';
 
 @Component({
   selector: 'app-migration-csv-import',
@@ -62,17 +62,31 @@ export type MigrationCsvKind = 'tables' | 'billing-customers';
         } @else {
           @if (preview(); as p) {
             <p class="summary">
-              {{
-                'MIGRATION_CSV.SUMMARY'
-                  | translate
-                    : {
-                        valid: p.summary.valid,
-                        total: p.summary.total,
-                        create: p.summary.create,
-                        update: p.summary.update,
-                        invalid: p.summary.invalid,
-                      }
-              }}
+              @if (kind() === 'orders') {
+                {{
+                  'MIGRATION_CSV.SUMMARY_ORDERS'
+                    | translate
+                      : {
+                          valid: p.summary.valid,
+                          total: p.summary.total,
+                          create: p.summary.create,
+                          skip: p.summary.skip || 0,
+                          invalid: p.summary.invalid,
+                        }
+                }}
+              } @else {
+                {{
+                  'MIGRATION_CSV.SUMMARY'
+                    | translate
+                      : {
+                          valid: p.summary.valid,
+                          total: p.summary.total,
+                          create: p.summary.create,
+                          update: p.summary.update,
+                          invalid: p.summary.invalid,
+                        }
+                }}
+              }
             </p>
             <div class="preview-table-wrap">
               <table>
@@ -95,6 +109,13 @@ export type MigrationCsvKind = 'tables' | 'billing-customers';
                         }
                         @if (row.email || row.tax_id) {
                           <small class="meta"> · {{ row.email || row.tax_id }}</small>
+                        }
+                        @if (kind() === 'orders') {
+                          <small class="meta">
+                            @if (row.ordered_at) { · {{ row.ordered_at }} }
+                            @if (row.line_count) { · {{ row.line_count }} lines }
+                            @if (row.table_name) { · {{ row.table_name }} }
+                          </small>
                         }
                       </td>
                       <td>{{ row.valid ? row.action : 'skip' }}</td>
@@ -244,10 +265,13 @@ export class MigrationCsvImportComponent {
     }
     this.loading.set(true);
     this.error.set('');
+    const kind = this.kind();
     const req =
-      this.kind() === 'tables'
+      kind === 'tables'
         ? this.api.previewTablesBulkImportCsv(csv)
-        : this.api.previewBillingCustomersBulkImportCsv(csv);
+        : kind === 'orders'
+          ? this.api.previewOrdersBulkImportCsv(csv)
+          : this.api.previewBillingCustomersBulkImportCsv(csv);
     req.subscribe({
       next: (res) => {
         this.preview.set(res);
@@ -266,10 +290,13 @@ export class MigrationCsvImportComponent {
     if (!items?.length) return;
     this.loading.set(true);
     this.error.set('');
+    const kind = this.kind();
     const req =
-      this.kind() === 'tables'
+      kind === 'tables'
         ? this.api.confirmTablesBulkImport(items as MigrationCsvPreviewRow[])
-        : this.api.confirmBillingCustomersBulkImport(items as MigrationCsvPreviewRow[]);
+        : kind === 'orders'
+          ? this.api.confirmOrdersBulkImport(items as MigrationCsvPreviewRow[])
+          : this.api.confirmBillingCustomersBulkImport(items as MigrationCsvPreviewRow[]);
     req.subscribe({
       next: (res) => {
         this.loading.set(false);

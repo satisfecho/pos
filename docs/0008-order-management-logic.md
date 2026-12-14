@@ -580,11 +580,12 @@ Items:
 - Notify staff of order changes
 
 **Phase 4: Advanced Features**
-- Batch status updates
-- Status history/audit trail
-- Automatic status transitions (e.g., ready → delivered after X minutes)
+- ✅ Batch status updates (`PUT .../items/batch-status`, `PUT .../items/mark-delivered`) - #586
+- ✅ Status history/audit trail - #473
+- ✅ Staff unpaid item replace - #586
+- Automatic status transitions (e.g., ready → delivered after X minutes) - needs product decision
 - Integration with kitchen display systems
-- Refund processing for cancelled items (if paid)
+- Refund processing / post-payment modification - needs fiscal policy
 
 #### Example Workflow
 
@@ -882,11 +883,16 @@ Response: {
 }
 ```
 
-#### 4. Item Replacement (Future Enhancement)
-**Endpoint**: `PUT /menu/{table_token}/order/{order_id}/items/{item_id}/replace`
-- **Validation**: Check item status is not `delivered`
-- **Action**: Replace item with different product
-- **Use case**: Change Pizza Margherita to Pizza Pepperoni
+#### 4. Item Replacement (#586)
+**Staff (shipped, unpaid only)**: `PUT /orders/{order_id}/items/{item_id}/replace`
+- **Body**: `{ "product_id": N, "source": "tenant_product"|"product", "notes"?, "customization_answers"?, "line_modifiers"? }`
+- **Validation**: Order not paid/cancelled; no active fiscal alta; item not delivered/cancelled/removed/held
+- **Action**: Snapshot new product price/tax/promo; reset line status to initial; audit `item_replace`
+- **Use case**: Change Pizza Margherita to Pizza Pepperoni before payment
+
+**Customer menu (not shipped)**: `PUT /menu/{table_token}/order/{order_id}/items/{item_id}/replace`
+
+**Post-payment replace with refund**: still open (needs fiscal/refund policy).
 
 ### UI/UX Considerations
 
@@ -1115,9 +1121,9 @@ WHERE order_id = 10
 - Handle quantity = 0 as removal (soft delete)
 
 **Phase 4: Advanced Features**
-- Item replacement (change product)
-- Modification after payment (with refund)
-- Modification history/audit trail
+- ✅ Staff unpaid item replacement (`PUT /orders/.../items/{id}/replace`) - #586
+- ✅ Modification history/audit trail - #473
+- Modification after payment (with refund) - open
 - Automatic cancellation of items in preparation
 - Analytics dashboard showing cancellation patterns
 
@@ -1438,8 +1444,9 @@ All customer-facing order modification endpoints require and validate `session_i
 **Fix**: The `PUT /orders/{order_id}/mark-paid` endpoint now uses the same computed status from items. If all active items are delivered, the order can be marked as paid; the stored `order.status` is synced to `completed` before setting to `paid` so the DB stays consistent. This prevents orders from getting stuck when the stored status was out of sync.
 
 ### Future Enhancements (Phase 4 - Optional)
-- ⚠️ **LOW PRIORITY**: Batch status updates (`PUT /orders/{order_id}/items/batch-status`)
-- ⚠️ **LOW PRIORITY**: Status history/audit trail
-- ⚠️ **LOW PRIORITY**: Item replacement (change product)
-- ⚠️ **LOW PRIORITY**: Modification after payment (with refund)
+- ✅ Batch status updates (`PUT /orders/{order_id}/items/batch-status`, mark-delivered) - #586
+- ✅ Status history/audit trail - #473
+- ✅ Staff unpaid item replacement - #586
+- ⚠️ **LOW PRIORITY**: Modification after payment (with refund / fiscal rules)
 - ⚠️ **LOW PRIORITY**: Analytics dashboard for cancellation patterns
+- ⚠️ **LOW PRIORITY**: Auto ready → delivered after N minutes (product decision)

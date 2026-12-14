@@ -88,34 +88,17 @@ def _token_data_for_user(user: models.User) -> dict:
     }
 
 
-def _set_session_cookies(response: JSONResponse, user: models.User) -> None:
+def _set_session_cookies(
+    response: JSONResponse, user: models.User, session: Session
+) -> None:
     token_data = _token_data_for_user(user)
     access_token = security.create_access_token(
         data=token_data,
         expires_delta=timedelta(minutes=settings.access_token_expire_minutes),
     )
-    refresh_token = security.create_refresh_token(
-        data=token_data,
-        expires_delta=timedelta(days=settings.refresh_token_expire_days),
-    )
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.access_token_expire_minutes * 60,
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
-    )
+    refresh_token = security.issue_refresh_token(session, user, token_data)
+    security.set_access_cookie(response, access_token)
+    security.set_refresh_cookie(response, refresh_token)
 
 
 def _create_owner_tenant(
@@ -560,7 +543,7 @@ def login_verify(
 
     login_events_svc.record_login_success(session, user, method="webauthn")
     response = JSONResponse(content={"status": "success", "message": "Logged in", "auth_method": "webauthn"})
-    _set_session_cookies(response, user)
+    _set_session_cookies(response, user, session)
     return response
 
 

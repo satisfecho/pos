@@ -10,6 +10,7 @@ Staff can mark orders as **Satisfecho Delivery** (own channel, not Glovo/Uber). 
 | `delivery_address` | Drop-off address (nullable; required for Satisfecho create) |
 | `customer_phone` | E.164 phone (nullable; **required** on public create) |
 | `courier_user_id` | Optional FK to a `courier` user on the same tenant |
+| `delivery_latitude` / `delivery_longitude` | Optional drop-off coords for staff/courier maps (#593); not on public track |
 | `notes` | Reused as delivery notes (courier `delivery_notes`) |
 
 Marketplace orders still use `delivery_integration_id` / `external_order_ref`; create path sets `order_channel=marketplace`. Satisfecho Delivery does **not** set `delivery_integration_id`; `table_id` is null.
@@ -17,7 +18,7 @@ Marketplace orders still use `delivery_integration_id` / `external_order_ref`; c
 ## API
 
 - `POST /orders/satisfecho-delivery` - staff (`order:update_status`): create with items + address (+ optional phone/name/notes/courier). Kitchen is notified immediately.
-- `POST /public/tenants/{tenant_id}/satisfecho-delivery` - **public** (rate-limited): create with items + **required** address and phone (+ optional name/notes). No courier assign. Returns `public_order_token`, `total_cents`, and payment hints (`stripe_publishable_key`, `revolut_configured`). Kitchen/inventory notify is deferred until payment succeeds. Public creates set `session_id=public_satisfecho_delivery` so ops can TTL-clean abandoned unpaid rows (see below).
+- `POST /public/tenants/{tenant_id}/satisfecho-delivery` - **public** (rate-limited): create with items + **required** address and phone (+ optional name/notes). No courier assign. Returns `public_order_token`, `total_cents`, and payment hints (`stripe_publishable_key`, `revolut_configured`). Kitchen/inventory notify is deferred until payment succeeds. Public creates set `session_id=public_satisfecho_delivery` so ops can TTL-clean abandoned unpaid rows (see below). When a **verified** end-user `customer_access_token` cookie is sent (`withCredentials` on the SPA), the new order sets `customer_id` so it appears under `GET /customer/orders` (#585); guests and unverified accounts stay unlinked.
 - **Item `product_id` (#304):** On both staff and public Satisfecho Delivery create, each line `product_id` may be a tenant-scoped public-menu **`TenantProduct.id`** (resolved to the linked `Product` via `_resolve_product_lines` in `delivery_order_service`) or a legacy **`Product.id`**. Cross-tenant IDs must not resolve. Regression: `back/tests/test_public_satisfecho_delivery.py::test_public_create_accepts_tenant_product_menu_ids`; UI smoke: `npm run test:delivery-checkout` (see `docs/testing.md`).
 - `PUT /orders/{id}/delivery` - update delivery metadata on Satisfecho Delivery orders only.
 - `GET /orders` - includes `order_channel`, `delivery_address`, `customer_phone`, `courier_user_id`; `table_name` is `"Satisfecho Delivery"` for that channel.
@@ -52,8 +53,13 @@ Staff configure under **Settings → Payments → Satisfecho Delivery** (also vi
 | `delivery_fee_cents` | Flat fee added to public (and staff) Satisfecho Delivery create totals / payment intents (default `0`) |
 | `delivery_postal_codes` | Optional JSON array of allowed postal codes; when set, public create requires a matching `postal_code` |
 | `delivery_radius_meters` | Optional max distance from tenant `latitude`/`longitude`; when set with coords, public create requires `delivery_latitude`/`delivery_longitude` |
+| `delivery_auto_assign_enabled` | When `true`, auto-assign a courier if none is set on staff create or after public pay (`publish_satisfecho_delivery_order`). Default `false`. Rule: least open assigned delivery load, then lowest user id. Staff **Edit delivery** courier dropdown always overrides. |
 
 `Order.delivery_fee_cents` stores the fee snapshot at create time. Guest payment amounts = line items + that fee.
+
+### Maps (#593)
+
+Staff (`/staff/orders` edit delivery) and courier (`/courier/orders/{id}`) show an **OpenStreetMap** embed when restaurant and/or drop-off coordinates exist. No paid map API key; provider is OSM embed only. Public `/delivery/.../track` stays coarse status polling without maps or extra PII.
 
 Public helpers:
 
@@ -64,7 +70,7 @@ Customer track statuses: `awaiting_payment` → `received` → `preparing` → `
 
 `public_order_token` lifetime is **24 hours** (covers pay + track). Unpaid public checkout TTL cleanup remains **2 hours**.
 
-Maps UI and automatic courier matching remain out of scope.
+Maps UI (staff/courier OSM embed) and automatic courier matching (`delivery_auto_assign_enabled`) shipped in [#593](https://github.com/satisfecho/pos/issues/593). Aggregator Uber Eats is [#587](https://github.com/satisfecho/pos/issues/587).
 
 ## Courier status actions
 

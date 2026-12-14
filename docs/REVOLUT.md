@@ -5,7 +5,7 @@ This document describes how Revolut is used in this POS and how to set up the Re
 ## What we use
 
 - **Revolut Merchant API** - scope: **Accept Payments through a checkout extension**
-- We create orders via the Merchant API and redirect customers to Revolut Checkout. After payment, Revolut redirects back to our app; we then confirm the payment and mark the order as paid.
+- We create orders via the Merchant API and redirect customers to Revolut Checkout. After payment, Revolut redirects back to our app; we then confirm the payment and mark the order as paid. A signed **inbound webhook** (`POST /public/webhooks/revolut/{tenant_id}`) is the reliable path if the browser never returns; the retrieve confirm remains a fast path.
 
 We do **not** use Open Banking (AISP/PISP/CBPII) or Revolut Reader / Tap to Pay. We only need the checkout-extension scope.
 
@@ -144,11 +144,17 @@ Put these in **`config.env`** (copy from `config.env.example` if needed). The fi
    - Success (public delivery): `{PUBLIC_APP_BASE_URL}/delivery/{tenant_id}/payment-success?order_id={order_id}&public_order_token=…`
    - Cancel (public delivery): `{PUBLIC_APP_BASE_URL}/delivery/{tenant_id}`
 
-4. **Confirm payment**  
+4. **Confirm payment (browser fast path)**  
    On the payment-success page, frontend calls:
    - Table: `POST /orders/{order_id}/confirm-revolut-payment?table_token=...`
    - Delivery: `POST /orders/{order_id}/confirm-revolut-payment?public_order_token=...`  
-   Backend uses **GET order** with the stored `revolut_order_id` to verify state (e.g. COMPLETED/AUTHORISED/CAPTURED), then marks the order as paid and sets `payment_method = 'revolut'`. For public delivery, kitchen is notified on successful confirm.
+   Backend uses **GET order** with the stored `revolut_order_id` to verify state (e.g. COMPLETED/AUTHORISED/CAPTURED), amount, and currency, then marks the order as paid and sets `payment_method = 'revolut'`. Duplicate confirms are idempotent. For public delivery, kitchen is notified on successful confirm.
+
+5. **Inbound webhook (source of truth if the guest never returns)**  
+   Register a Merchant API webhook for `ORDER_COMPLETED` and `ORDER_AUTHORISED` at  
+   `{API}/public/webhooks/revolut/{tenant_id}` (production behind HAProxy: `/api/public/webhooks/revolut/{tenant_id}`).  
+   Store the **webhook signing secret** on the tenant in **Settings** (`revolut_webhook_secret`). Demo/shared accounts may use platform `REVOLUT_WEBHOOK_SECRET`.  
+   The handler verifies `Revolut-Signature` + `Revolut-Request-Timestamp` (HMAC-SHA256, ±5 minutes), then **GET order** with the tenant Merchant secret and applies the same amount/currency/order-id checks as confirm. Unsigned or wrong-tenant events are rejected. Do not log raw webhook bodies. Platform SaaS billing (`POST /saas/webhook`) is unrelated.
 
 ### POS tips (staff checkout) vs this flow
 
@@ -164,6 +170,7 @@ Put these in **`config.env`** (copy from `config.env.example` if needed). The fi
 - **Revolut API version header:** `Revolut-Api-Version: 2024-05-01` (see `back/app/main.py`).
 - **Create order** sends: `amount` (integer, cents), `currency`, `merchant_order_ext_ref` (our order id), and optionally `redirect_url` and `cancel_url`.
 - **Response:** we use `id` (or `order_id`) and `checkout_url`; we store the Revolut order id in `Order.revolut_order_id`.
+- **Webhook:** `POST /public/webhooks/revolut/{tenant_id}` in `back/app/guest_payment_webhooks.py`. Signature: `v1.{timestamp}.{raw-body}` HMAC-SHA256. After verify, retrieve the Merchant order (do not trust webhook amount alone).
 
 ---
 

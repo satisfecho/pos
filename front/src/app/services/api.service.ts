@@ -388,7 +388,14 @@ export interface CustomerInfo {
   tax_id?: string | null;
   address?: string | null;
   email_verified: boolean;
+  mfa_enabled?: boolean;
   created_at?: string | null;
+}
+
+export interface CustomerMfaStatus {
+  mfa_enabled: boolean;
+  email_verified: boolean;
+  recovery_codes_remaining: number;
 }
 
 export interface CustomerOrderSummary {
@@ -399,6 +406,14 @@ export interface CustomerOrderSummary {
   customer_name?: string | null;
   created_at?: string | null;
   paid_at?: string | null;
+  /** Tenant fiscal_mode for this order's restaurant (#584). */
+  fiscal_mode?: string;
+  /** True when restaurant fiscal_mode is test or live. */
+  fiscal_invoicing_available?: boolean;
+  /** True when an active fiscal alta exists. */
+  has_fiscal_invoice?: boolean;
+  /** True when fiscal is on and order is paid/completed. */
+  invoice_eligible?: boolean;
 }
 
 export interface PlatformInfo {
@@ -427,6 +442,21 @@ export interface PlatformSupportContact {
   whatsapp: string;
   sort_order?: number;
   enabled?: boolean;
+}
+
+export interface PlatformActivationSettings {
+  enabled: boolean;
+  notify_emails?: string | null;
+  event_first_menu_item: boolean;
+  event_first_table: boolean;
+  event_first_qr_menu: boolean;
+  event_first_order: boolean;
+  event_first_staff: boolean;
+  daily_summary_enabled: boolean;
+  daily_summary_send_time: string;
+  daily_summary_last_sent_on?: string | null;
+  primary_recipient?: string | null;
+  updated_at?: string | null;
 }
 
 export interface PlatformFeatureDigestAudience {
@@ -538,7 +568,11 @@ export interface CourierOrderSummary {
   item_summary: string;
   pickup_name: string | null;
   pickup_address: string | null;
+  pickup_latitude?: number | null;
+  pickup_longitude?: number | null;
   delivery_address?: string | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
   customer_phone?: string | null;
   courier_user_id?: number | null;
   order_channel?: string | null;
@@ -735,6 +769,11 @@ export interface TenantSummary {
   public_slug?: string | null;
   /** Optional BYOD hostname (e.g. menu.restaurant.com); Host → public menu (#570). */
   custom_domain?: string | null;
+  /** menu_first (default) | storefront — custom-domain guest home (#595). */
+  public_layout_template?: 'menu_first' | 'storefront' | string | null;
+  storefront_nav_about?: boolean;
+  storefront_nav_book?: boolean;
+  storefront_nav_waitlist?: boolean;
   opening_hours?: string | null;
   /** Google review URL (tenant settings). */
   public_google_review_url?: string | null;
@@ -767,6 +806,9 @@ export interface TenantSummary {
   guest_birthday_capture_enabled?: boolean;
   guest_birthday_marketing_enabled?: boolean;
   guest_birthday_consent_text?: string | null;
+  /** SMS marketing consent on public book (#592). */
+  sms_marketing_enabled?: boolean;
+  sms_consent_text?: string | null;
   /** Public careers / Trabaja con nosotros (#447). */
   careers_enabled?: boolean;
   careers_why_text?: string | null;
@@ -1472,7 +1514,7 @@ export interface ProductBulkImportConfirmResult {
   product_ids: number[];
 }
 
-/** Tables / billing-customers CSV migration import (#467). */
+/** Tables / billing-customers / historical-orders CSV migration import (#467 / #589). */
 export interface MigrationCsvPreviewRow {
   row_index: number;
   name: string;
@@ -1492,6 +1534,14 @@ export interface MigrationCsvPreviewRow {
   match_key?: string | null;
   existing_customer_id?: number | null;
   floor_id?: number | null;
+  external_ref?: string | null;
+  ordered_at?: string | null;
+  table_name?: string | null;
+  customer_name?: string | null;
+  payment_method?: string | null;
+  line_count?: number | null;
+  lines_total_cents?: number | null;
+  existing_order_id?: number | null;
 }
 
 export interface MigrationCsvPreviewResponse {
@@ -1502,6 +1552,7 @@ export interface MigrationCsvPreviewResponse {
     invalid: number;
     create: number;
     update: number;
+    skip?: number;
     floors_to_create?: number;
     match_mode?: string;
   };
@@ -1514,6 +1565,7 @@ export interface MigrationCsvConfirmResult {
   floors_created?: number;
   table_ids?: number[];
   customer_ids?: number[];
+  order_ids?: number[];
 }
 
 /** Choice option: plain label, or label + per-option price delta in cents (#451). */
@@ -1751,6 +1803,7 @@ export interface ReservationCreate {
   guest_birthday_month?: number | null;
   guest_birthday_day?: number | null;
   guest_birthday_marketing_consent?: boolean | null;
+  sms_marketing_consent?: boolean | null;
 }
 
 export interface ReservationUpdate {
@@ -1772,6 +1825,7 @@ export interface ReservationUpdate {
   guest_birthday_month?: number | null;
   guest_birthday_day?: number | null;
   guest_birthday_marketing_consent?: boolean | null;
+  sms_marketing_consent?: boolean | null;
 }
 
 /** Public update by token: delay notice, reservation notes, customer notes. */
@@ -2063,6 +2117,10 @@ export interface Order {
   delivery_address?: string | null;
   customer_phone?: string | null;
   courier_user_id?: number | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
+  restaurant_latitude?: number | null;
+  restaurant_longitude?: number | null;
   delivery_integration_id?: number | null;
   external_order_ref?: string | null;
   hub_fulfillment?: HubFulfillment | null;
@@ -2085,6 +2143,8 @@ export interface OrderDeliveryUpdate {
   customer_name?: string | null;
   notes?: string | null;
   courier_user_id?: number | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
 }
 
 export interface SatisfechoDeliveryOrderResponse {
@@ -2096,6 +2156,8 @@ export interface SatisfechoDeliveryOrderResponse {
   customer_name: string | null;
   notes?: string | null;
   courier_user_id: number | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
   table_id?: number | null;
   created_at?: string | null;
 }
@@ -2267,6 +2329,11 @@ export interface TenantSettings {
   custom_domain_txt_name?: string | null;
   custom_domain_http_path?: string | null;
   custom_domain_verified_at?: string | null;
+  /** menu_first (default) | storefront (#595). */
+  public_layout_template?: 'menu_first' | 'storefront' | string | null;
+  storefront_nav_about?: boolean;
+  storefront_nav_book?: boolean;
+  storefront_nav_waitlist?: boolean;
   website?: string | null;
   tax_id?: string | null;
   cif?: string | null;
@@ -2293,6 +2360,8 @@ export interface TenantSettings {
   strict_must_pay_takeaway?: boolean;
   strict_must_pay_delivery?: boolean;
   strict_must_pay_allow_override?: boolean;
+  /** Warehouse ship/adjust may go below zero when true (#588). Default false. */
+  inventory_allow_negative_stock?: boolean;
   currency?: string | null;
   currency_code?: string | null;
   default_language?: string | null;
@@ -2301,9 +2370,13 @@ export interface TenantSettings {
   country_code?: string | null;
   stripe_secret_key?: string | null;
   stripe_publishable_key?: string | null;
+  /** Stripe Dashboard webhook signing secret (whsec_…); leave blank to keep (#596). */
+  stripe_webhook_secret?: string | null;
   /** When true, guest menu/delivery may offer Stripe stablecoin (crypto) pay (#439). */
   stripe_crypto_enabled?: boolean;
   revolut_merchant_secret?: string | null;
+  /** Revolut Merchant webhook signing secret; leave blank to keep (#596). */
+  revolut_webhook_secret?: string | null;
   /** Owner checklist (#463): cash-only OK without Stripe/Revolut. */
   cash_only_payments_ack?: boolean;
   logo_size_bytes?: number | null;
@@ -2324,12 +2397,21 @@ export interface TenantSettings {
   delivery_radius_meters?: number | null;
   /** JSON array string of allowed postal codes, or empty to clear */
   delivery_postal_codes?: string | null;
+  /** Auto-assign least-busy courier when Satisfecho Delivery has no courier (#593) */
+  delivery_auto_assign_enabled?: boolean | null;
   // Per-tenant SMTP / email (optional; fallback to global config)
   smtp_host?: string | null;
   smtp_port?: number | null;
   smtp_use_tls?: boolean | null;
   smtp_user?: string | null;
   smtp_password?: string | null;
+  /** Twilio ContentSid (HX…) for Meta-approved reservation reminders (#598). */
+  whatsapp_content_sid?: string | null;
+  whatsapp_twilio_account_sid?: string | null;
+  whatsapp_twilio_from?: string | null;
+  /** Write-only; leave blank to keep. */
+  whatsapp_twilio_auth_token?: string | null;
+  whatsapp_twilio_auth_token_set?: boolean;
   email_from?: string | null;
   email_from_name?: string | null;
   /** Plain-text subject/body with {{placeholders}} for reservation confirmations */
@@ -2382,6 +2464,12 @@ export interface TenantSettings {
   guest_birthday_marketing_enabled?: boolean | null;
   /** GDPR consent copy shown when marketing is enabled. */
   guest_birthday_consent_text?: string | null;
+  /** SMS marketing / win-back (#592); default off. */
+  sms_marketing_enabled?: boolean | null;
+  sms_win_back_enabled?: boolean | null;
+  sms_win_back_days?: number | null;
+  sms_consent_text?: string | null;
+  sms_twilio_from?: string | null;
   /** Public careers / Trabaja con nosotros (#447). */
   careers_enabled?: boolean | null;
   careers_why_text?: string | null;
@@ -3119,13 +3207,72 @@ export class ApiService {
     }>(`${this.apiUrl}/customer/register`, body, { params });
   }
 
-  customerLogin(email: string, password: string): Observable<{ status: string; email_verified: boolean }> {
+  customerLogin(email: string, password: string): Observable<{ status: string; email_verified: boolean; mfa_enabled?: boolean }> {
     const params = new HttpParams().set('lang', this.language.getLanguage());
-    return this.http.post<{ status: string; email_verified: boolean }>(
+    return this.http.post<{ status: string; email_verified: boolean; mfa_enabled?: boolean }>(
       `${this.apiUrl}/customer/token`,
       { email, password },
       { params, withCredentials: true },
     );
+  }
+
+  customerVerifyMfa(tempToken: string, code: string): Observable<{ status: string; email_verified: boolean; mfa_enabled?: boolean }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ status: string; email_verified: boolean; mfa_enabled?: boolean }>(
+      `${this.apiUrl}/customer/mfa/verify`,
+      { temp_token: tempToken, code },
+      { params, withCredentials: true },
+    );
+  }
+
+  getCustomerMfaStatus(): Observable<CustomerMfaStatus> {
+    return this.http.get<CustomerMfaStatus>(`${this.apiUrl}/customer/mfa/status`, {
+      withCredentials: true,
+    });
+  }
+
+  setupCustomerMfa(): Observable<{ secret: string; provisioning_uri: string }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ secret: string; provisioning_uri: string }>(
+      `${this.apiUrl}/customer/mfa/setup`,
+      {},
+      { params, withCredentials: true },
+    );
+  }
+
+  confirmCustomerMfa(code: string): Observable<{
+    status: string;
+    mfa_enabled: boolean;
+    recovery_codes: string[];
+  }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ status: string; mfa_enabled: boolean; recovery_codes: string[] }>(
+      `${this.apiUrl}/customer/mfa/confirm`,
+      { code },
+      { params, withCredentials: true },
+    );
+  }
+
+  disableCustomerMfa(password: string): Observable<{ status: string; mfa_enabled: boolean }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{ status: string; mfa_enabled: boolean }>(
+      `${this.apiUrl}/customer/mfa/disable`,
+      { password },
+      { params, withCredentials: true },
+    );
+  }
+
+  regenerateCustomerMfaBackupCodes(password: string): Observable<{
+    status: string;
+    recovery_codes: string[];
+    recovery_codes_remaining: number;
+  }> {
+    const params = new HttpParams().set('lang', this.language.getLanguage());
+    return this.http.post<{
+      status: string;
+      recovery_codes: string[];
+      recovery_codes_remaining: number;
+    }>(`${this.apiUrl}/customer/mfa/backup-codes`, { password }, { params, withCredentials: true });
   }
 
   customerLogout(): Observable<unknown> {
@@ -3164,6 +3311,33 @@ export class ApiService {
     );
   }
 
+  /** Issue or return fiscal alta for a customer-owned order (#584). */
+  issueCustomerOrderFiscalInvoice(orderId: number): Observable<FiscalInvoicePublic> {
+    return this.http.post<FiscalInvoicePublic>(
+      `${this.apiUrl}/customer/orders/${orderId}/fiscal-invoice/issue`,
+      {},
+      { withCredentials: true },
+    );
+  }
+
+  getCustomerOrderFiscalInvoice(orderId: number): Observable<FiscalInvoicePublic> {
+    return this.http.get<FiscalInvoicePublic>(
+      `${this.apiUrl}/customer/orders/${orderId}/fiscal-invoice`,
+      { withCredentials: true },
+    );
+  }
+
+  /**
+   * Download printable Factura HTML (issues fiscal alta when needed).
+   * Uses credentials so the browser cookie is sent; open as blob URL.
+   */
+  getCustomerOrderInvoiceHtml(orderId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/customer/orders/${orderId}/invoice`, {
+      withCredentials: true,
+      responseType: 'blob',
+    });
+  }
+
   // Platform operator portal
   getPlatformMe(): Observable<PlatformInfo> {
     return this.http.get<PlatformInfo>(`${this.apiUrl}/platform/me`);
@@ -3197,6 +3371,21 @@ export class ApiService {
     return this.http.put<PlatformSupportContact[]>(`${this.apiUrl}/platform/support-contacts`, {
       contacts,
     });
+  }
+
+  getPlatformActivationSettings(): Observable<PlatformActivationSettings> {
+    return this.http.get<PlatformActivationSettings>(
+      `${this.apiUrl}/platform/activation-notifications/settings`
+    );
+  }
+
+  putPlatformActivationSettings(
+    body: Partial<PlatformActivationSettings>
+  ): Observable<PlatformActivationSettings> {
+    return this.http.put<PlatformActivationSettings>(
+      `${this.apiUrl}/platform/activation-notifications/settings`,
+      body
+    );
   }
 
   getPublicPlatformSupportContacts(): Observable<PlatformSupportContact[]> {
@@ -3372,6 +3561,16 @@ export class ApiService {
       `${this.apiUrl}/billing-customers/bulk-import/confirm`,
       { items }
     );
+  }
+
+  previewOrdersBulkImportCsv(csv: string): Observable<MigrationCsvPreviewResponse> {
+    return this.http.post<MigrationCsvPreviewResponse>(`${this.apiUrl}/orders/bulk-import/preview-csv`, {
+      csv,
+    });
+  }
+
+  confirmOrdersBulkImport(items: MigrationCsvPreviewRow[]): Observable<MigrationCsvConfirmResult> {
+    return this.http.post<MigrationCsvConfirmResult>(`${this.apiUrl}/orders/bulk-import/confirm`, { items });
   }
 
   getProductQuestions(productId: number): Observable<ProductQuestionStaff[]> {
@@ -3821,9 +4020,11 @@ export class ApiService {
     tenantId: number,
     body: PublicSatisfechoDeliveryOrderCreate,
   ): Observable<PublicSatisfechoDeliveryOrderResponse> {
+    // withCredentials so a verified customer_access_token cookie can link order.customer_id (#585).
     return this.http.post<PublicSatisfechoDeliveryOrderResponse>(
       `${this.apiUrl}/public/tenants/${tenantId}/satisfecho-delivery`,
       body,
+      { withCredentials: true },
     );
   }
 
@@ -3874,6 +4075,41 @@ export class ApiService {
       status,
       user_id: userId
     });
+  }
+
+  /** Batch item status update (#586). */
+  updateOrderItemsBatchStatus(
+    orderId: number,
+    items: { item_id: number; status: string }[],
+    userId?: number,
+  ): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/batch-status`, {
+      items,
+      user_id: userId,
+    });
+  }
+
+  /** Mark specific lines delivered in one request (#586). */
+  markOrderItemsDelivered(orderId: number, itemIds: number[], userId?: number): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/mark-delivered`, {
+      item_ids: itemIds,
+      user_id: userId,
+    });
+  }
+
+  /** Replace product on an unpaid undelivered line (#586). */
+  replaceOrderItemStaff(
+    orderId: number,
+    itemId: number,
+    body: {
+      product_id: number;
+      source?: 'tenant_product' | 'product' | null;
+      notes?: string | null;
+      customization_answers?: Record<string, unknown> | null;
+      line_modifiers?: OrderLineModifiers | Record<string, unknown> | null;
+    },
+  ): Observable<any> {
+    return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/replace`, body);
   }
 
   holdOrderItem(orderId: number, itemId: number): Observable<any> {
@@ -4024,6 +4260,8 @@ export class ApiService {
     notes?: string;
     client_created_at?: string;
     payment_intent?: 'cash' | 'card';
+    /** Cash-only tip cents (#591); omit for card. */
+    tip_amount_cents?: number;
   }): Observable<{
     status: string;
     order_id: number;
@@ -4034,6 +4272,7 @@ export class ApiService {
     table_id: number | null;
     table_name: string | null;
     idempotency_key: string;
+    tip_amount_cents?: number | null;
   }> {
     return this.http.post<{
       status: string;
@@ -4045,7 +4284,35 @@ export class ApiService {
       table_id: number | null;
       table_name: string | null;
       idempotency_key: string;
+      tip_amount_cents?: number | null;
     }>(`${this.apiUrl}/orders/offline-cash`, body);
+  }
+
+  /** Sync add-item queued while offline onto an open table order (#590). 409 = conflict UI. */
+  syncOfflineAddItems(body: {
+    idempotency_key: string;
+    order_id: number;
+    table_id: number;
+    items: { product_id: number; quantity: number; notes?: string }[];
+    expected_fingerprint: string;
+    force?: boolean;
+    client_created_at?: string;
+  }): Observable<{
+    status: string;
+    order_id: number;
+    table_id: number | null;
+    table_name: string | null;
+    fingerprint: string | null;
+    idempotency_key: string;
+  }> {
+    return this.http.post<{
+      status: string;
+      order_id: number;
+      table_id: number | null;
+      table_name: string | null;
+      fingerprint: string | null;
+      idempotency_key: string;
+    }>(`${this.apiUrl}/orders/offline-add-items`, body);
   }
 
   /** Deliver all active items and mark order paid in one request (staff fast checkout). */
@@ -5159,6 +5426,11 @@ export class ApiService {
     public_slug: string | null;
     custom_domain: string | null;
     public_menu_path: string;
+    root_path?: string;
+    public_layout_template?: string | null;
+    storefront_nav_about?: boolean;
+    storefront_nav_book?: boolean;
+    storefront_nav_waitlist?: boolean;
   }> {
     let params = new HttpParams();
     const h = (host || '').trim();
@@ -5171,6 +5443,11 @@ export class ApiService {
       public_slug: string | null;
       custom_domain: string | null;
       public_menu_path: string;
+      root_path?: string;
+      public_layout_template?: string | null;
+      storefront_nav_about?: boolean;
+      storefront_nav_book?: boolean;
+      storefront_nav_waitlist?: boolean;
     }>(`${this.apiUrl}/public/resolve-host`, { params });
   }
 

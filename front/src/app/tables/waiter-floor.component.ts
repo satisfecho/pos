@@ -13,8 +13,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { Subscription, forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import {
   ApiService,
   BillingCustomer,
@@ -123,8 +122,9 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
 /**
  * Waiter floor hub (#520/#521/#528/#539/#547/#548/#551/#554/#531/#564): live table status, themed floor
  * canvas + overflow chrome, left canvas + right dual collapsible panels (reservations + waitlist +
- * kitchen/orders), table detail + New order / Free now (paid) / recent history + compact edit-order /
- * Delivered (dine-in) + Picked up (takeaway). No layout edit, shape palette, or QR print chrome.
+ * kitchen/orders cues-only strip + Kitchen/Bar display links), table detail + New order / Free now (paid) /
+ * recent history + compact edit-order / Delivered (dine-in) + Picked up (takeaway). No layout edit, shape
+ * palette, QR print chrome, or KDS actions (mark ready / fire / Call pickup stay on /kitchen and /bar).
  */
 @Component({
   selector: 'app-waiter-floor',
@@ -592,6 +592,26 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                       ⟳
                     </button>
                   </div>
+                </div>
+                <div class="chrome-menu-section" role="none">
+                  <a
+                    routerLink="/kitchen"
+                    class="chrome-menu-link"
+                    role="menuitem"
+                    data-testid="waiter-floor-overflow-kitchen"
+                    (click)="closeChromeMenu()"
+                  >
+                    {{ 'NAV.KITCHEN_DISPLAY' | translate }}
+                  </a>
+                  <a
+                    routerLink="/bar"
+                    class="chrome-menu-link"
+                    role="menuitem"
+                    data-testid="waiter-floor-overflow-bar"
+                    (click)="closeChromeMenu()"
+                  >
+                    {{ 'NAV.BEVERAGES_DISPLAY' | translate }}
+                  </a>
                 </div>
                 @if (canManageLayout()) {
                   <div class="chrome-menu-section" role="none">
@@ -1456,6 +1476,19 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 <h2 id="waiter-floor-orders-strip-title">{{ 'WAITER_FLOOR.STRIP_TITLE' | translate }}</h2>
                 @if (!stripCollapsed()) {
                   <span class="side-panel-hint">{{ 'WAITER_FLOOR.STRIP_HINT' | translate }}</span>
+                  <span class="strip-kds-links" data-testid="waiter-floor-kds-links">
+                    <a
+                      routerLink="/kitchen"
+                      class="strip-kds-link"
+                      data-testid="waiter-floor-open-kitchen"
+                    >{{ 'NAV.KITCHEN_DISPLAY' | translate }}</a>
+                    <span class="strip-kds-sep" aria-hidden="true">·</span>
+                    <a
+                      routerLink="/bar"
+                      class="strip-kds-link"
+                      data-testid="waiter-floor-open-bar"
+                    >{{ 'NAV.BEVERAGES_DISPLAY' | translate }}</a>
+                  </span>
                 }
               </div>
               <button
@@ -1932,6 +1965,28 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       margin-top: 0.15rem;
       font-size: 0.75rem;
       color: var(--color-text-muted, #6b7280);
+    }
+    .strip-kds-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.35rem;
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+    }
+    .strip-kds-link {
+      /* Darken primary so small strip text stays WCAG AA on white (#578) */
+      color: var(--color-primary-hover, color-mix(in srgb, var(--color-primary, #2563eb) 82%, black));
+      text-decoration: none;
+      font-weight: 550;
+    }
+    .strip-kds-link:hover {
+      text-decoration: underline;
+      color: color-mix(in srgb, var(--color-primary, #2563eb) 70%, black);
+    }
+    .strip-kds-sep {
+      color: var(--color-text-muted, #6b7280);
+      opacity: 0.7;
     }
     .side-panel-empty {
       margin: 0.5rem 0 0;
@@ -4534,35 +4589,23 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       (i) => i.id != null && i.status === 'ready' && !i.held,
     );
     if (ready.length === 0) return;
+    const itemIds = ready.map((i) => i.id!).filter((id) => id != null);
     this.deliveringAll.set(true);
-    const calls = ready.map((item) =>
-      this.api.updateOrderItemStatus(order.id!, item.id!, 'delivered').pipe(
-        catchError(() => of({ error: true as const })),
-      ),
-    );
-    forkJoin(calls).subscribe({
-      next: (results) => {
+    this.api.markOrderItemsDelivered(order.id, itemIds).subscribe({
+      next: () => {
         this.deliveringAll.set(false);
-        const failed = results.filter((r) => r && typeof r === 'object' && 'error' in r).length;
-        const ok = results.length - failed;
-        if (failed === 0) {
-          this.showToast(
-            this.translate.instant('WAITER_FLOOR.DELIVERED_ALL_OK', { count: ok }),
-            'success',
-          );
-        } else if (ok === 0) {
-          this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_FAIL'), 'error');
-        } else {
-          this.showToast(
-            this.translate.instant('WAITER_FLOOR.DELIVERED_PARTIAL', { ok, failed }),
-            'error',
-          );
-        }
+        this.showToast(
+          this.translate.instant('WAITER_FLOOR.DELIVERED_ALL_OK', { count: itemIds.length }),
+          'success',
+        );
         this.refresh(true);
       },
-      error: () => {
+      error: (err) => {
         this.deliveringAll.set(false);
-        this.showToast(this.translate.instant('WAITER_FLOOR.DELIVERED_FAIL'), 'error');
+        this.showToast(
+          this.apiErr.fromHttpError(err, 'WAITER_FLOOR.DELIVERED_FAIL'),
+          'error',
+        );
       },
     });
   }

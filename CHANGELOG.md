@@ -8,6 +8,150 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.83] - 2026-12-13
+
+### Added
+
+- **Auto-link public orders to customer (#585):** When a verified customer is logged in, public menu and Satisfecho Delivery checkouts set `order.customer_id` so the order appears under `/customer` orders. Guests and unverified accounts stay unlinked. See `docs/0002-customer-features-plan.md` and `docs/0053-satisfecho-delivery-order-channel.md`.
+
+## [2.3.82] - 2026-12-13
+
+### Added
+
+- **Customer portal tax invoices (#584):** Logged-in customers can request or download a tax invoice for their linked paid orders on `/customer`. Reuses the restaurant's existing fiscal / Factura path; shows a clear empty state when fiscal invoicing is off. Email must be verified. See `docs/0017-billing-customers-factura.md` and `docs/0018-verifactu-fiscal-invoicing.md`.
+
+## [2.3.81] - 2026-12-13
+
+### Added
+
+- **Historical orders CSV import (#589):** Tenant-scoped preview → confirm (CLI + staff Orders → Import CSV). One CSV row per line item; idempotent via `migration:{external_ref}`. Creates paid history only (no live fiscal numbers, no open-table cutover). See `docs/0062-pos-migration-import.md`.
+
+## [2.3.80] - 2026-12-13
+
+### Added
+
+- **Warehouse transfers + pick lists (#588):** Same-tenant stock moves draft → ship → receive between warehouses. Thin WMS pick lists for transfers and PO receive. Negative warehouse stock blocked by default; tenant toggle `inventory_allow_negative_stock` on Inventory → Transfers. See `docs/0061-multi-warehouse-inventory.md`.
+
+## [2.3.79] - 2026-12-13
+
+### Added
+
+- **Orders Phase 4 first slice (#586):** Staff can batch-update order item statuses and mark many lines delivered in one request. Waiter floor "Deliver all ready" uses the mark-delivered API. Orders edit can replace the product on unpaid, undelivered lines (audit `item_replace`). Post-payment mods with refund, customer menu replace, and auto ready→delivered stay open.
+
+## [2.3.78] - 2026-12-13
+
+### Added
+
+- **SMS marketing win-back (#592):** Twilio SMS provider (platform `TWILIO_SMS_FROM` + optional tenant From), guest consent on `/book`, public unsubscribe link, and one automated win-back SMS after N days without a finished visit or paid order (Settings default off). See `docs/0125-sms-win-back-marketing.md`.
+
+## [2.3.77] - 2026-12-13
+
+### Added
+
+- **Offline POS cash-only tips (#591):** Staff can enter an optional tip on offline cash take-away sales. The tip syncs with the paid cash order and payment leg. Deferred-card offline sales reject tips. No offline card tips or fiscal numbering.
+
+## [2.3.76] - 2026-12-13
+
+### Added
+
+- **Offline POS add-item to open tables (#590):** Staff can queue adding a product to an already-open dine-in order while offline. On sync, a fingerprint conflict shows Discard or Apply anyway (force). Paid or cancelled tickets stay blocked. Open orders join the offline menu cache; sidebar shows conflict count. See `docs/0063-offline-capable-client.md`.
+
+## [2.3.75] - 2026-12-13
+
+### Fixed
+
+- **Waiter floor Kitchen/Bar strip link contrast (#578):** Darkened the strip jump-link colour (via `--color-primary-hover`) so small text clears WCAG AA on the white panel (~5.8:1). Smoke test asserts contrast >= 4.5:1.
+
+### Changed
+
+- **Plan to shrink `main.py` (#601):** Documented an incremental extraction plan in `docs/0124-reduce-main-py-size.md`. First slice: staff `/promos` CRUD moved to `back/app/promo_routes.py` (paths and behaviour unchanged).
+
+## [2.3.74] - 2026-12-13
+
+### Added
+
+- **Platform activation and usage emails (#600):** Opt-in platform operator notifications for first menu item, table, public menu slug, order, and staff invite (once per tenant), plus an optional daily signup/login summary. Configure under `/platform/settings`. Default off. See `docs/0123-platform-activation-notifications.md`.
+
+## [2.3.73] - 2026-12-13
+
+### Added
+
+- **Satisfecho Delivery maps + auto-assign (#593):** Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates exist (no paid map API key). Tenant setting `delivery_auto_assign_enabled` (default off) assigns the least-busy courier on staff create or after public pay; Edit delivery still overrides. Drop-off lat/lng persist on the order; public track stays status-only.
+
+### Changed
+
+- **Marketing home mobile lab (#599):** Recorded a 2026-12-13 production Lighthouse run on `satisfecho.de` (Performance 93, LCP 3.1 s, CLS 0). The 2026-12-06 baseline stays in the docs. LCP is still above 2.5 s.
+
+## [2.3.72] - 2026-12-13
+
+### Added
+
+- **Custom-domain storefront layout (#595):** On a verified restaurant domain, owners can keep the current **menu first** home or switch to a **simple storefront** with optional About, Book, and Waitlist links. Platform marketing on `satisfecho.de` is unchanged. Unverified domains still do not route guests.
+
+## [2.3.71] - 2026-12-13
+
+### Changed
+
+- **WhatsApp reminder templates and per-tenant Twilio (#598):** Reservation WhatsApp can use a Meta-approved Twilio `ContentSid` (env or Settings). Optional restaurant Twilio credentials (token encrypted at rest) fall back to platform `TWILIO_*`. The public view/cancel link is included when a reservation token and `PUBLIC_APP_BASE_URL` are set. Staff **Send reminder** and the 24h/2h heartbeat share this path.
+
+## [2.3.70] - 2026-12-13
+
+### Security
+
+- **Guest Stripe and Revolut payment webhooks (#596):** Signed public endpoints (`/public/webhooks/stripe/{tenant_id}` and `/public/webhooks/revolut/{tenant_id}`) mark guest orders paid only when the provider signature, amount, currency, and order metadata match. Settings stores per-restaurant webhook secrets; leaving those fields blank does not overwrite existing secrets. Browser retrieve confirm stays as the fast path. Platform SaaS billing (`/saas/webhook`) is unchanged.
+
+## [2.3.69] - 2026-12-13
+
+### Added
+
+- **Customer portal TOTP MFA (#583):** After email verify, `/customer` accounts can enable an authenticator app plus hashed recovery codes. Login then asks for a 6-digit code or unused recovery code. Disable and new recovery codes need the account password. Staff 2FA is unchanged. MFA stays optional.
+
+## [2.3.68] - 2026-12-13
+
+### Security
+
+- **Refresh token rotation and reuse detection (#597):** Each login mints a refresh family. `POST /refresh` issues a new HttpOnly refresh cookie and spends the previous one. Reusing a spent refresh revokes that family (other devices keep theirs). Password change still bumps `token_version`.
+
+## [2.3.67] - 2026-12-13
+
+### Security
+
+- **BYOD HTTP ownership check destination lock (#581):** Custom-domain verify still prefers DNS TXT. The optional HTTP well-known GET now resolves the hostname first, refuses non-public destinations, does not follow redirects, and connects only to a public IP with the well-known path.
+
+## [2.3.66] - 2026-12-13
+
+### Security
+
+- **Staff profile no longer returns secret fields (#582):** `GET /users/me` now returns the public staff profile only (id, email, name, role, tenant, provider). Password hash, OTP secret, email-verify hash, and digest unsubscribe token stay on the server. Anonymous callers still get HTTP 200 with `null`. Tenant export dumps redact the same fields.
+
+## [2.3.65] - 2026-12-13
+
+### Changed
+
+- **Waiter floor docs (#577):** Rewrote `docs/0116-waiter-floor-design.md` so it opens with what `/waiter` is for, then short sections (map, table detail, waitlist, kitchen strip, pay, themes) with current screenshots. Handbook `waiter-floor.png` matches the new floor capture. Recapture: `npm run capture-waiter-floor`.
+- **Deferred product backlog (#583-#598):** Filed GitHub issues for not-shipped work in ROADMAP / docs (customer MFA/invoices, WMS, Uber Eats, offline phases, BYOD ACME, payment webhooks, and more). Index: `docs/0121-deferred-product-backlog.md`. Did not file rejected items (#458) or research-only docs.
+
+## [2.3.64] - 2026-12-13
+
+### Changed
+
+- **Waiter floor vs Tables setup (#580):** Layout, QR, PIN, and décor stay on `/tables` and `/tables/canvas`. Waiter floor overflow Tables setup is a jump only. Docs and handbook state the split; no canvas redesign.
+
+## [2.3.63] - 2026-12-13
+
+### Changed
+
+- **Waiter floor keeps Kitchen and Bar displays (#578):** The kitchen/bar/orders strip stays cues only. Staff can open fullscreen Kitchen and Bar from the expanded strip and from the overflow menu. Copy and docs say this is not a second KDS.
+- **Waiter floor deferred scope (#578 #579 #580):** `docs/0116-waiter-floor-design.md` records that growing the strip into a KDS, host-stand SMS/calendar waitlist, and owner tables-setup redesign are still not shipped.
+- **Autoshelve prune after merge review (#576):** `scripts/prune-agent-host-autoshelve-branches.sh` still keeps the newest 2 shelves by default. `AGENT_AUTOSHELVE_KEEP=0` deletes remaining `wip/agent-host-autoshelve-*` remotes after confirming unique product work already landed on `development`. Docs in `docs/agent-loop.md`.
+- **Autoshelve prune empty inventory (#576):** `scripts/prune-agent-host-autoshelve-branches.sh` exits 0 with `no matching remote branches` when none exist (dry-run or live). A `grep` no-match no longer fails the script under `pipefail`.
+
+## [2.3.62] - 2026-12-13
+
+### Added
+
+- **Security program:** Public policy in `SECURITY.md` (private GitHub reporting + email, coordinated disclosure). Weekly agent **016** hunts tenant/auth/payment bugs. CI: Dependabot, CodeQL, npm/pip audit (audit jobs do not fail deploy). Docs: `docs/0114-security-program.md`.
+
 ## [2.3.61] - 2026-12-13
 
 ### Security

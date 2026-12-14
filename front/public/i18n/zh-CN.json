@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "安全验证失败。请尝试新的验证码。",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "不允许使用此邮箱域名注册。",
-    "CSV_CELL_ERROR": "CSV 错误：第 {{row}} 行，列 \"{{column}}\"：{{reason}}。请修正该单元格后重新预览。"
+    "CSV_CELL_ERROR": "CSV 错误：第 {{row}} 行，列 \"{{column}}\"：{{reason}}。请修正该单元格后重新预览。",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "请先验证邮箱后再申请税务发票。",
+    "CUSTOMER_FISCAL_DISABLED": "此餐厅尚未配置税务开票。",
+    "CUSTOMER_INVOICE_NOT_READY": "申请税务发票前，订单须已付款或已完成。",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "未找到此订单的税务发票。"
   },
   "NAV": {
     "HOME": "首页",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "展开或折叠目录与库存",
     "CUSTOMER_DISPLAY": "顾客显示屏",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "服务员平面图"
+    "WAITER_FLOOR": "服务员平面图",
+    "TRANSFERS": "调拨"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "餐厅页面",
@@ -147,7 +152,9 @@
     "DELIVERY": "外卖",
     "LOYALTY": "会员",
     "FEEDBACK": "反馈",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "首页",
+    "ABOUT": "关于"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "员工导航",
@@ -1314,7 +1321,17 @@
     "COMBINE_SUCCESS": "已合并为订单 #{{id}}。打开立即付款结算。",
     "COMBINE_FAILED": "无法合并桌台订单",
     "PRINT_POPUP_BLOCKED": "请允许弹出窗口以打印发票，然后重试。",
-    "PRINT_BRIDGE_ALSO_SENT": "已同时加入打印代理队列。"
+    "PRINT_BRIDGE_ALSO_SENT": "已同时加入打印代理队列。",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "替换菜品",
+    "REPLACE_WITH_PRODUCT": "替换为产品",
+    "ITEM_REPLACED": "菜品已成功替换",
+    "FAILED_TO_REPLACE_ITEM": "替换菜品失败",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import historical orders from CSV",
+    "IMPORT_CSV_LEDE": "Preview every order before saving. Imports create paid history only (no live fiscal numbers, no open table cutover). Re-import with the same external_ref is skipped.",
+    "IMPORT_CSV_HINT": "One row per line item. Required: external_ref, ordered_at, product_name, quantity. Price via unit_price or unit_price_cents (else product catalog price). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "客户（发票）",
@@ -1859,7 +1876,8 @@
     "MONTH_09": "九月",
     "MONTH_10": "十月",
     "MONTH_11": "十一月",
-    "MONTH_12": "十二月"
+    "MONTH_12": "十二月",
+    "SMS_CONSENT_DEFAULT": "我同意接收该餐厅的偶尔营销短信（可随时退订）。"
   },
   "FEEDBACK": {
     "TITLE": "本次用餐体验如何？",
@@ -2416,9 +2434,13 @@
     "STRIPE_SECRET_KEY": "Stripe 密钥",
     "STRIPE_SECRET_PLACEHOLDER": "sk_test_... 或留空以保留当前值",
     "STRIPE_SECRET_HINT": "您的 Stripe 密钥。留空以保留当前值。",
+    "STRIPE_WEBHOOK_SECRET": "Stripe webhook 签名密钥",
+    "STRIPE_WEBHOOK_SECRET_HINT": "来自 Stripe Dashboard - Webhooks（whsec_…）。端点：/api/public/webhooks/stripe/{租户 id}。留空则保留。平台 STRIPE_WEBHOOK_SECRET 为演示回退。",
     "REVOLUT_INTEGRATION": "Revolut 集成",
     "REVOLUT_MERCHANT_SECRET": "Revolut Merchant API Secret",
     "REVOLUT_MERCHANT_SECRET_HINT": "来自 Revolut Business 的商户密钥。留空则保留当前值。启用后顾客菜单可使用 Revolut 支付。",
+    "REVOLUT_WEBHOOK_SECRET": "Revolut webhook 签名密钥",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "Revolut Merchant webhook 签名密钥。URL：/api/public/webhooks/revolut/{租户 id}。留空则保留。平台 REVOLUT_WEBHOOK_SECRET 为演示回退。",
     "FISCAL_INVOICING_TITLE": "财务发票（西班牙 / VeriFactu 前置准备）",
     "FISCAL_INVOICING_DESC": "测试模式下，打印 Factura 会生成带哈希链、AEAT ValidarQR URL 与沙箱提交的服务器财政记录。未配置认证中间件前，生产模式保持锁定。应用内不编造 AEAT SOAP。",
     "FISCAL_MODE": "财务模式",
@@ -2573,6 +2595,17 @@
     "EMAIL_FROM_NAME": "发件人名称",
     "EMAIL_FROM_PLACEHOLDER": "例如：您的餐厅名称",
     "EMAIL_FROM_NAME_HINT": "留空则使用业务名称作为发件人名称。",
+    "WHATSAPP_REMINDER_TITLE": "WhatsApp 提醒（Twilio）",
+    "WHATSAPP_REMINDER_SUBTITLE": "可选的餐厅 Twilio 账号和 Meta 已批准模板。留空则使用平台 Twilio 配置。",
+    "WHATSAPP_TWILIO_HINT": "这是提醒发送通道（员工“发送提醒”和 24 小时/2 小时心跳）。不是公开预订页的 WhatsApp 按钮（那个使用联系方式中的餐厅号码）。",
+    "WHATSAPP_CONTENT_SID": "已批准模板 ID（ContentSid）",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "用于 Meta 已批准模板的 Twilio ContentSid。变量：1 客人姓名，2 餐厅，3 日期，4 时间，5 人数，6 查看/取消链接。留空则发送自由文本（沙箱）。",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "留空则保留当前密码",
+    "WHATSAPP_TWILIO_FROM": "WhatsApp 发送号码",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "预订确认邮件",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "请使用纯文本编写邮件。插入变量时，将允许的名称写在双花括号中（例如 customer_name）。仅替换这些名称，不会执行代码或脚本。留空则使用内置默认模板。",
     "RESERVATION_CONFIRMATION_SUBJECT": "邮件主题",
@@ -3008,7 +3041,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "或在该主机名上提供此路径",
     "CUSTOM_DOMAIN_HTTP_BODY": "正文为",
     "CUSTOM_DOMAIN_VERIFY_BTN": "验证所有权",
-    "CUSTOM_DOMAIN_VERIFYING": "正在检查…"
+    "CUSTOM_DOMAIN_VERIFYING": "正在检查…",
+    "PUBLIC_LAYOUT_TEMPLATE": "自定义域名上的公开布局",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "仅在自定义域名验证后生效。默认先显示菜单。店面布局增加简易首页以及可选的关于、预订、候位导航。satisfecho.de 营销站不变。",
+    "PUBLIC_LAYOUT_MENU_FIRST": "菜单优先（默认）",
+    "PUBLIC_LAYOUT_STOREFRONT": "带导航的简易店面",
+    "STOREFRONT_NAV_HINT": "选择已验证域名导航中显示的额外页面。",
+    "STOREFRONT_NAV_ABOUT": "关于页面（餐厅简介）",
+    "STOREFRONT_NAV_BOOK": "预订餐桌",
+    "STOREFRONT_NAV_WAITLIST": "候位名单",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "短信营销（召回）",
+    "SMS_MARKETING_DESC": "在预订表单收集短信同意，并可在客人 N 天未到访后发送一条召回短信。使用 Twilio（与 WhatsApp 提醒同一账户）。",
+    "SMS_MARKETING_ENABLED": "在公开预订页显示短信营销同意",
+    "SMS_MARKETING_ENABLED_HINT": "默认关闭。开启召回触发后，已同意的客人可收到召回短信。",
+    "SMS_CONSENT_TEXT": "短信同意文案（GDPR）",
+    "SMS_CONSENT_PLACEHOLDER": "我们可能会偶尔通过短信发送优惠…",
+    "SMS_CONSENT_HINT": "显示在 /book 复选框旁。留空则用默认翻译。",
+    "SMS_WIN_BACK_ENABLED": "在一段时间未到访后发送召回短信",
+    "SMS_WIN_BACK_ENABLED_HINT": "在完成的到访或已付款订单后的每个空窗期只发一条。需要 TWILIO_SMS_FROM（或租户发信号码）及同意。",
+    "SMS_WIN_BACK_DAYS": "发送召回短信前的未到访天数",
+    "SMS_WIN_BACK_DAYS_HINT": "默认 60。允许范围 14–365。",
+    "SMS_TWILIO_FROM": "短信发信号码（Twilio）",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "可选。覆盖 TWILIO_SMS_FROM。租户 WhatsApp Twilio 凭证齐全时用之，否则用平台 TWILIO_*。"
   },
   "PAYMENTS": {
     "PAYMENT": "支付",
@@ -3210,7 +3268,10 @@
       "STATUS_APPROVED": "已批准",
       "STATUS_PARTIALLY_RECEIVED": "部分到货",
       "STATUS_RECEIVED": "已到货",
-      "STATUS_CANCELLED": "已取消"
+      "STATUS_CANCELLED": "已取消",
+      "PICK_LIST": "收货拣货单",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "库存概览",
@@ -3310,6 +3371,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -3528,7 +3618,30 @@
     "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
     "CACHE_UPDATED_AT": "菜单缓存：{{time}}",
     "CACHE_STALE_HINT": "缓存可能已过期。同步时服务器会重新核对价格。",
-    "CANNOT_SELL_OFFLINE": "无法离线售卖：没有缓存的产品或外卖桌。请联网并刷新缓存。"
+    "CANNOT_SELL_OFFLINE": "无法离线售卖：没有缓存的产品或外卖桌。请联网并刷新缓存。",
+    "ADD_ITEM_TITLE": "添加到已开台",
+    "ADD_ITEM_HINT": "离线时将商品加入已开台订单。同步时若服务器订单已变更会显示冲突 - 绝不会静默覆盖。",
+    "OPEN_ORDER": "开台订单",
+    "SELECT_OPEN_ORDER": "选择已开台…",
+    "NO_OPEN_ORDERS": "缓存中没有已开台订单。请在桌台有活跃票据时联网并刷新。",
+    "RECORD_ADD_ITEM": "添加到订单",
+    "QUEUE_ADD_ITEM": "排队添加到订单",
+    "ENQUEUE_ADD_FAILED": "无法排队添加（需要开台订单和产品缓存）。",
+    "QUEUED_ADD_ONLINE": "添加已提交同步。",
+    "QUEUED_ADD_OFFLINE": "添加已排队 - 恢复联网后同步。",
+    "CONFLICT_COUNT": "{{count}} 个同步冲突",
+    "CONFLICT_TITLE": "同步冲突",
+    "CONFLICT_HINT": "排队后服务器订单已变更。丢弃该行，或强制叠加到当前服务器状态。",
+    "CONFLICT_LOCAL": "已排队",
+    "CONFLICT_SERVER": "服务器当前",
+    "CONFLICT_DISCARD": "丢弃",
+    "CONFLICT_APPLY": "仍然应用",
+    "CONFLICT_DISCARDED": "已丢弃冲突。",
+    "CONFLICT_APPLYING": "正在将排队行应用到服务器订单…",
+    "BANNER_CONFLICT": "{{count}} 个离线添加冲突 - 请在订单页处理。",
+    "TIP_AMOUNT": "小费（现金）",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "可选欧元小费。在现金销售同步时应用。延期刷卡不可用。"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",
@@ -3616,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "税务发票",
+    "INVOICE_DOWNLOAD": "下载",
+    "INVOICE_REQUEST": "申请发票",
+    "INVOICE_BUSY": "准备中…",
+    "INVOICE_FISCAL_OFF": "此餐厅尚未配置税务开票。",
+    "INVOICE_NOT_READY": "订单付款后可用。",
+    "INVOICE_VERIFY_EMAIL": "请先验证邮箱后再申请税务发票。",
+    "INVOICE_FAILED": "无法准备税务发票。",
+    "INVOICE_HINT": "税务发票使用餐厅的财政设置。若餐厅未启用财政开票，则无法下载。"
   },
   "TALK": {
     "TITLE": "Talk to POS",
@@ -4001,7 +4123,9 @@
     "STOCK_TITLE": "库存看板",
     "STOCK_DESC": "库存水平与低库存提醒",
     "REPORTS_TITLE": "库存报表",
-    "REPORTS_DESC": "估值与库存变动"
+    "REPORTS_DESC": "估值与库存变动",
+    "TRANSFERS_TITLE": "调拨",
+    "TRANSFERS_DESC": "在仓库之间调拨库存"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "您的订单",
@@ -4134,7 +4258,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} of {{total}} orders ready ({{create}} new, {{skip}} already imported, {{invalid}} with errors)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Restaurant setup",
@@ -4152,7 +4277,7 @@
     "NAV": "设置",
     "BACK": "返回总览",
     "TITLE": "平台设置",
-    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "SUBTITLE": "Support contacts and optional activation emails for platform operators.",
     "WHATSAPP_TITLE": "WhatsApp 支持联系人",
     "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
     "DISPLAY_NAME": "姓名",
@@ -4164,7 +4289,24 @@
     "VALIDATION": "每个联系人都需要姓名和 WhatsApp 号码。",
     "SAVED": "支持联系人已保存。",
     "SAVE_FAILED": "无法保存支持联系人。",
-    "LOAD_FAILED": "无法加载平台设置。请重新登录。"
+    "LOAD_FAILED": "无法加载平台设置。请重新登录。",
+    "ACTIVATION_TITLE": "Activation and usage notifications",
+    "ACTIVATION_HINT": "Opt-in emails when a restaurant hits early milestones (first menu item, table, public menu, order, staff). Tenant-level only - not people tracking. Default off. Uses platform SMTP from Feature digest settings (or global SMTP).",
+    "ACTIVATION_ENABLED": "Enable activation notifications",
+    "ACTIVATION_PRIMARY": "Primary recipient (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "not set",
+    "ACTIVATION_EXTRA_EMAILS": "Extra notify emails (comma-separated)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "First menu item created",
+    "EVENT_FIRST_TABLE": "First table created",
+    "EVENT_FIRST_QR": "First public menu / QR slug published",
+    "EVENT_FIRST_ORDER": "First order placed",
+    "EVENT_FIRST_STAFF": "First staff user invited",
+    "DAILY_SUMMARY_ENABLED": "Daily signup / login usage summary",
+    "DAILY_SUMMARY_TIME": "Send time (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Save activation settings",
+    "ACTIVATION_SAVED": "Activation settings saved.",
+    "ACTIVATION_SAVE_FAILED": "Could not save activation settings."
   },
   "NEWS_PAGE": {
     "BADGE": "产品新闻",
@@ -4209,7 +4351,7 @@
     "COLLAPSE_STRIP": "Collapse",
     "EXPAND_STRIP": "Expand",
     "STRIP_TITLE": "Kitchen / bar / orders",
-    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_HINT": "Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.",
     "STRIP_EMPTY": "Nothing waiting right now.",
     "STRIP_READY": "Ready",
     "STRIP_HELD": "Held",
@@ -4315,5 +4457,27 @@
     "FREEING": "正在空台…",
     "FREE_NOW_OK": "餐桌已空出",
     "FREE_NOW_FAIL": "无法空出餐桌"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "双重认证",
+    "HINT": "验证邮箱后可以添加身份验证器应用。此功能为可选项。",
+    "VERIFY_EMAIL_FIRST": "启用双重认证前请先验证邮箱。",
+    "SETUP_BUTTON": "启用双重认证",
+    "DISABLE_PASSWORD": "输入密码以关闭双重认证"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "加载中…",
+    "NOT_FOUND": "未找到餐厅。",
+    "VIEW_MENU": "查看菜单",
+    "CTA_BOOK": "预订餐桌",
+    "CTA_WAITLIST": "排队候位",
+    "ABOUT_TITLE": "关于我们",
+    "ABOUT_EMPTY": "该餐厅尚未添加简介。"
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

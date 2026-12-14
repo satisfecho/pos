@@ -70,6 +70,7 @@ def test_workers_skip_when_pool_under_pressure():
     from app import feature_digest_worker as fdw
     from app import newsletter_worker as nw
     from app import owner_digest_worker as odw
+    from app import platform_activation_worker as paw
     from app import reservation_reminder_heartbeat as rrh
     from app import social_publish_worker as spw
 
@@ -77,6 +78,7 @@ def test_workers_skip_when_pool_under_pressure():
         (nw, "newsletter_worker_loop"),
         (fdw, "feature_digest_worker_loop"),
         (odw, "owner_digest_worker_loop"),
+        (paw, "platform_activation_worker_loop"),
         (rrh, "reservation_reminder_heartbeat_loop"),
         (spw, "_tick_sync"),
     ):

@@ -1,0 +1,33 @@
+.tenant-storefront-page {
+  min-height: 100vh;
+}
+
+.tenant-storefront-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+.tenant-storefront-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.tenant-storefront-about {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.tenant-storefront-about-body,
+.tenant-storefront-meta {
+  color: var(--color-text, #1a1a1a);
+  line-height: 1.5;
+}
+
+.tenant-storefront-meta {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-muted, #444);
+}

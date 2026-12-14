@@ -25,17 +25,22 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Guest / staff Satisfecho Delivery (checkout, courier, track) | [0053-satisfecho-delivery-order-channel.md](0053-satisfecho-delivery-order-channel.md) |
 | Enable or understand SaaS signup paywall (keep off until runbook) | [0052-saas-signup-paywall.md](0052-saas-signup-paywall.md) |
 | Owner signup email verify + inactive tenant cleanup (#442) | [0088-owner-signup-email-verify-inactive-tenants.md](0088-owner-signup-email-verify-inactive-tenants.md) |
-| Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md), support WhatsApp [0106](0106-platform-support-whatsapp-contacts.md) |
+| Platform operator oversight (`/platform`) | [0059-platform-operator-portal.md](0059-platform-operator-portal.md), insights [0092](0092-platform-operator-insights.md), feature digest [0093](0093-platform-feature-digest.md), support WhatsApp [0106](0106-platform-support-whatsapp-contacts.md), activation emails [0123](0123-platform-activation-notifications.md) |
 | Manage multi-location restaurant groups | [0054-restaurant-groups.md](0054-restaurant-groups.md) |
 | Rate limits (production) | [0020-rate-limiting-production.md](0020-rate-limiting-production.md) |
 | Tenant MCP / agent API keys (#494, #538) | [0108-tenant-mcp.md](0108-tenant-mcp.md) |
 | Capture screenshots | [screenshots/how-to-capture-screenshots-automatically.md](screenshots/how-to-capture-screenshots-automatically.md) |
 | Screenshot inventory | [screenshots/README.md](screenshots/README.md) |
 | Record short promo videos (Puppeteer + copyleft bed) | [0075-promo-videos.md](0075-promo-videos.md) |
+| Report a vulnerability (coordinated disclosure) | [../SECURITY.md](../SECURITY.md) |
+| Deferred product backlog (open GitHub issues) | [0121-deferred-product-backlog.md](0121-deferred-product-backlog.md) |
+| Customer portal MFA (TOTP, #583) | [0122-customer-portal-mfa.md](0122-customer-portal-mfa.md) |
+| Security program (policy, police 016, CI scanners) | [0114-security-program.md](0114-security-program.md) |
 | Security review notes (structured pass, not a pentest) | [SECURITY-REVIEW.md](SECURITY-REVIEW.md) |
 | Agent loop vs untrusted GitHub input | [0077-agent-untrusted-github-input.md](0077-agent-untrusted-github-input.md) |
 | Open customer counter / coffee-shop order display | [0078-customer-facing-display.md](0078-customer-facing-display.md) |
 | Send tenant newsletter from Settings | [0079-newsletter.md](0079-newsletter.md) |
+| SMS marketing win-back (Twilio, consent) | [0125-sms-win-back-marketing.md](0125-sms-win-back-marketing.md) |
 | Accept guest crypto / stablecoin pay via Stripe | [0080-stripe-crypto-stablecoin-payments.md](0080-stripe-crypto-stablecoin-payments.md) |
 | Browse public marketing features list (`/features`, no login) | [../README.md](../README.md) Access Points / Features - route `http://localhost:4202/features`; per-feature detail pages at `/features/{slug}` (e.g. `/features/reservations`) |
 | Browse public About us (`/about`, no login; Amvara Consulting S.L.) | [../README.md](../README.md) Access Points - route `http://localhost:4202/about`; smoke: `npm run test:about --prefix front` |
@@ -57,7 +62,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0113-amvara9-deploy-downtime-window.md](0113-amvara9-deploy-downtime-window.md) | Night promote window **shipped** (02:00-05:00 Europe/Madrid); blue/green still deferred. |
 | [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md) | SEO Phase 2 epic #512 and children #513-#516 (prod gate, localized meta, indexability, exhaustive tests). |
 | [0115-passkeys-webauthn.md](0115-passkeys-webauthn.md) | Passkeys / WebAuthn keyless signup-login MVP (#517); not reservation client fingerprint. |
-| [0116-waiter-floor-design.md](0116-waiter-floor-design.md) | Waiter floor feature list (service plan, reservations, no giant QR); epic #519 (#520-#523). |
+| [0116-waiter-floor-design.md](0116-waiter-floor-design.md) | Waiter floor (`/waiter`): live plan + side rail (table detail, reservations, waitlist, kitchen cues). Screenshots in `docs/screenshots/`. Epic #519. |
 | [0119-waiter-service-run.md](0119-waiter-service-run.md) | Configurable waiter service-run checklist (VIP/allergies, Done audit); #555. |
 
 ---
@@ -92,6 +97,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0015-kitchen-display.md](0015-kitchen-display.md) | Kitchen display: full-screen at `/kitchen` (and `/bar`); as many prep stations as needed, each product on one station so that display shows only what it must prepare; auto-refresh, WebSocket, optional sound; Satisfecho Delivery cards use table label “Satisfecho Delivery” (not shown once `out_for_delivery`); highlighted order/item comments (#284); optional course pacing hold/fire (#511). |
 | [0078-customer-facing-display.md](0078-customer-facing-display.md) | Customer-facing order display (#434): public `/display/{table_token}` second screen for counter/coffee-shop; staff opens from `/staff/orders` (Customer display). Smoke: `npm run test:customer-display --prefix front` ([testing.md](testing.md)). |
 | [0079-newsletter.md](0079-newsletter.md) | Tenant newsletter (#435): Settings → Newsletter; audience from billing customers and/or reservations; consent gate; SMTP send + open/click tracking. Smoke: `npm run test:newsletter-settings --prefix front` ([testing.md](testing.md)). |
+| [0125-sms-win-back-marketing.md](0125-sms-win-back-marketing.md) | SMS marketing win-back (#592): Twilio SMS, book-page consent, unsubscribe, inactivity trigger; Settings default off. |
 | [0016-reports.md](0016-reports.md) | Reports (Sales & Revenue): date range, summary (incl. overbooking slots when &gt; 0), by product/category/table/waiter, CSV/Excel export. Roles: owner, admin, accountant (`report:read`). |
 | [0017-billing-customers-factura.md](0017-billing-customers-factura.md) | Billing customers (Factura): register company details, search, print invoice with “Bill to”. See also VeriFactu [0018](0018-verifactu-fiscal-invoicing.md). Club loyalty builds on customer identity: [0066](0066-club-loyalty.md). |
 | [0018-verifactu-fiscal-invoicing.md](0018-verifactu-fiscal-invoicing.md) | VeriFactu-oriented fiscal invoicing: tenant `fiscal_mode` (off/test/live), hash chain, ValidarQR URL, sandbox submit, immutability + anulación; **no invented production AEAT SOAP**. See also [0065](0065-verifactu-production.md). |
@@ -99,6 +105,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0059-platform-operator-portal.md](0059-platform-operator-portal.md) | Platform operator portal: SaaS metrics and tenant oversight. |
 | [0092-platform-operator-insights.md](0092-platform-operator-insights.md) | Platform operator insights: Top 10 active clients, sort notes, no Angular Material. |
 | [0093-platform-feature-digest.md](0093-platform-feature-digest.md) | Platform monthly feature digest to verified owners (#453): SMTP settings, consent, unsubscribe. |
+| [0123-platform-activation-notifications.md](0123-platform-activation-notifications.md) | Platform opt-in activation + daily usage emails for operators (#600). |
 | [0095-daily-owner-digest.md](0095-daily-owner-digest.md) | Per-tenant daily owner digest email (#464): sales + unpaid + low stock; Settings → Email; default off. |
 | [0097-strict-must-pay-to-close.md](0097-strict-must-pay-to-close.md) | Optional strict must-pay-to-close (#465): block unpaid close/finish/soft-delete by channel; owner/admin password override. |
 | [0096-order-change-audit.md](0096-order-change-audit.md) | Order cash-control audit (#473): mark/unmark paid, payments, item cancel/edit; Orders + Reports UI. |
@@ -161,6 +168,9 @@ This folder contains deployment guides, feature documentation, implementation pl
 |-----|-------------|
 | [agent-loop.md](agent-loop.md) | Multi-agent workflow (task statuses, roles, `agents2/tasks/` + prompts; legacy `agents/` may appear in older notes); modeled on mac-stats-reviewer; links to **`go-ahead-loop.sh`** and testing smokes. |
 | [agent-cursor-rules.md](agent-cursor-rules.md) | Categorized index of **`.cursor/rules/*.mdc`** for agents (Angular, FastAPI/SQLModel, Docker/HAProxy, security, i18n, smoke tests); also linked from **`AGENTS.md`**. |
+| [0114-security-program.md](0114-security-program.md) | GitHub **SECURITY.md**, weekly agent **016**, Dependabot / CodeQL / pip+npm audit. |
+| [0121-deferred-product-backlog.md](0121-deferred-product-backlog.md) | Open GitHub issues for deferred / not-shipped product work (2026-12-13). |
+| [0122-customer-portal-mfa.md](0122-customer-portal-mfa.md) | End-user `/customer` optional TOTP MFA (#583); secrets on `Customer`, not staff `User`. |
 | [SECURITY-REVIEW.md](SECURITY-REVIEW.md) | Structured security pass (uploads, auth, tenant isolation, public/payment surfaces) - **not a penetration test**; repeat after major releases. |
 | [0007-implementation-verification.md](0007-implementation-verification.md) | **Historical** (2026-01-13) verification snapshot vs 0008 - not live line refs; prefer code/tests + 0008 for current order behaviour. |
 | [0012-translation-implementation.md](0012-translation-implementation.md) | Translation (i18n): frontend, backend, DB content. |
@@ -168,7 +178,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0020-rate-limiting-production.md](0020-rate-limiting-production.md) | Rate limiting: limits (login, register, payment, public menu, upload, admin), Redis, X-Forwarded-For, tests. |
 | [0022-oauth-social-login-notes.md](0022-oauth-social-login-notes.md) | OAuth / social login (Google, Microsoft, etc.): **research notes (not shipped)**; auth remains email/password. |
 | [0023-prioritisation-019-022.md](0023-prioritisation-019-022.md) | Prioritisation: docs 0019-0022 - **0021 done**; **0022** is research/deferred (not an active sprint item). |
-| [0024-whatsapp-reminder-notes.md](0024-whatsapp-reminder-notes.md) | WhatsApp reservation reminder: **shipped** Twilio channel (env + send-reminder); historical design notes. |
+| [0024-whatsapp-reminder-notes.md](0024-whatsapp-reminder-notes.md) | WhatsApp reservation reminder: Twilio (platform or per-tenant), optional ContentSid, view/cancel link; historical design notes. |
 | [0033-postgres-adhoc-sql-table-names.md](0033-postgres-adhoc-sql-table-names.md) | Ad-hoc SQL: no `restaurantorder` table; use `"order"` / `orderitem`, quoting reserved names. |
 | [PRINTING.md](PRINTING.md) | Restaurant LAN / kitchen ticket printing design notes; MVP shipped as Option C - see [0070-hardware-printing.md](0070-hardware-printing.md). |
 | [0070-hardware-printing.md](0070-hardware-printing.md) | Hardware printing ADR + runbook (#317): print-jobs API, LAN agent, ESC/POS, browser fallback. |

@@ -106,26 +106,33 @@ This document verifies what has been implemented against the requirements in `00
 
 ---
 
-## ⚠️ NOT IMPLEMENTED (Phase 4 - Advanced Features)
+## NOT IMPLEMENTED (Phase 4 - Advanced Features)
+
+Tracking: [#586](https://github.com/satisfecho/pos/issues/586) (order change audit already shipped as #473 / `docs/0096`). Do not treat this 2026-01 snapshot as live line numbers.
 
 ### Item-Level Status Tracking - Phase 4
-**Status**: ❌ **NOT IMPLEMENTED** (Low Priority)
+**Status**: ⚠️ **PARTIAL** (#586 first slice)
 
-Missing Features:
-- ❌ `PUT /orders/{order_id}/items/batch-status` - Batch status updates
-- ❌ `PUT /orders/{order_id}/mark-delivered` - Mark multiple items as delivered
-- ❌ Status history/audit trail (track all status changes)
-- ❌ Automatic status transitions (e.g., ready → delivered after X minutes)
-- ❌ Integration with kitchen display systems
+Shipped:
+- ✅ `PUT /orders/{order_id}/items/batch-status` - Batch status updates
+- ✅ `PUT /orders/{order_id}/items/mark-delivered` - Mark multiple items as delivered
+- ✅ Status history/audit trail for material changes (#473 / `docs/0096`)
+
+Still open:
+- ❌ Automatic status transitions (e.g., ready → delivered after X minutes) - product decision
+- ❌ Integration with kitchen display systems (batch API exists; KDS UI unchanged)
 - ❌ Refund processing for cancelled items (if paid)
 
 ### Soft Delete Implementation - Phase 4
-**Status**: ❌ **NOT IMPLEMENTED** (Low Priority)
+**Status**: ⚠️ **PARTIAL** (#586 first slice)
 
-Missing Features:
-- ❌ Item replacement (change product) - `PUT /menu/{table_token}/order/{order_id}/items/{item_id}/replace`
-- ❌ Modification after payment (with refund process)
-- ❌ Modification history/audit trail
+Shipped:
+- ✅ Staff item replacement on **unpaid** lines - `PUT /orders/{order_id}/items/{item_id}/replace`
+- ✅ Modification history/audit trail (#473; includes `item_replace`)
+
+Still open:
+- ❌ Customer menu replace - `PUT /menu/{table_token}/order/{order_id}/items/{item_id}/replace`
+- ❌ Modification after payment (with refund / fiscal rules)
 - ❌ Automatic cancellation of items in preparation
 - ❌ Analytics dashboard showing cancellation patterns
 

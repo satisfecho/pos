@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "سیکیورٹی چیک ناکام۔ نیا کوڈ آزمائیں۔",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "سائن اپ کے لیے یہ ای میل ڈومین اجازت یافتہ نہیں ہے۔",
-    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "ٹیکس انوائس کی درخواست کے لیے ای میل تصدیق کریں۔",
+    "CUSTOMER_FISCAL_DISABLED": "اس ریستوران نے ٹیکس انوائسنگ ترتیب نہیں دی۔",
+    "CUSTOMER_INVOICE_NOT_READY": "ٹیکس انوائس کی درخواست سے پہلے آرڈر ادا یا مکمل ہونا چاہیے۔",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "اس آرڈر کے لیے کوئی ٹیکس انوائس نہیں ملی۔"
   },
   "NAV": {
     "HOME": "ہوم",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "کیٹلاگ اور انوینٹری کھولیں یا بند کریں",
     "CUSTOMER_DISPLAY": "کسٹمر ڈسپلے",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "ویٹر فلور"
+    "WAITER_FLOOR": "ویٹر فلور",
+    "TRANSFERS": "منتقلیاں"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "ریستوران کے صفحات",
@@ -147,7 +152,9 @@
     "DELIVERY": "ڈیلیوری",
     "LOYALTY": "لائلٹی",
     "FEEDBACK": "رائے",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "ہوم",
+    "ABOUT": "تعارف"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "عملہ نیویگیشن",
@@ -1171,7 +1178,17 @@
     "COMBINE_SUCCESS": "آرڈر #{{id}} میں جوڑا گیا۔ اب ادائیگی کھولیں۔",
     "COMBINE_FAILED": "میز کے آرڈر نہیں جوڑے جا سکے",
     "PRINT_POPUP_BLOCKED": "انوائس پرنٹ کرنے کے لیے پاپ اپس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
-    "PRINT_BRIDGE_ALSO_SENT": "پرنٹ ایجنٹ کی قطار میں بھی بھیجا گیا۔"
+    "PRINT_BRIDGE_ALSO_SENT": "پرنٹ ایجنٹ کی قطار میں بھی بھیجا گیا۔",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "آئٹم تبدیل کریں",
+    "REPLACE_WITH_PRODUCT": "پروڈکٹ سے تبدیل کریں",
+    "ITEM_REPLACED": "آئٹم کامیابی سے تبدیل ہو گیا",
+    "FAILED_TO_REPLACE_ITEM": "آئٹم تبدیل کرنے میں ناکامی",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import historical orders from CSV",
+    "IMPORT_CSV_LEDE": "Preview every order before saving. Imports create paid history only (no live fiscal numbers, no open table cutover). Re-import with the same external_ref is skipped.",
+    "IMPORT_CSV_HINT": "One row per line item. Required: external_ref, ordered_at, product_name, quantity. Price via unit_price or unit_price_cents (else product catalog price). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "گاہک (انوائس)",
@@ -1716,7 +1733,8 @@
     "MONTH_09": "ستمبر",
     "MONTH_10": "اکتوبر",
     "MONTH_11": "نومبر",
-    "MONTH_12": "دسمبر"
+    "MONTH_12": "دسمبر",
+    "SMS_CONSENT_DEFAULT": "میں اس ریستوراں سے کبھی کبھار مارکیٹنگ SMS وصول کرنے پر رضامند ہوں (کسی بھی وقت ان سبسکرائب کر سکتے ہیں)۔"
   },
   "FEEDBACK": {
     "TITLE": "آپ کی وزٹ کیسی رہی؟",
@@ -2273,9 +2291,13 @@
     "STRIPE_SECRET_KEY": "Stripe خفیہ کلید",
     "STRIPE_SECRET_PLACEHOLDER": "sk_ٹیسٹ_... یا چھوڑیں خالی کو رکھیں موجودہ",
     "STRIPE_SECRET_HINT": "آپ کا Stripe خفیہ کلید (شروع کرتا ہے کے ساتھ sk_ٹیسٹ_ یا sk_لائیو_). چھوڑیں خالی کو رکھیں موجودہ قدر.",
+    "STRIPE_WEBHOOK_SECRET": "Stripe webhook دستخط راز",
+    "STRIPE_WEBHOOK_SECRET_HINT": "Stripe Dashboard - Webhooks (whsec_…) سے۔ اینڈ پوائنٹ: /api/public/webhooks/stripe/{tenant id}۔ موجودہ رکھنے کے لیے خالی چھوڑیں۔ پلیٹ فارم STRIPE_WEBHOOK_SECRET ڈیمو فال بیک ہے۔",
     "REVOLUT_INTEGRATION": "Revolut انضمام",
     "REVOLUT_MERCHANT_SECRET": "Revolut Merchant API راز",
     "REVOLUT_MERCHANT_SECRET_HINT": "مرچنٹ خفیہ سے Revolut کاروبار. چھوڑیں خالی کو رکھیں موجودہ. Enables ادا کریں کے ساتھ Revolut پر گاہک مینو.",
+    "REVOLUT_WEBHOOK_SECRET": "Revolut webhook دستخط راز",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "Revolut Merchant webhook دستخط راز۔ URL: /api/public/webhooks/revolut/{tenant id}۔ موجودہ رکھنے کے لیے خالی چھوڑیں۔ پلیٹ فارم REVOLUT_WEBHOOK_SECRET ڈیمو فال بیک ہے۔",
     "FISCAL_INVOICING_TITLE": "مالیاتی انوائسنگ (اسپین / VeriFactu تیاری)",
     "FISCAL_INVOICING_DESC": "When enabled (test), printing a Factura issues a server fiscal record with hash chain, AEAT ValidarQR URL, and sandbox submit. Live mode stays locked until certified middleware is configured.",
     "FISCAL_MODE": "مالیاتی موڈ",
@@ -2421,6 +2443,17 @@
     "EMAIL_FROM_NAME": "سے نام",
     "EMAIL_FROM_PLACEHOLDER": "مثلاً آپ کا ریستوران نام",
     "EMAIL_FROM_NAME_HINT": "بھیجنے والے کے نام کے طور پر کاروبار نام استعمال کرنے کے لیے خالی چھوڑیں۔",
+    "WHATSAPP_REMINDER_TITLE": "WhatsApp یاد دہانیاں (Twilio)",
+    "WHATSAPP_REMINDER_SUBTITLE": "اختیاری ریسٹورنٹ Twilio اکاؤنٹ اور Meta سے منظور شدہ ٹیمپلیٹ۔ پلیٹ فارم Twilio کنفیگریشن استعمال کرنے کے لیے خالی چھوڑیں۔",
+    "WHATSAPP_TWILIO_HINT": "یہ یاد دہانی بھیجنے کا چینل ہے (یاد دہانی بھیجیں اور 24گھ/2گھ ہارٹ بیٹ)۔ یہ پبلک بکنگ صفحے کا WhatsApp بٹن نہیں (وہ رابطہ میں ریسٹورنٹ نمبر استعمال کرتا ہے)۔",
+    "WHATSAPP_CONTENT_SID": "منظور شدہ ٹیمپلیٹ ID (ContentSid)",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "Meta سے منظور شدہ ٹیمپلیٹ کے لیے Twilio ContentSid۔ متغیرات: 1 نام، 2 ریسٹورنٹ، 3 تاریخ، 4 وقت، 5 مہمان، 6 دیکھیں/منسوخ URL۔ خالی = آزاد متن (سینڈ باکس)۔",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "چھوڑیں خالی کو رکھیں موجودہ",
+    "WHATSAPP_TWILIO_FROM": "WhatsApp بھیجنے کا نمبر",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "بکنگ تصدیق ای میل",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "Write ای میل میں plain متن. Insert اقدار بذریعہ wrapping اجازت دی گئی نام میں دوہرا گول بریسز (کے لیے مثال گاہک_نام). صرف وہ نام ہیں بھرا ہوا میں—نہیں کوڈ یا scripts. چھوڑیں خالی کو استعمال کریں built-in ڈیفالٹ.",
     "RESERVATION_CONFIRMATION_SUBJECT": "ای میل موضوع",
@@ -2865,7 +2898,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "یا ہوسٹ نیم پر یہ پاتھ سرف کریں",
     "CUSTOM_DOMAIN_HTTP_BODY": "باڈی کے ساتھ",
     "CUSTOM_DOMAIN_VERIFY_BTN": "ملکیت تصدیق کریں",
-    "CUSTOM_DOMAIN_VERIFYING": "جانچ ہو رہی ہے…"
+    "CUSTOM_DOMAIN_VERIFYING": "جانچ ہو رہی ہے…",
+    "PUBLIC_LAYOUT_TEMPLATE": "آپ کے ڈومین پر عوامی لے آؤٹ",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "صرف تصدیق شدہ کسٹم ڈومین پر لاگو۔ ڈیفالٹ مینو پہلے ہے۔ اسٹور فرنٹ سادہ ہوم اور اختیاری تعارف، بکنگ، ویٹ لسٹ دیتا ہے۔ satisfecho.de مارکیٹنگ نہیں بدلتی۔",
+    "PUBLIC_LAYOUT_MENU_FIRST": "مینو پہلے (ڈیفالٹ)",
+    "PUBLIC_LAYOUT_STOREFRONT": "سادہ اسٹور فرنٹ نیو کے ساتھ",
+    "STOREFRONT_NAV_HINT": "تصدیق شدہ ڈومین نیو میں اضافی صفحات منتخب کریں۔",
+    "STOREFRONT_NAV_ABOUT": "تعارف صفحہ (ریسٹورنٹ تفصیل)",
+    "STOREFRONT_NAV_BOOK": "ٹیبل بک کریں",
+    "STOREFRONT_NAV_WAITLIST": "ویٹ لسٹ",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS مارکیٹنگ (ون بیک)",
+    "SMS_MARKETING_DESC": "بکنگ فارم پر SMS رضامندی لیں اور اختیاری طور پر N دن بغیر وزٹ کے ون بیک SMS بھیجیں۔ Twilio استعمال کرتا ہے (WhatsApp یاددہانی جیسا ہی اکاؤنٹ)۔",
+    "SMS_MARKETING_ENABLED": "عوامی بکنگ پر SMS مارکیٹنگ رضامندی دکھائیں",
+    "SMS_MARKETING_ENABLED_HINT": "ڈیفالٹ بند۔ آپٹ اِن کرنے والے مہمان ون بیک SMS پا سکتے ہیں جب ٹرگر آن ہو۔",
+    "SMS_CONSENT_TEXT": "SMS رضامندی کا متن (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "ہم کبھی کبھار SMS پر آفرز بھیج سکتے ہیں…",
+    "SMS_CONSENT_HINT": "/book پر چیک باکس کے پاس دکھتا ہے۔ خالی = ڈیفالٹ ترجمہ۔",
+    "SMS_WIN_BACK_ENABLED": "غیر فعالیت کے بعد ون بیک SMS بھیجیں",
+    "SMS_WIN_BACK_ENABLED_HINT": "ختم شدہ وزٹ یا ادا شدہ آرڈر کے بعد ایک خاموش مدت پر ایک SMS۔ TWILIO_SMS_FROM (یا ٹیننٹ From) اور رضامندی درکار۔",
+    "SMS_WIN_BACK_DAYS": "ون بیک SMS سے پہلے بغیر وزٹ کے دن",
+    "SMS_WIN_BACK_DAYS_HINT": "ڈیفالٹ 60۔ اجازت 14–365۔",
+    "SMS_TWILIO_FROM": "SMS From نمبر (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "اختیاری۔ TWILIO_SMS_FROM کو اوور رائیڈ کرتا ہے۔ مکمل ٹیننٹ WhatsApp Twilio کریڈینشلز، ورنہ پلیٹ فارم TWILIO_*۔"
   },
   "PAYMENTS": {
     "PAYMENT": "ادائیگی",
@@ -3067,7 +3125,10 @@
       "STATUS_APPROVED": "منظور شدہ",
       "STATUS_PARTIALLY_RECEIVED": "جزوی طور پر وصول",
       "STATUS_RECEIVED": "وصول",
-      "STATUS_CANCELLED": "منسوخ شدہ"
+      "STATUS_CANCELLED": "منسوخ شدہ",
+      "PICK_LIST": "وصولی پک فہرست",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "اسٹاک ڈیش بورڈ",
@@ -3167,6 +3228,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -3528,7 +3618,30 @@
     "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
     "CACHE_UPDATED_AT": "مینو کیش: {{time}}",
     "CACHE_STALE_HINT": "کیش پرانا ہو سکتا ہے۔ سنک پر سرور قیمتیں دوبارہ چیک کرتا ہے۔",
-    "CANNOT_SELL_OFFLINE": "آف لائن فروخت ممکن نہیں: کیش میں مصنوعات یا Take Away ٹیبل نہیں۔ آن لائن ہو کر کیش تازہ کریں۔"
+    "CANNOT_SELL_OFFLINE": "آف لائن فروخت ممکن نہیں: کیش میں مصنوعات یا Take Away ٹیبل نہیں۔ آن لائن ہو کر کیش تازہ کریں۔",
+    "ADD_ITEM_TITLE": "کھلی میز پر شامل کریں",
+    "ADD_ITEM_HINT": "آف لائن کھلے ٹیبل آرڈر پر پروڈکٹ قطار میں رکھیں۔ سنک پر اگر سرور آرڈر بدل گیا تو تنازع نظر آئے گا - ہم خاموشی سے اوور رائٹ نہیں کرتے۔",
+    "OPEN_ORDER": "کھلا آرڈر",
+    "SELECT_OPEN_ORDER": "کھلی میز منتخب کریں…",
+    "NO_OPEN_ORDERS": "کیش میں کوئی کھلا ٹیبل آرڈر نہیں۔ آن لائن ہو کر ریفریش کریں جب میزوں پر فعال ٹکٹ ہوں۔",
+    "RECORD_ADD_ITEM": "آرڈر میں شامل کریں",
+    "QUEUE_ADD_ITEM": "آرڈر میں اضافہ قطار میں رکھیں",
+    "ENQUEUE_ADD_FAILED": "اضافہ قطار میں نہیں رکھا جا سکا (کھلا آرڈر + پروڈکٹ کیش درکار)۔",
+    "QUEUED_ADD_ONLINE": "اضافہ سنک کے لیے جمع کر دیا گیا۔",
+    "QUEUED_ADD_OFFLINE": "اضافہ قطار میں - واپس آن لائن ہونے پر سنک۔",
+    "CONFLICT_COUNT": "{{count}} سنک تنازع",
+    "CONFLICT_TITLE": "سنک تنازعات",
+    "CONFLICT_HINT": "قطار کے بعد سرور آرڈر بدل گیا۔ لائن رد کریں یا موجودہ حالت پر لاگو کریں۔",
+    "CONFLICT_LOCAL": "قطار میں",
+    "CONFLICT_SERVER": "سرور اب",
+    "CONFLICT_DISCARD": "رد کریں",
+    "CONFLICT_APPLY": "پھر بھی لاگو کریں",
+    "CONFLICT_DISCARDED": "تنازع رد کر دیا۔",
+    "CONFLICT_APPLYING": "قطار کی لائن سرور آرڈر پر لاگو ہو رہی ہے…",
+    "BANNER_CONFLICT": "{{count}} آف لائن اضافہ تنازع - آرڈرز میں دیکھیں۔",
+    "TIP_AMOUNT": "ٹپ (نقد)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "اختیاری یورو ٹپ۔ نقد فروخت کے سنک پر لاگو ہوتی ہے۔ ملتوی کارڈ کے لیے دستیاب نہیں۔"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",
@@ -3616,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "ٹیکس انوائس",
+    "INVOICE_DOWNLOAD": "ڈاؤن لوڈ",
+    "INVOICE_REQUEST": "انوائس کی درخواست",
+    "INVOICE_BUSY": "تیار ہو رہا ہے…",
+    "INVOICE_FISCAL_OFF": "اس ریستوران نے ٹیکس انوائسنگ ترتیب نہیں دی۔",
+    "INVOICE_NOT_READY": "آرڈر ادا ہونے کے بعد دستیاب۔",
+    "INVOICE_VERIFY_EMAIL": "ٹیکس انوائس کی درخواست کے لیے ای میل تصدیق کریں۔",
+    "INVOICE_FAILED": "ٹیکس انوائس تیار نہیں ہو سکی۔",
+    "INVOICE_HINT": "ٹیکس انوائس ریستوران کی فسکل سیٹنگز استعمال کرتی ہیں۔ اگر فسکل انوائسنگ فعال نہیں، ڈاؤن لوڈ دستیاب نہیں۔"
   },
   "TALK": {
     "TITLE": "Talk to POS",
@@ -4001,7 +4123,9 @@
     "STOCK_TITLE": "اسٹاک ڈیش بورڈ",
     "STOCK_DESC": "سطحیں اور کم اسٹاک الرٹس",
     "REPORTS_TITLE": "انوینٹری رپورٹس",
-    "REPORTS_DESC": "قدر اور اسٹاک حرکات"
+    "REPORTS_DESC": "قدر اور اسٹاک حرکات",
+    "TRANSFERS_TITLE": "منتقلیاں",
+    "TRANSFERS_DESC": "گوداموں کے درمیان اسٹاک منتقل کریں"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "آپ کا آرڈر",
@@ -4134,7 +4258,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} of {{total}} orders ready ({{create}} new, {{skip}} already imported, {{invalid}} with errors)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "ریستوران سیٹ اپ",
@@ -4152,7 +4277,7 @@
     "NAV": "Settings",
     "BACK": "Back to overview",
     "TITLE": "Platform settings",
-    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "SUBTITLE": "Support contacts and optional activation emails for platform operators.",
     "WHATSAPP_TITLE": "WhatsApp support contacts",
     "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
     "DISPLAY_NAME": "Name",
@@ -4164,7 +4289,24 @@
     "VALIDATION": "Each contact needs a name and WhatsApp number.",
     "SAVED": "Support contacts saved.",
     "SAVE_FAILED": "Could not save support contacts.",
-    "LOAD_FAILED": "Could not load platform settings. Please sign in again."
+    "LOAD_FAILED": "Could not load platform settings. Please sign in again.",
+    "ACTIVATION_TITLE": "Activation and usage notifications",
+    "ACTIVATION_HINT": "Opt-in emails when a restaurant hits early milestones (first menu item, table, public menu, order, staff). Tenant-level only - not people tracking. Default off. Uses platform SMTP from Feature digest settings (or global SMTP).",
+    "ACTIVATION_ENABLED": "Enable activation notifications",
+    "ACTIVATION_PRIMARY": "Primary recipient (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "not set",
+    "ACTIVATION_EXTRA_EMAILS": "Extra notify emails (comma-separated)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "First menu item created",
+    "EVENT_FIRST_TABLE": "First table created",
+    "EVENT_FIRST_QR": "First public menu / QR slug published",
+    "EVENT_FIRST_ORDER": "First order placed",
+    "EVENT_FIRST_STAFF": "First staff user invited",
+    "DAILY_SUMMARY_ENABLED": "Daily signup / login usage summary",
+    "DAILY_SUMMARY_TIME": "Send time (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Save activation settings",
+    "ACTIVATION_SAVED": "Activation settings saved.",
+    "ACTIVATION_SAVE_FAILED": "Could not save activation settings."
   },
   "NEWS_PAGE": {
     "BADGE": "پروڈکٹ خبریں",
@@ -4209,7 +4351,7 @@
     "COLLAPSE_STRIP": "Collapse",
     "EXPAND_STRIP": "Expand",
     "STRIP_TITLE": "Kitchen / bar / orders",
-    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_HINT": "Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.",
     "STRIP_EMPTY": "Nothing waiting right now.",
     "STRIP_READY": "Ready",
     "STRIP_HELD": "Held",
@@ -4315,5 +4457,27 @@
     "FREEING": "خالی ہو رہا ہے…",
     "FREE_NOW_OK": "میز خالی ہو گئی",
     "FREE_NOW_FAIL": "میز خالی نہیں ہو سکی"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "دو مرحلہ تصدیق",
+    "HINT": "ای میل کی تصدیق کے بعد آپ تصدیقی ایپ شامل کر سکتے ہیں۔ یہ اختیاری ہے۔",
+    "VERIFY_EMAIL_FIRST": "دو مرحلہ تصدیق آن کرنے سے پہلے ای میل تصدیق کریں۔",
+    "SETUP_BUTTON": "دو مرحلہ تصدیق آن کریں",
+    "DISABLE_PASSWORD": "دو مرحلہ تصدیق بند کرنے کے لیے پاس ورڈ درج کریں"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "لوڈ ہو رہا ہے…",
+    "NOT_FOUND": "ریسٹورنٹ نہیں ملا۔",
+    "VIEW_MENU": "مینو دیکھیں",
+    "CTA_BOOK": "ٹیبل بک کریں",
+    "CTA_WAITLIST": "ویٹ لسٹ",
+    "ABOUT_TITLE": "ہمارے بارے میں",
+    "ABOUT_EMPTY": "اس ریسٹورنٹ نے ابھی تفصیل نہیں لکھی۔"
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

@@ -310,6 +310,14 @@
                   </div>
                 }
               }
+              @if (tenant()?.sms_marketing_enabled) {
+                <div class="form-group checkbox-row" data-testid="book-sms-marketing-consent">
+                  <label class="check-label">
+                    <input type="checkbox" [(ngModel)]="formSmsMarketingConsent" name="smsConsent" />
+                    {{ tenant()?.sms_consent_text || ('BOOK.SMS_CONSENT_DEFAULT' | translate) }}
+                  </label>
+                </div>
+              }
               @if (error()) {
               <div class="form-error">{{ error() }}</div>
             }

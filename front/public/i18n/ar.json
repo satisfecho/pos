@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "فشل التحقق الأمني. جرّب رمزاً جديداً.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "نطاق البريد الإلكتروني هذا غير مسموح به للتسجيل.",
-    "CSV_CELL_ERROR": "خطأ CSV في الصف {{row}}، العمود \"{{column}}\": {{reason}}. أصلح تلك الخلية ثم أعد المعاينة."
+    "CSV_CELL_ERROR": "خطأ CSV في الصف {{row}}، العمود \"{{column}}\": {{reason}}. أصلح تلك الخلية ثم أعد المعاينة.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "أكد بريدك لطلب فاتورة ضريبية.",
+    "CUSTOMER_FISCAL_DISABLED": "هذا المطعم لم يُعدّ الفوترة الضريبية.",
+    "CUSTOMER_INVOICE_NOT_READY": "يجب أن يكون الطلب مدفوعًا أو مكتملًا قبل طلب فاتورة ضريبية.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "لا توجد فاتورة ضريبية لهذا الطلب."
   },
   "NAV": {
     "HOME": "الرئيسية",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "توسيع أو طي الكتالوج والمخزون",
     "CUSTOMER_DISPLAY": "شاشة العميل",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "طابق النادل"
+    "WAITER_FLOOR": "طابق النادل",
+    "TRANSFERS": "تحويلات"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "تنقل الموظفين",
@@ -596,7 +601,17 @@
     "COMBINE_SUCCESS": "تم الدمج في الطلب #{{id}}. افتح ادفع الآن.",
     "COMBINE_FAILED": "تعذر دمج طلبات الطاولة",
     "PRINT_POPUP_BLOCKED": "اسمح بالنوافذ المنبثقة لطباعة الفاتورة ثم أعد المحاولة.",
-    "PRINT_BRIDGE_ALSO_SENT": "أُضيف أيضاً إلى طابور وكيل الطباعة."
+    "PRINT_BRIDGE_ALSO_SENT": "أُضيف أيضاً إلى طابور وكيل الطباعة.",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "استبدال العنصر",
+    "REPLACE_WITH_PRODUCT": "استبدال بالمنتج",
+    "ITEM_REPLACED": "تم استبدال العنصر بنجاح",
+    "FAILED_TO_REPLACE_ITEM": "فشل استبدال العنصر",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import historical orders from CSV",
+    "IMPORT_CSV_LEDE": "Preview every order before saving. Imports create paid history only (no live fiscal numbers, no open table cutover). Re-import with the same external_ref is skipped.",
+    "IMPORT_CSV_HINT": "One row per line item. Required: external_ref, ordered_at, product_name, quantity. Price via unit_price or unit_price_cents (else product catalog price). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "ORDER_STATUS": {
     "pending": "قيد الانتظار",
@@ -1647,7 +1662,30 @@
     "BANNER_PENDING": "{{count}} بيع أوفلاين بانتظار المزامنة…",
     "CACHE_UPDATED_AT": "ذاكرة القائمة: {{time}}",
     "CACHE_STALE_HINT": "قد تكون الذاكرة قديمة. تُعاد مراجعة الأسعار على الخادم عند المزامنة.",
-    "CANNOT_SELL_OFFLINE": "تعذر البيع دون اتصال: لا توجد منتجات مخزنة أو طاولة Take Away. اتصل وحدث الذاكرة."
+    "CANNOT_SELL_OFFLINE": "تعذر البيع دون اتصال: لا توجد منتجات مخزنة أو طاولة Take Away. اتصل وحدث الذاكرة.",
+    "ADD_ITEM_TITLE": "إضافة إلى طاولة مفتوحة",
+    "ADD_ITEM_HINT": "أضف منتجًا إلى طلب طاولة مفتوح دون اتصال. عند المزامنة، إذا تغيّر طلب الخادم سترى تعارضًا - لا نكتب فوقه بصمت.",
+    "OPEN_ORDER": "طلب مفتوح",
+    "SELECT_OPEN_ORDER": "اختر طاولة مفتوحة…",
+    "NO_OPEN_ORDERS": "لا توجد طلبات طاولة مفتوحة في الذاكرة. اتصل وحدّث بينما للطاولات تذاكر نشطة.",
+    "RECORD_ADD_ITEM": "إضافة إلى الطلب",
+    "QUEUE_ADD_ITEM": "وضع الإضافة في الطابور",
+    "ENQUEUE_ADD_FAILED": "تعذر وضع الإضافة في الطابور (يلزم طلب مفتوح + ذاكرة منتجات).",
+    "QUEUED_ADD_ONLINE": "تم إرسال الإضافة للمزامنة.",
+    "QUEUED_ADD_OFFLINE": "الإضافة في الطابور - ستُزامن عند الاتصال.",
+    "CONFLICT_COUNT": "{{count}} تعارض(ات) مزامنة",
+    "CONFLICT_TITLE": "تعارضات المزامنة",
+    "CONFLICT_HINT": "تغيّر طلب الخادم بعد وضعه في الطابور. تجاهل السطر أو طبّقه فوق الحالة الحالية.",
+    "CONFLICT_LOCAL": "في الطابور",
+    "CONFLICT_SERVER": "الخادم الآن",
+    "CONFLICT_DISCARD": "تجاهل",
+    "CONFLICT_APPLY": "تطبيق على أي حال",
+    "CONFLICT_DISCARDED": "تم تجاهل التعارض.",
+    "CONFLICT_APPLYING": "تطبيق السطر المعلّق على طلب الخادم…",
+    "BANNER_CONFLICT": "{{count}} تعارض(ات) إضافة دون اتصال - راجع الطلبات.",
+    "TIP_AMOUNT": "إكرامية (نقداً)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "إكرامية اختيارية باليورو. تُطبَّق عند مزامنة البيع النقدي. غير متاحة للبطاقة المؤجلة."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "نادي الولاء",
@@ -2026,7 +2064,8 @@
     "MONTH_09": "سبتمبر",
     "MONTH_10": "أكتوبر",
     "MONTH_11": "نوفمبر",
-    "MONTH_12": "ديسمبر"
+    "MONTH_12": "ديسمبر",
+    "SMS_CONSENT_DEFAULT": "أوافق على تلقي رسائل SMS تسويقية من هذا المطعم من حين لآخر (يمكنك إلغاء الاشتراك في أي وقت)."
   },
   "INVENTORY": {
     "ITEMS": {
@@ -2176,7 +2215,10 @@
       "STATUS_APPROVED": "معتمد",
       "STATUS_PARTIALLY_RECEIVED": "مستلم جزئيًا",
       "STATUS_RECEIVED": "مستلم",
-      "STATUS_CANCELLED": "ملغى"
+      "STATUS_CANCELLED": "ملغى",
+      "PICK_LIST": "قائمة استلام",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "لوحة المخزون",
@@ -2276,6 +2318,35 @@
       "FAILED_TO_CREATE": "فشل الإنشاء",
       "FAILED_TO_UPDATE": "فشل التحديث",
       "FAILED_TO_DELETE": "فشل الحذف"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "SETTINGS": {
@@ -2590,9 +2661,13 @@
     "STRIPE_SECRET_KEY": "مفتاح Stripe السري",
     "STRIPE_SECRET_PLACEHOLDER": "sk_test_... أو اتركه فارغًا للحفاظ على الحالي",
     "STRIPE_SECRET_HINT": "مفتاح Stripe السري بتاعك (يبدأ بـ sk_test_ أو sk_live_). اتركه فارغًا للحفاظ على القيمة الحالية.",
+    "STRIPE_WEBHOOK_SECRET": "سر توقيع ويب هوك Stripe",
+    "STRIPE_WEBHOOK_SECRET_HINT": "من Stripe Dashboard - Webhooks (whsec_…). المسار: /api/public/webhooks/stripe/{معرّف المستأجر}. اتركه فارغًا للحفاظ على الحالي. STRIPE_WEBHOOK_SECRET للمنصة هو احتياطي العرض.",
     "REVOLUT_INTEGRATION": "تكامل Revolut",
     "REVOLUT_MERCHANT_SECRET": "مفتاح Revolut Merchant API السري",
     "REVOLUT_MERCHANT_SECRET_HINT": "المفتاح السري من Revolut Business. اتركه فارغًا للحفاظ على الحالي. يفعّل خيار الدفع بـ Revolut في منيو العميل.",
+    "REVOLUT_WEBHOOK_SECRET": "سر توقيع ويب هوك Revolut",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "سر التوقيع من ويب هوك Revolut Merchant. المسار: /api/public/webhooks/revolut/{معرّف المستأجر}. اتركه فارغًا للحفاظ على الحالي. REVOLUT_WEBHOOK_SECRET للمنصة هو احتياطي العرض.",
     "FISCAL_INVOICING_TITLE": "الفوترة الضريبية (إسبانيا / تجهيز VeriFactu)",
     "FISCAL_INVOICING_DESC": "عند التفعيل (تجريبي)، طباعة فاتورة ضريبية تصدر سجلًا ضريبيًا على السيرفر بسلسلة تشفير (hash chain) ورابط AEAT ValidarQR وإرسال تجريبي. الوضع الحي يبقى مقفولًا حتى تفعيل FISCAL_LIVE_UNLOCK وبيانات اعتماد الوسيط المعتمد (Fiskaly SIGN ES).",
     "FISCAL_MODE": "الوضع الضريبي",
@@ -2745,6 +2820,17 @@
     "EMAIL_FROM_NAME": "اسم المُرسِل",
     "EMAIL_FROM_PLACEHOLDER": "مثال: اسم مطعمك",
     "EMAIL_FROM_NAME_HINT": "اتركه فارغًا لاستخدام اسم المطعم كاسم المرسل.",
+    "WHATSAPP_REMINDER_TITLE": "تذكيرات واتساب (Twilio)",
+    "WHATSAPP_REMINDER_SUBTITLE": "حساب Twilio اختياري للمطعم وقالب معتمد من Meta. اتركه فارغًا لاستخدام إعدادات Twilio الخاصة بالمنصة.",
+    "WHATSAPP_TWILIO_HINT": "هذه قناة إرسال التذكيرات (إرسال تذكير ونبض 24س/2س). ليست زر واتساب في صفحة الحجز العامة (ذلك يستخدم رقم جهة الاتصال).",
+    "WHATSAPP_CONTENT_SID": "معرّف القالب المعتمد (ContentSid)",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "ContentSid من Twilio لقالب معتمد من Meta. المتغيرات: 1 الاسم، 2 المطعم، 3 التاريخ، 4 الوقت، 5 عدد الأشخاص، 6 رابط العرض/الإلغاء. فارغ = نص حر (sandbox).",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "اتركها فارغة للحفاظ على الحالية",
+    "WHATSAPP_TWILIO_FROM": "رقم إرسال واتساب",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "بريد تأكيد الحجز",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "اكتب البريد بنص عادي. أدرج القيم بوضع اسم مسموح بين قوسين معقوفين مزدوجين (مثال: customer_name). هذه الأسماء فقط تُملأ — بدون أكواد أو سكريبتات. اتركه فارغًا لاستخدام الافتراضي المدمج.",
     "RESERVATION_CONFIRMATION_SUBJECT": "عنوان البريد",
@@ -3180,7 +3266,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "أو قدّم هذا المسار على المضيف",
     "CUSTOM_DOMAIN_HTTP_BODY": "بالمحتوى",
     "CUSTOM_DOMAIN_VERIFY_BTN": "تحقق من الملكية",
-    "CUSTOM_DOMAIN_VERIFYING": "جارٍ التحقق…"
+    "CUSTOM_DOMAIN_VERIFYING": "جارٍ التحقق…",
+    "PUBLIC_LAYOUT_TEMPLATE": "تخطيط عام على نطاقك",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "ينطبق فقط بعد التحقق من النطاق المخصص. الافتراضي القائمة أولاً. الواجهة تضيف صفحة رئيسية بسيطة مع حول، حجز، وقائمة انتظار اختيارية. تسويق satisfecho.de لا يتغير.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "القائمة أولاً (افتراضي)",
+    "PUBLIC_LAYOUT_STOREFRONT": "واجهة بسيطة مع تنقل",
+    "STOREFRONT_NAV_HINT": "اختر الصفحات الإضافية في تنقل نطاقك المُتحقق منه.",
+    "STOREFRONT_NAV_ABOUT": "صفحة حول (وصف المطعم)",
+    "STOREFRONT_NAV_BOOK": "احجز طاولة",
+    "STOREFRONT_NAV_WAITLIST": "قائمة الانتظار",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "التسويق عبر الرسائل (استعادة الضيوف)",
+    "SMS_MARKETING_DESC": "اجمع موافقة الرسائل في نموذج الحجز وأرسل اختياريًا رسالة استعادة بعد N يومًا دون زيارة. يستخدم Twilio (نفس حساب تذكيرات واتساب).",
+    "SMS_MARKETING_ENABLED": "إظهار موافقة التسويق عبر الرسائل في الحجز العام",
+    "SMS_MARKETING_ENABLED_HINT": "معطل افتراضيًا. يمكن لمن يوافقوا تلقي رسائل الاستعادة عند تفعيل المحفز.",
+    "SMS_CONSENT_TEXT": "نص موافقة الرسائل (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "قد نرسل عروضًا من حين لآخر عبر الرسائل…",
+    "SMS_CONSENT_HINT": "يظهر بجانب خانة الاختيار في /book. فارغ = الترجمة الافتراضية.",
+    "SMS_WIN_BACK_ENABLED": "إرسال رسالة استعادة بعد فترة عدم النشاط",
+    "SMS_WIN_BACK_ENABLED_HINT": "رسالة واحدة لكل فترة هدوء بعد زيارة منتهية أو طلب مدفوع. يتطلب TWILIO_SMS_FROM (أو رقم المستأجر) والموافقة.",
+    "SMS_WIN_BACK_DAYS": "أيام بلا زيارة قبل رسالة الاستعادة",
+    "SMS_WIN_BACK_DAYS_HINT": "الافتراضي 60. النطاق المسموح 14–365.",
+    "SMS_TWILIO_FROM": "رقم مرسل الرسائل (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "اختياري. يتجاوز TWILIO_SMS_FROM. يستخدم بيانات Twilio لواتساب للمستأجر إن اكتملت، وإلا TWILIO_* للمنصة."
   },
   "PROVIDER_AUTH": {
     "NO_ACCOUNT": "ليس لديك حساب مورد؟",
@@ -3268,7 +3379,16 @@
     "COL_ID": "الطلب",
     "COL_STATUS": "الحالة",
     "COL_DATE": "التاريخ",
-    "COL_CHANNEL": "القناة"
+    "COL_CHANNEL": "القناة",
+    "COL_INVOICE": "فاتورة ضريبية",
+    "INVOICE_DOWNLOAD": "تنزيل",
+    "INVOICE_REQUEST": "طلب فاتورة",
+    "INVOICE_BUSY": "جارٍ التحضير…",
+    "INVOICE_FISCAL_OFF": "هذا المطعم لم يُعدّ الفوترة الضريبية.",
+    "INVOICE_NOT_READY": "متاح بعد دفع الطلب.",
+    "INVOICE_VERIFY_EMAIL": "أكد بريدك لطلب فاتورة ضريبية.",
+    "INVOICE_FAILED": "تعذّر إعداد الفاتورة الضريبية.",
+    "INVOICE_HINT": "تستخدم الفواتير الضريبية إعدادات المطعم. إن لم تُفعَّل الفوترة الضريبية يبقى التنزيل غير متاح."
   },
   "PLATFORM_AUTH": {
     "TITLE": "مشغّل المنصة",
@@ -3967,7 +4087,9 @@
     "STOCK_TITLE": "لوحة المخزون",
     "STOCK_DESC": "المستويات وتنبيهات انخفاض المخزون",
     "REPORTS_TITLE": "تقارير المخزون",
-    "REPORTS_DESC": "التقييم وحركات المخزون"
+    "REPORTS_DESC": "التقييم وحركات المخزون",
+    "TRANSFERS_TITLE": "تحويلات",
+    "TRANSFERS_DESC": "نقل المخزون بين المستودعات"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "طلبك",
@@ -4049,7 +4171,9 @@
     "DEV_CODE_HINT": "Dev code (SMTP not configured): {{code}}"
   },
   "PUBLIC_GUEST_NAV": {
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "الرئيسية",
+    "ABOUT": "حول"
   },
   "PLATFORM_DIGEST": {
     "NAV": "Feature digest",
@@ -4103,7 +4227,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} of {{total}} orders ready ({{create}} new, {{skip}} already imported, {{invalid}} with errors)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Restaurant setup",
@@ -4121,7 +4246,7 @@
     "NAV": "الإعدادات",
     "BACK": "العودة إلى النظرة العامة",
     "TITLE": "إعدادات المنصة",
-    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "SUBTITLE": "Support contacts and optional activation emails for platform operators.",
     "WHATSAPP_TITLE": "جهات اتصال واتساب للدعم",
     "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
     "DISPLAY_NAME": "الاسم",
@@ -4133,7 +4258,24 @@
     "VALIDATION": "كل جهة اتصال تحتاج إلى اسم ورقم واتساب.",
     "SAVED": "تم حفظ جهات اتصال الدعم.",
     "SAVE_FAILED": "تعذر حفظ جهات اتصال الدعم.",
-    "LOAD_FAILED": "تعذر تحميل إعدادات المنصة. يرجى تسجيل الدخول مرة أخرى."
+    "LOAD_FAILED": "تعذر تحميل إعدادات المنصة. يرجى تسجيل الدخول مرة أخرى.",
+    "ACTIVATION_TITLE": "Activation and usage notifications",
+    "ACTIVATION_HINT": "Opt-in emails when a restaurant hits early milestones (first menu item, table, public menu, order, staff). Tenant-level only - not people tracking. Default off. Uses platform SMTP from Feature digest settings (or global SMTP).",
+    "ACTIVATION_ENABLED": "Enable activation notifications",
+    "ACTIVATION_PRIMARY": "Primary recipient (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "not set",
+    "ACTIVATION_EXTRA_EMAILS": "Extra notify emails (comma-separated)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "First menu item created",
+    "EVENT_FIRST_TABLE": "First table created",
+    "EVENT_FIRST_QR": "First public menu / QR slug published",
+    "EVENT_FIRST_ORDER": "First order placed",
+    "EVENT_FIRST_STAFF": "First staff user invited",
+    "DAILY_SUMMARY_ENABLED": "Daily signup / login usage summary",
+    "DAILY_SUMMARY_TIME": "Send time (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Save activation settings",
+    "ACTIVATION_SAVED": "Activation settings saved.",
+    "ACTIVATION_SAVE_FAILED": "Could not save activation settings."
   },
   "NEWS_PAGE": {
     "BADGE": "أخبار المنتج",
@@ -4178,7 +4320,7 @@
     "COLLAPSE_STRIP": "Collapse",
     "EXPAND_STRIP": "Expand",
     "STRIP_TITLE": "Kitchen / bar / orders",
-    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_HINT": "Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.",
     "STRIP_EMPTY": "Nothing waiting right now.",
     "STRIP_READY": "Ready",
     "STRIP_HELD": "Held",
@@ -4284,5 +4426,27 @@
     "FREEING": "جاري التحرير…",
     "FREE_NOW_OK": "تم تحرير الطاولة",
     "FREE_NOW_FAIL": "تعذر تحرير الطاولة"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "المصادقة الثنائية",
+    "HINT": "بعد التحقق من بريدك يمكنك اضافة تطبيق مصادقة. هذا اختياري.",
+    "VERIFY_EMAIL_FIRST": "تحقق من بريدك قبل تفعيل المصادقة الثنائية.",
+    "SETUP_BUTTON": "تفعيل المصادقة الثنائية",
+    "DISABLE_PASSWORD": "ادخل كلمة المرور لتعطيل المصادقة الثنائية"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "جارٍ التحميل…",
+    "NOT_FOUND": "المطعم غير موجود.",
+    "VIEW_MENU": "عرض القائمة",
+    "CTA_BOOK": "احجز طاولة",
+    "CTA_WAITLIST": "قائمة الانتظار",
+    "ABOUT_TITLE": "من نحن",
+    "ABOUT_EMPTY": "لم يضف هذا المطعم وصفًا بعد."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

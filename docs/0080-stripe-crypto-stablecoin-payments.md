@@ -17,7 +17,7 @@
 2. Public menu “How do you want to pay?” and delivery checkout show **Pay with crypto** when the toggle is on and Stripe keys are present.
 3. Backend creates a PaymentIntent with `payment_method_types=["crypto"]` and metadata `pay_kind=crypto` (same guest auth as card: `table_token` or `public_order_token`).
 4. Guest is redirected to `crypto.stripe.com`, connects a wallet, pays in stablecoins; Stripe settles to the merchant’s Stripe balance in the account’s local currency.
-5. Return URL brings the guest back; front calls existing `confirm-payment`, which marks the order paid with `payment_method=crypto` and stores the PaymentIntent id on the settlement leg.
+5. Return URL brings the guest back; front calls existing `confirm-payment`, which marks the order paid with `payment_method=crypto` and stores the PaymentIntent id on the settlement leg. A signed `payment_intent.succeeded` webhook (`POST /public/webhooks/stripe/{tenant_id}`, #596) uses the same settle path if the browser never returns.
 6. Fiscal / VeriFactu: unchanged - one alta after full EUR (or tenant currency) settlement; do not put crypto amounts on the Factura as primary.
 7. Offline queue: crypto is **online-only**; never store crypto payment material offline (`docs/0063`).
 

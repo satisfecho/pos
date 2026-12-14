@@ -36,6 +36,8 @@ export type PurchaseOrderStatus =
     | 'received'
     | 'cancelled';
 
+export type TransferStatus = 'draft' | 'shipped' | 'received' | 'cancelled';
+
 export type InventoryCategory =
     | 'ingredients'
     | 'beverages'
@@ -234,6 +236,85 @@ export interface ReceiveGoodsInput {
     items: ReceivedItemInput[];
     notes?: string | null;
     warehouse_id?: number | null;
+}
+
+// ============ WAREHOUSE TRANSFERS ============
+
+export interface WarehouseTransferItemCreate {
+    inventory_item_id: number;
+    quantity: number;
+    unit: UnitOfMeasure;
+}
+
+export interface WarehouseTransferCreate {
+    from_warehouse_id: number;
+    to_warehouse_id: number;
+    notes?: string | null;
+    items: WarehouseTransferItemCreate[];
+}
+
+export interface WarehouseTransferUpdate {
+    from_warehouse_id?: number | null;
+    to_warehouse_id?: number | null;
+    notes?: string | null;
+    items?: WarehouseTransferItemCreate[] | null;
+}
+
+export interface WarehouseTransferItem {
+    id: number;
+    inventory_item_id: number;
+    inventory_item_name?: string | null;
+    inventory_item_sku?: string | null;
+    quantity: number;
+    quantity_picked: number;
+    unit: UnitOfMeasure | string;
+}
+
+export interface WarehouseTransfer {
+    id: number;
+    transfer_number: string;
+    status: TransferStatus;
+    from_warehouse_id: number;
+    from_warehouse_name?: string | null;
+    to_warehouse_id: number;
+    to_warehouse_name?: string | null;
+    notes?: string | null;
+    items?: WarehouseTransferItem[];
+    items_count?: number;
+    shipped_at?: string | null;
+    received_at?: string | null;
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface TransferPickLine {
+    transfer_item_id?: number;
+    purchase_order_item_id?: number;
+    inventory_item_id: number;
+    sku?: string | null;
+    name?: string | null;
+    quantity: number;
+    quantity_picked?: number;
+    quantity_ordered?: number;
+    quantity_received?: number;
+    unit: string;
+    available_at_source?: number;
+    warehouse_id?: number;
+    warehouse_name?: string | null;
+}
+
+export interface PickList {
+    kind: 'transfer' | 'purchase_order_receive' | string;
+    transfer_id?: number;
+    transfer_number?: string;
+    purchase_order_id?: number;
+    order_number?: string;
+    status?: string;
+    from_warehouse_id?: number;
+    from_warehouse_name?: string | null;
+    to_warehouse_id?: number;
+    to_warehouse_name?: string | null;
+    lines: TransferPickLine[];
 }
 
 // ============ RECIPES ============

@@ -18,6 +18,7 @@ Reservation reminders already support **email** and/or **WhatsApp** (Twilio). St
 | `TWILIO_ACCOUNT_SID` | Twilio account SID |
 | `TWILIO_AUTH_TOKEN` | Twilio auth token |
 | `TWILIO_WHATSAPP_FROM` | WhatsApp sender (E.164, e.g. `+14155238886`; `whatsapp:` prefix is added if missing) |
+| `TWILIO_WHATSAPP_CONTENT_SID` | Optional Twilio ContentSid (`HX…`) for a Meta-approved reservation reminder template. Tenant Settings can override. |
 | `DEFAULT_PHONE_COUNTRY` | ISO country for normalizing national numbers (default `ES`) |
 
 **Behaviour notes:**
@@ -26,16 +27,17 @@ Reservation reminders already support **email** and/or **WhatsApp** (Twilio). St
 - Implementation: `back/app/whatsapp_service.py`. Response includes `email_sent` / `whatsapp_sent` (and optional `to_email` / `to_phone`).
 - Staff UI: Reservations list → **Send reminder** (`RESERVATIONS.SEND_REMINDER`); success alert reflects which channels delivered.
 - Manual send marks both `reminder_24h_sent_at` and `reminder_2h_sent_at` so the heartbeat will not resend.
-- The service sends a plain-text `Body` today; **no `ContentSid` wiring**. Production Meta/WhatsApp often requires an approved template for business-initiated messages - plan for that when leaving the Twilio sandbox.
-- WhatsApp body does **not** include the email `view_url` (`PUBLIC_APP_BASE_URL` + token); that link is email-only today.
+- If `TWILIO_WHATSAPP_CONTENT_SID` or tenant `whatsapp_content_sid` is set, Twilio is called with `ContentSid` + `ContentVariables` (no free-form `Body`). Variable map: `1` guest name, `2` restaurant, `3` date, `4` time, `5` party size, `6` view/cancel URL (empty string when there is no public token). Otherwise a plain-text `Body` is sent (sandbox / in-session).
+- When the reservation has a public `token` and `PUBLIC_APP_BASE_URL` is set, WhatsApp includes the same view/cancel link as email (`…/reservation?token=…`).
+- Optional **per-tenant Twilio** (Settings → Email): Account SID, Auth Token (encrypted at rest), sender number. All three must be set to override platform `TWILIO_*`. Partial tenant values fall back to platform. Template id may be set on the tenant while still using platform credentials.
 
 ### Operator checklist
 
 | Item | Status / notes |
 |------|----------------|
-| **Configured?** | Set all three `TWILIO_*` in `config.env` (and restart `back`). Optional: `DEFAULT_PHONE_COUNTRY` (default `ES`). Confirm with code: `_whatsapp_configured()` requires SID + token + from. |
-| **How to test locally** | (1) Book-page CTA only: ensure tenant Settings WhatsApp is set → `BASE_URL=http://127.0.0.1:4202 npm run test:book-whatsapp --prefix front`. (2) Reminder send: Twilio sandbox + guest phone joined to sandbox → staff Reservations → **Send reminder** on a booked row with phone → expect `whatsapp_sent: true` (and/or check Twilio console / phone). Heartbeat uses the same send path when 24h/2h flags are on. |
-| **Gaps** | Sandbox: recipients must opt in to Twilio’s sandbox. Production: plain-text body likely blocked without Meta-approved template / `ContentSid` (not implemented). Global Twilio creds only (no per-tenant WhatsApp provider). No view/cancel link in WhatsApp body. Book CTA ≠ reminder channel. |
+| **Configured?** | Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_WHATSAPP_FROM` in `config.env` (restart `back`), **or** complete tenant Twilio fields in Settings → Email. Optional: `TWILIO_WHATSAPP_CONTENT_SID` / tenant ContentSid; `DEFAULT_PHONE_COUNTRY` (default `ES`). Confirm with code: `is_whatsapp_configured(tenant)` requires SID + token + from (tenant complete set or platform). |
+| **How to test locally** | (1) Book-page CTA only: ensure tenant Settings **Contact** WhatsApp is set → `BASE_URL=http://127.0.0.1:4202 npm run test:book-whatsapp --prefix front`. (2) Reminder send: Twilio sandbox + guest phone joined to sandbox → staff Reservations → **Send reminder** on a booked row with phone → expect `whatsapp_sent: true` (and/or check Twilio console / phone). Heartbeat uses the same send path when 24h/2h flags are on. Pytest: `docker compose exec back python3 -m pytest tests/test_whatsapp_reminder.py -q` (mocks Twilio; no live secrets). |
+| **Gaps** | Sandbox: recipients must opt in to Twilio sandbox. Production: set a Meta-approved `ContentSid` (env or tenant) or Meta will reject business-initiated free-form bodies. Book CTA != reminder channel. |
 
 ---
 
@@ -102,7 +104,7 @@ Two main approaches were considered:
 
 ### Backend (shipped)
 
-- **Config**: `TWILIO_*` and `DEFAULT_PHONE_COUNTRY` in settings / `config.env.example`.
+- **Config**: `TWILIO_*` (including optional `TWILIO_WHATSAPP_CONTENT_SID`) and `DEFAULT_PHONE_COUNTRY` in settings / `config.env.example`; optional tenant Twilio + ContentSid in Settings.
 - **Phone normalization**: `phone_utils.normalize_phone_to_e164`.
 - **WhatsApp send**: `whatsapp_service.py` (sync + async wrappers).
 - **Reminder endpoint**: `POST /reservations/{id}/send-reminder` returns `email_sent` / `whatsapp_sent` / `to_email` / `to_phone`.
@@ -115,12 +117,12 @@ Two main approaches were considered:
 ### Template and provider (ops)
 
 - Twilio account + WhatsApp sender; link Meta WABA for production templates as needed.
-- Credentials stay in env (not committed).
+- Credentials stay in env and/or encrypted tenant settings (not committed).
 
 ---
 
 ## 7. Summary
 
 - **Shipped**: WhatsApp is an optional second channel next to email for reservation reminders via Twilio.
-- **Ops**: Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (and optionally `DEFAULT_PHONE_COUNTRY`); see `config.env.example`.
-- **Production caveat**: Plain-text body may need a Meta-approved template outside the Twilio sandbox.
+- **Ops**: Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (and optionally `TWILIO_WHATSAPP_CONTENT_SID`, `DEFAULT_PHONE_COUNTRY`); restaurants may override Twilio + template in Settings → Email. See `config.env.example`.
+- **Production**: Use a Meta-approved template (`ContentSid`) outside the Twilio sandbox.

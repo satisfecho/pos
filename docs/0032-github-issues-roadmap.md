@@ -6,7 +6,7 @@ This file **summarizes** large, multi-track items that were tracked on GitHub. I
 
 **Keep in sync with** root [`ROADMAP.md`](../ROADMAP.md): after a batch of product **`CLOSED-*`** tasks (or on the weekly **008** enhancement pass), update this table so “Status in product” matches what actually shipped. Do not leave shipped MVPs listed as “Not started”.
 
-**Last refresh:** 2026-12-06.
+**Last refresh:** 2026-12-13. Leftover child issues: [`0121-deferred-product-backlog.md`](0121-deferred-product-backlog.md).
 
 ---
 
@@ -16,11 +16,11 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 | Theme | Status in product | Docs / notes |
 |--------|-------------------|--------------|
-| **Multiple warehouses (“almacenes”)** | MVP shipped (#320) | Named warehouses per tenant; receive/adjust + stock filter by location. Transfers / WMS picking still open - [0061](0061-multi-warehouse-inventory.md). |
+| **Multiple warehouses (“almacenes”)** | MVP shipped (#320); transfers + thin pick lists (#588) | Named warehouses; receive/adjust/stock filter; same-tenant transfers draft→ship→receive; pick lists - [0061](0061-multi-warehouse-inventory.md). |
 | **Split invoice** | Shipped (#318, by-line #331, #443) | Partial payments by amount, line, and guest session; Stripe multi-intent legs; optional per-payer Factura prep; Features marketing - [0071](0071-split-bill.md). |
 | **Join tables** | Floor-plan MVP shipped + Features marketing (#443) | Join/unjoin on `/tables/canvas` - [0051](0051-table-groups-mvp.md); `/features/join-tables`. |
 | **Offline operation** | MVP + SW/IndexedDB cache shipped (#319, deferred-card #333, shell SW + menu cache #461) | ADR + staff cash sale queue/idempotent sync; deferred-card intent (no PAN/CVV); TSE auto-sign on sync (#331); IndexedDB menu cache + shell service worker (#461). True offline card capture and offline fiscal numbering rejected (#458). Broader write queue / conflict UI later - [0063](0063-offline-capable-client.md). |
-| **Migrate from existing system** | MVP shipped (#321); tables/customers CSV shipped (#467) | Products + categories CSV CLI + cutover runbook ([0062](0062-pos-migration-import.md)); tables + billing customers CSV (#467) with dry-run/apply + staff UI. Orders history import still open. |
+| **Migrate from existing system** | MVP shipped (#321); tables/customers CSV shipped (#467); historical orders CSV shipped (#589) | Products + categories CSV CLI + cutover runbook ([0062](0062-pos-migration-import.md)); tables + billing customers CSV (#467); historical orders CSV (#589) with dry-run/apply + staff UI. |
 | **Opinion surveys / Google** | **Partial** | Guest feedback `/feedback/:id`, Google review URL, staff trends + CSV (#325 / [0064](0064-guest-feedback-analytics.md)). Post-visit thank-you email shipped (#462). NPS / SMS still open → [#54](https://github.com/satisfecho/pos/issues/54). |
 | **Birthdays (“cumpleaños”)** | **Partial** | Reservation month/day (#324 / [0067](0067-guest-birthday.md)); billing-customer `birth_date`; loyalty birthday bonus once/year (#331 / [0066](0066-club-loyalty.md)). Automated outbound campaigns → [#54](https://github.com/satisfecho/pos/issues/54). |
 | **Marketing / special offers** | MVP shipped (#322); newsletter MVP (#435) | Category %-off promotions - [0068](0068-price-promotions.md). Staff newsletter compose/send (consent, ~30/min, open/click) - [0079](0079-newsletter.md). Post-visit thank-you email (#462). SMS / win-back series still open → [#54](https://github.com/satisfecho/pos/issues/54). |
@@ -30,7 +30,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 **Dedicated issues & phased plan:** Specs (copy-paste titles/bodies), dependency graph, and filing instructions are in **[0050-github-issue-52-split-plan.md](0050-github-issue-52-split-plan.md)**. After creating the GitHub issues, add their numbers in a comment on [#52](https://github.com/satisfecho/pos/issues/52) and optionally add an **Issue** column to the table above.
 
-**Recommendation:** Parent **#52 is CLOSED**. File child issues for leftover themes (transfers/WMS, Uber Eats, orders-history migration) when a human prioritizes them. Offline SW + IndexedDB menu cache (#461) and tables/customers CSV (#467) are shipped. Keep this table updated.
+**Recommendation:** Parent **#52 is CLOSED**. Child leftovers: transfers/WMS [#588](https://github.com/satisfecho/pos/issues/588), Uber Eats [#587](https://github.com/satisfecho/pos/issues/587). Offline SW + IndexedDB menu cache (#461), tables/customers CSV (#467), and historical orders CSV (#589) are shipped. Keep this table updated.
 
 ---
 
@@ -54,7 +54,7 @@ Umbrella list (historical). **This table is the source of truth** for theme stat
 
 **Intent:** Automated **SMS/email** campaigns from triggers; **feedback link** after visit; optional **contact capture**; tie-in to **Google Maps** reviews; loyalty / win-back / special occasions.
 
-**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)). Auto thank-you + Google review email after reservation finished shipped (#462 / [0064](0064-guest-feedback-analytics.md); Settings default off; no guest signup). Still open later: SMS, win-back series, richer segmentation, order-paid trigger.
+**Status in product (partial):** Parent **#54 is CLOSED**. Guest feedback + Google review URL shipped (#325). Manual staff **newsletter** compose/send MVP shipped (#435 / [0079](0079-newsletter.md)). Auto thank-you + Google review email after reservation finished shipped (#462 / [0064](0064-guest-feedback-analytics.md); Settings default off; no guest signup). First **SMS win-back** slice shipped (#592 / [0125](0125-sms-win-back-marketing.md): Twilio SMS, consent, unsubscribe, inactivity trigger). Still open later: birthday SMS, richer segmentation UI, order-paid thank-you trigger.
 
 **Overlap with codebase:**
 

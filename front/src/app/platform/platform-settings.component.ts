@@ -2,12 +2,29 @@ import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@ang
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { ApiService, PlatformSupportContact } from '../services/api.service';
+import {
+  ApiService,
+  PlatformActivationSettings,
+  PlatformSupportContact,
+} from '../services/api.service';
 
 type DraftContact = {
   display_name: string;
   whatsapp: string;
   enabled: boolean;
+};
+
+type ActivationDraft = {
+  enabled: boolean;
+  notify_emails: string;
+  event_first_menu_item: boolean;
+  event_first_table: boolean;
+  event_first_qr_menu: boolean;
+  event_first_order: boolean;
+  event_first_staff: boolean;
+  daily_summary_enabled: boolean;
+  daily_summary_send_time: string;
+  primary_recipient: string | null;
 };
 
 @Component({
@@ -29,6 +46,89 @@ type DraftContact = {
       @if (loadError(); as errKey) {
         <p class="platform-error">{{ errKey | translate }}</p>
       }
+
+      <section class="settings-section" data-testid="activation-notifications">
+        <h2>{{ 'PLATFORM_SETTINGS.ACTIVATION_TITLE' | translate }}</h2>
+        <p class="hint">{{ 'PLATFORM_SETTINGS.ACTIVATION_HINT' | translate }}</p>
+
+        @if (activation(); as act) {
+          <label class="check master">
+            <input type="checkbox" [(ngModel)]="act.enabled" name="activation_enabled" />
+            <span>{{ 'PLATFORM_SETTINGS.ACTIVATION_ENABLED' | translate }}</span>
+          </label>
+
+          <p class="hint primary-recip">
+            {{ 'PLATFORM_SETTINGS.ACTIVATION_PRIMARY' | translate }}
+            <strong>{{ act.primary_recipient || ('PLATFORM_SETTINGS.ACTIVATION_PRIMARY_UNSET' | translate) }}</strong>
+          </p>
+
+          <label>
+            <span>{{ 'PLATFORM_SETTINGS.ACTIVATION_EXTRA_EMAILS' | translate }}</span>
+            <input
+              type="text"
+              [(ngModel)]="act.notify_emails"
+              name="activation_notify_emails"
+              [placeholder]="'PLATFORM_SETTINGS.ACTIVATION_EXTRA_EMAILS_PLACEHOLDER' | translate"
+            />
+          </label>
+
+          <div class="event-toggles">
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="act.event_first_menu_item" name="ev_menu" />
+              <span>{{ 'PLATFORM_SETTINGS.EVENT_FIRST_MENU' | translate }}</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="act.event_first_table" name="ev_table" />
+              <span>{{ 'PLATFORM_SETTINGS.EVENT_FIRST_TABLE' | translate }}</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="act.event_first_qr_menu" name="ev_qr" />
+              <span>{{ 'PLATFORM_SETTINGS.EVENT_FIRST_QR' | translate }}</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="act.event_first_order" name="ev_order" />
+              <span>{{ 'PLATFORM_SETTINGS.EVENT_FIRST_ORDER' | translate }}</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="act.event_first_staff" name="ev_staff" />
+              <span>{{ 'PLATFORM_SETTINGS.EVENT_FIRST_STAFF' | translate }}</span>
+            </label>
+          </div>
+
+          <label class="check master">
+            <input
+              type="checkbox"
+              [(ngModel)]="act.daily_summary_enabled"
+              name="daily_summary_enabled"
+            />
+            <span>{{ 'PLATFORM_SETTINGS.DAILY_SUMMARY_ENABLED' | translate }}</span>
+          </label>
+          <label class="send-time">
+            <span>{{ 'PLATFORM_SETTINGS.DAILY_SUMMARY_TIME' | translate }}</span>
+            <input
+              type="text"
+              [(ngModel)]="act.daily_summary_send_time"
+              name="daily_summary_send_time"
+              maxlength="5"
+              placeholder="08:00"
+            />
+          </label>
+
+          <div class="actions">
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="savingActivation()"
+              (click)="saveActivation()"
+            >
+              {{ 'PLATFORM_SETTINGS.ACTIVATION_SAVE' | translate }}
+            </button>
+          </div>
+          @if (activationMsg(); as msg) {
+            <p class="flash">{{ msg | translate }}</p>
+          }
+        }
+      </section>
 
       <section class="settings-section">
         <h2>{{ 'PLATFORM_SETTINGS.WHATSAPP_TITLE' | translate }}</h2>
@@ -144,6 +244,7 @@ type DraftContact = {
         gap: 0.35rem;
         font-size: 0.85rem;
         color: #374151;
+        margin-top: 0.75rem;
       }
       input[type='text'],
       input[type='tel'] {
@@ -156,12 +257,29 @@ type DraftContact = {
         flex-direction: row;
         align-items: center;
         gap: 0.4rem;
-        padding-bottom: 0.55rem;
+        padding-bottom: 0.25rem;
+      }
+      .check.master {
+        margin-top: 1rem;
+        font-weight: 500;
+      }
+      .event-toggles {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin: 0.75rem 0;
+      }
+      .primary-recip {
+        margin-top: 0.75rem;
+      }
+      .send-time {
+        max-width: 8rem;
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.75rem;
+        margin-top: 1rem;
       }
       .btn-primary,
       .btn-secondary,
@@ -206,9 +324,12 @@ export class PlatformSettingsComponent implements OnInit {
 
   readonly maxContacts = 10;
   drafts = signal<DraftContact[]>([]);
+  activation = signal<ActivationDraft | null>(null);
   loadError = signal<string | null>(null);
   saveMsg = signal<string | null>(null);
+  activationMsg = signal<string | null>(null);
   saving = signal(false);
+  savingActivation = signal(false);
 
   ngOnInit(): void {
     this.api.getPlatformSupportContacts().subscribe({
@@ -220,6 +341,12 @@ export class PlatformSettingsComponent implements OnInit {
       },
       error: () => this.loadError.set('PLATFORM_SETTINGS.LOAD_FAILED'),
     });
+    this.api.getPlatformActivationSettings().subscribe({
+      next: (row) => this.activation.set(this.toActivationDraft(row)),
+      error: () => {
+        /* keep WhatsApp usable if activation endpoint fails */
+      },
+    });
   }
 
   addRow(): void {
@@ -229,6 +356,36 @@ export class PlatformSettingsComponent implements OnInit {
 
   removeRow(index: number): void {
     this.drafts.update((rows) => rows.filter((_, i) => i !== index));
+  }
+
+  saveActivation(): void {
+    const act = this.activation();
+    if (!act) return;
+    this.activationMsg.set(null);
+    this.savingActivation.set(true);
+    this.api
+      .putPlatformActivationSettings({
+        enabled: act.enabled,
+        notify_emails: act.notify_emails.trim() || null,
+        event_first_menu_item: act.event_first_menu_item,
+        event_first_table: act.event_first_table,
+        event_first_qr_menu: act.event_first_qr_menu,
+        event_first_order: act.event_first_order,
+        event_first_staff: act.event_first_staff,
+        daily_summary_enabled: act.daily_summary_enabled,
+        daily_summary_send_time: act.daily_summary_send_time.trim() || '08:00',
+      })
+      .subscribe({
+        next: (row) => {
+          this.activation.set(this.toActivationDraft(row));
+          this.savingActivation.set(false);
+          this.activationMsg.set('PLATFORM_SETTINGS.ACTIVATION_SAVED');
+        },
+        error: () => {
+          this.savingActivation.set(false);
+          this.activationMsg.set('PLATFORM_SETTINGS.ACTIVATION_SAVE_FAILED');
+        },
+      });
   }
 
   save(): void {
@@ -273,5 +430,20 @@ export class PlatformSettingsComponent implements OnInit {
 
   private emptyDraft(name = ''): DraftContact {
     return { display_name: name, whatsapp: '', enabled: true };
+  }
+
+  private toActivationDraft(row: PlatformActivationSettings): ActivationDraft {
+    return {
+      enabled: !!row.enabled,
+      notify_emails: row.notify_emails || '',
+      event_first_menu_item: row.event_first_menu_item !== false,
+      event_first_table: row.event_first_table !== false,
+      event_first_qr_menu: row.event_first_qr_menu !== false,
+      event_first_order: row.event_first_order !== false,
+      event_first_staff: row.event_first_staff !== false,
+      daily_summary_enabled: !!row.daily_summary_enabled,
+      daily_summary_send_time: row.daily_summary_send_time || '08:00',
+      primary_recipient: row.primary_recipient || null,
+    };
   }
 }

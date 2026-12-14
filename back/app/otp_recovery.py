@@ -93,6 +93,62 @@ def unused_recovery_code_count(session: Session, user_id: int) -> int:
     return len(rows)
 
 
+def delete_recovery_codes_for_customer(session: Session, customer_id: int) -> None:
+    rows = session.exec(
+        select(models.CustomerOtpRecoveryCode).where(
+            models.CustomerOtpRecoveryCode.customer_id == customer_id
+        )
+    ).all()
+    for row in rows:
+        session.delete(row)
+
+
+def replace_customer_recovery_codes(
+    session: Session, customer_id: int, plain_codes: list[str]
+) -> None:
+    delete_recovery_codes_for_customer(session, customer_id)
+    now = datetime.now(timezone.utc)
+    for plain in plain_codes:
+        session.add(
+            models.CustomerOtpRecoveryCode(
+                customer_id=customer_id,
+                code_hash=hash_recovery_code(plain),
+                used_at=None,
+                created_at=now,
+            )
+        )
+
+
+def unused_customer_recovery_code_count(session: Session, customer_id: int) -> int:
+    rows = session.exec(
+        select(models.CustomerOtpRecoveryCode).where(
+            models.CustomerOtpRecoveryCode.customer_id == customer_id,
+            models.CustomerOtpRecoveryCode.used_at.is_(None),
+        )
+    ).all()
+    return len(rows)
+
+
+def try_consume_customer_recovery_code(session: Session, customer_id: int, raw: str) -> bool:
+    """If ``raw`` matches an unused customer code, mark it used and return True."""
+    norm = normalize_recovery_code(raw)
+    if len(norm) != _CODE_BODY_LEN:
+        return False
+    th = hash_recovery_code(norm)
+    row = session.exec(
+        select(models.CustomerOtpRecoveryCode).where(
+            models.CustomerOtpRecoveryCode.customer_id == customer_id,
+            models.CustomerOtpRecoveryCode.code_hash == th,
+            models.CustomerOtpRecoveryCode.used_at.is_(None),
+        )
+    ).first()
+    if not row:
+        return False
+    row.used_at = datetime.now(timezone.utc)
+    session.add(row)
+    return True
+
+
 def try_consume_recovery_code(session: Session, user_id: int, raw: str) -> bool:
     """If ``raw`` matches an unused code, mark it used and return True."""
     norm = normalize_recovery_code(raw)

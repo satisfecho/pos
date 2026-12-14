@@ -316,6 +316,9 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
                           <a routerLink="/inventory/warehouses" routerLinkActive="active" class="nav-sublink nav-sublink--nested" (click)="closeSidebar()">
                             <span>{{ 'NAV.WAREHOUSES' | translate }}</span>
                           </a>
+                          <a routerLink="/inventory/transfers" routerLinkActive="active" class="nav-sublink nav-sublink--nested" (click)="closeSidebar()">
+                            <span>{{ 'NAV.TRANSFERS' | translate }}</span>
+                          </a>
                           <a routerLink="/inventory/purchase-orders" routerLinkActive="active" class="nav-sublink nav-sublink--nested" (click)="closeSidebar()">
                             <span>{{ 'NAV.PURCHASE_ORDERS' | translate }}</span>
                           </a>
@@ -404,6 +407,8 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
               {{ 'OFFLINE.BANNER_OFFLINE' | translate }}
             } @else if (connectivity.status() === 'degraded') {
               {{ 'OFFLINE.BANNER_DEGRADED' | translate }}
+            } @else if (offlineQueue.conflictCount() > 0) {
+              {{ 'OFFLINE.BANNER_CONFLICT' | translate: { count: offlineQueue.conflictCount() } }}
             } @else if (offlineQueue.pendingCount() > 0) {
               {{ 'OFFLINE.BANNER_PENDING' | translate: { count: offlineQueue.pendingCount() } }}
             }

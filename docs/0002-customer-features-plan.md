@@ -1,6 +1,6 @@
 # Customer Features Implementation Plan
 
-> **Status: partial.** **Shipped:** staff **Billing Customers** (Factura CRM at `/customers`) and fiscal invoice issue/get on orders; **end-user customer accounts** first slice (#340): `Customer` table, `POST /customer/register`, `POST /customer/token`, email verification (`GET /customer/verify-email`, `POST /customer/resend-verification`), `GET /customer/me`, `GET /customer/orders`, SPA routes `/customer/register`, `/customer/login`, `/customer/verify-email`, `/customer`. **Not shipped yet:** MFA, self-serve tax invoices, automatic linking of public menu/delivery orders to the logged-in customer (nullable `order.customer_id` is ready). Treat remaining detailed sections as design notes - do not confuse end-user `Customer` with staff Factura `BillingCustomer`.
+> **Status: partial.** **Shipped:** staff **Billing Customers** (Factura CRM at `/customers`) and fiscal invoice issue/get on orders; **end-user customer accounts** first slice (#340): `Customer` table, `POST /customer/register`, `POST /customer/token`, email verification (`GET /customer/verify-email`, `POST /customer/resend-verification`), `GET /customer/me`, `GET /customer/orders`, SPA routes `/customer/register`, `/customer/login`, `/customer/verify-email`, `/customer`; **optional customer TOTP MFA** (#583) - secrets on `Customer`, hashed recovery codes, login challenge; see [0122-customer-portal-mfa.md](0122-customer-portal-mfa.md); **self-serve tax invoices** ([#584](https://github.com/satisfecho/pos/issues/584)): verified customers can issue/download Factura HTML for linked paid orders via `POST/GET /customer/orders/{id}/fiscal-invoice*` and `GET /customer/orders/{id}/invoice`, reusing `FiscalInvoice` (not a separate Invoice/PDF engine). When the restaurant `fiscal_mode` is `off`, the portal shows a clear unavailable state and APIs fail closed. **Auto-link public orders** ([#585](https://github.com/satisfecho/pos/issues/585)): when a **verified** customer cookie is present, `POST /menu/{table_token}/order` and `POST /public/tenants/{tenant_id}/satisfecho-delivery` set `order.customer_id` (guests and unverified stay null; no historical backfill). Index: [0121-deferred-product-backlog.md](0121-deferred-product-backlog.md). Treat remaining detailed sections as design notes - do not confuse end-user `Customer` with staff Factura `BillingCustomer`.
 
 ## Overview
 Add customer-facing features: customer accounts, order history, email verification, MFA, and invoice generation for tax deduction.
@@ -83,21 +83,16 @@ Or use simple token in Customer model (simpler approach chosen above).
   - Check email_verified (optional - can allow unverified login with warning)
   - Return JWT token with customer_id (not tenant_id)
 
-### 2.4 MFA Setup
-- `POST /customer/mfa/setup`
-  - Generate TOTP secret
-  - Return QR code data URL and backup codes
-  - Mark MFA as enabled after verification
+### 2.4 MFA Setup (shipped #583)
 
-- `POST /customer/mfa/verify`
-  - Verify TOTP code during login
-  - Return new token if verified
+Optional TOTP after email verification. Recovery codes are hashed (not JSON plaintext). Details: [0122-customer-portal-mfa.md](0122-customer-portal-mfa.md).
 
-- `POST /customer/mfa/disable`
-  - Disable MFA (requires password confirmation)
-
-- `POST /customer/mfa/backup-codes`
-  - Regenerate backup codes
+- `POST /customer/mfa/setup` - Generate TOTP secret (not enabled until confirm)
+- `POST /customer/mfa/confirm` - Verify TOTP; persist hashed recovery codes; return plaintext codes once
+- `POST /customer/mfa/verify` - Login second factor (TOTP or unused recovery code)
+- `POST /customer/mfa/disable` - Disable MFA (password confirmation)
+- `POST /customer/mfa/backup-codes` - Regenerate recovery codes (password)
+- `GET /customer/mfa/status` - Enabled flag and unused recovery count
 
 ### 2.5 Customer Authentication Middleware
 - `get_current_customer()` dependency
@@ -109,9 +104,9 @@ Or use simple token in Customer model (simpler approach chosen above).
 ## 3. Order Management
 
 ### 3.1 Link Orders to Customers
-- Update `POST /menu/{table_token}/order` to optionally accept customer token
-- If customer is logged in, link order to customer
-- Maintain backward compatibility (table-only orders still work)
+- `POST /menu/{table_token}/order` and public Satisfecho Delivery create accept optional customer cookie
+- If the customer is **email-verified**, set `order.customer_id`; guests / unverified stay null
+- Maintain backward compatibility (table-only and guest delivery orders still work)
 
 ### 3.2 Customer Order History
 - `GET /customer/orders`
@@ -321,7 +316,7 @@ INVOICE_NUMBER_FORMAT=INV-{year}-{number:04d}
 1. ✅ Database migrations (Customer, Invoice tables, Order.customer_id)
 2. ✅ Customer model and authentication endpoints
 3. ✅ Email verification
-4. ✅ MFA setup and verification
+4. ✅ MFA setup and verification (#583)
 5. ✅ Order linking (optional customer_id)
 6. ✅ Invoice generation
 7. ✅ Frontend customer pages

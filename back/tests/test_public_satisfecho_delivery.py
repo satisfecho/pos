@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 from pg_client_mixin import PgClientTestCase
 
-from app import models
+from app import models, security
 
 
 class TestPublicSatisfechoDelivery(PgClientTestCase):
@@ -88,6 +88,81 @@ class TestPublicSatisfechoDelivery(PgClientTestCase):
         self.assertIsNone(order.table_id)
         self.assertEqual(order.session_id, "public_satisfecho_delivery")
         self.assertEqual(order.delivery_fee_cents, 0)
+        self.assertIsNone(order.customer_id)
+
+    def test_public_create_links_verified_customer(self) -> None:
+        customer = models.Customer(
+            email="delivery-linked@amvara.de",
+            hashed_password=security.get_password_hash("secretpass1"),
+            email_verified=True,
+        )
+        self.session.add(customer)
+        self.session.commit()
+        self.session.refresh(customer)
+        token = security.create_access_token(
+            {
+                "sub": customer.email,
+                "customer_id": customer.id,
+                "type": "customer",
+                "token_version": customer.token_version,
+            }
+        )
+        payload = {
+            "items": [{"product_id": self.product.id, "quantity": 1}],
+            "delivery_address": "Calle Delivery 5, Madrid",
+            "customer_phone": "+34600999888",
+            "customer_name": "Linked",
+        }
+        r = self.client.post(
+            f"/public/tenants/{self.tenant.id}/satisfecho-delivery",
+            json=payload,
+            cookies={security.CUSTOMER_ACCESS_COOKIE: token},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        order = self.session.get(models.Order, r.json()["id"])
+        assert order is not None
+        self.assertEqual(order.customer_id, customer.id)
+        self.assertEqual(order.tenant_id, self.tenant.id)
+
+        me = self.client.get(
+            "/customer/orders",
+            cookies={security.CUSTOMER_ACCESS_COOKIE: token},
+        )
+        self.assertEqual(me.status_code, 200, me.text)
+        ids = {o["id"] for o in me.json()["orders"]}
+        self.assertIn(order.id, ids)
+
+    def test_public_create_skips_unverified_customer(self) -> None:
+        customer = models.Customer(
+            email="delivery-unverified@amvara.de",
+            hashed_password=security.get_password_hash("secretpass1"),
+            email_verified=False,
+        )
+        self.session.add(customer)
+        self.session.commit()
+        self.session.refresh(customer)
+        token = security.create_access_token(
+            {
+                "sub": customer.email,
+                "customer_id": customer.id,
+                "type": "customer",
+                "token_version": customer.token_version,
+            }
+        )
+        payload = {
+            "items": [{"product_id": self.product.id, "quantity": 1}],
+            "delivery_address": "Calle Delivery 5, Madrid",
+            "customer_phone": "+34600999888",
+        }
+        r = self.client.post(
+            f"/public/tenants/{self.tenant.id}/satisfecho-delivery",
+            json=payload,
+            cookies={security.CUSTOMER_ACCESS_COOKIE: token},
+        )
+        self.assertEqual(r.status_code, 200, r.text)
+        order = self.session.get(models.Order, r.json()["id"])
+        assert order is not None
+        self.assertIsNone(order.customer_id)
 
     def test_public_create_applies_delivery_fee(self) -> None:
         self.tenant.delivery_fee_cents = 350

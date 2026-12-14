@@ -11,11 +11,22 @@ Restaurants can attach a **custom hostname** so guests open that host and land o
 3. Save. Empty clears the domain and releases the unique claim.
 4. **Verify ownership** before Host routing is active (#574):
    - **DNS TXT:** create a TXT record named `_satisfecho-domain.<your-hostname>` whose value is the challenge token shown in Settings (or `satisfecho-domain-verification=<token>`).
-   - **HTTP:** serve `/.well-known/satisfecho-domain-verification` on that hostname with the challenge token as the body (plain text). When DNS already points at Satisfecho, the edge serves this path from the API.
+   - **HTTP (optional extra):** serve `/.well-known/satisfecho-domain-verification` on that hostname with the challenge token as the body (plain text). When DNS already points at Satisfecho, the edge serves this path from the API. The verify API only fetches that path after DNS resolve, and only if every address is a public unicast IP (no loopback, RFC1918, link-local, unique-local, or metadata-style ranges). Redirects are not followed. Prefer TLS; HTTP is fallback. DNS TXT remains the primary proof.
 5. Click **Verify ownership**. On success the domain becomes **verified** and `GET /public/resolve-host` can map Host to your tenant.
 6. Point DNS at the Satisfecho edge (if not already), then arrange TLS.
 
 Until verified, saving a hostname only holds a **pending** claim (uniqueness). Guests are **not** routed to that tenant.
+
+### Public layout templates (#595)
+
+In the same Settings block, owners pick **Public layout on your domain**:
+
+| Template | Guest `/` on a **verified** custom Host |
+|----------|-----------------------------------------|
+| **Menu first** (default) | Public menu (`/public-menu/{slug}`), same as before #595 |
+| **Simple storefront** | Storefront home (`/site/{slug}`) with a short nav: Home, Menu, and optional About / Book / Waitlist |
+
+About reuses the restaurant **description**. Book and waitlist reuse existing public routes. Pending / unverified hosts still 404 on `resolve-host`. Platform `satisfecho.de` `/` stays the marketing landing. This is not a CMS.
 
 This field is **not** the same as **Website** (a clickable external marketing link).
 
@@ -24,7 +35,8 @@ This field is **not** the same as **Website** (a clickable external marketing li
 | Host | Path `/` | Other paths |
 |------|----------|-------------|
 | Platform (`satisfecho.de`, localhost, shared dev) | Marketing landing (unchanged) | Path-based public routes |
-| **Verified** custom domain | App resolves Host and navigates to `/public-menu/{slug}` | Same SPA: `/public-menu/…`, `/{slug}/book`, etc. still work |
+| **Verified** custom domain (layout **menu first**, default) | App resolves Host and navigates to `/public-menu/{slug}` | Same SPA: `/public-menu/…`, `/{slug}/book`, etc. still work |
+| **Verified** custom domain (layout **storefront**) | App navigates to `/site/{slug}` (simple home + nav) | Nav can include About (`/site/{slug}/about`), Book, Waitlist; menu stays `/public-menu/{slug}` |
 | Pending / unverified custom domain | No tenant resolve (404 from resolve-host) | N/A |
 
 Backend: `GET /public/resolve-host` (optional `?host=` for tests; otherwise `X-Forwarded-Host` / `Host`). Soft-deleted tenants, pending claims, and platform hosts return 404.
@@ -38,7 +50,7 @@ Typical options (ops choose per customer):
 - **CNAME** `menu.customer.com` → the Satisfecho production hostname (or a stable alias you document for amvara9).
 - **A / AAAA** apex or name → the Satisfecho edge IP(s).
 
-Ownership TXT (required for verify unless HTTP challenge succeeds):
+Ownership TXT (preferred verify path; HTTP well-known is a constrained extra):
 
 - Name: `_satisfecho-domain.menu.customer.com`
 - Value: challenge token from Settings
@@ -77,10 +89,11 @@ Do **not** hard-code restaurant hostnames in `haproxy.prod.cfg`.
 
 ## Data model
 
-- Columns: `tenant.custom_domain` (nullable `VARCHAR(253)`), partial unique index; `custom_domain_challenge`; `custom_domain_verified_at`
-- Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`
-- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve)
-- Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `POST /tenant/settings/custom-domain/verify`
+- Columns: `tenant.custom_domain` (nullable `VARCHAR(253)`), partial unique index; `custom_domain_challenge`; `custom_domain_verified_at`; `public_layout_template` (`menu_first` default or `storefront`); `storefront_nav_about` / `storefront_nav_book` / `storefront_nav_waitlist` (boolean, default true)
+- Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`, `back/migrations/20261213222000_tenant_public_layout_template.sql`
+- Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve, HTTP destination checks); `back/app/public_layout.py` (layout template, storefront nav, `root_path`)
+- Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `public_layout_template` / storefront nav flags; `POST /tenant/settings/custom-domain/verify`
+- HTTP verify (#581): resolve first, refuse non-public destinations, pin the TCP connection to a resolved public IP, path `/.well-known/satisfecho-domain-verification` only, no redirects, do not log challenge bodies. Tests: `back/tests/test_tenant_custom_domain.py` (`TenantCustomDomainHttpSsrfTests`)
 - Soft-delete (inactive housekeeping) **clears** custom domain fields so the unique index cannot squat for the retention window
 
 Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN labels, collisions, soft-deleted / unverified tenants on resolve.
@@ -90,8 +103,7 @@ Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN lab
 - Buying domains for customers
 - Committing live certs or private keys
 - Changing production DNS without ops
-- Automated ACME for every customer name
-- Layout templates / multi-page personalized nav on the custom-domain storefront (follow-on)
+- Automated ACME for every customer name ([#594](https://github.com/satisfecho/pos/issues/594))
 
 ## Related docs
 

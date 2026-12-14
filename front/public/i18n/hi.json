@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "सुरक्षा जांच विफल। नया कोड आज़माएँ।",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "यह ईमेल डोमेन साइनअप के लिए अनुमत नहीं है।",
-    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again."
+    "CSV_CELL_ERROR": "CSV error at row {{row}}, column \"{{column}}\": {{reason}}. Fix that cell and preview again.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "कर चालान अनुरोध करने के लिए ईमेल सत्यापित करें।",
+    "CUSTOMER_FISCAL_DISABLED": "इस रेस्तरां ने कर चालान कॉन्फ़िगर नहीं किया है।",
+    "CUSTOMER_INVOICE_NOT_READY": "कर चालान अनुरोध से पहले ऑर्डर भुगतान या पूर्ण होना चाहिए।",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "इस ऑर्डर के लिए कोई कर चालान नहीं मिला।"
   },
   "NAV": {
     "HOME": "होम",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "कैटलॉग और इन्वेंटरी खोलें या बंद करें",
     "CUSTOMER_DISPLAY": "ग्राहक डिस्प्ले",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "वेटर फ्लोर"
+    "WAITER_FLOOR": "वेटर फ्लोर",
+    "TRANSFERS": "स्थानांतरण"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "रेस्तरां पृष्ठ",
@@ -147,7 +152,9 @@
     "DELIVERY": "डिलीवरी",
     "LOYALTY": "लॉयल्टी",
     "FEEDBACK": "प्रतिक्रिया",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "होम",
+    "ABOUT": "परिचय"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "स्टाफ नेविगेशन",
@@ -1314,7 +1321,17 @@
     "COMBINE_SUCCESS": "ऑर्डर #{{id}} में मिलाया गया। अब भुगतान खोलें।",
     "COMBINE_FAILED": "टेबल ऑर्डर नहीं मिलाए जा सके",
     "PRINT_POPUP_BLOCKED": "इनवॉइस प्रिंट करने के लिए पॉप-अप अनुमति दें, फिर फिर से कोशिश करें।",
-    "PRINT_BRIDGE_ALSO_SENT": "प्रिंट एजेंट कतार में भी भेजा गया।"
+    "PRINT_BRIDGE_ALSO_SENT": "प्रिंट एजेंट कतार में भी भेजा गया।",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "आइटम बदलें",
+    "REPLACE_WITH_PRODUCT": "उत्पाद से बदलें",
+    "ITEM_REPLACED": "आइटम सफलतापूर्वक बदला गया",
+    "FAILED_TO_REPLACE_ITEM": "आइटम बदलने में विफल",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import historical orders from CSV",
+    "IMPORT_CSV_LEDE": "Preview every order before saving. Imports create paid history only (no live fiscal numbers, no open table cutover). Re-import with the same external_ref is skipped.",
+    "IMPORT_CSV_HINT": "One row per line item. Required: external_ref, ordered_at, product_name, quantity. Price via unit_price or unit_price_cents (else product catalog price). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "ग्राहक (इनवॉइस)",
@@ -1859,7 +1876,8 @@
     "MONTH_09": "सितंबर",
     "MONTH_10": "अक्टूबर",
     "MONTH_11": "नवंबर",
-    "MONTH_12": "दिसंबर"
+    "MONTH_12": "दिसंबर",
+    "SMS_CONSENT_DEFAULT": "मैं इस रेस्तरां से कभी-कभी मार्केटिंग SMS प्राप्त करने के लिए सहमत हूँ (किसी भी समय अनसब्सक्राइब कर सकते हैं)।"
   },
   "FEEDBACK": {
     "TITLE": "आपकी मुलाक़ात कैसी रही?",
@@ -2416,9 +2434,13 @@
     "STRIPE_SECRET_KEY": "Stripe गुप्त कुंजी",
     "STRIPE_SECRET_PLACEHOLDER": "sk_test_... या वर्तमान रखने के लिए खाली छोड़ें",
     "STRIPE_SECRET_HINT": "आपकी Stripe गुप्त कुंजी। वर्तमान मान रखने के लिए खाली छोड़ें।",
+    "STRIPE_WEBHOOK_SECRET": "Stripe webhook साइनिंग सीक्रेट",
+    "STRIPE_WEBHOOK_SECRET_HINT": "Stripe Dashboard - Webhooks (whsec_…) से। एंडपॉइंट: /api/public/webhooks/stripe/{tenant id}। वर्तमान रखने के लिए खाली छोड़ें। प्लेटफ़ॉर्म STRIPE_WEBHOOK_SECRET डेमो फ़ॉलबैक है।",
     "REVOLUT_INTEGRATION": "Revolut एकीकरण",
     "REVOLUT_MERCHANT_SECRET": "Revolut Merchant API Secret",
     "REVOLUT_MERCHANT_SECRET_HINT": "Revolut Business से मर्चेंट सीक्रेट। वर्तमान रखने के लिए खाली छोड़ें। ग्राहक मेनू पर Pay with Revolut सक्षम करता है।",
+    "REVOLUT_WEBHOOK_SECRET": "Revolut webhook साइनिंग सीक्रेट",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "Revolut Merchant webhook साइनिंग सीक्रेट। URL: /api/public/webhooks/revolut/{tenant id}। वर्तमान रखने के लिए खाली छोड़ें। प्लेटफ़ॉर्म REVOLUT_WEBHOOK_SECRET डेमो फ़ॉलबैक है।",
     "FISCAL_INVOICING_TITLE": "Fiscal invoicing (Spain / VeriFactu preparation)",
     "FISCAL_INVOICING_DESC": "When enabled (test), printing a Factura issues a server fiscal record with hash chain, AEAT ValidarQR URL, and sandbox submit. Live mode stays locked until certified middleware is configured.",
     "FISCAL_MODE": "Fiscal mode",
@@ -2573,6 +2595,17 @@
     "EMAIL_FROM_NAME": "प्रेषक नाम",
     "EMAIL_FROM_PLACEHOLDER": "उदा. आपके रेस्तरां का नाम",
     "EMAIL_FROM_NAME_HINT": "प्रेषक नाम के रूप में व्यवसाय का नाम उपयोग करने के लिए खाली छोड़ें।",
+    "WHATSAPP_REMINDER_TITLE": "WhatsApp रिमाइंडर (Twilio)",
+    "WHATSAPP_REMINDER_SUBTITLE": "वैकल्पिक रेस्तरां Twilio खाता और Meta-अनुमोदित टेम्पलेट। प्लेटफ़ॉर्म Twilio कॉन्फ़िगरेशन उपयोग करने के लिए खाली छोड़ें।",
+    "WHATSAPP_TWILIO_HINT": "यह रिमाइंडर भेजने का चैनल है (रिमाइंडर भेजें और 24घं/2घं हार्टबीट)। यह सार्वजनिक बुकिंग पेज का WhatsApp बटन नहीं है (वह संपर्क में रेस्तरां नंबर इस्तेमाल करता है)।",
+    "WHATSAPP_CONTENT_SID": "अनुमोदित टेम्पलेट ID (ContentSid)",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "Meta-अनुमोदित टेम्पलेट के लिए Twilio ContentSid। चर: 1 नाम, 2 रेस्तरां, 3 तारीख, 4 समय, 5 मेहमान, 6 देखें/रद्द URL। खाली = मुक्त पाठ (सैंडबॉक्स)।",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "वर्तमान रखने के लिए खाली छोड़ें",
+    "WHATSAPP_TWILIO_FROM": "WhatsApp प्रेषक नंबर",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "आरक्षण पुष्टि ईमेल",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "ईमेल सादे पाठ में लिखें। मान डालने के लिए अनुमत नाम को दोहरी कर्ली ब्रेस में लिखें (उदा. customer_name)। केवल ये नाम भरे जाते हैं—कोई कोड या स्क्रिप्ट नहीं। डिफ़ॉल्ट बिल्ट-इन टेक्स्ट के लिए खाली छोड़ें।",
     "RESERVATION_CONFIRMATION_SUBJECT": "ईमेल विषय",
@@ -3008,7 +3041,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "या होस्टनाम पर यह पथ सर्व करें",
     "CUSTOM_DOMAIN_HTTP_BODY": "बॉडी के साथ",
     "CUSTOM_DOMAIN_VERIFY_BTN": "स्वामित्व सत्यापित करें",
-    "CUSTOM_DOMAIN_VERIFYING": "जाँच हो रही है…"
+    "CUSTOM_DOMAIN_VERIFYING": "जाँच हो रही है…",
+    "PUBLIC_LAYOUT_TEMPLATE": "आपके डोमेन पर सार्वजनिक लेआउट",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "केवल सत्यापित कस्टम डोमेन पर लागू। डिफ़ॉल्ट मेनू पहले है। स्टोरफ्रंट एक सरल होम और वैकल्पिक परिचय, बुकिंग, वेटलिस्ट जोड़ता है। satisfecho.de मार्केटिंग नहीं बदलती।",
+    "PUBLIC_LAYOUT_MENU_FIRST": "मेनू पहले (डिफ़ॉल्ट)",
+    "PUBLIC_LAYOUT_STOREFRONT": "सरल स्टोरफ्रंट नेव के साथ",
+    "STOREFRONT_NAV_HINT": "सत्यापित डोमेन नेव में अतिरिक्त पृष्ठ चुनें।",
+    "STOREFRONT_NAV_ABOUT": "परिचय पृष्ठ (रेस्तरां विवरण)",
+    "STOREFRONT_NAV_BOOK": "टेबल बुक करें",
+    "STOREFRONT_NAV_WAITLIST": "वेटलिस्ट",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS मार्केटिंग (विन-बैक)",
+    "SMS_MARKETING_DESC": "बुकिंग फ़ॉर्म पर SMS सहमति लें और वैकल्पिक रूप से N दिनों बिना विज़िट के एक विन-बैक SMS भेजें। Twilio उपयोग करता है (WhatsApp रिमाइंडर जैसा ही खाता)।",
+    "SMS_MARKETING_ENABLED": "सार्वजनिक बुकिंग पर SMS मार्केटिंग सहमति दिखाएँ",
+    "SMS_MARKETING_ENABLED_HINT": "डिफ़ॉल्ट बंद। ऑप्ट-इन करने वाले अतिथि विन-बैक SMS पा सकते हैं जब ट्रिगर चालू हो।",
+    "SMS_CONSENT_TEXT": "SMS सहमति पाठ (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "हम कभी-कभी SMS से ऑफर भेज सकते हैं…",
+    "SMS_CONSENT_HINT": "/book पर चेकबॉक्स के पास दिखता है। खाली = डिफ़ॉल्ट अनुवाद।",
+    "SMS_WIN_BACK_ENABLED": "निष्क्रियता के बाद विन-बैक SMS भेजें",
+    "SMS_WIN_BACK_ENABLED_HINT": "समाप्त विज़िट या भुगतान ऑर्डर के बाद एक शांत अवधि पर एक SMS। TWILIO_SMS_FROM (या टेनेंट From) और सहमति आवश्यक।",
+    "SMS_WIN_BACK_DAYS": "विन-बैक SMS से पहले बिना विज़िट के दिन",
+    "SMS_WIN_BACK_DAYS_HINT": "डिफ़ॉल्ट 60। अनुमति 14–365।",
+    "SMS_TWILIO_FROM": "SMS From नंबर (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "वैकल्पिक। TWILIO_SMS_FROM को ओवरराइड करता है। पूरा टेनेंट WhatsApp Twilio क्रेडेंशियल, वरना प्लेटफ़ॉर्म TWILIO_*।"
   },
   "PAYMENTS": {
     "PAYMENT": "भुगतान",
@@ -3210,7 +3268,10 @@
       "STATUS_APPROVED": "अनुमोदित",
       "STATUS_PARTIALLY_RECEIVED": "आंशिक रूप से प्राप्त",
       "STATUS_RECEIVED": "प्राप्त",
-      "STATUS_CANCELLED": "रद्द"
+      "STATUS_CANCELLED": "रद्द",
+      "PICK_LIST": "प्राप्ति पिक सूची",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "स्टॉक डैशबोर्ड",
@@ -3310,6 +3371,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -3528,7 +3618,30 @@
     "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
     "CACHE_UPDATED_AT": "मेनू कैश: {{time}}",
     "CACHE_STALE_HINT": "कैश पुराना हो सकता है। सिंक पर सर्वर कीमतें दोबारा जाँचता है।",
-    "CANNOT_SELL_OFFLINE": "ऑफ़लाइन बिक्री संभव नहीं: कैश में उत्पाद या Take Away टेबल नहीं। ऑनलाइन होकर कैश रीफ़्रेश करें।"
+    "CANNOT_SELL_OFFLINE": "ऑफ़लाइन बिक्री संभव नहीं: कैश में उत्पाद या Take Away टेबल नहीं। ऑनलाइन होकर कैश रीफ़्रेश करें।",
+    "ADD_ITEM_TITLE": "खुली टेबल पर जोड़ें",
+    "ADD_ITEM_HINT": "ऑफ़लाइन खुले टेबल ऑर्डर पर उत्पाद कतारबद्ध करें। सिंक पर यदि सर्वर ऑर्डर बदल गया तो संघर्ष दिखेगा - हम चुपचाप ओवरराइट नहीं करते।",
+    "OPEN_ORDER": "खुला ऑर्डर",
+    "SELECT_OPEN_ORDER": "खुली टेबल चुनें…",
+    "NO_OPEN_ORDERS": "कैश में कोई खुला टेबल ऑर्डर नहीं। ऑनलाइन होकर रीफ़्रेश करें जब टेबल पर सक्रिय टिकट हों।",
+    "RECORD_ADD_ITEM": "ऑर्डर में जोड़ें",
+    "QUEUE_ADD_ITEM": "ऑर्डर जोड़ कतारबद्ध करें",
+    "ENQUEUE_ADD_FAILED": "जोड़ कतारबद्ध नहीं हो सका (खुला ऑर्डर + उत्पाद कैश चाहिए)।",
+    "QUEUED_ADD_ONLINE": "जोड़ सिंक के लिए भेजा गया।",
+    "QUEUED_ADD_OFFLINE": "जोड़ कतारबद्ध - वापस ऑनलाइन होने पर सिंक।",
+    "CONFLICT_COUNT": "{{count}} सिंक संघर्ष",
+    "CONFLICT_TITLE": "सिंक संघर्ष",
+    "CONFLICT_HINT": "कतार के बाद सर्वर ऑर्डर बदल गया। पंक्ति छोड़ें या वर्तमान स्थिति पर लागू करें।",
+    "CONFLICT_LOCAL": "कतारबद्ध",
+    "CONFLICT_SERVER": "सर्वर अभी",
+    "CONFLICT_DISCARD": "छोड़ें",
+    "CONFLICT_APPLY": "फिर भी लागू करें",
+    "CONFLICT_DISCARDED": "संघर्ष छोड़ दिया।",
+    "CONFLICT_APPLYING": "कतारबद्ध पंक्ति सर्वर ऑर्डर पर लागू हो रही है…",
+    "BANNER_CONFLICT": "{{count}} ऑफ़लाइन जोड़ संघर्ष - ऑर्डर में देखें।",
+    "TIP_AMOUNT": "टिप (नकद)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "वैकल्पिक यूरो टिप। नकद बिक्री सिंक पर लागू होती है। विलंबित कार्ड के लिए उपलब्ध नहीं।"
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",
@@ -3616,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "कर चालान",
+    "INVOICE_DOWNLOAD": "डाउनलोड",
+    "INVOICE_REQUEST": "चालान अनुरोध",
+    "INVOICE_BUSY": "तैयार हो रहा है…",
+    "INVOICE_FISCAL_OFF": "इस रेस्तरां ने कर चालान कॉन्फ़िगर नहीं किया है।",
+    "INVOICE_NOT_READY": "ऑर्डर भुगतान के बाद उपलब्ध।",
+    "INVOICE_VERIFY_EMAIL": "कर चालान अनुरोध करने के लिए ईमेल सत्यापित करें।",
+    "INVOICE_FAILED": "कर चालान तैयार नहीं हो सका।",
+    "INVOICE_HINT": "कर चालान रेस्तरां की राजकोषीय सेटिंग्स का उपयोग करते हैं। यदि राजकोषीय चालान सक्षम नहीं है, तो डाउनलोड अनुपलब्ध रहता है।"
   },
   "TALK": {
     "TITLE": "Talk to POS",
@@ -4001,7 +4123,9 @@
     "STOCK_TITLE": "स्टॉक डैशबोर्ड",
     "STOCK_DESC": "स्तर और कम स्टॉक अलर्ट",
     "REPORTS_TITLE": "इन्वेंटरी रिपोर्ट",
-    "REPORTS_DESC": "मूल्यांकन और स्टॉक गतियाँ"
+    "REPORTS_DESC": "मूल्यांकन और स्टॉक गतियाँ",
+    "TRANSFERS_TITLE": "स्थानांतरण",
+    "TRANSFERS_DESC": "गोदामों के बीच स्टॉक स्थानांतरित करें"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "आपका ऑर्डर",
@@ -4134,7 +4258,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} of {{total}} orders ready ({{create}} new, {{skip}} already imported, {{invalid}} with errors)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Restaurant setup",
@@ -4152,7 +4277,7 @@
     "NAV": "Settings",
     "BACK": "Back to overview",
     "TITLE": "Platform settings",
-    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "SUBTITLE": "Support contacts and optional activation emails for platform operators.",
     "WHATSAPP_TITLE": "WhatsApp support contacts",
     "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
     "DISPLAY_NAME": "Name",
@@ -4164,7 +4289,24 @@
     "VALIDATION": "Each contact needs a name and WhatsApp number.",
     "SAVED": "Support contacts saved.",
     "SAVE_FAILED": "Could not save support contacts.",
-    "LOAD_FAILED": "Could not load platform settings. Please sign in again."
+    "LOAD_FAILED": "Could not load platform settings. Please sign in again.",
+    "ACTIVATION_TITLE": "Activation and usage notifications",
+    "ACTIVATION_HINT": "Opt-in emails when a restaurant hits early milestones (first menu item, table, public menu, order, staff). Tenant-level only - not people tracking. Default off. Uses platform SMTP from Feature digest settings (or global SMTP).",
+    "ACTIVATION_ENABLED": "Enable activation notifications",
+    "ACTIVATION_PRIMARY": "Primary recipient (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "not set",
+    "ACTIVATION_EXTRA_EMAILS": "Extra notify emails (comma-separated)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "First menu item created",
+    "EVENT_FIRST_TABLE": "First table created",
+    "EVENT_FIRST_QR": "First public menu / QR slug published",
+    "EVENT_FIRST_ORDER": "First order placed",
+    "EVENT_FIRST_STAFF": "First staff user invited",
+    "DAILY_SUMMARY_ENABLED": "Daily signup / login usage summary",
+    "DAILY_SUMMARY_TIME": "Send time (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Save activation settings",
+    "ACTIVATION_SAVED": "Activation settings saved.",
+    "ACTIVATION_SAVE_FAILED": "Could not save activation settings."
   },
   "NEWS_PAGE": {
     "BADGE": "उत्पाद समाचार",
@@ -4209,7 +4351,7 @@
     "COLLAPSE_STRIP": "Collapse",
     "EXPAND_STRIP": "Expand",
     "STRIP_TITLE": "Kitchen / bar / orders",
-    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_HINT": "Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.",
     "STRIP_EMPTY": "Nothing waiting right now.",
     "STRIP_READY": "Ready",
     "STRIP_HELD": "Held",
@@ -4315,5 +4457,27 @@
     "FREEING": "खाली हो रहा है…",
     "FREE_NOW_OK": "टेबल खाली हो गई",
     "FREE_NOW_FAIL": "टेबल खाली नहीं हो सकी"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "दो-चरणीय प्रमाणीकरण",
+    "HINT": "ईमेल सत्यापित होने के बाद आप ऑथेंटिकेटर ऐप जोड़ सकते हैं। यह वैकल्पिक है।",
+    "VERIFY_EMAIL_FIRST": "दो-चरणीय प्रमाणीकरण चालू करने से पहले ईमेल सत्यापित करें।",
+    "SETUP_BUTTON": "दो-चरणीय प्रमाणीकरण चालू करें",
+    "DISABLE_PASSWORD": "दो-चरणीय प्रमाणीकरण बंद करने के लिए पासवर्ड दर्ज करें"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "लोड हो रहा है…",
+    "NOT_FOUND": "रेस्तरां नहीं मिला.",
+    "VIEW_MENU": "मेनू देखें",
+    "CTA_BOOK": "टेबल बुक करें",
+    "CTA_WAITLIST": "वेटलिस्ट",
+    "ABOUT_TITLE": "हमारे बारे में",
+    "ABOUT_EMPTY": "इस रेस्तरां ने अभी विवरण नहीं जोड़ा है."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

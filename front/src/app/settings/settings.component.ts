@@ -1733,6 +1733,47 @@ import {
                         {{ 'SETTINGS.CUSTOM_DOMAIN_STATUS_VERIFIED' | translate }}
                       </p>
                     }
+                    <label for="public_layout_template">{{ 'SETTINGS.PUBLIC_LAYOUT_TEMPLATE' | translate }}</label>
+                    <select
+                      id="public_layout_template"
+                      name="public_layout_template"
+                      [(ngModel)]="formData.public_layout_template"
+                      data-testid="settings-public-layout-template"
+                    >
+                      <option value="menu_first">{{ 'SETTINGS.PUBLIC_LAYOUT_MENU_FIRST' | translate }}</option>
+                      <option value="storefront">{{ 'SETTINGS.PUBLIC_LAYOUT_STOREFRONT' | translate }}</option>
+                    </select>
+                    <small class="field-hint">{{ 'SETTINGS.PUBLIC_LAYOUT_TEMPLATE_HINT' | translate }}</small>
+                    @if (formData.public_layout_template === 'storefront') {
+                      <p class="field-hint">{{ 'SETTINGS.STOREFRONT_NAV_HINT' | translate }}</p>
+                      <label class="check-label">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.storefront_nav_about"
+                          name="storefront_nav_about"
+                          data-testid="settings-storefront-nav-about"
+                        />
+                        {{ 'SETTINGS.STOREFRONT_NAV_ABOUT' | translate }}
+                      </label>
+                      <label class="check-label">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.storefront_nav_book"
+                          name="storefront_nav_book"
+                          data-testid="settings-storefront-nav-book"
+                        />
+                        {{ 'SETTINGS.STOREFRONT_NAV_BOOK' | translate }}
+                      </label>
+                      <label class="check-label">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.storefront_nav_waitlist"
+                          name="storefront_nav_waitlist"
+                          data-testid="settings-storefront-nav-waitlist"
+                        />
+                        {{ 'SETTINGS.STOREFRONT_NAV_WAITLIST' | translate }}
+                      </label>
+                    }
                   </div>
                   
                   <div class="form-group">
@@ -2137,6 +2178,14 @@ import {
                     <label>{{ 'SETTINGS.STRIPE_SECRET_KEY' | translate }}</label>
                     <input type="password" [(ngModel)]="formData.stripe_secret_key" name="stripe_secret_key" placeholder="••••••••••••••••" />
                   </div>
+                  <div class="form-group">
+                    <label>{{ 'SETTINGS.STRIPE_WEBHOOK_SECRET' | translate }}</label>
+                    <input type="password" [(ngModel)]="formData.stripe_webhook_secret" name="stripe_webhook_secret" placeholder="••••••••••••••••" />
+                    <p class="hint">{{ 'SETTINGS.STRIPE_WEBHOOK_SECRET_HINT' | translate }}</p>
+                    @if (settings()?.id) {
+                      <p class="hint"><code>/api/public/webhooks/stripe/{{ settings()?.id }}</code></p>
+                    }
+                  </div>
                   <div class="form-group checkbox-group">
                     <label>
                       <input
@@ -2154,6 +2203,14 @@ import {
                     <label>{{ 'SETTINGS.REVOLUT_MERCHANT_SECRET' | translate }}</label>
                     <input type="password" [(ngModel)]="formData.revolut_merchant_secret" name="revolut_merchant_secret" placeholder="••••••••••••••••" />
                     <p class="hint">{{ 'SETTINGS.REVOLUT_MERCHANT_SECRET_HINT' | translate }}</p>
+                  </div>
+                  <div class="form-group">
+                    <label>{{ 'SETTINGS.REVOLUT_WEBHOOK_SECRET' | translate }}</label>
+                    <input type="password" [(ngModel)]="formData.revolut_webhook_secret" name="revolut_webhook_secret" placeholder="••••••••••••••••" />
+                    <p class="hint">{{ 'SETTINGS.REVOLUT_WEBHOOK_SECRET_HINT' | translate }}</p>
+                    @if (settings()?.id) {
+                      <p class="hint"><code>/api/public/webhooks/revolut/{{ settings()?.id }}</code></p>
+                    }
                   </div>
 
                   <div class="form-group checkbox-group">
@@ -2438,6 +2495,19 @@ import {
                     ></textarea>
                     <p class="hint">{{ 'SETTINGS.DELIVERY_POSTAL_CODES_HINT' | translate }}</p>
                   </div>
+                  <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input
+                        type="checkbox"
+                        id="delivery_auto_assign_enabled"
+                        [(ngModel)]="formData.delivery_auto_assign_enabled"
+                        name="delivery_auto_assign_enabled"
+                      />
+                      {{ 'SETTINGS.DELIVERY_AUTO_ASSIGN' | translate }}
+                    </label>
+                    <p class="hint">{{ 'SETTINGS.DELIVERY_AUTO_ASSIGN_HINT' | translate }}</p>
+                  </div>
+                  <p class="hint">{{ 'SETTINGS.DELIVERY_MAP_HINT' | translate }}</p>
 
                   <div class="divider"></div>
                   <app-delivery-integrations-settings />
@@ -2690,6 +2760,78 @@ import {
                       <small class="field-hint">{{ 'SETTINGS.GUEST_BIRTHDAY_CONSENT_HINT' | translate }}</small>
                     </div>
                   }
+
+                  <h3 class="subsection-title">{{ 'SETTINGS.SMS_MARKETING' | translate }}</h3>
+                  <p class="subsection-desc">{{ 'SETTINGS.SMS_MARKETING_DESC' | translate }}</p>
+                  <div class="form-group checkbox-row">
+                    <label class="switch">
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="formData.sms_marketing_enabled"
+                        name="sms_marketing_enabled"
+                        data-testid="settings-sms-marketing-enabled"
+                      />
+                      <span class="slider round"></span>
+                    </label>
+                    <div>
+                      <label class="check-label">{{ 'SETTINGS.SMS_MARKETING_ENABLED' | translate }}</label>
+                      <p class="hint">{{ 'SETTINGS.SMS_MARKETING_ENABLED_HINT' | translate }}</p>
+                    </div>
+                  </div>
+                  @if (formData.sms_marketing_enabled) {
+                    <div class="form-group">
+                      <label for="sms_consent_text">{{ 'SETTINGS.SMS_CONSENT_TEXT' | translate }}</label>
+                      <textarea
+                        id="sms_consent_text"
+                        [(ngModel)]="formData.sms_consent_text"
+                        name="sms_consent_text"
+                        rows="2"
+                        data-testid="settings-sms-consent-text"
+                        [placeholder]="'SETTINGS.SMS_CONSENT_PLACEHOLDER' | translate"
+                      ></textarea>
+                      <small class="field-hint">{{ 'SETTINGS.SMS_CONSENT_HINT' | translate }}</small>
+                    </div>
+                    <div class="form-group checkbox-row">
+                      <label class="switch">
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="formData.sms_win_back_enabled"
+                          name="sms_win_back_enabled"
+                          data-testid="settings-sms-win-back-enabled"
+                        />
+                        <span class="slider round"></span>
+                      </label>
+                      <div>
+                        <label class="check-label">{{ 'SETTINGS.SMS_WIN_BACK_ENABLED' | translate }}</label>
+                        <p class="hint">{{ 'SETTINGS.SMS_WIN_BACK_ENABLED_HINT' | translate }}</p>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label for="sms_win_back_days">{{ 'SETTINGS.SMS_WIN_BACK_DAYS' | translate }}</label>
+                      <input
+                        id="sms_win_back_days"
+                        type="number"
+                        min="14"
+                        max="365"
+                        [(ngModel)]="formData.sms_win_back_days"
+                        name="sms_win_back_days"
+                        data-testid="settings-sms-win-back-days"
+                      />
+                      <small class="field-hint">{{ 'SETTINGS.SMS_WIN_BACK_DAYS_HINT' | translate }}</small>
+                    </div>
+                    <div class="form-group">
+                      <label for="sms_twilio_from">{{ 'SETTINGS.SMS_TWILIO_FROM' | translate }}</label>
+                      <input
+                        id="sms_twilio_from"
+                        type="tel"
+                        [(ngModel)]="formData.sms_twilio_from"
+                        name="sms_twilio_from"
+                        data-testid="settings-sms-twilio-from"
+                        [placeholder]="'SETTINGS.SMS_TWILIO_FROM_PLACEHOLDER' | translate"
+                      />
+                      <small class="field-hint">{{ 'SETTINGS.SMS_TWILIO_FROM_HINT' | translate }}</small>
+                    </div>
+                  }
                 </div>
               }
 
@@ -2757,6 +2899,58 @@ import {
                       }}
                     </button>
                     <p class="hint">{{ 'SETTINGS.SMTP_TEST_SEND_HINT' | translate }}</p>
+                  </div>
+                  <div class="section-header" style="margin-top: 1.5rem;">
+                    <h3>{{ 'SETTINGS.WHATSAPP_REMINDER_TITLE' | translate }}</h3>
+                    <p>{{ 'SETTINGS.WHATSAPP_REMINDER_SUBTITLE' | translate }}</p>
+                  </div>
+                  <p class="hint">{{ 'SETTINGS.WHATSAPP_TWILIO_HINT' | translate }}</p>
+                  <div class="form-group">
+                    <label for="whatsapp_content_sid">{{ 'SETTINGS.WHATSAPP_CONTENT_SID' | translate }}</label>
+                    <input
+                      type="text"
+                      id="whatsapp_content_sid"
+                      [(ngModel)]="formData.whatsapp_content_sid"
+                      name="whatsapp_content_sid"
+                      data-testid="settings-whatsapp-content-sid"
+                      autocomplete="off"
+                      [placeholder]="'SETTINGS.WHATSAPP_CONTENT_SID_PLACEHOLDER' | translate"
+                    />
+                    <small class="field-hint">{{ 'SETTINGS.WHATSAPP_CONTENT_SID_HINT' | translate }}</small>
+                  </div>
+                  <div class="form-group">
+                    <label for="whatsapp_twilio_account_sid">{{ 'SETTINGS.WHATSAPP_TWILIO_ACCOUNT_SID' | translate }}</label>
+                    <input
+                      type="text"
+                      id="whatsapp_twilio_account_sid"
+                      [(ngModel)]="formData.whatsapp_twilio_account_sid"
+                      name="whatsapp_twilio_account_sid"
+                      data-testid="settings-whatsapp-twilio-sid"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="whatsapp_twilio_auth_token">{{ 'SETTINGS.WHATSAPP_TWILIO_AUTH_TOKEN' | translate }}</label>
+                    <input
+                      type="password"
+                      id="whatsapp_twilio_auth_token"
+                      [(ngModel)]="formData.whatsapp_twilio_auth_token"
+                      name="whatsapp_twilio_auth_token"
+                      data-testid="settings-whatsapp-twilio-token"
+                      autocomplete="new-password"
+                      [placeholder]="'SETTINGS.WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER' | translate"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="whatsapp_twilio_from">{{ 'SETTINGS.WHATSAPP_TWILIO_FROM' | translate }}</label>
+                    <input
+                      type="tel"
+                      id="whatsapp_twilio_from"
+                      [(ngModel)]="formData.whatsapp_twilio_from"
+                      name="whatsapp_twilio_from"
+                      data-testid="settings-whatsapp-twilio-from"
+                      [placeholder]="'SETTINGS.WHATSAPP_TWILIO_FROM_PLACEHOLDER' | translate"
+                    />
                   </div>
                   <div class="section-header" style="margin-top: 1.5rem;">
                     <h3>{{ 'SETTINGS.RESERVATION_CONFIRMATION_EMAIL_TITLE' | translate }}</h3>
@@ -4666,6 +4860,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     city: null,
     public_slug: null,
     custom_domain: null,
+    public_layout_template: 'menu_first' as 'menu_first' | 'storefront',
+    storefront_nav_about: true,
+    storefront_nav_book: true,
+    storefront_nav_waitlist: true,
     website: null,
     tax_id: null,
     cif: null,
@@ -4679,8 +4877,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     currency_code: 'EUR',
     stripe_secret_key: null,
     stripe_publishable_key: null,
+    stripe_webhook_secret: null,
     stripe_crypto_enabled: false,
     revolut_merchant_secret: null,
+    revolut_webhook_secret: null,
     cash_only_payments_ack: false,
     immediate_payment_required: false,
     strict_must_pay_to_close: false,
@@ -4698,6 +4898,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     smtp_use_tls: true,
     smtp_user: null,
     smtp_password: null,
+    whatsapp_content_sid: null,
+    whatsapp_twilio_account_sid: null,
+    whatsapp_twilio_from: null,
+    whatsapp_twilio_auth_token: null,
     email_from: null,
     email_from_name: null,
     reservation_confirmation_email_subject: null,
@@ -4735,12 +4939,18 @@ export class SettingsComponent implements OnInit, OnDestroy {
     guest_birthday_capture_enabled: true,
     guest_birthday_marketing_enabled: false,
     guest_birthday_consent_text: null,
+    sms_marketing_enabled: false,
+    sms_win_back_enabled: false,
+    sms_win_back_days: 60,
+    sms_consent_text: null as string | null,
+    sms_twilio_from: null as string | null,
     careers_enabled: false,
     careers_why_text: null as string | null,
     careers_retention_days: 180,
     delivery_fee_cents: 0,
     delivery_radius_meters: null,
     delivery_postal_codes: null,
+    delivery_auto_assign_enabled: false,
     latitude: null,
     longitude: null,
     location_radius_meters: 100,
@@ -5053,6 +5263,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           city: settings.city || null,
           public_slug: settings.public_slug || null,
           custom_domain: settings.custom_domain || null,
+          public_layout_template:
+            settings.public_layout_template === 'storefront' ? 'storefront' : 'menu_first',
+          storefront_nav_about: settings.storefront_nav_about !== false,
+          storefront_nav_book: settings.storefront_nav_book !== false,
+          storefront_nav_waitlist: settings.storefront_nav_waitlist !== false,
           website: settings.website || null,
           tax_id: settings.tax_id || null,
           cif: settings.cif || null,
@@ -5068,8 +5283,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
           currency_code: settings.currency_code || 'EUR',
           stripe_secret_key: null,
           stripe_publishable_key: settings.stripe_publishable_key || null,
+          stripe_webhook_secret: null,
           stripe_crypto_enabled: !!settings.stripe_crypto_enabled,
           revolut_merchant_secret: null,
+          revolut_webhook_secret: null,
           cash_only_payments_ack: !!settings.cash_only_payments_ack,
           immediate_payment_required: settings.immediate_payment_required || false,
           strict_must_pay_to_close: settings.strict_must_pay_to_close || false,
@@ -5090,6 +5307,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
           smtp_use_tls: settings.smtp_use_tls ?? true,
           smtp_user: settings.smtp_user ?? null,
           smtp_password: null,
+          whatsapp_content_sid: settings.whatsapp_content_sid ?? null,
+          whatsapp_twilio_account_sid: settings.whatsapp_twilio_account_sid ?? null,
+          whatsapp_twilio_from: settings.whatsapp_twilio_from ?? null,
+          whatsapp_twilio_auth_token: null,
           email_from: settings.email_from ?? null,
           email_from_name: settings.email_from_name ?? null,
           reservation_confirmation_email_subject: settings.reservation_confirmation_email_subject ?? null,
@@ -5121,12 +5342,18 @@ export class SettingsComponent implements OnInit, OnDestroy {
           guest_birthday_capture_enabled: settings.guest_birthday_capture_enabled ?? true,
           guest_birthday_marketing_enabled: settings.guest_birthday_marketing_enabled ?? false,
           guest_birthday_consent_text: settings.guest_birthday_consent_text ?? null,
+          sms_marketing_enabled: settings.sms_marketing_enabled ?? false,
+          sms_win_back_enabled: settings.sms_win_back_enabled ?? false,
+          sms_win_back_days: settings.sms_win_back_days ?? 60,
+          sms_consent_text: settings.sms_consent_text ?? null,
+          sms_twilio_from: settings.sms_twilio_from ?? null,
           careers_enabled: settings.careers_enabled ?? false,
           careers_why_text: settings.careers_why_text ?? null,
           careers_retention_days: settings.careers_retention_days ?? 180,
           delivery_fee_cents: settings.delivery_fee_cents ?? 0,
           delivery_radius_meters: settings.delivery_radius_meters ?? null,
           delivery_postal_codes: this.formatDeliveryPostalCodesForForm(settings.delivery_postal_codes),
+          delivery_auto_assign_enabled: !!settings.delivery_auto_assign_enabled,
           latitude: settings.latitude ?? null,
           longitude: settings.longitude ?? null,
           location_radius_meters: settings.location_radius_meters ?? 100,
@@ -6512,6 +6739,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
     updateData.post_visit_thank_you_email_enabled =
       this.formData.post_visit_thank_you_email_enabled ?? false;
     updateData.daily_owner_digest_enabled = this.formData.daily_owner_digest_enabled ?? false;
+    updateData.delivery_auto_assign_enabled =
+      this.formData.delivery_auto_assign_enabled ?? false;
     updateData.daily_owner_digest_send_time =
       (this.formData.daily_owner_digest_send_time || '07:00').trim() || '07:00';
     updateData.daily_owner_digest_include_unpaid =
@@ -6524,6 +6753,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
     updateData.guest_birthday_capture_enabled = this.formData.guest_birthday_capture_enabled ?? true;
     updateData.guest_birthday_marketing_enabled = this.formData.guest_birthday_marketing_enabled ?? false;
     updateData.guest_birthday_consent_text = (this.formData.guest_birthday_consent_text || '').trim() || null;
+    updateData.sms_marketing_enabled = this.formData.sms_marketing_enabled ?? false;
+    updateData.sms_win_back_enabled = this.formData.sms_win_back_enabled ?? false;
+    updateData.sms_win_back_days = Number(this.formData.sms_win_back_days) || 60;
+    updateData.sms_consent_text = (this.formData.sms_consent_text || '').trim() || null;
+    updateData.sms_twilio_from = (this.formData.sms_twilio_from || '').trim() || null;
+    updateData.public_layout_template =
+      this.formData.public_layout_template === 'storefront' ? 'storefront' : 'menu_first';
+    updateData.storefront_nav_about = this.formData.storefront_nav_about !== false;
+    updateData.storefront_nav_book = this.formData.storefront_nav_book !== false;
+    updateData.storefront_nav_waitlist = this.formData.storefront_nav_waitlist !== false;
     updateData.careers_enabled = !!this.formData.careers_enabled;
     updateData.careers_why_text = (this.formData.careers_why_text || '').trim() || null;
     updateData.careers_retention_days = Number(this.formData.careers_retention_days) || 180;
@@ -6574,12 +6813,22 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (updateData.stripe_secret_key === '') {
       delete updateData.stripe_secret_key;
     }
+    if (updateData.stripe_webhook_secret === '') {
+      delete updateData.stripe_webhook_secret;
+    }
     if (updateData.revolut_merchant_secret === '') {
       delete updateData.revolut_merchant_secret;
+    }
+    if (updateData.revolut_webhook_secret === '') {
+      delete updateData.revolut_webhook_secret;
     }
     if (updateData.smtp_password === '') {
       delete updateData.smtp_password;
     }
+    if (updateData.whatsapp_twilio_auth_token === '') {
+      delete updateData.whatsapp_twilio_auth_token;
+    }
+    delete (updateData as Record<string, unknown>)['whatsapp_twilio_auth_token_set'];
     if (updateData.fiscal_aeat_api_secret === '' || updateData.fiscal_aeat_api_secret == null) {
       delete updateData.fiscal_aeat_api_secret;
     }
@@ -6625,6 +6874,11 @@ export class SettingsComponent implements OnInit, OnDestroy {
           updatedSettings.waiter_floor_recent_orders_limit,
         );
         this.formData.custom_domain = updatedSettings.custom_domain || null;
+        this.formData.public_layout_template =
+          updatedSettings.public_layout_template === 'storefront' ? 'storefront' : 'menu_first';
+        this.formData.storefront_nav_about = updatedSettings.storefront_nav_about !== false;
+        this.formData.storefront_nav_book = updatedSettings.storefront_nav_book !== false;
+        this.formData.storefront_nav_waitlist = updatedSettings.storefront_nav_waitlist !== false;
         this.customDomainVerifyError.set(null);
         this.loadOnboardingChecklist();
         this.success.set('Settings saved successfully!');

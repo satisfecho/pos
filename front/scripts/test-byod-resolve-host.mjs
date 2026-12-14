@@ -20,7 +20,25 @@ async function main() {
     throw new Error(`platform landing not ok: ${landing.status}`);
   }
 
-  console.log('PASS byod resolve-host smoke (platform 404 + landing ok)');
+  const tenants = await fetch(`${BASE}/api/public/tenants`);
+  if (!tenants.ok) {
+    throw new Error(`public tenants not ok: ${tenants.status}`);
+  }
+  const list = await tenants.json();
+  if (!Array.isArray(list) || !list.length) {
+    throw new Error('public tenants empty');
+  }
+  const row = list[0];
+  if (row.public_layout_template && row.public_layout_template !== 'menu_first' && row.public_layout_template !== 'storefront') {
+    throw new Error(`unexpected public_layout_template: ${row.public_layout_template}`);
+  }
+  const ref = encodeURIComponent(String(row.public_slug || row.id));
+  const site = await fetch(`${BASE}/site/${ref}`);
+  if (!site.ok) {
+    throw new Error(`storefront path not ok: ${site.status}`);
+  }
+
+  console.log('PASS byod resolve-host smoke (platform 404 + landing + storefront path ok)');
 }
 
 main().catch((err) => {

@@ -8,10 +8,22 @@ export const OFFLINE_IDB_NAME = 'pos_offline_v1';
 export const OFFLINE_IDB_STORE = 'menu_cache';
 export const OFFLINE_IDB_KEY = 'staff_menu';
 
+/** Slim open-table snapshot for offline add-item (#590). No card/fiscal data. */
+export interface OfflineOpenOrderCache {
+  order_id: number;
+  table_id: number;
+  table_name: string;
+  status: string;
+  fingerprint: string;
+  items_summary: { product_name: string; quantity: number }[];
+}
+
 export interface OfflineMenuCacheRecord {
   tenant_id: number | null;
   products: { id: number; name: string; price_cents: number }[];
   take_away_table: { id: number; name: string } | null;
+  /** Open dine-in / unpaid take-away tickets with active_order_id (#590). */
+  open_orders?: OfflineOpenOrderCache[];
   updated_at: string;
 }
 

@@ -50,3 +50,63 @@ export function shouldRedirectCustomDomainRoot(pathname: string): boolean {
   const p = (pathname || '/').split('?')[0] || '/';
   return p === '/' || p === '';
 }
+
+export type PublicHostResolution = {
+  tenant_id: number;
+  name?: string;
+  public_slug?: string | null;
+  custom_domain?: string | null;
+  public_menu_path?: string;
+  root_path?: string;
+  public_layout_template?: string | null;
+  storefront_nav_about?: boolean;
+  storefront_nav_book?: boolean;
+  storefront_nav_waitlist?: boolean;
+};
+
+function slugFromResolution(res: PublicHostResolution): string {
+  const slug = (res.public_slug || '').trim();
+  if (slug) return slug;
+  return String(res.tenant_id);
+}
+
+function isStorefrontTemplate(res: PublicHostResolution): boolean {
+  return (res.public_layout_template || '').trim().toLowerCase() === 'storefront';
+}
+
+/**
+ * Guest path rewrite on a **verified** custom Host (#595).
+ * Platform hosts never call this. Unverified hosts never resolve.
+ */
+export function customDomainGuestRedirect(
+  pathname: string,
+  res: PublicHostResolution,
+): string | null {
+  const p = (pathname || '/').split('?')[0] || '/';
+  const slug = slugFromResolution(res);
+  const menu = (res.public_menu_path || '').trim() || `/public-menu/${slug}`;
+  const root = (res.root_path || '').trim() || menu;
+  const storefront = isStorefrontTemplate(res);
+
+  if (p === '/' || p === '') {
+    return root.startsWith('/') ? root : menu;
+  }
+  // Never show Satisfecho marketing /about on a restaurant Host.
+  if (p === '/about' || p === '/about/') {
+    if (storefront && res.storefront_nav_about !== false) {
+      return `/site/${slug}/about`;
+    }
+    return menu;
+  }
+  if (storefront && (p === '/book' || p === '/book/') && res.storefront_nav_book !== false) {
+    return `/${slug}/book`;
+  }
+  if (
+    storefront &&
+    (p === '/waitlist' || p === '/waitlist/') &&
+    res.storefront_nav_waitlist !== false
+  ) {
+    return `/waitlist/${res.tenant_id}`;
+  }
+  return null;
+}

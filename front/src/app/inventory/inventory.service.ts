@@ -28,6 +28,11 @@ import {
     PurchaseOrderUpdate,
     PurchaseOrderStatus,
     ReceiveGoodsInput,
+    WarehouseTransfer,
+    WarehouseTransferCreate,
+    WarehouseTransferUpdate,
+    TransferStatus,
+    PickList,
     ProductRecipe,
     ProductRecipeUpdate,
     ProductCost,
@@ -210,6 +215,59 @@ export class InventoryService {
         return this.http.get(`${this.apiUrl}/purchase-orders/${id}/pdf`, {
             responseType: 'blob',
         });
+    }
+
+    getPurchaseOrderPickList(id: number): Observable<PickList> {
+        return this.http.get<PickList>(`${this.apiUrl}/purchase-orders/${id}/pick-list`);
+    }
+
+    // ============ WAREHOUSE TRANSFERS ============
+
+    getTransfers(options?: {
+        status?: TransferStatus;
+        limit?: number;
+        offset?: number;
+    }): Observable<WarehouseTransfer[]> {
+        let params = new HttpParams();
+        if (options?.status) params = params.set('status', options.status);
+        if (options?.limit) params = params.set('limit', String(options.limit));
+        if (options?.offset) params = params.set('offset', String(options.offset));
+        return this.http.get<WarehouseTransfer[]>(`${this.apiUrl}/transfers`, { params });
+    }
+
+    getTransfer(id: number): Observable<WarehouseTransfer> {
+        return this.http.get<WarehouseTransfer>(`${this.apiUrl}/transfers/${id}`);
+    }
+
+    createTransfer(payload: WarehouseTransferCreate): Observable<WarehouseTransfer> {
+        return this.http.post<WarehouseTransfer>(`${this.apiUrl}/transfers`, payload);
+    }
+
+    updateTransfer(id: number, updates: WarehouseTransferUpdate): Observable<WarehouseTransfer> {
+        return this.http.put<WarehouseTransfer>(`${this.apiUrl}/transfers/${id}`, updates);
+    }
+
+    shipTransfer(id: number): Observable<WarehouseTransfer> {
+        return this.http.post<WarehouseTransfer>(`${this.apiUrl}/transfers/${id}/ship`, {});
+    }
+
+    receiveTransfer(id: number): Observable<WarehouseTransfer> {
+        return this.http.post<WarehouseTransfer>(`${this.apiUrl}/transfers/${id}/receive`, {});
+    }
+
+    cancelTransfer(id: number): Observable<WarehouseTransfer> {
+        return this.http.post<WarehouseTransfer>(`${this.apiUrl}/transfers/${id}/cancel`, {});
+    }
+
+    getTransferPickList(id: number): Observable<PickList> {
+        return this.http.get<PickList>(`${this.apiUrl}/transfers/${id}/pick-list`);
+    }
+
+    updateTransferPickList(
+        id: number,
+        items: { transfer_item_id: number; quantity_picked: number }[]
+    ): Observable<PickList> {
+        return this.http.put<PickList>(`${this.apiUrl}/transfers/${id}/pick-list`, { items });
     }
 
     // ============ RECIPES ============

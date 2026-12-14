@@ -1,0 +1,124 @@
+// Warehouse transfers (#588)
+@use '../../../styles/breakpoints' as *;
+
+.code-cell {
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.settings-row {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  .hint {
+    margin: var(--space-2) 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: 0.875rem;
+  min-height: 44px;
+}
+
+.filters-bar {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.lines-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: var(--space-4) 0 var(--space-2);
+
+  h4 {
+    margin: 0;
+  }
+}
+
+.line-row {
+  align-items: flex-end;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+
+  .label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-1);
+  }
+}
+
+.pick-card {
+  margin-top: var(--space-5);
+}
+
+.pick-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-3);
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  margin-bottom: var(--space-2);
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  background: var(--color-border);
+  color: var(--color-text);
+
+  &.draft {
+    background: #e8eef5;
+  }
+  &.shipped {
+    background: #fff3cd;
+  }
+  &.received {
+    background: #d4edda;
+  }
+  &.cancelled {
+    background: #f8d7da;
+  }
+}
+
+@include for-phone-only {
+  .form-group-sm {
+    min-width: 100%;
+    flex: none;
+  }
+}

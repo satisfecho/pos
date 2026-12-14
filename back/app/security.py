@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from contextvars import ContextVar
 from typing import Annotated
+from uuid import uuid4
 
 import bcrypt
 from fastapi import Depends, HTTPException, status, Request
@@ -8,9 +9,10 @@ from fastapi.security import OAuth2PasswordBearer
 from fastapi.security.utils import get_authorization_scheme_param
 from jose import JWTError, jwt
 from sqlmodel import Session, select
+from starlette.responses import Response
 
 from .db import get_session
-from .models import User, Tenant, UserRole, Provider, Customer
+from .models import User, Tenant, UserRole, Provider, Customer, RefreshTokenFamily
 from .settings import settings
 
 # Context variable to store the current tenant_id for the request
@@ -109,10 +111,23 @@ def create_otp_pending_token(data: dict) -> str:
     return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
 
+def create_customer_otp_pending_token(data: dict) -> str:
+    """Short-lived JWT after customer password check; not a session cookie (#583)."""
+    to_encode = data.copy()
+    to_encode.update(
+        {
+            "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+            "type": "customer_otp_pending",
+        }
+    )
+    return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
+
+
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """
     Create a refresh token with longer expiry and 'refresh' type.
     Uses separate secret key for additional security.
+    Callers that persist a family should pass family_id and jti (see issue_refresh_token).
     """
     to_encode = data.copy()
     if expires_delta:
@@ -124,6 +139,185 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None) -> 
         to_encode, settings.refresh_secret_key, algorithm=settings.algorithm
     )
     return encoded_jwt
+
+
+def set_access_cookie(response: Response, access_token: str) -> None:
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        path="/",
+        max_age=settings.access_token_expire_minutes * 60,
+    )
+
+
+def set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        path="/",
+        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
+    )
+
+
+def _refresh_credentials_exception() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid refresh token",
+    )
+
+
+def _refresh_expires_delta() -> timedelta:
+    return timedelta(days=settings.refresh_token_expire_days)
+
+
+def issue_refresh_token(session: Session, user: User, token_data: dict) -> str:
+    """Mint a new refresh family for this login and return the JWT (do not log it)."""
+    family_id = str(uuid4())
+    jti = str(uuid4())
+    expires_delta = _refresh_expires_delta()
+    expire = datetime.now(timezone.utc) + expires_delta
+    payload = {
+        "sub": token_data.get("sub", user.email),
+        "tenant_id": token_data.get("tenant_id", user.tenant_id),
+        "provider_id": token_data.get("provider_id", getattr(user, "provider_id", None)),
+        "token_version": token_data.get("token_version", user.token_version),
+        "is_platform_operator": token_data.get(
+            "is_platform_operator", user.role == UserRole.platform_operator
+        ),
+        "family_id": family_id,
+        "jti": jti,
+    }
+    raw = create_refresh_token(payload, expires_delta=expires_delta)
+    now = datetime.now(timezone.utc)
+    session.add(
+        RefreshTokenFamily(
+            id=family_id,
+            user_id=user.id,
+            current_jti=jti,
+            expires_at=expire,
+            created_at=now,
+            updated_at=now,
+        )
+    )
+    session.commit()
+    return raw
+
+
+def revoke_all_refresh_families(session: Session, user_id: int | None) -> None:
+    """Mark every live family for the user as revoked (password change / global kill)."""
+    if user_id is None:
+        return
+    now = datetime.now(timezone.utc)
+    rows = session.exec(
+        select(RefreshTokenFamily).where(
+            RefreshTokenFamily.user_id == user_id,
+            RefreshTokenFamily.revoked_at.is_(None),
+        )
+    ).all()
+    for row in rows:
+        row.revoked_at = now
+        row.updated_at = now
+        session.add(row)
+
+
+def revoke_refresh_family_from_raw(session: Session, refresh_token: str | None) -> None:
+    """Logout: revoke the family in the cookie. Ignores invalid JWT. Does not log the token."""
+    if not refresh_token:
+        return
+    try:
+        payload = jwt.decode(
+            refresh_token, settings.refresh_secret_key, algorithms=[settings.algorithm]
+        )
+    except JWTError:
+        return
+    family_id = payload.get("family_id")
+    if not family_id:
+        return
+    family = session.get(RefreshTokenFamily, family_id)
+    if family is None or family.revoked_at is not None:
+        return
+    now = datetime.now(timezone.utc)
+    family.revoked_at = now
+    family.updated_at = now
+    session.add(family)
+    session.commit()
+
+
+def _revoke_family(session: Session, family: RefreshTokenFamily) -> None:
+    now = datetime.now(timezone.utc)
+    family.revoked_at = now
+    family.updated_at = now
+    session.add(family)
+    session.commit()
+
+
+def rotate_refresh_token(session: Session, refresh_token: str) -> tuple[User, str]:
+    """
+    Validate the presented refresh JWT, rotate to a new jti in the same family,
+    and return (user, new_raw_jwt). Reuse of a spent jti revokes the family.
+    """
+    credentials_exception = _refresh_credentials_exception()
+    if not refresh_token:
+        raise credentials_exception
+    try:
+        payload = jwt.decode(
+            refresh_token, settings.refresh_secret_key, algorithms=[settings.algorithm]
+        )
+    except JWTError:
+        raise credentials_exception
+    if payload.get("type") != "refresh":
+        raise credentials_exception
+    user = _user_from_payload(session, payload)
+    if user is None:
+        raise credentials_exception
+
+    family_id = payload.get("family_id")
+    jti = payload.get("jti")
+    token_data = {
+        "sub": user.email,
+        "tenant_id": user.tenant_id,
+        "provider_id": getattr(user, "provider_id", None),
+        "token_version": user.token_version,
+        "is_platform_operator": user.role == UserRole.platform_operator,
+    }
+    if not family_id or not jti:
+        return user, issue_refresh_token(session, user, token_data)
+
+    family = session.get(RefreshTokenFamily, family_id)
+    now = datetime.now(timezone.utc)
+    if family is None or family.user_id != user.id:
+        raise credentials_exception
+    if family.revoked_at is not None:
+        raise credentials_exception
+    expires_at = family.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < now:
+        _revoke_family(session, family)
+        raise credentials_exception
+    if family.current_jti != jti:
+        _revoke_family(session, family)
+        raise credentials_exception
+
+    new_jti = str(uuid4())
+    expires_delta = _refresh_expires_delta()
+    expire = now + expires_delta
+    family.current_jti = new_jti
+    family.expires_at = expire
+    family.updated_at = now
+    session.add(family)
+    session.commit()
+    raw = create_refresh_token(
+        {**token_data, "family_id": family_id, "jti": new_jti},
+        expires_delta=expires_delta,
+    )
+    return user, raw
 
 
 async def get_token_from_cookie(
@@ -244,19 +438,23 @@ def decode_otp_pending_token(token: str) -> dict:
     return payload
 
 
+def decode_customer_otp_pending_token(token: str) -> dict:
+    """Decode customer MFA pending token. Distinct from staff otp_pending (#583)."""
+    payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+    if payload.get("type") != "customer_otp_pending":
+        raise JWTError("Invalid token type")
+    return payload
+
+
 def validate_refresh_token(refresh_token: str, session: Session) -> User:
     """
     Validate a refresh token and return the associated user.
     Raises HTTPException if token is invalid, expired, or revoked.
+    Does not rotate; POST /refresh uses rotate_refresh_token.
     """
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid refresh token",
-    )
-    
+    credentials_exception = _refresh_credentials_exception()
     if not refresh_token:
         raise credentials_exception
-    
     try:
         payload = jwt.decode(
             refresh_token, settings.refresh_secret_key, algorithms=[settings.algorithm]
@@ -266,6 +464,17 @@ def validate_refresh_token(refresh_token: str, session: Session) -> User:
         user = _user_from_payload(session, payload)
         if user is None:
             raise credentials_exception
+        family_id = payload.get("family_id")
+        jti = payload.get("jti")
+        if family_id and jti:
+            family = session.get(RefreshTokenFamily, family_id)
+            if (
+                family is None
+                or family.user_id != user.id
+                or family.revoked_at is not None
+                or family.current_jti != jti
+            ):
+                raise credentials_exception
         return user
     except JWTError:
         raise credentials_exception

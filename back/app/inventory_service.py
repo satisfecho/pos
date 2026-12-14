@@ -24,9 +24,13 @@ from .inventory_models import (
     PurchaseOrderItem,
     PurchaseOrderStatus,
     TransactionType,
+    TransferStatus,
     UnitOfMeasure,
     Warehouse,
     WarehouseStock,
+    WarehouseTransfer,
+    WarehouseTransferItem,
+    WarehouseTransferItemCreate,
     convert_units,
     get_unit_type,
 )
@@ -41,6 +45,43 @@ class InsufficientStockError(Exception):
         super().__init__(
             f"Low stock warning for {item_name}: needed {required}, available {available}"
         )
+
+
+class NegativeStockNotAllowedError(Exception):
+    """Raised when an operation would drive warehouse stock below zero and tenant forbids it."""
+    def __init__(self, item_name: str, warehouse_name: str, required: Decimal, available: Decimal):
+        self.item_name = item_name
+        self.warehouse_name = warehouse_name
+        self.required = required
+        self.available = available
+        super().__init__(
+            f"Insufficient stock for {item_name} at {warehouse_name}: "
+            f"needed {required}, available {available}"
+        )
+
+
+def tenant_allows_negative_stock(session: Session, tenant_id: int) -> bool:
+    """Return tenant.inventory_allow_negative_stock (default False)."""
+    tenant = session.get(models.Tenant, tenant_id)
+    if not tenant:
+        return False
+    return bool(getattr(tenant, "inventory_allow_negative_stock", False))
+
+
+def get_warehouse_stock_qty(
+    session: Session,
+    warehouse_id: int,
+    inventory_item_id: int,
+) -> Decimal:
+    """Current quantity at a warehouse for an item (0 if no row)."""
+    row = session.exec(
+        select(WarehouseStock)
+        .where(WarehouseStock.warehouse_id == warehouse_id)
+        .where(WarehouseStock.inventory_item_id == inventory_item_id)
+    ).first()
+    if not row or row.quantity is None:
+        return Decimal("0")
+    return Decimal(str(row.quantity))
 
 
 def get_or_create_default_warehouse(session: Session, tenant_id: int) -> Warehouse:
@@ -478,6 +519,7 @@ def adjust_stock(
     """
     Manual stock adjustment (add, subtract, or record waste).
     Attributed to warehouse_id (or the tenant default).
+    Blocks warehouse qty below zero unless tenant.inventory_allow_negative_stock.
     """
     warehouse = resolve_warehouse(session, inventory_item.tenant_id, warehouse_id)
 
@@ -491,6 +533,16 @@ def adjust_stock(
         warehouse_delta = quantity_in_base
     elif adjustment_type in (TransactionType.adjustment_subtract, TransactionType.waste):
         # Subtraction or waste
+        available = get_warehouse_stock_qty(session, warehouse.id, inventory_item.id)
+        if quantity_in_base > available and not tenant_allows_negative_stock(
+            session, inventory_item.tenant_id
+        ):
+            raise NegativeStockNotAllowedError(
+                inventory_item.name or inventory_item.sku,
+                warehouse.name,
+                quantity_in_base,
+                available,
+            )
         new_quantity = inventory_item.current_quantity - quantity_in_base
         transaction_quantity = -quantity_in_base  # Negative
         warehouse_delta = -quantity_in_base
@@ -528,6 +580,365 @@ def adjust_stock(
     session.add(transaction)
     
     return transaction
+
+
+def generate_transfer_number(session: Session, tenant_id: int) -> str:
+    """Generate unique transfer number: TR-YYYYMMDD-XXXX"""
+    today = datetime.now(timezone.utc).strftime("%Y%m%d")
+    prefix = f"TR-{today}-"
+
+    statement = (
+        select(WarehouseTransfer)
+        .where(WarehouseTransfer.tenant_id == tenant_id)
+        .where(WarehouseTransfer.transfer_number.startswith(prefix))
+        .order_by(WarehouseTransfer.transfer_number.desc())
+    )
+    last = session.exec(statement).first()
+    if last:
+        try:
+            last_seq = int(last.transfer_number.split("-")[-1])
+            next_seq = last_seq + 1
+        except ValueError:
+            next_seq = 1
+    else:
+        next_seq = 1
+    return f"{prefix}{next_seq:04d}"
+
+
+def _replace_transfer_items(
+    session: Session,
+    transfer: WarehouseTransfer,
+    items: list[WarehouseTransferItemCreate],
+    tenant_id: int,
+) -> None:
+    """Replace all lines on a draft transfer."""
+    existing = list(
+        session.exec(
+            select(WarehouseTransferItem).where(
+                WarehouseTransferItem.transfer_id == transfer.id
+            )
+        ).all()
+    )
+    for row in existing:
+        session.delete(row)
+    session.flush()
+
+    for line in items:
+        qty = Decimal(str(line.quantity))
+        if qty <= 0:
+            raise ValueError("Transfer line quantity must be positive")
+        inv_item = session.get(InventoryItem, line.inventory_item_id)
+        if not inv_item or inv_item.tenant_id != tenant_id or inv_item.is_deleted:
+            raise ValueError(f"Inventory item {line.inventory_item_id} not found")
+        session.add(
+            WarehouseTransferItem(
+                transfer_id=transfer.id,
+                inventory_item_id=inv_item.id,
+                quantity=qty,
+                unit=line.unit,
+                quantity_picked=Decimal("0"),
+            )
+        )
+
+
+def create_warehouse_transfer(
+    session: Session,
+    *,
+    tenant_id: int,
+    from_warehouse_id: int,
+    to_warehouse_id: int,
+    items: list[WarehouseTransferItemCreate],
+    created_by_id: int,
+    notes: str | None = None,
+) -> WarehouseTransfer:
+    """Create a draft same-tenant warehouse transfer."""
+    if from_warehouse_id == to_warehouse_id:
+        raise ValueError("Source and destination warehouses must differ")
+    if not items:
+        raise ValueError("Transfer requires at least one line item")
+
+    from_wh = resolve_warehouse(session, tenant_id, from_warehouse_id)
+    to_wh = resolve_warehouse(session, tenant_id, to_warehouse_id)
+
+    transfer = WarehouseTransfer(
+        tenant_id=tenant_id,
+        transfer_number=generate_transfer_number(session, tenant_id),
+        status=TransferStatus.draft,
+        from_warehouse_id=from_wh.id,
+        to_warehouse_id=to_wh.id,
+        notes=notes,
+        created_by_id=created_by_id,
+    )
+    session.add(transfer)
+    session.flush()
+    _replace_transfer_items(session, transfer, items, tenant_id)
+    session.flush()
+    return transfer
+
+
+def update_warehouse_transfer(
+    session: Session,
+    transfer: WarehouseTransfer,
+    *,
+    from_warehouse_id: int | None = None,
+    to_warehouse_id: int | None = None,
+    notes: str | None = None,
+    items: list[WarehouseTransferItemCreate] | None = None,
+    notes_set: bool = False,
+) -> WarehouseTransfer:
+    """Update a draft transfer. notes_set distinguishes omit vs clear."""
+    if transfer.status != TransferStatus.draft:
+        raise ValueError("Can only update transfers in draft status")
+
+    tenant_id = transfer.tenant_id
+    if from_warehouse_id is not None:
+        transfer.from_warehouse_id = resolve_warehouse(
+            session, tenant_id, from_warehouse_id
+        ).id
+    if to_warehouse_id is not None:
+        transfer.to_warehouse_id = resolve_warehouse(
+            session, tenant_id, to_warehouse_id
+        ).id
+    if transfer.from_warehouse_id == transfer.to_warehouse_id:
+        raise ValueError("Source and destination warehouses must differ")
+    if notes_set:
+        transfer.notes = notes
+    if items is not None:
+        if not items:
+            raise ValueError("Transfer requires at least one line item")
+        _replace_transfer_items(session, transfer, items, tenant_id)
+
+    transfer.updated_at = datetime.now(timezone.utc)
+    session.add(transfer)
+    session.flush()
+    return transfer
+
+
+def ship_warehouse_transfer(
+    session: Session,
+    transfer: WarehouseTransfer,
+    created_by_id: int | None = None,
+) -> WarehouseTransfer:
+    """
+    Ship a draft transfer: deduct source warehouse_stock, write transfer_out txs.
+    Does not change inventory_item.current_quantity (in-transit until receive).
+    """
+    if transfer.status != TransferStatus.draft:
+        raise ValueError("Only draft transfers can be shipped")
+
+    lines = list(
+        session.exec(
+            select(WarehouseTransferItem).where(
+                WarehouseTransferItem.transfer_id == transfer.id
+            )
+        ).all()
+    )
+    if not lines:
+        raise ValueError("Transfer has no line items")
+
+    from_wh = resolve_warehouse(session, transfer.tenant_id, transfer.from_warehouse_id)
+    allow_neg = tenant_allows_negative_stock(session, transfer.tenant_id)
+
+    for line in lines:
+        inv_item = session.get(InventoryItem, line.inventory_item_id)
+        if not inv_item or inv_item.tenant_id != transfer.tenant_id:
+            raise ValueError(f"Inventory item {line.inventory_item_id} not found")
+        qty_base = convert_to_base_unit(line.quantity, line.unit, inv_item)
+        available = get_warehouse_stock_qty(session, from_wh.id, inv_item.id)
+        if qty_base > available and not allow_neg:
+            raise NegativeStockNotAllowedError(
+                inv_item.name or inv_item.sku,
+                from_wh.name,
+                qty_base,
+                available,
+            )
+        adjust_warehouse_stock(
+            session,
+            tenant_id=transfer.tenant_id,
+            warehouse_id=from_wh.id,
+            inventory_item_id=inv_item.id,
+            delta=-qty_base,
+        )
+        session.add(
+            InventoryTransaction(
+                tenant_id=transfer.tenant_id,
+                inventory_item_id=inv_item.id,
+                batch_id=None,
+                warehouse_id=from_wh.id,
+                transaction_type=TransactionType.transfer_out,
+                quantity=-qty_base,
+                unit=inv_item.unit,
+                unit_cost_cents=inv_item.average_cost_cents,
+                total_cost_cents=int(qty_base * inv_item.average_cost_cents),
+                balance_after=inv_item.current_quantity,
+                notes=f"Transfer {transfer.transfer_number} shipped",
+                created_by_id=created_by_id,
+            )
+        )
+
+    transfer.status = TransferStatus.shipped
+    transfer.shipped_at = datetime.now(timezone.utc)
+    transfer.updated_at = datetime.now(timezone.utc)
+    session.add(transfer)
+    session.flush()
+    return transfer
+
+
+def receive_warehouse_transfer(
+    session: Session,
+    transfer: WarehouseTransfer,
+    created_by_id: int | None = None,
+) -> WarehouseTransfer:
+    """
+    Receive a shipped transfer: add destination warehouse_stock, write transfer_in txs.
+    Tenant-wide current_quantity stays unchanged.
+    """
+    if transfer.status != TransferStatus.shipped:
+        raise ValueError("Only shipped transfers can be received")
+
+    lines = list(
+        session.exec(
+            select(WarehouseTransferItem).where(
+                WarehouseTransferItem.transfer_id == transfer.id
+            )
+        ).all()
+    )
+    to_wh = resolve_warehouse(session, transfer.tenant_id, transfer.to_warehouse_id)
+
+    for line in lines:
+        inv_item = session.get(InventoryItem, line.inventory_item_id)
+        if not inv_item or inv_item.tenant_id != transfer.tenant_id:
+            raise ValueError(f"Inventory item {line.inventory_item_id} not found")
+        qty_base = convert_to_base_unit(line.quantity, line.unit, inv_item)
+        adjust_warehouse_stock(
+            session,
+            tenant_id=transfer.tenant_id,
+            warehouse_id=to_wh.id,
+            inventory_item_id=inv_item.id,
+            delta=qty_base,
+        )
+        session.add(
+            InventoryTransaction(
+                tenant_id=transfer.tenant_id,
+                inventory_item_id=inv_item.id,
+                batch_id=None,
+                warehouse_id=to_wh.id,
+                transaction_type=TransactionType.transfer_in,
+                quantity=qty_base,
+                unit=inv_item.unit,
+                unit_cost_cents=inv_item.average_cost_cents,
+                total_cost_cents=int(qty_base * inv_item.average_cost_cents),
+                balance_after=inv_item.current_quantity,
+                notes=f"Transfer {transfer.transfer_number} received",
+                created_by_id=created_by_id,
+            )
+        )
+
+    transfer.status = TransferStatus.received
+    transfer.received_at = datetime.now(timezone.utc)
+    transfer.updated_at = datetime.now(timezone.utc)
+    session.add(transfer)
+    session.flush()
+    return transfer
+
+
+def cancel_warehouse_transfer(session: Session, transfer: WarehouseTransfer) -> WarehouseTransfer:
+    """Cancel a draft transfer."""
+    if transfer.status != TransferStatus.draft:
+        raise ValueError("Only draft transfers can be cancelled")
+    transfer.status = TransferStatus.cancelled
+    transfer.updated_at = datetime.now(timezone.utc)
+    session.add(transfer)
+    session.flush()
+    return transfer
+
+
+def build_transfer_pick_list(session: Session, transfer: WarehouseTransfer) -> dict:
+    """Thin WMS pick list for a warehouse transfer."""
+    from_wh = session.get(Warehouse, transfer.from_warehouse_id)
+    to_wh = session.get(Warehouse, transfer.to_warehouse_id)
+    lines = []
+    for item in transfer.items:
+        inv = session.get(InventoryItem, item.inventory_item_id)
+        available = get_warehouse_stock_qty(
+            session, transfer.from_warehouse_id, item.inventory_item_id
+        )
+        lines.append({
+            "transfer_item_id": item.id,
+            "inventory_item_id": item.inventory_item_id,
+            "sku": inv.sku if inv else None,
+            "name": inv.name if inv else None,
+            "quantity": float(item.quantity),
+            "quantity_picked": float(item.quantity_picked or 0),
+            "unit": item.unit.value if hasattr(item.unit, "value") else str(item.unit),
+            "available_at_source": float(available),
+            "warehouse_id": transfer.from_warehouse_id,
+            "warehouse_name": from_wh.name if from_wh else None,
+        })
+    return {
+        "kind": "transfer",
+        "transfer_id": transfer.id,
+        "transfer_number": transfer.transfer_number,
+        "status": transfer.status.value,
+        "from_warehouse_id": transfer.from_warehouse_id,
+        "from_warehouse_name": from_wh.name if from_wh else None,
+        "to_warehouse_id": transfer.to_warehouse_id,
+        "to_warehouse_name": to_wh.name if to_wh else None,
+        "lines": lines,
+    }
+
+
+def build_po_receive_pick_list(session: Session, purchase_order: PurchaseOrder) -> dict:
+    """Thin WMS pick/put-away list for remaining PO receive qty."""
+    lines = []
+    for po_item in purchase_order.items:
+        remaining = po_item.quantity_ordered - (po_item.quantity_received or Decimal("0"))
+        if remaining <= 0:
+            continue
+        inv = session.get(InventoryItem, po_item.inventory_item_id)
+        lines.append({
+            "purchase_order_item_id": po_item.id,
+            "inventory_item_id": po_item.inventory_item_id,
+            "sku": inv.sku if inv else None,
+            "name": inv.name if inv else None,
+            "quantity": float(remaining),
+            "quantity_ordered": float(po_item.quantity_ordered),
+            "quantity_received": float(po_item.quantity_received or 0),
+            "unit": po_item.unit.value if hasattr(po_item.unit, "value") else str(po_item.unit),
+        })
+    return {
+        "kind": "purchase_order_receive",
+        "purchase_order_id": purchase_order.id,
+        "order_number": purchase_order.order_number,
+        "status": purchase_order.status.value,
+        "lines": lines,
+    }
+
+
+def update_transfer_picked_quantities(
+    session: Session,
+    transfer: WarehouseTransfer,
+    updates: list[tuple[int, Decimal]],
+) -> WarehouseTransfer:
+    """Set quantity_picked on transfer lines (draft or shipped)."""
+    if transfer.status not in (TransferStatus.draft, TransferStatus.shipped):
+        raise ValueError("Can only update pick list on draft or shipped transfers")
+    by_id = {item.id: item for item in transfer.items}
+    for item_id, qty_picked in updates:
+        item = by_id.get(item_id)
+        if not item:
+            raise ValueError(f"Transfer line {item_id} not found")
+        qty = Decimal(str(qty_picked))
+        if qty < 0:
+            raise ValueError("quantity_picked cannot be negative")
+        if qty > item.quantity:
+            raise ValueError("quantity_picked cannot exceed transfer quantity")
+        item.quantity_picked = qty
+        session.add(item)
+    transfer.updated_at = datetime.now(timezone.utc)
+    session.add(transfer)
+    session.flush()
+    return transfer
 
 
 def calculate_product_cost(

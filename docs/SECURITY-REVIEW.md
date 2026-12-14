@@ -51,11 +51,11 @@ The app mounted `StaticFiles` on `/uploads` over the entire `uploads/` tree. Sta
 | JWT algorithm | HS256 from settings; no `alg=none` path. |
 | Cookie flags | `httponly=True`, `samesite=lax`, `secure` when `PRODUCTION`. |
 | CSRF | Same-origin SPA + `SameSite=Lax` reduces cross-site cookie use on POST from third-party sites. For future cross-site embeds, evaluate CSRF tokens or `SameSite=strict` for sensitive mutations. |
-| `/users/me` | Uses `get_current_user_optional` - returns `null` for anonymous (no credential leak). |
+| `/users/me` | Uses `get_current_user_optional` - returns `null` for anonymous (no 401). Authenticated body is `UserResponse` (id, email, full_name, role, tenant_id, provider_id). Password hash, OTP secret, email-verify hash, and digest unsubscribe token are excluded from the table model (`exclude=True`) and are not in this schema. |
 | `/ws-token` | Returns bearer token for WebSocket upgrade; same-origin + CORS limits cross-site reads of the response body. |
 | Password reset | Raw token hashed (SHA-256) in DB; generic API messages to reduce enumeration; rate limits on reset endpoints (`back/app/main.py`). |
-| OTP | `otp_pending` JWT type; TOTP verify with window 1. **Recovery codes (#400):** 8 single-use codes (`XXXX-XXXX`); SHA-256 hashes in `user_otp_recovery_code`; plaintext returned once on enable/regenerate; accepted on `POST /token/otp` as alternative to TOTP; do not log full codes. **Enforce staff 2FA (#481):** `tenant.require_staff_otp` (default off); owner/admin enable only after own OTP is on; staff without OTP get `otp_enrollment_required` (API whitelist + `/account/security`); disable blocked when enforced - use `POST /users/me/otp/reset`. See `docs/0101-enforce-staff-2fa.md`. |
-| Refresh token | **No rotation:** same refresh JWT valid until expiry; compromise window is `REFRESH_TOKEN_EXPIRE_DAYS`. Consider refresh rotation + reuse detection for higher assurance. |
+| OTP | `otp_pending` JWT type; TOTP verify with window 1. **Recovery codes (#400):** 8 single-use codes (`XXXX-XXXX`); SHA-256 hashes in `user_otp_recovery_code`; plaintext returned once on enable/regenerate; accepted on `POST /token/otp` as alternative to TOTP; do not log full codes. **Enforce staff 2FA (#481):** `tenant.require_staff_otp` (default off); owner/admin enable only after own OTP is on; staff without OTP get `otp_enrollment_required` (API whitelist + `/account/security`); disable blocked when enforced - use `POST /users/me/otp/reset`. See `docs/0101-enforce-staff-2fa.md`. **Customer portal MFA (#583):** secrets on `Customer` (`otp_secret` excluded from `/customer/me`); `customer_otp_pending` JWT; hashed codes in `customer_otp_recovery_code`; `POST /customer/mfa/verify` (TOTP or unused recovery). Staff pending tokens are not accepted. See `docs/0122-customer-portal-mfa.md`. |
+| Refresh token | **Rotation + reuse detection (#597):** each login mints a `refresh_token_family` row; `POST /refresh` issues a new refresh JWT (`jti`) and persists it as `current_jti`. Presenting a spent jti in that family revokes the family (other devices keep their own families). Cookies stay `HttpOnly`, `SameSite=lax`, `secure` when `PRODUCTION`. `User.token_version` still globally invalidates JWTs (password change). Regression: `back/tests/test_refresh_token_rotation.py`. |
 
 ## 3. Multi-tenant IDOR (sampled)
 
@@ -71,7 +71,7 @@ The app mounted `StaticFiles` on `/uploads` over the entire `uploads/` tree. Sta
 | Area | Notes |
 |------|--------|
 | Table PIN / menu | Documented in `docs/0009-table-pin-security.md`. Table token is unique; PIN is 4-digit - rate-limit menu/order endpoints in production (`RATE_LIMIT_*`). |
-| Guest payments (Stripe / Revolut) | **Still no inbound Stripe/Revolut payment webhooks** in-repo. Confirmation uses `PaymentIntent.retrieve` / Revolut API with **tenant-scoped secret** (platform keys as optional fallback) and checks metadata amount/order (`main.py`). Read PaymentIntent metadata via `_stripe_metadata_get` (stripe-python 16+ `StripeObject` has no `.get` - #427). Guest pay endpoints require **exactly one** of `table_token` or `public_order_token` + matching `order_id`. **Line quantity:** `OrderItemCreate.quantity` requires `ge=1` (#440 / GHSA-hm8g-49xv-2j5m) so guest create/merge cannot shrink payable totals; payment intents use server-side quantities. Tests: `back/tests/test_payment_security.py`. |
+| Guest payments (Stripe / Revolut) | **Inbound signed webhooks** `POST /public/webhooks/stripe/{tenant_id}` and `POST /public/webhooks/revolut/{tenant_id}` ([#596](https://github.com/satisfecho/pos/issues/596)) verify tenant-scoped signing secrets (`Tenant.stripe_webhook_secret` / `revolut_webhook_secret`) with platform `STRIPE_WEBHOOK_SECRET` / `REVOLUT_WEBHOOK_SECRET` fallback - **not** `SAAS_STRIPE_WEBHOOK_SECRET` / `POST /saas/webhook`. Handlers mark paid only when amount, currency, and order id/metadata match the server-side order; duplicate events are idempotent. Browser `confirm-payment` / `confirm-revolut-payment` remain a retrieve fast path with the same settle rules. Unsigned or bad signatures → 400. Do not log raw webhook bodies. Read PaymentIntent metadata via `stripe_metadata_get` (stripe-python 16+ `StripeObject` has no `.get` - #427). Guest pay endpoints require **exactly one** of `table_token` or `public_order_token` + matching `order_id`. **Line quantity:** `OrderItemCreate.quantity` requires `ge=1` (#440 / GHSA-hm8g-49xv-2j5m) so guest create/merge cannot shrink payable totals; payment intents use server-side quantities. Tests: `back/tests/test_payment_security.py`. |
 | Public waiting list | **Create:** `POST /public/tenants/{tenant_id}/waiting-list` - unauthenticated; tenant-scoped. Accepts guest **PII** (name, E.164 phone) + party size; stores client IP/UA on the entry. **Rate-limited** separately: `RATE_LIMIT_WAITING_LIST_PER_HOUR` (default **10/hour/IP**) - see `docs/0020-rate-limiting-production.md`. No public token / status page (staff contact the guest; staff APIs use `reservation:read` / `reservation:write`). Feature guide: `docs/0011-table-reservation-user-guide.md`. |
 | Public Satisfecho Delivery | **Create:** `POST /public/tenants/{tenant_id}/satisfecho-delivery` - unauthenticated; **rate-limited** (`@public_menu_ip_limit`, same bucket as public menu - see `docs/0020-rate-limiting-production.md`). Requires address + E.164 phone. **Item IDs (#304):** each line `product_id` may be a tenant-scoped public-menu **`TenantProduct.id`** (resolved to the linked `Product` via `delivery_order_service`) or a legacy **`Product.id`**; both paths require `tenant_id` match - cross-tenant IDs must not resolve. On create, validates **postal and/or radius** coverage (`validate_delivery_coverage`); **delivery fee** is snapshotted on the order from tenant settings. Returns signed `public_order_token` (**24h** - pay + track) and payment hints (`stripe_publishable_key`, `revolut_configured` - publishable only). Kitchen/inventory notify is **deferred until payment succeeds**. **Config (no secrets):** `GET /public/tenants/{tenant_id}/satisfecho-delivery-config` - fee + coverage hints; same IP rate limit. **Track:** `GET /public/orders/{order_id}/delivery-status?public_order_token=` - token-gated coarse status only (no maps); same IP rate limit. Staff create (`POST /orders/satisfecho-delivery`) is authenticated and notifies immediately. Feature doc: `docs/0053-satisfecho-delivery-order-channel.md`. Tests: `back/tests/test_public_satisfecho_delivery.py` (incl. `test_public_create_accepts_tenant_product_menu_ids` for #304). |
 | Delivery marketplace webhooks | `POST /public/webhooks/delivery/{webhook_token}` - **inbound** marketplace ingest (not a payment webhook). Auth is the **per-integration URL token** (`webhook_ingest_token`); unknown token → 404. Resolves one `DeliveryMarketplaceIntegration` → that row’s `tenant_id` only (no cross-tenant create). Rate-limited with the public-menu IP bucket. Adapter parse is stub-oriented until provider signatures exist - treat token secrecy + TLS + rate limit as the current control plane. Event logs store summaries/keys, not raw secrets. |
@@ -91,14 +91,15 @@ The app mounted `StaticFiles` on `/uploads` over the entire `uploads/` tree. Sta
 - **Webhook token = capability:** Anyone with the ingest URL can post orders into that integration until provider request signatures are added. Rotate tokens if leaked; keep integrations disabled when unused.
 - **Courier PII:** Couriers on a tenant can see open delivery address/phone for Available + Mine - intentional; staff should only grant the courier role to trusted drivers.
 - **SaaS webhook ops:** `POST /saas/webhook` verifies Stripe signatures (`SAAS_STRIPE_WEBHOOK_SECRET`). Keep `SAAS_PAYWALL_ENABLED=false` until platform keys, webhook endpoint, and ops runbook are ready in the target environment.
-- **Shared Stripe env vars:** Platform `STRIPE_*` serve both optional guest-payment fallback and SaaS Checkout - do not log them; separate live keys from tenant guest keys in production when possible.
+- **Guest payment webhook ops:** Point each restaurant Stripe/Revolut account at `/api/public/webhooks/stripe/{tenant_id}` and `/api/public/webhooks/revolut/{tenant_id}` with that tenant’s signing secret in Settings. Shared demo Stripe may use platform `STRIPE_WEBHOOK_SECRET`. Do not reuse `SAAS_STRIPE_WEBHOOK_SECRET` for guest events.
+- **Shared Stripe env vars:** Platform `STRIPE_*` serve both optional guest-payment fallback and SaaS Checkout - do not log them; separate live keys from tenant guest keys in production when possible. Guest webhook signing secrets are stored on `Tenant` (masked in Settings API).
 
 ## 5. Injection, SSRF, file handling
 
 - **SQL:** Prefer SQLModel/ORM; migrations use raw SQL (offline). Grep for ad-hoc `text(` when changing data access.
 - **HTML / print:** Staff contract merge escapes placeholder values with `html.escape` (`staff_contract_template_merge.py`). Template HTML is trusted admin content.
 - **Uploads:** Image routes validate type/size; contract PDF max size enforced in `staff_contract_routes.py`.
-- **SSRF:** Review any new feature that fetches user-supplied URLs server-side (allowlist + timeout).
+- **SSRF:** Review any new feature that fetches user-supplied URLs server-side (allowlist + timeout). **BYOD HTTP ownership (#581):** `POST /tenant/settings/custom-domain/verify` may GET `https://<saved-hostname>/.well-known/satisfecho-domain-verification` (HTTP fallback). The hostname is DNS-resolved first; the fetch is refused if any address is non-public (loopback, RFC1918, CGNAT, link-local / metadata-style, IPv6 unique-local, multicast, reserved). The TCP connection is pinned to a resolved public IP with SNI/Host of the original name. Redirects are not followed. Timeouts stay short. Response bodies and challenge tokens are not logged. DNS TXT remains the preferred proof. Tests: `back/tests/test_tenant_custom_domain.py`.
 
 ## 6. Secrets, config, logging
 
@@ -126,6 +127,8 @@ pip install pip-audit && pip-audit -r back/requirements.txt
 
 ## Related docs and rules
 
+- `SECURITY.md` (GitHub security policy: how to report)
+- `docs/0114-security-program.md` (policy + 016 police + CI scanners)
 - `docs/0009-table-pin-security.md`
 - `docs/0011-table-reservation-user-guide.md` (public waiting list)
 - `docs/0020-rate-limiting-production.md` (public menu / delivery / webhook / waiting-list buckets)
@@ -136,12 +139,14 @@ pip install pip-audit && pip-audit -r back/requirements.txt
 - `.cursor/rules/security-untrusted-input-no-exfiltration.mdc`
 - `docs/0077-agent-untrusted-github-input.md` (untrusted GitHub input; no host or credential details)
 - `AGENTS.md` (secrets, tenant boundaries)
-- `config.env.example` (`SAAS_*`, platform `STRIPE_*`)
+- `config.env.example` (`SAAS_*`, platform `STRIPE_*`, `STRIPE_WEBHOOK_SECRET`, `REVOLUT_WEBHOOK_SECRET`)
 
 ## Change log
 
 | Date | Action |
 |------|--------|
+| 2026-12-13 | Guest Stripe/Revolut **payment** webhooks (#596): signed `POST /public/webhooks/stripe/{tenant_id}` and `/public/webhooks/revolut/{tenant_id}`; tenant-scoped secrets; confirm-retrieve remains fast path; `/saas/webhook` unchanged. Tests: `test_payment_security.py`. |
+| 2026-12-13 | Security program: root `SECURITY.md`, agent **016**, Dependabot / CodeQL / audit CI. See `docs/0114-security-program.md`. |
 | 2026-10-05 | Reject placeholder `SECRET_KEY` / `REFRESH_SECRET_KEY` when `PRODUCTION=true` (#423); `test_secret_key_production.py`. |
 | 2026-10-05 | API docs hardening (#422): unmount `/docs` `/redoc` `/openapi.json` when `PRODUCTION=true` unless `ENABLE_API_DOCS`; `test_api_docs_production.py`. |
 | 2026-10-05 | Tenant logo SVG (#419): sanitize on upload; nosniff / attachment / CSP on SVG serve; `test_tenant_logo_svg.py`. |

@@ -11,6 +11,10 @@ The **kitchen display** is a dedicated full-screen view for the kitchen: large, 
 - **URL:** `/kitchen` (e.g. `http://localhost:4202/kitchen`); bar route `/bar` uses the same component with a beverage/station filter.
 - **Access:** Same as Orders - authenticated users with order access (owner, admin, kitchen, bartender, waiter, receptionist). Route protected by `authGuard` and `orderAccessGuard`.
 
+## Waiter floor is not a second KDS
+
+The Waiter floor (`/waiter`) shows a compact kitchen/bar/orders strip with ready / held / open-check / payment cues (tap a cue to select the table). **Prep work stays on fullscreen `/kitchen` and `/bar`** (mark ready, course fire, Call pickup). The floor strip does not replace those displays. Staff can open Kitchen or Bar from the strip header and from the Waiter floor overflow menu. See [`docs/0116-waiter-floor-design.md`](0116-waiter-floor-design.md).
+
 ## Features
 
 - **Full-screen layout** - No sidebar; header with title, “Back to orders” link, sound toggle, fullscreen, timer settings, and last-refresh time.

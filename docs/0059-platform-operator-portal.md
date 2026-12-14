@@ -37,7 +37,7 @@ Operator users live in the same `User` table with `role=platform_operator`, `ten
 |--------|-----|
 | Operator login | `/platform/login` |
 | Operator dashboard | `/platform` |
-| Platform settings (support WhatsApp) | `/platform/settings` |
+| Platform settings (support WhatsApp + activation emails) | `/platform/settings` |
 | Monthly feature digest | `/platform/feature-digest` |
 | Tenant detail | `/platform/tenants/{tenantId}` |
 | Guest menu (review) | `/public-menu/{tenantId}` |
@@ -65,10 +65,12 @@ All endpoints require a JWT from login with `?scope=platform`.
 | `GET`/`PUT` | `/platform/feature-digest/settings` | Platform SMTP + digest locale (default `en`). |
 | `GET` | `/platform/feature-digest/audience` | Count of subscribed verified owners. |
 | `GET`/`POST` | `/platform/feature-digest/campaigns` | List / queue a monthly feature digest send. |
+| `GET`/`PUT` | `/platform/activation-notifications/settings` | Opt-in activation + daily usage email toggles (#600). |
 
 Successful logins (all scopes) append a row to `login_event` for operator metrics.
 
 Monthly feature digest details: [0093-platform-feature-digest.md](0093-platform-feature-digest.md).
+Activation notifications: [0123-platform-activation-notifications.md](0123-platform-activation-notifications.md).
 
 ---
 

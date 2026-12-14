@@ -28,7 +28,7 @@ Baseline audit (empty SPA shell before prerender): `docs/seo-audit-baseline.md`.
 | JS-off CI helper (#505) | `npm run test:seo-js-off` (serves dist + STRICT_404 smoke + exhaustive sitemap crawl). GHA: `.github/workflows/seo-js-off.yml` |
 | Exhaustive sitemap crawl (#516) | `npm run test:seo-sitemap` (every `<loc>` en\|de\|es). Also run from `test:seo-js-off` |
 | Core Web Vitals notes (#516) | [0117-seo-core-web-vitals.md](0117-seo-core-web-vitals.md) - PSI / CrUX procedure + dated snapshot (no ranking claims) |
-| Marketing home LCP/CLS fix (#565) | Lab mobile Performance 56 (LCP 5.9s, CLS 0.594) on satisfecho.de 2026-12-06 - improve track |
+| Marketing home LCP/CLS (#565, remeasure #599) | 2026-12-06 baseline Performance 56 (LCP 5.9 s, CLS 0.594). Production lab 2026-12-13: Performance 93, LCP 3.1 s, CLS 0. See [0117-seo-core-web-vitals.md](0117-seo-core-web-vitals.md). |
 
 Note: Angular `ng serve` serves `/llms.txt` from `public/` but often **404s** on `/.well-known/*` (dot directories). Production nginx aliases `/.well-known/llms.txt` to the same `llms.txt` file.
 

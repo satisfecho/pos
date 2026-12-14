@@ -8,10 +8,11 @@ import { OfflineServiceWorkerService } from './services/offline-service-worker.s
 import { DishReadyAlertService } from './services/dish-ready-alert.service';
 import { ApiService } from './services/api.service';
 import {
+  customDomainGuestRedirect,
   isPlatformHost,
-  shouldRedirectCustomDomainRoot,
   stripHostPort,
 } from './shared/custom-domain-host';
+import { CustomDomainContext } from './services/custom-domain-context.service';
 import { environment } from '../environments/environment';
 
 @Component({
@@ -34,6 +35,7 @@ export class App implements OnInit, OnDestroy {
   private offlineSw = inject(OfflineServiceWorkerService);
   private dishReadyAlerts = inject(DishReadyAlertService);
   private api = inject(ApiService);
+  private customDomain = inject(CustomDomainContext);
 
   ngOnInit() {
     this.seo.start();
@@ -44,7 +46,7 @@ export class App implements OnInit, OnDestroy {
     this.offlineSw.register();
     // Floor dish-ready sound/vibrate on any staff route (#496).
     this.dishReadyAlerts.start();
-    // BYOD (#570): custom Host on `/` → that tenant's public menu.
+    // BYOD (#570/#595): verified custom Host → public menu or storefront.
     this.maybeRedirectCustomDomainRoot();
 
     // Set initial favicon based on current route
@@ -60,26 +62,25 @@ export class App implements OnInit, OnDestroy {
       });
   }
 
-  /** When guests open a configured custom domain at `/`, land on the public menu. */
+  /** When guests open a verified custom domain, land on menu or storefront (#595). */
   private maybeRedirectCustomDomainRoot(): void {
     const host = stripHostPort(window.location.host || '');
     if (isPlatformHost(host)) {
+      this.customDomain.clear();
       return;
     }
     const path = window.location.pathname || '/';
-    if (!shouldRedirectCustomDomainRoot(path)) {
-      return;
-    }
     this.api.resolvePublicHost(host).subscribe({
       next: (res) => {
-        const target = (res.public_menu_path || '').trim();
-        if (!target || !target.startsWith('/')) {
+        this.customDomain.applyResolution(res, host);
+        const target = customDomainGuestRedirect(path, res);
+        if (!target || !target.startsWith('/') || target === path) {
           return;
         }
         void this.router.navigateByUrl(target, { replaceUrl: true });
       },
       error: () => {
-        // Unknown Host: leave marketing / 404 behaviour as-is.
+        this.customDomain.clear();
       },
     });
   }

@@ -101,7 +101,11 @@
     "CAPTCHA_INVALID": "Проверката за сигурност не бе успешна. Опитайте нов код.",
     "STRICT_MUST_PAY_REQUIRED": "This order must be paid before you can continue. Collect payment or ask an owner/admin to override.",
     "EMAIL_DOMAIN_NOT_ALLOWED": "Този имейл домейн не е разрешен за регистрация.",
-    "CSV_CELL_ERROR": "CSV грешка на ред {{row}}, колона \"{{column}}\": {{reason}}. Поправете клетката и прегледайте отново."
+    "CSV_CELL_ERROR": "CSV грешка на ред {{row}}, колона \"{{column}}\": {{reason}}. Поправете клетката и прегледайте отново.",
+    "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Потвърдете имейла си, за да заявите данъчна фактура.",
+    "CUSTOMER_FISCAL_DISABLED": "Този ресторант няма конфигурирано данъчно фактуриране.",
+    "CUSTOMER_INVOICE_NOT_READY": "Поръчката трябва да е платена или завършена, преди да заявите данъчна фактура.",
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Няма данъчна фактура за тази поръчка."
   },
   "NAV": {
     "HOME": "Начало",
@@ -137,7 +141,8 @@
     "GROUP_CATALOG_TOGGLE": "Разгъване или свиване на Каталог и инвентар",
     "CUSTOMER_DISPLAY": "Клиентски дисплей",
     "CAREERS": "Careers",
-    "WAITER_FLOOR": "План за сервитьор"
+    "WAITER_FLOOR": "План за сервитьор",
+    "TRANSFERS": "Трансфери"
   },
   "PUBLIC_GUEST_NAV": {
     "ARIA": "Страници на ресторанта",
@@ -147,7 +152,9 @@
     "DELIVERY": "Доставка",
     "LOYALTY": "Лоялност",
     "FEEDBACK": "Отзив",
-    "CAREERS": "Careers"
+    "CAREERS": "Careers",
+    "HOME": "Начало",
+    "ABOUT": "За нас"
   },
   "STAFF_FLOW": {
     "TOOLBAR_ARIA": "Навигация за персонал",
@@ -1171,7 +1178,17 @@
     "COMBINE_SUCCESS": "Обединено в поръчка #{{id}}. Отворете Плати сега.",
     "COMBINE_FAILED": "Неуспешно обединяване на поръчките на масата",
     "PRINT_POPUP_BLOCKED": "Разрешете изскачащите прозорци, за да отпечатате фактурата, и опитайте отново.",
-    "PRINT_BRIDGE_ALSO_SENT": "Също поставено на опашката на печатния агент."
+    "PRINT_BRIDGE_ALSO_SENT": "Също поставено на опашката на печатния агент.",
+    "COURIER_OVERRIDE_HINT": "Manual courier selection always overrides auto-assign.",
+    "REPLACE_ITEM": "Замени артикул",
+    "REPLACE_WITH_PRODUCT": "Замени с продукт",
+    "ITEM_REPLACED": "Артикулът е заменен успешно",
+    "FAILED_TO_REPLACE_ITEM": "Неуспешна замяна на артикул",
+    "IMPORT_CSV": "Import CSV",
+    "IMPORT_CSV_TITLE": "Import historical orders from CSV",
+    "IMPORT_CSV_LEDE": "Preview every order before saving. Imports create paid history only (no live fiscal numbers, no open table cutover). Re-import with the same external_ref is skipped.",
+    "IMPORT_CSV_HINT": "One row per line item. Required: external_ref, ordered_at, product_name, quantity. Price via unit_price or unit_price_cents (else product catalog price). Optional: table, customer_name, payment_method, notes, billing_customer_email.",
+    "IMPORT_CSV_PLACEHOLDER": "external_ref,ordered_at,table,product_name,quantity,unit_price\nLEGACY-1001,2024-06-15T20:15:00Z,T01,Paella,2,12.50"
   },
   "CUSTOMERS": {
     "TITLE": "Клиенти (фактура)",
@@ -1716,7 +1733,8 @@
     "MONTH_09": "Септември",
     "MONTH_10": "Октомври",
     "MONTH_11": "Ноември",
-    "MONTH_12": "Декември"
+    "MONTH_12": "Декември",
+    "SMS_CONSENT_DEFAULT": "Съгласявам се да получавам маркетингови SMS от този ресторант (отписване по всяко време)."
   },
   "FEEDBACK": {
     "TITLE": "Как мина посещението ви?",
@@ -2273,9 +2291,13 @@
     "STRIPE_SECRET_KEY": "Таен ключ на Stripe (Stripe Secret Key)",
     "STRIPE_SECRET_PLACEHOLDER": "sk_test_... или празно за запазване на текущото",
     "STRIPE_SECRET_HINT": "Таен ключ на Stripe (започва с sk_test_ или sk_live_). Празно = запазва текущата стойност.",
+    "STRIPE_WEBHOOK_SECRET": "Таен ключ за подпис на Stripe webhook",
+    "STRIPE_WEBHOOK_SECRET_HINT": "От Stripe Dashboard - Webhooks (whsec_…). Endpoint: /api/public/webhooks/stripe/{tenant id}. Празно = запазва текущия. Платформеният STRIPE_WEBHOOK_SECRET е демо резерв.",
     "REVOLUT_INTEGRATION": "Интеграция на Revolut",
     "REVOLUT_MERCHANT_SECRET": "Revolut Merchant API Secret",
     "REVOLUT_MERCHANT_SECRET_HINT": "Таен ключ от Revolut Business. Празно = запазва текущия. Включва „Плати с Revolut“ в клиентското меню.",
+    "REVOLUT_WEBHOOK_SECRET": "Таен ключ за подпис на Revolut webhook",
+    "REVOLUT_WEBHOOK_SECRET_HINT": "Таен ключ за Revolut Merchant webhooks. URL: /api/public/webhooks/revolut/{tenant id}. Празно = запазва текущия. Платформеният REVOLUT_WEBHOOK_SECRET е демо резерв.",
     "FISCAL_INVOICING_TITLE": "Fiscal invoicing (Spain / VeriFactu preparation)",
     "FISCAL_INVOICING_DESC": "When enabled (test), printing a Factura issues a server fiscal record with hash chain, AEAT ValidarQR URL, and sandbox submit. Live mode stays locked until certified middleware is configured.",
     "FISCAL_MODE": "Fiscal mode",
@@ -2421,6 +2443,17 @@
     "EMAIL_FROM_NAME": "От име",
     "EMAIL_FROM_PLACEHOLDER": "напр. името на ресторанта ви",
     "EMAIL_FROM_NAME_HINT": "Оставете празно, за да се използва търговското наименование като подател.",
+    "WHATSAPP_REMINDER_TITLE": "WhatsApp напомняния (Twilio)",
+    "WHATSAPP_REMINDER_SUBTITLE": "По избор Twilio акаунт на ресторанта и шаблон, одобрен от Meta. Оставете празно, за да се използва платформената Twilio конфигурация.",
+    "WHATSAPP_TWILIO_HINT": "Това е каналът за изпращане на напомняния (Изпрати напомняне и 24ч/2ч heartbeat). Не е бутонът WhatsApp на публичната страница за резервации (той използва номера в Контакт).",
+    "WHATSAPP_CONTENT_SID": "ID на одобрен шаблон (ContentSid)",
+    "WHATSAPP_CONTENT_SID_PLACEHOLDER": "HX…",
+    "WHATSAPP_CONTENT_SID_HINT": "Twilio ContentSid за шаблон, одобрен от Meta. Променливи: 1 име, 2 ресторант, 3 дата, 4 час, 5 гости, 6 URL за преглед/отказ. Празно = свободен текст (sandbox).",
+    "WHATSAPP_TWILIO_ACCOUNT_SID": "Twilio Account SID",
+    "WHATSAPP_TWILIO_AUTH_TOKEN": "Twilio Auth Token",
+    "WHATSAPP_TWILIO_AUTH_TOKEN_PLACEHOLDER": "Оставете празно, за да останете актуални",
+    "WHATSAPP_TWILIO_FROM": "WhatsApp номер за изпращане",
+    "WHATSAPP_TWILIO_FROM_PLACEHOLDER": "+14155238886",
     "RESERVATION_CONFIRMATION_EMAIL_TITLE": "Имейл за потвърждение на резервацията",
     "RESERVATION_CONFIRMATION_EMAIL_DESC": "Пишете имейла в обикновен текст. Стойностите с позволено име в двойни фигурни скоби (напр. customer_name). Само те се попълват — без код или скриптове. Празно = вграденият текст по подразбиране.",
     "RESERVATION_CONFIRMATION_SUBJECT": "Тема",
@@ -2865,7 +2898,32 @@
     "CUSTOM_DOMAIN_HTTP_FILE": "Или сервирайте този път на hostname",
     "CUSTOM_DOMAIN_HTTP_BODY": "със съдържание",
     "CUSTOM_DOMAIN_VERIFY_BTN": "Провери собственост",
-    "CUSTOM_DOMAIN_VERIFYING": "Проверка…"
+    "CUSTOM_DOMAIN_VERIFYING": "Проверка…",
+    "PUBLIC_LAYOUT_TEMPLATE": "Публичен изглед на вашия домейн",
+    "PUBLIC_LAYOUT_TEMPLATE_HINT": "Важи само след потвърден собствен домейн. По подразбиране менюто е първо. Витрината добавя начална страница с опционални За нас, Резервация и Лист на чакащи. Маркетингът на satisfecho.de не се променя.",
+    "PUBLIC_LAYOUT_MENU_FIRST": "Меню първо (по подразбиране)",
+    "PUBLIC_LAYOUT_STOREFRONT": "Проста витрина с навигация",
+    "STOREFRONT_NAV_HINT": "Изберете допълнителните страници в навигацията на потвърдения домейн.",
+    "STOREFRONT_NAV_ABOUT": "Страница За нас (описание на ресторанта)",
+    "STOREFRONT_NAV_BOOK": "Резервирай маса",
+    "STOREFRONT_NAV_WAITLIST": "Лист на чакащи",
+    "DELIVERY_AUTO_ASSIGN": "Auto-assign courier",
+    "DELIVERY_AUTO_ASSIGN_HINT": "When enabled, staff creates and paid public deliveries without a courier get the least-busy courier on this restaurant. Staff can always change or clear the courier afterward.",
+    "DELIVERY_MAP_HINT": "Staff and courier order views show an OpenStreetMap embed when restaurant or drop-off coordinates are available. No paid map API key is required. Public track stays status-only (no map).",
+    "SMS_MARKETING": "SMS маркетинг (връщане)",
+    "SMS_MARKETING_DESC": "Събирайте SMS съгласие във формата за резервация и по желание изпращайте win-back SMS след N дни без посещение. Използва Twilio (същият акаунт като WhatsApp напомнянията).",
+    "SMS_MARKETING_ENABLED": "Показвай SMS маркетингово съгласие в публичната резервация",
+    "SMS_MARKETING_ENABLED_HINT": "По подразбиране изключено. Гостите с opt-in могат да получат win-back SMS, ако тригерът е включен.",
+    "SMS_CONSENT_TEXT": "Текст за SMS съгласие (GDPR)",
+    "SMS_CONSENT_PLACEHOLDER": "Можем да изпращаме понякога оферти по SMS…",
+    "SMS_CONSENT_HINT": "До отметката на /book. Празно = стандартен превод.",
+    "SMS_WIN_BACK_ENABLED": "Изпращай win-back SMS след неактивност",
+    "SMS_WIN_BACK_ENABLED_HINT": "Един SMS на тих период след приключено посещение или платенa поръчка. Изисква TWILIO_SMS_FROM (или From на tenant) и съгласие.",
+    "SMS_WIN_BACK_DAYS": "Дни без посещение преди win-back SMS",
+    "SMS_WIN_BACK_DAYS_HINT": "По подразбиране 60. Позволен диапазон 14–365.",
+    "SMS_TWILIO_FROM": "SMS From номер (Twilio)",
+    "SMS_TWILIO_FROM_PLACEHOLDER": "+14155552671",
+    "SMS_TWILIO_FROM_HINT": "По избор. Презаписва TWILIO_SMS_FROM. Използва tenant WhatsApp Twilio данни ако са пълни, иначе платформени TWILIO_*."
   },
   "PAYMENTS": {
     "PAYMENT": "Плащане:",
@@ -3067,7 +3125,10 @@
       "STATUS_APPROVED": "Одобрена",
       "STATUS_PARTIALLY_RECEIVED": "Частично получено",
       "STATUS_RECEIVED": "Received",
-      "STATUS_CANCELLED": "Отказано"
+      "STATUS_CANCELLED": "Отказано",
+      "PICK_LIST": "Списък за прием",
+      "REMAINING": "Remaining",
+      "PICK_LIST_EMPTY": "Nothing left to receive"
     },
     "DASHBOARD": {
       "TITLE": "Табло за управление на наличностите",
@@ -3167,6 +3228,35 @@
       "FAILED_TO_CREATE": "Failed to create",
       "FAILED_TO_UPDATE": "Failed to update",
       "FAILED_TO_DELETE": "Delete failed"
+    },
+    "TRANSFERS": {
+      "TITLE": "Warehouse transfers",
+      "CREATE": "New transfer",
+      "NEW_TRANSFER": "New warehouse transfer",
+      "LOADING": "Loading transfers...",
+      "NO_TRANSFERS": "No transfers yet",
+      "NO_TRANSFERS_DESC": "Move stock between warehouses with draft → ship → receive.",
+      "NUMBER": "Transfer #",
+      "FROM": "From",
+      "TO": "To",
+      "STATUS": "Status",
+      "LINES": "Lines",
+      "ADD_LINE": "Add line",
+      "ALL_STATUSES": "All statuses",
+      "BACK": "Back to transfers",
+      "SHIP": "Ship",
+      "RECEIVE": "Receive",
+      "PICK_LIST": "Pick list",
+      "SAVE_PICKED": "Save picked qty",
+      "PICKED": "Picked",
+      "TO_PICK": "To pick",
+      "AVAILABLE": "Available at source",
+      "ALLOW_NEGATIVE": "Allow negative warehouse stock",
+      "ALLOW_NEGATIVE_HINT": "Off by default. When on, shipping or adjusting can drive a location below zero.",
+      "STATUS_DRAFT": "Draft",
+      "STATUS_SHIPPED": "Shipped",
+      "STATUS_RECEIVED": "Received",
+      "STATUS_CANCELLED": "Cancelled"
     }
   },
   "CONTRACTS": {
@@ -3528,7 +3618,30 @@
     "BANNER_PENDING": "{{count}} offline sale(s) waiting to sync…",
     "CACHE_UPDATED_AT": "Кеш на менюто: {{time}}",
     "CACHE_STALE_HINT": "Кешът може да е остарял. Цените се проверяват отново на сървъра при синхронизация.",
-    "CANNOT_SELL_OFFLINE": "Офлайн продажба не е възможна: няма кеширани продукти или Take Away маса. Свържете се и обновете кеша."
+    "CANNOT_SELL_OFFLINE": "Офлайн продажба не е възможна: няма кеширани продукти или Take Away маса. Свържете се и обновете кеша.",
+    "ADD_ITEM_TITLE": "Добави към отворена маса",
+    "ADD_ITEM_HINT": "Опашка продукт към вече отворена поръчка на маса офлайн. При синхрон, ако сървърната поръчка се е променила, ще видите конфликт - никога не презаписваме тихо.",
+    "OPEN_ORDER": "Отворена поръчка",
+    "SELECT_OPEN_ORDER": "Изберете отворена маса…",
+    "NO_OPEN_ORDERS": "Няма отворени поръчки на маси в кеша. Свържете се и обновете докато масите имат активни билети.",
+    "RECORD_ADD_ITEM": "Добави към поръчката",
+    "QUEUE_ADD_ITEM": "Опашка добавяне към поръчка",
+    "ENQUEUE_ADD_FAILED": "Неуспешно опашване на добавянето (нужна отворена поръчка + продуктов кеш).",
+    "QUEUED_ADD_ONLINE": "Добавянето е изпратено за синхрон.",
+    "QUEUED_ADD_OFFLINE": "Добавянето е в опашка - синхрон при връзка.",
+    "CONFLICT_COUNT": "{{count}} конфликт(а) при синхрон",
+    "CONFLICT_TITLE": "Конфликти при синхрон",
+    "CONFLICT_HINT": "Сървърната поръчка се е променила след опашването. Отхвърлете реда или го приложете върху текущото състояние.",
+    "CONFLICT_LOCAL": "В опашка",
+    "CONFLICT_SERVER": "Сървър сега",
+    "CONFLICT_DISCARD": "Отхвърли",
+    "CONFLICT_APPLY": "Приложи въпреки това",
+    "CONFLICT_DISCARDED": "Конфликтът е отхвърлен.",
+    "CONFLICT_APPLYING": "Прилагане на опашкания ред върху сървърната поръчка…",
+    "BANNER_CONFLICT": "{{count}} офлайн конфликт(а) при добавяне - прегледайте в Поръчки.",
+    "TIP_AMOUNT": "Бакшиш (в брой)",
+    "TIP_AMOUNT_PH": "0.00",
+    "TIP_CASH_ONLY_HINT": "По желание бакшиш в евро. Прилага се при синхрон на плащането в брой. Не е налично за отложена карта."
   },
   "LOYALTY_PUBLIC": {
     "TITLE": "Loyalty club",
@@ -3616,7 +3729,16 @@
     "COL_ID": "Order",
     "COL_STATUS": "Status",
     "COL_DATE": "Date",
-    "COL_CHANNEL": "Channel"
+    "COL_CHANNEL": "Channel",
+    "COL_INVOICE": "Данъчна фактура",
+    "INVOICE_DOWNLOAD": "Изтегляне",
+    "INVOICE_REQUEST": "Заяви фактура",
+    "INVOICE_BUSY": "Подготовка…",
+    "INVOICE_FISCAL_OFF": "Този ресторант няма конфигурирано данъчно фактуриране.",
+    "INVOICE_NOT_READY": "Налично след плащане на поръчката.",
+    "INVOICE_VERIFY_EMAIL": "Потвърдете имейла си, за да заявите данъчна фактура.",
+    "INVOICE_FAILED": "Данъчната фактура не можа да бъде подготвена.",
+    "INVOICE_HINT": "Данъчните фактури използват фискалните настройки на ресторанта. Без активна фискална фактура изтеглянето остава недостъпно."
   },
   "TALK": {
     "TITLE": "Talk to POS",
@@ -4001,7 +4123,9 @@
     "STOCK_TITLE": "Табло за наличности",
     "STOCK_DESC": "Нива и предупреждения за нисък запас",
     "REPORTS_TITLE": "Инвентарни отчети",
-    "REPORTS_DESC": "Оценка и движения на запас"
+    "REPORTS_DESC": "Оценка и движения на запас",
+    "TRANSFERS_TITLE": "Трансфери",
+    "TRANSFERS_DESC": "Преместване на склад между складове"
   },
   "CUSTOMER_DISPLAY": {
     "TITLE": "Вашата поръчка",
@@ -4134,7 +4258,8 @@
     "CONFIRMING": "Saving…",
     "EMPTY": "Paste or upload CSV first.",
     "PREVIEW_FAILED": "Could not preview CSV. Check columns and try again.",
-    "CONFIRM_FAILED": "Could not save import. Fix errors and try again."
+    "CONFIRM_FAILED": "Could not save import. Fix errors and try again.",
+    "SUMMARY_ORDERS": "{{valid}} of {{total}} orders ready ({{create}} new, {{skip}} already imported, {{invalid}} with errors)."
   },
   "ONBOARDING_CHECKLIST": {
     "TITLE": "Restaurant setup",
@@ -4152,7 +4277,7 @@
     "NAV": "Settings",
     "BACK": "Back to overview",
     "TITLE": "Platform settings",
-    "SUBTITLE": "Support contacts shown on the staff dashboard Need help? section.",
+    "SUBTITLE": "Support contacts and optional activation emails for platform operators.",
     "WHATSAPP_TITLE": "WhatsApp support contacts",
     "WHATSAPP_HINT": "Add one or more people (for example Yoel and Ralf). Each enabled contact becomes a WhatsApp button for restaurant staff.",
     "DISPLAY_NAME": "Name",
@@ -4164,7 +4289,24 @@
     "VALIDATION": "Each contact needs a name and WhatsApp number.",
     "SAVED": "Support contacts saved.",
     "SAVE_FAILED": "Could not save support contacts.",
-    "LOAD_FAILED": "Could not load platform settings. Please sign in again."
+    "LOAD_FAILED": "Could not load platform settings. Please sign in again.",
+    "ACTIVATION_TITLE": "Activation and usage notifications",
+    "ACTIVATION_HINT": "Opt-in emails when a restaurant hits early milestones (first menu item, table, public menu, order, staff). Tenant-level only - not people tracking. Default off. Uses platform SMTP from Feature digest settings (or global SMTP).",
+    "ACTIVATION_ENABLED": "Enable activation notifications",
+    "ACTIVATION_PRIMARY": "Primary recipient (PLATFORM_OPERATOR_EMAIL):",
+    "ACTIVATION_PRIMARY_UNSET": "not set",
+    "ACTIVATION_EXTRA_EMAILS": "Extra notify emails (comma-separated)",
+    "ACTIVATION_EXTRA_EMAILS_PLACEHOLDER": "ops@amvara.de, team@amvara.de",
+    "EVENT_FIRST_MENU": "First menu item created",
+    "EVENT_FIRST_TABLE": "First table created",
+    "EVENT_FIRST_QR": "First public menu / QR slug published",
+    "EVENT_FIRST_ORDER": "First order placed",
+    "EVENT_FIRST_STAFF": "First staff user invited",
+    "DAILY_SUMMARY_ENABLED": "Daily signup / login usage summary",
+    "DAILY_SUMMARY_TIME": "Send time (Europe/Madrid, HH:MM)",
+    "ACTIVATION_SAVE": "Save activation settings",
+    "ACTIVATION_SAVED": "Activation settings saved.",
+    "ACTIVATION_SAVE_FAILED": "Could not save activation settings."
   },
   "NEWS_PAGE": {
     "BADGE": "Продуктови новини",
@@ -4209,7 +4351,7 @@
     "COLLAPSE_STRIP": "Collapse",
     "EXPAND_STRIP": "Expand",
     "STRIP_TITLE": "Kitchen / bar / orders",
-    "STRIP_HINT": "Ready dishes, held courses, open checks, and payment cues",
+    "STRIP_HINT": "Cues only - not a kitchen or bar display. Ready dishes, held courses, open checks, and payments.",
     "STRIP_EMPTY": "Nothing waiting right now.",
     "STRIP_READY": "Ready",
     "STRIP_HELD": "Held",
@@ -4315,5 +4457,27 @@
     "FREEING": "Освобождаване…",
     "FREE_NOW_OK": "Масата е освободена",
     "FREE_NOW_FAIL": "Масата не можа да бъде освободена"
+  },
+  "CUSTOMER_MFA": {
+    "TITLE": "Двуфакторна автентикация",
+    "HINT": "След потвърден имейл можете да добавите приложение за автентикация. По избор.",
+    "VERIFY_EMAIL_FIRST": "Потвърдете имейла преди да включите двуфакторна автентикация.",
+    "SETUP_BUTTON": "Включи двуфакторна автентикация",
+    "DISABLE_PASSWORD": "Въведете паролата, за да изключите двуфакторната автентикация"
+  },
+  "PUBLIC_STOREFRONT": {
+    "LOADING": "Зареждане…",
+    "NOT_FOUND": "Ресторантът не е намерен.",
+    "VIEW_MENU": "Виж менюто",
+    "CTA_BOOK": "Резервирай маса",
+    "CTA_WAITLIST": "Лист на чакащи",
+    "ABOUT_TITLE": "За нас",
+    "ABOUT_EMPTY": "Този ресторант още няма описание."
+  },
+  "DELIVERY_MAP": {
+    "TITLE": "Delivery map",
+    "OPEN_OSM": "Open in OpenStreetMap",
+    "OPEN_PICKUP": "Open pickup in OpenStreetMap",
+    "OPEN_DROPOFF": "Open drop-off in OpenStreetMap"
   }
 }

@@ -28,8 +28,10 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
+import { DeliveryMapEmbedComponent } from '../shared/delivery-map-embed.component';
 import { OfflineCashSaleComponent } from './offline-cash-sale.component';
 import { OrderPaymentModalComponent } from './order-payment-modal.component';
+import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { intlLocaleFromTranslate } from '../shared/intl-locale';
 import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
@@ -54,12 +56,17 @@ ModuleRegistry.registerModules([
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent],
+  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent, DeliveryMapEmbedComponent, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>
             <h1>{{ 'ORDERS.TITLE' | translate }}</h1>
             <div class="page-header-actions">
+              @if (canDeleteOrder()) {
+                <button type="button" class="btn btn-ghost" (click)="csvImportOpen.set(true)" data-testid="orders-import-csv">
+                  {{ 'ORDERS.IMPORT_CSV' | translate }}
+                </button>
+              }
               @if (canUpdateStatus()) {
                 <button type="button" class="btn btn-primary" (click)="openCreateDeliveryModal()">
                   {{ 'ORDERS.NEW_DELIVERY_ORDER' | translate }}
@@ -73,6 +80,18 @@ ModuleRegistry.registerModules([
               </button>
             </div>
         </app-staff-pos-page-header>
+
+        @if (csvImportOpen()) {
+          <app-migration-csv-import
+            kind="orders"
+            titleKey="ORDERS.IMPORT_CSV_TITLE"
+            ledeKey="ORDERS.IMPORT_CSV_LEDE"
+            hintKey="ORDERS.IMPORT_CSV_HINT"
+            placeholderKey="ORDERS.IMPORT_CSV_PLACEHOLDER"
+            (closed)="csvImportOpen.set(false)"
+            (imported)="onOrdersCsvImported()"
+          />
+        }
 
         <div class="content">
           @if (canMarkPaid() && canUpdateStatus()) {
@@ -1032,10 +1051,42 @@ ModuleRegistry.registerModules([
                           <button type="button" class="btn btn-sm btn-secondary" (click)="toggleModifierEdit(item)">
                             {{ modifierEditItemId === item.id ? ('COMMON.CANCEL' | translate) : ('ORDERS.MODIFIERS' | translate) }}
                           </button>
+                          @if (canReplaceEditItem(order, item)) {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-secondary"
+                              (click)="toggleReplaceEdit(item)"
+                              data-testid="orders-replace-item"
+                            >
+                              {{ replaceEditItemId === item.id ? ('COMMON.CANCEL' | translate) : ('ORDERS.REPLACE_ITEM' | translate) }}
+                            </button>
+                          }
                           <button type="button" class="btn btn-sm btn-remove-item" (click)="removeEditItem(order.id, item.id!, item.status ?? 'pending')" [title]="'ORDERS.REMOVE_ITEM' | translate">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                           </button>
                         </div>
+                        @if (replaceEditItemId === item.id) {
+                          <div class="replace-edit-fields" data-testid="orders-replace-item-panel">
+                            <label class="modifier-label">{{ 'ORDERS.REPLACE_WITH_PRODUCT' | translate }}</label>
+                            <div class="add-items-row">
+                              <select class="form-select" [(ngModel)]="replaceProductId" [name]="'replace-prod-' + item.id">
+                                <option [ngValue]="null">{{ 'COMMON.SELECT' | translate }}</option>
+                                @for (p of editOrderTenantProducts(); track p.id) {
+                                  <option [ngValue]="p.id">{{ p.name }} — {{ formatPrice(p.price_cents) }}</option>
+                                }
+                              </select>
+                              <button
+                                type="button"
+                                class="btn btn-primary btn-sm"
+                                (click)="confirmReplaceEditItem(order.id, item)"
+                                [disabled]="!replaceProductId || replacingItem()"
+                                data-testid="orders-replace-item-confirm"
+                              >
+                                {{ replacingItem() ? ('COMMON.LOADING' | translate) : ('ORDERS.REPLACE_ITEM' | translate) }}
+                              </button>
+                            </div>
+                          </div>
+                        }
                         @if (modifierEditItemId === item.id) {
                           <div class="modifier-edit-fields">
                             <label class="modifier-label">{{ 'ORDERS.LINE_MODIFIERS_REMOVE' | translate }}</label>
@@ -1234,7 +1285,12 @@ ModuleRegistry.registerModules([
                       <option [ngValue]="c.id">{{ c.full_name || c.email }}</option>
                     }
                   </select>
+                  <p class="hint">{{ 'ORDERS.COURIER_OVERRIDE_HINT' | translate }}</p>
                 </div>
+                <app-delivery-map-embed
+                  [delivery]="editDeliveryMapPoint()"
+                  [pickup]="editDeliveryPickupPoint()"
+                />
               </div>
               <div class="modal-actions">
                 <button type="button" class="btn btn-secondary" (click)="closeEditDeliveryModal()">{{ 'COMMON.CANCEL' | translate }}</button>
@@ -2512,6 +2568,12 @@ export class OrdersComponent implements OnInit, OnDestroy {
   canCancelOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:cancel'));
   canRemoveItem = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:remove_item'));
   canDeleteOrder = computed(() => this.permissions.hasPermission(this.api.getCurrentUser(), 'order:delete'));
+  csvImportOpen = signal(false);
+
+  onOrdersCsvImported(): void {
+    this.csvImportOpen.set(false);
+    this.loadOrders();
+  }
 
   /** Paid/completed orders affect Reports; unpaid cleanup still uses canDeleteOrder. */
   orderAffectsReports(order: Order): boolean {
@@ -2581,6 +2643,33 @@ export class OrdersComponent implements OnInit, OnDestroy {
   deliveryDraftItems: { product_id: number; name: string; quantity: number }[] = [];
   deliveryAddProductId: number | null = null;
   deliveryAddQuantity = 1;
+
+  editDeliveryMapPoint = computed(() => {
+    const o = this.editDeliveryOrder();
+    if (
+      o?.delivery_latitude == null ||
+      o?.delivery_longitude == null ||
+      !Number.isFinite(o.delivery_latitude) ||
+      !Number.isFinite(o.delivery_longitude)
+    ) {
+      return null;
+    }
+    return { lat: o.delivery_latitude, lon: o.delivery_longitude };
+  });
+
+  editDeliveryPickupPoint = computed(() => {
+    const o = this.editDeliveryOrder();
+    if (
+      o?.restaurant_latitude == null ||
+      o?.restaurant_longitude == null ||
+      !Number.isFinite(o.restaurant_latitude) ||
+      !Number.isFinite(o.restaurant_longitude)
+    ) {
+      return null;
+    }
+    return { lat: o.restaurant_latitude, lon: o.restaurant_longitude };
+  });
+
   orderToMarkPaid = signal<Order | null>(null);
   /** When true, payment modal confirms finish (deliver all + pay) instead of pay-only. */
   paymentModalFinishMode = signal(false);
@@ -2619,6 +2708,10 @@ export class OrdersComponent implements OnInit, OnDestroy {
   modifierEditAdd = '';
   modifierEditSubstitute = '';
   savingItemModifiers = signal(false);
+  /** Replace product on unpaid undelivered line (#586). */
+  replaceEditItemId: number | null = null;
+  replaceProductId: number | null = null;
+  replacingItem = signal(false);
 
   waiterAlert = signal<WaiterAlertItem | null>(null);
 
@@ -3303,6 +3396,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
                   customer_name: res.customer_name ?? undefined,
                   notes: res.notes ?? undefined,
                   courier_user_id: res.courier_user_id,
+                  delivery_latitude: res.delivery_latitude ?? o.delivery_latitude,
+                  delivery_longitude: res.delivery_longitude ?? o.delivery_longitude,
                 }
               : o
           )
@@ -3323,6 +3418,54 @@ export class OrdersComponent implements OnInit, OnDestroy {
 
   canAddItemsToOrder(order: Order): boolean {
     return !!(order.table_id != null && order.table_token && order.status !== 'paid' && order.status !== 'cancelled');
+  }
+
+  /** Unpaid, undelivered, active line can be replaced with another product (#586). */
+  canReplaceEditItem(order: Order, item: OrderItem): boolean {
+    if (!item.id || item.removed_by_customer) return false;
+    if (item.status === 'delivered' || item.status === 'cancelled') return false;
+    if (order.paid_at || order.status === 'paid' || order.status === 'cancelled') return false;
+    return true;
+  }
+
+  toggleReplaceEdit(item: OrderItem): void {
+    if (this.replaceEditItemId === item.id) {
+      this.replaceEditItemId = null;
+      this.replaceProductId = null;
+      return;
+    }
+    this.modifierEditItemId = null;
+    this.replaceEditItemId = item.id ?? null;
+    this.replaceProductId = null;
+  }
+
+  confirmReplaceEditItem(orderId: number, item: OrderItem): void {
+    if (!item.id || !this.replaceProductId) return;
+    this.replacingItem.set(true);
+    this.api
+      .replaceOrderItemStaff(orderId, item.id, {
+        product_id: this.replaceProductId,
+        source: 'tenant_product',
+      })
+      .subscribe({
+        next: () => {
+          this.replacingItem.set(false);
+          this.replaceEditItemId = null;
+          this.replaceProductId = null;
+          this.showToast(this.translate.instant('ORDERS.ITEM_REPLACED'), 'success');
+          this.refreshEditOrder(orderId);
+        },
+        error: (err) => {
+          this.replacingItem.set(false);
+          const detail = err?.error?.detail;
+          this.showToast(
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('ORDERS.FAILED_TO_REPLACE_ITEM'),
+            'error',
+          );
+        },
+      });
   }
 
   updateEditItemQuantity(orderId: number, itemId: number, quantity: number) {

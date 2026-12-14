@@ -31,6 +31,7 @@ UPSTREAM_PREFLIGHT="${REPO_ROOT}/scripts/upstream-repos-preflight.sh"
 WEEKLY_BLOG_PREFLIGHT="${REPO_ROOT}/scripts/weekly-blog-preflight.sh"
 CONSOLE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/console-reviewer-preflight.sh"
 CODE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/code-reviewer-preflight.sh"
+SECURITY_POLICE_PREFLIGHT="${REPO_ROOT}/scripts/security-police-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
@@ -105,7 +106,7 @@ cursor_agent_timeout_seconds_for() {
     handoff) mins="${AGENT_HANDOFF_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     closing) mins="${AGENT_CLOSING_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     committer) mins="${AGENT_COMMITTER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
-    log|marketing|enhancement|upstream|blog|console|code-review) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
+    log|marketing|enhancement|upstream|blog|console|code-review|security-police) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
     *) mins="${AGENT_CURSOR_TIMEOUT_MINUTES:-25}" ;;
   esac
   echo $((mins * 60))
@@ -590,6 +591,8 @@ committer_paths_all_local_stamp_allowlist() {
       agents2/014-console-reviewer/last-scan.json) ;;
       agents2/015-code-reviewer/time-of-last-review.txt) ;;
       agents2/015-code-reviewer/last-scan.json) ;;
+      agents2/016-security-police/time-of-last-review.txt) ;;
+      agents2/016-security-police/last-scan.json) ;;
       *) return 1 ;;
     esac
   done < <(committer_changed_paths)
@@ -630,6 +633,8 @@ non_stamp_dirty_path_count() {
       agents2/014-console-reviewer/last-scan.json) continue ;;
       agents2/015-code-reviewer/time-of-last-review.txt) continue ;;
       agents2/015-code-reviewer/last-scan.json) continue ;;
+      agents2/016-security-police/time-of-last-review.txt) continue ;;
+      agents2/016-security-police/last-scan.json) continue ;;
     esac
     n=$((n + 1))
   done < <(committer_changed_paths)
@@ -1239,6 +1244,84 @@ Then follow 015-code-reviewer.md — if open code-review issues, stop (dedupe). 
   fi
 }
 
+# G016_* set by scripts/security-police-preflight.sh
+prepare_016_preflight_context() {
+  local ctx="$1"
+  G016_OK=0
+  G016_DAYS_SINCE_LAST_REVIEW=999
+  G016_WEEKLY_DUE=0
+  G016_OPEN_SECURITY_POLICE_ISSUES=0
+  G016_SKIP_OPEN=0
+  if [[ ! -f "$SECURITY_POLICE_PREFLIGHT" ]]; then
+    echo "G016 preflight script missing: $SECURITY_POLICE_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  SECURITY_POLICE_PREFLIGHT_READONLY=1 POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" \
+    bash "$SECURITY_POLICE_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      G016_OK=*) eval "$line" 2>/dev/null || true ;;
+      G016_DAYS_SINCE_LAST_REVIEW=*) eval "$line" 2>/dev/null || true ;;
+      G016_WEEKLY_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G016_OPEN_SECURITY_POLICE_ISSUES=*) eval "$line" 2>/dev/null || true ;;
+      G016_SKIP_OPEN=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G016_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_016_cursor_agent() {
+  if [[ "${AGENT_SECURITY_POLICE_ALWAYS:-0}" == "1" ]]; then
+    [[ "${G016_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  fi
+  [[ "${AGENT_016_SKIP_PREFLIGHT:-0}" == "1" ]] && {
+    [[ "${G016_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${G016_OK:-0}" != "1" ]] && return 1
+  [[ "${G016_SKIP_OPEN:-0}" == "1" ]] && return 1
+  [[ "${G016_WEEKLY_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_security_police() {
+  echo "-----> security police (016) <----"
+  apply_agent_loop_mode
+  local ctx="${AGENT_LOOP_TMP}/016-latest-context.txt"
+  prepare_016_preflight_context "$ctx"
+  echo "----- 016 preflight digest: $ctx"
+  if [[ "${G016_SKIP_OPEN:-0}" == "1" ]]; then
+    echo "----- security police (016) (skip: ${G016_OPEN_SECURITY_POLICE_ISSUES:-?} open security-police issue(s) - avoid duplicates)"
+    echo "----- Override only with AGENT_016_ALLOW_WITH_OPEN=1 (still prefer fixing open issues first)"
+    return 0
+  fi
+  if should_run_016_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- security police (016) (skip: cursor-agent not on PATH)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- security police (016) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 016: Read the preflight digest first (absolute path): $ctx
+Then follow 016-security-police.md - if open security-police issues, stop (dedupe). Else review hot paths in the digest (tenant IDOR, authz, payments, public surfaces, secrets). Open at most 2 issues (labels security + security-police, body key security-police: <fp>) or stamp CLEAN. No exploit PoCs. Stamp agents2/016-security-police/time-of-last-review.txt. Do your job."
+    run_agent "security police (016)" \
+      "true" \
+      "016-security-police.md" \
+      "$msg" \
+      "security-police"
+  else
+    if [[ "${G016_WEEKLY_DUE:-0}" != "1" ]]; then
+      echo "----- security police (016) (skip: weekly not due; days=${G016_DAYS_SINCE_LAST_REVIEW:-?})"
+    else
+      echo "----- security police (016) (skip: preflight not OK)"
+    fi
+    echo "----- Override: AGENT_SECURITY_POLICE_ALWAYS=1 or AGENT_016_SKIP_PREFLIGHT=1"
+  fi
+}
+
 step_feat() {
   if ! any_root_task_glob 'FEAT-*.md'; then
     echo "----- feature coding (FEAT) (skip: no FEAT-*.md — no sync, no agent)"
@@ -1509,6 +1592,7 @@ run_full_cycle() {
   run_step "013 weekly blog" step_weekly_blog
   run_step "014 console reviewer" step_console_reviewer
   run_step "015 code reviewer" step_code_reviewer
+  run_step "016 security police" step_security_police
   run_step "006b feat stale-reject" step_feat_stale_reject
   local i=0
   local has_feat has_actionable_feat
@@ -1569,6 +1653,7 @@ Usage: $(basename "$0") [COMMAND]
     blog, weekly-blog, 013   Weekly CHANGELOG digest → front/public/news/ (or needs-human ask)
     console, console-review, 014  Weekly browser console scan → console-error issues (skip if any open)
     code-review, code, 015   Weekly senior code review → code-review issues (skip if any open)
+    security-police, security, 016  Weekly security police → security-police issues (skip if any open)
     feat, feature   Feature coder (FEAT-*.md in agents2/tasks/)
     feat-stale-reject, stale-reject, 006b  Reject waiting FEATs with no human reply ≥ AGENT_FEAT_WAITING_REJECT_DAYS
     coder           Coder (NEW-*.md or WIP-*.md; prompt agents2/002-coder/CODER.md)
@@ -1590,7 +1675,7 @@ Environment:
   AGENT_PROMOTE_FORCE=1      Human ship-now: bypass cadence and night window (still no-ops if already up to date).
   AGENT_PROMOTE_SECURITY_FORCE  If not 0 (default 1), skip 24h cadence for CLOSED security / production-urgent issues; night window still applies.
   AGENT_AUTOSHELVE_PRUNE     If 0, skip pruning wip/agent-host-autoshelve-* remotes (default: 1).
-  AGENT_AUTOSHELVE_KEEP      Keep newest N autoshelve remotes (default: 2).
+  AGENT_AUTOSHELVE_KEEP      Keep newest N autoshelve remotes (default: 2; 0 = delete all matching after merge review).
   AGENT_AUTOSHELVE_PRUNE_DRY_RUN  If 1, list deletes only.
   AGENT_GIT_SYNC             If 0, skip git fetch/pull before each step (default: 1).
   AGENT_LOOP_TMP             Directory for 001 preflight digest (default: \$TMPDIR/pos-agent-loop).
@@ -1598,7 +1683,7 @@ Environment:
   AGENT_LOG_REVIEWER_ALWAYS  If 1, always invoke 001 cursor-agent (skip preflight gate).
   AGENT_001_SKIP_PREFLIGHT   If 1, always invoke 001 (legacy); digest still written when built.
   AGENT_001_RUN_WHEN_GH_UNKNOWN  If 1, run 001 when gh failed/missing and digest otherwise empty.
-  AGENT_COMMITTER_LOCAL        If not 0 (default 1), when the dirty tree is only allowlisted stamp/scan files (001/005/008/011/013 time-of-last-review / last-scan.json), skip commit and cursor-agent (leave stamps local). Set to 0 to fall through (not recommended for stamp-only).
+  AGENT_COMMITTER_LOCAL        If not 0 (default 1), when the dirty tree is only allowlisted stamp/scan files (001/005/008/011/013/014/015/016 time-of-last-review / last-scan.json), skip commit and cursor-agent (leave stamps local). Set to 0 to fall through (not recommended for stamp-only).
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes. Set to 0 to disable cursor committer (manual commits only).
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only non-severe Docker log heuristics fired and GitHub preflight succeeded with zero untracked issues and zero untracked security advisories (fully local digest + optional Ollama triage). Standing ASGI / Internal Server hits set G001_SEVERE_LOG_SIGNALS=1 and always bypass this skip (#477). Set to 0 to allow cursor-agent for ordinary log-only noise too.
   AGENT_001_SEVERE_LOG_ESCALATE  If not 0 (default 1), when G001_SEVERE_LOG_SIGNALS=1 run scripts/agent-001-escalate-severe-logs.sh to open a deduped tracking GitHub issue (no raw log blobs). Set to 0 to skip deterministic create (cursor-agent still runs for severe).
@@ -1613,7 +1698,7 @@ Environment:
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32; deploy poll + prod checks).
   AGENT_FEAT_TIMEOUT_MINUTES       Feature coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
   AGENT_CODER_TIMEOUT_MINUTES      Main coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
-  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 / 013 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
+  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 / 013 / 014 / 015 / 016 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
   AGENT_UPSTREAM_MONITOR_ALWAYS  If 1, always invoke 011 cursor-agent.
   AGENT_011_SKIP_PREFLIGHT         If 1, always invoke 011 (legacy always-run).
   AGENT_WEEKLY_BLOG_ALWAYS         If 1, always invoke 013 cursor-agent.
@@ -1622,6 +1707,10 @@ Environment:
   AGENT_015_SKIP_PREFLIGHT         If 1, always invoke 015 (legacy always-run; still respects open-issue skip).
   AGENT_015_ALLOW_WITH_OPEN        If 1, allow 015 even when open code-review issues exist.
   AGENT_015_LOOKBACK_DAYS          Commits listed in 015 digest (default 7).
+  AGENT_SECURITY_POLICE_ALWAYS     If 1, always invoke 016 cursor-agent (still skips when open security-police issues).
+  AGENT_016_SKIP_PREFLIGHT         If 1, always invoke 016 (legacy always-run; still respects open-issue skip).
+  AGENT_016_ALLOW_WITH_OPEN        If 1, allow 016 even when open security-police issues exist.
+  AGENT_016_LOOKBACK_DAYS          Commits listed in 016 digest (default 7).
   UPSTREAM_WATCH_INTERVAL_DAYS     Days between GitHub scans (default: 7, from config/upstream-watch.json).
   UPSTREAM_WATCH_FORCE             If 1, preflight scans GitHub even when the interval has not elapsed.
   AGENT_ENHANCEMENT_REVIEWER_ALWAYS  If 1, always invoke 008 cursor-agent.
@@ -1637,7 +1726,7 @@ Docker / app stack: start separately from repo root with ./run.sh -dev
 
 Git: FEAT/NEW-WIP/tester/closing/committer run scripts/git-sync-development.sh only when that step has work (queue or uncommitted changes). 001 syncs when its gate opens.
 
-Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
+Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 016-security-police.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
 EOF
 }
 
@@ -1654,6 +1743,7 @@ if [[ -n "${1:-}" ]]; then
     blog | weekly-blog | 013) step_weekly_blog ;;
     console | console-review | 014) step_console_reviewer ;;
     code-review | code | 015) step_code_reviewer ;;
+    security-police | security | 016) step_security_police ;;
     feat | feature) step_feat ;;
     feat-stale-reject | stale-reject | 006b) step_feat_stale_reject ;;
     coder) step_coder ;;
