@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-6 shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-7 shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -12,8 +12,9 @@
 | `main.py` lines (after courier portal slice) | ~19,827 |
 | `main.py` lines (after translations / i18n slice) | ~19,736 |
 | `main.py` lines (after taxes / IVA slice) | ~19,576 |
-| `@app.*` route handlers still in `main.py` | ~246 after taxes extraction |
-| Already extracted `*_routes.py` / routers | ~25 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, `tax_routes`, …) |
+| `main.py` lines (after floors slice) | ~19,278 |
+| `@app.*` route handlers still in `main.py` | ~241 after floors extraction |
+| Already extracted `*_routes.py` / routers | ~26 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, `courier_routes`, `translation_routes`, `tax_routes`, `floor_routes`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -35,9 +36,10 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Courier portal | done → `courier_routes.py` | Courier-scoped auth; `_order_channel_value` remains in `main` (shared) |
 | Translations / i18n | done → `translation_routes.py` | Staff `/i18n` CRUD; `TranslationService` still used from menu/public paths in `main` |
 | Taxes (IVA) | done → `tax_routes.py` | Staff `/taxes` CRUD; default_tax_id / product tax / order math stay in `main` |
+| Floors | done → `floor_routes.py` | Staff `/floors` CRUD + assign-waiter; public bookable-floor helpers stay in `main` |
 | Public menu | ~595 lines | |
 | Auth / register / token | ~236 + OTP ~195 | Core wiring; extract later |
-| Floors, catalog, providers, … | smaller blocks | Good mid-queue targets |
+| Catalog, providers, … | smaller blocks | Good mid-queue targets |
 
 **Keep in `main.py` for now:** FastAPI `app` construction, lifespan, CORS/middleware, SaaS paywall middleware, uploads mounts and deny routes, `/health*`, and thin `include_router` wiring.
 
@@ -77,7 +79,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | 4 | Courier portal `/courier/*` | `courier_routes.py` | Courier-scoped auth; smaller than orders | **Done** (~390 lines; shared `_order_channel_value` stays in `main`) |
 | 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | **Done** (~110 lines) |
 | 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | **Done** (~160 lines) |
-| 7 | Floors | `floor_routes.py` | Bounded | ~220 lines |
+| 7 | Floors | `floor_routes.py` | Bounded | **Done** (~300 lines incl. write helpers) |
 | 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | ~895 lines |
 | 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | multi-slice |
 | 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | ~1,100 lines |
@@ -130,8 +132,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** Tenant `default_tax_id` settings, product tax assignment, and order-line tax math stay in `main.py` / domain helpers.
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_default_tax_settings.py -q` and `curl` `/health`; spot-check OpenAPI `/taxes` paths.
 
+## Seventh slice (#629)
+
+- **Moved:** `GET/POST /floors`, `PUT/DELETE /floors/{floor_id}`, `PUT /floors/{floor_id}/assign-waiter` into `back/app/floor_routes.py` (plus seating_zone / decorations write helpers used only by those routes).
+- **Wired:** `app.include_router(floor_router, prefix="/floors", tags=["Floors"])`.
+- **Unchanged:** Public bookable-floor helpers (`_bookable_floors_for_public`, seating preference matching) stay in `main.py` for reservations / public book.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_delete_floor_api.py tests/test_floor_decorations.py tests/test_floor_surcharge.py -q` and `curl` `/health`; spot-check OpenAPI `/floors` paths.
+
 ## Follow-ups
 
-- Next ordered slice: floors (#7 in table). Open a GitHub follow-up issue when closing #628 if only this slice lands (see #623 partial-close gate).
+- Next ordered slice: schedule / working plan (#8 in table). Open a GitHub follow-up issue when closing #629 if only this slice lands (see #623 partial-close gate).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.

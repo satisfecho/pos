@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.107] - 2026-12-14
+
+### Changed
+
+- **Floors HTTP moved out of `main.py` (#629):** `GET/POST /floors`, `PUT/DELETE /floors/{floor_id}`, and `PUT /floors/{floor_id}/assign-waiter` now live in `floor_routes.py` (same paths and permission gates). Public bookable-floor helpers stay in `main.py`. Continues the #601 size-reduction plan (slice 7).
+
 ## [2.3.106] - 2026-12-14
 
 ### Fixed
