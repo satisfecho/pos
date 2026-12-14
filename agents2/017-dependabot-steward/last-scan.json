@@ -1,16 +1,16 @@
 {
   "ok": true,
-  "open_count": 16,
+  "open_count": 10,
   "conflict_count": 0,
   "failed_ci_count": 3,
-  "merge_candidates": 6,
+  "merge_candidates": 0,
   "needs_rebase": 0,
   "needs_cursor": 0,
-  "needs_merge": 1,
+  "needs_merge": 0,
   "cursor_daily_due": 0,
   "rebase_list": "",
   "cursor_list": "",
   "failed_ci_list": "617,612,608",
-  "merge_candidate": "614",
-  "merge_candidate_list": "614,609,610,611,613,615"
+  "merge_candidate": "",
+  "merge_candidate_list": ""
 }

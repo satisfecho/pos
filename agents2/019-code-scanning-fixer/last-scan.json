@@ -1,9 +1,9 @@
 {
   "ok": true,
   "open_count": 25,
-  "open_issues": 0,
-  "skip_open": 0,
-  "due": 1,
+  "open_issues": 1,
+  "skip_open": 1,
+  "due": 0,
   "alert_number": "1",
   "alert_rule": "py/clear-text-logging-sensitive-data",
   "alert_severity": "error",
