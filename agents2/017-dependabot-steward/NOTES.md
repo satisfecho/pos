@@ -31,3 +31,17 @@ Silent background agent. **Does not open GitHub issues.**
 - Author filter: Dependabot only
 - No GitHub issues from this agent
 - No blind major merges (Node / Python / Angular / AG Grid majors)
+
+## Batch triage (2026-12-14)
+
+All open PRs on that day were Dependabot → **`development`** (16). Product feature work does **not** use PRs for routine agent sync; these are the dependency queue only.
+
+| Bucket | PR examples | Action |
+|--------|-------------|--------|
+| Safe patch / small minor (after green CI) | #612 Angular core patch, #608 Angular build patch, #614 karma reporter, #613 dotenv, #611 pydantic-settings, #610 email-validator | Steward or human: `@dependabot squash and merge` (cap per run) |
+| Careful minor | #615 FastAPI floor bump, #609 sqlmodel | Merge only after CI + quick smoke; not auto-major |
+| Actions major | #602 #604 #606 #607 | Human review; often OK after CI green |
+| Docker / runtime major | #603 Node 22→26, #605 Python 3.12→3.13 | **Do not** auto-merge; plan + test |
+| Library major | #617 AG Grid 35→37, #616 `@types/node` 22→26 | **Do not** auto-merge; human |
+
+**Normal flow:** leave the pile alone; agent **017** rebases conflicts; merge safe greens in small batches into **`development`**; daily/night **009** promote ships to **`master`** later. Ignore or close majors you will not take until a planned upgrade week.
