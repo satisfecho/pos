@@ -2,14 +2,13 @@
   "ok": true,
   "open_count": 25,
   "actionable_count": 1,
-  "promote_pending_count": 15,
+  "promote_pending_count": 17,
   "open_work_issues": 0,
   "skip_open": 0,
   "due": 1,
-  "alert_number": "16",
-  "alert_rule": "js/insecure-randomness",
+  "alert_number": "18",
+  "alert_rule": "js/incomplete-url-substring-sanitization",
   "alert_severity": "warning",
-  "alert_path": "front/src/app/menu/menu.component.ts",
-  "outcome": "fixed",
-  "note": "generateUUID uses crypto.randomUUID / getRandomValues"
+  "alert_path": "front/src/app/settings/settings.component.ts",
+  "outcome": "fixed"
 }

@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.114] - 2026-12-14
+
+### Fixed
+
+- **Google review URL host check uses URL hostname (code-scanning:#18):** Settings Place ID auto-detect no longer uses substring matches for `search.google.com` / `g.page` (`js/incomplete-url-substring-sanitization`).
+
 ## [2.3.113] - 2026-12-14
 
 ### Changed
