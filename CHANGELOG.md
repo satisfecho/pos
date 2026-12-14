@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.85] - 2026-12-14
+
+### Added
+
+- **BYOD automated ACME TLS for verified custom domains (#594):** On the production edge, an ops script can issue and renew Let's Encrypt certificates only for ownership-verified restaurant hostnames. Combined PEMs land under `certbot/haproxy-certs/` for HAProxy SNI; pending domains stay fail-closed. Config flags in `config.env.example`; operator docs in `0120`, `0026`, and `certbot/README.md`.
+
 ### Changed
 
 - **Host-stand waitlist scope (#579):** Active work is the multi-day host calendar only. SMS paging stays in the product backlog (legacy vs WhatsApp/email notify). Docs `0116` / `0121` updated to match.

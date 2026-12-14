@@ -89,16 +89,27 @@ Copy it to `certbot/haproxy-certs/` on the server, then reload HAProxy as above.
 
 After placing at least one `.pem` in `certbot/haproxy-certs/`, reload or restart HAProxy; the durable setup uses that directory and SSL will work again.
 
+## BYOD custom domains (automated ACME, #594)
+
+Platform certs (`satisfecho.de`) stay as above. **Restaurant custom hostnames** use the same webroot + `haproxy-certs` directory, with lineages named `byod-<hostname>` so they do not overwrite the platform live cert.
+
+- **Gate:** issue only when `tenant.custom_domain_verified_at` is set (`python -m app.list_verified_custom_domains`). Pending claims never get certs.
+- **Script:** `./scripts/issue-byod-acme-certs.sh` (requires `ACME_ENABLED=1` on the edge; optional `ACME_EMAIL`, `ACME_DIRECTORY=staging`).
+- **Renew hook:** `scripts/renew-byod-acme-hook.sh` under `/etc/letsencrypt/renewal-hooks/deploy/`.
+- **Contact:** use the SECURITY.md report mailbox (default in the script / `config.env.example`); do **not** put Let's Encrypt account private keys in env or git.
+- Full operator steps: `docs/0120-byod-custom-domain.md` and `certbot/README.md`.
+
 ## Summary
 
 | Item | Purpose |
 |------|--------|
 | **Webroot** | `/development/pos/certbot/www` - for `certbot certonly --webroot -w ...` |
-| **Host path for PEM** | `/development/pos/certbot/haproxy-certs/` (e.g. satisfecho.de.pem) - not wiped by deploy |
+| **Host path for PEM** | `/development/pos/certbot/haproxy-certs/` (e.g. satisfecho.de.pem, `menu.customer.com.pem`) - not wiped by deploy |
 | **.gitignore** | `certbot/www/`, `certbot/haproxy-certs/*.pem` - certs never committed |
 | **Compose** | `./certbot/haproxy-certs` → `/etc/haproxy/certs:ro` in HAProxy |
 | **haproxy.prod.cfg** (prod/amvara9) | `bind *:443 ssl crt /etc/haproxy/certs` - local/dev uses `haproxy.cfg` (no HTTPS) |
 | **Deploy script** | `mkdir -p certbot/www certbot/haproxy-certs`; does not delete or overwrite certs |
 | **Reload** | `docker exec pos-haproxy kill -HUP 1` after updating the PEM (no downtime) |
+| **BYOD ACME** | `scripts/issue-byod-acme-certs.sh` + renew hook; verified domains only |
 
 With this, the certificate is stored on the host in `certbot/haproxy-certs` (same path you used on amvara9), survives `git reset` and rebuilds, and is mounted into HAProxy on every start. Reload with `kill -HUP 1` after renewing.

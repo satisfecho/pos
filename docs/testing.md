@@ -216,6 +216,17 @@ BASE_URL=http://127.0.0.1:14202 npm run test:byod-resolve-host --prefix front
 
 - **Env:** `BASE_URL` only. No login / Chromium.
 
+### 2a6b. BYOD ACME hostname gate (#594)
+
+Unit tests for fail-closed ACME helpers (verified hostnames only; PEM / cert-name sanitizing). Ops scripts are host-side (`scripts/issue-byod-acme-certs.sh`); do not call live certbot in CI.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back \
+  python3 -m pytest tests/test_byod_acme.py tests/test_tenant_custom_domain.py -q
+# List verified hosts (empty is OK): docker compose exec -T back python -m app.list_verified_custom_domains
+# Dry-run on edge only: ACME_ENABLED=1 ./scripts/issue-byod-acme-certs.sh --dry-run
+```
+
 ---
 
 ### 2a3b. Public Satisfecho Delivery track (invalid token)

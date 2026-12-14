@@ -229,6 +229,24 @@ Restaurant tenants with no owner login for **30 days** get a **7-day** removal w
 
 Separate from the tenant-1 demo reset and the unpaid public delivery cleanup.
 
+### BYOD ACME for verified custom domains (#594)
+
+After ownership is verified in Settings, the edge can issue Let's Encrypt certs into `certbot/haproxy-certs/` (SNI). Fail closed for pending hosts. See `docs/0120-byod-custom-domain.md` and `certbot/README.md`.
+
+```bash
+# One-shot / after a new verified domain (requires ACME_ENABLED=1 in the environment or config.env)
+cd /development/pos && ACME_ENABLED=1 ./scripts/issue-byod-acme-certs.sh --dry-run
+cd /development/pos && ACME_ENABLED=1 ./scripts/issue-byod-acme-certs.sh
+```
+
+**Host cron (optional, UTC daily at 04:20)** - keeps BYOD lineages issued/refreshed; pair with certbot's own renew timer and the deploy hook:
+
+```cron
+20 4 * * * cd /development/pos && ACME_ENABLED=1 ./scripts/issue-byod-acme-certs.sh >>/var/log/pos-byod-acme.log 2>&1
+```
+
+Install renew hook once: `sudo ln -sf /development/pos/scripts/renew-byod-acme-hook.sh /etc/letsencrypt/renewal-hooks/deploy/pos-byod-acme.sh`. Do not put Let's Encrypt account private keys in `config.env`.
+
 ## Virgin / fresh install (fully automatic)
 
 On a clean clone to `/development/pos` with no `config.env`, the deploy script creates `config.env` from `config.env.example` (with generated secrets) and uses relative `API_URL=/api` so registration works from any host. After migrations, **bootstrap_demo** runs: if no tenants exist, it creates tenant 1 "Demo Restaurant" and seeds T01-T10, demo products, and demo orders (paid + active over ±90 days) so Reports show data. Then **beer, pizza, wine** catalog imports run; **link_demo_products_to_catalog** runs so tenant products without images are linked to catalog provider products - when staff open `/products`, images are backfilled. The **first user to register** (password or WebAuthn) is assigned as owner of that tenant and gets the demo data immediately (no manual seed step). Signup detects this virgin case with `COUNT(*)` via `owner_signup.get_virgin_bootstrap_tenant` (#553), not by loading all users/tenants. The app listens on port 80; reach it at **http://167.235.138.59** or your domain.
