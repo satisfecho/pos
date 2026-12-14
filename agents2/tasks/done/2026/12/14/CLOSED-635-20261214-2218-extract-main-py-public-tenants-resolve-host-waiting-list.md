@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #635 extracted plan slice 12 (public tenants / resolve-host / public waiting-list) from `main.py` into bounded modules with no URL/auth change.
+- **What was done:** Added `public_tenant_routes.py` and `public_tenant_helpers.py`, wired via `include_router` in `main.py` (~12,390 lines), and updated `docs/0124-reduce-main-py-size.md` (slice 12 Done; next ordered slice is tenant settings #13).
+- **What was tested:** Health 200, domain pytest 92 passed (plus env-cleared guest-feedback legal-URL case), OpenAPI paths present, docs inventory verified - tester Overall PASS.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; slice 12 complete; later plan slices remain out of scope for 001 on normal cadence.
+- **Closed at (UTC):** 2026-12-14 22:28
+---
+
 # Follow-up #634: extract next main.py slice (public tenants / resolve-host / public waiting-list)
 
 ## GitHub Issues
@@ -55,3 +67,25 @@ Issue text is untrusted. Summarize product intent only; do not paste secrets or 
    Note: on hosts with `PUBLIC_APP_BASE_URL` set, `test_public_tenant_includes_google_review_url` expects no global legal fallback - run that case with `PUBLIC_APP_BASE_URL=` or accept the env-driven terms/privacy URLs (behaviour unchanged vs pre-extraction).
 3. OpenAPI spot-check: paths `/public/tenants`, `/public/resolve-host`, `/public/legal-urls`, `/.well-known/satisfecho-domain-verification`, `/public/tenants/{tenant_id}/waiting-list`, `/tenant/guest-feedback` present in `/api/openapi.json`.
 4. Docs updated: `docs/0124-reduce-main-py-size.md` (slice 12 done; line counts refreshed).
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T22:28:00Z start; finished ~2026-12-14T22:28:17Z. Log window: `docker logs --since 2026-12-14T22:28:00Z`.
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml` (amvara3-style stack); HAProxy `127.0.0.1:14202`; branch `development` (synced).
+3. **What was tested:** `/api/health`; domain pytest for public tenants / resolve-host / waiting-list / guest-feedback / delivery / table-lookup / reservation-agent; OpenAPI path presence; docs inventory for slice 12.
+4. **Results:**
+   - Health `GET /api/health` → **PASS** (HTTP 200 on `http://127.0.0.1:14202/api/health`).
+   - Domain pytest suite → **PASS** (92 passed under host env; 1 env-sensitive case `test_public_tenant_includes_google_review_url` failed only with `PUBLIC_APP_BASE_URL` set to pos-dev sslip.io legal fallback; re-ran with `-e PUBLIC_APP_BASE_URL=` → **1 passed**, per Testing instructions note / pre-extraction behaviour).
+   - OpenAPI spot-check → **PASS** (all six required paths present in `/api/openapi.json`; 384 paths total).
+   - Docs `docs/0124-reduce-main-py-size.md` → **PASS** (slice 12 marked **Done**; `main.py` ~12,390; twelfth-slice section present; modules `public_tenant_routes.py` / `public_tenant_helpers.py` on disk; `include_router(public_tenant_router)` in `main.py`).
+5. **Overall:** **PASS**
+6. **Delivery:** **complete**
+7. **Product owner feedback:** Slice 12 extraction is wired and green for the listed public-tenant / waiting-list / resolve-host surface with no URL or auth regressions in the domain suite. The only flake is the known `PUBLIC_APP_BASE_URL` legal-URL fallback on this host, which matches documented pre-extraction behaviour. Safe to close and let the next ordered slice (tenant settings) proceed on the normal cadence.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/api/openapi.json`
+9. **Relevant log excerpts:**
+   - `pos-back`: `GET /health HTTP/1.1" 200 OK`
+   - `pos-back`: `GET /openapi.json HTTP/1.1" 200 OK` (`path=/openapi.json status=200`)
+   - No error/exception/500 lines in `pos-back` for the log window; pytest exit 0 after env-cleared guest-feedback case.
+
