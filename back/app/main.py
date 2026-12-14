@@ -2414,6 +2414,7 @@ def submit_public_waiting_list(
     name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email = (
         _waiting_list_create_fields(body, lang)
     )
+    # Public waitlist stays same-day walk-in (ignore preferred_date from clients).
 
     client_ip = _client_ip_from_request(request)
     user_agent = (request.headers.get("user-agent") or "")[:512]
@@ -2428,6 +2429,7 @@ def submit_public_waiting_list(
         status=models.WaitingListStatus.waiting,
         notify_whatsapp=notify_whatsapp,
         notify_email=notify_email,
+        preferred_date=None,
         client_ip=client_ip,
         client_user_agent=user_agent or None,
         created_at=now,
@@ -2463,9 +2465,27 @@ def _guest_feedback_to_dict(session: Session, gf: models.GuestFeedback) -> dict:
     return out
 
 
+def _waiting_list_preferred_date_from_body(
+    body: models.WaitingListEntryCreate, lang: str
+) -> date | None:
+    """Optional preferred_date for multi-day host calendar (#579)."""
+    raw = getattr(body, "preferred_date", None)
+    if raw is None or raw == "":
+        return None
+    if isinstance(raw, date) and not isinstance(raw, datetime):
+        return raw
+    try:
+        return _parse_reservation_date(str(raw))
+    except ValueError:
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("invalid_reservation_datetime", lang)
+        )
+
+
 def _waiting_list_entry_to_dict(
     entry: models.WaitingListEntry, include_client_tech: bool = False
 ) -> dict:
+    pref = getattr(entry, "preferred_date", None)
     out = {
         "id": entry.id,
         "tenant_id": entry.tenant_id,
@@ -2477,6 +2497,7 @@ def _waiting_list_entry_to_dict(
         "notify_whatsapp": bool(getattr(entry, "notify_whatsapp", False)),
         "notify_email": bool(getattr(entry, "notify_email", False)),
         "notified_at": entry.notified_at.isoformat() if entry.notified_at else None,
+        "preferred_date": pref.isoformat() if pref else None,
         "table_id": getattr(entry, "table_id", None),
         "seated_at": (
             entry.seated_at.isoformat()
@@ -13032,12 +13053,28 @@ def list_reservations(
     current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_READ))],
     session: Session = Depends(get_session),
     reservation_date: str | None = Query(None, description="Filter by date YYYY-MM-DD"),
+    from_date: str | None = Query(None, description="Range start YYYY-MM-DD (inclusive)"),
+    to_date: str | None = Query(None, description="Range end YYYY-MM-DD (inclusive)"),
     status: str | None = Query(None, description="Filter by status"),
     phone: str | None = Query(None, description="Search by phone (partial)"),
 ) -> list[dict]:
     """List reservations for the tenant. Staff only."""
     q = select(models.Reservation).where(models.Reservation.tenant_id == current_user.tenant_id)
-    if reservation_date:
+    if from_date or to_date:
+        try:
+            fd = _parse_reservation_date(from_date) if from_date else None
+            td = _parse_reservation_date(to_date) if to_date else None
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid from_date or to_date (use YYYY-MM-DD)")
+        if fd and td and fd > td:
+            raise HTTPException(status_code=400, detail="from_date must be <= to_date")
+        if fd and td and (td - fd).days > 31:
+            raise HTTPException(status_code=400, detail="Date range must be at most 31 days")
+        if fd:
+            q = q.where(models.Reservation.reservation_date >= fd)
+        if td:
+            q = q.where(models.Reservation.reservation_date <= td)
+    elif reservation_date:
         try:
             d = _parse_reservation_date(reservation_date)
             q = q.where(models.Reservation.reservation_date == d)
@@ -13059,6 +13096,10 @@ def list_waiting_list(
     status: str | None = Query(None, description="Filter by status"),
     phone: str | None = Query(None, description="Search by phone (partial)"),
     active_only: bool = Query(True, description="When true, exclude seated/cancelled/no_show"),
+    for_date: str | None = Query(
+        None,
+        description="YYYY-MM-DD host day: preferred_date match, or NULL preferred when for_date is today (tenant TZ)",
+    ),
 ) -> list[dict]:
     """List waiting-list entries for the tenant. Staff only. Soft-deleted rows are omitted (#558)."""
     q = select(models.WaitingListEntry).where(
@@ -13078,9 +13119,108 @@ def list_waiting_list(
         )
     if phone and phone.strip():
         q = q.where(models.WaitingListEntry.customer_phone.contains(phone.strip()))
+    if for_date:
+        try:
+            day = _parse_reservation_date(for_date)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid for_date (use YYYY-MM-DD)")
+        tenant = session.get(models.Tenant, current_user.tenant_id)
+        tz = ZoneInfo(tenant.timezone) if tenant and tenant.timezone else timezone.utc
+        today_local = datetime.now(timezone.utc).astimezone(tz).date()
+        if day == today_local:
+            q = q.where(
+                (models.WaitingListEntry.preferred_date == day)
+                | (models.WaitingListEntry.preferred_date.is_(None))
+            )
+        else:
+            q = q.where(models.WaitingListEntry.preferred_date == day)
     q = q.order_by(models.WaitingListEntry.created_at)
     rows = session.exec(q).all()
     return [_waiting_list_entry_to_dict(r, include_client_tech=True) for r in rows]
+
+
+@app.get("/reservations/host-calendar")
+def get_reservations_host_calendar(
+    current_user: Annotated[models.User, Depends(require_permission(Permission.RESERVATION_READ))],
+    session: Session = Depends(get_session),
+    from_date: str = Query(..., description="Start date YYYY-MM-DD (inclusive)"),
+    to_date: str = Query(..., description="End date YYYY-MM-DD (inclusive)"),
+) -> dict:
+    """Staff multi-day host calendar: bookings + waitlist bucketed by day (#579)."""
+    try:
+        fd = _parse_reservation_date(from_date)
+        td = _parse_reservation_date(to_date)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid from_date or to_date (use YYYY-MM-DD)")
+    if fd > td:
+        raise HTTPException(status_code=400, detail="from_date must be <= to_date")
+    if (td - fd).days > 31:
+        raise HTTPException(status_code=400, detail="Date range must be at most 31 days")
+
+    tenant = session.get(models.Tenant, current_user.tenant_id)
+    tz = ZoneInfo(tenant.timezone) if tenant and tenant.timezone else timezone.utc
+    today_local = datetime.now(timezone.utc).astimezone(tz).date()
+
+    res_rows = session.exec(
+        select(models.Reservation)
+        .where(
+            models.Reservation.tenant_id == current_user.tenant_id,
+            models.Reservation.reservation_date >= fd,
+            models.Reservation.reservation_date <= td,
+            models.Reservation.status.in_(
+                [
+                    models.ReservationStatus.booked,
+                    models.ReservationStatus.seated,
+                ]
+            ),
+        )
+        .order_by(models.Reservation.reservation_date, models.Reservation.reservation_time)
+    ).all()
+
+    wl_rows = session.exec(
+        select(models.WaitingListEntry).where(
+            models.WaitingListEntry.tenant_id == current_user.tenant_id,
+            models.WaitingListEntry.deleted_at.is_(None),
+            models.WaitingListEntry.status.in_(
+                [
+                    models.WaitingListStatus.waiting,
+                    models.WaitingListStatus.notified,
+                ]
+            ),
+        )
+    ).all()
+
+    days: list[dict] = []
+    d = fd
+    while d <= td:
+        day_res = [
+            _reservation_to_dict(r, session, include_client_tech=True)
+            for r in res_rows
+            if r.reservation_date == d
+        ]
+        day_wl: list[dict] = []
+        for w in wl_rows:
+            pref = getattr(w, "preferred_date", None)
+            if pref == d:
+                day_wl.append(_waiting_list_entry_to_dict(w, include_client_tech=True))
+            elif pref is None and d == today_local:
+                day_wl.append(_waiting_list_entry_to_dict(w, include_client_tech=True))
+        days.append(
+            {
+                "date": d.isoformat(),
+                "is_today": d == today_local,
+                "reservations": day_res,
+                "waitlist": day_wl,
+            }
+        )
+        d += timedelta(days=1)
+
+    return {
+        "from_date": fd.isoformat(),
+        "to_date": td.isoformat(),
+        "today": today_local.isoformat(),
+        "days": days,
+    }
 
 
 @app.post("/waiting-list")
@@ -13095,6 +13235,7 @@ def create_waiting_list_entry_staff(
     name, phone_e164, email_norm, party_size, notify_whatsapp, notify_email = (
         _waiting_list_create_fields(body, lang)
     )
+    preferred_date = _waiting_list_preferred_date_from_body(body, lang)
     now = datetime.now(timezone.utc)
     row = models.WaitingListEntry(
         tenant_id=current_user.tenant_id,
@@ -13105,6 +13246,7 @@ def create_waiting_list_entry_staff(
         status=models.WaitingListStatus.waiting,
         notify_whatsapp=notify_whatsapp,
         notify_email=notify_email,
+        preferred_date=preferred_date,
         client_ip=_client_ip_from_request(request),
         client_user_agent=(request.headers.get("user-agent") or "")[:512] or None,
         created_at=now,

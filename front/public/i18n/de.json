@@ -1635,7 +1635,19 @@
     "WL_NOTIFIED": "Benachrichtigt um",
     "WL_BOOK_TABLE": "Tisch buchen",
     "BIRTHDAY": "Geburtstag",
-    "WL_NOTIFY": "Benachrichtigen"
+    "WL_NOTIFY": "Benachrichtigen",
+    "TAB_HOST_CALENDAR": "Host-Kalender",
+    "HOST_CAL_TODAY": "Heute",
+    "HOST_CAL_PREV": "Vorherige Woche",
+    "HOST_CAL_NEXT": "Nächste Woche",
+    "HOST_CAL_BOOKINGS": "Reservierungen",
+    "HOST_CAL_WAITLIST": "Warteliste",
+    "HOST_CAL_ADD_WAITLIST": "Zur Warteliste",
+    "HOST_CAL_WAITLIST_EMPTY": "Keine Warteliste an diesem Tag",
+    "HOST_CAL_NAME_REQUIRED": "Name ist erforderlich",
+    "HOST_CAL_PHONE_REQUIRED": "Telefon ist erforderlich",
+    "HOST_CAL_WAITLIST_ADDED": "Zur Warteliste hinzugefügt",
+    "HOST_CAL_SEATED": "Gast platziert"
   },
   "MY_SHIFT": {
     "TITLE": "Meine Schicht",
@@ -4456,7 +4468,8 @@
     "FREE_NOW": "Jetzt freigeben",
     "FREEING": "Wird freigegeben…",
     "FREE_NOW_OK": "Tisch freigegeben",
-    "FREE_NOW_FAIL": "Tisch konnte nicht freigegeben werden"
+    "FREE_NOW_FAIL": "Tisch konnte nicht freigegeben werden",
+    "HOST_CALENDAR_LINK": "Host-Kalender (mehrtägig)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "Zwei-Faktor-Authentifizierung",

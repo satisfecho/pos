@@ -1186,7 +1186,19 @@
     "WL_NOTIFIED": "تم الإبلاغ في",
     "WL_BOOK_TABLE": "حجز طاولة",
     "BIRTHDAY": "عيد الميلاد",
-    "WL_NOTIFY": "Notify"
+    "WL_NOTIFY": "Notify",
+    "TAB_HOST_CALENDAR": "Host calendar",
+    "HOST_CAL_TODAY": "Today",
+    "HOST_CAL_PREV": "Previous week",
+    "HOST_CAL_NEXT": "Next week",
+    "HOST_CAL_BOOKINGS": "bookings",
+    "HOST_CAL_WAITLIST": "waitlist",
+    "HOST_CAL_ADD_WAITLIST": "Add waitlist",
+    "HOST_CAL_WAITLIST_EMPTY": "No waitlist for this day",
+    "HOST_CAL_NAME_REQUIRED": "Name is required",
+    "HOST_CAL_PHONE_REQUIRED": "Phone is required",
+    "HOST_CAL_WAITLIST_ADDED": "Added to waitlist",
+    "HOST_CAL_SEATED": "Guest seated"
   },
   "CUSTOMERS": {
     "TITLE": "العملاء (الفواتير)",
@@ -4425,7 +4437,8 @@
     "FREE_NOW": "تحرير الآن",
     "FREEING": "جاري التحرير…",
     "FREE_NOW_OK": "تم تحرير الطاولة",
-    "FREE_NOW_FAIL": "تعذر تحرير الطاولة"
+    "FREE_NOW_FAIL": "تعذر تحرير الطاولة",
+    "HOST_CALENDAR_LINK": "Host calendar (multi-day)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "المصادقة الثنائية",

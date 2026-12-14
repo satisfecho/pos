@@ -1848,6 +1848,8 @@ export interface WaitingListEntry {
   notify_whatsapp?: boolean;
   notify_email?: boolean;
   notified_at: string | null;
+  /** Host calendar day YYYY-MM-DD; null = same-day walk-in (#579). */
+  preferred_date?: string | null;
   /** Set when status is seated (#561). */
   table_id?: number | null;
   seated_at?: string | null;
@@ -1866,7 +1868,24 @@ export interface WaitingListEntryCreate {
   party_size: number;
   notify_whatsapp?: boolean;
   notify_email?: boolean;
+  /** Optional YYYY-MM-DD for multi-day host calendar (#579). */
+  preferred_date?: string | null;
   tenant_id?: number;
+}
+
+/** GET /reservations/host-calendar — multi-day bookings + waitlist (#579). */
+export interface HostCalendarDay {
+  date: string;
+  is_today: boolean;
+  reservations: Reservation[];
+  waitlist: WaitingListEntry[];
+}
+
+export interface HostCalendarResponse {
+  from_date: string;
+  to_date: string;
+  today: string;
+  days: HostCalendarDay[];
 }
 
 export interface WaitingListNotifyResult {
@@ -3647,19 +3666,42 @@ export class ApiService {
   }
 
   // Reservations (staff)
-  getReservations(params?: { date?: string; status?: string; phone?: string }): Observable<Reservation[]> {
+  getHostCalendar(params: { from_date: string; to_date: string }): Observable<HostCalendarResponse> {
+    const httpParams = new HttpParams()
+      .set('from_date', params.from_date)
+      .set('to_date', params.to_date);
+    return this.http.get<HostCalendarResponse>(`${this.apiUrl}/reservations/host-calendar`, {
+      params: httpParams,
+    });
+  }
+
+  getReservations(params?: {
+    date?: string;
+    from_date?: string;
+    to_date?: string;
+    status?: string;
+    phone?: string;
+  }): Observable<Reservation[]> {
     let httpParams = new HttpParams();
     if (params?.date) httpParams = httpParams.set('reservation_date', params.date);
+    if (params?.from_date) httpParams = httpParams.set('from_date', params.from_date);
+    if (params?.to_date) httpParams = httpParams.set('to_date', params.to_date);
     if (params?.status) httpParams = httpParams.set('status', params.status);
     if (params?.phone) httpParams = httpParams.set('phone', params.phone);
     return this.http.get<Reservation[]>(`${this.apiUrl}/reservations`, { params: httpParams });
   }
 
-  getWaitingList(params?: { status?: string; phone?: string; active_only?: boolean }): Observable<WaitingListEntry[]> {
+  getWaitingList(params?: {
+    status?: string;
+    phone?: string;
+    active_only?: boolean;
+    for_date?: string;
+  }): Observable<WaitingListEntry[]> {
     let httpParams = new HttpParams();
     if (params?.status) httpParams = httpParams.set('status', params.status);
     if (params?.phone) httpParams = httpParams.set('phone', params.phone);
     if (params?.active_only === false) httpParams = httpParams.set('active_only', 'false');
+    if (params?.for_date) httpParams = httpParams.set('for_date', params.for_date);
     return this.http.get<WaitingListEntry[]>(`${this.apiUrl}/waiting-list`, { params: httpParams });
   }
 

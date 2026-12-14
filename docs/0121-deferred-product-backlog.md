@@ -10,7 +10,7 @@ This is **not** a pentest list and **not** a promise of order. Prefer one FEAT p
 |-------|--------|-------------|
 | [#577](https://github.com/satisfecho/pos/issues/577) | Rewrite waiter floor docs + screenshots | `0116` |
 | [#578](https://github.com/satisfecho/pos/issues/578) | Keep Kitchen/Bar; strip is not a KDS | `0116`, `0015` |
-| [#579](https://github.com/satisfecho/pos/issues/579) | Host-stand multi-day calendar (SMS paging = backlog) | `0116`, `0011` |
+| [#579](https://github.com/satisfecho/pos/issues/579) | Host-stand multi-day calendar **shipped** on `/reservations?view=calendar`; SMS paging for waitlist notify remains backlog | `0116`, `0011` |
 | [#580](https://github.com/satisfecho/pos/issues/580) | Keep tables setup off `/waiter` | `0116` |
 | [#583](https://github.com/satisfecho/pos/issues/583) | Customer portal MFA | **Shipped** - `0002`, `0122` |
 | [#584](https://github.com/satisfecho/pos/issues/584) | Customer self-serve tax invoices | **Shipped** - `0002`, `0017`, `0018` |

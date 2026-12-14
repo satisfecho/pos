@@ -2035,7 +2035,19 @@
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
     "BIRTHDAY": "Aniversari",
-    "WL_NOTIFY": "Avisar"
+    "WL_NOTIFY": "Avisar",
+    "TAB_HOST_CALENDAR": "Calendari amfitrió",
+    "HOST_CAL_TODAY": "Avui",
+    "HOST_CAL_PREV": "Setmana anterior",
+    "HOST_CAL_NEXT": "Setmana següent",
+    "HOST_CAL_BOOKINGS": "reserves",
+    "HOST_CAL_WAITLIST": "llista d'espera",
+    "HOST_CAL_ADD_WAITLIST": "Afegir a la llista",
+    "HOST_CAL_WAITLIST_EMPTY": "Sense llista d'espera aquest dia",
+    "HOST_CAL_NAME_REQUIRED": "El nom és obligatori",
+    "HOST_CAL_PHONE_REQUIRED": "El telèfon és obligatori",
+    "HOST_CAL_WAITLIST_ADDED": "Afegit a la llista d'espera",
+    "HOST_CAL_SEATED": "Client assegut"
   },
   "WORKING_PLAN": {
     "TITLE": "Pla de treball",
@@ -4456,7 +4468,8 @@
     "FREE_NOW": "Alliberar ara",
     "FREEING": "Alliberant…",
     "FREE_NOW_OK": "Taula alliberada",
-    "FREE_NOW_FAIL": "No s'ha pogut alliberar la taula"
+    "FREE_NOW_FAIL": "No s'ha pogut alliberar la taula",
+    "HOST_CALENDAR_LINK": "Calendari amfitrió (diversos dies)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "Autenticacio de dos factors",

@@ -2035,7 +2035,19 @@
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
     "BIRTHDAY": "जन्मदिन",
-    "WL_NOTIFY": "Notify"
+    "WL_NOTIFY": "Notify",
+    "TAB_HOST_CALENDAR": "Host calendar",
+    "HOST_CAL_TODAY": "Today",
+    "HOST_CAL_PREV": "Previous week",
+    "HOST_CAL_NEXT": "Next week",
+    "HOST_CAL_BOOKINGS": "bookings",
+    "HOST_CAL_WAITLIST": "waitlist",
+    "HOST_CAL_ADD_WAITLIST": "Add waitlist",
+    "HOST_CAL_WAITLIST_EMPTY": "No waitlist for this day",
+    "HOST_CAL_NAME_REQUIRED": "Name is required",
+    "HOST_CAL_PHONE_REQUIRED": "Phone is required",
+    "HOST_CAL_WAITLIST_ADDED": "Added to waitlist",
+    "HOST_CAL_SEATED": "Guest seated"
   },
   "WORKING_PLAN": {
     "TITLE": "कार्य योजना",
@@ -4456,7 +4468,8 @@
     "FREE_NOW": "अभी खाली करें",
     "FREEING": "खाली हो रहा है…",
     "FREE_NOW_OK": "टेबल खाली हो गई",
-    "FREE_NOW_FAIL": "टेबल खाली नहीं हो सकी"
+    "FREE_NOW_FAIL": "टेबल खाली नहीं हो सकी",
+    "HOST_CALENDAR_LINK": "Host calendar (multi-day)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "दो-चरणीय प्रमाणीकरण",

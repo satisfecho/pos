@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Agent 017 Dependabot steward:** Loop step lists open Dependabot PRs, comments `@dependabot rebase` on conflicts (cooldown), and can run a cursor agent for stuck conflicts. Dependabot-only; no GitHub issues. See `docs/agent-loop.md` and `agents2/017-dependabot-steward/NOTES.md`.
 
+## [2.3.87] - 2026-12-14
+
+### Added
+
+- **Host-stand multi-day calendar (#579):** Staff can open a rolling 7-day Host calendar from Reservations (`?view=calendar`) or the Waiter floor link. Each day shows bookings and waitlist; waitlist entries can target a preferred date (null = same-day walk-in). Floor waitlist stays today-only. Backend: `preferred_date` on waiting list, `GET /reservations/host-calendar`, and `for_date` on waiting-list list.
+
 ## [2.3.86] - 2026-12-14
 
 ### Fixed

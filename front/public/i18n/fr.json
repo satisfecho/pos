@@ -1839,7 +1839,19 @@
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
     "BIRTHDAY": "Anniversaire",
-    "WL_NOTIFY": "Prévenir"
+    "WL_NOTIFY": "Prévenir",
+    "TAB_HOST_CALENDAR": "Calendrier hôte",
+    "HOST_CAL_TODAY": "Aujourd'hui",
+    "HOST_CAL_PREV": "Semaine précédente",
+    "HOST_CAL_NEXT": "Semaine suivante",
+    "HOST_CAL_BOOKINGS": "réservations",
+    "HOST_CAL_WAITLIST": "liste d'attente",
+    "HOST_CAL_ADD_WAITLIST": "Ajouter à la liste",
+    "HOST_CAL_WAITLIST_EMPTY": "Pas de liste d'attente ce jour",
+    "HOST_CAL_NAME_REQUIRED": "Le nom est requis",
+    "HOST_CAL_PHONE_REQUIRED": "Le téléphone est requis",
+    "HOST_CAL_WAITLIST_ADDED": "Ajouté à la liste d'attente",
+    "HOST_CAL_SEATED": "Client installé"
   },
   "WORKING_PLAN": {
     "TITLE": "Plan de travail",
@@ -4456,7 +4468,8 @@
     "FREE_NOW": "Libérer maintenant",
     "FREEING": "Libération…",
     "FREE_NOW_OK": "Table libérée",
-    "FREE_NOW_FAIL": "Impossible de libérer la table"
+    "FREE_NOW_FAIL": "Impossible de libérer la table",
+    "HOST_CALENDAR_LINK": "Calendrier hôte (plusieurs jours)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "Authentification a deux facteurs",

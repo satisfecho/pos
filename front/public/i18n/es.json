@@ -1892,7 +1892,19 @@
     "WL_NOTIFIED": "Avisado a las",
     "WL_BOOK_TABLE": "Reservar mesa",
     "BIRTHDAY": "Cumpleaños",
-    "WL_NOTIFY": "Avisar"
+    "WL_NOTIFY": "Avisar",
+    "TAB_HOST_CALENDAR": "Calendario anfitrión",
+    "HOST_CAL_TODAY": "Hoy",
+    "HOST_CAL_PREV": "Semana anterior",
+    "HOST_CAL_NEXT": "Semana siguiente",
+    "HOST_CAL_BOOKINGS": "reservas",
+    "HOST_CAL_WAITLIST": "lista de espera",
+    "HOST_CAL_ADD_WAITLIST": "Añadir a lista",
+    "HOST_CAL_WAITLIST_EMPTY": "Sin lista de espera este día",
+    "HOST_CAL_NAME_REQUIRED": "El nombre es obligatorio",
+    "HOST_CAL_PHONE_REQUIRED": "El teléfono es obligatorio",
+    "HOST_CAL_WAITLIST_ADDED": "Añadido a la lista de espera",
+    "HOST_CAL_SEATED": "Cliente sentado"
   },
   "WORKING_PLAN": {
     "TITLE": "Plan de trabajo",
@@ -4456,7 +4468,8 @@
     "FREE_NOW": "Liberar ahora",
     "FREEING": "Liberando…",
     "FREE_NOW_OK": "Mesa liberada",
-    "FREE_NOW_FAIL": "No se pudo liberar la mesa"
+    "FREE_NOW_FAIL": "No se pudo liberar la mesa",
+    "HOST_CALENDAR_LINK": "Calendario anfitrión (varios días)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "Autenticación en dos pasos",

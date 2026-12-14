@@ -1331,7 +1331,7 @@ class WaitingListStatus(str, Enum):
 
 
 class WaitingListEntry(TenantMixin, table=True):
-    """Walk-in waiting list queue (no reservation date/time)."""
+    """Walk-in waiting list queue. preferred_date NULL = same-day; set = host calendar day (#579)."""
 
     __tablename__ = "waiting_list_entry"
     id: int | None = Field(default=None, primary_key=True)
@@ -1343,6 +1343,8 @@ class WaitingListEntry(TenantMixin, table=True):
     notify_whatsapp: bool = Field(default=False)
     notify_email: bool = Field(default=False)
     notified_at: datetime | None = Field(default=None)
+    # Optional host calendar day (#579); NULL keeps same-day walk-in behaviour
+    preferred_date: date | None = Field(default=None, index=True)
     # Seat binding (#561): set when status becomes seated
     table_id: int | None = Field(default=None, foreign_key="table.id", index=True)
     seated_at: datetime | None = Field(default=None)
@@ -2096,6 +2098,8 @@ class WaitingListEntryCreate(SQLModel):
     party_size: int = Field(ge=1, le=99)
     notify_whatsapp: bool = False
     notify_email: bool = False
+    # Optional YYYY-MM-DD for multi-day host calendar (#579); public forms omit
+    preferred_date: str | date | None = None
     tenant_id: int | None = None  # Required for public create; staff use tenant from auth
 
 
