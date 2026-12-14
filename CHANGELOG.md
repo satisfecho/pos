@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.113] - 2026-12-14
+
+### Changed
+
+- **Catalog / providers / tenant-products HTTP moved out of `main.py` (#632):** `GET /catalog`, `/catalog/categories`, `/catalog/{id}`, staff providers CRUD plus `/providers/{id}/products`, and tenant-products CRUD now live in `catalog_routes.py`, `providers_routes.py`, and `tenant_product_routes.py` (same paths and permission gates). Product and provider image uploads stay in `main.py`. Continues the #601 size-reduction plan (slice 9b).
+
 ## [2.3.112] - 2026-12-14
 
 ### Fixed
