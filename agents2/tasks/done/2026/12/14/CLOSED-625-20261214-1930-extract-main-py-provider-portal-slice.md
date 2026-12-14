@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Provider portal routes were extracted from `main.py` as plan slice 3 of the main.py reduction work.
+- **What was done:** Shipped `/provider/me`, catalog, and products CRUD into `provider_portal_routes.py` with include_router wiring; left product image upload in `main.py`; updated plan/provider docs and added provider portal API tests.
+- **What was tested:** Tester PASS - 15 provider pytest cases, `/api/health` 200, OpenAPI provider paths intact, docs gates for slice 3 Done.
+- **Delivery:** partial
+- **Follow-ups:** Created follow-up: #626
+- **Why closed:** Slice 3 criteria passed; remaining ordered work (courier slice 4+) tracked in #626 per partial-close gate #623.
+- **Closed at (UTC):** 2026-12-14 19:43
+---
+
 # Follow-up #624: extract next main.py slice (provider portal)
 
 ## GitHub Issues
@@ -51,3 +63,28 @@ Remaining ordered work (closer should open GitHub follow-up before archive per #
 5. No URL/auth/behaviour change expected for provider portal UI (`/provider`).
 
 Coder verification (2026-12-14): 15 passed on the pytest set above; `/api/health` 200; OpenAPI provider paths intact.
+
+## Test report
+
+1. **Date/time (UTC):** started 2026-12-14T19:42:24Z; finished 2026-12-14T19:42:40Z. Log window: `pos-back` since 2026-12-14T19:42:00Z.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml`; HAProxy `http://127.0.0.1:14202`; branch `development`.
+3. **What was tested:** provider portal pytest set; `/api/health`; OpenAPI provider paths; docs gates for slice 3 Done + `provider_portal_routes.py` note; no behaviour change expected for `/provider` UI.
+4. **Results:**
+   - Provider pytest (`test_provider_portal_api.py`, `test_personal_providers_api.py`, `test_provider_images.py`): **PASS** - 15 passed in 5.32s.
+   - Health `GET /api/health` via HAProxy: **PASS** - HTTP 200.
+   - OpenAPI provider paths/methods: **PASS** - `/provider/me` get+put; `/provider/catalog` get; `/provider/products` get+post; `/provider/products/{product_id}` put+delete; `/provider/products/{product_id}/image` post.
+   - Docs `docs/0124-reduce-main-py-size.md`: **PASS** - slice 3 marked **Done**; courier listed as next (slice 4).
+   - Docs `docs/0014-provider-portal.md`: **PASS** - notes handlers in `provider_portal_routes.py`; image upload remains in `main.py`.
+   - Router wiring: **PASS** - `main.py` imports and `include_router(..., prefix="/provider", tags=["Provider"])`; module file present.
+5. **Overall:** **PASS**
+6. **Delivery:** **partial** (courier slice 4 + optional image-upload extract remain; closer must open follow-up per #623).
+7. **Product owner feedback:** Provider portal HTTP surface still matches OpenAPI and tests after the extraction; no regressions in auth/CRUD/image coverage. Safe first slice for main.py reduction; next ordered work is courier portal.
+8. **URLs tested:**
+   1. http://127.0.0.1:14202/api/health
+   2. http://127.0.0.1:14202/api/openapi.json
+9. **Relevant log excerpts:**
+   ```
+   INFO:     172.23.0.7:48354 - "GET /health HTTP/1.1" 200 OK
+   INFO:     172.23.0.7:48366 - "GET /openapi.json HTTP/1.1" 200 OK
+   ...............  [100%]  15 passed, 2 warnings in 5.32s
+   ```
