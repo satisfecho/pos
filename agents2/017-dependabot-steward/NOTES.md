@@ -32,6 +32,15 @@ Silent background agent. **Does not open GitHub issues.**
 - No GitHub issues from this agent
 - No blind major merges (Node / Python / Angular / AG Grid majors)
 
+## One merge per loop (2026-12-14)
+
+Local `scripts/dependabot-steward.sh` (every full cycle when open Dependabot PRs exist):
+
+1. `@dependabot rebase` on conflicted PRs (cooldown).
+2. Squash-merge **at most one** PR where: author Dependabot, `MERGEABLE`, CI green, bump kind **patch** or **minor**, not a blocked major.
+
+Disable merge only: **`AGENT_017_AUTO_MERGE=0`**. Dry run: **`AGENT_017_DRY_RUN=1`**.
+
 ## Batch triage (2026-12-14)
 
 All open PRs on that day were Dependabot → **`development`** (16). Product feature work does **not** use PRs for routine agent sync; these are the dependency queue only.

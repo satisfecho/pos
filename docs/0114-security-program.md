@@ -28,8 +28,8 @@ Manual run: `./agents2/pos-cursor-loop.sh security-police` (aliases: `security`,
 
 | Tool | What it does |
 |------|----------------|
-| **Dependabot** | Weekly PRs to **`development`** for `front` npm, `back` pip, GitHub Actions, Dockerfiles |
-| **CodeQL** | Python + JavaScript/TypeScript on push/PR to `development`/`master` plus a weekly cron; alerts on the Security tab |
+| **Dependabot** | Weekly PRs to **`development`** for `front` npm, `back` pip, GitHub Actions, Dockerfiles. Agent **017** rebases conflicts and squash-merges **one** safe patch/minor per loop (majors stay manual). |
+| **CodeQL** | Python + JavaScript/TypeScript on push/PR to `development`/`master` plus a weekly cron; alerts on the Security tab. Agent **019** addresses **one** open Code Scanning alert per loop (fix, dismiss FP, or track). |
 | **Dependency audit** | `npm audit` (high+) in `front/` with `npm ci --ignore-scripts`; `pip-audit` on `back/requirements.txt`. First versions of the job **do not fail the deploy**. They record findings. |
 
 Workflows: `.github/dependabot.yml`, `.github/workflows/codeql.yml`, `.github/workflows/security-audit.yml`.

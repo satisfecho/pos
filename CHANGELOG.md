@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- **Agent 017 one safe Dependabot merge per loop:** Local steward squash-merges at most one green patch/minor Dependabot PR into `development` each cycle; majors stay manual (`AGENT_017_AUTO_MERGE`).
+- **Agent 019 Code Scanning fixer:** Full loop step drains GitHub CodeQL alerts one-by-one (fix, dismiss false positive, or open a `code-scanning` tracking issue). Preflight: `scripts/code-scanning-fixer-preflight.sh`.
 - **News: Satisfecho POS and Odoo buyer guide:** Public post at `/news/2026-12-14-satisfecho-pos-and-odoo` (hospitality POS vs ERP till, when-to-choose, decision table). Editorial brief: `docs/0126-news-satisfecho-vs-odoo-brief.md`.
 
 ## [2.3.91] - 2026-12-14
