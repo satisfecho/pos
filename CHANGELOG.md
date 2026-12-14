@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **News: Satisfecho POS and Odoo buyer guide:** Public post at `/news/2026-12-14-satisfecho-pos-and-odoo` (hospitality POS vs ERP till, when-to-choose, decision table). Editorial brief: `docs/0126-news-satisfecho-vs-odoo-brief.md`.
+
 ## [2.3.91] - 2026-12-14
 
 ### Fixed

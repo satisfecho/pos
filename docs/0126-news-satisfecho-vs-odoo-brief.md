@@ -4,7 +4,11 @@
 **Audience:** Public `/news` marketing posts (English body under `front/public/news/`).  
 **Sources:** Product README / features; industry framing for ERP POS vs standalone hospitality POS (e.g. standalone till vs POS-inside-ERP).
 
-This is a **content brief**, not a published post. Do not invent competitor feature claims without a current public source check at publish time.
+**Published:** `front/public/news/2026-12-14-satisfecho-pos-and-odoo.md` (2026-12-14). This file stays the editorial brief for follow-ups.
+
+Do not invent claims about similar solutions without a current public source check at publish time.
+
+**Copy rules:** ASCII hyphens only (no em dash / en dash). Prefer **similar solution** (or name the product). Do not use **competitor**.
 
 ## Goal of a comparison post
 
