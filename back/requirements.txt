@@ -8,7 +8,7 @@ sqlmodel>=0.0.31
 psycopg[binary]>=3.3.2
 
 # Settings
-pydantic-settings>=2.12.0
+pydantic-settings>=2.16.4
 
 # Auth
 bcrypt>=5.0.0
