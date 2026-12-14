@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-8 shipped; slice 9a (staff `/products`) and 9b (catalog / providers / tenant-products) shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-9 shipped; slice 10 (tables + table session) shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -16,8 +16,9 @@
 | `main.py` lines (after schedule / working plan slice) | ~18,382 |
 | `main.py` lines (after staff products 9a slice) | ~17,681 |
 | `main.py` lines (after catalog / providers / tenant-products 9b slice) | ~16,820 |
-| `@app.*` route handlers still in `main.py` | ~205 after products 9b extraction |
-| Already extracted `*_routes.py` / routers | ~31 modules (… + `product_routes`, `catalog_routes`, `providers_routes`, `tenant_product_routes`, …) |
+| `main.py` lines (after tables / table session 10 slice) | ~15,561 |
+| `@app.*` route handlers still in `main.py` | ~192 after tables extraction |
+| Already extracted `*_routes.py` / routers | ~33 modules (… + `table_routes`, `table_helpers`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -32,7 +33,7 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Public tenants / resolve / waiting-list public | ~1,440 lines | Host resolve, public tenant payloads |
 | Public shared table draft cart | ~1,210 lines | Redis cart + order create path |
 | Schedule (working plan) | done → `schedule_routes.py` | Staff `/schedule` CRUD, export, planned-vs-actual, compliance |
-| Tables | ~851 lines | with-status, PIN, activate |
+| Tables + table session | 10 done → `table_routes.py` (+ `table_helpers.py`) | CRUD, with-status, groups, activate/close/PIN/assign-waiter/staff-menu-token |
 | Products (staff) | 9a+9b done → `product_routes` / `catalog_routes` / `providers_routes` / `tenant_product_routes` | CRUD + questions + catalog/providers/tenant-products; image uploads still in `main` |
 | Club loyalty HTTP | done → `loyalty_routes.py` | Staff `/loyalty` + public loyalty/passkit; order-linked redeem still in `main` |
 | Provider portal | done → `provider_portal_routes.py` | `/provider/me`, catalog, products CRUD; image upload still in `main` |
@@ -85,7 +86,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | 7 | Floors | `floor_routes.py` | Bounded | **Done** (~300 lines incl. write helpers) |
 | 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | **Done** (~895 lines) |
 | 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | **9a+9b done** (staff `/products` + catalog/providers/tenant-products); image uploads remain in `main` |
-| 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | ~1,100 lines |
+| 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | **Done** (~1,250 lines; shared helpers → `table_helpers.py`) |
 | 11 | Public menu + draft cart + call waiter | `public_menu_routes.py` | High traffic; extract after helpers stabilize | ~1,900 lines |
 | 12 | Public tenants / resolve-host / public waiting-list | `public_tenant_routes.py` | Host/BYOD sensitive; careful tests | ~1,400 lines |
 | 13 | Tenant settings | `tenant_settings_routes.py` | Huge; split by sub-prefix if needed | ~1,700 lines |
@@ -163,8 +164,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** `POST /products/{id}/image` and `POST /provider/products/{id}/image` stay in `main.py` (shared `optimize_image` / raster helpers).
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_personal_providers_api.py tests/test_provider_portal_api.py tests/test_provider_images.py tests/test_tenant_product_price_not_null.py tests/test_link_demo_products_to_catalog.py tests/test_list_products_image_backfill.py tests/test_tenant_subcategories.py tests/test_category_normalize.py tests/test_restaurant_groups.py -q` and `curl` `/health`; spot-check OpenAPI `/catalog`, `/providers`, `/tenant-products` paths.
 
+## Tenth slice (#633) - tables + table session
+
+- **Moved:** `GET/POST /tables`, `GET /tables/with-status`, `PUT/DELETE /tables/{id}`, `POST /tables/{id}/combine-open-orders`, `POST /table-groups`, `DELETE /table-groups/{id}`, `POST /tables/{id}/activate|close|regenerate-pin`, `PUT /tables/{id}/assign-waiter`, `GET /tables/{id}/staff-menu-token` into `back/app/table_routes.py`. Shared group/status helpers → `back/app/table_helpers.py` (aliases remain in `main` for reservation capacity). `get_requested_language` → `language_service.py` (main keeps `_get_requested_language` alias).
+- **Wired:** `app.include_router(table_router, prefix="/tables", tags=["Tables"])` and `table_groups_router` under `/table-groups` (`tags=["Tables"]`).
+- **Unchanged:** `/internal/validate-table/{token}`, public `/menu/{table_token}*`, `/tables/bulk-import*`, staff menu token sign/verify helpers (still in `main`; routes lazy-import sign). Close-table reservation side effects lazy-import from `main` (same pattern as courier `publish_order_update`).
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_delete_table_api.py tests/test_tables_with_status_operational.py tests/test_combine_table_open_orders.py tests/test_table_groups_join_busy.py tests/test_table_groups_slowapi_subprocess.py tests/test_close_table_finishes_seated_reservation.py tests/test_import_tables_csv.py tests/test_public_table_lookup.py -q` and `curl` `/api/health`; spot-check OpenAPI `/tables` and `/table-groups` paths.
+
 ## Follow-ups
 
-- Next ordered slice: tables + table session (#10). Open a GitHub follow-up issue when closing #632 for plan #10+ (see #623 partial-close gate if only docs/plan remain).
+- Next ordered slice: public menu + draft cart + call waiter (#11). Open a GitHub follow-up issue when closing #633 for plan #11+ (see #623 partial-close gate if only docs/plan remain).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.

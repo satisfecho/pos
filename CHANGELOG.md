@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.115] - 2026-12-14
+
+### Changed
+
+- **Tables / table session HTTP moved out of `main.py` (#633):** Staff `/tables` CRUD, with-status, activate/close/PIN/assign-waiter/staff-menu-token/combine-open-orders, and `/table-groups` now live in `table_routes.py` with shared helpers in `table_helpers.py` (same paths and permission gates). Requested-language resolution moved to `language_service.py`. Bulk import and public menu/validate-table stay in `main.py`. Continues the #601 size-reduction plan (slice 10).
+
 ## [2.3.114] - 2026-12-14
 
 ### Fixed
