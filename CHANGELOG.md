@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.96] - 2026-12-14
+
+### Changed
+
+- **Closer archive gate enforces follow-up issues (#623):** `move-agent-task-to-done.sh` now runs `check-agent-partial-close.sh` and refuses partial CLOSED tasks that lack `Created follow-up: #NN` (emergency override `AGENT_PARTIAL_CLOSE_SKIP=1`). Docs point at the #601/#624 recovery pattern.
+
 ## [2.3.95] - 2026-12-14
 
 ### Changed

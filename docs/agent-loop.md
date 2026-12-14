@@ -241,7 +241,7 @@ Unlike a flat **`done/`** folder, POS keeps closed tasks under **`agents2/tasks/
 
 - **Closing reviewer** (or operator): after prepending the closing summary, run  
   **`./scripts/move-agent-task-to-done.sh agents2/tasks/CLOSED-….md`**  
-  (script accepts the path you pass; legacy **`agents/tasks/…`** still works when the **`agents` → `agents2`** symlink is present)
+  (script accepts the path you pass; legacy **`agents/tasks/…`** still works when the **`agents` → `agents2`** symlink is present). The move helper runs **`scripts/check-agent-partial-close.sh`** first: partial CLOSED tasks without **`Created follow-up: #NN`** are refused (#623 / #601 pattern; product recovery example #624).
 - Details: **`agents2/TASKS-README.md`**, **`agents2/tasks/done/README.md`**
 
 ---

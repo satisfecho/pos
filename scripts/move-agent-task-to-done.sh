@@ -40,6 +40,12 @@ if [ ! -f "$TASK_PATH" ]; then
   exit 1
 fi
 
+# Partial-delivery hard gate (#623): CLOSED tasks that look partial must record
+# Created follow-up: #NN before archive. See scripts/check-agent-partial-close.sh.
+if [[ "$BASENAME" =~ ^CLOSED- ]]; then
+  "$REPO_ROOT/scripts/check-agent-partial-close.sh" "$TASK_PATH"
+fi
+
 # Canonical task dirs (some clones use agents2/tasks — see agents2/TASKS-README.md).
 TASKS_DIR=""
 for _dir in "$REPO_ROOT/agents/tasks" "$REPO_ROOT/agents2/tasks"; do
