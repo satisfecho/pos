@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.89] - 2026-12-14
+
+### Fixed
+
+- **Public delivery View cart overlap (#620):** The floating menu bar CTA no longer stretches full-bleed over item count and total; guests can read the meta and open a compact View cart control.
+
 ## [2.3.88] - 2026-12-14
 
 ### Added

@@ -40,6 +40,7 @@ Revolut success redirect for delivery: `{PUBLIC_APP_BASE_URL}/delivery/{tenantId
 ## Public UI
 
 - `/delivery/:tenantId` - cart + address (+ postal code / location when configured) + Stripe/Revolut pay; shows delivery fee before pay. Cart lines post the public-menu catalog id (`TenantProduct.id`); create accepts that id or legacy `Product.id` (see **Item `product_id`** under API).
+- On the **menu** step only, a fixed bottom bar shows item count, total, and a compact **View cart** CTA (not full-bleed; see #360 / #620). Cart and address steps use inline actions so the bar does not cover them.
 - `/delivery/:tenantId/payment-success` - confirms Revolut after redirect; links to track page.
 - `/delivery/:tenantId/track?order_id=&public_order_token=` - customer live status (polling; no maps).
 - `/public-menu/:tenantId` - read-only menu with a link to delivery checkout.
