@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Partial closes after first slices (e.g. #601) were archived with only soft “should follow up” wording and no open GitHub trail.
+- **What was done:** Enforced archive gate via `scripts/check-agent-partial-close.sh` wired into `move-agent-task-to-done.sh`, plus closer/docs/TASKS-README/agent-loop updates so partial CLOSED tasks require `Created follow-up: #NN`.
+- **What was tested:** Gate refuse/pass matrix and docs pointers - all PASS (process/scripts only).
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; archive gate closes the #601 forget-pattern.
+- **Closed at (UTC):** 2026-12-14 19:12
+---
+
 # Agent loop: never close partial work without GitHub follow-up issues
 
 ## GitHub Issues
@@ -69,3 +81,21 @@ Still do **not** invent `FEAT-` / `CLOSED-` task files for unfinished slices (00
 6. Optional: place a failing CLOSED stub under `agents2/tasks/` and confirm `move-agent-task-to-done.sh` refuses; delete the stub after (do not leave CLOSED-999 in the queue).
 
 **Pass:** steps 1-5 behave as above; no product `back/`/`front/` regressions expected (process-only change).
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14T19:10:25Z start – 2026-12-14T19:11:01Z end. Log window N/A (process/scripts only; no container exercise required).
+2. **Environment:** branch `development` @ `02ebe99f0`; host shell from repo root; compose unused (no product path). Temp stubs under `tmp/` and brief `agents2/tasks/CLOSED-999-…` for step 6 only.
+3. **What was tested:** Partial-close archive gate (`scripts/check-agent-partial-close.sh` wired from `move-agent-task-to-done.sh`), refuse/pass matrix, docs pointers (#623 / #601 → #624).
+4. **Results:**
+   - Step 1 executable + wired: **PASS** – `test -x` OK; `move-agent-task-to-done.sh` lines 44/46 invoke `check-agent-partial-close.sh`.
+   - Step 2 partial without follow-up: **PASS** – refuse message; `exit=1`.
+   - Step 3 partial with `Created follow-up: #624`: **PASS** – `exit=0`.
+   - Step 4 `Delivery: complete` with #623 process text: **PASS** – `exit=0`.
+   - Step 5 docs gate: **PASS** – `030-closing-reviewer.md`, `NOTES.md`, `docs/agent-loop.md`, `TASKS-README.md` all document script + Created follow-up / #601/#623/#624.
+   - Step 6 move helper refuse (optional): **PASS** – `move-agent-task-to-done.sh` exit 1 on stub; stub deleted; no `CLOSED-999` left in queue.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Closers can no longer archive a partial CLOSED task without a durable follow-up issue number. The refuse path is clear and recoverable; override exists only as emergency. This closes the #601 forget-pattern at the archive gate.
+8. **URLs tested:** N/A - no browser
+9. **Relevant log excerpts:** N/A - no Docker. Script evidence: refuse text cites #623 and #624; STEP2_exit=1, STEP3_exit=0, STEP4_exit=0, STEP6_exit=1.
