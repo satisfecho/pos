@@ -858,17 +858,16 @@ def serve_tenant_logo(tenant_id: int, filename: str):
 @app.get("/uploads/{tenant_id}/header/{filename}", include_in_schema=False)
 def serve_tenant_header_background(tenant_id: int, filename: str):
     """Serve tenant header background image. Filename must be a single path component (no slashes)."""
-    if "/" in filename or "\\" in filename or filename.startswith("."):
-        raise HTTPException(status_code=404, detail="Invalid filename")
-    path = UPLOADS_DIR / str(tenant_id) / "header" / filename
+    safe = _safe_uploads_filename(filename)
+    path = _resolved_under_uploads(str(tenant_id), "header", safe)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="Header image not found")
-    is_svg = filename.lower().endswith(".svg")
+    is_svg = safe.lower().endswith(".svg")
     media_type = "image/svg+xml" if is_svg else None
     return FileResponse(
         path,
         media_type=media_type,
-        headers=_uploads_media_headers(is_svg=is_svg, download_name=filename),
+        headers=_uploads_media_headers(is_svg=is_svg, download_name=safe),
     )
 
 

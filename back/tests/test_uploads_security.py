@@ -52,6 +52,25 @@ class TestUploadsSecurity(PgClientTestCase):
         self.assertTrue(path.is_file())
         self.assertTrue(path.is_relative_to(UPLOADS_DIR.resolve()))
 
+    def test_header_path_rejects_traversal_filename(self) -> None:
+        """Header serve must not follow ../ filename parts (code-scanning:#8)."""
+        header_dir = UPLOADS_DIR / "999001" / "header"
+        header_dir.mkdir(parents=True, exist_ok=True)
+        (header_dir / "ok.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+
+        r = self.client.get(
+            "/uploads/999001/header/" + quote("../contracts/secret.pdf", safe="")
+        )
+        self.assertIn(r.status_code, (404, 400), r.text)
+
+        ok = _safe_uploads_filename("ok.png")
+        path = _resolved_under_uploads("999001", "header", ok)
+        self.assertTrue(path.is_file())
+        self.assertTrue(path.is_relative_to(UPLOADS_DIR.resolve()))
+
+        r_ok = self.client.get("/uploads/999001/header/ok.png")
+        self.assertEqual(r_ok.status_code, 200, r_ok.text)
+
 
 if __name__ == "__main__":
     unittest.main()

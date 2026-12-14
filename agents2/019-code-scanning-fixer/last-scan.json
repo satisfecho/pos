@@ -2,13 +2,12 @@
   "ok": true,
   "open_count": 25,
   "actionable_count": 1,
-  "promote_pending_count": 6,
+  "promote_pending_count": 7,
   "open_work_issues": 0,
   "skip_open": 0,
   "due": 1,
-  "alert_number": "7",
+  "alert_number": "8",
   "alert_rule": "py/path-injection",
   "alert_severity": "error",
-  "alert_path": "back/app/main.py",
-  "outcome": "fixed"
+  "alert_path": "back/app/main.py"
 }
