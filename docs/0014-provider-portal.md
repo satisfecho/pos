@@ -59,6 +59,8 @@ Logout and refresh use the same endpoints as tenant users (`/logout`, `/refresh`
 
 ### 3.2 Provider-scoped endpoints (require provider JWT)
 
+HTTP handlers for `/provider/me`, `/provider/catalog`, and `/provider/products` (except image upload) live in `back/app/provider_portal_routes.py` (included from `main.py`; see `docs/0124-reduce-main-py-size.md`). `POST /provider/products/:id/image` remains in `main.py` until shared image helpers are extracted.
+
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/provider/me` | Current provider info: `id`, `name`, `token`, `url`, `is_active`, and company details (`full_company_name`, `address`, `tax_number`, `phone`, `email`, `bank_iban`, `bank_bic`, `bank_name`, `bank_account_holder`). |

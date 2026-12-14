@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.99] - 2026-12-14
+
+### Changed
+
+- **Provider portal HTTP moved out of `main.py` (#625):** `/provider/me`, catalog, and products CRUD now live in `provider_portal_routes.py` (same paths and auth). Product image upload stays in `main.py` until shared image helpers are extracted. Continues the #601 size-reduction plan (slice 3).
+
 ## [2.3.98] - 2026-12-14
 
 ### Fixed

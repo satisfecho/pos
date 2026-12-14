@@ -1,6 +1,6 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + slices 1-2 shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-3 shipped. Prefer baby steps; do not big-bang split.
 
 ## Inventory (2026-12-14)
 
@@ -8,8 +8,9 @@
 |--------|-------|
 | `main.py` lines (before first slice) | ~20,322 |
 | `main.py` lines (after loyalty slice) | ~20,459 (was ~21,035 before this slice) |
-| `@app.*` route handlers still in `main.py` | ~263 after `/loyalty` + public loyalty/passkit extraction |
-| Already extracted `*_routes.py` / routers | ~21 modules (… + `promo_routes`, `loyalty_routes`, …) |
+| `main.py` lines (after provider portal slice) | ~20,202 |
+| `@app.*` route handlers still in `main.py` | ~256 after provider portal extraction |
+| Already extracted `*_routes.py` / routers | ~22 modules (… + `promo_routes`, `loyalty_routes`, `provider_portal_routes`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -27,6 +28,7 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Tables | ~851 lines | with-status, PIN, activate |
 | Products (staff) | ~770 lines | |
 | Club loyalty HTTP | done → `loyalty_routes.py` | Staff `/loyalty` + public loyalty/passkit; order-linked redeem still in `main` |
+| Provider portal | done → `provider_portal_routes.py` | `/provider/me`, catalog, products CRUD; image upload still in `main` |
 | Courier portal | ~650 lines | Courier-scoped auth |
 | Public menu | ~595 lines | |
 | Auth / register / token | ~236 + OTP ~195 | Core wiring; extract later |
@@ -66,7 +68,7 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 |---|--------|---------------|--------------|-------------|
 | 1 | Staff `/promos` CRUD | `promo_routes.py` | Logic in `promo_service`; 4 routes; tests in `test_price_promotions.py` | **Done** (~70 lines) |
 | 2 | Staff `/loyalty/*` (+ public loyalty/passkit HTTP) | `loyalty_routes.py` | Service layer exists; order-linked `/orders/.../loyalty*` stays in `main` | **Done** (~580 lines) |
-| 3 | Provider portal `/provider/me` (+ catalog/product provider routes if clean) | `provider_portal_routes.py` | Provider-scoped auth already in `security` | ~70-400 lines |
+| 3 | Provider portal `/provider/me` (+ catalog/product provider routes if clean) | `provider_portal_routes.py` | Provider-scoped auth already in `security` | **Done** (~250 lines; image upload remains in `main`) |
 | 4 | Courier portal `/courier/*` | `courier_routes.py` | Courier-scoped auth; smaller than orders | ~650 lines |
 | 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | ~110 lines |
 | 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | ~440 lines |
@@ -95,8 +97,15 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** `/orders/{order_id}/loyalty-membership` and `/orders/{order_id}/loyalty/redeem`; earn-on-paid still calls `loyalty_svc` from order handlers in `main.py`.
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_club_loyalty.py tests/test_loyalty_wallet.py -q` and `curl` `/health`.
 
+## Third slice (#625)
+
+- **Moved:** `GET/PUT /provider/me`, `GET /provider/catalog`, `GET/POST /provider/products`, `PUT/DELETE /provider/products/{id}` into `back/app/provider_portal_routes.py`.
+- **Wired:** `app.include_router(provider_portal_router, prefix="/provider", tags=["Provider"])`.
+- **Unchanged:** `POST /provider/products/{id}/image` stays in `main.py` (shared `optimize_image` / raster helpers); staff `/providers/*` and `/register/provider` stay in `main`.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_provider_portal_api.py tests/test_personal_providers_api.py tests/test_provider_images.py -q` and `curl` `/health`.
+
 ## Follow-ups
 
-- Next ordered slice: provider portal (#3 in table). Open a GitHub follow-up issue when closing #624 if only this slice lands (see #623 partial-close gate).
+- Next ordered slice: courier portal (#4 in table). Open a GitHub follow-up issue when closing #625 if only this slice lands (see #623 partial-close gate).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.
