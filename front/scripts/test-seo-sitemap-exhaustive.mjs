@@ -215,7 +215,15 @@ function extractInternalPaths(html, pagePath) {
     if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
       continue;
     }
-    if (href.startsWith('javascript:')) continue;
+    // Reject executable schemes (javascript / data / vbscript)
+    const scheme = href.toLowerCase();
+    if (
+      scheme.startsWith('javascript:') ||
+      scheme.startsWith('data:') ||
+      scheme.startsWith('vbscript:')
+    ) {
+      continue;
+    }
     try {
       if (href.startsWith('http://') || href.startsWith('https://')) {
         const u = new URL(href);
