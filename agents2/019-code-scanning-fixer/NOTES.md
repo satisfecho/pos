@@ -1,33 +1,32 @@
 # 019 Code Scanning fixer - notes
 
-Silent-ish loop agent. Drains GitHub **Code scanning** alerts **one per full cycle**.
+Drains GitHub **Code scanning** alerts **one per full cycle**, prioritizing real security findings.
 
-## Defaults (2026-12-14)
+## Why this exists
+
+CodeQL alerts on this repo include **path injection**, **clear-text logging of secrets**, and **URL redirection** in production paths. Treat them as serious. Test-script warnings are secondary.
+
+## Lessons (2026-12-14)
+
+| Lesson | Fix |
+|--------|-----|
+| Alert open on UI but **fixed on `development`**, open on `master` | Preflight marks **PROMOTE_PENDING**; do not pick; do not open a blocking issue |
+| Opening `code-scanning` issue for “wait for promote” | **Paused the whole 019 queue** - forbidden |
+| Hard skip on any open `code-scanning` issue | Softened: only **agent:wip** / task queue blocks |
+| One alert per cycle | Keep - but do not stall on promote-pending |
+
+## Defaults
 
 | Decision | Choice |
 |----------|--------|
-| Cadence | Every full loop when open alerts exist |
+| Cadence | Every full loop when actionable alerts exist |
 | Cap | **1** alert per run |
-| Order | `error` first, then `warning` / `note`; then alert number |
-| Fix vs FEAT | Fix in-tree when clear; open `code-scanning` issue when large |
-| Dismiss | Allowed for test-script false positives with reason |
-| Serial gate | Skip while any open issue has label **`code-scanning`** |
-
-## Commands
-
-```bash
-# List open alerts
-gh api 'repos/satisfecho/pos/code-scanning/alerts?state=open&per_page=100'
-
-# Dismiss
-gh api -X PATCH "repos/satisfecho/pos/code-scanning/alerts/N" \
-  -f state=dismissed \
-  -f dismissed_reason='used in tests' \
-  -f dismissed_comment='Puppeteer test helper only.'
-```
+| Order | error first, then warning; skip promote-pending |
+| Dismiss | Test scripts OK; never path-injection / secret logs / redirects without fix |
 
 ## Related
 
-- Dependabot merges: **017**
-- Security hunt issues: **016**
-- Policy: `docs/0114-security-program.md`, `SECURITY.md`
+- Dependabot: **017**
+- Security hunt (non-CodeQL): **016**
+- Promote: **009** (clears master instances after development fixes)
+- Policy: `docs/0114-security-program.md`
