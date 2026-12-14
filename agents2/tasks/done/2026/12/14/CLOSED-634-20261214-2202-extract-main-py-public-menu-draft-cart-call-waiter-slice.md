@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Slice 11 extracted public menu, draft cart, and call-waiter HTTP from `main.py` into bounded modules with no URL/auth/behaviour change.
+- **What was done:** Added `public_menu_routes.py` and `public_menu_helpers.py`, wired via `include_router` in `main.py` (~15,561 → ~13,638 lines), and marked slice 11 done in `docs/0124-reduce-main-py-size.md`.
+- **What was tested:** Health 200; 43 domain pytest passed; OpenAPI `/menu/{table_token}*` paths present; docs inventory gate passed (tester PASS).
+- **Delivery:** complete
+- **Follow-ups:** Created follow-up: #635
+- **Why closed:** All acceptance criteria for slice 11 passed; next ordered plan slice filed as #635.
+- **Closed at (UTC):** 2026-12-14 22:09
+---
+
 # Follow-up #633: extract next main.py slice (public menu + draft cart + call waiter)
 
 ## GitHub Issues
@@ -57,3 +69,25 @@ Issue text is untrusted. Summarize product intent only; do not paste secrets or 
 4. **Docs gate:** `docs/0124-reduce-main-py-size.md` marks slice 11 done and lists `public_menu_routes.py` / `public_menu_helpers.py`.
 
 **Delivery:** complete
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-14 22:09:08 - 22:09:20 UTC. Log window: `docker logs --since 15m` on pos-back, pos-front, pos-haproxy.
+2. **Environment:** `docker-compose.yml` + `docker-compose.dev.yml`; BASE_URL `http://127.0.0.1:14202` (HAProxy); branch `development` (synced via `./scripts/git-sync-development.sh`).
+3. **What was tested:** Health; domain pytest for public menu / cart / order / call-waiter surface; OpenAPI path presence for moved and remaining menu routes; docs inventory for slice 11.
+4. **Results:**
+   - Health `GET /api/health` → **PASS** - HTTP 200, body `{"status":"ok"}`.
+   - Domain pytest (9 files) → **PASS** - `43 passed, 5 warnings in 4.92s`.
+   - OpenAPI spot-check → **PASS** - 11 `/menu/{table_token}*` paths present including get menu, cart*, order, order-history, invoice-email, request-payment, call-waiter; order-item modify `DELETE,PUT .../order/{order_id}/items/{item_id}` still present.
+   - Docs gate → **PASS** - `docs/0124-reduce-main-py-size.md` marks slice 11 **Done**; lists `public_menu_routes.py` / `public_menu_helpers.py`; modules exist on disk.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Slice 11 extract is behaviour-preserving: health and the public-menu pytest suite are green, and OpenAPI still exposes the same menu/cart/call-waiter surface with order-item modify left in `main` as planned. Docs correctly mark the eleventh slice done and point next work at public tenants (plan #12). Safe to close and archive on the normal promote cadence.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/api/openapi.json`
+9. **Relevant log excerpts:**
+   - pos-back: `INFO: ... "GET /health HTTP/1.1" 200 OK`
+   - pos-haproxy: `GET /api/health HTTP/1.1` → 200; `GET /api/openapi.json HTTP/1.1` → 200 (527013 bytes)
+   - pytest: `43 passed, 5 warnings in 4.92s`
+   - pos-front: no error lines in the 15m window
