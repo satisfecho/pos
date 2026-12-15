@@ -8,11 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.118] - 2026-12-15
+
 ### Fixed
 
-- **Promote 009 no longer blocked by 017/019 stamps:** Allowlist steward/code-scanning stamp files in `promote-development-to-master.sh` and `git-sync-development.sh` so Code Scanning fixes on `development` can reach `master`.
-- **Dependabot stuck majors wake cursor:** When open Dependabot PRs remain with no safe auto-merge candidate, 017 preflight wakes the cursor agent daily (`AGENT_017_CURSOR_ON_STUCK`, default on).
-- **BYOD HTTP challenge TLS floor is TLS 1.2+ (code-scanning:#25):** Custom-domain well-known HTTPS fetch sets `ssl.TLSVersion.TLSv1_2` on the default context so TLS 1.0/1.1 are not offered (`py/insecure-protocol`).
+- **Deploy migration `platform_activation_settings` seed:** Seed insert now sets all NOT NULL event flags explicitly and applies PostgreSQL DEFAULTs. Fixes amvara9 migrate failure when SQLModel `create_all` had already created the table without DB defaults (NotNullViolation on `event_first_menu_item`).
 
 ## [2.3.117] - 2026-12-14
 
