@@ -3,7 +3,9 @@ Seed default demo products for the demo restaurant (tenant 1) only.
 
 Idempotent: creates only DEMO_PRODUCTS names that are missing for tenant 1;
 does not delete or alter existing catalog/wine/beer/pizza rows on tenant 1.
-No image filenames so it works on any new deployment.
+No image filenames by default. Optional photos:
+  python -m app.seeds.seed_demo_product_images
+  (pack: back/seed-assets/demo-product-images/; docs/0128-demo-product-images.md).
 
 Also runs an idempotent cleanup: removes seed-like DEMO_PRODUCTS rows from
 non-demo tenants (name + price + category match seed defaults, no image).

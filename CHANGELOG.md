@@ -8,9 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.123] - 2026-12-15
+
+### Added
+
+- **Demo product images (tenant 1):** Curated Wikimedia Commons stand-in photos for the Mexican demo menu; `seed_demo_product_images` copies them into uploads; credits in `back/seed-assets/demo-product-images/CREDITS.md` (`docs/0128-demo-product-images.md`).
+
 ### Changed
 
 - **Catalog seed images offline-first:** Wine import reuses local/provider files and optional `back/seed-assets/catalog-images/` before HTTP; caches 404 URLs; `SEED_CATALOG_IMAGES=local` skips downloads (`docs/0127-catalog-seed-images-offline.md`).
+- **Settings env load:** Skip unreadable `config.env` paths (Docker Desktop file-mount races) instead of crashing on reload.
 
 ## [2.3.122] - 2026-12-15
 

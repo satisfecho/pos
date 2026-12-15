@@ -47,6 +47,9 @@ def run() -> None:
 
     run_tables()
     run_products()
+    from app.seeds.seed_demo_product_images import run as run_product_images
+
+    run_product_images()
     run_delivery_settings()
     run_courier_user()
     run_orders()
