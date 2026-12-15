@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Daily demo reset fills missing products:** `reset_demo_data` now runs `seed_demo_products` so tenant 1 cannot stay missing names such as Coca Cola Zero after catalog drift.
 
+## [2.3.131] - 2026-12-15
+
+### Added
+
+- **Bulk price update on Products:** Raise or lower all (or filtered) product prices by percent, with rounding to .95 / .99 / whole units / 0.50 (`/products/bulk-price-adjust`).
+
 ## [2.3.130] - 2026-12-15
 
 ### Added
