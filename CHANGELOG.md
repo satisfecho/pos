@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.120] - 2026-12-15
+
+### Fixed
+
+- **SEO production acceptance understands www→apex:** Gate expects host redirects on `www.satisfecho.de` (path preserved) instead of duplicate full-page checks that failed after canonical-host redirect.
+
 ## [2.3.119] - 2026-12-15
 
 ### Fixed
