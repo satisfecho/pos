@@ -1,5 +1,9 @@
 -- Platform owner activation + daily usage notifications (#600)
 -- Opt-in settings (default off); idempotent per-tenant event markers.
+--
+-- Note: SQLModel create_all may create this table without PostgreSQL DEFAULT
+-- clauses. Always SET DEFAULT + seed with explicit NOT NULL values so deploy
+-- does not fail with NotNullViolation on event_* columns.
 
 CREATE TABLE IF NOT EXISTS platform_activation_settings (
     id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
@@ -17,10 +21,44 @@ CREATE TABLE IF NOT EXISTS platform_activation_settings (
 );
 
 ALTER TABLE platform_activation_settings
+    ALTER COLUMN enabled SET DEFAULT FALSE,
+    ALTER COLUMN event_first_menu_item SET DEFAULT TRUE,
+    ALTER COLUMN event_first_table SET DEFAULT TRUE,
+    ALTER COLUMN event_first_qr_menu SET DEFAULT TRUE,
+    ALTER COLUMN event_first_order SET DEFAULT TRUE,
+    ALTER COLUMN event_first_staff SET DEFAULT TRUE,
+    ALTER COLUMN daily_summary_enabled SET DEFAULT FALSE,
+    ALTER COLUMN daily_summary_send_time SET DEFAULT '08:00',
     ALTER COLUMN updated_at SET DEFAULT NOW();
 
-INSERT INTO platform_activation_settings (id, enabled, updated_at)
-VALUES (1, FALSE, NOW())
+INSERT INTO platform_activation_settings (
+    id,
+    enabled,
+    notify_emails,
+    event_first_menu_item,
+    event_first_table,
+    event_first_qr_menu,
+    event_first_order,
+    event_first_staff,
+    daily_summary_enabled,
+    daily_summary_send_time,
+    daily_summary_last_sent_on,
+    updated_at
+)
+VALUES (
+    1,
+    FALSE,
+    NULL,
+    TRUE,
+    TRUE,
+    TRUE,
+    TRUE,
+    TRUE,
+    FALSE,
+    '08:00',
+    NULL,
+    NOW()
+)
 ON CONFLICT (id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS platform_tenant_activation_event (
