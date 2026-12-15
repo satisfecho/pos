@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.128] - 2026-12-15
+
+### Fixed
+
+- **Products inline subcategory save:** Selecting a subcategory (e.g. Alcoholic on Tecate) now reads the select value before save so `[(ngModel)]` timing cannot persist an empty value.
+
 ## [2.3.127] - 2026-12-15
 
 ### Added

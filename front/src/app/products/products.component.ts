@@ -578,7 +578,7 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
                             <select
                               class="inline-select"
                               [(ngModel)]="editingCategory"
-                              (change)="onCategoryChangeInline()"
+                              (change)="onInlineCategorySelect(product, $event)"
                               (focusout)="onInlineCategoryFocusOut(product, $event)"
                               (keydown.escape)="cancelCategoryEdit()"
                               [attr.data-product-id]="product.id"
@@ -600,7 +600,7 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
                               class="inline-select"
                               [(ngModel)]="editingSubcategory"
                               [disabled]="!editingCategory || getSubcategoriesForCategory(editingCategory || '').length === 0"
-                              (change)="saveCategoryInline(product)"
+                              (change)="onInlineSubcategorySelect(product, $event)"
                               (focusout)="onInlineCategoryFocusOut(product, $event)"
                               (keydown.escape)="cancelCategoryEdit()"
                               [attr.data-inline-cat-edit]="product.id">
@@ -899,6 +899,23 @@ export class ProductsComponent implements OnInit {
     } else {
       this.editingSubcategory = '';
     }
+  }
+
+  /**
+   * Read the select value from the DOM. `(change)` can run before `[(ngModel)]`
+   * writes `editingCategory` / `editingSubcategory`, which made saves use the old
+   * empty subcategory (Tecate → Alcoholic looked selected, then vanished on refresh).
+   */
+  onInlineCategorySelect(product: Product, event: Event): void {
+    const el = event.target as HTMLSelectElement;
+    this.editingCategory = el.value || '';
+    this.onCategoryChangeInline();
+  }
+
+  onInlineSubcategorySelect(product: Product, event: Event): void {
+    const el = event.target as HTMLSelectElement;
+    this.editingSubcategory = el.value || '';
+    this.saveCategoryInline(product);
   }
 
   /**
