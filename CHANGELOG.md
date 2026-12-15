@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.125] - 2026-12-15
+
+### Changed
+
+- **Products image previews:** Staff `/products` table thumbs are 96px; edit/upload preview is 160px (was 48px / 60px).
+
 ## [2.3.124] - 2026-12-15
 
 ### Fixed
