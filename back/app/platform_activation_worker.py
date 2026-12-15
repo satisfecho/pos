@@ -54,7 +54,9 @@ async def _send_pending_activation(event_id: int) -> bool:
             session.commit()
             return False
         subject, html_body, text_body = act_svc.render_activation_email(
-            tenant=tenant, event_key=row.event_key
+            tenant=tenant,
+            event_key=row.event_key,
+            session=session,
         )
         smtp_cfg = digest_svc.platform_smtp_config(session)
 

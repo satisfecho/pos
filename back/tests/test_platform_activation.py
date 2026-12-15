@@ -131,6 +131,72 @@ class TestPlatformActivationDb(PgClientTestCase):
         self.assertEqual(emails[0], "primary@amvara.de")
         self.assertIn("extra@amvara.de", emails)
 
+    def test_activation_email_includes_owner_contact_and_usage(self):
+        owner = models.User(
+            email="owner.activation@amvara.de",
+            hashed_password=security.get_password_hash("secret"),
+            full_name="Ada Owner",
+            role=models.UserRole.owner,
+            tenant_id=self.tenant.id,
+            email_verified=True,
+        )
+        self.session.add(owner)
+        self.session.add(
+            models.Product(
+                name="Paella",
+                price_cents=1200,
+                tenant_id=self.tenant.id,
+            )
+        )
+        self.session.add(
+            models.Product(
+                name="Salad",
+                price_cents=600,
+                tenant_id=self.tenant.id,
+            )
+        )
+        self.tenant.public_slug = "activation-cafe-test"
+        self.tenant.phone = "+34911111111"
+        self.session.add(self.tenant)
+        self.session.commit()
+        self.session.add(
+            models.LoginEvent(
+                user_id=owner.id,
+                role=models.UserRole.owner,
+                tenant_id=self.tenant.id,
+                login_scope="staff",
+            )
+        )
+        self.session.add(
+            models.LoginEvent(
+                user_id=owner.id,
+                role=models.UserRole.owner,
+                tenant_id=self.tenant.id,
+                login_scope="staff",
+            )
+        )
+        self.session.commit()
+
+        details = act_svc.load_activation_tenant_details(self.session, self.tenant)
+        self.assertEqual(details.owner_email, "owner.activation@amvara.de")
+        self.assertEqual(details.menu_item_count, 2)
+        self.assertEqual(details.login_count, 2)
+        self.assertEqual(details.public_slug, "activation-cafe-test")
+
+        subject, html_body, text_body = act_svc.render_activation_email(
+            tenant=self.tenant,
+            event_key=act_svc.EVENT_FIRST_QR_MENU,
+            details=details,
+        )
+        self.assertIn("First public menu / QR slug published", subject)
+        self.assertIn("owner.activation@amvara.de", html_body)
+        self.assertIn("owner.activation@amvara.de", text_body)
+        self.assertIn("Menu items: 2", text_body)
+        self.assertIn("Staff logins (total): 2", text_body)
+        self.assertIn("Registered:", text_body)
+        self.assertIn("Public menu slug: activation-cafe-test", text_body)
+        self.assertIn("+34911111111", text_body)
+
     def test_settings_api_roundtrip(self):
         operator = models.User(
             email="platform-act-op@amvara.de",

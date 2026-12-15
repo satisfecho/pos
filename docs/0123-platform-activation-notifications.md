@@ -31,16 +31,16 @@ Related but separate:
 
 Markers live in `platform_tenant_activation_event` (unique on `tenant_id` + `event_key`). A background worker sends pending mails and stamps `notified_at`.
 
-## Daily usage summary
+### Activation email body (outreach)
 
-When enabled, one email per local day after the configured time includes:
+Each milestone mail includes **tenant contact and usage** so operators can write the restaurant directly:
 
-- New tenant signups (previous local day)
-- Tenants with logins that day (counts only)
-- Engaged tenants (2+ distinct login days in the last 7)
-- Sample of quiet tenants (no login in 14+ days)
+- Owner account email (and name when set); restaurant profile email/phone when different
+- Registration timestamp (`Tenant.created_at`, Europe/Madrid)
+- Menu item count, total staff login count, staff user count
+- Public menu slug when present
 
-No owner email lists are dumped in the daily summary.
+Daily usage summary stays aggregate (no owner email dump).
 
 ## Operator UI / API
 
