@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.136] - 2026-12-15
+
+### Changed
+
+- **Guest menu empty order:** Hide the **Current order** heading and empty card when there is no active order, so the menu starts higher.
+
 ## [2.3.135] - 2026-12-15
 
 ### Fixed

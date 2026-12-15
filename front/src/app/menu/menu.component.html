@@ -168,17 +168,11 @@
   </nav>
 
   <main class="menu-content">
-    <!-- Current order & status (always show this section so client sees ordered/processed state) -->
+    <!-- Current order only when there is an active order (saves space when empty). -->
     <section class="customer-orders-section" aria-label="Your orders">
+      @if (placedOrders().length > 0) {
       <h2 class="customer-orders-heading">{{ 'MENU.CURRENT_ORDER' | translate }}</h2>
 
-      @if (placedOrders().length === 0) {
-      <div class="no-order-card">
-        <p class="no-order-title">{{ 'MENU.NO_ACTIVE_ORDER' | translate }}</p>
-        <p class="no-order-hint">{{ 'MENU.NO_ACTIVE_ORDER_HINT' | translate }}</p>
-      </div>
-      } @else {
-      <!-- Order status bar -->
       <section class="order-status-bar" aria-label="Order status">
         @for (order of placedOrders(); track order.id) {
         <div class="order-status-bar-inner">
@@ -188,98 +182,95 @@
         </div>
         }
       </section>
-    }
 
-    <!-- Active order tracker card -->
-    @if (placedOrders().length > 0) {
-    <section class="orders-section">
-      @for (order of placedOrders(); track order.id) {
-      <div class="order-tracker-card">
-        <div class="order-tracker-header" (click)="ordersExpanded.set(!ordersExpanded())">
-          <div class="order-status-indicator" [class]="'status-' + order.status">
-            <span class="pulse-dot"></span>
+      <section class="orders-section">
+        @for (order of placedOrders(); track order.id) {
+        <div class="order-tracker-card">
+          <div class="order-tracker-header" (click)="ordersExpanded.set(!ordersExpanded())">
+            <div class="order-status-indicator" [class]="'status-' + order.status">
+              <span class="pulse-dot"></span>
+            </div>
+            <div class="order-info">
+              <span class="order-label">{{ 'ORDERS.ORDER_ID' | translate }} {{ order.id }}</span>
+              <span class="order-status-text">{{ 'ORDERS.STATUS' | translate }}: {{ ('ORDER_STATUS.' + order.status) | translate }}</span>
+            </div>
+            <span class="order-total-badge">{{ formatPrice(order.total) }}</span>
+            <svg class="chevron-toggle" [class.expanded]="ordersExpanded()" width="20" height="20" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6,9 12,15 18,9" />
+            </svg>
           </div>
-          <div class="order-info">
-            <span class="order-label">{{ 'ORDERS.ORDER_ID' | translate }} {{ order.id }}</span>
-            <span class="order-status-text">{{ 'ORDERS.STATUS' | translate }}: {{ ('ORDER_STATUS.' + order.status) | translate }}</span>
-          </div>
-          <span class="order-total-badge">{{ formatPrice(order.total) }}</span>
-          <svg class="chevron-toggle" [class.expanded]="ordersExpanded()" width="20" height="20" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6,9 12,15 18,9" />
-          </svg>
-        </div>
 
-        @if (ordersExpanded()) {
-        <div class="order-tracker-body">
-          <div class="order-items-list">
-            @for (item of order.items; track getProductKey(item.product, item.customization_answers) + (item.itemId ?? 0)) {
-            <div class="order-item-row">
-              <div class="item-status-dot" [class]="'status-' + (item.status || 'pending')"></div>
-              <span class="item-qty-badge">
-                @if (!isPaid() && item.status === 'pending' && item.itemId) {
-                <input type="number" [value]="item.quantity"
-                  (change)="updateItemQuantity(order.id, item.itemId!, +$any($event.target).value)" min="1"
-                  class="quantity-input" />
-                } @else {
-                {{ item.quantity }}×
+          @if (ordersExpanded()) {
+          <div class="order-tracker-body">
+            <div class="order-items-list">
+              @for (item of order.items; track getProductKey(item.product, item.customization_answers) + (item.itemId ?? 0)) {
+              <div class="order-item-row">
+                <div class="item-status-dot" [class]="'status-' + (item.status || 'pending')"></div>
+                <span class="item-qty-badge">
+                  @if (!isPaid() && item.status === 'pending' && item.itemId) {
+                  <input type="number" [value]="item.quantity"
+                    (change)="updateItemQuantity(order.id, item.itemId!, +$any($event.target).value)" min="1"
+                    class="quantity-input" />
+                  } @else {
+                  {{ item.quantity }}×
+                  }
+                </span>
+                <div class="item-name-block">
+                  <span class="item-name">{{ item.product.name }}</span>
+                  @if (formatCustomizationSummary(item.customization_answers, item.customization_summary)) {
+                  <span class="item-customization">{{ formatCustomizationSummary(item.customization_answers, item.customization_summary) }}</span>
+                  }
+                  @if (item.notes?.trim()) {
+                  <span class="item-comment">{{ item.notes }}</span>
+                  }
+                </div>
+                <span class="item-price">{{ formatPrice(getCartLineUnitPriceCents(item) * item.quantity) }}</span>
+                @if (item.status) {
+                <span class="item-status-label" [class]="'status-' + item.status">
+                  {{ getItemStatusLabel(item.status) }}
+                </span>
                 }
-              </span>
-              <div class="item-name-block">
-                <span class="item-name">{{ item.product.name }}</span>
-                @if (formatCustomizationSummary(item.customization_answers, item.customization_summary)) {
-                <span class="item-customization">{{ formatCustomizationSummary(item.customization_answers, item.customization_summary) }}</span>
-                }
-                @if (item.notes?.trim()) {
-                <span class="item-comment">{{ item.notes }}</span>
+                @if (!isPaid() && item.itemId && item.status === 'pending') {
+                <button class="remove-item-btn" (click)="removeItemFromOrder(order.id, item.itemId!)" title="Remove item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
                 }
               </div>
-              <span class="item-price">{{ formatPrice(getCartLineUnitPriceCents(item) * item.quantity) }}</span>
-              @if (item.status) {
-              <span class="item-status-label" [class]="'status-' + item.status">
-                {{ getItemStatusLabel(item.status) }}
-              </span>
               }
-              @if (!isPaid() && item.itemId && item.status === 'pending') {
-              <button class="remove-item-btn" (click)="removeItemFromOrder(order.id, item.itemId!)" title="Remove item">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M18 6L6 18M6 6l12 12" />
+            </div>
+            @if (order.notes?.trim()) {
+            <div class="order-notes-row">{{ 'MENU.ORDER_NOTES' | translate }}: {{ order.notes }}</div>
+            }
+
+            <div class="order-actions">
+              @if (isPaid()) {
+              <div class="paid-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
+                <span>{{ 'PAYMENTS.PAID' | translate }}</span>
+              </div>
+              } @else {
+              @if (canCancelOrder(order)) {
+              <button class="btn-cancel-order" (click)="cancelOrder(order.id)" [disabled]="processingPayment()">
+                {{ 'COMMON.CANCEL' | translate }}
+              </button>
+              }
+              <button class="btn-pay-now" (click)="startCheckout(order)" [disabled]="processingPayment()">
+                {{ processingPayment() ? ('PAYMENTS.PROCESSING' | translate) : ('PAYMENTS.PAY_NOW' | translate) }}
               </button>
               }
             </div>
-            }
           </div>
-          @if (order.notes?.trim()) {
-          <div class="order-notes-row">{{ 'MENU.ORDER_NOTES' | translate }}: {{ order.notes }}</div>
           }
-
-          <div class="order-actions">
-            @if (isPaid()) {
-            <div class="paid-badge">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-              <span>{{ 'PAYMENTS.PAID' | translate }}</span>
-            </div>
-            } @else {
-            @if (canCancelOrder(order)) {
-            <button class="btn-cancel-order" (click)="cancelOrder(order.id)" [disabled]="processingPayment()">
-              {{ 'COMMON.CANCEL' | translate }}
-            </button>
-            }
-            <button class="btn-pay-now" (click)="startCheckout(order)" [disabled]="processingPayment()">
-              {{ processingPayment() ? ('PAYMENTS.PROCESSING' | translate) : ('PAYMENTS.PAY_NOW' | translate) }}
-            </button>
-            }
-          </div>
         </div>
         }
-      </div>
+      </section>
       }
-    </section>
-    }
 
     <!-- Order history (past paid/completed orders) -->
     <section class="order-history-section" aria-label="Order history">
