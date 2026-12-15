@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.129] - 2026-12-15
+
+### Changed
+
+- **Demo drink photos:** Coca Cola / Zero and Tecate use Commons photos of real cans/bottles; Café americano gets a CC0 cup photo (`seed_demo_product_images`, credits updated).
+
 ## [2.3.128] - 2026-12-15
 
 ### Fixed

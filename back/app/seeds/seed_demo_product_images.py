@@ -39,6 +39,7 @@ DEMO_PRODUCT_IMAGES: dict[str, str] = {
     "Tecate Light": "tecate-light.jpg",
     "Water": "water.jpg",
     "Coffee": "coffee.jpg",
+    "Café americano": "cafe-americano.jpg",
 }
 
 PACK_DIR = Path(__file__).resolve().parents[2] / "seed-assets" / "demo-product-images"
