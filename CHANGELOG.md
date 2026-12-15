@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Daily demo reset fills missing products:** `reset_demo_data` now runs `seed_demo_products` so tenant 1 cannot stay missing names such as Coca Cola Zero after catalog drift.
+
 ## [2.3.130] - 2026-12-15
 
 ### Added

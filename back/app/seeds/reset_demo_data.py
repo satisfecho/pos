@@ -1,16 +1,18 @@
 """
 Clear tenant 1's orders, reservations, and waiting-list entries, then re-seed
-demo courier (when missing), orders, reservations, waiting-list samples, and
-delivery fee/zone settings.
+demo products (missing DEMO_PRODUCTS names only), demo courier (when missing),
+orders, reservations, waiting-list samples, and delivery fee/zone settings.
 Use this to refresh demo data on a server (e.g. amvara9) so Informes show meaningful data.
-Re-seed includes a demo courier user when missing (see seed_demo_courier_user),
+Re-seed includes seed_demo_products (tenant 1 only; fills missing names such as
+Coca Cola Zero), a demo courier user when missing (see seed_demo_courier_user),
 table orders plus Satisfecho Delivery samples (see seed_demo_orders), a small
 waiting-list queue (see seed_demo_waiting_list), and demo delivery fee/zone
 coverage when unset (see seed_demo_delivery_settings).
 
-Does NOT remove tables, products, or users—only orders, order items, order payments /
+Does NOT remove tables, products, or users - only orders, order items, order payments /
 payment line allocations, fiscal invoices, inventory rows tied to those orders,
-reservations, and waiting_list_entry for tenant 1.
+reservations, and waiting_list_entry for tenant 1. Missing demo product names on
+tenant 1 are filled; existing catalog rows are left alone.
 
 Usage (on server, from repo root):
   docker compose --env-file config.env exec -T back python -m app.seeds.reset_demo_data
@@ -95,9 +97,13 @@ def run() -> None:
     from app.seeds.seed_demo_courier_user import run as run_courier_user
     from app.seeds.seed_demo_delivery_settings import run as run_delivery_settings
     from app.seeds.seed_demo_orders import run as run_orders
+    from app.seeds.seed_demo_products import run as run_products
     from app.seeds.seed_demo_reservations import run as run_reservations
     from app.seeds.seed_demo_waiting_list import run as run_waiting_list
 
+    # Fill any missing DEMO_PRODUCTS names on tenant 1 before order seed
+    # (daily reset does not delete products, but catalog can drift).
+    run_products()
     run_delivery_settings()
     run_courier_user()
     run_orders()
