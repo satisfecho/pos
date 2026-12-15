@@ -20,12 +20,12 @@ Stay fair. Odoo is a strong ERP. Satisfecho wins on restaurant day-of-service de
 | Lens | Satisfecho POS | Odoo (typical restaurant use) |
 |------|----------------|-------------------------------|
 | Product type | Restaurant operations stack (floor, kitchen, guests, delivery) | Modular ERP; POS is one app among many |
-| Best fit | Hospitality speed: tables, waiter floor, KDS, book/waitlist, QR menu, delivery/courier | One database for sales + stock + purchase + accounting across the company |
+| Best fit | Hospitality speed: tables, waiter floor, KDS, book/waitlist, QR menu, delivery/courier, restaurant stock + alerts | One database for sales + company warehouses + purchase + accounting across the firm |
 | Time to useful | Start with one feature (QR menu, book, or full POS) | Project: apps, config, often implementer |
 | Data story | Self-hosted / multi-tenant restaurant SaaS; tenant-scoped ops | Shared ERP database across departments |
 | Back office | Restaurant inventory, suppliers, reports, Factura/VeriFactu paths as shipped | Broad finance, multi-warehouse, manufacturing-style BOMs when configured |
 
-**One-line thesis:** Choose **Satisfecho** when the bottleneck is service and guests. Choose **Odoo** when the bottleneck is company-wide stock, purchasing, and accounting in one system.
+**One-line thesis:** Choose **Satisfecho** when the bottleneck is service, guests, and day-to-day restaurant stock. Choose **Odoo** when the bottleneck is company-wide warehouses, purchasing, and accounting in one system (Satisfecho already ships restaurant inventory and low-stock alerts).
 
 ## When Satisfecho POS is the better fit
 
