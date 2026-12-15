@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.135] - 2026-12-15
+
+### Fixed
+
+- **Tables QR phone icon:** Corrected a broken SVG arc so the phone mark above table QR cards is no longer distorted.
+
 ## [2.3.134] - 2026-12-15
 
 ### Added

@@ -656,8 +656,19 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                         <div class="company-name">{{ tenantSettings()!.name }}</div>
                         @if (tenantSettings()!.phone) {
                           <div class="company-phone">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                            <svg
+                              class="company-phone-icon"
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                             </svg>
                             {{ tenantSettings()!.phone }}
                           </div>
@@ -1183,7 +1194,21 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
     }
     .qr-header { text-align: center; margin-bottom: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
     .company-name { font-size: 1.125rem; font-weight: 700; color: #111; margin-bottom: var(--space-2); }
-    .company-phone { display: flex; align-items: center; justify-content: center; gap: var(--space-1); font-size: 0.875rem; color: #333; }
+    .company-phone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      font-size: 0.875rem;
+      color: #333;
+    }
+    .company-phone-icon {
+      flex: 0 0 14px;
+      width: 14px;
+      height: 14px;
+      display: block;
+      overflow: visible;
+    }
     .qr-table-label {
       text-align: center;
       margin-bottom: var(--space-2);
