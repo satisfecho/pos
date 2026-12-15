@@ -14,6 +14,8 @@ CodeQL alerts on this repo include **path injection**, **clear-text logging of s
 | Opening `code-scanning` issue for “wait for promote” | **Paused the whole 019 queue** - forbidden |
 | Hard skip on any open `code-scanning` issue | Softened: only **agent:wip** / task queue blocks |
 | One alert per cycle | Keep - but do not stall on promote-pending |
+| UI still shows 25 open after fixes | Code Scanning default branch is **master**. If **009** fails, alerts stay open even when `actionable_count=0` on development |
+| 009 dirty-tree block (2026-12-15) | Steward `last-scan.json` / `last-actions.json` were **not** in promote stamp allowlist → promote failed every cycle. Fixed in `scripts/promote-development-to-master.sh` |
 
 ## Defaults
 

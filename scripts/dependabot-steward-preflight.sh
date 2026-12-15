@@ -279,11 +279,27 @@ PY
 else
   HOURS_SINCE=999
 fi
-# Optional: wake cursor about daily for red CI (off by default; majors often stay red on purpose).
+# Wake cursor about daily when safe auto-merge is empty but PRs remain
+# (majors, red CI, or both). Default on so the queue does not stall forever.
 DAILY_H="${AGENT_017_CURSOR_INTERVAL_HOURS:-24}"
-if [[ "${AGENT_017_CURSOR_ON_FAILED_CI:-0}" == "1" ]] && (( FAILED_CI_COUNT > 0 )) && (( HOURS_SINCE >= DAILY_H )); then
+CURSOR_ON_STUCK="${AGENT_017_CURSOR_ON_STUCK:-1}"
+if [[ "$CURSOR_ON_STUCK" == "1" ]] && (( OPEN_COUNT > 0 )) && (( MERGE_CANDIDATES_N == 0 )) && (( HOURS_SINCE >= DAILY_H )); then
   CURSOR_DAILY_DUE=1
   if [[ -z "${CURSOR_LIST}" ]]; then
+    if [[ -n "${FAILED_CI_LIST}" ]]; then
+      CURSOR_LIST="${FAILED_CI_LIST}"
+      NEEDS_CURSOR_N="${FAILED_CI_COUNT}"
+    else
+      # No safe candidate and no red-CI list: still wake for coordinated majors.
+      CURSOR_LIST="stuck_majors"
+      NEEDS_CURSOR_N=1
+    fi
+  fi
+fi
+# Legacy opt-in name (same daily wake for red CI only).
+if [[ "${AGENT_017_CURSOR_ON_FAILED_CI:-0}" == "1" ]] && (( FAILED_CI_COUNT > 0 )) && (( HOURS_SINCE >= DAILY_H )); then
+  CURSOR_DAILY_DUE=1
+  if [[ -z "${CURSOR_LIST}" || "${CURSOR_LIST}" == "stuck_majors" ]]; then
     CURSOR_LIST="${FAILED_CI_LIST}"
     NEEDS_CURSOR_N="${FAILED_CI_COUNT}"
   fi

@@ -16,7 +16,9 @@ Keep the Dependabot PR queue **empty**. Routine product work does **not** use PR
 | Runtime majors need a plan | Node Docker, Python Docker, AG Grid major: coordinated upgrade + smoke; then close PR. Do **not** leave them open forever |
 | Exact pins / supply chain | `package.json` exact only; lock `resolved`+`integrity`; `python3 scripts/check-npm-exact-pins.py`; prefer **fewer** deps; no version guessing |
 | Author filter | Dependabot only; ignore human PRs |
-| Cap | Local: 1 merge/cycle. Cursor: fix stuck conflicts / red CI only (max 3 PRs touched) |
+| Cap | Local: 1 merge/cycle. Cursor: fix stuck conflicts / red CI / stuck majors (max 3 PRs touched) |
+| Stuck majors wake cursor | When open PRs remain and **no** safe merge candidate, preflight sets daily `needs_cursor` (`AGENT_017_CURSOR_ON_STUCK=1`, default). Do coordinated exact-pin upgrades; do not idle forever |
+| Promote stamps | 017 `last-scan.json` / `last-actions.json` are promote allowlisted so step **009** is not blocked by steward dirt (bug found 2026-12-15) |
 
 ## How other projects work with Dependabot
 
