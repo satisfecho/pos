@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.122] - 2026-12-15
+
+### Fixed
+
+- **News article rendering:** Marketing markdown now supports GFM tables and numbered lists; news detail adds table/ol styles and more space above H2. Odoo comparison post clarifies Satisfecho restaurant stock/alerts vs company-wide ERP warehouses.
+
 ### Changed
 
 - **Uber Eats / aggregator delivery deferred (#587):** Product decision to wait for clear client demand before expanding marketplace adapters; existing stub integrations unchanged.
