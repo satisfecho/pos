@@ -28,5 +28,20 @@
     "last_action": "squash_merge",
     "last_action_at": "2026-12-14T16:06:07Z",
     "last_merge_at": "2026-12-14T16:06:07Z"
+  },
+  "638": {
+    "last_action": "human_review_comment",
+    "last_action_at": "2026-12-15T09:24:00Z",
+    "note": "human_review_peer_ngx_translate"
+  },
+  "617": {
+    "last_action": "human_review_comment",
+    "last_action_at": "2026-12-15T09:24:00Z",
+    "note": "human_review_peer_ag_grid"
+  },
+  "603": {
+    "last_action": "human_review_comment",
+    "last_action_at": "2026-12-15T09:24:00Z",
+    "note": "human_review_node_major"
   }
 }
