@@ -38,6 +38,8 @@ Production should set `WEBAUTHN_RP_ID` and an explicit `WEBAUTHN_ORIGINS` / `COR
 
 Ceremonies require the browser **Origin** to match that allowlist. On amvara3, open the app via the HTTPS `pos-dev…sslip.io` host (not only `http://127.0.0.1:14202`) so Origin matches `CORS_ORIGINS`.
 
+Local Docker (HAProxy on host port 80 and/or 4202): include **`http://localhost`** and **`http://127.0.0.1`** (no port) in `CORS_ORIGINS` / `WEBAUTHN_ORIGINS` when you open `http://localhost/...`. Also include `:4202` / `:4200` if you use those URLs. `localhost` and `127.0.0.1` are different RP IDs - pick one host and stick to it.
+
 ## Frontend
 
 - Native `navigator.credentials.create` / `get` helpers: `front/src/app/auth/webauthn.util.ts` (no extra npm package).

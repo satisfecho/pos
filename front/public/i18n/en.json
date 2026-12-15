@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Verify your email to request a tax invoice.",
     "CUSTOMER_FISCAL_DISABLED": "This restaurant has not configured tax invoicing.",
     "CUSTOMER_INVOICE_NOT_READY": "This order must be paid or completed before you can request a tax invoice.",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No tax invoice found for this order."
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No tax invoice found for this order.",
+    "WEBAUTHN_ORIGIN_INVALID": "This site address is not allowed for passkeys. Open the app with a URL listed in CORS_ORIGINS (for local: http://localhost or http://127.0.0.1:4202), then try again."
   },
   "NAV": {
     "HOME": "Home",

@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Vérifiez votre e-mail pour demander une facture fiscale.",
     "CUSTOMER_FISCAL_DISABLED": "Ce restaurant n'a pas configuré la facturation fiscale.",
     "CUSTOMER_INVOICE_NOT_READY": "Cette commande doit être payée ou terminée avant de demander une facture fiscale.",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Aucune facture fiscale trouvée pour cette commande."
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Aucune facture fiscale trouvée pour cette commande.",
+    "WEBAUTHN_ORIGIN_INVALID": "Cette adresse du site n’est pas autorisée pour les passkeys. Ouvrez l’app avec une URL listée dans CORS_ORIGINS (en local : http://localhost ou http://127.0.0.1:4202), puis réessayez."
   },
   "NAV": {
     "HOME": "Accueil",

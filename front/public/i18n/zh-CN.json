@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "请先验证邮箱后再申请税务发票。",
     "CUSTOMER_FISCAL_DISABLED": "此餐厅尚未配置税务开票。",
     "CUSTOMER_INVOICE_NOT_READY": "申请税务发票前，订单须已付款或已完成。",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "未找到此订单的税务发票。"
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "未找到此订单的税务发票。",
+    "WEBAUTHN_ORIGIN_INVALID": "此站点地址不允许用于通行密钥。请使用 CORS_ORIGINS 中的地址打开应用（本地：http://localhost 或 http://127.0.0.1:4202），然后重试。"
   },
   "NAV": {
     "HOME": "首页",

@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Verifica el correu per sol·licitar una factura fiscal.",
     "CUSTOMER_FISCAL_DISABLED": "Aquest restaurant no té configurada la facturació fiscal.",
     "CUSTOMER_INVOICE_NOT_READY": "Aquesta comanda ha d'estar pagada o completada abans de sol·licitar una factura fiscal.",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No s'ha trobat cap factura fiscal per a aquesta comanda."
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No s'ha trobat cap factura fiscal per a aquesta comanda.",
+    "WEBAUTHN_ORIGIN_INVALID": "Aquesta adreça del lloc no està permesa per a passkeys. Obre l’app amb un URL de CORS_ORIGINS (en local: http://localhost o http://127.0.0.1:4202) i torna-ho a provar."
   },
   "NAV": {
     "HOME": "Inici",

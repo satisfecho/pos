@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Bestätigen Sie Ihre E-Mail, um eine Steuerrechnung anzufordern.",
     "CUSTOMER_FISCAL_DISABLED": "Dieses Restaurant hat die Steuerrechnungsstellung nicht konfiguriert.",
     "CUSTOMER_INVOICE_NOT_READY": "Diese Bestellung muss bezahlt oder abgeschlossen sein, bevor Sie eine Steuerrechnung anfordern können.",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Für diese Bestellung wurde keine Steuerrechnung gefunden."
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Für diese Bestellung wurde keine Steuerrechnung gefunden.",
+    "WEBAUTHN_ORIGIN_INVALID": "Diese Site-Adresse ist für Passkeys nicht erlaubt. Öffne die App mit einer URL aus CORS_ORIGINS (lokal: http://localhost oder http://127.0.0.1:4202) und versuche es erneut."
   },
   "NAV": {
     "HOME": "Startseite",

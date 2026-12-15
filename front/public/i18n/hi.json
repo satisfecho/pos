@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "कर चालान अनुरोध करने के लिए ईमेल सत्यापित करें।",
     "CUSTOMER_FISCAL_DISABLED": "इस रेस्तरां ने कर चालान कॉन्फ़िगर नहीं किया है।",
     "CUSTOMER_INVOICE_NOT_READY": "कर चालान अनुरोध से पहले ऑर्डर भुगतान या पूर्ण होना चाहिए।",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "इस ऑर्डर के लिए कोई कर चालान नहीं मिला।"
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "इस ऑर्डर के लिए कोई कर चालान नहीं मिला।",
+    "WEBAUTHN_ORIGIN_INVALID": "पासकी के लिए यह साइट पता अनुमत नहीं है। CORS_ORIGINS में सूचीबद्ध URL से ऐप खोलें (स्थानीय: http://localhost या http://127.0.0.1:4202), फिर फिर कोशिश करें।"
   },
   "NAV": {
     "HOME": "होम",

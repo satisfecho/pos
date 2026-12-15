@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "Потвърдете имейла си, за да заявите данъчна фактура.",
     "CUSTOMER_FISCAL_DISABLED": "Този ресторант няма конфигурирано данъчно фактуриране.",
     "CUSTOMER_INVOICE_NOT_READY": "Поръчката трябва да е платена или завършена, преди да заявите данъчна фактура.",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Няма данъчна фактура за тази поръчка."
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Няма данъчна фактура за тази поръчка.",
+    "WEBAUTHN_ORIGIN_INVALID": "Този адрес на сайта не е позволен за passkeys. Отворете приложението с URL от CORS_ORIGINS (локално: http://localhost или http://127.0.0.1:4202) и опитайте отново."
   },
   "NAV": {
     "HOME": "Начало",

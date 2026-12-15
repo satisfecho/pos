@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "أكد بريدك لطلب فاتورة ضريبية.",
     "CUSTOMER_FISCAL_DISABLED": "هذا المطعم لم يُعدّ الفوترة الضريبية.",
     "CUSTOMER_INVOICE_NOT_READY": "يجب أن يكون الطلب مدفوعًا أو مكتملًا قبل طلب فاتورة ضريبية.",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "لا توجد فاتورة ضريبية لهذا الطلب."
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "لا توجد فاتورة ضريبية لهذا الطلب.",
+    "WEBAUTHN_ORIGIN_INVALID": "عنوان هذا الموقع غير مسموح لمفاتيح المرور. افتح التطبيق بعنوان مدرج في CORS_ORIGINS (محلياً: http://localhost أو http://127.0.0.1:4202) ثم أعد المحاولة."
   },
   "NAV": {
     "HOME": "الرئيسية",

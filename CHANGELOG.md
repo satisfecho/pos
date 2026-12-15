@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.124] - 2026-12-15
+
+### Fixed
+
+- **Passkeys on local `http://localhost`:** `CORS_ORIGINS` / WebAuthn allowlist examples include bare `http://localhost` and `http://127.0.0.1` (HAProxy :80). Account security shows the API origin error instead of a generic add failure.
+
 ## [2.3.123] - 2026-12-15
 
 ### Added

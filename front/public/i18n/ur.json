@@ -105,7 +105,8 @@
     "CUSTOMER_INVOICE_EMAIL_UNVERIFIED": "ٹیکس انوائس کی درخواست کے لیے ای میل تصدیق کریں۔",
     "CUSTOMER_FISCAL_DISABLED": "اس ریستوران نے ٹیکس انوائسنگ ترتیب نہیں دی۔",
     "CUSTOMER_INVOICE_NOT_READY": "ٹیکس انوائس کی درخواست سے پہلے آرڈر ادا یا مکمل ہونا چاہیے۔",
-    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "اس آرڈر کے لیے کوئی ٹیکس انوائس نہیں ملی۔"
+    "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "اس آرڈر کے لیے کوئی ٹیکس انوائس نہیں ملی۔",
+    "WEBAUTHN_ORIGIN_INVALID": "پاس کیز کے لیے یہ سائٹ پتہ اجازت یافتہ نہیں۔ CORS_ORIGINS میں درج URL سے ایپ کھولیں (مقامی: http://localhost یا http://127.0.0.1:4202)، پھر دوبارہ کوشش کریں۔"
   },
   "NAV": {
     "HOME": "ہوم",
