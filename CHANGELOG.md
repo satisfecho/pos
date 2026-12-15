@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Uber Eats / aggregator delivery deferred (#587):** Product decision to wait for clear client demand before expanding marketplace adapters; existing stub integrations unchanged.
+
 ## [2.3.121] - 2026-12-15
 
 ### Changed
