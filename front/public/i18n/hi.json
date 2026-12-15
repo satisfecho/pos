@@ -106,7 +106,9 @@
     "CUSTOMER_FISCAL_DISABLED": "इस रेस्तरां ने कर चालान कॉन्फ़िगर नहीं किया है।",
     "CUSTOMER_INVOICE_NOT_READY": "कर चालान अनुरोध से पहले ऑर्डर भुगतान या पूर्ण होना चाहिए।",
     "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "इस ऑर्डर के लिए कोई कर चालान नहीं मिला।",
-    "WEBAUTHN_ORIGIN_INVALID": "पासकी के लिए यह साइट पता अनुमत नहीं है। CORS_ORIGINS में सूचीबद्ध URL से ऐप खोलें (स्थानीय: http://localhost या http://127.0.0.1:4202), फिर फिर कोशिश करें।"
+    "WEBAUTHN_ORIGIN_INVALID": "पासकी के लिए यह साइट पता अनुमत नहीं है। CORS_ORIGINS में सूचीबद्ध URL से ऐप खोलें (स्थानीय: http://localhost या http://127.0.0.1:4202), फिर फिर कोशिश करें।",
+    "PERCENT_OUT_OF_RANGE": "प्रतिशत -99.99 और 1000 के बीच होना चाहिए।",
+    "INVALID_ROUNDING": "अमान्य राउंडिंग विकल्प।"
   },
   "NAV": {
     "HOME": "होम",
@@ -1067,7 +1069,27 @@
     "SKIP_KITCHEN_HINT": "इस उत्पाद की पंक्तियाँ किचन/बार डिस्प्ले पर नहीं आतीं। बोतलबंद पेय, पैक्ड स्नैक्स आदि के लिए।",
     "COURSE": "सर्विंग कोर्स",
     "COURSE_HINT": "1 = पहला कोर्स (तुरंत सक्रिय)। टाइमर सेटिंग्स में कोर्स पेसिंग चालू होने पर 2-9 होल्ड से शुरू होते हैं।",
-    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}"
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}",
+    "BULK_PRICE": "कीमतें अपडेट करें",
+    "BULK_PRICE_TITLE": "सभी कीमतें अपडेट करें",
+    "BULK_PRICE_LEDE": "सभी उत्पाद कीमतें प्रतिशत से बढ़ाएँ या घटाएँ। पहले पूर्वावलोकन; पुष्टि तक कुछ सहेजा नहीं जाता। राउंडिंग 5.01 की जगह 3.95 या 4.95 जैसा अंत तय कर सकती है।",
+    "BULK_PRICE_PERCENT": "प्रतिशत बदलाव",
+    "BULK_PRICE_PERCENT_HINT": "+10% के लिए 10। 5% घटाने के लिए -5।",
+    "BULK_PRICE_ROUNDING": "राउंडिंग",
+    "BULK_PRICE_ROUNDING_95": "निकटतम .95 (जैसे 3.95 / 4.95)",
+    "BULK_PRICE_ROUNDING_99": "निकटतम .99 (जैसे 3.99 / 4.99)",
+    "BULK_PRICE_ROUNDING_00": "पूर्ण इकाइयाँ (जैसे 4.00 / 5.00)",
+    "BULK_PRICE_ROUNDING_50": "निकटतम 0.50",
+    "BULK_PRICE_ROUNDING_NONE": "सटीक सेंट (बिना विशेष अंत)",
+    "BULK_PRICE_ROUNDING_HINT": "प्रतिशत के बाद मेनू-अनुकूल अंत पर राउंड करें ताकि 5.01 → 4.95 या 5.95 हो।",
+    "BULK_PRICE_ONLY_FILTERED": "केवल वर्तमान फ़िल्टर के उत्पाद ({{count}})",
+    "BULK_PRICE_PREVIEW": "पूर्वावलोकन",
+    "BULK_PRICE_SUMMARY": "{{total}} में से {{changed}} बदलेंगे ({{skipped}} अपरिवर्तित या छोड़े गए).",
+    "BULK_PRICE_OLD": "वर्तमान",
+    "BULK_PRICE_NEW": "नया",
+    "BULK_PRICE_CONFIRM": "{{count}} उत्पादों पर लागू करें",
+    "BULK_PRICE_CONFIRMING": "लागू हो रहा है…",
+    "BULK_PRICE_SUCCESS": "{{updated}} कीमतें अपडेट ({{skipped}} अपरिवर्तित)."
   },
   "CATALOG": {
     "TITLE": "उत्पाद कैटलॉग",

@@ -106,7 +106,9 @@
     "CUSTOMER_FISCAL_DISABLED": "اس ریستوران نے ٹیکس انوائسنگ ترتیب نہیں دی۔",
     "CUSTOMER_INVOICE_NOT_READY": "ٹیکس انوائس کی درخواست سے پہلے آرڈر ادا یا مکمل ہونا چاہیے۔",
     "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "اس آرڈر کے لیے کوئی ٹیکس انوائس نہیں ملی۔",
-    "WEBAUTHN_ORIGIN_INVALID": "پاس کیز کے لیے یہ سائٹ پتہ اجازت یافتہ نہیں۔ CORS_ORIGINS میں درج URL سے ایپ کھولیں (مقامی: http://localhost یا http://127.0.0.1:4202)، پھر دوبارہ کوشش کریں۔"
+    "WEBAUTHN_ORIGIN_INVALID": "پاس کیز کے لیے یہ سائٹ پتہ اجازت یافتہ نہیں۔ CORS_ORIGINS میں درج URL سے ایپ کھولیں (مقامی: http://localhost یا http://127.0.0.1:4202)، پھر دوبارہ کوشش کریں۔",
+    "PERCENT_OUT_OF_RANGE": "فیصد -99.99 اور 1000 کے درمیان ہونا چاہیے۔",
+    "INVALID_ROUNDING": "غلط راؤنڈنگ اختیار۔"
   },
   "NAV": {
     "HOME": "ہوم",
@@ -924,7 +926,27 @@
     "SKIP_KITCHEN_HINT": "اس مصنوعہ کی لائنیں کچن/بار ڈسپلے پر نہیں آتیں۔ بوتل والے مشروبات اور پیکڈ اشیاء کے لیے۔",
     "COURSE": "سرونگ کورس",
     "COURSE_HINT": "1 = پہلا کورس (فوراً فعال)۔ ٹائمر سیٹنگز میں کورس پیسنگ فعال ہونے پر 2-9 ہولڈ سے شروع ہوتے ہیں۔",
-    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}"
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Row {{row}}, column \"{{column}}\": {{reason}}",
+    "BULK_PRICE": "قیمتیں اپ ڈیٹ کریں",
+    "BULK_PRICE_TITLE": "تمام قیمتیں اپ ڈیٹ کریں",
+    "BULK_PRICE_LEDE": "تمام مصنوعات کی قیمتیں فیصد سے بڑھائیں یا گھٹائیں۔ پہلے پیش منظر؛ تصدیق تک کچھ محفوظ نہیں ہوتا۔ راؤنڈنگ 5.01 کی بجائے 3.95 یا 4.95 جیسے اختتام کر سکتی ہے۔",
+    "BULK_PRICE_PERCENT": "فیصد تبدیلی",
+    "BULK_PRICE_PERCENT_HINT": "+10% کے لیے 10۔ 5% کم کرنے کے لیے -5۔",
+    "BULK_PRICE_ROUNDING": "راؤنڈنگ",
+    "BULK_PRICE_ROUNDING_95": "قریب ترین .95 (جیسے 3.95 / 4.95)",
+    "BULK_PRICE_ROUNDING_99": "قریب ترین .99 (جیسے 3.99 / 4.99)",
+    "BULK_PRICE_ROUNDING_00": "پوری اکائیاں (جیسے 4.00 / 5.00)",
+    "BULK_PRICE_ROUNDING_50": "قریب ترین 0.50",
+    "BULK_PRICE_ROUNDING_NONE": "درست سینٹ (بغیر خاص اختتام)",
+    "BULK_PRICE_ROUNDING_HINT": "فیصد کے بعد مینو کے لیے موزوں اختتام پر راؤنڈ کریں تاکہ 5.01 → 4.95 یا 5.95 ہو۔",
+    "BULK_PRICE_ONLY_FILTERED": "صرف موجودہ فلٹر کی مصنوعات ({{count}})",
+    "BULK_PRICE_PREVIEW": "پیش منظر",
+    "BULK_PRICE_SUMMARY": "{{total}} میں سے {{changed}} تبدیل ہوں گے ({{skipped}} بغیر تبدیلی یا چھوڑے گئے).",
+    "BULK_PRICE_OLD": "موجودہ",
+    "BULK_PRICE_NEW": "نیا",
+    "BULK_PRICE_CONFIRM": "{{count}} مصنوعات پر لاگو کریں",
+    "BULK_PRICE_CONFIRMING": "لاگو ہو رہا ہے…",
+    "BULK_PRICE_SUCCESS": "{{updated}} قیمتیں اپ ڈیٹ ({{skipped}} بغیر تبدیلی)."
   },
   "CATALOG": {
     "TITLE": "پروڈکٹ کیٹلاگ",

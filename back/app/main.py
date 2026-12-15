@@ -71,6 +71,7 @@ from .floor_routes import router as floor_router
 from .schedule_routes import router as schedule_router
 from .product_routes import router as product_router
 from .product_bulk_import_routes import router as product_bulk_import_router
+from .product_bulk_price_routes import router as product_bulk_price_router
 from .catalog_routes import router as catalog_router
 from .providers_routes import router as providers_router
 from .tenant_product_routes import router as tenant_product_router
@@ -942,6 +943,11 @@ app.include_router(public_tenant_router)  # /public/tenants*, resolve-host, wait
 app.include_router(
     product_bulk_import_router,
     prefix="/products/bulk-import",
+    tags=["Products"],
+)
+app.include_router(
+    product_bulk_price_router,
+    prefix="/products/bulk-price-adjust",
     tags=["Products"],
 )
 app.include_router(

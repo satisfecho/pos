@@ -106,7 +106,9 @@
     "CUSTOMER_FISCAL_DISABLED": "Aquest restaurant no té configurada la facturació fiscal.",
     "CUSTOMER_INVOICE_NOT_READY": "Aquesta comanda ha d'estar pagada o completada abans de sol·licitar una factura fiscal.",
     "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No s'ha trobat cap factura fiscal per a aquesta comanda.",
-    "WEBAUTHN_ORIGIN_INVALID": "Aquesta adreça del lloc no està permesa per a passkeys. Obre l’app amb un URL de CORS_ORIGINS (en local: http://localhost o http://127.0.0.1:4202) i torna-ho a provar."
+    "WEBAUTHN_ORIGIN_INVALID": "Aquesta adreça del lloc no està permesa per a passkeys. Obre l’app amb un URL de CORS_ORIGINS (en local: http://localhost o http://127.0.0.1:4202) i torna-ho a provar.",
+    "PERCENT_OUT_OF_RANGE": "El percentatge ha d’estar entre -99,99 i 1000.",
+    "INVALID_ROUNDING": "Opció d’arrodoniment no vàlida."
   },
   "NAV": {
     "HOME": "Inici",
@@ -1067,7 +1069,27 @@
     "SKIP_KITCHEN_HINT": "Les línies d'aquest producte no es mostren a cuina ni barra. Per a begudes embotellades, snacks envasats i altres sense preparació.",
     "COURSE": "Plat / servei",
     "COURSE_HINT": "1 = primer plat (actiu de seguida). 2-9 comencen retinguts si el ritme per plats està actiu a Ajustos del temporitzador.",
-    "BULK_IMPORT_ROW_COLUMN_ERROR": "Fila {{row}}, columna \"{{column}}\": {{reason}}"
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Fila {{row}}, columna \"{{column}}\": {{reason}}",
+    "BULK_PRICE": "Actualitzar preus",
+    "BULK_PRICE_TITLE": "Actualitzar tots els preus",
+    "BULK_PRICE_LEDE": "Puja o baixa tots els preus un percentatge. Primer previsualitza; no es desa fins a confirmar. L’arrodoniment pot forçar finals com 3,95 o 4,95 en lloc de 5,01.",
+    "BULK_PRICE_PERCENT": "Canvi percentual",
+    "BULK_PRICE_PERCENT_HINT": "Fes servir 10 per a +10%. Fes servir -5 per baixar un 5%.",
+    "BULK_PRICE_ROUNDING": "Arrodoniment",
+    "BULK_PRICE_ROUNDING_95": "Més proper a ,95 (p. ex. 3,95 / 4,95)",
+    "BULK_PRICE_ROUNDING_99": "Més proper a ,99 (p. ex. 3,99 / 4,99)",
+    "BULK_PRICE_ROUNDING_00": "Unitats senceres (p. ex. 4,00 / 5,00)",
+    "BULK_PRICE_ROUNDING_50": "Més proper a 0,50",
+    "BULK_PRICE_ROUNDING_NONE": "Cèntims exactes (sense final especial)",
+    "BULK_PRICE_ROUNDING_HINT": "Després del percentatge, arrodoneix a un final còmode per al menú: 5,01 passa a 4,95 o 5,95.",
+    "BULK_PRICE_ONLY_FILTERED": "Només productes del filtre actual ({{count}})",
+    "BULK_PRICE_PREVIEW": "Previsualitza",
+    "BULK_PRICE_SUMMARY": "{{changed}} de {{total}} canviaran ({{skipped}} sense canvi o omesos).",
+    "BULK_PRICE_OLD": "Actual",
+    "BULK_PRICE_NEW": "Nou",
+    "BULK_PRICE_CONFIRM": "Aplicar a {{count}} productes",
+    "BULK_PRICE_CONFIRMING": "S’està aplicant…",
+    "BULK_PRICE_SUCCESS": "{{updated}} preus actualitzats ({{skipped}} sense canvi)."
   },
   "CATALOG": {
     "TITLE": "Catàleg de productes",

@@ -106,7 +106,9 @@
     "CUSTOMER_FISCAL_DISABLED": "Este restaurante no tiene configurada la facturación fiscal.",
     "CUSTOMER_INVOICE_NOT_READY": "Este pedido debe estar pagado o completado antes de solicitar una factura fiscal.",
     "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "No hay factura fiscal para este pedido.",
-    "WEBAUTHN_ORIGIN_INVALID": "Esta dirección del sitio no está permitida para passkeys. Abre la app con una URL de CORS_ORIGINS (en local: http://localhost o http://127.0.0.1:4202) e inténtalo de nuevo."
+    "WEBAUTHN_ORIGIN_INVALID": "Esta dirección del sitio no está permitida para passkeys. Abre la app con una URL de CORS_ORIGINS (en local: http://localhost o http://127.0.0.1:4202) e inténtalo de nuevo.",
+    "PERCENT_OUT_OF_RANGE": "El porcentaje debe estar entre -99,99 y 1000.",
+    "INVALID_ROUNDING": "Opción de redondeo no válida."
   },
   "NAV": {
     "HOME": "Inicio",
@@ -924,7 +926,27 @@
     "SKIP_KITCHEN_HINT": "Las líneas de este producto no aparecen en cocina ni barra. Úsalo para bebidas embotelladas, snacks envasados y otros sin preparación.",
     "COURSE": "Plato / servicio",
     "COURSE_HINT": "1 = primer plato (activo de inmediato). 2-9 empiezan retenidos si el ritmo por platos está activo en Ajustes del temporizador.",
-    "BULK_IMPORT_ROW_COLUMN_ERROR": "Fila {{row}}, columna \"{{column}}\": {{reason}}"
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Fila {{row}}, columna \"{{column}}\": {{reason}}",
+    "BULK_PRICE": "Actualizar precios",
+    "BULK_PRICE_TITLE": "Actualizar todos los precios",
+    "BULK_PRICE_LEDE": "Sube o baja todos los precios un porcentaje. Primero previsualiza; no se guarda hasta confirmar. El redondeo puede forzar finales como 3,95 o 4,95 en lugar de 5,01.",
+    "BULK_PRICE_PERCENT": "Cambio porcentual",
+    "BULK_PRICE_PERCENT_HINT": "Usa 10 para +10%. Usa -5 para bajar un 5%.",
+    "BULK_PRICE_ROUNDING": "Redondeo",
+    "BULK_PRICE_ROUNDING_95": "Más cercano a ,95 (p. ej. 3,95 / 4,95)",
+    "BULK_PRICE_ROUNDING_99": "Más cercano a ,99 (p. ej. 3,99 / 4,99)",
+    "BULK_PRICE_ROUNDING_00": "Unidades enteras (p. ej. 4,00 / 5,00)",
+    "BULK_PRICE_ROUNDING_50": "Más cercano a 0,50",
+    "BULK_PRICE_ROUNDING_NONE": "Céntimos exactos (sin final especial)",
+    "BULK_PRICE_ROUNDING_HINT": "Tras el porcentaje, redondea a un final cómodo para el menú: 5,01 pasa a 4,95 o 5,95.",
+    "BULK_PRICE_ONLY_FILTERED": "Solo productos del filtro actual ({{count}})",
+    "BULK_PRICE_PREVIEW": "Vista previa",
+    "BULK_PRICE_SUMMARY": "{{changed}} de {{total}} cambiarán ({{skipped}} sin cambio o omitidos).",
+    "BULK_PRICE_OLD": "Actual",
+    "BULK_PRICE_NEW": "Nuevo",
+    "BULK_PRICE_CONFIRM": "Aplicar a {{count}} productos",
+    "BULK_PRICE_CONFIRMING": "Aplicando…",
+    "BULK_PRICE_SUCCESS": "{{updated}} precios actualizados ({{skipped}} sin cambio)."
   },
   "CATALOG": {
     "TITLE": "Catálogo de productos",

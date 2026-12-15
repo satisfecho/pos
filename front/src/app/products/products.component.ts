@@ -6,6 +6,7 @@ import {
   KitchenStation,
   Product,
   ProductBulkImportConfirmResult,
+  ProductBulkPriceAdjustResult,
   ProductChoiceOption,
   ProductQuestionStaff,
   Tax,
@@ -21,6 +22,7 @@ import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upl
 import { CategoriesComponent } from './categories.component';
 import { PricingHelperComponent } from './pricing-helper.component';
 import { ProductBulkImportComponent } from './product-bulk-import.component';
+import { ProductBulkPriceComponent } from './product-bulk-price.component';
 
 @Component({
   selector: 'app-products',
@@ -33,6 +35,7 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
     CategoriesComponent,
     PricingHelperComponent,
     ProductBulkImportComponent,
+    ProductBulkPriceComponent,
   ],
   template: `
     <app-sidebar>
@@ -44,6 +47,9 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
                {{ 'PRODUCTS.BULK_IMPORT' | translate }}
              </button>
              @if (products().length > 0) {
+               <button type="button" class="btn btn-secondary" (click)="openBulkPrice()">
+                 {{ 'PRODUCTS.BULK_PRICE' | translate }}
+               </button>
                <button type="button" class="btn btn-secondary btn-delete-all" (click)="confirmDeleteAll()" [disabled]="deletingAll()">
                  {{ 'PRODUCTS.DELETE_ALL' | translate }}
                </button>
@@ -703,6 +709,14 @@ import { ProductBulkImportComponent } from './product-bulk-import.component';
                (imported)="onBulkImportDone($event)"
              />
            }
+           @if (bulkPriceOpen()) {
+             <app-product-bulk-price
+               [filteredProductIds]="filteredProductIds()"
+               [currencyCode]="currencyCode() || 'EUR'"
+               (closed)="closeBulkPrice()"
+               (applied)="onBulkPriceDone($event)"
+             />
+           }
         </div>
     </app-sidebar>
   `,
@@ -731,8 +745,14 @@ export class ProductsComponent implements OnInit {
   pricingHelperOpen = signal(false);
   pricingHelperProductId = signal<number | null>(null);
   bulkImportOpen = signal(false);
+  bulkPriceOpen = signal(false);
   error = signal('');
   successMessage = signal('');
+  filteredProductIds = computed(() =>
+    this.filteredProducts()
+      .map((p) => p.id)
+      .filter((id): id is number => id != null)
+  );
   /** Set when submit was attempted with invalid required fields; cleared on edit or cancel */
   productFormErrors = signal<{ name?: boolean; price?: boolean } | null>(null);
   formData: {
@@ -1230,6 +1250,25 @@ export class ProductsComponent implements OnInit {
 
   closeBulkImport() {
     this.bulkImportOpen.set(false);
+  }
+
+  openBulkPrice() {
+    this.bulkPriceOpen.set(true);
+  }
+
+  closeBulkPrice() {
+    this.bulkPriceOpen.set(false);
+  }
+
+  onBulkPriceDone(result: ProductBulkPriceAdjustResult) {
+    this.bulkPriceOpen.set(false);
+    this.successMessage.set(
+      this.translate.instant('PRODUCTS.BULK_PRICE_SUCCESS', {
+        updated: result.updated,
+        skipped: result.skipped,
+      })
+    );
+    this.loadProducts();
   }
 
   onBulkImportDone(result: ProductBulkImportConfirmResult) {

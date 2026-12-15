@@ -106,7 +106,9 @@
     "CUSTOMER_FISCAL_DISABLED": "Dieses Restaurant hat die Steuerrechnungsstellung nicht konfiguriert.",
     "CUSTOMER_INVOICE_NOT_READY": "Diese Bestellung muss bezahlt oder abgeschlossen sein, bevor Sie eine Steuerrechnung anfordern können.",
     "CUSTOMER_FISCAL_INVOICE_NOT_FOUND": "Für diese Bestellung wurde keine Steuerrechnung gefunden.",
-    "WEBAUTHN_ORIGIN_INVALID": "Diese Site-Adresse ist für Passkeys nicht erlaubt. Öffne die App mit einer URL aus CORS_ORIGINS (lokal: http://localhost oder http://127.0.0.1:4202) und versuche es erneut."
+    "WEBAUTHN_ORIGIN_INVALID": "Diese Site-Adresse ist für Passkeys nicht erlaubt. Öffne die App mit einer URL aus CORS_ORIGINS (lokal: http://localhost oder http://127.0.0.1:4202) und versuche es erneut.",
+    "PERCENT_OUT_OF_RANGE": "Prozent muss zwischen -99,99 und 1000 liegen.",
+    "INVALID_ROUNDING": "Ungültige Rundungsoption."
   },
   "NAV": {
     "HOME": "Startseite",
@@ -924,7 +926,27 @@
     "SKIP_KITCHEN_HINT": "Positionen dieses Produkts erscheinen nicht auf Küchen- und Bar-Displays. Für Flaschengetränke, verpackte Snacks und andere Artikel ohne Zubereitung.",
     "COURSE": "Serviergang",
     "COURSE_HINT": "1 = erster Gang (sofort aktiv). 2-9 starten gehalten, wenn Gang-Taktung in den Timer-Einstellungen aktiv ist.",
-    "BULK_IMPORT_ROW_COLUMN_ERROR": "Zeile {{row}}, Spalte \"{{column}}\": {{reason}}"
+    "BULK_IMPORT_ROW_COLUMN_ERROR": "Zeile {{row}}, Spalte \"{{column}}\": {{reason}}",
+    "BULK_PRICE": "Preise anpassen",
+    "BULK_PRICE_TITLE": "Alle Preise anpassen",
+    "BULK_PRICE_LEDE": "Erhöhen oder senken Sie alle Produktpreise um einen Prozentsatz. Zuerst Vorschau; speichert erst nach Bestätigung. Rundung kann Endungen wie 3,95 oder 4,95 statt 5,01 erzwingen.",
+    "BULK_PRICE_PERCENT": "Prozentänderung",
+    "BULK_PRICE_PERCENT_HINT": "10 für +10%. -5 für 5% Senkung.",
+    "BULK_PRICE_ROUNDING": "Rundung",
+    "BULK_PRICE_ROUNDING_95": "Nächstes ,95 (z. B. 3,95 / 4,95)",
+    "BULK_PRICE_ROUNDING_99": "Nächstes ,99 (z. B. 3,99 / 4,99)",
+    "BULK_PRICE_ROUNDING_00": "Ganze Einheiten (z. B. 4,00 / 5,00)",
+    "BULK_PRICE_ROUNDING_50": "Nächste 0,50",
+    "BULK_PRICE_ROUNDING_NONE": "Genaue Cent (keine Charm-Endung)",
+    "BULK_PRICE_ROUNDING_HINT": "Nach der Prozentänderung auf eine menüfreundliche Endung runden, damit aus 5,01 z. B. 4,95 oder 5,95 wird.",
+    "BULK_PRICE_ONLY_FILTERED": "Nur Produkte im aktuellen Filter ({{count}})",
+    "BULK_PRICE_PREVIEW": "Vorschau",
+    "BULK_PRICE_SUMMARY": "{{changed}} von {{total}} ändern sich ({{skipped}} unverändert oder übersprungen).",
+    "BULK_PRICE_OLD": "Aktuell",
+    "BULK_PRICE_NEW": "Neu",
+    "BULK_PRICE_CONFIRM": "Auf {{count}} Produkte anwenden",
+    "BULK_PRICE_CONFIRMING": "Wird angewendet…",
+    "BULK_PRICE_SUCCESS": "{{updated}} Preise aktualisiert ({{skipped}} unverändert)."
   },
   "CATALOG": {
     "TITLE": "Produktkatalog",
