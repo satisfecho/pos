@@ -1,14 +1,26 @@
 # Plan: reduce `back/app/main.py` size (#601)
 
-**Status:** Plan + first slice shipped. Prefer baby steps; do not big-bang split.
+**Status:** Plan + slices 1-11 shipped; slice 12 (public tenants / resolve-host / public waiting-list) shipped. Prefer baby steps; do not big-bang split.
 
-## Inventory (2026-12-13)
+## Inventory (2026-12-14)
 
 | Metric | Value |
 |--------|-------|
 | `main.py` lines (before first slice) | ~20,322 |
-| `@app.*` route handlers still in `main.py` | ~277 after `/promos` extraction (was ~281) |
-| Already extracted `*_routes.py` / routers | ~20 modules (inventory, pricing, reports, platform, SaaS, careers, newsletter, social, print, MCP, customer, WebAuthn, service run, guest payment webhooks, …) |
+| `main.py` lines (after loyalty slice) | ~20,459 (was ~21,035 before this slice) |
+| `main.py` lines (after provider portal slice) | ~20,202 |
+| `main.py` lines (after courier portal slice) | ~19,827 |
+| `main.py` lines (after translations / i18n slice) | ~19,736 |
+| `main.py` lines (after taxes / IVA slice) | ~19,576 |
+| `main.py` lines (after floors slice) | ~19,278 |
+| `main.py` lines (after schedule / working plan slice) | ~18,382 |
+| `main.py` lines (after staff products 9a slice) | ~17,681 |
+| `main.py` lines (after catalog / providers / tenant-products 9b slice) | ~16,820 |
+| `main.py` lines (after tables / table session 10 slice) | ~15,561 |
+| `main.py` lines (after public menu / draft cart / call waiter 11 slice) | ~13,638 |
+| `main.py` lines (after public tenants / resolve-host / waiting-list 12 slice) | ~12,390 |
+| `@app.*` route handlers still in `main.py` | ~163 after public-tenant extraction |
+| Already extracted `*_routes.py` / routers | ~37 modules (… + `public_tenant_routes`, `public_tenant_helpers`, …) |
 | Pattern in use | `APIRouter` + `app.include_router(...)` near app bootstrap; keep HTTP paths and auth identical |
 
 ### Major sections still in `main.py` (approx line spans / size)
@@ -20,16 +32,19 @@ Ordered by approximate size (largest first). Spans drift as slices move out; use
 | Orders (staff protected) | ~3,050 lines | Highest coupling (status, pay, fiscal, loyalty earn, KDS) |
 | Reservations (+ waiting list staff bits) | ~2,650 lines | Public + staff; email/WhatsApp side effects |
 | Tenant settings | ~1,735 lines | Large surface; many sub-resources |
-| Public tenants / resolve / waiting-list public | ~1,440 lines | Host resolve, public tenant payloads |
-| Public shared table draft cart | ~1,210 lines | Redis cart + order create path |
-| Schedule (working plan) | ~895 lines | |
-| Tables | ~851 lines | with-status, PIN, activate |
-| Products (staff) | ~770 lines | |
-| Club loyalty HTTP | ~660 lines | Logic already in `loyalty_service` / `loyalty_wallet` |
-| Courier portal | ~650 lines | Courier-scoped auth |
-| Public menu | ~595 lines | |
+| Public tenants / resolve / waiting-list public | 12 done → `public_tenant_routes.py` (+ `public_tenant_helpers.py`) | Host resolve, public tenant payloads; staff waiting-list CRUD stays in `main` |
+| Public menu + draft cart + call waiter | 11 done → `public_menu_routes.py` (+ `public_menu_helpers.py`) | `/menu/{table_token}*`; public order-item modify still in `main` (slice 16) |
+| Schedule (working plan) | done → `schedule_routes.py` | Staff `/schedule` CRUD, export, planned-vs-actual, compliance |
+| Tables + table session | 10 done → `table_routes.py` (+ `table_helpers.py`) | CRUD, with-status, groups, activate/close/PIN/assign-waiter/staff-menu-token |
+| Products (staff) | 9a+9b done → `product_routes` / `catalog_routes` / `providers_routes` / `tenant_product_routes` | CRUD + questions + catalog/providers/tenant-products; image uploads still in `main` |
+| Club loyalty HTTP | done → `loyalty_routes.py` | Staff `/loyalty` + public loyalty/passkit; order-linked redeem still in `main` |
+| Provider portal | done → `provider_portal_routes.py` | `/provider/me`, catalog, products CRUD; image upload still in `main` |
+| Courier portal | done → `courier_routes.py` | Courier-scoped auth; `_order_channel_value` remains in `main` (shared) |
+| Translations / i18n | done → `translation_routes.py` | Staff `/i18n` CRUD; `TranslationService` still used from menu/public paths |
+| Taxes (IVA) | done → `tax_routes.py` | Staff `/taxes` CRUD; default_tax_id / product tax stay in helpers/`main` |
+| Floors | done → `floor_routes.py` | Staff `/floors` CRUD + assign-waiter; public bookable-floor helpers stay in `main` |
 | Auth / register / token | ~236 + OTP ~195 | Core wiring; extract later |
-| Floors, taxes, catalog, providers, … | smaller blocks | Good mid-queue targets |
+| Catalog / providers / tenant-products | 9b done → `catalog_routes` / `providers_routes` / `tenant_product_routes` | Staff read/CRUD; image uploads stay in `main` |
 
 **Keep in `main.py` for now:** FastAPI `app` construction, lifespan, CORS/middleware, SaaS paywall middleware, uploads mounts and deny routes, `/health*`, and thin `include_router` wiring.
 
@@ -64,17 +79,17 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 | # | Slice | Target module | Why low risk | Approx gain |
 |---|--------|---------------|--------------|-------------|
 | 1 | Staff `/promos` CRUD | `promo_routes.py` | Logic in `promo_service`; 4 routes; tests in `test_price_promotions.py` | **Done** (~70 lines) |
-| 2 | Staff `/loyalty/*` (+ public loyalty/passkit HTTP) | `loyalty_routes.py` | Service layer exists; keep order-linked redeem helpers careful | ~600+ lines |
-| 3 | Provider portal `/provider/me` (+ catalog/product provider routes if clean) | `provider_portal_routes.py` | Provider-scoped auth already in `security` | ~70-400 lines |
-| 4 | Courier portal `/courier/*` | `courier_routes.py` | Courier-scoped auth; smaller than orders | ~650 lines |
-| 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | ~110 lines |
-| 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | ~440 lines |
-| 7 | Floors | `floor_routes.py` | Bounded | ~220 lines |
-| 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | ~895 lines |
-| 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | multi-slice |
-| 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | ~1,100 lines |
-| 11 | Public menu + draft cart + call waiter | `public_menu_routes.py` | High traffic; extract after helpers stabilize | ~1,900 lines |
-| 12 | Public tenants / resolve-host / public waiting-list | `public_tenant_routes.py` | Host/BYOD sensitive; careful tests | ~1,400 lines |
+| 2 | Staff `/loyalty/*` (+ public loyalty/passkit HTTP) | `loyalty_routes.py` | Service layer exists; order-linked `/orders/.../loyalty*` stays in `main` | **Done** (~580 lines) |
+| 3 | Provider portal `/provider/me` (+ catalog/product provider routes if clean) | `provider_portal_routes.py` | Provider-scoped auth already in `security` | **Done** (~250 lines; image upload remains in `main`) |
+| 4 | Courier portal `/courier/*` | `courier_routes.py` | Courier-scoped auth; smaller than orders | **Done** (~390 lines; shared `_order_channel_value` stays in `main`) |
+| 5 | Translations `/i18n` / translation CRUD | `translation_routes.py` | Small, permission-gated | **Done** (~110 lines) |
+| 6 | Taxes (IVA) | `tax_routes.py` | Bounded CRUD | **Done** (~160 lines) |
+| 7 | Floors | `floor_routes.py` | Bounded | **Done** (~300 lines incl. write helpers) |
+| 8 | Schedule / working plan | `schedule_routes.py` | Large but domain-clear | **Done** (~895 lines) |
+| 9 | Staff products / catalog / providers / tenant-products | split `product_*_routes.py` | Medium; shared image helpers | **9a+9b done** (staff `/products` + catalog/providers/tenant-products); image uploads remain in `main` |
+| 10 | Tables + table session | `table_routes.py` | Depends on order helpers - after product/schedule calm | **Done** (~1,250 lines; shared helpers → `table_helpers.py`) |
+| 11 | Public menu + draft cart + call waiter | `public_menu_routes.py` | High traffic; extract after helpers stabilize | **Done** (~1,900 lines; helpers → `public_menu_helpers.py`) |
+| 12 | Public tenants / resolve-host / public waiting-list | `public_tenant_routes.py` | Host/BYOD sensitive; careful tests | **Done** (~1,250 lines; helpers → `public_tenant_helpers.py`) |
 | 13 | Tenant settings | `tenant_settings_routes.py` | Huge; split by sub-prefix if needed | ~1,700 lines |
 | 14 | Auth / OTP / onboarding checklist HTTP | `auth_routes.py` | Cookie/security sensitive; last among “small” domains | ~1,000 lines |
 | 15 | Reservations | `reservation_routes.py` | Very large; needs shared availability helpers extracted first | ~2,650 lines |
@@ -87,8 +102,92 @@ Do **in this order** unless a later slice becomes obviously safer after earlier 
 - **Unchanged:** Menu decoration and line pricing still call `promo_service` from `main.py` (and elsewhere). Soft-delete on DELETE unchanged.
 - **Verify:** `docker compose exec back python3 -m pytest tests/test_price_promotions.py -q` and `curl` `/health`.
 
+## Second slice (#624)
+
+- **Moved:** staff `/loyalty/program`, `/loyalty/memberships*`; public `/public/tenants/{id}/loyalty*`, `/public/loyalty/members*`, `/public/passkit/v1/*` into `back/app/loyalty_routes.py`.
+- **Wired:** `app.include_router(loyalty_router, prefix="/loyalty", tags=["Loyalty"])` and `app.include_router(loyalty_public_router, tags=["Loyalty"])`.
+- **Unchanged:** `/orders/{order_id}/loyalty-membership` and `/orders/{order_id}/loyalty/redeem`; earn-on-paid still calls `loyalty_svc` from order handlers in `main.py`.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_club_loyalty.py tests/test_loyalty_wallet.py -q` and `curl` `/health`.
+
+## Third slice (#625)
+
+- **Moved:** `GET/PUT /provider/me`, `GET /provider/catalog`, `GET/POST /provider/products`, `PUT/DELETE /provider/products/{id}` into `back/app/provider_portal_routes.py`.
+- **Wired:** `app.include_router(provider_portal_router, prefix="/provider", tags=["Provider"])`.
+- **Unchanged:** `POST /provider/products/{id}/image` stays in `main.py` (shared `optimize_image` / raster helpers); staff `/providers/*` and `/register/provider` stay in `main`.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_provider_portal_api.py tests/test_personal_providers_api.py tests/test_provider_images.py -q` and `curl` `/health`.
+
+## Fourth slice (#626)
+
+- **Moved:** `GET /courier/me`, `GET /courier/orders`, `GET /courier/orders/{order_id}`, `POST /courier/orders/{order_id}/actions` into `back/app/courier_routes.py` (helpers moved with the slice).
+- **Wired:** `app.include_router(courier_router, prefix="/courier", tags=["Courier"])`.
+- **Unchanged:** staff `/users/couriers` and order assignment fields stay in `main.py`; shared `_order_channel_value` stays in `main` (public delivery / order payloads).
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_courier_orders.py -q` and `curl` `/health`.
+
+## Fifth slice (#627)
+
+- **Moved:** `GET/PUT /i18n/{entity_type}/{entity_id}` into `back/app/translation_routes.py`.
+- **Wired:** `app.include_router(translation_router, prefix="/i18n", tags=["Translations"])`.
+- **Unchanged:** `TranslationService` usage for public/menu display fields stays in `main.py`.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_report_export_i18n.py -q` (related i18n helpers) and `curl` `/health`; spot-check OpenAPI `/i18n` paths.
+
+## Sixth slice (#628)
+
+- **Moved:** `GET/POST /taxes`, `PUT/DELETE /taxes/{tax_id}` into `back/app/tax_routes.py`.
+- **Wired:** `app.include_router(tax_router, prefix="/taxes", tags=["Taxes"])`.
+- **Unchanged:** Tenant `default_tax_id` settings, product tax assignment, and order-line tax math stay in `main.py` / domain helpers.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_default_tax_settings.py -q` and `curl` `/health`; spot-check OpenAPI `/taxes` paths.
+
+## Seventh slice (#629)
+
+- **Moved:** `GET/POST /floors`, `PUT/DELETE /floors/{floor_id}`, `PUT /floors/{floor_id}/assign-waiter` into `back/app/floor_routes.py` (plus seating_zone / decorations write helpers used only by those routes).
+- **Wired:** `app.include_router(floor_router, prefix="/floors", tags=["Floors"])`.
+- **Unchanged:** Public bookable-floor helpers (`_bookable_floors_for_public`, seating preference matching) stay in `main.py` for reservations / public book.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_delete_floor_api.py tests/test_floor_decorations.py tests/test_floor_surcharge.py -q` and `curl` `/health`; spot-check OpenAPI `/floors` paths.
+
+## Eighth slice (#630)
+
+- **Moved:** `GET/POST /schedule`, `GET/PUT/DELETE /schedule/{shift_id}`, `POST /schedule/bulk`, `POST /schedule/copy-week`, `GET /schedule/notification`, `GET /schedule/export`, `GET /schedule/plan-users`, `GET /schedule/planned-vs-actual` (+ export), `GET /schedule/compliance-summary` into `back/app/schedule_routes.py` (helpers moved with the slice).
+- **Wired:** `app.include_router(schedule_router, prefix="/schedule", tags=["Schedule"])`.
+- **Unchanged:** Tenant opening-hours schedule (`/tenant/opening-hours/schedule*`) stays in `main.py`; attendance / work-session clock routes stay elsewhere.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_schedule_auth.py tests/test_schedule_bulk.py tests/test_schedule_copy_week.py tests/test_schedule_export.py -q` and `curl` `/health`; spot-check OpenAPI `/schedule` paths.
+
+## Ninth slice (#631) - 9a staff products
+
+- **Moved:** `GET/POST /products`, `PUT/DELETE /products/{product_id}`, `DELETE /products/all`, product questions CRUD + reorder into `back/app/product_routes.py`. Shared price helper → `back/app/product_pricing.py` (`price_cents_from_tenant_product_row`; `main` keeps a `_price_cents_from_tenant_product_row` alias for menu/order paths).
+- **Wired:** `app.include_router(product_router, prefix="/products", tags=["Products"])` (bulk-import router unchanged under `/products/bulk-import`).
+- **Unchanged (at 9a ship):** `POST /products/{id}/image` and `POST /provider/products/{id}/image` stayed in `main.py`; staff `/catalog*`, `/providers*`, `/tenant-products*` moved in 9b (#632).
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_list_products_image_backfill.py tests/test_products_delete_all.py tests/test_product_customization.py tests/test_product_bulk_import.py tests/test_tenant_product_price_not_null.py -q` and `curl` `/health`; spot-check OpenAPI `/products` paths.
+
+## Ninth slice (#632) - 9b catalog / providers / tenant-products
+
+- **Moved:** `GET /catalog`, `GET /catalog/categories`, `GET /catalog/{id}` into `back/app/catalog_routes.py`; staff `GET/POST /providers`, `GET/PATCH /providers/{id}`, `GET/POST /providers/{id}/products` into `back/app/providers_routes.py`; `GET/POST /tenant-products`, `PUT/DELETE /tenant-products/{id}` into `back/app/tenant_product_routes.py`.
+- **Wired:** `app.include_router(catalog_router, prefix="/catalog", tags=["Catalog"])`, `providers_router` under `/providers` (`tags=["Providers"]`), `tenant_product_router` under `/tenant-products` (`tags=["Tenant products"]`).
+- **Unchanged:** `POST /products/{id}/image` and `POST /provider/products/{id}/image` stay in `main.py` (shared `optimize_image` / raster helpers).
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_personal_providers_api.py tests/test_provider_portal_api.py tests/test_provider_images.py tests/test_tenant_product_price_not_null.py tests/test_link_demo_products_to_catalog.py tests/test_list_products_image_backfill.py tests/test_tenant_subcategories.py tests/test_category_normalize.py tests/test_restaurant_groups.py -q` and `curl` `/health`; spot-check OpenAPI `/catalog`, `/providers`, `/tenant-products` paths.
+
+## Tenth slice (#633) - tables + table session
+
+- **Moved:** `GET/POST /tables`, `GET /tables/with-status`, `PUT/DELETE /tables/{id}`, `POST /tables/{id}/combine-open-orders`, `POST /table-groups`, `DELETE /table-groups/{id}`, `POST /tables/{id}/activate|close|regenerate-pin`, `PUT /tables/{id}/assign-waiter`, `GET /tables/{id}/staff-menu-token` into `back/app/table_routes.py`. Shared group/status helpers → `back/app/table_helpers.py` (aliases remain in `main` for reservation capacity). `get_requested_language` → `language_service.py` (main keeps `_get_requested_language` alias).
+- **Wired:** `app.include_router(table_router, prefix="/tables", tags=["Tables"])` and `table_groups_router` under `/table-groups` (`tags=["Tables"]`).
+- **Unchanged:** `/internal/validate-table/{token}`, public `/menu/{table_token}*`, `/tables/bulk-import*`, staff menu token sign/verify helpers (still in `main`; routes lazy-import sign). Close-table reservation side effects lazy-import from `main` (same pattern as courier `publish_order_update`).
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_delete_table_api.py tests/test_tables_with_status_operational.py tests/test_combine_table_open_orders.py tests/test_table_groups_join_busy.py tests/test_table_groups_slowapi_subprocess.py tests/test_close_table_finishes_seated_reservation.py tests/test_import_tables_csv.py tests/test_public_table_lookup.py -q` and `curl` `/api/health`; spot-check OpenAPI `/tables` and `/table-groups` paths.
+
+## Eleventh slice (#634) - public menu + draft cart + call waiter
+
+- **Moved:** `GET /menu/{table_token}`; draft cart `GET/POST/PUT/DELETE /menu/{table_token}/cart*`; `GET /menu/{table_token}/order`, `POST .../order/invoice-email`, `GET .../order-history`, `POST .../order`; `POST .../request-payment`, `POST .../call-waiter` into `back/app/public_menu_routes.py`. Shared tax/geo/price-guard helpers → `back/app/public_menu_helpers.py` (aliases remain in `main` for public order-modify).
+- **Wired:** `app.include_router(public_menu_router)` (full `/menu/...` paths; OpenAPI tags unchanged / none).
+- **Unchanged:** `/internal/validate-table/{token}`; staff menu token sign/verify + Redis `publish_order_update` / PIN helpers stay in `main` (lazy-imported from routes); public order-item modify (`DELETE/PUT /menu/.../order/{id}/items/...`, `DELETE .../order/{id}`) stays in `main` until slice 16.
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_get_menu_dedup.py tests/test_public_menu_order_response.py tests/test_menu_order_history_scoping.py tests/test_menu_order_staff_inactive_table.py tests/test_menu_order_line_price_fallback.py tests/test_menu_stock_alert.py tests/test_table_cart.py tests/test_table_cart_api.py tests/test_public_tenant_menu.py -q` and `curl` `/api/health`; spot-check OpenAPI `/menu` paths.
+
+## Twelfth slice (#635) - public tenants / resolve-host / public waiting-list
+
+- **Moved:** `GET /public/tenants`, `GET /public/legal-urls`, `GET /public/resolve-host`, `GET /.well-known/satisfecho-domain-verification`, `GET /public/tenants/{tenant_ref}` (+ `/menu`), Satisfecho Delivery public create/config/status, reservation-agent + book-zones, `GET /public/table-lookup`, public guest-feedback + waiting-list create, staff `/tenant/guest-feedback*` into `back/app/public_tenant_routes.py`. Shared summary / legal URL / waiting-list helpers → `back/app/public_tenant_helpers.py` (aliases remain in `main` for tenant settings + staff waiting-list).
+- **Wired:** `app.include_router(public_tenant_router)` (full `/public/...` and related paths; OpenAPI tags unchanged).
+- **Unchanged:** staff menu token helpers, public delivery order token / guest-payment resolvers, `_tenant_stripe_crypto_configured`, and staff `/waiting-list*` CRUD stay in `main` (routes lazy-import where needed).
+- **Verify:** `docker compose exec back python3 -m pytest tests/test_public_tenants_list.py tests/test_public_tenant_whatsapp.py tests/test_public_tenant_menu.py tests/test_tenant_custom_domain.py tests/test_public_table_lookup.py tests/test_public_satisfecho_delivery.py tests/test_guest_feedback.py tests/test_waiting_list_seat_table.py tests/test_waiting_list_soft_delete.py tests/test_livekit_reservation_agent.py -q` and `curl` `/api/health`; spot-check OpenAPI `/public/tenants`, `/public/resolve-host`, waiting-list public paths. Note: `test_public_tenant_includes_google_review_url` expects no global legal URL fallback - clear `PUBLIC_APP_BASE_URL` when that env is set on the host.
+
 ## Follow-ups
 
-- Open a new GitHub issue (or extend #601) per large slice (loyalty, courier, reservations, orders) so each can be FEAT → UNTESTED on its own.
+- Next ordered slice: tenant settings (#13). Open a GitHub follow-up issue when closing #635 for plan #13+ (see #623 partial-close gate if only docs/plan remain).
 - Do not park for product preference: path prefixes and tags stay as today unless a human asks otherwise.
 - Re-measure `wc -l back/app/main.py` after every few slices and refresh the inventory table above.

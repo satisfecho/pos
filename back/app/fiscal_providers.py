@@ -271,7 +271,9 @@ def _submit_fiskaly_sign_es(
         )
         body = _parse_json_body(resp)
         if resp.status_code >= 400:
-            logger.warning("fiskaly SIGN ES HTTP %s: %s", resp.status_code, body)
+            # Do not log response body: URL path uses tenant fiscal client id
+            # (fiscal_aeat_api_secret) and provider errors may echo it (code-scanning:#1).
+            logger.warning("fiskaly SIGN ES HTTP %s", resp.status_code)
             return {
                 "status": "middleware_error",
                 "http_status": resp.status_code,

@@ -1,6 +1,6 @@
 {
   "name": "front",
-  "version": "2.3.84",
+  "version": "2.3.117",
   "scripts": {
     "ng": "ng",
     "prebuild": "node scripts/get-commit-hash.js && node scripts/generate-seo-sitemap.mjs",
@@ -27,6 +27,7 @@
     "test:tables-canvas-view-options": "node scripts/test-tables-canvas-view-options.mjs",
     "test:tables-canvas-open-orders": "node scripts/test-tables-canvas-open-orders.mjs",
     "test:waiter-floor": "node scripts/test-waiter-floor.mjs",
+    "test:host-stand-calendar": "node scripts/test-host-stand-calendar.mjs",
     "test:waiter-email-invoice": "node scripts/test-waiter-email-invoice.mjs",
     "test:staff-pos-header-alignment": "node scripts/test-staff-pos-header-alignment.mjs",
     "test:floor-decorations": "node scripts/test-floor-decorations.mjs",
@@ -129,14 +130,14 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/common": "22.3.0",
-    "@angular/compiler": "22.3.0",
-    "@angular/core": "22.3.0",
-    "@angular/forms": "22.3.0",
-    "@angular/platform-browser": "22.3.0",
-    "@angular/platform-server": "22.3.0",
-    "@angular/router": "22.3.0",
-    "@angular/ssr": "22.3.0",
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/platform-server": "22.3.3",
+    "@angular/router": "22.3.3",
+    "@angular/ssr": "22.3.1",
     "@ngx-translate/core": "16.0.4",
     "@ngx-translate/http-loader": "16.0.1",
     "ag-grid-angular": "35.0.0",
@@ -150,9 +151,9 @@
     "zone.js": "0.15.1"
   },
   "devDependencies": {
-    "@angular/build": "22.3.0",
-    "@angular/cli": "22.3.0",
-    "@angular/compiler-cli": "22.3.0",
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/compiler-cli": "22.3.3",
     "@types/express": "5.0.6",
     "@types/jasmine": "5.1.13",
     "@types/node": "22.20.7",
@@ -163,7 +164,7 @@
     "karma-chrome-launcher": "3.2.0",
     "karma-coverage": "2.2.1",
     "karma-jasmine": "5.1.0",
-    "karma-jasmine-html-reporter": "2.1.0",
+    "karma-jasmine-html-reporter": "2.3.0",
     "puppeteer-core": "23.11.1",
     "typescript": "6.0.3"
   }

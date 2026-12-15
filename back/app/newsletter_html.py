@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import html
 import re
 from typing import TYPE_CHECKING
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urlunparse
 
 if TYPE_CHECKING:
     from .models import Tenant
@@ -35,24 +37,73 @@ def _public_api_base() -> str:
     return f"{base}{rp}" if rp else base
 
 
-def is_safe_http_url(url: str) -> bool:
+def _click_hmac_key() -> bytes:
+    from .settings import settings
+
+    return (settings.secret_key or "").encode("utf-8")
+
+
+def canonical_http_url(url: str) -> str | None:
+    """Return a rebuilt http(s) URL, or None if unsafe (open-redirect hardening)."""
+    raw = (url or "").strip()
+    if not raw:
+        return None
     try:
-        parsed = urlparse(url.strip())
+        parsed = urlparse(raw)
     except Exception:
-        return False
+        return None
     if parsed.scheme not in ("http", "https"):
-        return False
-    if not parsed.netloc:
-        return False
-    return True
+        return None
+    if not parsed.netloc or parsed.username is not None or parsed.password is not None:
+        return None
+    if not parsed.hostname:
+        return None
+    # Rebuild from parsed parts so the Location value is not the raw query string.
+    return urlunparse(
+        (parsed.scheme, parsed.netloc, parsed.path, parsed.params, parsed.query, parsed.fragment)
+    )
+
+
+def is_safe_http_url(url: str) -> bool:
+    return canonical_http_url(url) is not None
+
+
+def sign_click_target(tracking_token: str, target_url: str) -> str | None:
+    """HMAC-SHA256 hex over ``token\\ncanonical_url`` (code-scanning:#5)."""
+    canonical = canonical_http_url(target_url)
+    tok = (tracking_token or "").strip()
+    if canonical is None or not tok:
+        return None
+    msg = f"{tok}\n{canonical}".encode("utf-8")
+    return hmac.new(_click_hmac_key(), msg, hashlib.sha256).hexdigest()
+
+
+def verify_click_target(tracking_token: str, target_url: str, sig: str) -> str | None:
+    """Return canonical http(s) URL if ``sig`` matches; else None."""
+    canonical = canonical_http_url(target_url)
+    expected = sign_click_target(tracking_token, target_url)
+    sig_n = (sig or "").strip().lower()
+    if canonical is None or expected is None or len(sig_n) != 64:
+        return None
+    if not hmac.compare_digest(expected, sig_n):
+        return None
+    return canonical
 
 
 def click_redirect_url(tracking_token: str, target_url: str) -> str:
     base = _public_api_base()
     if not base:
         return target_url
-    return f"{base}/public/newsletter/c/{tracking_token}?u={quote(target_url, safe='')}"
-
+    canonical = canonical_http_url(target_url)
+    if canonical is None:
+        return target_url
+    sig = sign_click_target(tracking_token, canonical)
+    if not sig:
+        return target_url
+    return (
+        f"{base}/public/newsletter/c/{tracking_token}"
+        f"?u={quote(canonical, safe='')}&s={sig}"
+    )
 
 def open_pixel_url(tracking_token: str) -> str:
     base = _public_api_base()

@@ -32,6 +32,10 @@ WEEKLY_BLOG_PREFLIGHT="${REPO_ROOT}/scripts/weekly-blog-preflight.sh"
 CONSOLE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/console-reviewer-preflight.sh"
 CODE_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/code-reviewer-preflight.sh"
 SECURITY_POLICE_PREFLIGHT="${REPO_ROOT}/scripts/security-police-preflight.sh"
+DEPENDABOT_STEWARD_PREFLIGHT="${REPO_ROOT}/scripts/dependabot-steward-preflight.sh"
+DEPENDABOT_STEWARD_LOCAL="${REPO_ROOT}/scripts/dependabot-steward.sh"
+DESIGN_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/design-review-preflight.sh"
+CODE_SCANNING_FIXER_PREFLIGHT="${REPO_ROOT}/scripts/code-scanning-fixer-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
@@ -106,7 +110,7 @@ cursor_agent_timeout_seconds_for() {
     handoff) mins="${AGENT_HANDOFF_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     closing) mins="${AGENT_CLOSING_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
     committer) mins="${AGENT_COMMITTER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-20}}" ;;
-    log|marketing|enhancement|upstream|blog|console|code-review|security-police) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
+    log|marketing|enhancement|upstream|blog|console|code-review|security-police|dependabot|design-review|code-scanning) mins="${AGENT_REVIEWER_TIMEOUT_MINUTES:-${AGENT_CURSOR_TIMEOUT_MINUTES:-25}}" ;;
     *) mins="${AGENT_CURSOR_TIMEOUT_MINUTES:-25}" ;;
   esac
   echo $((mins * 60))
@@ -593,6 +597,13 @@ committer_paths_all_local_stamp_allowlist() {
       agents2/015-code-reviewer/last-scan.json) ;;
       agents2/016-security-police/time-of-last-review.txt) ;;
       agents2/016-security-police/last-scan.json) ;;
+      agents2/017-dependabot-steward/time-of-last-review.txt) ;;
+      agents2/017-dependabot-steward/last-scan.json) ;;
+      agents2/017-dependabot-steward/last-actions.json) ;;
+      agents2/018-design-reviewer/time-of-last-review.txt) ;;
+      agents2/018-design-reviewer/last-scan.json) ;;
+      agents2/019-code-scanning-fixer/time-of-last-review.txt) ;;
+      agents2/019-code-scanning-fixer/last-scan.json) ;;
       *) return 1 ;;
     esac
   done < <(committer_changed_paths)
@@ -635,6 +646,13 @@ non_stamp_dirty_path_count() {
       agents2/015-code-reviewer/last-scan.json) continue ;;
       agents2/016-security-police/time-of-last-review.txt) continue ;;
       agents2/016-security-police/last-scan.json) continue ;;
+      agents2/017-dependabot-steward/time-of-last-review.txt) continue ;;
+      agents2/017-dependabot-steward/last-scan.json) continue ;;
+      agents2/017-dependabot-steward/last-actions.json) continue ;;
+      agents2/018-design-reviewer/time-of-last-review.txt) continue ;;
+      agents2/018-design-reviewer/last-scan.json) continue ;;
+      agents2/019-code-scanning-fixer/time-of-last-review.txt) continue ;;
+      agents2/019-code-scanning-fixer/last-scan.json) continue ;;
     esac
     n=$((n + 1))
   done < <(committer_changed_paths)
@@ -1322,6 +1340,279 @@ Then follow 016-security-police.md - if open security-police issues, stop (dedup
   fi
 }
 
+# G017_* set by scripts/dependabot-steward-preflight.sh
+prepare_017_preflight_context() {
+  local ctx="$1"
+  G017_OK=0
+  G017_OPEN_COUNT=0
+  G017_CONFLICT_COUNT=0
+  G017_FAILED_CI_COUNT=0
+  G017_NEEDS_REBASE=0
+  G017_NEEDS_CURSOR=0
+  G017_NEEDS_MERGE=0
+  G017_MERGE_CANDIDATE=""
+  G017_DUE=0
+  if [[ ! -f "$DEPENDABOT_STEWARD_PREFLIGHT" ]]; then
+    echo "G017 preflight script missing: $DEPENDABOT_STEWARD_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  DEPENDABOT_STEWARD_PREFLIGHT_READONLY=1 POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" \
+    bash "$DEPENDABOT_STEWARD_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      G017_OK=*) eval "$line" 2>/dev/null || true ;;
+      G017_OPEN_COUNT=*) eval "$line" 2>/dev/null || true ;;
+      G017_CONFLICT_COUNT=*) eval "$line" 2>/dev/null || true ;;
+      G017_FAILED_CI_COUNT=*) eval "$line" 2>/dev/null || true ;;
+      G017_NEEDS_REBASE=*) eval "$line" 2>/dev/null || true ;;
+      G017_NEEDS_CURSOR=*) eval "$line" 2>/dev/null || true ;;
+      G017_NEEDS_MERGE=*) eval "$line" 2>/dev/null || true ;;
+      G017_MERGE_CANDIDATE=*) eval "$line" 2>/dev/null || true ;;
+      G017_DUE=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G017_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_017_cursor_agent() {
+  if [[ "${AGENT_DEPENDABOT_STEWARD_ALWAYS:-0}" == "1" ]]; then
+    return 0
+  fi
+  [[ "${AGENT_017_SKIP_PREFLIGHT:-0}" == "1" ]] && return 0
+  [[ "${AGENT_017_CURSOR:-1}" == "0" ]] && return 1
+  [[ "${G017_OK:-0}" != "1" ]] && return 1
+  [[ "${G017_NEEDS_CURSOR:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_dependabot_steward() {
+  echo "-----> dependabot steward (017) <----"
+  apply_agent_loop_mode
+  if is_prod_ops_mode; then
+    echo "----- dependabot steward (017) (skip: prod-ops)"
+    return 0
+  fi
+  if [[ "${AGENT_DEPENDABOT_STEWARD:-1}" == "0" ]]; then
+    echo "----- dependabot steward (017) (skip: AGENT_DEPENDABOT_STEWARD=0)"
+    return 0
+  fi
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/017-latest-context.txt"
+  prepare_017_preflight_context "$ctx"
+  echo "----- 017 preflight digest: $ctx (open=${G017_OPEN_COUNT:-0} conflict=${G017_CONFLICT_COUNT:-0} failed_ci=${G017_FAILED_CI_COUNT:-0} merge_candidate=${G017_MERGE_CANDIDATE:-none})"
+  if [[ "${G017_DUE:-0}" != "1" ]]; then
+    echo "----- dependabot steward (017) (skip: no open Dependabot PRs)"
+    return 0
+  fi
+  # Deterministic: rebase comments + at most one safe squash-merge per cycle.
+  if [[ -f "$DEPENDABOT_STEWARD_LOCAL" ]]; then
+    POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" bash "$DEPENDABOT_STEWARD_LOCAL" "$ctx" || true
+  else
+    echo "----- dependabot steward (017) WARN: local script missing: $DEPENDABOT_STEWARD_LOCAL" >&2
+  fi
+  if should_run_017_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- dependabot steward (017) (skip cursor: cursor-agent not on PATH; local steward already ran)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- dependabot steward (017) (skip cursor: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 017: Read the preflight digest first (absolute path): $ctx
+Then follow 017-dependabot-steward.md. Work ONLY on Dependabot PRs. Prefer @dependabot rebase / recreate. Local steward already merges one safe patch/minor when green. Do NOT create GitHub issues. Do not merge major bumps. Cap 3 PRs. Stamp agents2/017-dependabot-steward/time-of-last-review.txt. Do your job."
+    run_agent "dependabot steward (017)" \
+      "true" \
+      "017-dependabot-steward.md" \
+      "$msg" \
+      "dependabot"
+  else
+    echo "----- dependabot steward (017) (cursor skip: no stuck conflict / daily CI pass not due; local steward handled rebase/merge if needed)"
+    echo "----- Override: AGENT_DEPENDABOT_STEWARD_ALWAYS=1 or AGENT_017_SKIP_PREFLIGHT=1"
+  fi
+}
+
+# G018_* set by scripts/design-review-preflight.sh
+prepare_018_preflight_context() {
+  local ctx="$1"
+  G018_OK=0
+  G018_DAILY_DUE=0
+  G018_OPEN_DESIGN_ISSUES=0
+  G018_SKIP_OPEN=0
+  G018_SURFACE_ID=""
+  G018_SURFACE_PATH=""
+  G018_SURFACE_AUTH=""
+  G018_SURFACE_VIEWPORT=""
+  if [[ ! -f "$DESIGN_REVIEW_PREFLIGHT" ]]; then
+    echo "G018 preflight script missing: $DESIGN_REVIEW_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" bash "$DESIGN_REVIEW_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      G018_OK=*) eval "$line" 2>/dev/null || true ;;
+      G018_DAILY_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G018_OPEN_DESIGN_ISSUES=*) eval "$line" 2>/dev/null || true ;;
+      G018_SKIP_OPEN=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_ID=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_PATH=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_AUTH=*) eval "$line" 2>/dev/null || true ;;
+      G018_SURFACE_VIEWPORT=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G018_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_018_cursor_agent() {
+  if [[ "${AGENT_DESIGN_REVIEWER_ALWAYS:-0}" == "1" ]]; then
+    [[ "${G018_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  fi
+  [[ "${AGENT_018_SKIP_PREFLIGHT:-0}" == "1" ]] && {
+    [[ "${G018_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${G018_OK:-0}" != "1" ]] && return 1
+  [[ "${G018_SKIP_OPEN:-0}" == "1" ]] && return 1
+  [[ "${G018_DAILY_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_design_reviewer() {
+  echo "-----> design reviewer (018) <----"
+  apply_agent_loop_mode
+  if is_prod_ops_mode; then
+    echo "----- design reviewer (018) (skip: prod-ops)"
+    return 0
+  fi
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/018-latest-context.txt"
+  prepare_018_preflight_context "$ctx"
+  echo "----- 018 preflight digest: $ctx (surface=${G018_SURFACE_ID:-?} path=${G018_SURFACE_PATH:-?} due=${G018_DAILY_DUE:-0})"
+  if [[ "${G018_SKIP_OPEN:-0}" == "1" ]]; then
+    echo "----- design reviewer (018) (skip: ${G018_OPEN_DESIGN_ISSUES:-?} open design-review issue(s))"
+    echo "----- Override only with AGENT_018_ALLOW_WITH_OPEN=1"
+    return 0
+  fi
+  if should_run_018_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- design reviewer (018) (skip: cursor-agent not on PATH)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- design reviewer (018) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 018: Read the preflight digest first (absolute path): $ctx
+Then follow 018-design-reviewer.md. Today's surface is ${G018_SURFACE_ID} at ${G018_SURFACE_PATH} (auth=${G018_SURFACE_AUTH}, viewport=${G018_SURFACE_VIEWPORT}). Run front/scripts/test-design-review-surface.mjs with those env vars. File at most 2 design-review issues or stamp CLEAN. Do not create FEAT files. Stamp agents2/018-design-reviewer/time-of-last-review.txt. Do your job."
+    run_agent "design reviewer (018)" \
+      "true" \
+      "018-design-reviewer.md" \
+      "$msg" \
+      "design-review"
+  else
+    if [[ "${G018_DAILY_DUE:-0}" != "1" ]]; then
+      echo "----- design reviewer (018) (skip: daily not due; hours since stamp)"
+    else
+      echo "----- design reviewer (018) (skip: preflight not OK)"
+    fi
+    echo "----- Override: AGENT_DESIGN_REVIEWER_ALWAYS=1 or AGENT_018_SKIP_PREFLIGHT=1"
+  fi
+}
+
+# G019_* set by scripts/code-scanning-fixer-preflight.sh
+prepare_019_preflight_context() {
+  local ctx="$1"
+  G019_OK=0
+  G019_OPEN_COUNT=0
+  G019_SKIP_OPEN=0
+  G019_DUE=0
+  G019_ALERT_NUMBER=""
+  G019_ALERT_RULE=""
+  G019_ALERT_SEVERITY=""
+  G019_ALERT_PATH=""
+  if [[ ! -f "$CODE_SCANNING_FIXER_PREFLIGHT" ]]; then
+    echo "G019 preflight script missing: $CODE_SCANNING_FIXER_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" \
+    bash "$CODE_SCANNING_FIXER_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      G019_OK=*) eval "$line" 2>/dev/null || true ;;
+      G019_OPEN_COUNT=*) eval "$line" 2>/dev/null || true ;;
+      G019_SKIP_OPEN=*) eval "$line" 2>/dev/null || true ;;
+      G019_DUE=*) eval "$line" 2>/dev/null || true ;;
+      G019_ALERT_NUMBER=*) eval "$line" 2>/dev/null || true ;;
+      G019_ALERT_RULE=*) eval "$line" 2>/dev/null || true ;;
+      G019_ALERT_SEVERITY=*) eval "$line" 2>/dev/null || true ;;
+      G019_ALERT_PATH=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G019_' "$ctx" 2>/dev/null || true)
+}
+
+should_run_019_cursor_agent() {
+  if [[ "${AGENT_CODE_SCANNING_FIXER_ALWAYS:-0}" == "1" ]]; then
+    [[ "${G019_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  fi
+  [[ "${AGENT_019_SKIP_PREFLIGHT:-0}" == "1" ]] && {
+    [[ "${G019_SKIP_OPEN:-0}" == "1" ]] && return 1
+    return 0
+  }
+  [[ "${G019_OK:-0}" != "1" ]] && return 1
+  [[ "${G019_SKIP_OPEN:-0}" == "1" ]] && return 1
+  [[ "${G019_DUE:-0}" != "1" ]] && return 1
+  return 0
+}
+
+step_code_scanning_fixer() {
+  echo "-----> code-scanning fixer (019) <----"
+  apply_agent_loop_mode
+  if is_prod_ops_mode; then
+    echo "----- code-scanning fixer (019) (skip: prod-ops)"
+    return 0
+  fi
+  if [[ "${AGENT_CODE_SCANNING_FIXER:-1}" == "0" ]]; then
+    echo "----- code-scanning fixer (019) (skip: AGENT_CODE_SCANNING_FIXER=0)"
+    return 0
+  fi
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/019-latest-context.txt"
+  prepare_019_preflight_context "$ctx"
+  echo "----- 019 preflight digest: $ctx (open=${G019_OPEN_COUNT:-0} due=${G019_DUE:-0} alert=${G019_ALERT_NUMBER:-none} rule=${G019_ALERT_RULE:-})"
+  if [[ "${G019_SKIP_OPEN:-0}" == "1" ]]; then
+    echo "----- code-scanning fixer (019) (skip: open code-scanning issue or in-flight task)"
+    echo "----- Override only with AGENT_019_ALLOW_WITH_OPEN=1"
+    return 0
+  fi
+  if should_run_019_cursor_agent; then
+    if ! have_cursor_agent; then
+      echo "----- code-scanning fixer (019) (skip: cursor-agent not on PATH)" >&2
+      return 0
+    fi
+    if ! sync_repo; then
+      echo "----- code-scanning fixer (019) (skip: git sync failed)" >&2
+      return 0
+    fi
+    local msg
+    msg="Run 019: Read the preflight digest first (absolute path): $ctx
+Then follow 019-code-scanning-fixer.md. Address ONLY alert #${G019_ALERT_NUMBER} (${G019_ALERT_RULE} / ${G019_ALERT_SEVERITY} at ${G019_ALERT_PATH}). Fix in-tree when clear, or dismiss false positives with reason, or open one code-scanning issue if too large. Cap one alert. Stamp agents2/019-code-scanning-fixer/time-of-last-review.txt. Do your job."
+    run_agent "code-scanning fixer (019)" \
+      "true" \
+      "019-code-scanning-fixer.md" \
+      "$msg" \
+      "code-scanning"
+  else
+    if [[ "${G019_OPEN_COUNT:-0}" == "0" ]]; then
+      echo "----- code-scanning fixer (019) (skip: no open Code Scanning alerts)"
+    else
+      echo "----- code-scanning fixer (019) (skip: not due / preflight not OK)"
+    fi
+    echo "----- Override: AGENT_CODE_SCANNING_FIXER_ALWAYS=1 or AGENT_019_SKIP_PREFLIGHT=1"
+  fi
+}
+
 step_feat() {
   if ! any_root_task_glob 'FEAT-*.md'; then
     echo "----- feature coding (FEAT) (skip: no FEAT-*.md — no sync, no agent)"
@@ -1593,6 +1884,9 @@ run_full_cycle() {
   run_step "014 console reviewer" step_console_reviewer
   run_step "015 code reviewer" step_code_reviewer
   run_step "016 security police" step_security_police
+  run_step "017 dependabot steward" step_dependabot_steward
+  run_step "018 design reviewer" step_design_reviewer
+  run_step "019 code-scanning fixer" step_code_scanning_fixer
   run_step "006b feat stale-reject" step_feat_stale_reject
   local i=0
   local has_feat has_actionable_feat
@@ -1654,6 +1948,9 @@ Usage: $(basename "$0") [COMMAND]
     console, console-review, 014  Weekly browser console scan → console-error issues (skip if any open)
     code-review, code, 015   Weekly senior code review → code-review issues (skip if any open)
     security-police, security, 016  Weekly security police → security-police issues (skip if any open)
+    dependabot, dependabot-steward, 017  Dependabot PR steward (rebase + one safe merge/cycle + optional cursor; no issues)
+    design-review, design, 018  Daily rotating design review → design-review issues (skip if any open)
+    code-scanning, codeql, 019  One Code Scanning alert per cycle (fix / dismiss / track)
     feat, feature   Feature coder (FEAT-*.md in agents2/tasks/)
     feat-stale-reject, stale-reject, 006b  Reject waiting FEATs with no human reply ≥ AGENT_FEAT_WAITING_REJECT_DAYS
     coder           Coder (NEW-*.md or WIP-*.md; prompt agents2/002-coder/CODER.md)
@@ -1683,7 +1980,7 @@ Environment:
   AGENT_LOG_REVIEWER_ALWAYS  If 1, always invoke 001 cursor-agent (skip preflight gate).
   AGENT_001_SKIP_PREFLIGHT   If 1, always invoke 001 (legacy); digest still written when built.
   AGENT_001_RUN_WHEN_GH_UNKNOWN  If 1, run 001 when gh failed/missing and digest otherwise empty.
-  AGENT_COMMITTER_LOCAL        If not 0 (default 1), when the dirty tree is only allowlisted stamp/scan files (001/005/008/011/013/014/015/016 time-of-last-review / last-scan.json), skip commit and cursor-agent (leave stamps local). Set to 0 to fall through (not recommended for stamp-only).
+  AGENT_COMMITTER_LOCAL        If not 0 (default 1), when the dirty tree is only allowlisted stamp/scan files (001/005/008/011/013/014/015/016/017 time-of-last-review / last-scan.json / last-actions.json), skip commit and cursor-agent (leave stamps local). Set to 0 to fall through (not recommended for stamp-only).
   AGENT_COMMITTER_USE_CURSOR   If 1 (default), run 040-committer via cursor-agent when there are non-stamp changes. Set to 0 to disable cursor committer (manual commits only).
   AGENT_001_LOCAL_LOG_REVIEWER  If not 0 (default 1), never invoke cursor-agent for 001 when only non-severe Docker log heuristics fired and GitHub preflight succeeded with zero untracked issues and zero untracked security advisories (fully local digest + optional Ollama triage). Standing ASGI / Internal Server hits set G001_SEVERE_LOG_SIGNALS=1 and always bypass this skip (#477). Set to 0 to allow cursor-agent for ordinary log-only noise too.
   AGENT_001_SEVERE_LOG_ESCALATE  If not 0 (default 1), when G001_SEVERE_LOG_SIGNALS=1 run scripts/agent-001-escalate-severe-logs.sh to open a deduped tracking GitHub issue (no raw log blobs). Set to 0 to skip deterministic create (cursor-agent still runs for severe).
@@ -1698,7 +1995,22 @@ Environment:
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32; deploy poll + prod checks).
   AGENT_FEAT_TIMEOUT_MINUTES       Feature coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
   AGENT_CODER_TIMEOUT_MINUTES      Main coder limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
-  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 / 013 / 014 / 015 / 016 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
+  AGENT_REVIEWER_TIMEOUT_MINUTES   001 / 005 / 008 / 011 / 013 / 014 / 015 / 016 / 017 / 018 / 019 limit (default: same as AGENT_CURSOR_TIMEOUT_MINUTES).
+  AGENT_DEPENDABOT_STEWARD         If 0, skip 017 entirely (default: 1).
+  AGENT_DEPENDABOT_STEWARD_ALWAYS  If 1, always invoke 017 cursor-agent when open Dependabot PRs exist.
+  AGENT_017_SKIP_PREFLIGHT         If 1, always invoke 017 cursor (after local steward).
+  AGENT_017_CURSOR                 If 0, local steward only (rebase + merge); never cursor-agent (default: 1).
+  AGENT_017_AUTO_MERGE             If 0, skip the one-per-cycle safe squash-merge (default: 1).
+  AGENT_017_REBASE_COOLDOWN_HOURS  Min hours between @dependabot rebase on the same PR (default: 24).
+  AGENT_017_CURSOR_INTERVAL_HOURS  Min hours between optional failed-CI cursor passes (default: 24).
+  AGENT_017_CURSOR_ON_FAILED_CI    If 1, also wake 017 cursor about daily when Dependabot CI is red (default: 0; stuck conflicts still wake cursor).
+  AGENT_DESIGN_REVIEWER_ALWAYS     If 1, always invoke 018 cursor-agent (still skips when open design-review issues).
+  AGENT_018_SKIP_PREFLIGHT         If 1, always invoke 018 (legacy always-run; still respects open-issue skip).
+  AGENT_018_ALLOW_WITH_OPEN        If 1, allow 018 even when open design-review issues exist.
+  AGENT_CODE_SCANNING_FIXER        If 0, skip 019 entirely (default: 1).
+  AGENT_CODE_SCANNING_FIXER_ALWAYS If 1, always invoke 019 when open alerts exist (still respects open-issue skip).
+  AGENT_019_SKIP_PREFLIGHT         If 1, always invoke 019 (still respects open-issue skip).
+  AGENT_019_ALLOW_WITH_OPEN        If 1, allow 019 even when open code-scanning issues / tasks exist.
   AGENT_UPSTREAM_MONITOR_ALWAYS  If 1, always invoke 011 cursor-agent.
   AGENT_011_SKIP_PREFLIGHT         If 1, always invoke 011 (legacy always-run).
   AGENT_WEEKLY_BLOG_ALWAYS         If 1, always invoke 013 cursor-agent.
@@ -1726,7 +2038,7 @@ Docker / app stack: start separately from repo root with ./run.sh -dev
 
 Git: FEAT/NEW-WIP/tester/closing/committer run scripts/git-sync-development.sh only when that step has work (queue or uncommitted changes). 001 syncs when its gate opens.
 
-Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 016-security-police.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
+Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 016-security-police.md, 017-dependabot-steward.md, 018-design-reviewer.md, 019-code-scanning-fixer.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
 EOF
 }
 
@@ -1744,6 +2056,9 @@ if [[ -n "${1:-}" ]]; then
     console | console-review | 014) step_console_reviewer ;;
     code-review | code | 015) step_code_reviewer ;;
     security-police | security | 016) step_security_police ;;
+    dependabot | dependabot-steward | 017) step_dependabot_steward ;;
+    design-review | design | 018) step_design_reviewer ;;
+    code-scanning | codeql | 019) step_code_scanning_fixer ;;
     feat | feature) step_feat ;;
     feat-stale-reject | stale-reject | 006b) step_feat_stale_reject ;;
     coder) step_coder ;;

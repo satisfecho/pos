@@ -1169,6 +1169,16 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
                 @if (!reservationsCollapsed() && upcomingReservations().length > 0) {
                   <span class="side-panel-hint">{{ 'WAITER_FLOOR.RESERVATIONS_WINDOW_HINT' | translate }}</span>
                 }
+                @if (!reservationsCollapsed()) {
+                  <a
+                    class="host-cal-link"
+                    [routerLink]="['/reservations']"
+                    [queryParams]="{ view: 'calendar' }"
+                    data-testid="waiter-floor-host-calendar-link"
+                  >
+                    {{ 'WAITER_FLOOR.HOST_CALENDAR_LINK' | translate }}
+                  </a>
+                }
               </div>
               <button
                 type="button"
@@ -1965,6 +1975,17 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       margin-top: 0.15rem;
       font-size: 0.75rem;
       color: var(--color-text-muted, #6b7280);
+    }
+    .host-cal-link {
+      display: inline-block;
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 550;
+      color: var(--color-primary-hover, color-mix(in srgb, var(--color-primary, #2563eb) 82%, black));
+      text-decoration: none;
+    }
+    .host-cal-link:hover {
+      text-decoration: underline;
     }
     .strip-kds-links {
       display: flex;
@@ -3668,7 +3689,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   private loadWaitlist(quiet = false): void {
     if (!quiet) this.waitlistLoading.set(true);
-    this.api.getWaitingList({ active_only: true }).subscribe({
+    // Same-day floor queue: preferred_date null or today (#579).
+    this.api
+      .getWaitingList({ active_only: true, for_date: this.tenantTodayYyyyMmDd() })
+      .subscribe({
       next: (list) => {
         this.waitlistEntries.set(list || []);
         this.waitlistLoading.set(false);

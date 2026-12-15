@@ -20,8 +20,8 @@ from app.newsletter_html import (
     MAX_NEWSLETTER_BODY_LEN,
     MAX_NEWSLETTER_SUBJECT_LEN,
     PIXEL_GIF,
-    is_safe_http_url,
     plain_fallback,
+    verify_click_target,
     wrap_newsletter_document,
 )
 from app import email_service as email_svc
@@ -367,39 +367,44 @@ def newsletter_click_redirect(
     token: str,
     session: Annotated[Session, Depends(get_session)],
     u: str = Query(default=""),
+    s: str = Query(default=""),
 ) -> Response:
-    """Click redirect — validates http(s) target; increments click counters."""
+    """Click redirect: HMAC-signed http(s) target only; increments click counters."""
     from fastapi.responses import RedirectResponse
 
-    target = unquote((u or "").strip())
-    if not is_safe_http_url(target):
+    tok = (token or "").strip()
+    if not tok or len(tok) > 64:
         raise HTTPException(status_code=400, detail="Invalid link")
 
-    tok = (token or "").strip()
-    if tok and len(tok) <= 64:
-        recip = session.exec(
-            select(models.NewsletterRecipient).where(
-                models.NewsletterRecipient.tracking_token == tok
-            )
-        ).first()
-        if recip is not None:
-            now = datetime.now(timezone.utc)
-            first_open = recip.opened_at is None
-            recip.click_count = int(recip.click_count or 0) + 1
-            if first_open:
-                recip.opened_at = now
-            session.add(recip)
-            campaign = session.get(models.NewsletterCampaign, recip.campaign_id)
-            if campaign is not None:
-                campaign.click_count = int(campaign.click_count or 0) + 1
-                if first_open:
-                    campaign.open_count = int(campaign.open_count or 0) + 1
-                campaign.updated_at = now
-                session.add(campaign)
-            try:
-                session.commit()
-            except Exception:
-                session.rollback()
-                logger.exception("newsletter click tracking commit failed")
+    target = verify_click_target(tok, unquote((u or "").strip()), s)
+    if target is None:
+        raise HTTPException(status_code=400, detail="Invalid link")
+
+    recip = session.exec(
+        select(models.NewsletterRecipient).where(
+            models.NewsletterRecipient.tracking_token == tok
+        )
+    ).first()
+    if recip is None:
+        raise HTTPException(status_code=400, detail="Invalid link")
+
+    now = datetime.now(timezone.utc)
+    first_open = recip.opened_at is None
+    recip.click_count = int(recip.click_count or 0) + 1
+    if first_open:
+        recip.opened_at = now
+    session.add(recip)
+    campaign = session.get(models.NewsletterCampaign, recip.campaign_id)
+    if campaign is not None:
+        campaign.click_count = int(campaign.click_count or 0) + 1
+        if first_open:
+            campaign.open_count = int(campaign.open_count or 0) + 1
+        campaign.updated_at = now
+        session.add(campaign)
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        logger.exception("newsletter click tracking commit failed")
 
     return RedirectResponse(url=target, status_code=302)

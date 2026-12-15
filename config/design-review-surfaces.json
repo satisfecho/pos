@@ -1,0 +1,54 @@
+{
+  "interval_hours": 24,
+  "surfaces": [
+    {
+      "id": "landing",
+      "title": "Marketing landing",
+      "path": "/",
+      "auth": "none",
+      "viewport": "mobile"
+    },
+    {
+      "id": "public-menu",
+      "title": "Public menu",
+      "path": "/public-menu/1",
+      "auth": "none",
+      "viewport": "mobile"
+    },
+    {
+      "id": "public-delivery",
+      "title": "Public Satisfecho Delivery",
+      "path": "/delivery/1",
+      "auth": "none",
+      "viewport": "mobile"
+    },
+    {
+      "id": "public-book",
+      "title": "Public booking",
+      "path": "/book/1",
+      "auth": "none",
+      "viewport": "mobile"
+    },
+    {
+      "id": "platform-overview",
+      "title": "Platform operator overview",
+      "path": "/platform",
+      "auth": "platform",
+      "viewport": "desktop"
+    },
+    {
+      "id": "platform-feature-digest",
+      "title": "Platform feature digest",
+      "path": "/platform/feature-digest",
+      "auth": "platform",
+      "viewport": "desktop"
+    },
+    {
+      "id": "waiter-floor",
+      "title": "Waiter floor",
+      "path": "/waiter",
+      "auth": "staff",
+      "viewport": "desktop"
+    }
+  ]
+}

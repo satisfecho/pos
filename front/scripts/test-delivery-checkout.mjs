@@ -130,15 +130,31 @@ async function main() {
       await page.waitForSelector('.delivery-floating-bar button.delivery-floating-cta', {
         timeout: 5000,
       });
-      // Floating bar must show total + next-step CTA without scrolling (#360)
+      // Floating bar must show total + next-step CTA without scrolling (#360).
+      // CTA must stay compact (not book .btn-primary width:100%) so meta is visible (#620).
       const floatingOk = await page.evaluate(() => {
         const bar = document.querySelector('.delivery-floating-bar');
-        if (!bar) return false;
+        const cta = document.querySelector('.delivery-floating-cta');
+        const meta = document.querySelector('.delivery-floating-meta');
+        if (!bar || !cta || !meta) return { ok: false, reason: 'missing-nodes' };
         const style = window.getComputedStyle(bar);
-        return style.position === 'fixed' && (bar.textContent || '').trim().length > 0;
+        if (style.position !== 'fixed') return { ok: false, reason: 'not-fixed' };
+        if (!(bar.textContent || '').trim()) return { ok: false, reason: 'empty' };
+        const ctaW = cta.getBoundingClientRect().width;
+        const metaW = meta.getBoundingClientRect().width;
+        const vw = window.innerWidth || 1;
+        if (ctaW / vw > 0.72) {
+          return { ok: false, reason: `cta-too-wide:${Math.round(ctaW)}/${vw}` };
+        }
+        if (metaW < 48) {
+          return { ok: false, reason: `meta-crushed:${Math.round(metaW)}` };
+        }
+        return { ok: true };
       });
-      if (!floatingOk) {
-        throw new Error('Expected fixed floating checkout bar with order total (#360)');
+      if (!floatingOk.ok) {
+        throw new Error(
+          `Expected compact fixed floating checkout bar with visible total (#360/#620): ${floatingOk.reason}`,
+        );
       }
       await page.click('button.delivery-floating-cta');
       // Cart step only (not menu "View cart" / Ver carrito copy)

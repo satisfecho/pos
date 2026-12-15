@@ -144,6 +144,13 @@ is_stamp_allowlist_path() {
     agents2/015-code-reviewer/last-scan.json) return 0 ;;
     agents2/016-security-police/time-of-last-review.txt) return 0 ;;
     agents2/016-security-police/last-scan.json) return 0 ;;
+    agents2/017-dependabot-steward/time-of-last-review.txt) return 0 ;;
+    agents2/017-dependabot-steward/last-scan.json) return 0 ;;
+    agents2/017-dependabot-steward/last-actions.json) return 0 ;;
+    agents2/018-design-reviewer/time-of-last-review.txt) return 0 ;;
+    agents2/018-design-reviewer/last-scan.json) return 0 ;;
+    agents2/019-code-scanning-fixer/time-of-last-review.txt) return 0 ;;
+    agents2/019-code-scanning-fixer/last-scan.json) return 0 ;;
     *) return 1 ;;
   esac
 }

@@ -1877,7 +1877,8 @@
     "MONTH_10": "十月",
     "MONTH_11": "十一月",
     "MONTH_12": "十二月",
-    "SMS_CONSENT_DEFAULT": "我同意接收该餐厅的偶尔营销短信（可随时退订）。"
+    "SMS_CONSENT_DEFAULT": "我同意接收该餐厅的偶尔营销短信（可随时退订）。",
+    "YOUR_NAME": "您的姓名"
   },
   "FEEDBACK": {
     "TITLE": "本次用餐体验如何？",
@@ -2035,7 +2036,19 @@
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
     "BIRTHDAY": "生日",
-    "WL_NOTIFY": "Notify"
+    "WL_NOTIFY": "Notify",
+    "TAB_HOST_CALENDAR": "Host calendar",
+    "HOST_CAL_TODAY": "Today",
+    "HOST_CAL_PREV": "Previous week",
+    "HOST_CAL_NEXT": "Next week",
+    "HOST_CAL_BOOKINGS": "bookings",
+    "HOST_CAL_WAITLIST": "waitlist",
+    "HOST_CAL_ADD_WAITLIST": "Add waitlist",
+    "HOST_CAL_WAITLIST_EMPTY": "No waitlist for this day",
+    "HOST_CAL_NAME_REQUIRED": "Name is required",
+    "HOST_CAL_PHONE_REQUIRED": "Phone is required",
+    "HOST_CAL_WAITLIST_ADDED": "Added to waitlist",
+    "HOST_CAL_SEATED": "Guest seated"
   },
   "WORKING_PLAN": {
     "TITLE": "排班计划",
@@ -4244,7 +4257,15 @@
     "COL_SUBJECT": "Subject",
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
-    "LOAD_FAILED": "Could not load feature digest data. Please sign in again."
+    "LOAD_FAILED": "Could not load feature digest data. Please sign in again.",
+    "TEST_SEND_TITLE": "Send test email",
+    "TEST_SEND_HINT": "Send one wrapped preview to an address you type (does not email the owner audience). Subject is prefixed with [TEST].",
+    "TEST_EMAIL": "Test recipient email",
+    "TEST_SEND_BUTTON": "Send test email",
+    "TEST_EMAIL_REQUIRED": "Enter a test recipient email.",
+    "TEST_SENT": "Test email sent. Check that inbox.",
+    "TEST_SEND_FAILED": "Could not send test email.",
+    "TEST_EMAIL_EXAMPLE_BLOCKED": "Do not use example.com addresses; use a real inbox."
   },
   "MIGRATION_CSV": {
     "FILE": "Upload CSV or TSV file",
@@ -4456,7 +4477,8 @@
     "FREE_NOW": "立即空台",
     "FREEING": "正在空台…",
     "FREE_NOW_OK": "餐桌已空出",
-    "FREE_NOW_FAIL": "无法空出餐桌"
+    "FREE_NOW_FAIL": "无法空出餐桌",
+    "HOST_CALENDAR_LINK": "Host calendar (multi-day)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "双重认证",

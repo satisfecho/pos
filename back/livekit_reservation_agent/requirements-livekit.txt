@@ -5,5 +5,5 @@
 # Also needs the main back deps for app.reservation_agent_client (requests).
 livekit-agents>=1.2.0
 livekit-plugins-silero>=1.2.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.4
 requests>=2.32.5

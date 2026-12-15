@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "daily_due": 0,
+  "skip_open": 0,
+  "surface_id": "platform-overview",
+  "surface_path": "/platform",
+  "surface_auth": "platform",
+  "surface_viewport": "desktop"
+}

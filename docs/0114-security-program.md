@@ -28,8 +28,8 @@ Manual run: `./agents2/pos-cursor-loop.sh security-police` (aliases: `security`,
 
 | Tool | What it does |
 |------|----------------|
-| **Dependabot** | Weekly PRs to **`development`** for `front` npm, `back` pip, GitHub Actions, Dockerfiles |
-| **CodeQL** | Python + JavaScript/TypeScript on push/PR to `development`/`master` plus a weekly cron; alerts on the Security tab |
+| **Dependabot** | Weekly PRs to **`development`**. Agent **017** drains them (one safe merge/cycle; coordinated exact-pin upgrades for peer/major sets; close superseded PRs). Goal: **empty PR queue**. Lessons: `agents2/017-dependabot-steward/NOTES.md`. |
+| **CodeQL** | Alerts on Security → Code scanning. Often **real** (path injection, secret logging, redirects). Agent **019** fixes **one actionable development alert** per loop; skips promote-pending; never blocks the queue on promote-only issues. |
 | **Dependency audit** | `npm audit` (high+) in `front/` with `npm ci --ignore-scripts`; `pip-audit` on `back/requirements.txt`. First versions of the job **do not fail the deploy**. They record findings. |
 
 Workflows: `.github/dependabot.yml`, `.github/workflows/codeql.yml`, `.github/workflows/security-audit.yml`.

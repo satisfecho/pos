@@ -8,6 +8,233 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **Promote 009 no longer blocked by 017/019 stamps:** Allowlist steward/code-scanning stamp files in `promote-development-to-master.sh` and `git-sync-development.sh` so Code Scanning fixes on `development` can reach `master`.
+- **Dependabot stuck majors wake cursor:** When open Dependabot PRs remain with no safe auto-merge candidate, 017 preflight wakes the cursor agent daily (`AGENT_017_CURSOR_ON_STUCK`, default on).
+- **BYOD HTTP challenge TLS floor is TLS 1.2+ (code-scanning:#25):** Custom-domain well-known HTTPS fetch sets `ssl.TLSVersion.TLSv1_2` on the default context so TLS 1.0/1.1 are not offered (`py/insecure-protocol`).
+
+## [2.3.117] - 2026-12-14
+
+### Changed
+
+- **Public tenants / resolve-host / public waiting-list HTTP moved out of `main.py` (#635):** `GET /public/tenants`, legal-urls, resolve-host, BYOD well-known verification, public tenant get/menu, Satisfecho Delivery public create/config/status, reservation-agent + book-zones, table-lookup, public guest-feedback + waiting-list create, and staff `/tenant/guest-feedback*` now live in `public_tenant_routes.py` with shared summary/legal/waiting-list helpers in `public_tenant_helpers.py` (same paths and rate limits). Staff waiting-list CRUD and tenant settings stay in `main.py`. Continues the #601 size-reduction plan (slice 12).
+
+## [2.3.116] - 2026-12-14
+
+### Changed
+
+- **Public menu / draft cart / call waiter HTTP moved out of `main.py` (#634):** `GET /menu/{table_token}`, draft cart CRUD, current order / invoice-email / order-history / create order, request-payment, and call-waiter now live in `public_menu_routes.py` with shared tax/geo/price helpers in `public_menu_helpers.py` (same paths and rate limits). Public order-item modify and `/internal/validate-table` stay in `main.py`. Continues the #601 size-reduction plan (slice 11).
+
+## [2.3.115] - 2026-12-14
+
+### Changed
+
+- **Tables / table session HTTP moved out of `main.py` (#633):** Staff `/tables` CRUD, with-status, activate/close/PIN/assign-waiter/staff-menu-token/combine-open-orders, and `/table-groups` now live in `table_routes.py` with shared helpers in `table_helpers.py` (same paths and permission gates). Requested-language resolution moved to `language_service.py`. Bulk import and public menu/validate-table stay in `main.py`. Continues the #601 size-reduction plan (slice 10).
+
+## [2.3.114] - 2026-12-14
+
+### Fixed
+
+- **Google review URL host check uses URL hostname (code-scanning:#18):** Settings Place ID auto-detect no longer uses substring matches for `search.google.com` / `g.page` (`js/incomplete-url-substring-sanitization`).
+
+## [2.3.113] - 2026-12-14
+
+### Changed
+
+- **Catalog / providers / tenant-products HTTP moved out of `main.py` (#632):** `GET /catalog`, `/catalog/categories`, `/catalog/{id}`, staff providers CRUD plus `/providers/{id}/products`, and tenant-products CRUD now live in `catalog_routes.py`, `providers_routes.py`, and `tenant_product_routes.py` (same paths and permission gates). Product and provider image uploads stay in `main.py`. Continues the #601 size-reduction plan (slice 9b).
+
+## [2.3.112] - 2026-12-14
+
+### Fixed
+
+- **Guest menu session UUID uses secure randomness (code-scanning:#16):** `menu.component.ts` now builds session ids with `crypto.randomUUID` / `getRandomValues` instead of `Math.random` (`js/insecure-randomness`).
+
+## [2.3.111] - 2026-12-14
+
+### Changed
+
+- **Staff products HTTP moved out of `main.py` (#631):** `GET/POST /products`, `PUT/DELETE /products/{id}`, `DELETE /products/all`, and product questions CRUD/reorder now live in `product_routes.py` (same paths and permission gates). Shared sell-price helper lives in `product_pricing.py`. Product image upload and catalog/providers/tenant-products stay in `main.py` for the next sub-slice. Continues the #601 size-reduction plan (slice 9a).
+
+## [2.3.110] - 2026-12-14
+
+### Fixed
+
+- **SEO static signup redirects use a locale allowlist (code-scanning:#15):** `serve-seo-static.mjs` maps `/{en|de|es}/signup` to fixed `/en|/de|/es/register` Location values (`js/server-side-unvalidated-url-redirection`).
+
+## [2.3.109] - 2026-12-14
+
+### Changed
+
+- **Schedule / working plan HTTP moved out of `main.py` (#630):** `/schedule` list, shift CRUD, bulk, copy-week, notification, export, plan-users, planned-vs-actual (+ export), and compliance-summary now live in `schedule_routes.py` (same paths and permission gates). Tenant opening-hours schedule and attendance clock routes stay in `main.py`. Continues the #601 size-reduction plan (slice 8).
+
+## [2.3.108] - 2026-12-14
+
+### Fixed
+
+- **Tenant product upload path injection hardened (code-scanning:#11):** `/uploads/{tenant_id}/products/{filename}` now sanitizes the filename to a single path component and requires the resolved path to stay under `uploads/` (`py/path-injection`).
+
+## [2.3.107] - 2026-12-14
+
+### Changed
+
+- **Floors HTTP moved out of `main.py` (#629):** `GET/POST /floors`, `PUT/DELETE /floors/{floor_id}`, and `PUT /floors/{floor_id}/assign-waiter` now live in `floor_routes.py` (same paths and permission gates). Public bookable-floor helpers stay in `main.py`. Continues the #601 size-reduction plan (slice 7).
+
+## [2.3.106] - 2026-12-14
+
+### Fixed
+
+- **Provider product upload path injection hardened:** `/uploads/providers/{token}/products/{filename}` now sanitizes token and filename to single path components and requires the resolved path to stay under `uploads/` (`py/path-injection`).
+
+## [2.3.105] - 2026-12-14
+
+### Changed
+
+- **Taxes / IVA HTTP moved out of `main.py` (#628):** `GET/POST /taxes` and `PUT/DELETE /taxes/{tax_id}` now live in `tax_routes.py` (same paths and `SETTINGS_READ` / `SETTINGS_UPDATE` gates). Continues the #601 size-reduction plan (slice 6).
+
+## [2.3.104] - 2026-12-14
+
+### Fixed
+
+- **Tenant header upload path injection hardened (code-scanning:#8):** `/uploads/{tenant_id}/header/{filename}` now sanitizes to a single path component and requires the resolved path to stay under `uploads/` (`py/path-injection`).
+
+## [2.3.103] - 2026-12-14
+
+### Changed
+
+- **Translations / i18n HTTP moved out of `main.py` (#627):** `GET/PUT /i18n/{entity_type}/{entity_id}` now live in `translation_routes.py` (same paths and `TRANSLATION_READ` / `TRANSLATION_WRITE` gates). Continues the #601 size-reduction plan (slice 5).
+
+## [2.3.102] - 2026-12-14
+
+### Fixed
+
+- **Tenant logo upload path injection hardened (code-scanning:#7):** `/uploads/{tenant_id}/logo/{filename}` now sanitizes to a single path component and requires the resolved path to stay under `uploads/` (`py/path-injection`).
+
+## [2.3.101] - 2026-12-14
+
+### Changed
+
+- **Courier portal HTTP moved out of `main.py` (#626):** `/courier/me` and `/courier/orders*` now live in `courier_routes.py` (same paths and courier-scoped auth). Shared `_order_channel_value` stays in `main.py` for public delivery / order payloads. Continues the #601 size-reduction plan (slice 4).
+
+## [2.3.100] - 2026-12-14
+
+### Fixed
+
+- **Meta OAuth callback no longer puts provider error text in the redirect URL (code-scanning:#6):** `/tenant/social/oauth/meta/callback` redirects to a fixed `socialOAuth=error` settings URL only (`py/url-redirection`). The Settings UI already used generic copy and ignored `reason`.
+
+## [2.3.99] - 2026-12-14
+
+### Changed
+
+- **Provider portal HTTP moved out of `main.py` (#625):** `/provider/me`, catalog, and products CRUD now live in `provider_portal_routes.py` (same paths and auth). Product image upload stays in `main.py` until shared image helpers are extracted. Continues the #601 size-reduction plan (slice 3).
+
+## [2.3.98] - 2026-12-14
+
+### Fixed
+
+- **Newsletter click redirect requires HMAC + known recipient (code-scanning:#5):** Public `/public/newsletter/c/{token}` no longer redirects on an unsigned `u` query alone (`py/url-redirection`). Links get `s=<hmac>` at send time; only `http`/`https` canonical URLs with a valid signature and recipient token redirect.
+
+## [2.3.97] - 2026-12-14
+
+### Fixed
+
+- **Menu order location-check debug logs no longer include customer GPS:** Avoids CodeQL `py/clear-text-logging-sensitive-data` on public menu order placement (code-scanning:#3). Distance and radius remain for debugging.
+
+## [2.3.96] - 2026-12-14
+
+### Changed
+
+- **Closer archive gate enforces follow-up issues (#623):** `move-agent-task-to-done.sh` now runs `check-agent-partial-close.sh` and refuses partial CLOSED tasks that lack `Created follow-up: #NN` (emergency override `AGENT_PARTIAL_CLOSE_SKIP=1`). Docs point at the #601/#624 recovery pattern.
+
+## [2.3.95] - 2026-12-14
+
+### Changed
+
+- **Loyalty HTTP moved out of `main.py` (#624):** Staff `/loyalty/*` and public loyalty/passkit routes now live in `loyalty_routes.py` (same paths and auth). Order-linked loyalty membership/redeem stay in `main.py`. Continues the #601 size-reduction plan (slice 2).
+
+## [2.3.94] - 2026-12-14
+
+### Fixed
+
+- **ws-bridge invalid-token logs no longer include SECRET_KEY-derived flags:** Avoids CodeQL `py/clear-text-logging-sensitive-data` on staff WebSocket auth failures (code-scanning:#2). Operators still see placeholder vs configured via `/health` and startup logs.
+
+### Changed
+
+- **Closer partial-delivery hard gate (#623):** Closing reviewer must create open GitHub follow-up issues before archiving partial work; prompts/docs updated (`030-closing-reviewer`, agent-loop, TASKS-README). Prevents #601-style forgotten slices.
+- **019 Code Scanning drain:** Preflight skips alerts already fixed on `development` (promote-pending on master) and no longer blocks the queue on promote-only issues. Dependabot lessons recorded in `agents2/017-dependabot-steward/NOTES.md` for the loop.
+
+## [2.3.93] - 2026-12-14
+
+### Changed
+
+- **GitHub Actions runner actions bump:** checkout/setup-node/setup-python to v7; CodeQL action to v4. Supersedes Dependabot PRs #602 #604 #606 #607.
+- **Angular 22.3.x coordinated bump:** Align `@angular/*` packages (core/common/… 22.3.3, build/cli/ssr 22.3.1) so Dependabot single-package PRs stop failing `npm ci` peer resolution. Supersedes open PRs #612 and #608.
+- **npm exact-pin guard:** `scripts/check-npm-exact-pins.py` plus Cursor rule `npm-exact-pins-supply-chain` (exact versions only, lock integrity, prefer fewer deps); CI runs the check before `npm ci` in Dependency audit.
+
+## [2.3.92] - 2026-12-14
+
+### Fixed
+
+- **Fiskaly SIGN ES error logs no longer include response bodies:** Avoids clear-text logging of tenant fiscal client ids that can appear in provider error paths (CodeQL `py/clear-text-logging-sensitive-data`).
+
+### Added
+
+- **Agent 017 one safe Dependabot merge per loop:** Local steward squash-merges at most one green patch/minor Dependabot PR into `development` each cycle; majors stay manual (`AGENT_017_AUTO_MERGE`).
+- **Agent 019 Code Scanning fixer:** Full loop step drains GitHub CodeQL alerts one-by-one (fix, dismiss false positive, or open a `code-scanning` tracking issue). Preflight: `scripts/code-scanning-fixer-preflight.sh`.
+- **News: Satisfecho POS and Odoo buyer guide:** Public post at `/news/2026-12-14-satisfecho-pos-and-odoo` (hospitality POS vs ERP till, when-to-choose, decision table). Editorial brief: `docs/0126-news-satisfecho-vs-odoo-brief.md`.
+
+## [2.3.91] - 2026-12-14
+
+### Fixed
+
+- **Demo product seed no longer pollutes paying tenants (#621):** `seed_demo_products` seeds the demo restaurant (tenant 1) only and removes seed-like demo rows (matching name, price, and category, with no image) from other tenants so public delivery and menus stop showing Tecate/Enchiladas on real restaurants.
+- **Public book form Spanish name label:** Guest booking uses **Tu nombre** (`BOOK.YOUR_NAME`) instead of staff wording **Nombre del cliente**.
+
+## [2.3.90] - 2026-12-14
+
+### Added
+
+- **Agent 018 daily design reviewer:** Rotates one UI surface per day (landing, public menu, delivery, book, platform, waiter, …) via `config/design-review-surfaces.json`. Files `design-review` issues for overlap / oversized sticky chrome. See `docs/agent-loop.md`.
+- **Platform feature digest test email:** On `/platform/feature-digest`, operators can enter a recipient and send one wrapped `[TEST]` preview without mailing the owner audience.
+
+## [2.3.89] - 2026-12-14
+
+### Fixed
+
+- **Public delivery View cart overlap (#620):** The floating menu bar CTA no longer stretches full-bleed over item count and total; guests can read the meta and open a compact View cart control.
+
+## [2.3.88] - 2026-12-14
+
+### Added
+
+- **Agent 017 Dependabot steward:** Loop step lists open Dependabot PRs, comments `@dependabot rebase` on conflicts (cooldown), and can run a cursor agent for stuck conflicts. Dependabot-only; no GitHub issues. See `docs/agent-loop.md` and `agents2/017-dependabot-steward/NOTES.md`.
+
+### Changed
+
+- **BYOD ACME issue script refuse on empty verified list (#594):** `issue-byod-acme-certs.sh --dry-run <hostname>` exits 1 with `Refuse ACME: hostname not in verified list` when the DB has no verified hosts (or the host is not listed), instead of exiting 0 on the empty-list short-circuit.
+
+## [2.3.87] - 2026-12-14
+
+### Added
+
+- **Host-stand multi-day calendar (#579):** Staff can open a rolling 7-day Host calendar from Reservations (`?view=calendar`) or the Waiter floor link. Each day shows bookings and waitlist; waitlist entries can target a preferred date (null = same-day walk-in). Floor waitlist stays today-only. Backend: `preferred_date` on waiting list, `GET /reservations/host-calendar`, and `for_date` on waiting-list list.
+
+## [2.3.86] - 2026-12-14
+
+### Fixed
+
+- **Platform overview tenant grid links (#619):** Name, owner mailto, Menu, and Details on the All tenants AG Grid navigate again (Angular Router / explicit open; grid no longer steals cell focus from links). Platform operator Puppeteer smoke covers those clicks.
+
+## [2.3.85] - 2026-12-14
+
+### Added
+
+- **BYOD automated ACME TLS for verified custom domains (#594):** On the production edge, an ops script can issue and renew Let's Encrypt certificates only for ownership-verified restaurant hostnames. Combined PEMs land under `certbot/haproxy-certs/` for HAProxy SNI; pending domains stay fail-closed. Config flags in `config.env.example`; operator docs in `0120`, `0026`, and `certbot/README.md`.
+
+### Changed
+
+- **Host-stand waitlist scope (#579):** Active work is the multi-day host calendar only. SMS paging stays in the product backlog (legacy vs WhatsApp/email notify). Docs `0116` / `0121` updated to match.
+
 ## [2.3.84] - 2026-12-14
 
 ### Fixed

@@ -143,6 +143,7 @@ if command -v gh >/dev/null 2>&1 && [[ -n "${GITHUB_TOKEN:-}${GH_TOKEN:-}" ]]; t
 fi
 
 # Dirty tree (except allowlisted reviewer stamps) would risk checkout/merge damage.
+# Keep in sync with agents2/pos-cursor-loop.sh stamp allowlist (017/018/019 included).
 dirty_blockers() {
   local f
   while IFS= read -r f; do
@@ -153,6 +154,23 @@ dirty_blockers() {
       agents2/005-marketing-repos-reviewer/last-scan.json) ;;
       agents2/008-enhancement-reviewer/time-of-last-review.txt) ;;
       agents2/008-enhancement-reviewer/last-scan.json) ;;
+      agents2/011-upstream-monitor/time-of-last-review.txt) ;;
+      agents2/011-upstream-monitor/last-scan.json) ;;
+      agents2/013-weekly-blog/time-of-last-review.txt) ;;
+      agents2/013-weekly-blog/last-scan.json) ;;
+      agents2/014-console-reviewer/time-of-last-review.txt) ;;
+      agents2/014-console-reviewer/last-scan.json) ;;
+      agents2/015-code-reviewer/time-of-last-review.txt) ;;
+      agents2/015-code-reviewer/last-scan.json) ;;
+      agents2/016-security-police/time-of-last-review.txt) ;;
+      agents2/016-security-police/last-scan.json) ;;
+      agents2/017-dependabot-steward/time-of-last-review.txt) ;;
+      agents2/017-dependabot-steward/last-scan.json) ;;
+      agents2/017-dependabot-steward/last-actions.json) ;;
+      agents2/018-design-reviewer/time-of-last-review.txt) ;;
+      agents2/018-design-reviewer/last-scan.json) ;;
+      agents2/019-code-scanning-fixer/time-of-last-review.txt) ;;
+      agents2/019-code-scanning-fixer/last-scan.json) ;;
       *) echo "$f" ;;
     esac
   done < <({
@@ -174,6 +192,23 @@ STAMP_PATHS=(
   agents2/005-marketing-repos-reviewer/last-scan.json
   agents2/008-enhancement-reviewer/time-of-last-review.txt
   agents2/008-enhancement-reviewer/last-scan.json
+  agents2/011-upstream-monitor/time-of-last-review.txt
+  agents2/011-upstream-monitor/last-scan.json
+  agents2/013-weekly-blog/time-of-last-review.txt
+  agents2/013-weekly-blog/last-scan.json
+  agents2/014-console-reviewer/time-of-last-review.txt
+  agents2/014-console-reviewer/last-scan.json
+  agents2/015-code-reviewer/time-of-last-review.txt
+  agents2/015-code-reviewer/last-scan.json
+  agents2/016-security-police/time-of-last-review.txt
+  agents2/016-security-police/last-scan.json
+  agents2/017-dependabot-steward/time-of-last-review.txt
+  agents2/017-dependabot-steward/last-scan.json
+  agents2/017-dependabot-steward/last-actions.json
+  agents2/018-design-reviewer/time-of-last-review.txt
+  agents2/018-design-reviewer/last-scan.json
+  agents2/019-code-scanning-fixer/time-of-last-review.txt
+  agents2/019-code-scanning-fixer/last-scan.json
 )
 STASHED_STAMPS=0
 

@@ -8,7 +8,7 @@ import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
 import requests
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
@@ -243,9 +243,15 @@ def meta_oauth_callback(
     base = (settings.public_app_base_url or "").strip().rstrip("/") or "/"
     settings_q = "section=social-posts"
     if error:
-        msg = quote((error_description or error)[:400], safe="")
+        # Accept error_description from Meta but never echo it into Location
+        # (code-scanning py/url-redirection). Front only reads socialOAuth=error.
+        _ = error_description
+        logger.info(
+            "Meta OAuth callback provider error code=%s",
+            (error or "")[:80],
+        )
         return RedirectResponse(
-            f"{base}/settings?{settings_q}&socialOAuth=error&reason={msg}",
+            f"{base}/settings?{settings_q}&socialOAuth=error",
             status_code=302,
         )
     if not code or not state:

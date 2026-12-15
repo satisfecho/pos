@@ -61,9 +61,10 @@ Local **Docker** testing is unchanged; this section applies when the **target en
 3. **What was tested** (from “What to verify”).
 4. **Results:** each criterion **PASS** / **FAIL** + one evidence line.
 5. **Overall:** **PASS** or **FAIL** (list failed criteria if any).
-6. **Product owner feedback** (2-3 sentences).
-7. **URLs tested** (numbered list) or **`N/A - no browser`**.
-8. **Relevant log excerpts (last section)** - container logs; minimal lines that prove pass/fail.
+6. **Delivery:** **complete** or **partial** (copy from coder if present; set **partial** when first-slice / remaining work is still listed). Closer **030** must create follow-up GitHub issues when partial (#623).
+7. **Product owner feedback** (2-3 sentences).
+8. **URLs tested** (numbered list) or **`N/A - no browser`**.
+9. **Relevant log excerpts (last section)** - container logs; minimal lines that prove pass/fail.
 
 Then rename the file as above.
 

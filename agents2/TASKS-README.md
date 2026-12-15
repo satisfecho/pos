@@ -67,6 +67,7 @@ See **`agents2/tasks/done/README.md`** for a short index of the archive tree.
 - **untested → testing** when the tester starts.
 - **testing → closed** when verification passes: rename **`TESTING-…`** → **`CLOSED-…`** (keep the same **`YYYYMMDD-HHMM-slug`**; only change the status prefix). On failure, **testing → wip**.
 - **closed → done/YYYY/MM/DD/** after the closing summary is added (use **`move-agent-task-to-done.sh`** or an equivalent `mkdir` + `mv`).
+- **Partial close:** If the task shipped only a first slice / remaining work is listed, the closer (**030**) must **create open GitHub follow-up issue(s)** and record **`Created follow-up: #NN`** before archive. Do not close with only a suggestion. Coders should set **`Delivery: partial | complete`** when renaming to **UNTESTED-**. **`scripts/move-agent-task-to-done.sh`** refuses partial CLOSED tasks that lack that line (**`scripts/check-agent-partial-close.sh`**). See **`agents2/030-closing-reviewer.md`** and issue **#623**.
 
 ## Waiting for human (FEAT blocked on design)
 

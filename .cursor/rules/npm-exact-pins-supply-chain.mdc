@@ -1,0 +1,33 @@
+---
+description: Exact npm pins, lockfile integrity, fewer deps, no install scripts
+globs: front/package.json,front/package-lock.json,front/.npmrc
+alwaysApply: true
+---
+
+# npm / Angular - exact pins and supply chain
+
+When changing **`front/package.json`**, **`front/package-lock.json`**, or any Node dependency:
+
+## Hard rules
+
+1. **Exact versions only** in `package.json` (`1.2.3` or `1.2.3-tag`). Never `^`, `~`, `>=`, `*`, ranges, or `latest`.
+2. **`package-lock.json` must match** every direct dependency version and carry **`resolved` + `integrity`** for installed packages. No hand-edited lock without a full lock refresh.
+3. **Never guess a version.** Resolve the real published version first (`npm view <pkg> version` / Dependabot title / registry), then pin that exact string.
+4. **Prefer fewer deps.** Do not add a package if an existing one works. Prefer removing unused deps over adding new ones.
+5. **Install path:** `npm ci --ignore-scripts` only (containers). Do **not** use host `npm install` / `npx` for routine work. `front/.npmrc` keeps `save-exact=true` and `ignore-scripts=true`.
+6. **Coordinated framework bumps:** Angular (and similar peer-locked stacks) must bump as a **matched set**. Never land a single `@angular/*` package alone if peers break `npm ci`.
+7. **No lifecycle scripts** on install (`ignore-scripts`). Do not re-enable install scripts to "make a bump work."
+
+## Checks
+
+Before committing front dependency changes, run:
+
+```bash
+python3 scripts/check-npm-exact-pins.py
+```
+
+Fail the change if the script exits non-zero.
+
+## Dependabot
+
+Safe steward merges stay patch/minor with green CI. Framework majors and peer-coupled sets need a **human/agent coordinated pin** on `development`, then close superseded single-package PRs.

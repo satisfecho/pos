@@ -84,13 +84,14 @@ function stripTags(s) {
 }
 
 function decodeEntities(s) {
+  // Unescape &amp; last so &amp;lt; / &amp;quot; etc. are not double-unescaped (js/double-escaping).
   return String(s)
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&apos;/g, "'");
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 function fail(msg) {
@@ -215,7 +216,15 @@ function extractInternalPaths(html, pagePath) {
     if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
       continue;
     }
-    if (href.startsWith('javascript:')) continue;
+    // Reject executable schemes (javascript / data / vbscript)
+    const scheme = href.toLowerCase();
+    if (
+      scheme.startsWith('javascript:') ||
+      scheme.startsWith('data:') ||
+      scheme.startsWith('vbscript:')
+    ) {
+      continue;
+    }
     try {
       if (href.startsWith('http://') || href.startsWith('https://')) {
         const u = new URL(href);

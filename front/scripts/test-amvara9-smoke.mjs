@@ -74,7 +74,7 @@ async function main() {
     try {
       await page.goto(url, { waitUntil: 'networkidle2', timeout: 20000 });
       const finalUrl = page.url();
-      if (!finalUrl.startsWith(apiBase.replace('https://', 'https://').replace('http://', 'http://'))) {
+      if (!finalUrl.startsWith(apiBase)) {
         console.log('   Redirect to', finalUrl);
       }
       console.log('   OK:', name || path);

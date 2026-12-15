@@ -265,7 +265,7 @@
               [(selectedTime)]="formTime"
             />
             <div class="form-group">
-              <label>{{ 'RESERVATIONS.CUSTOMER_NAME' | translate }}</label>
+              <label>{{ 'BOOK.YOUR_NAME' | translate }}</label>
               <input type="text" [(ngModel)]="formName" name="name" required />
             </div>
             <div class="form-group">
@@ -345,7 +345,7 @@
             <p><strong>{{ 'RESERVATIONS.RESERVATION_NUMBER' | translate }}:</strong> #{{ successReservation()?.id }}</p>
             <p><strong>{{ 'RESERVATIONS.DATE' | translate }}:</strong> {{ successReservation()?.reservation_date }} {{ successReservation()?.reservation_time }}</p>
             <p><strong>{{ 'RESERVATIONS.PARTY_SIZE' | translate }}:</strong> {{ successReservation()?.party_size }}</p>
-            <p><strong>{{ 'RESERVATIONS.CUSTOMER_NAME' | translate }}:</strong> {{ successReservation()?.customer_name }}</p>
+            <p><strong>{{ 'BOOK.YOUR_NAME' | translate }}:</strong> {{ successReservation()?.customer_name }}</p>
             @if (successReservation()?.customer_email) {
               <p><strong>{{ 'RESERVATIONS.CUSTOMER_EMAIL' | translate }}:</strong> {{ successReservation()?.customer_email }}</p>
             }

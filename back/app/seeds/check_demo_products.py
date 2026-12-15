@@ -16,9 +16,7 @@ from sqlalchemy import text
 from sqlmodel import Session
 
 from app.db import engine
-from app.seeds.seed_demo_products import DEMO_PRODUCT_NAMES
-
-DEMO_TENANT_ID = 1
+from app.seeds.seed_demo_products import DEMO_PRODUCT_NAMES, DEMO_TENANT_ID
 
 
 def run() -> int:

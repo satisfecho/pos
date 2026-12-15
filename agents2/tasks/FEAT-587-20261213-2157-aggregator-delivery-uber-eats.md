@@ -5,8 +5,8 @@
 - **587**
 
 ## Status
-- **Waiting for human** - hard gate: Uber Eats (or similar aggregator) vendor developer / sandbox account and API or webhook credentials. Do **not** add `agent:wip` or invent live keys until a human records access on #587 (or explicitly scopes a no-credentials docs/stub-only slice).
-- **Waiting notice posted:** 2026-12-13T22:09:25Z
+- **Waiting for human** - product deferral (2026-12-14 on #587): do not implement until there is clear customer demand; no bloated aggregator interface without that demand. Also still needs vendor sandbox / API credentials before any live adapter work.
+- **Waiting notice posted:** 2026-12-14T06:37:50Z
 - Current code: `DeliveryMarketplaceIntegration` + stub adapters (`uber_eats` / glovo / deliveroo) and token-gated webhook ingest exist; no real provider signature verification or menu sync. `config.env.example` has no Uber Eats credentials.
 
 ## Problem / goal

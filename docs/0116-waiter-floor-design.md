@@ -14,7 +14,7 @@ Wide screens put the **map on the left** and a **sticky side rail on the right**
 |------|----------------|
 | **Map** | Read-only plan: free vs occupied, covers, duration, waiter initials, payment chips. Floor tabs + Refresh stay in the day-to-day chrome. |
 | **Table detail** | Covers, status, order summary, assign waiter, New order, recent history, edit lines, Pay, Free now, service run. |
-| **Reservations / waitlist** | Today's near-term bookings, Seat, add-to-waitlist, Notify / Seat / Remove. |
+| **Reservations / waitlist** | Today's near-term bookings, Seat, add-to-waitlist, Notify / Seat / Remove. Link to multi-day **Host calendar** on `/reservations?view=calendar` (#579). |
 | **Kitchen strip** | Compact ready / held / open-check / payment cues (not a KDS). Links to `/kitchen` and `/bar`. |
 | **Pay / Free now** | Settle an unpaid check in the shared payment dialog; close a paid session with one tap. |
 | **Themes / overflow** | **⋯** holds theme, legend, zoom, Kitchen, Bar, and Tables setup. |
@@ -47,11 +47,13 @@ The rail starts with today's booked rows in the next 4 hours, plus 60 minutes la
 
 A one-line cue under the title stays visible when the panel is collapsed: none upcoming, or free-table summary plus **OK / Tight / Overbooked** vs current free capacity (snapshot, not the full reports grid). Collapse uses an icon chevron (`aria-label` / `aria-expanded`).
 
-The same panel has a thin waitlist: **Add to waitlist**, then name, party, wait age, channels, and **Notify** / **Seat** / **Remove** when `reservation:write`. Phone shows `tel:` and WhatsApp `https://wa.me/<digits>` when a number is set.
+The same panel has a thin waitlist: **Add to waitlist**, then name, party, wait age, channels, and **Notify** / **Seat** / **Remove** when `reservation:write`. Phone shows `tel:` and WhatsApp `https://wa.me/<digits>` when a number is set. The floor queue is **same-day only** (`preferred_date` null or today in tenant TZ).
+
+When the panel is expanded, **Host calendar (multi-day)** links to `/reservations?view=calendar` for bookings and waitlist across days (#579).
 
 ![Seat from waitlist: pick a table, then confirm](screenshots/waiter-floor-waitlist-seat.png)
 
-**Seat** opens a small dialog that **requires a table** (prefers free tables that fit covers). Confirm calls `PUT /waiting-list/{id}/status` with `{ status: "seated", table_id }`, refreshes the queue and floor, and selects that table. **Remove** soft-deletes (`DELETE /waiting-list/{id}`). Full host tools stay on `/reservations`.
+**Seat** opens a small dialog that **requires a table** (prefers free tables that fit covers). Confirm calls `PUT /waiting-list/{id}/status` with `{ status: "seated", table_id }`, refreshes the queue and floor, and selects that table. **Remove** soft-deletes (`DELETE /waiting-list/{id}`). Full host tools stay on `/reservations` (list, waitlist tab, and host calendar).
 
 ## Kitchen / bar / orders strip
 
@@ -100,7 +102,8 @@ Keep this table for coders and tests. It is not the first read.
 | Overflow | `waiter-floor-overflow`, menu `waiter-floor-overflow-menu`, setup jump `waiter-floor-setup-link` |
 | Table detail | `waiter-floor-table-detail`, assign `waiter-floor-assign-waiter`, New order `waiter-floor-new-order`, recent `waiter-floor-recent-orders`, edit `waiter-floor-edit-order`, Pay `waiter-floor-pay`, Finish `waiter-floor-finish-pay`, Free now `waiter-floor-free-now`, Picked up `waiter-floor-picked-up` |
 | Reservations | `waiter-floor-reservations`, cue `waiter-floor-reservations-cue`, Seat `PUT /reservations/{id}/seat` |
-| Waitlist | `waiter-floor-waitlist`, add `waiter-floor-add-waitlist`, seat modal `waiter-floor-wl-seat-modal` |
+| Waitlist | `waiter-floor-waitlist`, add `waiter-floor-add-waitlist`, seat modal `waiter-floor-wl-seat-modal`, host calendar link `waiter-floor-host-calendar-link` → `/reservations?view=calendar` |
+| Host calendar (#579) | `/reservations?view=calendar` → `host-stand-calendar`, grid `host-cal-grid`, day `host-cal-day-YYYY-MM-DD`; API `GET /reservations/host-calendar?from_date=&to_date=` |
 | Strip | `waiter-floor-orders-strip`; cue table `waiter-floor-strip-cue-table`, age `waiter-floor-strip-cue-waiting` |
 | Pay dialog | `payment-modal` (`app-order-payment-modal`) |
 | Panel prefs | `waiter-floor.panels.v1.t{tenant}.u{user\|anon}` (`WaiterFloorViewPreferenceService`) |
@@ -123,7 +126,7 @@ Checked 2026-12-13 against code.
 | Deferred item | What exists today | Tracking |
 |---------------|-------------------|----------|
 | Replacing kitchen or bar display | Strip is cues only, with links to `/kitchen` and `/bar`. | [#578](https://github.com/satisfecho/pos/issues/578) |
-| Full host-stand waitlist (SMS paging, multi-day host calendar) | Thin add/list/notify/seat in the Reservations rail. Notify is WhatsApp and/or email. Same-day queue only. | [#579](https://github.com/satisfecho/pos/issues/579) |
+| SMS paging for waitlist notify | Thin add/list/notify/seat remains WhatsApp and/or email. Multi-day **Host calendar** shipped on `/reservations?view=calendar` (#579). SMS paging stays backlog (legacy vs WhatsApp/email). | Deferred product backlog |
 | Redesigning owner tables setup | Layout, QR, PIN, décor stay on `/tables` and `/tables/canvas`. | [#580](https://github.com/satisfecho/pos/issues/580) |
 
 ## Issue map

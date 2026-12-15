@@ -12,6 +12,7 @@ on:
       - 'front/package.json'
       - 'front/package-lock.json'
       - 'back/requirements.txt'
+      - 'scripts/check-npm-exact-pins.py'
       - '.github/workflows/security-audit.yml'
   pull_request:
     branches:
@@ -21,6 +22,7 @@ on:
       - 'front/package.json'
       - 'front/package-lock.json'
       - 'back/requirements.txt'
+      - 'scripts/check-npm-exact-pins.py'
       - '.github/workflows/security-audit.yml'
   schedule:
     - cron: '20 4 * * 1'
@@ -37,14 +39,18 @@ jobs:
         working-directory: front
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: front/package-lock.json
+
+      - name: Exact pins (package.json + lock)
+        working-directory: .
+        run: python3 scripts/check-npm-exact-pins.py
 
       - name: npm ci (ignore scripts)
         run: npm ci --ignore-scripts
@@ -58,10 +64,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 

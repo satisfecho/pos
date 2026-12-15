@@ -41,6 +41,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | Open customer counter / coffee-shop order display | [0078-customer-facing-display.md](0078-customer-facing-display.md) |
 | Send tenant newsletter from Settings | [0079-newsletter.md](0079-newsletter.md) |
 | SMS marketing win-back (Twilio, consent) | [0125-sms-win-back-marketing.md](0125-sms-win-back-marketing.md) |
+| News brief: Satisfecho vs Odoo (word count, angles) | [0126-news-satisfecho-vs-odoo-brief.md](0126-news-satisfecho-vs-odoo-brief.md) |
 | Accept guest crypto / stablecoin pay via Stripe | [0080-stripe-crypto-stablecoin-payments.md](0080-stripe-crypto-stablecoin-payments.md) |
 | Browse public marketing features list (`/features`, no login) | [../README.md](../README.md) Access Points / Features - route `http://localhost:4202/features`; per-feature detail pages at `/features/{slug}` (e.g. `/features/reservations`) |
 | Browse public About us (`/about`, no login; Amvara Consulting S.L.) | [../README.md](../README.md) Access Points - route `http://localhost:4202/about`; smoke: `npm run test:about --prefix front` |
@@ -98,6 +99,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0078-customer-facing-display.md](0078-customer-facing-display.md) | Customer-facing order display (#434): public `/display/{table_token}` second screen for counter/coffee-shop; staff opens from `/staff/orders` (Customer display). Smoke: `npm run test:customer-display --prefix front` ([testing.md](testing.md)). |
 | [0079-newsletter.md](0079-newsletter.md) | Tenant newsletter (#435): Settings → Newsletter; audience from billing customers and/or reservations; consent gate; SMTP send + open/click tracking. Smoke: `npm run test:newsletter-settings --prefix front` ([testing.md](testing.md)). |
 | [0125-sms-win-back-marketing.md](0125-sms-win-back-marketing.md) | SMS marketing win-back (#592): Twilio SMS, book-page consent, unsubscribe, inactivity trigger; Settings default off. |
+| [0126-news-satisfecho-vs-odoo-brief.md](0126-news-satisfecho-vs-odoo-brief.md) | Editorial brief for `/news`: Satisfecho vs Odoo when-to-choose, word counts, related article ideas (not a published post). |
 | [0016-reports.md](0016-reports.md) | Reports (Sales & Revenue): date range, summary (incl. overbooking slots when &gt; 0), by product/category/table/waiter, CSV/Excel export. Roles: owner, admin, accountant (`report:read`). |
 | [0017-billing-customers-factura.md](0017-billing-customers-factura.md) | Billing customers (Factura): register company details, search, print invoice with “Bill to”. See also VeriFactu [0018](0018-verifactu-fiscal-invoicing.md). Club loyalty builds on customer identity: [0066](0066-club-loyalty.md). |
 | [0018-verifactu-fiscal-invoicing.md](0018-verifactu-fiscal-invoicing.md) | VeriFactu-oriented fiscal invoicing: tenant `fiscal_mode` (off/test/live), hash chain, ValidarQR URL, sandbox submit, immutability + anulación; **no invented production AEAT SOAP**. See also [0065](0065-verifactu-production.md). |
@@ -124,7 +126,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md) | Operator runbook: GSC / Bing sitemap submit, optional IndexNow helper, Brave crawler notes (#507). No secrets in repo. |
 | Public `/features` page | Marketing capabilities grid for prospects (no login). Each card links to a detail page at `/features/{slug}`. Linked from landing nav; shares `app-landing-site-footer`. Indexed in root [README.md](../README.md) Features / Access Points; smoke: `npm run test:features --prefix front` ([testing.md](testing.md)). |
 | Public `/about` page | About us for Satisfecho / Amvara Consulting S.L. (no login). Linked from landing/features/pricing nav and footer Support; shares `app-landing-site-footer`. Smoke: `npm run test:about --prefix front` ([testing.md](testing.md)). |
-| Public `/news` page | Product news / blog from repo markdown (`front/public/news/`). List + `/news/:slug`; `/blog` alias. Weekly agent **013**. Docs: [0109-public-news-blog.md](0109-public-news-blog.md). Smoke: `npm run test:news --prefix front`. |
+| Public `/news` page | Product news / blog from repo markdown (`front/public/news/`). List + `/news/:slug`; `/blog` alias. Weekly agent **013**. Docs: [0109-public-news-blog.md](0109-public-news-blog.md). Comparison brief: [0126-news-satisfecho-vs-odoo-brief.md](0126-news-satisfecho-vs-odoo-brief.md). Smoke: `npm run test:news --prefix front`. |
 | [REVOLUT.md](REVOLUT.md) | Revolut Merchant API: checkout extension, sandbox CSR, redirect URLs, tenant payment setup. |
 
 ---

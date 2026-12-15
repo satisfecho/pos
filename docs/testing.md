@@ -216,6 +216,17 @@ BASE_URL=http://127.0.0.1:14202 npm run test:byod-resolve-host --prefix front
 
 - **Env:** `BASE_URL` only. No login / Chromium.
 
+### 2a6b. BYOD ACME hostname gate (#594)
+
+Unit tests for fail-closed ACME helpers (verified hostnames only; PEM / cert-name sanitizing). Ops scripts are host-side (`scripts/issue-byod-acme-certs.sh`); do not call live certbot in CI.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back \
+  python3 -m pytest tests/test_byod_acme.py tests/test_tenant_custom_domain.py -q
+# List verified hosts (empty is OK): docker compose exec -T back python -m app.list_verified_custom_domains
+# Dry-run on edge only: ACME_ENABLED=1 ./scripts/issue-byod-acme-certs.sh --dry-run
+```
+
 ---
 
 ### 2a3b. Public Satisfecho Delivery track (invalid token)
@@ -912,6 +923,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:tables-canvas-view-options` | `scripts/test-tables-canvas-view-options.mjs` (Tables: switch Floor plan → Tiles → Table → Floor plan → Table; .env demo user, tenant=1) |
 | `test:tables-canvas-open-orders` | `scripts/test-tables-canvas-open-orders.mjs` (Floor plan: select table → staff orders shortcut link with `focusOrder` / `focusTableId`; .env demo user) |
 | `test:waiter-floor` | `scripts/test-waiter-floor.mjs` (Waiter floor `/waiter`: upcoming reservations #521; New order CTA + recent history #547; edit-order / Delivered / Picked up; no QR/setup chrome; status-first service cards #520/#522/#580) |
+| `test:host-stand-calendar` | `scripts/test-host-stand-calendar.mjs` (Host calendar #579: `/reservations?view=calendar` 7-day grid + Waiter floor link) |
 | `test:waiter-email-invoice` | `scripts/test-waiter-email-invoice.mjs` (Waiter floor Email invoice #562: billing-customer search, fullscreen guest form create/link, send path) |
 | `test:staff-pos-header-alignment` | `scripts/test-staff-pos-header-alignment.mjs` (Shared staff POS header #526: Orders / Waiter / Tables canvas toolbar top+height within 2px) |
 | `test:floor-decorations` | `scripts/test-floor-decorations.mjs` (Floor décor #524: API save wall/plant, visible on Tables canvas + Waiter floor) |
@@ -977,7 +989,8 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:rate-limit` | `scripts/test-rate-limit.mjs` (API rate limiting: login 5/15min, register 3/hour; expects 429 after limit) |
 | `test:rate-limit-puppeteer` | `scripts/test-rate-limit-puppeteer.mjs` (Puppeteer: login page, 6 wrong attempts, expects error banner) |
 | `test:paywall` | `scripts/test-paywall.mjs` (SaaS hard paywall: register → `/paywall` → Start free trial → dashboard; skips exit 0 when `SAAS_PAYWALL_ENABLED=false`) |
-| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → tenant detail delivery link; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
+| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → tenant detail delivery link → feature-digest test-email UI; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
+| design-review surface | `scripts/test-design-review-surface.mjs` (agent **018**; `DESIGN_SURFACE_PATH` / `DESIGN_SURFACE_AUTH` / `DESIGN_VIEWPORT`) |
 | `test:waiting-list` | `scripts/test-waiting-list.mjs` (public `/waitlist/:tenant` join → success; staff Reservations → Waitlist tab + GET `/waiting-list`) |
 | `test:restaurant-groups` | `scripts/test-restaurant-groups.mjs` (Settings → Restaurant group tab; create/join or member/leave UI; owner/admin) |
 | `test:order-comments` | `scripts/test-order-comments.mjs` (public Take Away menu: item + order comments → kitchen `.item-notes` / `.order-notes`; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
@@ -1001,7 +1014,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 - **Demo tables:** `docker compose exec back python -m app.seeds.check_demo_tables` (exit 0 = T01-T10 present for tenant 1).
 - **Overbooking 0025 (one empty table / full slot):** `docker compose exec back python -m app.seeds.check_overbooking_0025` (exit 0 = pass; creates/cleanup test data on tenant 1). Isolated pytest: `docker compose exec back python3 -m pytest tests/test_overbooking_0025.py -q` (own tenant/tables; no `seed_demo_tables`). Scenario notes: `docs/0058-test-scenario-one-empty-table.md` (demo seats = 5×4 + 5×2 = 30).
 - **Seed tables:** `docker compose exec back python -m app.seeds.seed_demo_tables` (idempotent).
-- **Seed demo products:** `docker compose exec back python -m app.seeds.seed_demo_products` (idempotent; fills missing DEMO_PRODUCTS names on partial tenants).
+- **Seed demo products (tenant 1 only):** `docker compose exec back python -m app.seeds.seed_demo_products` (idempotent; fills missing DEMO_PRODUCTS names on tenant 1 only; also removes seed-like demo pollution from other tenants). Regression: `docker compose exec back python3 -m pytest tests/test_seed_demo_products_tenant_scope.py -q`.
 - **Import products CSV (migration #321):** dry-run then apply - see [0062-pos-migration-import.md](0062-pos-migration-import.md). Example: `docker compose exec back python -m app.seeds.import_products_csv --tenant-id 1 --csv /app/fixtures/migration/sample_products.csv --dry-run`. Tests: `docker compose exec back python3 -m pytest tests/test_import_products_csv.py -q`.
 - **Import tables / billing customers CSV (#467):** `docker compose exec back python -m app.seeds.import_tables_csv --tenant-id 1 --csv /app/fixtures/migration/sample_tables.csv --dry-run` and `import_billing_customers_csv` similarly. Tests: `docker compose exec back python3 -m pytest tests/test_import_tables_csv.py tests/test_import_billing_customers_csv.py -q`.
 - **Demo products check:** `docker compose exec back python -m app.seeds.check_demo_products` (exit 0 = tenant 1 has all DEMO_PRODUCTS names; extra catalog rows OK).
@@ -1026,6 +1039,8 @@ When adding ngx-translate keys, every shipped locale under `front/public/i18n/*.
 
 ```bash
 python3 scripts/check-i18n-locale-parity.py
+# Front npm exact pins (no ^/~; lock matches package.json):
+#   python3 scripts/check-npm-exact-pins.py
 # Sample more missing paths: python3 scripts/check-i18n-locale-parity.py --sample 20
 # Report drift without failing (optional CI / loop soft mode):
 #   I18N_PARITY_WARN_ONLY=1 python3 scripts/check-i18n-locale-parity.py

@@ -1877,7 +1877,8 @@
     "MONTH_10": "अक्टूबर",
     "MONTH_11": "नवंबर",
     "MONTH_12": "दिसंबर",
-    "SMS_CONSENT_DEFAULT": "मैं इस रेस्तरां से कभी-कभी मार्केटिंग SMS प्राप्त करने के लिए सहमत हूँ (किसी भी समय अनसब्सक्राइब कर सकते हैं)।"
+    "SMS_CONSENT_DEFAULT": "मैं इस रेस्तरां से कभी-कभी मार्केटिंग SMS प्राप्त करने के लिए सहमत हूँ (किसी भी समय अनसब्सक्राइब कर सकते हैं)।",
+    "YOUR_NAME": "आपका नाम"
   },
   "FEEDBACK": {
     "TITLE": "आपकी मुलाक़ात कैसी रही?",
@@ -2035,7 +2036,19 @@
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
     "BIRTHDAY": "जन्मदिन",
-    "WL_NOTIFY": "Notify"
+    "WL_NOTIFY": "Notify",
+    "TAB_HOST_CALENDAR": "Host calendar",
+    "HOST_CAL_TODAY": "Today",
+    "HOST_CAL_PREV": "Previous week",
+    "HOST_CAL_NEXT": "Next week",
+    "HOST_CAL_BOOKINGS": "bookings",
+    "HOST_CAL_WAITLIST": "waitlist",
+    "HOST_CAL_ADD_WAITLIST": "Add waitlist",
+    "HOST_CAL_WAITLIST_EMPTY": "No waitlist for this day",
+    "HOST_CAL_NAME_REQUIRED": "Name is required",
+    "HOST_CAL_PHONE_REQUIRED": "Phone is required",
+    "HOST_CAL_WAITLIST_ADDED": "Added to waitlist",
+    "HOST_CAL_SEATED": "Guest seated"
   },
   "WORKING_PLAN": {
     "TITLE": "कार्य योजना",
@@ -4244,7 +4257,15 @@
     "COL_SUBJECT": "Subject",
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
-    "LOAD_FAILED": "Could not load feature digest data. Please sign in again."
+    "LOAD_FAILED": "Could not load feature digest data. Please sign in again.",
+    "TEST_SEND_TITLE": "Send test email",
+    "TEST_SEND_HINT": "Send one wrapped preview to an address you type (does not email the owner audience). Subject is prefixed with [TEST].",
+    "TEST_EMAIL": "Test recipient email",
+    "TEST_SEND_BUTTON": "Send test email",
+    "TEST_EMAIL_REQUIRED": "Enter a test recipient email.",
+    "TEST_SENT": "Test email sent. Check that inbox.",
+    "TEST_SEND_FAILED": "Could not send test email.",
+    "TEST_EMAIL_EXAMPLE_BLOCKED": "Do not use example.com addresses; use a real inbox."
   },
   "MIGRATION_CSV": {
     "FILE": "Upload CSV or TSV file",
@@ -4456,7 +4477,8 @@
     "FREE_NOW": "अभी खाली करें",
     "FREEING": "खाली हो रहा है…",
     "FREE_NOW_OK": "टेबल खाली हो गई",
-    "FREE_NOW_FAIL": "टेबल खाली नहीं हो सकी"
+    "FREE_NOW_FAIL": "टेबल खाली नहीं हो सकी",
+    "HOST_CALENDAR_LINK": "Host calendar (multi-day)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "दो-चरणीय प्रमाणीकरण",

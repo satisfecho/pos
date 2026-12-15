@@ -9,7 +9,12 @@ from unittest.mock import AsyncMock, patch
 from pg_client_mixin import PgClientTestCase
 
 from app import models, security
-from app.newsletter_html import is_safe_http_url, rewrite_links_for_tracking
+from app.newsletter_html import (
+    is_safe_http_url,
+    rewrite_links_for_tracking,
+    sign_click_target,
+    verify_click_target,
+)
 
 
 def _bearer_headers(user: models.User) -> dict[str, str]:
@@ -29,14 +34,31 @@ class TestNewsletterHtml(unittest.TestCase):
         self.assertFalse(is_safe_http_url("javascript:alert(1)"))
         self.assertFalse(is_safe_http_url("ftp://x"))
 
+    def test_click_target_hmac(self):
+        with patch("app.newsletter_html._click_hmac_key", return_value=b"test-secret"):
+            sig = sign_click_target("tok123", "https://example.org/menu")
+            self.assertIsNotNone(sig)
+            self.assertEqual(
+                verify_click_target("tok123", "https://example.org/menu", sig or ""),
+                "https://example.org/menu",
+            )
+            self.assertIsNone(
+                verify_click_target("tok123", "https://evil.example/phish", sig or "")
+            )
+            self.assertIsNone(
+                verify_click_target("other", "https://example.org/menu", sig or "")
+            )
+
     def test_rewrite_links(self):
         html = '<p><a href="https://example.org/x">Go</a></p>'
         with patch("app.settings.settings") as s:
             s.public_app_base_url = "http://127.0.0.1:4202"
             s.root_path = ""
+            s.secret_key = "test-secret-for-newsletter"
             out = rewrite_links_for_tracking(html, "tok123")
             self.assertIn("/public/newsletter/c/tok123", out)
             self.assertIn("example.org", out)
+            self.assertIn("&s=", out)
             unsafe = '<a href="javascript:alert(1)">x</a>'
             out2 = rewrite_links_for_tracking(unsafe, "tok123")
             self.assertIn("javascript:alert(1)", out2)
@@ -191,9 +213,11 @@ class TestNewsletterApi(PgClientTestCase):
         self.session.refresh(recip)
         self.assertIsNotNone(recip.opened_at)
 
+        sig = sign_click_target(token, "https://example.org/ok")
+        self.assertIsNotNone(sig)
         click_r = self.client.get(
             f"/public/newsletter/c/{token}",
-            params={"u": "https://example.org/ok"},
+            params={"u": "https://example.org/ok", "s": sig},
             follow_redirects=False,
         )
         self.assertEqual(click_r.status_code, 302)
@@ -201,7 +225,21 @@ class TestNewsletterApi(PgClientTestCase):
 
         bad = self.client.get(
             f"/public/newsletter/c/{token}",
-            params={"u": "javascript:alert(1)"},
+            params={"u": "javascript:alert(1)", "s": sig},
             follow_redirects=False,
         )
         self.assertEqual(bad.status_code, 400)
+
+        unsigned = self.client.get(
+            f"/public/newsletter/c/{token}",
+            params={"u": "https://example.org/ok"},
+            follow_redirects=False,
+        )
+        self.assertEqual(unsigned.status_code, 400)
+
+        forged = self.client.get(
+            f"/public/newsletter/c/{token}",
+            params={"u": "https://evil.example/phish", "s": sig},
+            follow_redirects=False,
+        )
+        self.assertEqual(forged.status_code, 400)

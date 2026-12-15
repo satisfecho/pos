@@ -6704,11 +6704,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
       // Not a Pure Place ID, keep user input as-is
       this.publicGoogleReviewAutoHint.set(false);
       this.publicGoogleReviewHint.set('');
-      if (input.includes('search.google.com') || input.includes('g.page')) {
-        this.publicGoogleReviewUrlEmpty.set(false); // Full URL pasted
-      }
-      if (input.includes('.g.page/')) {
-        this.publicGoogleReviewUrlEmpty.set(false); // Legacy URL
+      // Host check via URL parse (not substring) so evil.com/?q=search.google.com is rejected.
+      try {
+        const parsed = new URL(input.includes('://') ? input : `https://${input}`);
+        const host = parsed.hostname.toLowerCase();
+        if (host === 'search.google.com' || host === 'g.page' || host.endsWith('.g.page')) {
+          this.publicGoogleReviewUrlEmpty.set(false); // Full / legacy Google review URL pasted
+        }
+      } catch {
+        // Not a parseable URL - leave empty flag as-is
       }
     }
   }

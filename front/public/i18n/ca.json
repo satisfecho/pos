@@ -1877,7 +1877,8 @@
     "MONTH_10": "Octubre",
     "MONTH_11": "Novembre",
     "MONTH_12": "Desembre",
-    "SMS_CONSENT_DEFAULT": "Accepto rebre SMS de màrqueting ocasionals d'aquest restaurant (et pots donar de baixa en qualsevol moment)."
+    "SMS_CONSENT_DEFAULT": "Accepto rebre SMS de màrqueting ocasionals d'aquest restaurant (et pots donar de baixa en qualsevol moment).",
+    "YOUR_NAME": "El teu nom"
   },
   "FEEDBACK": {
     "TITLE": "Com ha anat la vostra visita?",
@@ -2035,7 +2036,19 @@
     "WL_NOTIFIED": "Notified at",
     "WL_BOOK_TABLE": "Book table",
     "BIRTHDAY": "Aniversari",
-    "WL_NOTIFY": "Avisar"
+    "WL_NOTIFY": "Avisar",
+    "TAB_HOST_CALENDAR": "Calendari amfitrió",
+    "HOST_CAL_TODAY": "Avui",
+    "HOST_CAL_PREV": "Setmana anterior",
+    "HOST_CAL_NEXT": "Setmana següent",
+    "HOST_CAL_BOOKINGS": "reserves",
+    "HOST_CAL_WAITLIST": "llista d'espera",
+    "HOST_CAL_ADD_WAITLIST": "Afegir a la llista",
+    "HOST_CAL_WAITLIST_EMPTY": "Sense llista d'espera aquest dia",
+    "HOST_CAL_NAME_REQUIRED": "El nom és obligatori",
+    "HOST_CAL_PHONE_REQUIRED": "El telèfon és obligatori",
+    "HOST_CAL_WAITLIST_ADDED": "Afegit a la llista d'espera",
+    "HOST_CAL_SEATED": "Client assegut"
   },
   "WORKING_PLAN": {
     "TITLE": "Pla de treball",
@@ -4244,7 +4257,15 @@
     "COL_SUBJECT": "Subject",
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
-    "LOAD_FAILED": "Could not load feature digest data. Please sign in again."
+    "LOAD_FAILED": "Could not load feature digest data. Please sign in again.",
+    "TEST_SEND_TITLE": "Send test email",
+    "TEST_SEND_HINT": "Send one wrapped preview to an address you type (does not email the owner audience). Subject is prefixed with [TEST].",
+    "TEST_EMAIL": "Test recipient email",
+    "TEST_SEND_BUTTON": "Send test email",
+    "TEST_EMAIL_REQUIRED": "Enter a test recipient email.",
+    "TEST_SENT": "Test email sent. Check that inbox.",
+    "TEST_SEND_FAILED": "Could not send test email.",
+    "TEST_EMAIL_EXAMPLE_BLOCKED": "Do not use example.com addresses; use a real inbox."
   },
   "MIGRATION_CSV": {
     "FILE": "Upload CSV or TSV file",
@@ -4456,7 +4477,8 @@
     "FREE_NOW": "Alliberar ara",
     "FREEING": "Alliberant…",
     "FREE_NOW_OK": "Taula alliberada",
-    "FREE_NOW_FAIL": "No s'ha pogut alliberar la taula"
+    "FREE_NOW_FAIL": "No s'ha pogut alliberar la taula",
+    "HOST_CALENDAR_LINK": "Calendari amfitrió (diversos dies)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "Autenticacio de dos factors",

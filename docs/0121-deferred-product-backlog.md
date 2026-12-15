@@ -10,7 +10,7 @@ This is **not** a pentest list and **not** a promise of order. Prefer one FEAT p
 |-------|--------|-------------|
 | [#577](https://github.com/satisfecho/pos/issues/577) | Rewrite waiter floor docs + screenshots | `0116` |
 | [#578](https://github.com/satisfecho/pos/issues/578) | Keep Kitchen/Bar; strip is not a KDS | `0116`, `0015` |
-| [#579](https://github.com/satisfecho/pos/issues/579) | Host-stand waitlist SMS + multi-day calendar | `0116`, `0011` |
+| [#579](https://github.com/satisfecho/pos/issues/579) | Host-stand multi-day calendar **shipped** on `/reservations?view=calendar`; SMS paging for waitlist notify remains backlog | `0116`, `0011` |
 | [#580](https://github.com/satisfecho/pos/issues/580) | Keep tables setup off `/waiter` | `0116` |
 | [#583](https://github.com/satisfecho/pos/issues/583) | Customer portal MFA | **Shipped** - `0002`, `0122` |
 | [#584](https://github.com/satisfecho/pos/issues/584) | Customer self-serve tax invoices | **Shipped** - `0002`, `0017`, `0018` |
@@ -23,7 +23,7 @@ This is **not** a pentest list and **not** a promise of order. Prefer one FEAT p
 | [#591](https://github.com/satisfecho/pos/issues/591) | Offline: cash-only tips | **Shipped** - `0063` phase 3 |
 | [#592](https://github.com/satisfecho/pos/issues/592) | SMS win-back / segmentation (first slice: Twilio + win-back; see [0125](0125-sms-win-back-marketing.md)) | `0032` #54 leftover |
 | [#593](https://github.com/satisfecho/pos/issues/593) | Delivery maps + auto courier match | `0053` (shipped: OSM staff/courier map + `delivery_auto_assign_enabled`) |
-| [#594](https://github.com/satisfecho/pos/issues/594) | BYOD automated ACME TLS | `0120` |
+| [#594](https://github.com/satisfecho/pos/issues/594) | BYOD automated ACME TLS | **Shipped** - `0120`, `0026`, `certbot/README.md` |
 | [#595](https://github.com/satisfecho/pos/issues/595) | BYOD templates / multi-page nav | **Shipped** - `0120`, `0028` |
 | [#596](https://github.com/satisfecho/pos/issues/596) | Guest Stripe/Revolut payment webhooks | `SECURITY-REVIEW` |
 | [#597](https://github.com/satisfecho/pos/issues/597) | Refresh token rotation | `SECURITY-REVIEW` |

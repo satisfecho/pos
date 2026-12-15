@@ -45,8 +45,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 0.75rem;
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom));
   background: var(--color-surface, #fff);
   border-top: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
@@ -57,6 +58,7 @@
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .delivery-floating-count {
@@ -71,9 +73,17 @@
   color: var(--color-primary, #1c1917);
 }
 
-.delivery-floating-cta {
-  flex-shrink: 0;
+/* book.component.scss sets .btn-primary { width: 100% } - without this override the
+   View cart CTA fills the bar, crushes the item/total meta, and covers menu (#620). */
+.delivery-floating-bar .delivery-floating-cta.btn-primary {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+  margin-top: 0;
   white-space: nowrap;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  min-height: 44px;
 }
 
 .delivery-status {

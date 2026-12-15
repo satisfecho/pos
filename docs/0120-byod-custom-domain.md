@@ -57,18 +57,50 @@ Ownership TXT (preferred verify path; HTTP well-known is a constrained extra):
 
 Until ownership is verified, Host resolve will not map guests to the tenant even if DNS already points at the edge.
 
-## TLS (manual PEM first)
+## TLS (ACME for verified domains, #594)
 
-HAProxy production already loads **all** PEMs from `certbot/haproxy-certs/` (SNI). Automated ACME for arbitrary customer domains is a follow-on ops unlock.
+HAProxy production loads **all** PEMs from `certbot/haproxy-certs/` (SNI). **Automated ACME** issues and renews certificates **only** for ownership-**verified** custom hostnames. Pending / unverified claims stay fail-closed (no certbot, no PEM).
 
-For each custom domain:
+### Automated (preferred on amvara9)
+
+1. Restaurant completes **Verify ownership** (DNS TXT or HTTP well-known). Guests still need DNS pointed at the edge.
+2. On the production host, enable edge ACME (never put Let's Encrypt **account private keys** in `config.env` or git):
+
+```bash
+# config.env (or export) - contact matches SECURITY.md report mailbox by default
+ACME_ENABLED=1
+# ACME_EMAIL=ralf.roeber@amvara.de
+# ACME_DIRECTORY=production   # or staging for LE staging
+```
+
+3. Issue or refresh PEMs for every verified hostname (or one host):
+
+```bash
+cd /development/pos
+./scripts/issue-byod-acme-certs.sh --dry-run          # list only
+ACME_ENABLED=1 ./scripts/issue-byod-acme-certs.sh     # all verified
+ACME_ENABLED=1 ./scripts/issue-byod-acme-certs.sh menu.customer.com
+```
+
+The script loads verified names via `python -m app.list_verified_custom_domains`, runs `certbot certonly --webroot` with lineage `byod-<hostname>`, combines fullchain+privkey into `certbot/haproxy-certs/<hostname>.pem`, then `docker exec pos-haproxy kill -HUP 1`. Reuses the existing Let's Encrypt account on the host (same as `satisfecho.de`).
+
+4. Optional renew hook (combine + HUP when certbot renews a `byod-*` lineage):
+
+```bash
+sudo ln -sf /development/pos/scripts/renew-byod-acme-hook.sh \
+  /etc/letsencrypt/renewal-hooks/deploy/pos-byod-acme.sh
+```
+
+Host cron example (UTC): see `docs/0001-ci-cd-amvara9.md` and `certbot/README.md`.
+
+### Manual PEM (fallback)
 
 1. Obtain a certificate for that hostname (certbot webroot or another CA).
 2. Combine fullchain + privkey into one PEM named for the host (see `docs/0026-haproxy-ssl-amvara9.md` and `certbot/README.md`).
 3. Place it under `certbot/haproxy-certs/` on the production host (gitignored; never commit keys).
 4. Reload HAProxy (`kill -HUP 1` inside the haproxy container, or your usual reload).
 
-ACME HTTP-01 for new names still uses `/.well-known/acme-challenge` on port 80 (prod cfg excludes that path from HTTPS redirect).
+ACME HTTP-01 for new names still uses `/.well-known/acme-challenge` on port 80 (prod cfg excludes that path from HTTPS redirect; front nginx serves `certbot/www`).
 
 ## HAProxy / maps
 
@@ -93,7 +125,7 @@ Do **not** hard-code restaurant hostnames in `haproxy.prod.cfg`.
 - Migrations: `back/migrations/20261212123000_tenant_custom_domain.sql`, `back/migrations/20261213011500_tenant_custom_domain_ownership.sql`, `back/migrations/20261213222000_tenant_public_layout_template.sql`
 - Helpers: `back/app/tenant_custom_domain.py` (normalize, reserved hosts, challenge, resolve, HTTP destination checks); `back/app/public_layout.py` (layout template, storefront nav, `root_path`)
 - Settings: `PUT /tenant/settings` with `custom_domain` (clear with `""`); `public_layout_template` / storefront nav flags; `POST /tenant/settings/custom-domain/verify`
-- HTTP verify (#581): resolve first, refuse non-public destinations, pin the TCP connection to a resolved public IP, path `/.well-known/satisfecho-domain-verification` only, no redirects, do not log challenge bodies. Tests: `back/tests/test_tenant_custom_domain.py` (`TenantCustomDomainHttpSsrfTests`)
+- HTTP verify (#581): resolve first, refuse non-public destinations, pin the TCP connection to a resolved public IP, path `/.well-known/satisfecho-domain-verification` only, HTTPS TLS 1.2+ only, no redirects, do not log challenge bodies. Tests: `back/tests/test_tenant_custom_domain.py` (`TenantCustomDomainHttpSsrfTests`)
 - Soft-delete (inactive housekeeping) **clears** custom domain fields so the unique index cannot squat for the retention window
 
 Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN labels, collisions, soft-deleted / unverified tenants on resolve.
@@ -103,10 +135,11 @@ Reserved / rejected: `satisfecho.de`, localhost, `*.sslip.io`, IPs, non-FQDN lab
 - Buying domains for customers
 - Committing live certs or private keys
 - Changing production DNS without ops
-- Automated ACME for every customer name ([#594](https://github.com/satisfecho/pos/issues/594))
+- Issuing certificates for **unverified** or pending hostnames
 
 ## Related docs
 
 - Public branding / slug: `docs/0028-tenant-public-branding.md`
 - HAProxy SSL: `docs/0026-haproxy-ssl-amvara9.md`
+- Certbot layout + BYOD ACME: `certbot/README.md`
 - Public SEO (marketing stays on `satisfecho.de`): `docs/0055-public-seo.md`

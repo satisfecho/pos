@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { LowerCasePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
   ApiService,
@@ -21,6 +21,7 @@ import { SidebarComponent } from '../shared/sidebar.component';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { ReservationWeekSlotGridComponent } from '../shared/reservation-week-slot-grid.component';
+import { HostStandCalendarComponent } from './host-stand-calendar.component';
 import { tenantOpeningHoursHasMealSplit, resolveBookingServiceLabel } from '../shared/booking-meal-split';
 import { reservationDietaryNotesDisplay, reservationDietaryNotesFormValue } from '../shared/reservation-dietary-notes';
 import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
@@ -39,6 +40,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
     FocusFirstInputDirective,
     LowerCasePipe,
     ReservationWeekSlotGridComponent,
+    HostStandCalendarComponent,
   ],
   template: `
     <app-sidebar>
@@ -67,14 +69,26 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
         </div>
       </div>
 
-      <div class="view-tabs">
-        <button type="button" class="view-tab" [class.active]="viewTab() === 'reservations'" (click)="setViewTab('reservations')">
+      <div class="view-tabs" data-testid="reservations-view-tabs">
+        <button type="button" class="view-tab" [class.active]="viewTab() === 'reservations'" (click)="setViewTab('reservations')" data-testid="reservations-tab-list">
           {{ 'RESERVATIONS.TAB_RESERVATIONS' | translate }}
         </button>
-        <button type="button" class="view-tab" [class.active]="viewTab() === 'waitlist'" (click)="setViewTab('waitlist')">
+        <button type="button" class="view-tab" [class.active]="viewTab() === 'calendar'" (click)="setViewTab('calendar')" data-testid="reservations-tab-calendar">
+          {{ 'RESERVATIONS.TAB_HOST_CALENDAR' | translate }}
+        </button>
+        <button type="button" class="view-tab" [class.active]="viewTab() === 'waitlist'" (click)="setViewTab('waitlist')" data-testid="reservations-tab-waitlist">
           {{ 'RESERVATIONS.TAB_WAITLIST' | translate }}
         </button>
       </div>
+
+      @if (viewTab() === 'calendar') {
+        <app-host-stand-calendar
+          [canWrite]="canWrite()"
+          (createReservation)="openCreateForDate($event)"
+          (editReservation)="openEdit($event)"
+          (seatReservation)="openSeat($event)"
+        />
+      }
 
       @if (viewTab() === 'reservations') {
       <div class="filters">
@@ -603,13 +617,14 @@ export class ReservationsComponent implements OnInit, OnDestroy {
   private permissions = inject(PermissionService);
   private translate = inject(TranslateService);
   private apiErr = inject(ApiErrorMessageService);
+  private route = inject(ActivatedRoute);
 
   /** Public tenant (timezone for week grid, same as /book). */
   tenantSummary = signal<TenantSummary | null>(null);
 
   loading = signal(false);
   reservations = signal<Reservation[]>([]);
-  viewTab = signal<'reservations' | 'waitlist'>('reservations');
+  viewTab = signal<'reservations' | 'waitlist' | 'calendar'>('reservations');
   waitlistLoading = signal(false);
   waitingList = signal<WaitingListEntry[]>([]);
   waitlistFilterPhone = '';
@@ -718,14 +733,22 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     }
     const today = this.localCalendarTodayYyyyMmDd();
     this.filterDate = today;
-    this.load();
+    const viewParam = (this.route.snapshot.queryParamMap.get('view') || '').toLowerCase();
+    if (viewParam === 'calendar' || viewParam === 'host-calendar') {
+      this.viewTab.set('calendar');
+    } else if (viewParam === 'waitlist') {
+      this.viewTab.set('waitlist');
+      this.loadWaitlist();
+    } else {
+      this.load();
+    }
     this.loadTables();
     try {
       this.api.connectWebSocket();
       this.wsSub = this.api.reservationUpdates$.subscribe(() => {
         if (this.viewTab() === 'waitlist') {
           this.loadWaitlist();
-        } else {
+        } else if (this.viewTab() === 'reservations') {
           this.load();
           this.loadTables();
         }
@@ -739,12 +762,20 @@ export class ReservationsComponent implements OnInit, OnDestroy {
     this.wsSub?.unsubscribe();
   }
 
-  setViewTab(tab: 'reservations' | 'waitlist') {
+  setViewTab(tab: 'reservations' | 'waitlist' | 'calendar') {
     this.viewTab.set(tab);
     if (tab === 'waitlist') {
       this.loadWaitlist();
-    } else {
+    } else if (tab === 'reservations') {
       this.load();
+    }
+  }
+
+  openCreateForDate(dateStr: string) {
+    this.openCreate();
+    if (dateStr) {
+      this.formDate = dateStr;
+      this.loadSlotCapacity();
     }
   }
 

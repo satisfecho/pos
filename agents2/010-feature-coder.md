@@ -42,6 +42,14 @@ Adhere to **`agents2/TASKS-README.md`**.
 
 Append before **UNTESTED-** rename.
 
+Also set an explicit line the closer can trust:
+
+```markdown
+**Delivery:** complete | partial
+```
+
+Use **partial** when only a first slice / plan step shipped and more ordered work remains. The closer (**030**) must then create GitHub follow-up issues before archive (see **`agents2/030-closing-reviewer.md`**, #623). Do **not** rely on soft “left for later” wording alone.
+
 ### Docs and handbook screenshots (#556)
 
 **Ownership:** see **`docs/agent-loop.md`** → **Documentation ownership**. Feature coder **authors** docs + handbook at ship time; **020** gates; **008** weekly drift catch-up; closer and **015** stay out of handbook authorship.

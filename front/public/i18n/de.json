@@ -1477,7 +1477,8 @@
     "MONTH_10": "Oktober",
     "MONTH_11": "November",
     "MONTH_12": "Dezember",
-    "SMS_CONSENT_DEFAULT": "Ich bin damit einverstanden, gelegentliche Marketing-SMS von diesem Restaurant zu erhalten (Abmeldung jederzeit möglich)."
+    "SMS_CONSENT_DEFAULT": "Ich bin damit einverstanden, gelegentliche Marketing-SMS von diesem Restaurant zu erhalten (Abmeldung jederzeit möglich).",
+    "YOUR_NAME": "Dein Name"
   },
   "FEEDBACK": {
     "TITLE": "Wie war Ihr Besuch?",
@@ -1635,7 +1636,19 @@
     "WL_NOTIFIED": "Benachrichtigt um",
     "WL_BOOK_TABLE": "Tisch buchen",
     "BIRTHDAY": "Geburtstag",
-    "WL_NOTIFY": "Benachrichtigen"
+    "WL_NOTIFY": "Benachrichtigen",
+    "TAB_HOST_CALENDAR": "Host-Kalender",
+    "HOST_CAL_TODAY": "Heute",
+    "HOST_CAL_PREV": "Vorherige Woche",
+    "HOST_CAL_NEXT": "Nächste Woche",
+    "HOST_CAL_BOOKINGS": "Reservierungen",
+    "HOST_CAL_WAITLIST": "Warteliste",
+    "HOST_CAL_ADD_WAITLIST": "Zur Warteliste",
+    "HOST_CAL_WAITLIST_EMPTY": "Keine Warteliste an diesem Tag",
+    "HOST_CAL_NAME_REQUIRED": "Name ist erforderlich",
+    "HOST_CAL_PHONE_REQUIRED": "Telefon ist erforderlich",
+    "HOST_CAL_WAITLIST_ADDED": "Zur Warteliste hinzugefügt",
+    "HOST_CAL_SEATED": "Gast platziert"
   },
   "MY_SHIFT": {
     "TITLE": "Meine Schicht",
@@ -4244,7 +4257,15 @@
     "COL_SUBJECT": "Subject",
     "COL_STATUS": "Status",
     "COL_SENT": "Sent",
-    "LOAD_FAILED": "Daten konnten nicht geladen werden. Bitte erneut anmelden."
+    "LOAD_FAILED": "Daten konnten nicht geladen werden. Bitte erneut anmelden.",
+    "TEST_SEND_TITLE": "Test-E-Mail senden",
+    "TEST_SEND_HINT": "Sendet eine Vorschau an die eingegebene Adresse (nicht an alle Inhaber). Betreff beginnt mit [TEST].",
+    "TEST_EMAIL": "Test-Empfänger-E-Mail",
+    "TEST_SEND_BUTTON": "Test-E-Mail senden",
+    "TEST_EMAIL_REQUIRED": "Bitte eine Test-E-Mail eingeben.",
+    "TEST_SENT": "Test-E-Mail gesendet. Posteingang prüfen.",
+    "TEST_SEND_FAILED": "Test-E-Mail konnte nicht gesendet werden.",
+    "TEST_EMAIL_EXAMPLE_BLOCKED": "Keine example.com-Adressen; echte Inbox verwenden."
   },
   "MIGRATION_CSV": {
     "FILE": "CSV- oder TSV-Datei hochladen",
@@ -4456,7 +4477,8 @@
     "FREE_NOW": "Jetzt freigeben",
     "FREEING": "Wird freigegeben…",
     "FREE_NOW_OK": "Tisch freigegeben",
-    "FREE_NOW_FAIL": "Tisch konnte nicht freigegeben werden"
+    "FREE_NOW_FAIL": "Tisch konnte nicht freigegeben werden",
+    "HOST_CALENDAR_LINK": "Host-Kalender (mehrtägig)"
   },
   "CUSTOMER_MFA": {
     "TITLE": "Zwei-Faktor-Authentifizierung",
