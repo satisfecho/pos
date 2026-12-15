@@ -35,7 +35,9 @@ Tap a table to highlight it and fill the rail. The primary path stays on `/waite
 
 - **Assign waiter:** with `table:write`, choose or clear a waiter; it saves immediately (`PUT /tables/{id}/assign-waiter`) and the canvas initials update. A section-default hint appears when only a floor default applies.
 - **New order:** when there is no open check, opens the staff menu for that table in a new tab so Waiter floor stays open.
-- **Recent orders:** newest past orders for the table (time, status, amount, short summary). Tenant setting `waiter_floor_recent_orders_limit` (Settings → Navigation UI; default **5**, **0-20**, **0** hides).
+- **Recent orders:** newest past orders for the table (time, status, amount, short summary). A row opens that order **on the floor** (summary, lines, total) with **Print invoice** and **Email invoice**. **Open in full orders** inside the dialog is the optional jump to `/staff/orders`. Tenant setting `waiter_floor_recent_orders_limit` (Settings → Navigation UI; default **5**, **0-20**, **0** hides) is unchanged.
+
+![Recent order on Waiter floor: summary, print invoice, and email invoice](screenshots/waiter-floor-recent-order.png)
 - **Edit order:** in-rail lines; mark **ready → delivered** on dine-in (`PUT /orders/{id}/items/{itemId}/status`). Escape or Close returns to the summary without clearing the selection.
 - **Picked up:** on Take away / Home ordering (counter) orders ready for handoff, replaces dine-in Delivered (`PUT /orders/{id}/status` → `completed`). Hidden on dine-in and on courier channels (`satisfecho_delivery` / `marketplace`).
 - **Service run:** optional house checklist (Done / Skip) plus guest name / allergy / VIP strip. See [0119-waiter-service-run.md](0119-waiter-service-run.md).
@@ -100,7 +102,7 @@ Keep this table for coders and tests. It is not the first read.
 |-------|--------|
 | Hub | `waiter-floor-canvas` (left), `waiter-floor-side-rail` (right), `waiter-floor-hub` |
 | Overflow | `waiter-floor-overflow`, menu `waiter-floor-overflow-menu`, setup jump `waiter-floor-setup-link` |
-| Table detail | `waiter-floor-table-detail`, assign `waiter-floor-assign-waiter`, New order `waiter-floor-new-order`, recent `waiter-floor-recent-orders`, edit `waiter-floor-edit-order`, Pay `waiter-floor-pay`, Finish `waiter-floor-finish-pay`, Free now `waiter-floor-free-now`, Picked up `waiter-floor-picked-up` |
+| Table detail | `waiter-floor-table-detail`, assign `waiter-floor-assign-waiter`, New order `waiter-floor-new-order`, recent `waiter-floor-recent-orders`, recent dialog `waiter-floor-recent-order-modal` (print `waiter-floor-recent-order-print`, email `waiter-floor-recent-order-email`, full orders `waiter-floor-recent-order-open-full`), edit `waiter-floor-edit-order`, Pay `waiter-floor-pay`, Finish `waiter-floor-finish-pay`, Free now `waiter-floor-free-now`, Picked up `waiter-floor-picked-up` |
 | Reservations | `waiter-floor-reservations`, cue `waiter-floor-reservations-cue`, Seat `PUT /reservations/{id}/seat` |
 | Waitlist | `waiter-floor-waitlist`, add `waiter-floor-add-waitlist`, seat modal `waiter-floor-wl-seat-modal`, host calendar link `waiter-floor-host-calendar-link` → `/reservations?view=calendar` |
 | Host calendar (#579) | `/reservations?view=calendar` → `host-stand-calendar`, grid `host-cal-grid`, day `host-cal-day-YYYY-MM-DD`; API `GET /reservations/host-calendar?from_date=&to_date=` |
@@ -145,6 +147,7 @@ Checked 2026-12-13 against code.
 | [#545](https://github.com/satisfecho/pos/issues/545) | P1 | Sticky ~60/40 canvas/rail |
 | [#546](https://github.com/satisfecho/pos/issues/546) | P2 | Strip cues: waiting time + table |
 | [#547](https://github.com/satisfecho/pos/issues/547) | P2 | New order + recent history |
+| [#645](https://github.com/satisfecho/pos/issues/645) | P2 | Recent order dialog: print + email invoice on the floor |
 | [#548](https://github.com/satisfecho/pos/issues/548) | P2 | Edit-order + Delivered |
 | [#550](https://github.com/satisfecho/pos/issues/550) | P2 | Icon collapse + reservations cues |
 | [#551](https://github.com/satisfecho/pos/issues/551) | P2 | Waitlist in Reservations |

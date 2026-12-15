@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.134] - 2026-12-15
+
+### Added
+
+- **Waiter floor recent order:** Tapping a past order on `/waiter` opens a summary on the floor (lines, status, total) with Print invoice and Email invoice. Staff stay on the floor; Open in full orders is still available (#645).
+
 ### Changed
 
 - **Daily demo reset fills missing products:** `reset_demo_data` now runs `seed_demo_products` so tenant 1 cannot stay missing names such as Coca Cola Zero after catalog drift.

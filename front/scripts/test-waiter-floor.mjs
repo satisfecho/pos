@@ -1003,6 +1003,79 @@ async function main() {
       }
     }
 
+    // Recent order dialog (#645): stay on /waiter; print + email entry points.
+    let recentBtn = await page.$('[data-testid="waiter-floor-recent-orders-list"] button');
+    if (!recentBtn) {
+      const tableTestIds = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('[data-testid^="waiter-floor-table-"]'))
+          .map((el) => el.getAttribute('data-testid'))
+          .filter(Boolean)
+          .slice(0, 12),
+      );
+      for (const testid of tableTestIds) {
+        const el = await page.$(`[data-testid="${testid}"]`);
+        if (!el) continue;
+        await el.click();
+        await sleep(400);
+        recentBtn = await page.$('[data-testid="waiter-floor-recent-orders-list"] button');
+        if (recentBtn) break;
+      }
+    }
+    if (!recentBtn) {
+      console.log('WARN: No recent-order row; skipped popover print/email (#645).');
+    } else {
+      await recentBtn.click();
+      await sleep(400);
+      const pop = await page.evaluate(() => ({
+        path: location.pathname,
+        modal: !!document.querySelector('[data-testid="waiter-floor-recent-order-modal"]'),
+        print: !!document.querySelector('[data-testid="waiter-floor-recent-order-print"]'),
+        email: !!document.querySelector('[data-testid="waiter-floor-recent-order-email"]'),
+        total: !!document.querySelector('[data-testid="waiter-floor-recent-order-total"]'),
+      }));
+      if (pop.path !== '/waiter' || !pop.modal || !pop.print || !pop.email || !pop.total) {
+        console.log('FAIL: Recent order popover missing print/email or left /waiter (#645):', pop);
+        await browser.close();
+        process.exit(1);
+      }
+      await page.click('[data-testid="waiter-floor-recent-order-email"]');
+      await sleep(300);
+      const emailOpen = await page.evaluate(() => ({
+        path: location.pathname,
+        email: !!document.querySelector('[data-testid="waiter-floor-email-invoice-modal"]'),
+        recent: !!document.querySelector('[data-testid="waiter-floor-recent-order-modal"]'),
+      }));
+      if (emailOpen.path !== '/waiter' || !emailOpen.email || !emailOpen.recent) {
+        console.log('FAIL: Email invoice from recent order did not stay on floor (#645):', emailOpen);
+        await browser.close();
+        process.exit(1);
+      }
+      await page.keyboard.press('Escape');
+      await sleep(250);
+      const afterEmail = await page.evaluate(() => ({
+        path: location.pathname,
+        email: !!document.querySelector('[data-testid="waiter-floor-email-invoice-modal"]'),
+        recent: !!document.querySelector('[data-testid="waiter-floor-recent-order-modal"]'),
+      }));
+      if (afterEmail.path !== '/waiter' || afterEmail.email || !afterEmail.recent) {
+        console.log('FAIL: Closing email invoice left the recent-order dialog (#645):', afterEmail);
+        await browser.close();
+        process.exit(1);
+      }
+      await page.click('[data-testid="waiter-floor-recent-order-close"]');
+      await sleep(250);
+      const closed = await page.evaluate(() => ({
+        path: location.pathname,
+        recent: !!document.querySelector('[data-testid="waiter-floor-recent-order-modal"]'),
+      }));
+      if (closed.path !== '/waiter' || closed.recent) {
+        console.log('FAIL: Recent order dialog did not close on the floor (#645):', closed);
+        await browser.close();
+        process.exit(1);
+      }
+      console.log('   Recent order popover print/email entry OK (#645)');
+    }
+
     // Service run checklist (#555): when feature is on and visit is active, Done advances the step.
     const serviceRun = await page.evaluate(() => {
       const root = document.querySelector('[data-testid="waiter-floor-service-run"]');

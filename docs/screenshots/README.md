@@ -112,6 +112,7 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 | `tables.png` | - |
 | `waiter-floor.png` | docs/0116-waiter-floor-design.md; handbook `front/public/manual-usuario/img/waiter-floor.png` |
 | `waiter-floor-table-detail.png` | docs/0116-waiter-floor-design.md (table detail / assign waiter) |
+| `waiter-floor-recent-order.png` | docs/0116-waiter-floor-design.md (#645 recent order dialog); handbook `front/public/manual-usuario/img/waiter-floor-recent-order.png` |
 | `waiter-floor-overflow-themes.png` | docs/0116-waiter-floor-design.md (overflow / themes) |
 | `waiter-floor-waitlist-seat.png` | docs/0116-waiter-floor-design.md (waitlist Seat) |
 | `waiter-floor-pay.png` | docs/0116-waiter-floor-design.md (Pay / Free now) |
