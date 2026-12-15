@@ -237,35 +237,172 @@ def claim_activation_event_best_effort(tenant_id: int | None, event_key: str) ->
         )
 
 
+@dataclass
+class ActivationTenantDetails:
+    """Contact + usage facts for platform activation outreach emails."""
+
+    tenant_id: int
+    tenant_name: str
+    owner_email: str | None
+    owner_name: str | None
+    tenant_contact_email: str | None
+    phone: str | None
+    public_slug: str | None
+    registered_at: datetime | None
+    menu_item_count: int
+    login_count: int
+    staff_user_count: int
+
+
+def load_activation_tenant_details(
+    session: Session, tenant: models.Tenant
+) -> ActivationTenantDetails:
+    tid = int(tenant.id or 0)
+    owner = session.exec(
+        select(models.User)
+        .where(
+            models.User.tenant_id == tid,
+            models.User.role == models.UserRole.owner,
+        )
+        .order_by(models.User.id.asc())
+        .limit(1)
+    ).first()
+    menu_item_count = int(
+        session.exec(
+            select(func.count())
+            .select_from(models.Product)
+            .where(models.Product.tenant_id == tid)
+        ).one()
+        or 0
+    )
+    login_count = int(
+        session.exec(
+            select(func.count())
+            .select_from(models.LoginEvent)
+            .where(models.LoginEvent.tenant_id == tid)
+        ).one()
+        or 0
+    )
+    staff_user_count = int(
+        session.exec(
+            select(func.count())
+            .select_from(models.User)
+            .where(models.User.tenant_id == tid)
+        ).one()
+        or 0
+    )
+    owner_email = (owner.email or "").strip() if owner else ""
+    owner_name = (owner.full_name or "").strip() if owner else ""
+    tenant_contact = (getattr(tenant, "email", None) or "").strip()
+    phone = (getattr(tenant, "phone", None) or "").strip()
+    slug = (getattr(tenant, "public_slug", None) or "").strip()
+    return ActivationTenantDetails(
+        tenant_id=tid,
+        tenant_name=(tenant.name or "").strip() or f"Tenant #{tid}",
+        owner_email=owner_email or None,
+        owner_name=owner_name or None,
+        tenant_contact_email=tenant_contact or None,
+        phone=phone or None,
+        public_slug=slug or None,
+        registered_at=getattr(tenant, "created_at", None),
+        menu_item_count=menu_item_count,
+        login_count=login_count,
+        staff_user_count=staff_user_count,
+    )
+
+
+def _format_registered_at(value: datetime | None) -> str:
+    if value is None:
+        return "unknown"
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    local = value.astimezone(platform_zone())
+    return local.strftime("%Y-%m-%d %H:%M %Z")
+
+
 def render_activation_email(
     *,
     tenant: models.Tenant,
     event_key: str,
+    details: ActivationTenantDetails | None = None,
+    session: Session | None = None,
 ) -> tuple[str, str, str]:
+    """
+    Build the activation milestone email.
+
+    Prefer passing ``details`` (or ``session`` so details can be loaded). Without
+    either, only the basic tenant name/id line is included.
+    """
     label = EVENT_LABELS.get(event_key, event_key)
     tid = tenant.id if tenant.id is not None else "-"
     name = (tenant.name or "").strip() or f"Tenant #{tid}"
+    if details is None and session is not None:
+        details = load_activation_tenant_details(session, tenant)
+    if details is not None:
+        name = details.tenant_name
+        tid = details.tenant_id
+
     subject = f"Activation: {label} - {name}"
     heading = "Restaurant activation milestone"
-    body = (
+    intro = (
         f"Tenant #{tid} ({name}) reached: {label}. "
-        "This is a one-time signal so you can congratulate or offer help."
+        "Use the contact details below to congratulate or offer help."
     )
+
+    detail_lines: list[str] = []
+    if details is not None:
+        contact_email = details.owner_email or details.tenant_contact_email
+        if details.owner_email:
+            owner_bit = details.owner_email
+            if details.owner_name:
+                owner_bit = f"{details.owner_name} <{details.owner_email}>"
+            detail_lines.append(f"Owner email: {owner_bit}")
+        if (
+            details.tenant_contact_email
+            and details.tenant_contact_email.lower()
+            != (details.owner_email or "").lower()
+        ):
+            detail_lines.append(f"Restaurant contact email: {details.tenant_contact_email}")
+        if not contact_email:
+            detail_lines.append("Owner email: (not found)")
+        if details.phone:
+            detail_lines.append(f"Phone: {details.phone}")
+        detail_lines.append(f"Registered: {_format_registered_at(details.registered_at)}")
+        detail_lines.append(f"Menu items: {details.menu_item_count}")
+        detail_lines.append(f"Staff logins (total): {details.login_count}")
+        detail_lines.append(f"Staff users: {details.staff_user_count}")
+        if details.public_slug:
+            detail_lines.append(f"Public menu slug: {details.public_slug}")
+    else:
+        detail_lines.append("(Tenant details unavailable in this send path.)")
+
     footer = "Automated Satisfecho platform notice. Configure under /platform/settings."
+    details_html = "".join(f"<li>{html.escape(line)}</li>" for line in detail_lines)
     html_body = f"""
     <div style="max-width:600px;margin:0 auto;padding:20px;font-family:Arial,sans-serif;color:#333;">
       <h1>{html.escape(heading)}</h1>
-      <p>{html.escape(body)}</p>
+      <p>{html.escape(intro)}</p>
+      <h2>Tenant details</h2>
+      <ul>{details_html}</ul>
+      <p>Reply or write to the owner email above to contact them directly.</p>
       <hr>
       <p style="color:#666;font-size:12px;">{html.escape(footer)}</p>
     </div>
     """
-    text_body = f"""{heading}
-
-{body}
-
-{footer}
-"""
+    text_body = "\n".join(
+        [
+            heading,
+            "",
+            intro,
+            "",
+            "Tenant details:",
+            *[f"- {line}" for line in detail_lines],
+            "",
+            "Reply or write to the owner email above to contact them directly.",
+            "",
+            footer,
+        ]
+    )
     return subject, html_body, text_body
 
 

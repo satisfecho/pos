@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.121] - 2026-12-15
+
+### Changed
+
+- **Activation milestone emails include tenant contact details:** Owner email/name, restaurant phone/email when set, registration time, menu item count, staff login count, staff users, and public slug so operators can write the restaurant directly from the mail.
+
 ## [2.3.120] - 2026-12-15
 
 ### Fixed
