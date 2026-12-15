@@ -376,6 +376,44 @@ _AR: dict[str, str] = {
     "res_status_no_show": "لم يحضر",
 }
 
+_JA: dict[str, str] = {
+    **_EN,
+    "sheet_summary": "サマリー",
+    "sheet_reservations": "予約",
+    "sheet_by_product": "商品別",
+    "sheet_by_category": "カテゴリー別",
+    "sheet_by_table": "テーブル別",
+    "sheet_by_waiter": "ホールスタッフ別",
+    "sheet_by_payment_method": "支払い方法別",
+    "sheet_payment_method_daily": "支払い方法別（日次）",
+    "sheet_payment_method_category": "カテゴリー別の支払い方法",
+    "sheet_payment_method_table": "テーブル別の支払い方法",
+    "date": "日付",
+    "revenue_cents": "売上（セント）",
+    "cost_cents": "原価（セント）",
+    "profit_cents": "利益（セント）",
+    "amount_cents": "金額（セント）",
+    "payment_method": "支払い方法",
+    "orders": "注文数",
+    "total": "合計",
+    "source": "経路",
+    "count": "件数",
+    "status": "状態",
+    "product": "商品",
+    "category": "カテゴリー",
+    "quantity": "数量",
+    "table": "テーブル",
+    "waiter": "ホールスタッフ",
+    "tips_cents": "チップ（セント）",
+    "source_public": "公開（オンライン）",
+    "source_staff": "スタッフ",
+    "res_status_booked": "予約済み",
+    "res_status_seated": "着席済み",
+    "res_status_finished": "終了",
+    "res_status_cancelled": "取消済み",
+    "res_status_no_show": "無断キャンセル",
+}
+
 _LABELS: dict[str, dict[str, str]] = {
     "en": _EN,
     "es": _ES,
@@ -387,6 +425,7 @@ _LABELS: dict[str, dict[str, str]] = {
     "zh-CN": _ZH,
     "hi": _HI,
     "ur": _UR,
+    "ja": _JA,
 }
 
 

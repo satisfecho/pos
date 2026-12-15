@@ -97,6 +97,7 @@ The following languages are currently supported across the stack:
 - **zh-CN:** 中文 (简体)
 - **hi:** हिन्दी
 - **ur:** اردو (RTL - right-to-left layout)
+- **ja:** 日本語
 
 ### Right-to-left (RTL) languages
 

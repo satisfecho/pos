@@ -138,6 +138,12 @@ _FALLBACK_CATEGORY_ALIASES: dict[str, str] = {
     "甜点": "Desserts",
     "饮料": "Beverages",
     "配菜": "Sides",
+    # ja
+    "前菜": "Starters",
+    "メインディッシュ": "Main Course",
+    "デザート": "Desserts",
+    "ドリンク": "Beverages",
+    "サイドメニュー": "Sides",
 }
 
 _CATEGORY_ALIAS_TO_CANONICAL: dict[str, str] | None = None
