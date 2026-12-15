@@ -907,7 +907,7 @@
     "BULK_PRICE_ROUNDING_00": "وحدات كاملة (مثل 4.00 / 5.00)",
     "BULK_PRICE_ROUNDING_50": "أقرب إلى 0.50",
     "BULK_PRICE_ROUNDING_NONE": "سنتات دقيقة (بدون نهاية خاصة)",
-    "BULK_PRICE_ROUNDING_HINT": "بعد النسبة، قرّب إلى نهاية مناسبة للقائمة بحيث يصبح 5.01 إما 4.95 أو 5.95.",
+    "BULK_PRICE_ROUNDING_HINT": "بعد النسبة، قرّب إلى خطوة مناسبة للقائمة. الافتراضي: عشرة سنتات (2.70 / 3.10).",
     "BULK_PRICE_ONLY_FILTERED": "فقط المنتجات في التصفية الحالية ({{count}})",
     "BULK_PRICE_PREVIEW": "معاينة",
     "BULK_PRICE_SUMMARY": "سيتغير {{changed}} من {{total}} ({{skipped}} دون تغيير أو متخطى).",
@@ -915,7 +915,8 @@
     "BULK_PRICE_NEW": "الجديد",
     "BULK_PRICE_CONFIRM": "تطبيق على {{count}} منتجات",
     "BULK_PRICE_CONFIRMING": "جارٍ التطبيق…",
-    "BULK_PRICE_SUCCESS": "تم تحديث {{updated}} أسعار ({{skipped}} دون تغيير)."
+    "BULK_PRICE_SUCCESS": "تم تحديث {{updated}} أسعار ({{skipped}} دون تغيير).",
+    "BULK_PRICE_ROUNDING_10": "أقرب إلى عشرة سنتات (مثل 2.70 / 3.10 / 21.10)"
   },
   "TABLES": {
     "TITLE": "الطاولات",

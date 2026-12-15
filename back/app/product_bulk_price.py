@@ -10,14 +10,14 @@ from sqlmodel import Session, select
 
 from . import models
 
-RoundingMode = Literal["none", "ending_95", "ending_99", "ending_00", "step_50"]
+RoundingMode = Literal["none", "ending_95", "ending_99", "ending_00", "step_10", "step_50"]
 
 
 class ProductBulkPriceAdjustRequest(BaseModel):
     """Apply percent change, then optional charm / step rounding."""
 
     percent: float = Field(..., description="Percent change, e.g. 10 for +10%, -5 for -5%")
-    rounding: RoundingMode = "ending_95"
+    rounding: RoundingMode = "step_10"
     product_ids: list[int] | None = Field(
         default=None,
         description="If set, only these product ids (must belong to the tenant)",
@@ -58,14 +58,26 @@ def apply_rounding_cents(raw: Decimal | float | int, rounding: RoundingMode) -> 
     d = raw if isinstance(raw, Decimal) else Decimal(str(raw))
     if rounding == "none":
         return int(d.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    if rounding == "step_10":
+        return _round_to_step(d, 10)
     if rounding == "step_50":
-        return int((d / Decimal(50)).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * 50)
+        return _round_to_step(d, 50)
     if rounding == "ending_00":
         return _round_to_ending(d, 0)
     if rounding == "ending_99":
         return _round_to_ending(d, 99)
-    # default ending_95
-    return _round_to_ending(d, 95)
+    if rounding == "ending_95":
+        return _round_to_ending(d, 95)
+    # default: nearest ten cents (2.70, 3.10, …)
+    return _round_to_step(d, 10)
+
+
+def _round_to_step(raw: Decimal, step: int) -> int:
+    """Nearest multiple of ``step`` cents (half up)."""
+    if step <= 0:
+        return int(raw.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    result = int((raw / Decimal(step)).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * step)
+    return max(step, result) if result <= 0 else result
 
 
 def _round_to_ending(raw: Decimal, ending: int) -> int:

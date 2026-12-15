@@ -938,7 +938,7 @@
     "BULK_PRICE_ROUNDING_00": "Цели единици (напр. 4.00 / 5.00)",
     "BULK_PRICE_ROUNDING_50": "Най-близко до 0.50",
     "BULK_PRICE_ROUNDING_NONE": "Точни стотинки (без специален край)",
-    "BULK_PRICE_ROUNDING_HINT": "След процента закръглете до удобен за менюто край, така че 5.01 да стане 4.95 или 5.95.",
+    "BULK_PRICE_ROUNDING_HINT": "След процента закръглете до удобна за менюто стъпка. По подразбиране: 10 стотинки (2.70 / 3.10).",
     "BULK_PRICE_ONLY_FILTERED": "Само продуктите от текущия филтър ({{count}})",
     "BULK_PRICE_PREVIEW": "Преглед",
     "BULK_PRICE_SUMMARY": "{{changed}} от {{total}} ще се променят ({{skipped}} без промяна или пропуснати).",
@@ -946,7 +946,8 @@
     "BULK_PRICE_NEW": "Нова",
     "BULK_PRICE_CONFIRM": "Приложи към {{count}} продукта",
     "BULK_PRICE_CONFIRMING": "Прилагане…",
-    "BULK_PRICE_SUCCESS": "Обновени {{updated}} цени ({{skipped}} без промяна)."
+    "BULK_PRICE_SUCCESS": "Обновени {{updated}} цени ({{skipped}} без промяна).",
+    "BULK_PRICE_ROUNDING_10": "Най-близко до 10 стотинки (напр. 2.70 / 3.10 / 21.10)"
   },
   "CATALOG": {
     "TITLE": "ПРОДУКТОВ КАТАЛОГ",

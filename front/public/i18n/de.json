@@ -938,7 +938,7 @@
     "BULK_PRICE_ROUNDING_00": "Ganze Einheiten (z. B. 4,00 / 5,00)",
     "BULK_PRICE_ROUNDING_50": "Nächste 0,50",
     "BULK_PRICE_ROUNDING_NONE": "Genaue Cent (keine Charm-Endung)",
-    "BULK_PRICE_ROUNDING_HINT": "Nach der Prozentänderung auf eine menüfreundliche Endung runden, damit aus 5,01 z. B. 4,95 oder 5,95 wird.",
+    "BULK_PRICE_ROUNDING_HINT": "Nach der Prozentänderung auf eine menüfreundliche Stufe runden. Standard: nächste 10 Cent (2,70 / 3,10).",
     "BULK_PRICE_ONLY_FILTERED": "Nur Produkte im aktuellen Filter ({{count}})",
     "BULK_PRICE_PREVIEW": "Vorschau",
     "BULK_PRICE_SUMMARY": "{{changed}} von {{total}} ändern sich ({{skipped}} unverändert oder übersprungen).",
@@ -946,7 +946,8 @@
     "BULK_PRICE_NEW": "Neu",
     "BULK_PRICE_CONFIRM": "Auf {{count}} Produkte anwenden",
     "BULK_PRICE_CONFIRMING": "Wird angewendet…",
-    "BULK_PRICE_SUCCESS": "{{updated}} Preise aktualisiert ({{skipped}} unverändert)."
+    "BULK_PRICE_SUCCESS": "{{updated}} Preise aktualisiert ({{skipped}} unverändert).",
+    "BULK_PRICE_ROUNDING_10": "Nächste 10 Cent (z. B. 2,70 / 3,10 / 21,10)"
   },
   "CATALOG": {
     "TITLE": "Produktkatalog",

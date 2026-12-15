@@ -49,5 +49,5 @@ def bulk_price_adjust_confirm(
 def _validate_body(body: ProductBulkPriceAdjustRequest) -> None:
     if body.percent < -99.99 or body.percent > 1000:
         raise HTTPException(status_code=400, detail="percent_out_of_range")
-    if body.rounding not in ("none", "ending_95", "ending_99", "ending_00", "step_50"):
+    if body.rounding not in ("none", "ending_95", "ending_99", "ending_00", "step_10", "step_50"):
         raise HTTPException(status_code=400, detail="invalid_rounding")

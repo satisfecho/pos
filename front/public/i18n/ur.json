@@ -938,7 +938,7 @@
     "BULK_PRICE_ROUNDING_00": "پوری اکائیاں (جیسے 4.00 / 5.00)",
     "BULK_PRICE_ROUNDING_50": "قریب ترین 0.50",
     "BULK_PRICE_ROUNDING_NONE": "درست سینٹ (بغیر خاص اختتام)",
-    "BULK_PRICE_ROUNDING_HINT": "فیصد کے بعد مینو کے لیے موزوں اختتام پر راؤنڈ کریں تاکہ 5.01 → 4.95 یا 5.95 ہو۔",
+    "BULK_PRICE_ROUNDING_HINT": "فیصد کے بعد مینو کے لیے موزوں قدم پر راؤنڈ کریں۔ ڈیفالٹ: دس سینٹ (2.70 / 3.10)۔",
     "BULK_PRICE_ONLY_FILTERED": "صرف موجودہ فلٹر کی مصنوعات ({{count}})",
     "BULK_PRICE_PREVIEW": "پیش منظر",
     "BULK_PRICE_SUMMARY": "{{total}} میں سے {{changed}} تبدیل ہوں گے ({{skipped}} بغیر تبدیلی یا چھوڑے گئے).",
@@ -946,7 +946,8 @@
     "BULK_PRICE_NEW": "نیا",
     "BULK_PRICE_CONFIRM": "{{count}} مصنوعات پر لاگو کریں",
     "BULK_PRICE_CONFIRMING": "لاگو ہو رہا ہے…",
-    "BULK_PRICE_SUCCESS": "{{updated}} قیمتیں اپ ڈیٹ ({{skipped}} بغیر تبدیلی)."
+    "BULK_PRICE_SUCCESS": "{{updated}} قیمتیں اپ ڈیٹ ({{skipped}} بغیر تبدیلی).",
+    "BULK_PRICE_ROUNDING_10": "قریب ترین دس سینٹ (جیسے 2.70 / 3.10 / 21.10)"
   },
   "CATALOG": {
     "TITLE": "پروڈکٹ کیٹلاگ",

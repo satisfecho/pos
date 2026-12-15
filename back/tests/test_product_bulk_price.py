@@ -37,6 +37,17 @@ class TestAdjustRoundingUnit(unittest.TestCase):
         self.assertEqual(adjust_price_cents(1000, 10, "ending_00"), 1100)
         self.assertEqual(adjust_price_cents(1030, 0, "step_50"), 1050)
 
+    def test_step_10_nearest_ten_cents(self) -> None:
+        # 265 * 1.02 = 270.3 → 2.70
+        self.assertEqual(adjust_price_cents(265, 2, "step_10"), 270)
+        # 305 * 1.02 ≈ 311.1 → 3.10
+        self.assertEqual(adjust_price_cents(305, 2, "step_10"), 310)
+        # 2095 * 1.01 = 2115.95 → 21.20
+        self.assertEqual(adjust_price_cents(2095, 1, "step_10"), 2120)
+        # 2105 * 1.0 = 2105 → 21.10 (already on a ten-cent boundary after half-up to step)
+        self.assertEqual(adjust_price_cents(2104, 0, "step_10"), 2100)
+        self.assertEqual(adjust_price_cents(2105, 0, "step_10"), 2110)
+
 
 class TestProductBulkPriceApi(PgClientTestCase):
     def setUp(self) -> None:

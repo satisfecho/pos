@@ -7,7 +7,7 @@ Staff can raise or lower **all** tenant product prices in one flow from `/produc
 Toolbar button **Update prices** opens a modal:
 
 1. Enter a **percent** change (e.g. `10` = +10%, `-5` = -5%).
-2. Choose **rounding** (default nearest `.95`).
+2. Choose **rounding** (default nearest **ten cents**, e.g. 2.70 / 3.10).
 3. Optional: limit to the **current list filter**.
 4. **Preview** the old vs new prices.
 5. **Confirm** to write.
@@ -20,6 +20,7 @@ Applied after the percent math (prices are integer cents):
 
 | Mode | Effect |
 |------|--------|
+| `step_10` (default) | Nearest ten cents (e.g. 2.70, 3.10, 21.10) |
 | `ending_95` | Nearest `x.95` (e.g. 5.01 → 4.95 or 5.95) |
 | `ending_99` | Nearest `x.99` |
 | `ending_00` | Nearest whole unit |
@@ -38,7 +39,7 @@ Body:
 ```json
 {
   "percent": 10,
-  "rounding": "ending_95",
+  "rounding": "step_10",
   "product_ids": null
 }
 ```

@@ -1081,7 +1081,7 @@
     "BULK_PRICE_ROUNDING_00": "Unitats senceres (p. ex. 4,00 / 5,00)",
     "BULK_PRICE_ROUNDING_50": "Més proper a 0,50",
     "BULK_PRICE_ROUNDING_NONE": "Cèntims exactes (sense final especial)",
-    "BULK_PRICE_ROUNDING_HINT": "Després del percentatge, arrodoneix a un final còmode per al menú: 5,01 passa a 4,95 o 5,95.",
+    "BULK_PRICE_ROUNDING_HINT": "Després del percentatge, arrodoneix a un pas còmode per al menú. Per defecte: 10 cèntims (2,70 / 3,10).",
     "BULK_PRICE_ONLY_FILTERED": "Només productes del filtre actual ({{count}})",
     "BULK_PRICE_PREVIEW": "Previsualitza",
     "BULK_PRICE_SUMMARY": "{{changed}} de {{total}} canviaran ({{skipped}} sense canvi o omesos).",
@@ -1089,7 +1089,8 @@
     "BULK_PRICE_NEW": "Nou",
     "BULK_PRICE_CONFIRM": "Aplicar a {{count}} productes",
     "BULK_PRICE_CONFIRMING": "S’està aplicant…",
-    "BULK_PRICE_SUCCESS": "{{updated}} preus actualitzats ({{skipped}} sense canvi)."
+    "BULK_PRICE_SUCCESS": "{{updated}} preus actualitzats ({{skipped}} sense canvi).",
+    "BULK_PRICE_ROUNDING_10": "Més proper a 10 cèntims (p. ex. 2,70 / 3,10 / 21,10)"
   },
   "CATALOG": {
     "TITLE": "Catàleg de productes",

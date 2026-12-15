@@ -1519,6 +1519,7 @@ export type ProductBulkPriceRounding =
   | 'ending_95'
   | 'ending_99'
   | 'ending_00'
+  | 'step_10'
   | 'step_50';
 
 export interface ProductBulkPriceAdjustRequest {

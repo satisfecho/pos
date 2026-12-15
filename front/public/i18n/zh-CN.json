@@ -1081,7 +1081,7 @@
     "BULK_PRICE_ROUNDING_00": "取整元（如 4.00 / 5.00）",
     "BULK_PRICE_ROUNDING_50": "取最近的 0.50",
     "BULK_PRICE_ROUNDING_NONE": "精确到分（不强制尾数）",
-    "BULK_PRICE_ROUNDING_HINT": "按百分比计算后再取整到友好尾数，例如 5.01 变成 4.95 或 5.95。",
+    "BULK_PRICE_ROUNDING_HINT": "按百分比计算后再取整到友好步长。默认取最近的一角（2.70 / 3.10）。",
     "BULK_PRICE_ONLY_FILTERED": "仅当前筛选中的产品（{{count}}）",
     "BULK_PRICE_PREVIEW": "预览",
     "BULK_PRICE_SUMMARY": "{{total}} 个中有 {{changed}} 个将变更（{{skipped}} 个不变或跳过）。",
@@ -1089,7 +1089,8 @@
     "BULK_PRICE_NEW": "新价",
     "BULK_PRICE_CONFIRM": "应用到 {{count}} 个产品",
     "BULK_PRICE_CONFIRMING": "正在应用…",
-    "BULK_PRICE_SUCCESS": "已更新 {{updated}} 个价格（{{skipped}} 个未变）。"
+    "BULK_PRICE_SUCCESS": "已更新 {{updated}} 个价格（{{skipped}} 个未变）。",
+    "BULK_PRICE_ROUNDING_10": "取最近的一角（如 2.70 / 3.10 / 21.10）"
   },
   "CATALOG": {
     "TITLE": "产品目录",

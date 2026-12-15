@@ -1133,7 +1133,7 @@
     "BULK_PRICE_ROUNDING_00": "Whole units (e.g. 4.00, 5.00)",
     "BULK_PRICE_ROUNDING_50": "Nearest 0.50",
     "BULK_PRICE_ROUNDING_NONE": "Exact cents (no charm ending)",
-    "BULK_PRICE_ROUNDING_HINT": "After the percent change, round to a menu-friendly ending so 5.01 becomes 4.95 or 5.95.",
+    "BULK_PRICE_ROUNDING_HINT": "After the percent change, round to a menu-friendly step. Default is nearest ten cents (2.70, 3.10).",
     "BULK_PRICE_ONLY_FILTERED": "Only products in the current filter ({{count}})",
     "BULK_PRICE_PREVIEW": "Preview",
     "BULK_PRICE_SUMMARY": "{{changed}} of {{total}} will change ({{skipped}} unchanged or skipped).",
@@ -1141,7 +1141,8 @@
     "BULK_PRICE_NEW": "New",
     "BULK_PRICE_CONFIRM": "Apply to {{count}} products",
     "BULK_PRICE_CONFIRMING": "Applying…",
-    "BULK_PRICE_SUCCESS": "Updated {{updated}} prices ({{skipped}} unchanged)."
+    "BULK_PRICE_SUCCESS": "Updated {{updated}} prices ({{skipped}} unchanged).",
+    "BULK_PRICE_ROUNDING_10": "Nearest ten cents (e.g. 2.70, 3.10, 21.10)"
   },
   "CATALOG": {
     "TITLE": "Product Catalog",

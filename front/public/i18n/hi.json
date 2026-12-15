@@ -1081,7 +1081,7 @@
     "BULK_PRICE_ROUNDING_00": "पूर्ण इकाइयाँ (जैसे 4.00 / 5.00)",
     "BULK_PRICE_ROUNDING_50": "निकटतम 0.50",
     "BULK_PRICE_ROUNDING_NONE": "सटीक सेंट (बिना विशेष अंत)",
-    "BULK_PRICE_ROUNDING_HINT": "प्रतिशत के बाद मेनू-अनुकूल अंत पर राउंड करें ताकि 5.01 → 4.95 या 5.95 हो।",
+    "BULK_PRICE_ROUNDING_HINT": "प्रतिशत के बाद मेनू-अनुकूल चरण पर राउंड करें। डिफ़ॉल्ट: दस सेंट (2.70 / 3.10)।",
     "BULK_PRICE_ONLY_FILTERED": "केवल वर्तमान फ़िल्टर के उत्पाद ({{count}})",
     "BULK_PRICE_PREVIEW": "पूर्वावलोकन",
     "BULK_PRICE_SUMMARY": "{{total}} में से {{changed}} बदलेंगे ({{skipped}} अपरिवर्तित या छोड़े गए).",
@@ -1089,7 +1089,8 @@
     "BULK_PRICE_NEW": "नया",
     "BULK_PRICE_CONFIRM": "{{count}} उत्पादों पर लागू करें",
     "BULK_PRICE_CONFIRMING": "लागू हो रहा है…",
-    "BULK_PRICE_SUCCESS": "{{updated}} कीमतें अपडेट ({{skipped}} अपरिवर्तित)."
+    "BULK_PRICE_SUCCESS": "{{updated}} कीमतें अपडेट ({{skipped}} अपरिवर्तित).",
+    "BULK_PRICE_ROUNDING_10": "निकटतम दस सेंट (जैसे 2.70 / 3.10 / 21.10)"
   },
   "CATALOG": {
     "TITLE": "उत्पाद कैटलॉग",

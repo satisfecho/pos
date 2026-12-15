@@ -938,7 +938,7 @@
     "BULK_PRICE_ROUNDING_00": "Unidades enteras (p. ej. 4,00 / 5,00)",
     "BULK_PRICE_ROUNDING_50": "Más cercano a 0,50",
     "BULK_PRICE_ROUNDING_NONE": "Céntimos exactos (sin final especial)",
-    "BULK_PRICE_ROUNDING_HINT": "Tras el porcentaje, redondea a un final cómodo para el menú: 5,01 pasa a 4,95 o 5,95.",
+    "BULK_PRICE_ROUNDING_HINT": "Tras el porcentaje, redondea a un paso cómodo para el menú. Por defecto: 10 céntimos (2,70 / 3,10).",
     "BULK_PRICE_ONLY_FILTERED": "Solo productos del filtro actual ({{count}})",
     "BULK_PRICE_PREVIEW": "Vista previa",
     "BULK_PRICE_SUMMARY": "{{changed}} de {{total}} cambiarán ({{skipped}} sin cambio o omitidos).",
@@ -946,7 +946,8 @@
     "BULK_PRICE_NEW": "Nuevo",
     "BULK_PRICE_CONFIRM": "Aplicar a {{count}} productos",
     "BULK_PRICE_CONFIRMING": "Aplicando…",
-    "BULK_PRICE_SUCCESS": "{{updated}} precios actualizados ({{skipped}} sin cambio)."
+    "BULK_PRICE_SUCCESS": "{{updated}} precios actualizados ({{skipped}} sin cambio).",
+    "BULK_PRICE_ROUNDING_10": "Más cercano a 10 céntimos (p. ej. 2,70 / 3,10 / 21,10)"
   },
   "CATALOG": {
     "TITLE": "Catálogo de productos",

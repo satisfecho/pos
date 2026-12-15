@@ -52,6 +52,7 @@ import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
               [(ngModel)]="rounding"
               (ngModelChange)="clearPreview()"
             >
+              <option value="step_10">{{ 'PRODUCTS.BULK_PRICE_ROUNDING_10' | translate }}</option>
               <option value="ending_95">{{ 'PRODUCTS.BULK_PRICE_ROUNDING_95' | translate }}</option>
               <option value="ending_99">{{ 'PRODUCTS.BULK_PRICE_ROUNDING_99' | translate }}</option>
               <option value="ending_00">{{ 'PRODUCTS.BULK_PRICE_ROUNDING_00' | translate }}</option>
@@ -149,7 +150,7 @@ export class ProductBulkPriceComponent {
   applied = output<ProductBulkPriceAdjustResult>();
 
   percent = 10;
-  rounding: ProductBulkPriceRounding = 'ending_95';
+  rounding: ProductBulkPriceRounding = 'step_10';
   onlyFiltered = false;
 
   loading = signal(false);
