@@ -8,8 +8,8 @@
 # MARKETING_VERIFY_NO_PLACEHOLDERS=1 fails the job if a manifest site is still a placeholder (often
 # expired Actions artifacts — refresh with scripts/refresh-expired-marketing-artifacts.sh).
 # CI rsync runs after git reset so bundles are not wiped (--delete removes dropped slugs).
-# Smoke test uses SMOKE_TEST_BASE_URL (default https://www.satisfecho.de) so SSL validates.
-# After basic smoke, SEO production acceptance (#513) hits apex + www and fails the deploy on critical SEO regressions.
+# Smoke test uses SMOKE_TEST_BASE_URL (default https://satisfecho.de apex). www → apex 301;
+# landing/health curls use -L so a www base still passes. SEO step still hits apex + www.
 
 name: Deploy to amvara9
 
@@ -130,15 +130,15 @@ jobs:
 
       - name: Smoke test (landing, version, API health)
         env:
-          SMOKE_TEST_BASE_URL: ${{ vars.SMOKE_TEST_BASE_URL || 'https://www.satisfecho.de' }}
+          SMOKE_TEST_BASE_URL: ${{ vars.SMOKE_TEST_BASE_URL || 'https://satisfecho.de' }}
         run: |
           BASE="${SMOKE_TEST_BASE_URL}"
-          # Locale SEO redirects `/` → `/en/` (302). Probe a 200 path; follow redirects for HTML.
+          # Probe /en/ (locale). Follow redirects (-L) so www→apex 301 still counts as success.
           echo "Smoke test: $BASE/en/ (landing), version in footer, $BASE/api/health"
           LANDING_OK=""
           for attempt in 1 2 3 4 5 6; do
             echo "Landing HTTP check attempt ${attempt}/6..."
-            if curl -sf -o /dev/null -w "%{http_code}" "$BASE/en/" | grep -q 200; then
+            if curl -sfL -o /dev/null -w "%{http_code}" "$BASE/en/" | grep -q 200; then
               LANDING_OK=1
               break
             fi
@@ -169,7 +169,7 @@ jobs:
           HEALTH_OK=""
           for attempt in 1 2 3 4 5 6; do
             echo "API health attempt ${attempt}/6..."
-            if curl -sf -o /dev/null -w "%{http_code}" "$BASE/api/health" | grep -q 200; then
+            if curl -sfL -o /dev/null -w "%{http_code}" "$BASE/api/health" | grep -q 200; then
               HEALTH_OK=1
               break
             fi

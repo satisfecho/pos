@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.119] - 2026-12-15
+
+### Fixed
+
+- **Deploy smoke uses apex + follows redirects:** Default `SMOKE_TEST_BASE_URL` is `https://satisfecho.de`; landing/health curls use `-L` so www→apex 301 no longer fails the job after canonical-host redirect.
+
 ## [2.3.118] - 2026-12-15
 
 ### Fixed
