@@ -43,6 +43,7 @@ DEMO_PRODUCTS = [
     ("Pozole", 1800, "Main Course", "hominy, pork or chicken, chiles, oregano"),
     # Beverages
     ("Coca Cola", 300, "Beverages", None),
+    ("Coca Cola Zero", 300, "Beverages", None),
     ("Tecate Roja", 400, "Beverages", None),
     ("Tecate Light", 400, "Beverages", None),
     ("Water", 0, "Beverages", None),

@@ -8,6 +8,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.127] - 2026-12-15
+
+### Added
+
+- **Demo product Coca Cola Zero** on tenant 1, with Commons stand-in photo in the demo image pack.
+
+### Changed
+
+- **Demo Coca Cola photo** replaced with a sharper Commons glass-of-cola image; credits updated.
+
+### Fixed
+
+- **Products list empty thumbs for demo dishes:** Re-run cleanup removes seed-like Mexican demo rows from non-demo tenants (restaurant groups were mixing those with tenant 1).
+
 ## [2.3.126] - 2026-12-15
 
 ### Fixed

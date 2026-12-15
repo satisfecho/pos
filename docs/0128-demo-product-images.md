@@ -24,5 +24,6 @@ Credits and licence lines: `back/seed-assets/demo-product-images/CREDITS.md`.
 ## Notes
 
 - Cola and Tecate rows use **generic** drink photos (not brand packaging).
+- Demo tenant is **tenant 1** only. Non-demo tenants that still have seed-like Mexican demo rows (no image, same price/category) are removed by `seed_demo_products` cleanup. If a restaurant group shares products with tenant 1, those polluted rows can make `/products` look like photos are missing - re-run `python -m app.seeds.seed_demo_products`.
 - Pizza/wine/beer **catalog** images stay on the offline-first path in `docs/0127-catalog-seed-images-offline.md`.
 - Do not scrape random web photos; stick to Commons (or Unsplash/Pexels) with a credits file.

@@ -34,6 +34,7 @@ DEMO_PRODUCT_IMAGES: dict[str, str] = {
     "Mole Poblano": "mole-poblano.jpg",
     "Pozole": "pozole.jpg",
     "Coca Cola": "coca-cola.jpg",
+    "Coca Cola Zero": "coca-cola-zero.jpg",
     "Tecate Roja": "tecate-roja.jpg",
     "Tecate Light": "tecate-light.jpg",
     "Water": "water.jpg",
