@@ -19,6 +19,7 @@ from sqlalchemy import exists, or_
 from sqlmodel import Session, select
 
 from . import models, security
+from . import order_payment_service as order_pay_svc
 from . import promo_service as promo_svc
 from . import table_cart as table_cart_svc
 from .api_errors import api_error_payload
@@ -29,6 +30,7 @@ from .kitchen_stations_util import initial_order_item_status, product_skips_kitc
 from .language_service import get_requested_language as _get_requested_language
 from .line_modifiers import line_modifiers_equal, validate_and_normalize_line_modifiers
 from .messages import get_message
+from .order_discounts import order_level_discount_cents
 from .order_notes import normalize_order_note, order_notes_equal
 from .product_customization import (
     choice_options_is_multi,
@@ -101,6 +103,13 @@ def recompute_order_status_preserving_payment(order, items) -> None:
     from app.main import recompute_order_status_preserving_payment as _fn
 
     return _fn(order, items)
+
+
+def compute_order_status_from_items(items):
+    """Lazy import: lives in main to avoid circular imports (same as courier_routes)."""
+    from app.main import compute_order_status_from_items as _fn
+
+    return _fn(items)
 
 
 def _pin_limits():

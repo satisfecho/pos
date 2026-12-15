@@ -437,6 +437,9 @@ export class MenuComponent implements OnInit, OnDestroy {
 
           // Store new active_order_id
           localStorage.setItem(`active_order_${this.tableToken}`, currentOrderId);
+          // ngOnInit may have already fetched orders; reload after session reset.
+          this.loadStoredOrders();
+          this.loadOrderHistory();
         } else if (currentOrderId) {
           // Same session -- restore stored PIN
           localStorage.setItem(`active_order_${this.tableToken}`, currentOrderId);

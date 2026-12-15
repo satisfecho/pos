@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.137] - 2026-12-15
+
+### Fixed
+
+- **Guest menu current order 500:** Restored missing imports in `public_menu_routes` so `GET /menu/{token}/order` returns the active table order again (regression from the #634 extract). Also reload orders after a table session reset on the menu page.
+
 ## [2.3.136] - 2026-12-15
 
 ### Changed
