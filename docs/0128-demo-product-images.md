@@ -21,6 +21,18 @@ FORCE=1 docker compose exec back python -m app.seeds.seed_demo_product_images
 
 Credits and licence lines: `back/seed-assets/demo-product-images/CREDITS.md`.
 
+## Full tenant 1 pack
+
+To save **all** current tenant 1 products (including pizzas, wine, subcategories, and images) into a restore pack:
+
+```bash
+docker compose exec back python -m app.seeds.export_demo_tenant_products
+# restore later:
+docker compose exec back python -m app.seeds.seed_demo_tenant_from_pack
+```
+
+Pack path: `back/seed-assets/demo-tenant-products/` (`products.json` + `images/`).
+
 ## Notes
 
 - Cola and Tecate rows use **Commons photos of real cans/bottles** (trademarks remain with brand owners; see `CREDITS.md`).

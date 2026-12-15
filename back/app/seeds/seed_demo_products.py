@@ -48,6 +48,7 @@ DEMO_PRODUCTS = [
     ("Tecate Light", 400, "Beverages", None),
     ("Water", 0, "Beverages", None),
     ("Coffee", 250, "Beverages", None),
+    ("Café americano", 250, "Beverages", None),
 ]
 
 DEMO_PRODUCT_NAMES = [name for name, *_ in DEMO_PRODUCTS]

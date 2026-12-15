@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.130] - 2026-12-15
+
+### Added
+
+- **Demo tenant product pack:** Export/restore all tenant 1 products + images via `export_demo_tenant_products` / `seed_demo_tenant_from_pack` (`back/seed-assets/demo-tenant-products/`).
+
 ## [2.3.129] - 2026-12-15
 
 ### Changed
