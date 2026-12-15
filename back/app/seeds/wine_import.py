@@ -15,28 +15,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
-from uuid import uuid4
-
 try:
     import requests
-    from PIL import Image
-    from io import BytesIO
 except ImportError:
-    print("Error: 'requests' and 'Pillow' libraries are required. Install with: pip install requests Pillow")
+    print("Error: 'requests' library is required. Install with: pip install requests")
     sys.exit(1)
 
 from sqlmodel import Session, select
 from app.db import engine
 from app.models import Provider, ProductCatalog, ProviderProduct
+from app.seeds.catalog_image_store import UPLOADS_DIR, resolve_catalog_image
 
 
 # API configuration from the curl commands
 API_BASE_URL = "https://tusumiller.isumi.es"
 API_ENDPOINT = f"{API_BASE_URL}/jsonsearch"
 IMAGE_BASE_URL = "https://cartas.wineissocial.com/uploads/products/medium"
-
-# Uploads directory (relative to back directory)
-UPLOADS_DIR = Path(__file__).parent.parent.parent / "uploads"
 
 # Headers and cookies from the curl command
 HEADERS = {
@@ -460,23 +454,15 @@ def fetch_wine_detail_page(product_id: str, item_id: str | None = None) -> dict[
 def download_and_store_image(
     image_url: str,
     provider_id: int,
-    product_number: str | None = None
+    product_number: str | None = None,
+    *,
+    existing_filename: str | None = None,
+    product_label: str | None = None,
 ) -> str | None:
-    """
-    Download image from URL and store it locally.
-    
-    Args:
-        image_url: URL of the image to download
-        provider_id: ID of the provider
-        product_number: Product number for filename (optional, uses UUID if not provided)
-        
-    Returns:
-        Local filename if successful, None otherwise
-    """
-    if not image_url:
+    """Resolve catalog image: local file / seed-assets first, then HTTP."""
+    if not image_url and not existing_filename and not product_number:
         return None
-    
-    # Get provider to access token first
+
     with Session(engine) as session:
         provider = session.exec(select(Provider).where(Provider.id == provider_id)).first()
         if not provider:
@@ -486,81 +472,14 @@ def download_and_store_image(
             print(f"  Error: Provider {provider_id} has no token")
             return None
         provider_token = provider.token
-    
-    try:
-        # Download image (identify client; some hosts expect a real User-Agent)
-        headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; POS-System/1.0; +https://github.com/satisfecho/pos)"
-        }
-        response = requests.get(image_url, headers=headers, timeout=30, stream=True)
-        response.raise_for_status()
-        
-        # Check content type
-        content_type = response.headers.get("content-type", "")
-        if not content_type.startswith("image/"):
-            print(f"  Warning: {image_url} is not an image (content-type: {content_type})")
-            return None
-        
-        # Read image data
-        image_data = response.content
-        
-        # Optimize image if possible
-        try:
-            image = Image.open(BytesIO(image_data))
-            # Convert to RGB if needed
-            if image.mode in ("RGBA", "LA", "P"):
-                background = Image.new("RGB", image.size, (255, 255, 255))
-                if image.mode == "P":
-                    image = image.convert("RGBA")
-                background.paste(image, mask=image.split()[-1] if image.mode == "RGBA" else None)
-                image = background
-            elif image.mode not in ("RGB", "L"):
-                image = image.convert("RGB")
-            
-            # Resize if too large (max 1920x1920)
-            max_size = 1920
-            if image.width > max_size or image.height > max_size:
-                image.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
-            
-            # Save as optimized JPEG
-            output = BytesIO()
-            image.save(output, format="JPEG", quality=85, optimize=True)
-            image_data = output.getvalue()
-            ext = ".jpg"
-        except Exception as e:
-            # If optimization fails, use original
-            print(f"  Warning: Could not optimize image: {e}")
-            # Determine extension from URL or content type
-            if image_url.endswith(".png"):
-                ext = ".png"
-            elif image_url.endswith(".webp"):
-                ext = ".webp"
-            else:
-                ext = ".jpg"
-        
-        # Create provider upload directory using token instead of ID
-        provider_dir = UPLOADS_DIR / "providers" / provider_token / "products"
-        provider_dir.mkdir(parents=True, exist_ok=True)
-        
-        # Generate filename
-        if product_number:
-            # Use product number as base, but ensure uniqueness
-            filename = f"{product_number}{ext}"
-            # Check if file exists, if so add UUID
-            if (provider_dir / filename).exists():
-                filename = f"{product_number}_{uuid4().hex[:8]}{ext}"
-        else:
-            filename = f"{uuid4()}{ext}"
-        
-        # Save file
-        file_path = provider_dir / filename
-        file_path.write_bytes(image_data)
-        
-        return filename
-        
-    except Exception as e:
-        print(f"  Error downloading image from {image_url}: {e}")
-        return None
+
+    return resolve_catalog_image(
+        image_url=image_url,
+        provider_token=provider_token,
+        product_number=product_number,
+        existing_filename=existing_filename,
+        product_label=product_label,
+    )
 
 
 def get_or_create_provider(session: Session, provider_name: str) -> Provider:
@@ -836,21 +755,18 @@ def import_wines(clear_existing: bool = False) -> dict[str, int]:
                 )
             ).first()
             
-            # Download and store image if URL is available
+            # Prefer local image / seed-assets; download only when missing
             image_filename = None
-            if wine_data.get("image_url"):
-                product_number = wine_data.get("image_product_number")
-                print(f"  Downloading image for {wine_data['name']}...", end=" ")
+            product_number = wine_data.get("image_product_number")
+            if wine_data.get("image_url") or (existing and existing.image_filename) or product_number:
                 image_filename = download_and_store_image(
-                    wine_data["image_url"],
+                    wine_data.get("image_url") or "",
                     provider.id,
-                    product_number
+                    product_number,
+                    existing_filename=existing.image_filename if existing else None,
+                    product_label=wine_data.get("name"),
                 )
-                if image_filename:
-                    print(f"✓ Saved as {image_filename}")
-                else:
-                    print("✗ Failed")
-            
+
             if existing:
                 # Update existing provider product
                 updated = False

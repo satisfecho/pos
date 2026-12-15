@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Catalog seed images offline-first:** Wine import reuses local/provider files and optional `back/seed-assets/catalog-images/` before HTTP; caches 404 URLs; `SEED_CATALOG_IMAGES=local` skips downloads (`docs/0127-catalog-seed-images-offline.md`).
+
 ## [2.3.122] - 2026-12-15
 
 ### Fixed
