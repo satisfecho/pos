@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.126] - 2026-12-15
+
+### Fixed
+
+- **Products inline category/subcategory select:** Choosing a value no longer closes the dropdown immediately (blur was saving and ending edit before `change` applied).
+
 ## [2.3.125] - 2026-12-15
 
 ### Changed
