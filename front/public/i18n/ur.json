@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "ہم درخواست مکمل نہ کر سکے۔ براہ کرم دوبارہ کوشش کریں۔",
     "ENTER_FULLSCREEN": "پوری اسکرین",
     "EXIT_FULLSCREEN": "پوری اسکرین سے باہر",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "فائل {{maxMb}} MB سے چھوٹی ہونی چاہیے۔",
     "EMAIL": "Email",
     "CONTINUE": "Continue"

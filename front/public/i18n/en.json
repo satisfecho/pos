@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "We could not complete the request. Please try again.",
     "ENTER_FULLSCREEN": "Full screen",
     "EXIT_FULLSCREEN": "Exit full screen",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "File must be smaller than {{maxMb}} MB.",
     "EMAIL": "Email",
     "CONTINUE": "Continue"

@@ -393,9 +393,54 @@ async function main() {
     }
     console.log('   OK: One restaurant card titled', JSON.stringify(expectedDemoName));
 
+    console.log('1c. Branded demo QR (centre logo + powered by)...');
+    await page.evaluate(() => document.querySelector('#demo')?.scrollIntoView());
+    await page.waitForSelector('[data-testid="landing-tenant-card"] [data-testid="branded-qr"] canvas', {
+      timeout: 15000,
+    });
+    const brandedQr = await page.evaluate(() => {
+      const card = document.querySelector('[data-testid="landing-tenant-card"]');
+      const branded = card?.querySelector('[data-testid="branded-qr"]');
+      const powered =
+        branded?.querySelector('[data-testid="branded-qr-powered"]')?.textContent?.trim() || '';
+      const canvas = branded?.querySelector('canvas');
+      let centreLight = false;
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const x = Math.floor(canvas.width / 2);
+          const y = Math.floor(canvas.height / 2);
+          const d = ctx.getImageData(x, y, 1, 1).data;
+          centreLight = d[0] > 200 && d[1] > 200 && d[2] > 200;
+        }
+      }
+      return {
+        hasBranded: !!branded,
+        powered,
+        canvasW: canvas?.width || 0,
+        centreLight,
+      };
+    });
+    if (!brandedQr.hasBranded || !brandedQr.canvasW) {
+      console.log('   FAIL: Branded QR canvas missing on landing demo card', brandedQr);
+      await browser.close();
+      process.exit(1);
+    }
+    if (!/satisfecho\.de/i.test(brandedQr.powered)) {
+      console.log('   FAIL: powered-by label missing satisfecho.de:', JSON.stringify(brandedQr.powered));
+      await browser.close();
+      process.exit(1);
+    }
+    if (!brandedQr.centreLight) {
+      console.log('   FAIL: QR centre is not light (logo white pad missing)', brandedQr);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   OK: Branded QR with logo pad and', JSON.stringify(brandedQr.powered));
+
     if (!hasLoginCreds) {
       await browser.close();
-      console.log('\n>>> RESULT: Landing page shows version and demo restaurant card.');
+      console.log('\n>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.');
       process.exit(0);
     }
 

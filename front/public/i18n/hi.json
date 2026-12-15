@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।",
     "ENTER_FULLSCREEN": "पूर्ण स्क्रीन",
     "EXIT_FULLSCREEN": "पूर्ण स्क्रीन से बाहर निकलें",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "फ़ाइल {{maxMb}} MB से छोटी होनी चाहिए।",
     "EMAIL": "Email",
     "CONTINUE": "Continue"

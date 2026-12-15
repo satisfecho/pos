@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "无法完成请求，请重试。",
     "ENTER_FULLSCREEN": "全屏",
     "EXIT_FULLSCREEN": "退出全屏",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "文件必须小于 {{maxMb}} MB。",
     "EMAIL": "Email",
     "CONTINUE": "Continue"

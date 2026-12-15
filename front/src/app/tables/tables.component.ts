@@ -1,7 +1,6 @@
 import { afterNextRender, Component, DestroyRef, effect, HostListener, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { QRCodeComponent } from 'angularx-qrcode';
 import { ApiService, Table, TenantSettings, Floor, TableActivateResponse, User } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
@@ -14,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
 import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
+import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
 import { findNonOverlappingDefaultPosition } from './table-floor-layout.util';
 import { formatActivatedAtTime, formatElapsedActiveDuration } from './table-active-duration.util';
 import {
@@ -46,7 +46,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 @Component({
   selector: 'app-tables',
   standalone: true,
-  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
+  imports: [CommonModule, FormsModule, BrandedQrCodeComponent, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>
@@ -673,7 +673,12 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                       }
                     </div>
                     <div class="qr-code-wrapper">
-                      <qrcode [qrdata]="getMenuUrl(table)" [width]="compact ? 96 : 180" [errorCorrectionLevel]="'M'" cssClass="qr-code"></qrcode>
+                      <app-branded-qr-code
+                        [qrdata]="getMenuUrl(table)"
+                        [width]="compact ? 96 : 180"
+                        cssClass="qr-code"
+                        [ariaLabel]="'TABLES.QR_SCAN_HINT' | translate"
+                      ></app-branded-qr-code>
                     </div>
                     <div class="qr-footer">
                       <div class="qr-scan-hint">{{ 'TABLES.QR_SCAN_HINT' | translate }}</div>
@@ -1198,7 +1203,12 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
       font-weight: 600;
       color: #222;
     }
-    .qr-code-wrapper { display: flex; justify-content: center; margin: var(--space-3) 0; }
+    .qr-code-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: var(--space-3) 0;
+    }
     .qr-footer { text-align: center; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
     .qr-scan-hint {
       font-size: 0.75rem;

@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "Заявката не можа да бъде завършена. Моля, опитайте отново.",
     "ENTER_FULLSCREEN": "Цял екран",
     "EXIT_FULLSCREEN": "Изход от цял екран",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "Файлът трябва да е по-малък от {{maxMb}} MB.",
     "EMAIL": "Email",
     "CONTINUE": "Continue"

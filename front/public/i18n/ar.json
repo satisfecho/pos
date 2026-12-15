@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "تعذر إتمام الطلب. يرجى المحاولة مرة أخرى.",
     "ENTER_FULLSCREEN": "ملء الشاشة",
     "EXIT_FULLSCREEN": "الخروج من ملء الشاشة",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "يجب ألا يتجاوز حجم الملف {{maxMb}} ميغابايت.",
     "EMAIL": "البريد الإلكتروني",
     "CONTINUE": "Continue"

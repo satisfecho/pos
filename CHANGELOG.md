@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Daily demo reset fills missing products:** `reset_demo_data` now runs `seed_demo_products` so tenant 1 cannot stay missing names such as Coca Cola Zero after catalog drift.
 
+## [2.3.133] - 2026-12-15
+
+### Changed
+
+- **Branded guest QR codes:** Table, landing, signup, and feedback QRs show the Satisfecho mark in the centre and a tight vertical **powered by satisfecho.de** label. Smoke: `npm run test:tables-qr-labels`.
+
 ## [2.3.132] - 2026-12-15
 
 ### Changed

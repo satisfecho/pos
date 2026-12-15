@@ -111,10 +111,26 @@ async function main() {
       const hosts = cards
         .map((c) => c.querySelector('[data-testid="qr-platform-host"]')?.textContent?.trim() || '')
         .filter(Boolean);
-      return { cardCount: cards.length, labels, hosts };
+      const branded = cards.filter((c) => c.querySelector('[data-testid="branded-qr"]')).length;
+      const powered = cards
+        .map((c) => c.querySelector('[data-testid="branded-qr-powered"]')?.textContent?.trim() || '')
+        .filter(Boolean);
+      const canvases = cards.filter((c) => c.querySelector('[data-testid="branded-qr"] canvas')).length;
+      return { cardCount: cards.length, labels, hosts, branded, powered, canvases };
     });
 
-    console.log('QR cards:', result.cardCount, 'labels:', result.labels.slice(0, 5), 'hosts:', [...new Set(result.hosts)]);
+    console.log(
+      'QR cards:',
+      result.cardCount,
+      'labels:',
+      result.labels.slice(0, 5),
+      'hosts:',
+      [...new Set(result.hosts)],
+      'branded:',
+      result.branded,
+      'canvases:',
+      result.canvases,
+    );
 
     if (result.cardCount < 2) {
       throw new Error(`Expected at least 2 QR cards, got ${result.cardCount}`);
@@ -128,8 +144,16 @@ async function main() {
         `Platform host mismatch: expected ${expectedHost}, got ${JSON.stringify(result.hosts)}`,
       );
     }
+    if (result.branded < 2 || result.canvases < 2) {
+      throw new Error(
+        `Expected branded QR canvases on cards: branded=${result.branded} canvases=${result.canvases}`,
+      );
+    }
+    if (!result.powered.length || result.powered.some((t) => !/satisfecho\.de/i.test(t))) {
+      throw new Error(`Expected powered-by satisfecho.de labels, got ${JSON.stringify(result.powered)}`);
+    }
 
-    console.log('OK: table QR labels distinct and platform host matches', expectedHost);
+    console.log('OK: table QR labels, branded logo QR, powered-by, and platform host match', expectedHost);
   } finally {
     await browser.close();
   }

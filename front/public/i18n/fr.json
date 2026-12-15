@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "Impossible de terminer la requête. Veuillez réessayer.",
     "ENTER_FULLSCREEN": "Plein écran",
     "EXIT_FULLSCREEN": "Quitter le plein écran",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "Le fichier doit être inférieur à {{maxMb}} Mo.",
     "EMAIL": "E-mail",
     "CONTINUE": "Continue"

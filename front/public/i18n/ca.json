@@ -39,6 +39,7 @@
     "API_REQUEST_FAILED": "No hem pogut completar la sol·licitud. Torneu-ho a provar.",
     "ENTER_FULLSCREEN": "Pantalla completa",
     "EXIT_FULLSCREEN": "Sortir de la pantalla completa",
+    "POWERED_BY_SATISFECHO": "powered by satisfecho.de",
     "IMAGE_FILE_TOO_LARGE": "El fitxer ha de ser més petit que {{maxMb}} MB.",
     "EMAIL": "Email",
     "CONTINUE": "Continue"
