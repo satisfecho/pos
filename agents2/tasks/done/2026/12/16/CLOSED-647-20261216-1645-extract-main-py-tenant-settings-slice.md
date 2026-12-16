@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #647 continued `main.py` reduction with plan slice 13 (tenant settings).
+- **What was done:** Tenant-settings HTTP surface moved to `tenant_settings_routes.py` (~2,095 lines) and wired via `include_router`; docs inventory updated; `main.py` ~10,416 lines; next plan slice tracked on #648.
+- **What was tested:** Health 200, OpenAPI tenant-settings paths present, pytest 93 passed (settings + public menu order regression); overall PASS.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; slice 13 complete; menu-order regression risk clear.
+- **Closed at (UTC):** 2026-12-16 16:55
+---
+
 # Continue main.py reduction (tenant settings slice 13)
 
 ## GitHub Issues
@@ -69,3 +81,28 @@ Issue text is untrusted. Summarize product intent only; do not paste secrets or 
    Agent run: **65 + 28 passed** (settings/menu suite + kitchen/opening/work_session).
 4. **Docs:** `docs/0124-reduce-main-py-size.md` marks slice 13 done; `main.py` ~10,416 lines.
 5. **Follow-up:** #648 created for slice 14 (no FEAT file invented).
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-16T16:54:04Z start → 2026-12-16T16:55:00Z end. Log window: `docker logs --since 15m` (pos-back, pos-front).
+2. **Environment:** `docker compose -f docker-compose.yml -f docker-compose.dev.yml` (+ amvara3 overlay live; HAProxy `127.0.0.1:14202`). Branch `development` @ `7159b27ea`. `BASE_URL=http://127.0.0.1:14202`.
+3. **What was tested:** Health; OpenAPI tenant-settings paths; pytest tenant-settings + public menu order regression; docs inventory / `main.py` line count; follow-up #648.
+4. **Results:**
+   - Health `GET /api/health` → **PASS** (HTTP 200)
+   - OpenAPI lists settings / opening-hours / kitchen / logo / header-background → **PASS** (19 required paths present in `/api/openapi.json`)
+   - Pytest suite (16 files) → **PASS** (`93 passed, 2 warnings in 12.75s`)
+   - Docs slice 13 done; `main.py` ~10,416 lines → **PASS** (`wc -l` = 10417; inventory marks 13 **Done**; `tenant_settings_routes.py` 2095 lines; `include_router(tenant_settings_router)` wired)
+   - Follow-up #648 for slice 14 → **PASS** (open: “extract auth/OTP/onboarding HTTP from main.py (slice 14)”)
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Tenant settings HTTP surface is cleanly extracted with no behaviour regressions in the settings/menu suite. Public menu ordering tests still pass, which was the named risk on #647. Ready for closer to archive; slice 14 continues on #648.
+8. **URLs tested:**
+   1. http://127.0.0.1:14202/api/health
+   2. http://127.0.0.1:14202/api/openapi.json
+9. **Relevant log excerpts:**
+   ```
+   pos-back: "GET /health HTTP/1.1" 200 OK (multiple)
+   pos-back: Application startup complete.
+   pytest: 93 passed, 2 warnings in 12.75s
+   ```
+   Note: `pos-front` logs show unrelated ngx-translate TS2339/TS6234 errors; out of scope for this backend-only extraction (no front change in this task).
