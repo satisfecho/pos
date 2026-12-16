@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.140] - 2026-12-16
+
+### Changed
+
+- **Tenant settings HTTP moved out of `main.py` (#647):** `/tenant/settings` (including custom-domain verify, test emails, clock-qr), opening-hours, kitchen display/stations, logo, and header-background now live in `tenant_settings_routes.py` with the same paths and auth. Continues the #601 size-reduction plan (slice 13); `main.py` is down to ~10,400 lines.
+
 ## [2.3.139] - 2026-12-16
 
 ### Changed
