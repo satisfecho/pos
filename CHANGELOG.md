@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.141] - 2026-12-16
+
+### Changed
+
+- **Auth / OTP / onboarding HTTP moved out of `main.py` (#648):** Register, login/token, OTP, password-reset, refresh, logout, captcha, `/users/me`, and onboarding-checklist now live in `auth_routes.py` with the same paths and auth. Continues the #601 size-reduction plan (slice 14); `main.py` is down to ~9,360 lines.
+
 ## [2.3.140] - 2026-12-16
 
 ### Changed
