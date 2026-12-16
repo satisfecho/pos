@@ -33,7 +33,7 @@
 
 ## 4. Technical Constraints & Notes
 - **Frontend:** Angular 22+, SSR disabled in dev
-- **Backend:** FastAPI, Python 3.12, SQLModel
+- **Backend:** FastAPI, Python 3.15, SQLModel
 - **Database:** PostgreSQL 18
 - **Key URLs:** Front: `http://localhost:4200 | 4202`, Backend: `http://localhost:8020`
 - **Test Scripts:** See front/scripts/ for relevant Puppeteer tests

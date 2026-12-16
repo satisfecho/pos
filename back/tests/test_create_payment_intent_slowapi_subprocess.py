@@ -41,15 +41,25 @@ def main() -> int:
         print("skip: no tenant 1")
         return 0
 
+    # Prefer Take Away / no-PIN table so live PIN-locked dine-in tables do not 403.
     table = session.exec(
         select(models.Table).where(
             models.Table.tenant_id == 1,
-            models.Table.is_active == True,  # noqa: E712
+            models.Table.name == "Take Away",
             models.Table.token != None,  # noqa: E711
         )
     ).first()
     if not table or not table.token:
-        print("skip: no active table with token")
+        table = session.exec(
+            select(models.Table).where(
+                models.Table.tenant_id == 1,
+                models.Table.is_active == True,  # noqa: E712
+                models.Table.token != None,  # noqa: E711
+                models.Table.order_pin == None,  # noqa: E711
+            )
+        ).first()
+    if not table or not table.token:
+        print("skip: no active table with token (and no PIN-free table)")
         return 0
 
     product = session.exec(

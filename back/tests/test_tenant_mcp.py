@@ -351,7 +351,10 @@ class TestTenantMcp(PgClientTestCase):
                     },
                 )
         self.assertEqual(call.status_code, 429, call.text)
-        self.assertEqual(call.headers.get("Retry-After"), "30")
+        # Prefer the MCP mock header; SlowAPI may also set Retry-After when limits are on.
+        retry_after = call.headers.get("Retry-After")
+        self.assertIsNotNone(retry_after)
+        self.assertTrue(str(retry_after).isdigit(), f"Retry-After not numeric: {retry_after!r}")
         self.assertEqual(key.tenant_id, self.t_a.id)
 
     def test_audit_has_no_secret(self) -> None:

@@ -23,6 +23,7 @@ from . import order_payment_service as order_pay_svc
 from . import promo_service as promo_svc
 from . import table_cart as table_cart_svc
 from .api_errors import api_error_payload
+from .contact_validation import normalize_email_address
 from .course_pacing import line_pacing_fields
 from .db import get_session
 from .inventory_service import deduct_inventory_for_order

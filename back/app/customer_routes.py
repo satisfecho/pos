@@ -265,7 +265,8 @@ def customer_verify_email(
     token: str = Query(..., min_length=8, max_length=128),
     lang: str = Depends(_requested_language),
     session: Session = Depends(get_session),
-) -> dict:
+) -> JSONResponse:
+    # JSONResponse so SlowAPI can inject rate-limit headers (plain dict → 500).
     th = _token_hash(token)
     customer = session.exec(
         select(models.Customer).where(models.Customer.email_verification_token_hash == th)
@@ -289,7 +290,9 @@ def customer_verify_email(
     customer.updated_at = datetime.now(timezone.utc)
     session.add(customer)
     session.commit()
-    return {"status": "ok", "email": customer.email, "email_verified": True}
+    return JSONResponse(
+        content={"status": "ok", "email": customer.email, "email_verified": True}
+    )
 
 
 @router.post("/resend-verification")
@@ -299,20 +302,21 @@ async def customer_resend_verification(
     body: models.CustomerResendVerification,
     lang: str = Depends(_requested_language),
     session: Session = Depends(get_session),
-) -> dict:
+) -> JSONResponse:
     """Always return ok to avoid email enumeration; send only when account is unverified."""
+    # JSONResponse so SlowAPI can inject rate-limit headers (plain dict → 500).
     msg = get_message("customer_verification_resent", lang)
     try:
         email = normalize_email_address(body.email)
     except ValueError:
-        return {"status": "ok", "message": msg}
+        return JSONResponse(content={"status": "ok", "message": msg})
 
     customer = session.exec(
         select(models.Customer).where(models.Customer.email == email)
     ).first()
     if customer and not customer.email_verified:
         await _issue_and_send_verification(customer, session, lang)
-    return {"status": "ok", "message": msg}
+    return JSONResponse(content={"status": "ok", "message": msg})
 
 
 def _fiscal_mode(tenant: models.Tenant) -> str:

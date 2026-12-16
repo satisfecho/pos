@@ -18,7 +18,7 @@ Keep the Dependabot PR queue **empty**. Routine product work does **not** use PR
 | Author filter | Dependabot only; ignore human PRs |
 | Cap | Local: 1 merge/cycle. Cursor: fix stuck conflicts / red CI / stuck majors (max 3 PRs touched) |
 | Stuck majors wake cursor | When open PRs remain and **no** safe merge candidate, preflight sets daily `needs_cursor` (`AGENT_017_CURSOR_ON_STUCK=1`, default). Interval uses last **CURSOR** stamp only - LOCAL steward lines must not reset it |
-| Remaining queue (2026-12-15) | All open Dependabot PRs are **majors** (Node 26, Python 3.15, AG Grid 37, puppeteer 26, jasmine 7, @types/node 26, ngx-translate 18). Auto-merge will **not** clear them; need coordinated exact-pin upgrades then close PRs |
+| Remaining queue (2026-12-16) | Open Dependabot majors: Node 26, AG Grid 37, puppeteer 26, jasmine 7, @types/node 26, ngx-translate 18. **Python 3.15 (#636) landed on `development`** and the Dependabot PR was closed. Auto-merge will **not** clear the rest; need coordinated exact-pin upgrades then close PRs |
 | Lone peer majors stay red | `#638` http-loader 18 needs core >=18; `#617` community 37 needs matching `ag-grid-angular`. Comment human-review; do **not** rebase-spam or merge. Land matched pins on `development`, then close |
 | Promote stamps | 017 `last-scan.json` / `last-actions.json` are promote allowlisted so step **009** is not blocked by steward dirt (bug found 2026-12-15) |
 

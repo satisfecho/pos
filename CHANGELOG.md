@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.138] - 2026-12-16
+
+### Changed
+
+- **Backend Python 3.15:** Backend Docker image and security-audit workflow use `python:3.15-slim` (closes Dependabot #636).
+
+### Fixed
+
+- **Customer email verify under rate limits:** `GET /customer/verify-email` and resend return `JSONResponse` so SlowAPI can inject headers without HTTP 500.
+- **Pytest rate-limit isolation:** Restored `back/tests/conftest.py` so the suite loads with `RATE_LIMIT_ENABLED=false`.
+
 ## [2.3.137] - 2026-12-15
 
 ### Fixed
