@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ConnectivityService } from '../services/connectivity.service';
 import {
   OfflineOrderQueueService,
@@ -14,7 +14,7 @@ import { ApiService } from '../services/api.service';
 @Component({
   selector: 'app-offline-cash-sale',
   standalone: true,
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <section class="offline-cash" [class.offline-cash--warn]="!connectivity.isOnline()">
       <div class="offline-cash-head">

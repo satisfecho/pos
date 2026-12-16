@@ -15,7 +15,7 @@ import { EMPTY, forkJoin, from, Observable, of } from 'rxjs';
 import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { Html5Qrcode } from 'html5-qrcode';
 import { SidebarComponent } from '../shared/sidebar.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import {
   ApiService,
   ClockQrStatus,
@@ -30,7 +30,7 @@ const MY_SHIFT_QR_READER_ID = 'my-shift-qr-reader';
 @Component({
   selector: 'app-my-shift',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, TranslateModule],
+  imports: [CommonModule, SidebarComponent, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       <div class="my-shift-page" data-testid="my-shift-page">

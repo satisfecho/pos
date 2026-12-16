@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, type TenantSummary, type User } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
@@ -21,7 +21,7 @@ import {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, TranslateModule, LanguagePickerComponent, LegalLinksComponent, LoginCaptchaFieldsComponent],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, TranslatePipe, TranslateDirective, LanguagePickerComponent, LegalLinksComponent, LoginCaptchaFieldsComponent],
   template: `
     <div class="auth-page">
       <div class="auth-card">

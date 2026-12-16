@@ -2,7 +2,7 @@ import { Component, inject, OnDestroy, OnInit, computed, signal, viewChild, Chan
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent } from '../shared/sidebar.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { PermissionService } from '../services/permission.service';
 import {
   ApiService,
@@ -16,7 +16,7 @@ import {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, RouterLink, TranslateModule],
+  imports: [CommonModule, SidebarComponent, RouterLink, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
         <div class="page-header">

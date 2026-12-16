@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import {
   ApiService,
@@ -136,7 +136,7 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
     SidebarComponent,
     StaffPosPageHeaderComponent,
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     FormsModule,
     WaiterFloorServiceRunComponent,
     OrderPaymentModalComponent,

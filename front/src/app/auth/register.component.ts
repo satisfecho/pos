@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { signupEmailValidator } from '../shared/contact-validators';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
@@ -37,7 +37,7 @@ const STARTER_DEFAULTS: StarterProductState[] = [
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     LanguagePickerComponent,
     LegalLinksComponent,
     BrandedQrCodeComponent,

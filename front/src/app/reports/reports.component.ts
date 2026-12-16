@@ -29,7 +29,7 @@ import {
 } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { PermissionService } from '../services/permission.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language.service';
 import { intlLocaleFromTranslate } from '../shared/intl-locale';
 import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
@@ -44,7 +44,7 @@ export type { ReportsDatePreset };
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, SidebarComponent, TranslatePipe, TranslateDirective],
   templateUrl: './reports.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reports.component.scss',

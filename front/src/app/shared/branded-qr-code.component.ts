@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input, computed, signal } from '@angular/core';
 import { QRCodeComponent } from 'angularx-qrcode';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 /** Satisfecho mark drawn in the QR centre (white pad + orange hollow squares). */
 export const SATISFECHO_QR_LOGO_SRC = '/satisfecho-qr-logo.svg';
@@ -12,7 +12,7 @@ export const SATISFECHO_QR_LOGO_SRC = '/satisfecho-qr-logo.svg';
 @Component({
   selector: 'app-branded-qr-code',
   standalone: true,
-  imports: [QRCodeComponent, TranslateModule],
+  imports: [QRCodeComponent, TranslatePipe, TranslateDirective],
   template: `
     <div
       class="branded-qr"

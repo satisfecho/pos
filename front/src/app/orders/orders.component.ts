@@ -31,7 +31,7 @@ import { DeliveryMapEmbedComponent } from '../shared/delivery-map-embed.componen
 import { OfflineCashSaleComponent } from './offline-cash-sale.component';
 import { OrderPaymentModalComponent } from './order-payment-modal.component';
 import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { intlLocaleFromTranslate } from '../shared/intl-locale';
 import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
 import {
@@ -55,7 +55,7 @@ ModuleRegistry.registerModules([
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslateModule, OfflineCashSaleComponent, OrderPaymentModalComponent, DeliveryMapEmbedComponent, MigrationCsvImportComponent],
+  imports: [AgGridAngular, SidebarComponent, StaffPosPageHeaderComponent, FormsModule, FocusFirstInputDirective, TranslatePipe, TranslateDirective, OfflineCashSaleComponent, OrderPaymentModalComponent, DeliveryMapEmbedComponent, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>

@@ -14,7 +14,7 @@ import {
   themeQuartz,
   ICellRendererParams,
 } from 'ag-grid-community';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import {
   ApiService,
@@ -39,7 +39,7 @@ ModuleRegistry.registerModules([
 @Component({
   selector: 'app-platform-dashboard',
   standalone: true,
-  imports: [RouterLink, TranslateModule, AgGridAngular],
+  imports: [RouterLink, TranslatePipe, TranslateDirective, AgGridAngular],
   template: `
     <div class="platform-page">
       <header class="platform-header">

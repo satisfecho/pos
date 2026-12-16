@@ -14,7 +14,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, F
 import { SidebarComponent } from '../../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../../shared/focus-first-input.directive';
 import { InventoryService } from '../inventory.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   PurchaseOrder,
   PurchaseOrderStatus,
@@ -42,7 +42,7 @@ import {
     ReactiveFormsModule,
     SidebarComponent,
     FocusFirstInputDirective,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
   ],
   template: `
     <app-sidebar>

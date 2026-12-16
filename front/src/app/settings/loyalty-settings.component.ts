@@ -8,13 +8,13 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService, LoyaltyMembership, LoyaltyProgram } from '../services/api.service';
 
 @Component({
   selector: 'app-loyalty-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="section" data-testid="settings-loyalty-section">
       @if (toast()) {

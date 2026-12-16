@@ -15,7 +15,7 @@ import {
 import { SidebarComponent } from '../shared/sidebar.component';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language.service';
 import { PermissionService } from '../services/permission.service';
 import { hueFromUserId, weekShiftCardBorderLeft } from './working-plan-shift-colors';
@@ -158,7 +158,7 @@ function isValidView(v: string | null): v is ViewMode {
 @Component({
   selector: 'app-working-plan',
   standalone: true,
-  imports: [FormsModule, SidebarComponent, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective],
+  imports: [FormsModule, SidebarComponent, TranslatePipe, TranslateDirective, ConfirmationModalComponent, FocusFirstInputDirective],
   template: `
     <app-sidebar>
       <div class="working-plan-page" data-testid="working-plan-page">

@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 import { ChangelogModalComponent } from './changelog-modal.component';
 import { LanguagePickerComponent } from './language-picker.component';
 import { StaffToastComponent } from './staff-toast.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { StaffLayoutService } from '../services/staff-layout.service';
 import { ConnectivityService } from '../services/connectivity.service';
@@ -32,7 +32,7 @@ type NavGroupKey = 'operations' | 'planning' | 'catalog' | 'admin';
     LanguagePickerComponent,
     ChangelogModalComponent,
     StaffToastComponent,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
   ],
   template: `
     <div class="layout" [class.sidebar-open]="sidebarOpen()" [class.layout--nav-collapsed]="staffLayout.sidebarCollapsed()">

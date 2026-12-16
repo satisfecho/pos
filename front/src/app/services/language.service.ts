@@ -40,7 +40,7 @@ export class LanguageService {
     // Set available languages
     const langCodes = SUPPORTED_LANGUAGES.map(l => l.code);
     this.translate.addLangs(langCodes);
-    this.translate.setDefaultLang(DEFAULT_LANGUAGE);
+    this.translate.setFallbackLang(DEFAULT_LANGUAGE);
 
     // Priority: stored user preference > browser language > default
     const stored = this.getStoredLanguage();

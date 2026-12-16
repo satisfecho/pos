@@ -17,7 +17,7 @@ import { environment } from '../../environments/environment';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { PublicProductDetailSheetComponent } from '../shared/public-product-detail-sheet.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { getSubcategoryLabel as resolveSubcategoryLabel } from '../shared/product-subcategory-label.util';
 import { productStockLeft } from '../shared/product-stock.util';
 import {
@@ -65,7 +65,7 @@ interface PlacedOrder {
     FocusFirstInputDirective,
     LanguagePickerComponent,
     PublicProductDetailSheetComponent,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     SlicePipe,
     RouterLink,
   ],

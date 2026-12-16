@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   ApiService,
   ServiceRunState,
@@ -21,7 +21,7 @@ import { PermissionService } from '../services/permission.service';
 @Component({
   selector: 'app-waiter-floor-service-run',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state(); as run) {

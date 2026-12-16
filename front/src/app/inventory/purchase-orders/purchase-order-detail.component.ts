@@ -21,7 +21,7 @@ import {
   PickList,
   inventoryUnitKey,
 } from '../inventory.types';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   canCancelPurchaseOrder,
   canReceivePurchaseOrder,
@@ -33,7 +33,7 @@ import {
 @Component({
   selector: 'app-purchase-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent, FocusFirstInputDirective, TranslateModule],
+  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent, FocusFirstInputDirective, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       @if (loading()) {

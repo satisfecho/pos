@@ -6,7 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 /** One map pin for staff/courier delivery maps (OpenStreetMap embed; no API key). */
 export interface DeliveryMapPoint {
@@ -22,7 +22,7 @@ export interface DeliveryMapPoint {
 @Component({
   selector: 'app-delivery-map-embed',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (embedUrl()) {

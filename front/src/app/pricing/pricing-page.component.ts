@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, ChangeDetectionStrategy, PLATFORM_ID
 import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, type SaasPlanTier, type SaasSubscription } from '../services/api.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
@@ -14,7 +14,7 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
   standalone: true,
   imports: [
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,

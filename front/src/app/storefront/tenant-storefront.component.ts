@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { ApiService, TenantSummary } from '../services/api.service';
 import { PublicGuestHeaderComponent } from '../shared/public-guest-header.component';
@@ -24,7 +24,7 @@ import { LanguageService } from '../services/language.service';
 @Component({
   selector: 'app-tenant-storefront',
   standalone: true,
-  imports: [RouterLink, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
+  imports: [RouterLink, TranslatePipe, TranslateDirective, PublicGuestHeaderComponent, LegalLinksComponent],
   templateUrl: './tenant-storefront.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './tenant-storefront.component.scss'],
@@ -66,7 +66,7 @@ export class TenantStorefrontComponent implements OnInit {
     merge(
       this.translate.onLangChange,
       this.translate.onTranslationChange,
-      this.translate.onDefaultLangChange,
+      this.translate.onFallbackLangChange,
       this.route.paramMap,
       this.route.url,
     )

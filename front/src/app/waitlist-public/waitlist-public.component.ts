@@ -3,7 +3,7 @@ import { DomSanitizer, SafeResourceUrl, SafeStyle } from '@angular/platform-brow
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService, TenantSummary } from '../services/api.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { PublicGuestHeaderComponent } from '../shared/public-guest-header.component';
 import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
 import { publicBookRouterLink } from '../shared/public-book-path';
@@ -14,7 +14,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
 @Component({
   selector: 'app-waitlist-public',
   standalone: true,
-  imports: [FormsModule, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent, RouterLink],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, PublicGuestHeaderComponent, LegalLinksComponent, RouterLink],
   templateUrl: './waitlist-public.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './waitlist-public.component.scss'],

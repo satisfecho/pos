@@ -1,13 +1,13 @@
 import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, CourierOrderAction, CourierOrderDetail } from '../services/api.service';
 import { DeliveryMapEmbedComponent } from '../shared/delivery-map-embed.component';
 
 @Component({
   selector: 'app-courier-order-detail',
   standalone: true,
-  imports: [TranslateModule, RouterLink, DeliveryMapEmbedComponent],
+  imports: [TranslatePipe, TranslateDirective, RouterLink, DeliveryMapEmbedComponent],
   template: `
     <div class="courier-page">
       <header class="courier-header">

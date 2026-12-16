@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 import { ApiService, GuestFeedback, GuestFeedbackSummary } from '../services/api.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { PermissionService } from '../services/permission.service';
 
 @Component({
   selector: 'app-guest-feedback',
   standalone: true,
-  imports: [SidebarComponent, TranslateModule, RouterLink, BrandedQrCodeComponent],
+  imports: [SidebarComponent, TranslatePipe, TranslateDirective, RouterLink, BrandedQrCodeComponent],
   templateUrl: './guest-feedback.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './guest-feedback.component.scss',

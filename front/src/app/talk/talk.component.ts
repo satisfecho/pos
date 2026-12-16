@@ -9,7 +9,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { TALK_INTENTS, matchTalkIntent } from './talk-intents';
 
@@ -49,7 +49,7 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 @Component({
   selector: 'app-talk',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, SidebarComponent, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       <div class="talk-page" data-testid="talk-page">

@@ -2,7 +2,7 @@ import { Component, ElementRef, HostListener, inject, input, signal, ChangeDetec
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { LanguageService, SUPPORTED_LANGUAGES, LanguageCode } from '../services/language.service';
 import {
   isMarketingSeoLocale,
@@ -13,7 +13,7 @@ import {
 @Component({
   selector: 'app-language-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     @if (appearance() === 'icon') {
       <div class="language-picker language-picker--icon" [class.is-open]="menuOpen()">

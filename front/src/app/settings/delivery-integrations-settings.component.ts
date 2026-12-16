@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import {
   ApiService,
   DeliveryCatalogMappingRow,
@@ -14,7 +14,7 @@ import {
 @Component({
   selector: 'app-delivery-integrations-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div data-testid="settings-delivery-integrations-section">
       <h3>{{ 'SETTINGS.DELIVERY_INTEGRATIONS_TITLE' | translate }}</h3>

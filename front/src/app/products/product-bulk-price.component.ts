@@ -1,7 +1,7 @@
 import { Component, inject, input, output, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   ApiService,
   ProductBulkPriceAdjustPreview,
@@ -13,7 +13,7 @@ import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
 @Component({
   selector: 'app-product-bulk-price',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="modal-overlay" (click)="onBackdropClick()">
       <div class="modal bulk-price-modal" (click)="$event.stopPropagation()">

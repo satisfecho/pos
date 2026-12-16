@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { ApiService, TenantUiModuleKey } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
@@ -9,7 +9,7 @@ import { PermissionService } from '../services/permission.service';
 @Component({
   selector: 'app-catalog-inventory-hub',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, RouterLink, TranslateModule],
+  imports: [CommonModule, SidebarComponent, RouterLink, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       <div class="page-header">

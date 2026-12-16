@@ -9,7 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 /**
  * Shared guest product detail overlay for public delivery + table QR menu.
@@ -18,7 +18,7 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-public-product-detail-sheet',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './public-product-detail-sheet.component.html',
   styleUrl: './public-product-detail-sheet.component.scss',

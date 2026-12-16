@@ -1,7 +1,7 @@
 import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   ApiService,
   MigrationCsvConfirmResult,
@@ -14,7 +14,7 @@ export type MigrationCsvKind = 'tables' | 'billing-customers' | 'orders';
 @Component({
   selector: 'app-migration-csv-import',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="modal-overlay" (click)="onBackdropClick()">
       <div class="modal csv-import-modal" (click)="$event.stopPropagation()" data-testid="migration-csv-import">

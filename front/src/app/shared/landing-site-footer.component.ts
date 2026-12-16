@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { environment } from '../../environments/environment';
 import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
@@ -8,7 +8,7 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 @Component({
   selector: 'app-landing-site-footer',
   standalone: true,
-  imports: [RouterLink, TranslateModule,
+  imports: [RouterLink, TranslatePipe, TranslateDirective,
     MarketingLinkPipe,
   ],
   template: `

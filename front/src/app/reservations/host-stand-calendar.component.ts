@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   ApiService,
   HostCalendarDay,
@@ -27,7 +27,7 @@ import { StaffToastService } from '../services/staff-toast.service';
   selector: 'app-host-stand-calendar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="host-cal" data-testid="host-stand-calendar">
       <div class="host-cal-toolbar">

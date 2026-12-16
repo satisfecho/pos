@@ -46,7 +46,7 @@ Full-stack Point of Sale (POS) system.
 
 ## Setup & development
 
-**Prerequisites:** Docker & Docker Compose, Python 3.15+ (venv recommended; backend image `python:3.15-slim`), Node.js 22+ (Docker front images use `node:22.23.4-alpine`).
+**Prerequisites:** Docker & Docker Compose, Python 3.15+ (venv recommended; backend image `python:3.15-slim`), Node.js 26+ (Docker front images use `node:26.15.0-alpine`).
 
 **Quick start:** Use `run.sh` to orchestrate the stack.
 

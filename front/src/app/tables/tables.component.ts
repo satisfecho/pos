@@ -8,7 +8,7 @@ import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.com
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
@@ -46,7 +46,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 @Component({
   selector: 'app-tables',
   standalone: true,
-  imports: [CommonModule, FormsModule, BrandedQrCodeComponent, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
+  imports: [CommonModule, FormsModule, BrandedQrCodeComponent, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslatePipe, TranslateDirective, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>

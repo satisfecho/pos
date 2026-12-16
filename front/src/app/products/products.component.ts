@@ -14,7 +14,7 @@ import {
 import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { CommonModule } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { intlLocaleFromTranslate } from '../shared/intl-locale';
 import { currencySymbolFromIsoCode } from '../shared/currency-symbol';
 import { getSubcategoryLabel as resolveSubcategoryLabel } from '../shared/product-subcategory-label.util';
@@ -31,7 +31,7 @@ import { ProductBulkPriceComponent } from './product-bulk-price.component';
     FormsModule,
     SidebarComponent,
     CommonModule,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     CategoriesComponent,
     PricingHelperComponent,
     ProductBulkImportComponent,

@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   ApiService,
   CustomerInfo,
@@ -13,7 +13,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
 @Component({
   selector: 'app-customer-home',
   standalone: true,
-  imports: [RouterLink, TranslateModule, FormsModule],
+  imports: [RouterLink, TranslatePipe, TranslateDirective, FormsModule],
   template: `
     <div class="page" data-testid="customer-home">
       <header class="page-header">

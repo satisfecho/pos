@@ -14,7 +14,7 @@ import { DomSanitizer, SafeResourceUrl, SafeStyle, Title } from '@angular/platfo
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService, TenantSummary } from '../services/api.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { PublicGuestHeaderComponent } from '../shared/public-guest-header.component';
 import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
 import { LegalLinksComponent } from '../shared/legal-links.component';
@@ -24,7 +24,7 @@ import { merge, Subscription } from 'rxjs';
 @Component({
   selector: 'app-feedback-public',
   standalone: true,
-  imports: [FormsModule, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, PublicGuestHeaderComponent, LegalLinksComponent],
   templateUrl: './feedback-public.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './feedback-public.component.scss'],
@@ -76,7 +76,7 @@ export class FeedbackPublicComponent implements OnInit, OnDestroy {
     merge(
       this.translate.onLangChange,
       this.translate.onTranslationChange,
-      this.translate.onDefaultLangChange,
+      this.translate.onFallbackLangChange,
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.updateDocumentTitle());

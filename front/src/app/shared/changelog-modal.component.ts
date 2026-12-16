@@ -1,13 +1,13 @@
 import { Component, HostListener, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { markdownToHtml } from './markdown-to-html';
 
 @Component({
   selector: 'app-changelog-modal',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe, TranslateDirective],
   template: `
     @if (open()) {
       <div

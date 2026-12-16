@@ -1,11 +1,11 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 /** External links to terms of service and privacy policy (optional; hidden if both unset). */
 @Component({
   selector: 'app-legal-links',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe, TranslateDirective],
   host: {
     '[class.legal-links-host-inline]': 'inline()',
   },

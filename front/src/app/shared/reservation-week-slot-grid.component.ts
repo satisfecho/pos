@@ -1,7 +1,7 @@
 import { Component, inject, input, model, signal, effect, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   ApiService,
   ReservationBookDaySlotsResponse,
@@ -13,7 +13,7 @@ import { resolveBookingServiceLabel } from './booking-meal-split';
 @Component({
   selector: 'app-reservation-week-slot-grid',
   standalone: true,
-  imports: [FormsModule, NgClass, TranslateModule],
+  imports: [FormsModule, NgClass, TranslatePipe, TranslateDirective],
   templateUrl: './reservation-week-slot-grid.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reservation-week-slot-grid.component.scss',
@@ -301,7 +301,7 @@ export class ReservationWeekSlotGridComponent {
   }
 
   private weekDayAriaDate(dateStr: string): string {
-    const locale = this.translate.currentLang || this.translate.defaultLang || 'en';
+    const locale = (this.translate.currentLang() || this.translate.fallbackLang() || 'en');
     const [y, m, d] = dateStr.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
     return new Intl.DateTimeFormat(locale, {
@@ -329,14 +329,14 @@ export class ReservationWeekSlotGridComponent {
     const y = this.calendarYear();
     const m = this.calendarMonth();
     if (y < 2000) return '';
-    const locale = this.translate.currentLang || this.translate.defaultLang || 'en';
+    const locale = (this.translate.currentLang() || this.translate.fallbackLang() || 'en');
     const dt = new Date(y, m - 1, 15);
     return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(dt);
   }
 
   /** Weekday column headers Mon–Sun (locale short names). */
   weekdayHeaders(): string[] {
-    const locale = this.translate.currentLang || this.translate.defaultLang || 'en';
+    const locale = (this.translate.currentLang() || this.translate.fallbackLang() || 'en');
     const out: string[] = [];
     for (let i = 0; i < 7; i++) {
       const dt = new Date(2024, 0, 1 + i);
@@ -378,7 +378,7 @@ export class ReservationWeekSlotGridComponent {
     const raw = this.selectedDate()?.trim();
     if (!raw) return '';
     const [y, m, d] = raw.split('-').map(Number);
-    const locale = this.translate.currentLang || this.translate.defaultLang || 'en';
+    const locale = (this.translate.currentLang() || this.translate.fallbackLang() || 'en');
     const dt = new Date(y, m - 1, d);
     return new Intl.DateTimeFormat(locale, {
       weekday: 'long',

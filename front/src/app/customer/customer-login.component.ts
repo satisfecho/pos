@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LegalLinksComponent } from '../shared/legal-links.component';
@@ -9,7 +9,7 @@ import { LegalLinksComponent } from '../shared/legal-links.component';
 @Component({
   selector: 'app-customer-login',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, TranslateModule, LegalLinksComponent],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, TranslatePipe, TranslateDirective, LegalLinksComponent],
   template: `
     <div class="auth-page">
       <div class="auth-card">

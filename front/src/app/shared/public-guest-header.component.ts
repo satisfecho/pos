@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { CustomDomainContext } from '../services/custom-domain-context.service';
 import { LanguagePickerComponent } from './language-picker.component';
@@ -29,7 +29,7 @@ export type PublicGuestNavKey =
 @Component({
   selector: 'app-public-guest-header',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent],
+  imports: [RouterLink, TranslatePipe, TranslateDirective, LanguagePickerComponent],
   template: `
     @if (tenantId() > 0) {
       <header

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { StaffToastService } from '../services/staff-toast.service';
 
 /**
@@ -9,7 +9,7 @@ import { StaffToastService } from '../services/staff-toast.service';
 @Component({
   selector: 'app-staff-toast',
   standalone: true,
-  imports: [TranslateModule],
+  imports: [TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (staffToast.toast(); as t) {

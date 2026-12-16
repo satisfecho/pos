@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.139] - 2026-12-16
+
+### Changed
+
+- **Front dependency majors:** Exact-pin upgrades on `development` for ngx-translate 18, AG Grid 37, jasmine-core 7, puppeteer-core 26, `@types/node` 26, and Node Docker `26.15.0-alpine` (closes Dependabot #638, #617, #637, #641, #616, #603).
+- **ngx-translate v18:** Replaced `TranslateModule` with `provideTranslateService` / `TranslatePipe` / `TranslateDirective`; language fallback uses Signals (`fallbackLang`, `currentLang()`).
+
 ## [2.3.138] - 2026-12-16
 
 ### Changed

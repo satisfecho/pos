@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, TenantSummary } from '../services/api.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { PublicGuestHeaderComponent } from '../shared/public-guest-header.component';
@@ -12,7 +12,7 @@ import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
   selector: 'app-loyalty-card-public',
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     LanguagePickerComponent,
     PublicGuestHeaderComponent,
     PublicGuestSalesCtasComponent,

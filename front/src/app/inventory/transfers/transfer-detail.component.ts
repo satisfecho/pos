@@ -8,13 +8,13 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SidebarComponent } from '../../shared/sidebar.component';
 import { InventoryService } from '../inventory.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { WarehouseTransfer, PickList, inventoryUnitKey } from '../inventory.types';
 
 @Component({
   selector: 'app-transfer-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent, TranslateModule],
+  imports: [CommonModule, RouterModule, FormsModule, SidebarComponent, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       @if (loading()) {

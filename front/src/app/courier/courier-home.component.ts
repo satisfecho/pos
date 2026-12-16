@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, CourierInfo, CourierOrderSummary } from '../services/api.service';
 
 type CourierTab = 'available' | 'mine' | 'completed';
@@ -17,7 +17,7 @@ const COMPLETED_STATUSES = new Set(['paid', 'completed', 'cancelled']);
 @Component({
   selector: 'app-courier-home',
   standalone: true,
-  imports: [TranslateModule, RouterLink],
+  imports: [TranslatePipe, TranslateDirective, RouterLink],
   template: `
     <div class="courier-page">
       <header class="courier-header">
