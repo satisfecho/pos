@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** pos-front failed to compile because the anonymous Docker `node_modules` volume still had ngx-translate 16.x while the lockfile already pinned 18.1.0.
+- **What was done:** Ran `npm ci --ignore-scripts` in `pos-front` and added a lockfile-stamp check in `front/docker-entrypoint.sh` so future lockfile bumps refresh stale volumes; no call-site or pin changes needed.
+- **What was tested:** Container packages 18.1.0/18.1.0; clean `Application bundle generation complete` with no translate API TS errors; landing smoke PASS on `:14202` (HTTP 200 + version footer).
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All pass criteria met; tester overall PASS; delivery complete.
+- **Closed at (UTC):** 2026-12-16 17:12
+---
+
 # pos-front: ngx-translate API mismatch — Application bundle generation failed
 
 ## Source
@@ -55,3 +67,35 @@ cd front && BASE_URL=http://127.0.0.1:14202 LANDING_VERSION_ONLY=1 npm run test:
 ### Pass/fail criteria
 - **Pass:** Container ngx-translate **18.1.0**; recent front logs show **bundle generation complete** without `✘ [ERROR]` / `error TS` for translate APIs; landing smoke **PASS** (or HTTP 200 + version footer visible).
 - **Fail:** Still on 16.x in `node_modules`, or `Application bundle generation failed` / missing `provideTranslateHttpLoader` / `fallbackLang` TS errors return.
+
+## Test report
+
+- **Date/time (UTC):** start 2026-12-16T17:10:57Z — end 2026-12-16T17:11:56Z
+- **Log window:** `docker logs --since 5m` / `--since 2m` on `pos-front` (UTC)
+- **Environment:** amvara3 compose (`docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`); `BASE_URL=http://127.0.0.1:14202`; branch `development` @ `2a5763372`
+- **What was tested:** ngx-translate package versions in container; clean Angular bundle after lockfile/`npm ci` fix; landing smoke (version footer) via HAProxy `:14202`
+
+### Results
+1. **Container ngx-translate 18.1.0** — **PASS** — `docker exec pos-front …` → `18.1.0 18.1.0`; lock stamp `/app/node_modules/.pos-lockfile-sha256` present (mtime 17:08 UTC).
+2. **Clean bundle (no translate API TS errors)** — **PASS** — `Application bundle generation complete` at 17:08:12Z and 17:09:04Z; `--since 2m` has **0** `✘ [ERROR]` lines. Earlier 17:06–17:07 failures (incl. `fallbackLang` / `setFallbackLang` / `onFallbackLangChange`) are pre-`npm ci` noise while volume still mismatched; post-complete watch logs show only NG8113 unused-`TranslateDirective` warnings (in-scope as OK).
+3. **Landing via HAProxy** — **PASS** — `curl` → HTTP **200**; `LANDING_VERSION_ONLY=1` Puppeteer → version text `2.3.141 …`, demo restaurant card + branded QR OK (`RESULT: Landing page shows version…`).
+
+### Overall: **PASS**
+### Delivery: **complete**
+
+### Product owner feedback
+The standing front compile break was the anonymous `node_modules` volume stuck on ngx-translate 16.x while the lockfile already pinned 18.1.0 — not an app API mistake. After `npm ci` and the entrypoint lockfile stamp, the bundle completes again and the landing footer still shows a real version. No further coder work needed on this slice.
+
+### URLs tested
+1. http://127.0.0.1:14202/
+2. http://127.0.0.1:14202/ (Puppeteer landing / version smoke)
+
+### Relevant log excerpts
+```
+18.1.0 18.1.0
+Application bundle generation complete. [8.647 seconds] - 2026-12-16T17:08:12.474Z
+Application bundle generation complete. [8.807 seconds] - 2026-12-16T17:09:04.263Z
+# --since 2m: 0 × ✘ [ERROR]
+curl → 200
+>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.
+```
