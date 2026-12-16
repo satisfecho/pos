@@ -17,6 +17,7 @@ SUPPORTED_LANGUAGES = [
     "zh-CN",  # Chinese Simplified
     "hi",  # Hindi
     "ur",  # Urdu (RTL)
+    "ja",  # Japanese
 ]
 
 

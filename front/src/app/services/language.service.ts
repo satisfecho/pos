@@ -12,6 +12,7 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'zh-CN', label: '中文（简体）', locale: 'zh-CN' },
   { code: 'hi', label: 'हिन्दी', locale: 'hi-IN' },
   { code: 'ur', label: 'اردو', locale: 'ur-PK' },
+  { code: 'ja', label: '日本語', locale: 'ja-JP' },
 ] as const;
 
 export type LanguageCode = typeof SUPPORTED_LANGUAGES[number]['code'];

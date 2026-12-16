@@ -12,7 +12,7 @@ from . import models
 from .settings import settings
 
 
-ALLOWED_LOCALES = frozenset({"en", "es", "de", "fr", "ca", "ar", "bg", "hi", "ur", "zh-CN"})
+ALLOWED_LOCALES = frozenset({"en", "es", "de", "fr", "ca", "ar", "bg", "hi", "ur", "ja", "zh-CN"})
 MAX_SUBJECT_LEN = 200
 MAX_BODY_LEN = 100_000
 
