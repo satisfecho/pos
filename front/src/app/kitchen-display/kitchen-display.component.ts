@@ -24,7 +24,7 @@ import { AudioService } from '../services/audio.service';
 import { PermissionService } from '../services/permission.service';
 import { Subscription } from 'rxjs';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 
 const REFRESH_INTERVAL_MS = 15000;
 const SOUND_STORAGE_KEY = 'kitchen-display-sound';
@@ -112,7 +112,7 @@ const VIEW_CATEGORY: Record<string, string> = {
   selector: 'app-kitchen-display',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslateModule, FormsModule, FocusFirstInputDirective],
+  imports: [RouterLink, TranslatePipe, TranslateDirective, FormsModule, FocusFirstInputDirective],
   template: `
     <div class="kitchen-view" #kitchenRoot>
       <header class="kitchen-header">

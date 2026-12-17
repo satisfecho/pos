@@ -6,7 +6,7 @@ import { ApiService, User, UserRole, UserCreate, UserUpdate } from '../services/
 import { PermissionService } from '../services/permission.service';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 
 /** Satisfecho support login for owner-granted temporary admin access (issue #257). */
 export const SUPPORT_USER_EMAIL = 'support@satisfecho.de';
@@ -14,7 +14,7 @@ export const SUPPORT_USER_EMAIL = 'support@satisfecho.de';
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent, ConfirmationModalComponent, FocusFirstInputDirective, TranslateModule],
+  imports: [CommonModule, FormsModule, SidebarComponent, ConfirmationModalComponent, FocusFirstInputDirective, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       <div class="users-page">

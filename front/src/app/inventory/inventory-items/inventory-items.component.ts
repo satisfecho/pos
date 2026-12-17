@@ -12,7 +12,7 @@ import { RouterModule } from '@angular/router';
 import { SidebarComponent } from '../../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../../shared/focus-first-input.directive';
 import { InventoryService } from '../inventory.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import {
   InventoryItem,
   InventoryItemCreate,
@@ -36,7 +36,7 @@ import {
     RouterModule,
     SidebarComponent,
     FocusFirstInputDirective,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
   ],
   template: `
     <app-sidebar>

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import {
   ApiService,
   ServiceRunFlow,
@@ -13,7 +13,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
 @Component({
   selector: 'app-service-run-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="section" data-testid="settings-service-run-section">

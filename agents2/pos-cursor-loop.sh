@@ -118,18 +118,20 @@ cursor_agent_timeout_seconds_for() {
 
 # Run cursor-agent with a wall-clock cap so the loop never blocks 30+ minutes on a hung step.
 # Always pin --workspace to REPO_ROOT so MCP/node does not inherit Downloads/Desktop cwd (macOS TCC).
+# Always pin --model (default auto) so loops do not inherit a sticky non-Auto CLI selection.
 invoke_cursor_agent() {
   local step="$1"
   shift
   local secs
   secs=$(cursor_agent_timeout_seconds_for "$step")
-  local -a ca_args=(--trust --workspace "$REPO_ROOT" "$@")
+  local model="${AGENT_CURSOR_MODEL:-auto}"
+  local -a ca_args=(--model "$model" --trust --workspace "$REPO_ROOT" "$@")
   if ((secs <= 0)); then
     (cd "$REPO_ROOT" && cursor-agent "${ca_args[@]}")
     return $?
   fi
   local mins=$((secs / 60))
-  echo "cursor-agent wall-clock limit: ${mins}m (${secs}s, step=${step}; AGENT_CURSOR_TIMEOUT=0 disables)" >&2
+  echo "cursor-agent model=${model} wall-clock limit: ${mins}m (${secs}s, step=${step}; AGENT_CURSOR_TIMEOUT=0 disables)" >&2
   if command -v timeout >/dev/null 2>&1; then
     (cd "$REPO_ROOT" && timeout --preserve-status --foreground "$secs" cursor-agent "${ca_args[@]}")
     return $?
@@ -1990,6 +1992,7 @@ Environment:
   AGENT_001_OLLAMA_LOG_TRIAGE  If 0, never run local LLM triage. Otherwise (default) triage runs when llama.cpp OpenAI API responds (GET \$LLAMA_CPP_BASE_URL/models, default http://127.0.0.1:8080/v1) and python3 exists, or when ollama list shows ≥1 model at OLLAMA_HOST (default http://127.0.0.1:11434) — only for log-only 001 signals. Severe ASGI/Internal Server is never cleared by local triage. LLAMA_CPP_MODEL (default Bonsai-8B.gguf); OLLAMA_MODEL (default Gemma4:latest). Default triage order is Ollama first, then llama.cpp; AGENT_001_LLAMA_CPP_FIRST=1 restores llama-first. AGENT_001_SKIP_LLAMA_CPP=1 forces Ollama only.   AGENT_001_LOG_TRIAGE_DEBUG=1 prints triage script stderr (llama.cpp / ollama errors).
   AGENT_MARKETING_REVIEWER_ALWAYS  If 1, always invoke 005 cursor-agent.
   AGENT_005_SKIP_PREFLIGHT         If 1, always invoke 005 (legacy always-run).
+  AGENT_CURSOR_MODEL               Model id for cursor-agent (default: auto).
   AGENT_CURSOR_TIMEOUT             If 0, no wall-clock limit on cursor-agent (default: on).
   AGENT_CURSOR_TIMEOUT_MINUTES     Default max minutes per step (default: 25).
   AGENT_TESTER_TIMEOUT_MINUTES     Tester step limit (default: 32; deploy poll + prod checks).

@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
@@ -11,7 +11,7 @@ type LegalDocKind = 'terms' | 'privacy';
 @Component({
   selector: 'app-legal-document',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent,
+  imports: [RouterLink, TranslatePipe, TranslateDirective, LanguagePickerComponent,
     MarketingLinkPipe,
   ],
   template: `

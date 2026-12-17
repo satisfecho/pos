@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { forkJoin, merge, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ApiService, LoyaltyProgramPublic, TenantSummary } from '../services/api.service';
@@ -19,7 +19,7 @@ import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
   standalone: true,
   imports: [
     FormsModule,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     LanguagePickerComponent,
     PublicGuestHeaderComponent,
     PublicGuestSalesCtasComponent,
@@ -78,7 +78,7 @@ export class LoyaltyPublicComponent implements OnInit {
     merge(
       this.translate.onLangChange,
       this.translate.onTranslationChange,
-      this.translate.onDefaultLangChange,
+      this.translate.onFallbackLangChange,
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.updateDocumentTitle());

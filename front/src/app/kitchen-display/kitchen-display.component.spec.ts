@@ -4,7 +4,7 @@ import { KitchenDisplayComponent } from './kitchen-display.component';
 import { ApiService } from '../services/api.service';
 import { AudioService } from '../services/audio.service';
 import { PermissionService } from '../services/permission.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
@@ -44,10 +44,10 @@ describe('KitchenDisplayComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         KitchenDisplayComponent,
-        TranslateModule.forRoot(),
         RouterTestingModule.withRoutes([{ path: 'orders', children: [] }]),
       ],
       providers: [
+        provideTranslateService({ fallbackLang: 'en' }),
         { provide: ApiService, useValue: mockApi },
         { provide: AudioService, useValue: mockAudio },
         {
@@ -61,7 +61,7 @@ describe('KitchenDisplayComponent', () => {
     }).compileComponents();
 
     const translate = TestBed.inject(TranslateService);
-    translate.setDefaultLang('en');
+    translate.setFallbackLang('en');
     translate.use('en');
   });
 
@@ -332,10 +332,10 @@ describe('KitchenDisplayComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         KitchenDisplayComponent,
-        TranslateModule.forRoot(),
         RouterTestingModule.withRoutes([{ path: 'orders', children: [] }]),
       ],
       providers: [
+        provideTranslateService({ fallbackLang: 'en' }),
         { provide: ApiService, useValue: mockApi },
         { provide: AudioService, useValue: mockAudio },
         {
@@ -348,7 +348,7 @@ describe('KitchenDisplayComponent', () => {
       ],
     }).compileComponents();
     const translate = TestBed.inject(TranslateService);
-    translate.setDefaultLang('en');
+    translate.setFallbackLang('en');
     translate.use('en');
 
     const fixture = TestBed.createComponent(KitchenDisplayComponent);

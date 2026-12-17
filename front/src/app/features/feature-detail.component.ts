@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { map, switchMap } from 'rxjs/operators';
 import { merge, of } from 'rxjs';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
@@ -16,7 +16,7 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
   standalone: true,
   imports: [
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     LanguagePickerComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,

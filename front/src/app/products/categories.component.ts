@@ -1,14 +1,14 @@
 import { Component, inject, signal, computed, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService, Product } from '../services/api.service';
 import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="categories-container">
       <!-- Split View Layout -->

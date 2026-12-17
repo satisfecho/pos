@@ -3,7 +3,7 @@ import { DomSanitizer, SafeResourceUrl, SafeStyle } from '@angular/platform-brow
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, Reservation, TenantSummary } from '../services/api.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { reservationDietaryNotesDisplay } from '../shared/reservation-dietary-notes';
@@ -13,7 +13,7 @@ import { resolvePublicPrimaryColor } from '../shared/public-brand-colors';
 @Component({
   selector: 'app-reservation-view',
   standalone: true,
-  imports: [FormsModule, TranslateModule, RouterLink, ConfirmationModalComponent, PublicGuestHeaderComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, RouterLink, ConfirmationModalComponent, PublicGuestHeaderComponent],
   templateUrl: './reservation-view.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './reservation-view.component.scss',

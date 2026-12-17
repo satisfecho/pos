@@ -11,13 +11,21 @@ _PROJECT_ROOT = _SETTINGS_FILE.parents[2]
 _ENV_ROOT_CANDIDATES = (_SETTINGS_FILE.parents[2], _SETTINGS_FILE.parents[1])
 
 # Only use absolute paths so loading works regardless of CWD (e.g. uvicorn reload subprocess).
-# Include only paths that exist to avoid FileNotFoundError when a path is missing.
+# Include only paths that are readable files (Docker Desktop file mounts can race exists() vs open).
 _ENV_FILE_PATHS: list[Path] = []
 for _root in _ENV_ROOT_CANDIDATES:
     for _name in ("config.env", ".env"):
         _p = _root / _name
-        if _p.exists() and _p not in _ENV_FILE_PATHS:
-            _ENV_FILE_PATHS.append(_p)
+        if _p in _ENV_FILE_PATHS:
+            continue
+        try:
+            if not _p.is_file():
+                continue
+            with _p.open("r", encoding="utf-8"):
+                pass
+        except OSError:
+            continue
+        _ENV_FILE_PATHS.append(_p)
 
 # Documented placeholders in config.env.example / Settings defaults (JWT + Fernet seed).
 _PLACEHOLDER_SECRET_PREFIX = "CHANGE_THIS"

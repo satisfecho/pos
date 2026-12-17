@@ -43,7 +43,7 @@ import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.component';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
@@ -73,7 +73,7 @@ const STAFF_ORDERS_ROLES = new Set([
 @Component({
   selector: 'app-tables-canvas',
   standalone: true,
-  imports: [FormsModule, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, LowerCasePipe, ConfirmationModalComponent, FocusFirstInputDirective],
+  imports: [FormsModule, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslatePipe, TranslateDirective, LowerCasePipe, ConfirmationModalComponent, FocusFirstInputDirective],
   template: `
     <app-sidebar>
       <div class="canvas-container tables-canvas--tablet" data-testid="tables-canvas-root">

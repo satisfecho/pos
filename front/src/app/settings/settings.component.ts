@@ -34,7 +34,7 @@ import { SocialPostsSettingsComponent } from './social-posts-settings.component'
 import { NewsletterSettingsComponent } from './newsletter-settings.component';
 import { ContractTemplatesSettingsComponent } from './contract-templates-settings.component';
 import { PermissionService } from '../services/permission.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_MB } from '../shared/image-upload-limits';
 import {
   SETTINGS_SECTION_ALIASES,
@@ -54,7 +54,7 @@ import {
     FormsModule,
     SidebarComponent,
     FocusFirstInputDirective,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     TranslationsComponent,
     KitchenStationsSettingsComponent,
     ServiceRunSettingsComponent,
@@ -6322,7 +6322,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   /** Formatted opening hours summary in current locale, e.g. "Mon–Fri 09:00–22:00, Sat 10:00–20:00, Sun closed". */
   getOpeningHoursSummary(): string {
-    const locale = this.translate.currentLang || this.translate.defaultLang || 'en';
+    const locale = (this.translate.currentLang() || this.translate.fallbackLang() || 'en');
     const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short' });
     const dayShort = (key: string) => {
       const i = this.daysOfWeek.findIndex(d => d.key === key);

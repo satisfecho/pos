@@ -1,12 +1,12 @@
 import { Component, input, model, output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 /** Self-hosted login CAPTCHA fields (#452). Parent owns challenge state. */
 @Component({
   selector: 'app-login-captcha-fields',
   standalone: true,
-  imports: [FormsModule, TranslateModule],
+  imports: [FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="form-group captcha-group" data-testid="login-captcha">
       <label for="captcha-answer">{{ 'AUTH.CAPTCHA_LABEL' | translate }}</label>

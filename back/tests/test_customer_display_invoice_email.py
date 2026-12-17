@@ -22,13 +22,17 @@ from app import models
 class TestCustomerDisplayInvoiceEmail(PgClientTestCase):
     def test_endpoint_accepts_slowapi_response_param(self):
         """SlowAPI injects rate-limit headers via `response: Response` under uvicorn."""
-        from app.main import set_order_invoice_email
+        from app.public_menu_routes import set_order_invoice_email
 
         params = inspect.signature(set_order_invoice_email).parameters
         self.assertIn("response", params)
         ann = params["response"].annotation
+        # Python 3.15+ may keep annotations as strings (PEP 649 deferred evaluation).
         self.assertTrue(
-            ann is Response or getattr(ann, "__name__", "") == "Response",
+            ann is Response
+            or ann == Response
+            or ann == "Response"
+            or getattr(ann, "__name__", "") == "Response",
             f"expected Response annotation, got {ann!r}",
         )
 

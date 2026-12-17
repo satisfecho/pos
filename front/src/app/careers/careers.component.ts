@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@ang
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService, CareerApplication } from '../services/api.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { PermissionService } from '../services/permission.service';
@@ -10,7 +10,7 @@ import { PermissionService } from '../services/permission.service';
 @Component({
   selector: 'app-careers',
   standalone: true,
-  imports: [SidebarComponent, TranslateModule, RouterLink, FormsModule, DatePipe],
+  imports: [SidebarComponent, TranslatePipe, TranslateDirective, RouterLink, FormsModule, DatePipe],
   templateUrl: './careers.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './careers.component.scss',

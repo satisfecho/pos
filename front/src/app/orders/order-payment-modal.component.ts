@@ -11,7 +11,7 @@ import {
   computed,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import {
   ApiService,
   Order,
@@ -33,7 +33,7 @@ export type OrderPaymentToast = { message: string; type: 'success' | 'error' };
   selector: 'app-order-payment-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslateModule, FocusFirstInputDirective],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, FocusFirstInputDirective],
   template: `
     <div class="modal-overlay" data-testid="payment-modal-overlay">
       <div

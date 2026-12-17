@@ -8,6 +8,147 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **Front Docker stale `node_modules` after lockfile bumps:** The front entrypoint now re-runs `npm ci --ignore-scripts` when `package-lock.json` changes, so anonymous volumes cannot keep old ngx-translate types and break the Angular compile.
+
+## [2.3.141] - 2026-12-16
+
+### Changed
+
+- **Auth / OTP / onboarding HTTP moved out of `main.py` (#648):** Register, login/token, OTP, password-reset, refresh, logout, captcha, `/users/me`, and onboarding-checklist now live in `auth_routes.py` with the same paths and auth. Continues the #601 size-reduction plan (slice 14); `main.py` is down to ~9,360 lines.
+
+## [2.3.140] - 2026-12-16
+
+### Changed
+
+- **Tenant settings HTTP moved out of `main.py` (#647):** `/tenant/settings` (including custom-domain verify, test emails, clock-qr), opening-hours, kitchen display/stations, logo, and header-background now live in `tenant_settings_routes.py` with the same paths and auth. Continues the #601 size-reduction plan (slice 13); `main.py` is down to ~10,400 lines.
+
+## [2.3.139] - 2026-12-16
+
+### Changed
+
+- **Front dependency majors:** Exact-pin upgrades on `development` for ngx-translate 18, AG Grid 37, jasmine-core 7, puppeteer-core 26, `@types/node` 26, and Node Docker `26.15.0-alpine` (closes Dependabot #638, #617, #637, #641, #616, #603).
+- **ngx-translate v18:** Replaced `TranslateModule` with `provideTranslateService` / `TranslatePipe` / `TranslateDirective`; language fallback uses Signals (`fallbackLang`, `currentLang()`).
+
+## [2.3.138] - 2026-12-16
+
+### Changed
+
+- **Backend Python 3.15:** Backend Docker image and security-audit workflow use `python:3.15-slim` (closes Dependabot #636).
+
+### Fixed
+
+- **Customer email verify under rate limits:** `GET /customer/verify-email` and resend return `JSONResponse` so SlowAPI can inject headers without HTTP 500.
+- **Pytest rate-limit isolation:** Restored `back/tests/conftest.py` so the suite loads with `RATE_LIMIT_ENABLED=false`.
+
+## [2.3.137] - 2026-12-15
+
+### Fixed
+
+- **Guest menu current order 500:** Restored missing imports in `public_menu_routes` so `GET /menu/{token}/order` returns the active table order again (regression from the #634 extract). Also reload orders after a table session reset on the menu page.
+
+## [2.3.136] - 2026-12-15
+
+### Changed
+
+- **Guest menu empty order:** Hide the **Current order** heading and empty card when there is no active order, so the menu starts higher.
+
+## [2.3.135] - 2026-12-15
+
+### Fixed
+
+- **Tables QR phone icon:** Corrected a broken SVG arc so the phone mark above table QR cards is no longer distorted.
+
+## [2.3.134] - 2026-12-15
+
+### Added
+
+- **Waiter floor recent order:** Tapping a past order on `/waiter` opens a summary on the floor (lines, status, total) with Print invoice and Email invoice. Staff stay on the floor; Open in full orders is still available (#645).
+
+### Changed
+
+- **Daily demo reset fills missing products:** `reset_demo_data` now runs `seed_demo_products` so tenant 1 cannot stay missing names such as Coca Cola Zero after catalog drift.
+
+## [2.3.133] - 2026-12-15
+
+### Changed
+
+- **Branded guest QR codes:** Table, landing, signup, and feedback QRs show the Satisfecho mark in the centre and a tight vertical **powered by satisfecho.de** label. Smoke: `npm run test:tables-qr-labels`.
+
+## [2.3.132] - 2026-12-15
+
+### Changed
+
+- **Bulk price default rounding:** Nearest ten cents (e.g. 2.70, 3.10, 21.10) is the default option (`step_10`).
+
+## [2.3.131] - 2026-12-15
+
+### Added
+
+- **Bulk price update on Products:** Raise or lower all (or filtered) product prices by percent, with rounding to .95 / .99 / whole units / 0.50 (`/products/bulk-price-adjust`).
+
+## [2.3.130] - 2026-12-15
+
+### Added
+
+- **Demo tenant product pack:** Export/restore all tenant 1 products + images via `export_demo_tenant_products` / `seed_demo_tenant_from_pack` (`back/seed-assets/demo-tenant-products/`).
+
+## [2.3.129] - 2026-12-15
+
+### Changed
+
+- **Demo drink photos:** Coca Cola / Zero and Tecate use Commons photos of real cans/bottles; Café americano gets a CC0 cup photo (`seed_demo_product_images`, credits updated).
+
+## [2.3.128] - 2026-12-15
+
+### Fixed
+
+- **Products inline subcategory save:** Selecting a subcategory (e.g. Alcoholic on Tecate) now reads the select value before save so `[(ngModel)]` timing cannot persist an empty value.
+
+## [2.3.127] - 2026-12-15
+
+### Added
+
+- **Demo product Coca Cola Zero** on tenant 1, with Commons stand-in photo in the demo image pack.
+
+### Changed
+
+- **Demo Coca Cola photo** replaced with a sharper Commons glass-of-cola image; credits updated.
+
+### Fixed
+
+- **Products list empty thumbs for demo dishes:** Re-run cleanup removes seed-like Mexican demo rows from non-demo tenants (restaurant groups were mixing those with tenant 1).
+
+## [2.3.126] - 2026-12-15
+
+### Fixed
+
+- **Products inline category/subcategory select:** Choosing a value no longer closes the dropdown immediately (blur was saving and ending edit before `change` applied).
+
+## [2.3.125] - 2026-12-15
+
+### Changed
+
+- **Products image previews:** Staff `/products` table thumbs are 96px; edit/upload preview is 160px (was 48px / 60px).
+
+## [2.3.124] - 2026-12-15
+
+### Fixed
+
+- **Passkeys on local `http://localhost`:** `CORS_ORIGINS` / WebAuthn allowlist examples include bare `http://localhost` and `http://127.0.0.1` (HAProxy :80). Account security shows the API origin error instead of a generic add failure.
+
+## [2.3.123] - 2026-12-15
+
+### Added
+
+- **Demo product images (tenant 1):** Curated Wikimedia Commons stand-in photos for the Mexican demo menu; `seed_demo_product_images` copies them into uploads; credits in `back/seed-assets/demo-product-images/CREDITS.md` (`docs/0128-demo-product-images.md`).
+
+### Changed
+
+- **Catalog seed images offline-first:** Wine import reuses local/provider files and optional `back/seed-assets/catalog-images/` before HTTP; caches 404 URLs; `SEED_CATALOG_IMAGES=local` skips downloads (`docs/0127-catalog-seed-images-offline.md`).
+- **Settings env load:** Skip unreadable `config.env` paths (Docker Desktop file-mount races) instead of crashing on reload.
+
 ## [2.3.122] - 2026-12-15
 
 ### Fixed

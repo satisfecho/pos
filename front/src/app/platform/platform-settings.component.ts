@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import {
   ApiService,
   PlatformActivationSettings,
@@ -30,7 +30,7 @@ type ActivationDraft = {
 @Component({
   selector: 'app-platform-settings',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslateModule],
+  imports: [FormsModule, RouterLink, TranslatePipe, TranslateDirective],
   template: `
     <div class="platform-page">
       <header class="platform-header">

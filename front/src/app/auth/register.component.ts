@@ -3,12 +3,12 @@ import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { signupEmailValidator } from '../shared/contact-validators';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { QRCodeComponent } from 'angularx-qrcode';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LegalLinksComponent } from '../shared/legal-links.component';
+import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
 import { createPasskey, getPasskey, webauthnSupported } from './webauthn.util';
 
 interface StarterProductState {
@@ -37,10 +37,10 @@ const STARTER_DEFAULTS: StarterProductState[] = [
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     LanguagePickerComponent,
     LegalLinksComponent,
-    QRCodeComponent,
+    BrandedQrCodeComponent,
   ],
   template: `
     <div class="auth-page">
@@ -320,11 +320,10 @@ const STARTER_DEFAULTS: StarterProductState[] = [
             <p class="signup-complete-lead">{{ 'AUTH.SIGNUP_COMPLETE_LEAD' | translate }}</p>
             @if (tenantId()) {
               <div class="signup-qr-wrap">
-                <qrcode
+                <app-branded-qr-code
                   [qrdata]="publicMenuUrl()"
                   [width]="200"
-                  [errorCorrectionLevel]="'M'"
-                ></qrcode>
+                ></app-branded-qr-code>
               </div>
               <p class="signup-menu-link">
                 <a [href]="publicMenuUrl()" target="_blank" rel="noopener">{{ publicMenuUrl() }}</a>

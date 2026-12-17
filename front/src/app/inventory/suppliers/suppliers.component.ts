@@ -12,12 +12,12 @@ import { SidebarComponent } from '../../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../../shared/focus-first-input.directive';
 import { InventoryService } from '../inventory.service';
 import { Supplier, SupplierCreate, SupplierUpdate } from '../inventory.types';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-suppliers',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, SidebarComponent, FocusFirstInputDirective, TranslateModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, SidebarComponent, FocusFirstInputDirective, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       <div class="page-header">

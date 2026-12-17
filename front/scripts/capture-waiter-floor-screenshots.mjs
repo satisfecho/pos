@@ -270,6 +270,33 @@ async function main() {
     await clickTableSel(detailSel);
     await shotPadded(page, 'waiter-floor-table-detail.png', '[data-testid="waiter-floor-side-rail"]');
 
+    let recentShot = false;
+    for (const sel of tableTestIds.slice(0, 12)) {
+      const opened = await clickTableSel(sel);
+      if (!opened) continue;
+      const row = await page.$('[data-testid="waiter-floor-recent-orders-list"] button');
+      if (!row) continue;
+      await row.click();
+      try {
+        await page.waitForSelector('[data-testid="waiter-floor-recent-order-modal"]', { timeout: 4000 });
+      } catch {
+        continue;
+      }
+      await sleep(300);
+      await shotPadded(
+        page,
+        'waiter-floor-recent-order.png',
+        '[data-testid="waiter-floor-recent-order-modal"] .recent-order-modal',
+      );
+      await page.keyboard.press('Escape');
+      await sleep(200);
+      recentShot = true;
+      break;
+    }
+    if (!recentShot) {
+      console.log('  (no recent-order row; skip waiter-floor-recent-order.png)');
+    }
+
     let payShot = false;
     if (paySel) {
       await clickTableSel(paySel);

@@ -10,7 +10,7 @@ import { SidebarComponent } from '../../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../../shared/focus-first-input.directive';
 import { InventoryService } from '../inventory.service';
 import { ApiService } from '../../services/api.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import {
   WarehouseTransfer,
   TransferStatus,
@@ -30,7 +30,7 @@ import {
     ReactiveFormsModule,
     SidebarComponent,
     FocusFirstInputDirective,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
   ],
   template: `
     <app-sidebar>

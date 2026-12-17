@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService, type SaasSubscription } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
@@ -9,7 +9,7 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 @Component({
   selector: 'app-paywall',
   standalone: true,
-  imports: [TranslateModule, RouterLink, LanguagePickerComponent],
+  imports: [TranslatePipe, TranslateDirective, RouterLink, LanguagePickerComponent],
   template: `
     <div class="paywall-page" data-testid="paywall-page">
       <div class="paywall-card">

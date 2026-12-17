@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { ApiService, PublicCareersInfo, TenantSummary } from '../services/api.service';
 import { PublicGuestHeaderComponent } from '../shared/public-guest-header.component';
@@ -25,7 +25,7 @@ type ApplyStep = 'form' | 'code' | 'done';
 @Component({
   selector: 'app-careers-public',
   standalone: true,
-  imports: [FormsModule, TranslateModule, PublicGuestHeaderComponent, LegalLinksComponent],
+  imports: [FormsModule, TranslatePipe, TranslateDirective, PublicGuestHeaderComponent, LegalLinksComponent],
   templateUrl: './careers-public.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../book/book.component.scss', './careers-public.component.scss'],
@@ -76,7 +76,7 @@ export class CareersPublicComponent implements OnInit {
     merge(
       this.translate.onLangChange,
       this.translate.onTranslationChange,
-      this.translate.onDefaultLangChange,
+      this.translate.onFallbackLangChange,
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.updateDocumentTitle());

@@ -48,8 +48,16 @@ emit() {
 }
 
 LAST_ISO=""
+# Daily cursor wake must ignore LOCAL steward lines (they append every few minutes).
+# Prefer last CURSOR stamp; fall back to oldest useful signal = never → due now.
+LAST_CURSOR_ISO=""
 if [[ -f "$STAMP_FILE" ]]; then
   LAST_ISO=$(grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z' "$STAMP_FILE" 2>/dev/null | tail -1 || true)
+  LAST_CURSOR_ISO=$(
+    grep -E '\| CURSOR \|' "$STAMP_FILE" 2>/dev/null \
+      | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z' \
+      | tail -1 || true
+  )
 fi
 
 if ! command -v gh >/dev/null 2>&1; then
@@ -281,9 +289,26 @@ else
 fi
 # Wake cursor about daily when safe auto-merge is empty but PRs remain
 # (majors, red CI, or both). Default on so the queue does not stall forever.
+# Interval uses last CURSOR stamp only (LOCAL steward lines must not reset it).
 DAILY_H="${AGENT_017_CURSOR_INTERVAL_HOURS:-24}"
 CURSOR_ON_STUCK="${AGENT_017_CURSOR_ON_STUCK:-1}"
-if [[ "$CURSOR_ON_STUCK" == "1" ]] && (( OPEN_COUNT > 0 )) && (( MERGE_CANDIDATES_N == 0 )) && (( HOURS_SINCE >= DAILY_H )); then
+CURSOR_HOURS_SINCE=999
+if [[ -n "$LAST_CURSOR_ISO" ]]; then
+  CURSOR_HOURS_SINCE=$(
+    LAST_ISO="$LAST_CURSOR_ISO" python3 - <<'PY'
+from datetime import datetime, timezone
+import os
+last = os.environ["LAST_ISO"][:19]
+try:
+    since = datetime.strptime(last, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    print(int((now - since).total_seconds() // 3600))
+except Exception:
+    print(999)
+PY
+  )
+fi
+if [[ "$CURSOR_ON_STUCK" == "1" ]] && (( OPEN_COUNT > 0 )) && (( MERGE_CANDIDATES_N == 0 )) && (( CURSOR_HOURS_SINCE >= DAILY_H )); then
   CURSOR_DAILY_DUE=1
   if [[ -z "${CURSOR_LIST}" ]]; then
     if [[ -n "${FAILED_CI_LIST}" ]]; then
@@ -297,7 +322,7 @@ if [[ "$CURSOR_ON_STUCK" == "1" ]] && (( OPEN_COUNT > 0 )) && (( MERGE_CANDIDATE
   fi
 fi
 # Legacy opt-in name (same daily wake for red CI only).
-if [[ "${AGENT_017_CURSOR_ON_FAILED_CI:-0}" == "1" ]] && (( FAILED_CI_COUNT > 0 )) && (( HOURS_SINCE >= DAILY_H )); then
+if [[ "${AGENT_017_CURSOR_ON_FAILED_CI:-0}" == "1" ]] && (( FAILED_CI_COUNT > 0 )) && (( CURSOR_HOURS_SINCE >= DAILY_H )); then
   CURSOR_DAILY_DUE=1
   if [[ -z "${CURSOR_LIST}" || "${CURSOR_LIST}" == "stuck_majors" ]]; then
     CURSOR_LIST="${FAILED_CI_LIST}"
@@ -319,6 +344,8 @@ fi
 emit "pos-agent-loop 017 dependabot steward preflight - $(date -u +%Y-%m-%dT%H:%M:%SZ) (UTC)"
 emit "repo: ${GH_REPO}"
 emit "stamp: ${LAST_ISO:-never}"
+emit "cursor_stamp: ${LAST_CURSOR_ISO:-never}"
+emit "cursor_hours_since: ${CURSOR_HOURS_SINCE:-999}"
 emit "rebase_cooldown_hours: ${COOLDOWN_H}"
 emit "open_dependabot_prs: ${OPEN_COUNT}"
 emit "conflict_count: ${CONFLICT_COUNT}"

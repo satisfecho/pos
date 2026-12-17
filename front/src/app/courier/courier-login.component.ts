@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LegalLinksComponent } from '../shared/legal-links.component';
@@ -10,7 +10,7 @@ import { LoginCaptchaFieldsComponent } from '../auth/login-captcha-fields.compon
 @Component({
   selector: 'app-courier-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslateModule, LegalLinksComponent, LoginCaptchaFieldsComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, TranslateDirective, LegalLinksComponent, LoginCaptchaFieldsComponent],
   template: `
     <div class="auth-page">
       <div class="auth-card">

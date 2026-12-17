@@ -1,15 +1,15 @@
 import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { QRCodeComponent } from 'angularx-qrcode';
 import { ApiService, GuestFeedback, GuestFeedbackSummary } from '../services/api.service';
 import { SidebarComponent } from '../shared/sidebar.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { PermissionService } from '../services/permission.service';
 
 @Component({
   selector: 'app-guest-feedback',
   standalone: true,
-  imports: [SidebarComponent, TranslateModule, RouterLink, QRCodeComponent],
+  imports: [SidebarComponent, TranslatePipe, TranslateDirective, RouterLink, BrandedQrCodeComponent],
   templateUrl: './guest-feedback.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './guest-feedback.component.scss',

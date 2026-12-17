@@ -10,12 +10,12 @@ import { CommonModule } from '@angular/common';
 import { SidebarComponent } from '../../shared/sidebar.component';
 import { InventoryService } from '../inventory.service';
 import { InventoryValuation, InventoryTransaction } from '../inventory.types';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-inventory-reports',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, TranslateModule],
+  imports: [CommonModule, SidebarComponent, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       <div class="page-header">

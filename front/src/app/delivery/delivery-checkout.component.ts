@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl, SafeStyle, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
@@ -47,7 +47,7 @@ type CheckoutStep = 'menu' | 'cart' | 'address' | 'pay' | 'success';
   imports: [
     FormsModule,
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     PublicGuestHeaderComponent,
     LegalLinksComponent,
     PublicProductDetailSheetComponent,
@@ -151,7 +151,7 @@ export class DeliveryCheckoutComponent implements OnInit, OnDestroy {
     merge(
       this.translate.onLangChange,
       this.translate.onTranslationChange,
-      this.translate.onDefaultLangChange,
+      this.translate.onFallbackLangChange,
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {

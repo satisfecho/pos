@@ -11,13 +11,14 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import {
   ApiService,
   BillingCustomer,
   CanvasTable,
+  FiscalInvoicePublic,
   Floor,
   Order,
   OrderItem,
@@ -28,6 +29,7 @@ import {
   TenantSettings,
   User,
 } from '../services/api.service';
+import { OrderInvoicePrintService } from '../services/order-invoice-print.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { StaffToastService } from '../services/staff-toast.service';
 import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
@@ -134,7 +136,7 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
     SidebarComponent,
     StaffPosPageHeaderComponent,
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     FormsModule,
     WaiterFloorServiceRunComponent,
     OrderPaymentModalComponent,
@@ -142,6 +144,84 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
   template: `
     <app-sidebar>
       <div class="waiter-floor" data-testid="waiter-floor-root">
+        @if (recentOrderDetail(); as hist) {
+          <div
+            class="modal-overlay"
+            data-testid="waiter-floor-recent-order-modal"
+            (click)="closeRecentOrder()"
+          >
+            <div
+              class="modal recent-order-modal"
+              (click)="$event.stopPropagation()"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="waiter-floor-recent-order-title"
+            >
+              <h3 id="waiter-floor-recent-order-title">
+                {{ 'WAITER_FLOOR.RECENT_ORDER_TITLE' | translate: { id: hist.id } }}
+              </h3>
+              <p class="recent-order-meta" data-testid="waiter-floor-recent-order-meta">
+                <span>{{ formatOrderShortTime(hist.created_at) }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ orderStatusLabel(hist.status) }}</span>
+                <span aria-hidden="true">·</span>
+                <span data-testid="waiter-floor-recent-order-total">{{ formatCents(hist.total_cents) }}</span>
+              </p>
+              @if (recentOrderLines(hist).length === 0) {
+                <p class="hint" data-testid="waiter-floor-recent-order-empty-lines">
+                  {{ 'WAITER_FLOOR.RECENT_ORDER_NO_LINES' | translate }}
+                </p>
+              } @else {
+                <ul class="recent-order-lines" data-testid="waiter-floor-recent-order-lines">
+                  @for (line of recentOrderLines(hist); track line.id ?? $index) {
+                    <li>
+                      <span>{{ line.quantity }}× {{ line.product_name }}</span>
+                      <span>{{ formatCents((line.price_cents || 0) * (line.quantity || 1)) }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+              <div class="recent-order-actions">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="printRecentOrderInvoice()"
+                  [disabled]="recentOrderPrinting() || hist.id == null"
+                  data-testid="waiter-floor-recent-order-print"
+                >
+                  {{ 'ORDERS.PRINT_INVOICE' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="openEmailInvoiceModal(hist)"
+                  [disabled]="hist.id == null"
+                  data-testid="waiter-floor-recent-order-email"
+                >
+                  {{ 'ORDERS.EMAIL_INVOICE' | translate }}
+                </button>
+                @if (canOpenStaffOrders()) {
+                  <a
+                    class="btn btn-secondary btn-sm"
+                    [routerLink]="['/staff/orders']"
+                    [queryParams]="recentOrderOrdersQuery(hist)"
+                    data-testid="waiter-floor-recent-order-open-full"
+                  >
+                    {{ 'WAITER_FLOOR.RECENT_ORDER_OPEN_FULL' | translate }}
+                  </a>
+                }
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="closeRecentOrder()"
+                  data-testid="waiter-floor-recent-order-close"
+                >
+                  {{ 'COMMON.CLOSE' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
         @if (emailInvoiceOrder(); as emailOrder) {
           <div class="modal-overlay" data-testid="waiter-floor-email-invoice-modal" (click)="closeEmailInvoiceModal()">
             <div class="modal email-invoice-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
@@ -2508,9 +2588,56 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
       gap: 0.5rem;
       box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
     }
-    .email-invoice-modal h3 {
+    .email-invoice-modal h3,
+    .recent-order-modal h3 {
       margin: 0;
       font-size: 1.05rem;
+    }
+    .recent-order-modal {
+      background: var(--color-surface, #fff);
+      color: var(--color-text, #111827);
+      border-radius: 0.75rem;
+      padding: 1rem 1.1rem;
+      width: min(100%, 440px);
+      max-height: min(90vh, 640px);
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+    }
+    .recent-order-meta {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      color: var(--color-text-muted, #6b7280);
+    }
+    .recent-order-lines {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+    }
+    .recent-order-lines li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .recent-order-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+    .recent-order-modal .hint {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--color-text-muted, #6b7280);
     }
     .email-invoice-meta {
       margin: 0;
@@ -2914,13 +3041,12 @@ const TAKE_AWAY_TABLE_NAMES = new Set(['take away', 'home ordering', 'takeaway',
 })
 export class WaiterFloorComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
+  private invoicePrint = inject(OrderInvoicePrintService);
   private apiErr = inject(ApiErrorMessageService);
   private staffToast = inject(StaffToastService);
   private permissions = inject(PermissionService);
   private viewPrefs = inject(WaiterFloorViewPreferenceService);
   private translate = inject(TranslateService);
-  private router = inject(Router);
-
   @ViewChild('canvasArea') canvasArea?: ElementRef<HTMLElement>;
 
   floors = signal<Floor[]>([]);
@@ -2942,6 +3068,14 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
   freeingTable = signal(false);
   /** Tenant setting: recent history rows on table detail (#547); 0 hides. */
   recentOrdersLimit = signal(5);
+  /** Historical order opened in place on the floor (#645). */
+  recentOrderPopover = signal<Order | null>(null);
+  recentOrderPrinting = signal(false);
+  recentOrderDetail = computed((): Order | null => {
+    const current = this.recentOrderPopover();
+    if (!current?.id) return null;
+    return this.openOrders().find((o) => o.id === current.id) ?? current;
+  });
   /** Email invoice modal for selected table order (#549 / #562). */
   emailInvoiceOrder = signal<Order | null>(null);
   emailInvoiceTo = '';
@@ -3377,6 +3511,10 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
       this.closeEmailInvoiceModal();
       return;
     }
+    if (this.recentOrderPopover()) {
+      this.closeRecentOrder();
+      return;
+    }
     if (this.orderToMarkPaid()) {
       this.closePaymentModal();
       return;
@@ -3643,6 +3781,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
         const sel = this.selectedTableId();
         if (sel != null && !tables.some((t) => t.id === sel)) {
           this.editOrderOpen.set(false);
+          this.closeRecentOrder();
           this.focusedOrderId.set(null);
           this.selectedTableId.set(null);
         }
@@ -4029,6 +4168,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
 
   clearTableSelection(): void {
     this.editOrderOpen.set(false);
+    this.closeRecentOrder();
     this.focusedOrderId.set(null);
     this.selectedTableId.set(null);
   }
@@ -4315,11 +4455,13 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (table.id == null) return;
     if (this.selectedTableId() === table.id) {
       this.editOrderOpen.set(false);
+      this.closeRecentOrder();
       this.focusedOrderId.set(null);
       this.selectedTableId.set(null);
       return;
     }
     this.editOrderOpen.set(false);
+    this.closeRecentOrder();
     this.focusedOrderId.set(null);
     this.selectedTableId.set(table.id);
     this.selectedReservationId.set(null);
@@ -4762,12 +4904,77 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     return more ? `${lines.join(', ')}…` : lines.join(', ');
   }
 
-  /** History row tap: staff Orders with focus (edit popover covers the active open order) (#547/#548). */
-  openRecentOrder(order: Order, table: CanvasTable): void {
-    if (!this.canOpenStaffOrders() || table.id == null || order.id == null) return;
-    void this.router.navigate(['/staff/orders'], {
-      queryParams: { focusOrder: order.id, table: table.id },
-    });
+  /** History row tap: stay on the floor and open the order summary (#645). */
+  openRecentOrder(order: Order, _table: CanvasTable): void {
+    if (order.id == null) return;
+    this.recentOrderPopover.set(order);
+  }
+
+  closeRecentOrder(): void {
+    this.recentOrderPopover.set(null);
+    this.recentOrderPrinting.set(false);
+  }
+
+  recentOrderLines(order: Order): OrderItem[] {
+    return (order.items || []).filter((i) => !i.removed_by_customer && i.status !== 'cancelled');
+  }
+
+  orderStatusLabel(status: string | null | undefined): string {
+    if (!status) return '—';
+    const key = `ORDER_STATUS.${status}`;
+    const translated = this.translate.instant(key);
+    return translated !== key ? translated : status;
+  }
+
+  recentOrderOrdersQuery(order: Order): Record<string, number> {
+    const params: Record<string, number> = {};
+    if (order.id != null) params['focusOrder'] = order.id;
+    const tableId = order.table_id ?? this.selectedTable()?.id;
+    if (tableId != null) params['table'] = tableId;
+    return params;
+  }
+
+  /**
+   * Same print path as staff Orders: issue a fiscal invoice when the tenant is in
+   * test/live mode, then open the shared HTML invoice (#645).
+   */
+  printRecentOrderInvoice(): void {
+    const order = this.recentOrderDetail();
+    if (!order?.id || this.recentOrderPrinting()) return;
+    const customer = order.billing_customer ?? null;
+    const settings = this.tenantSettingsCache();
+    const finish = (fi: FiscalInvoicePublic | null) => {
+      void this.invoicePrint
+        .printInvoice({
+          order,
+          billingCustomer: customer,
+          fiscalMeta: fi,
+          settings,
+          currencyCode: this.currencyCode(),
+          currencySymbol: this.currencySymbol(),
+        })
+        .finally(() => this.recentOrderPrinting.set(false));
+    };
+    const mode = (settings?.fiscal_mode || '').toString();
+    if (mode === 'test' || mode === 'live') {
+      this.recentOrderPrinting.set(true);
+      this.api.issueOrderFiscalInvoice(order.id).subscribe({
+        next: (fi) => finish(fi),
+        error: (err: { error?: { detail?: unknown } }) => {
+          this.recentOrderPrinting.set(false);
+          const detail = err?.error?.detail;
+          this.showToast(
+            typeof detail === 'string' && detail.trim()
+              ? detail
+              : this.translate.instant('ORDERS.FISCAL_ISSUE_FAILED'),
+            'error',
+          );
+        },
+      });
+      return;
+    }
+    this.recentOrderPrinting.set(true);
+    finish(null);
   }
 
   /** True when order is tied to this table or a joined group member. */
@@ -4855,6 +5062,7 @@ export class WaiterFloorComponent implements OnInit, OnDestroy {
     if (this.isPanning && Date.now() >= this.suppressTapUntil && this.selectedTableId() != null) {
       // Plain background click (no drag) clears selection.
       this.editOrderOpen.set(false);
+      this.closeRecentOrder();
       this.focusedOrderId.set(null);
       this.selectedTableId.set(null);
     }

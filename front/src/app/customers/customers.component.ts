@@ -8,13 +8,13 @@ import { ApiService, BillingCustomer } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
 
 @Component({
   selector: 'app-customers',
   standalone: true,
-  imports: [FormsModule, SidebarComponent, FocusFirstInputDirective, TranslateModule, MigrationCsvImportComponent],
+  imports: [FormsModule, SidebarComponent, FocusFirstInputDirective, TranslatePipe, TranslateDirective, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
       <div class="page-header">

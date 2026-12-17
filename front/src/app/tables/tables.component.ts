@@ -1,7 +1,6 @@
 import { afterNextRender, Component, DestroyRef, effect, HostListener, inject, signal, computed, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { QRCodeComponent } from 'angularx-qrcode';
 import { ApiService, Table, TenantSettings, Floor, TableActivateResponse, User } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
 import { SidebarComponent } from '../shared/sidebar.component';
@@ -9,11 +8,12 @@ import { StaffPosPageHeaderComponent } from '../shared/staff-pos-page-header.com
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
 import { ConfirmationModalComponent } from '../shared/confirmation-modal.component';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LanguageService } from '../services/language.service';
 import { MigrationCsvImportComponent } from '../shared/migration-csv-import.component';
+import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
 import { findNonOverlappingDefaultPosition } from './table-floor-layout.util';
 import { formatActivatedAtTime, formatElapsedActiveDuration } from './table-active-duration.util';
 import {
@@ -46,7 +46,7 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
 @Component({
   selector: 'app-tables',
   standalone: true,
-  imports: [CommonModule, FormsModule, QRCodeComponent, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslateModule, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
+  imports: [CommonModule, FormsModule, BrandedQrCodeComponent, SidebarComponent, StaffPosPageHeaderComponent, RouterLink, TranslatePipe, TranslateDirective, ConfirmationModalComponent, FocusFirstInputDirective, MigrationCsvImportComponent],
   template: `
     <app-sidebar>
         <app-staff-pos-page-header>
@@ -656,8 +656,19 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                         <div class="company-name">{{ tenantSettings()!.name }}</div>
                         @if (tenantSettings()!.phone) {
                           <div class="company-phone">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                            <svg
+                              class="company-phone-icon"
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                             </svg>
                             {{ tenantSettings()!.phone }}
                           </div>
@@ -673,7 +684,12 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
                       }
                     </div>
                     <div class="qr-code-wrapper">
-                      <qrcode [qrdata]="getMenuUrl(table)" [width]="compact ? 96 : 180" [errorCorrectionLevel]="'M'" cssClass="qr-code"></qrcode>
+                      <app-branded-qr-code
+                        [qrdata]="getMenuUrl(table)"
+                        [width]="compact ? 96 : 180"
+                        cssClass="qr-code"
+                        [ariaLabel]="'TABLES.QR_SCAN_HINT' | translate"
+                      ></app-branded-qr-code>
                     </div>
                     <div class="qr-footer">
                       <div class="qr-scan-hint">{{ 'TABLES.QR_SCAN_HINT' | translate }}</div>
@@ -1178,7 +1194,21 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
     }
     .qr-header { text-align: center; margin-bottom: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
     .company-name { font-size: 1.125rem; font-weight: 700; color: #111; margin-bottom: var(--space-2); }
-    .company-phone { display: flex; align-items: center; justify-content: center; gap: var(--space-1); font-size: 0.875rem; color: #333; }
+    .company-phone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      font-size: 0.875rem;
+      color: #333;
+    }
+    .company-phone-icon {
+      flex: 0 0 14px;
+      width: 14px;
+      height: 14px;
+      display: block;
+      overflow: visible;
+    }
     .qr-table-label {
       text-align: center;
       margin-bottom: var(--space-2);
@@ -1198,7 +1228,12 @@ function getInitialTablesViewMode(): 'tiles' | 'table' {
       font-weight: 600;
       color: #222;
     }
-    .qr-code-wrapper { display: flex; justify-content: center; margin: var(--space-3) 0; }
+    .qr-code-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: var(--space-3) 0;
+    }
     .qr-footer { text-align: center; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
     .qr-scan-hint {
       font-size: 0.75rem;

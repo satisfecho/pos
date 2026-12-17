@@ -73,6 +73,19 @@ if [ -f /app/scripts/get-commit-hash.js ]; then
   fi
 fi
 
+# Anonymous volume `/app/node_modules` can outlive host lockfile bumps (e.g. ngx-translate 16→18).
+# When package-lock.json changes, re-sync so ng serve matches the pinned lockfile.
+LOCK_STAMP="/app/node_modules/.pos-lockfile-sha256"
+if [ -f /app/package-lock.json ]; then
+  CURRENT_LOCK_SHA=$(sha256sum /app/package-lock.json | awk '{print $1}')
+  PREV_LOCK_SHA=$(cat "$LOCK_STAMP" 2>/dev/null || true)
+  if [ "$CURRENT_LOCK_SHA" != "$PREV_LOCK_SHA" ]; then
+    echo "[entrypoint] package-lock.json changed (or node_modules stale); running npm ci --ignore-scripts"
+    npm ci --ignore-scripts
+    printf '%s\n' "$CURRENT_LOCK_SHA" >"$LOCK_STAMP"
+  fi
+fi
+
 # Optional: populate front/sites/<slug>/ and front/marketing-flat/ (docker-compose.dev mounts ./scripts → /pos-scripts)
 if [ -f /pos-scripts/sync-all-marketing-sites.sh ] && [ "${SYNC_MARKETING_ON_START:-${SYNC_GUSTAZO_ON_START:-1}}" != "0" ]; then
   /bin/bash /pos-scripts/sync-all-marketing-sites.sh || true

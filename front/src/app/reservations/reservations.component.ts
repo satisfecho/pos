@@ -25,7 +25,7 @@ import { HostStandCalendarComponent } from './host-stand-calendar.component';
 import { tenantOpeningHoursHasMealSplit, resolveBookingServiceLabel } from '../shared/booking-meal-split';
 import { reservationDietaryNotesDisplay, reservationDietaryNotesFormValue } from '../shared/reservation-dietary-notes';
 import { contactEmailValid, contactPhoneValid } from '../shared/contact-validators';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 
 @Component({
@@ -35,7 +35,7 @@ import { ApiErrorMessageService } from '../services/api-error-message.service';
     FormsModule,
     RouterLink,
     SidebarComponent,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     ConfirmationModalComponent,
     FocusFirstInputDirective,
     LowerCasePipe,

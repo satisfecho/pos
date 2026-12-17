@@ -6,14 +6,16 @@ import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@ang
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
+import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { createPasskey, webauthnSupported } from '../auth/webauthn.util';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-account-security',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="account-security-page" data-testid="account-security-page">
@@ -224,6 +226,7 @@ import { createPasskey, webauthnSupported } from '../auth/webauthn.util';
 })
 export class AccountSecurityComponent implements OnInit {
   private api = inject(ApiService);
+  private apiErrors = inject(ApiErrorMessageService);
   private router = inject(Router);
   private translate = inject(TranslateService);
 
@@ -336,6 +339,10 @@ export class AccountSecurityComponent implements OnInit {
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
         this.passkeyError.set(this.translate.instant('AUTH.PASSKEY_CANCELLED'));
+      } else if (err instanceof HttpErrorResponse) {
+        this.passkeyError.set(
+          this.apiErrors.fromHttpError(err, 'SETTINGS.PASSKEYS_ADD_FAILED'),
+        );
       } else {
         this.passkeyError.set(this.translate.instant('SETTINGS.PASSKEYS_ADD_FAILED'));
       }

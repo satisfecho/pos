@@ -12,12 +12,12 @@ import { RouterModule } from '@angular/router';
 import { SidebarComponent } from '../../shared/sidebar.component';
 import { InventoryService } from '../inventory.service';
 import { StockLevel, LowStockItem, InventoryCategory, Warehouse, inventoryUnitKey, inventoryCategoryKey } from '../inventory.types';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-stock-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, SidebarComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, RouterModule, SidebarComponent, TranslatePipe, TranslateDirective],
   template: `
     <app-sidebar>
       <div class="page-header">

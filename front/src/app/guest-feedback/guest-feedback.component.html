@@ -4,12 +4,12 @@
       <h2 id="feedback-qr-heading" class="feedback-qr-title">{{ 'FEEDBACK.QR_CARD_TITLE' | translate }}</h2>
       <p class="feedback-qr-hint">{{ 'FEEDBACK.QR_CARD_HINT' | translate }}</p>
       <div class="feedback-qr-wrap">
-        <qrcode
+        <app-branded-qr-code
           [qrdata]="feedbackPublicUrl()"
           [width]="220"
-          [errorCorrectionLevel]="'M'"
           cssClass="feedback-qr-code"
-        ></qrcode>
+          [ariaLabel]="'FEEDBACK.QR_CARD_TITLE' | translate"
+        ></app-branded-qr-code>
       </div>
       <p class="feedback-qr-url">
         <code>{{ feedbackPublicUrl() }}</code>

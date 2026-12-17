@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, KitchenStation } from '../services/api.service';
 import { DishReadyAlertService } from '../services/dish-ready-alert.service';
 import { AudioService } from '../services/audio.service';
@@ -9,7 +9,7 @@ import { AudioService } from '../services/audio.service';
 @Component({
   selector: 'app-kitchen-stations-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="section" data-testid="settings-kitchen-stations-section">
       <div class="section-header">

@@ -54,7 +54,9 @@ def allowed_origins() -> list[str]:
         raw = (settings.cors_origins or "").strip()
     if raw == "*":
         # Dev-only wildcard CORS: fall back to localhost defaults for WebAuthn.
+        # Include bare hosts (no port) for HAProxy on host :80.
         raw = (
+            "http://localhost,http://127.0.0.1,"
             "http://localhost:4202,http://127.0.0.1:4202,"
             "http://localhost:4200,http://127.0.0.1:4200"
         )

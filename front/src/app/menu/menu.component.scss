@@ -556,28 +556,12 @@ $cart-expanded-max: 60vh;
   margin: 0 0 var(--space-3);
 }
 
-.no-order-card {
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg);
-  text-align: center;
-}
-
-.no-order-title {
-  font-weight: 600;
-  color: var(--color-text);
-  margin: 0 0 var(--space-1);
-}
-
-.no-order-hint {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-  margin: 0;
-}
-
 .order-history-section {
   margin-top: var(--space-6);
+}
+
+.customer-orders-section:not(:has(.orders-section)) .order-history-section {
+  margin-top: 0;
 }
 
 .no-history-text {

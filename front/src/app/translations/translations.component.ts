@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { LanguageService, SUPPORTED_LANGUAGES, LanguageCode } from '../services/language.service';
 
@@ -22,7 +22,7 @@ interface TranslationData {
 @Component({
   selector: 'app-translations',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   template: `
     <div class="translations-content">
       <div class="content">

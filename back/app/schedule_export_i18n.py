@@ -105,6 +105,18 @@ _BG: dict[str, str] = {
     "role": "Роля",
 }
 
+_JA: dict[str, str] = {
+    **_EN,
+    "sheet": "シフト表",
+    "date": "日付",
+    "start_time": "開始",
+    "end_time": "終了",
+    "label": "ラベル",
+    "employee": "従業員",
+    "role": "役割",
+    "tips_month": "チップ（月合計、セント）",
+}
+
 _LABELS: dict[str, dict[str, str]] = {
     "en": _EN,
     "es": _ES,
@@ -115,6 +127,7 @@ _LABELS: dict[str, dict[str, str]] = {
     "zh-CN": _ZH,
     "hi": _HI,
     "ur": _UR,
+    "ja": _JA,
 }
 
 
@@ -241,6 +254,18 @@ _PVA_UR: dict[str, str] = {
     "scope_all": "تمام عملہ",
 }
 
+_PVA_JA: dict[str, str] = {
+    **_PVA_EN,
+    "sheet": "予定と打刻の比較",
+    "date": "日付",
+    "staff": "スタッフ",
+    "planned": "予定",
+    "clocked": "打刻",
+    "variance": "差異",
+    "totals": "合計",
+    "scope_all": "全スタッフ",
+}
+
 _PVA_LABELS: dict[str, dict[str, str]] = {
     "en": _PVA_EN,
     "es": _PVA_ES,
@@ -251,6 +276,7 @@ _PVA_LABELS: dict[str, dict[str, str]] = {
     "zh-CN": _PVA_ZH,
     "hi": _PVA_HI,
     "ur": _PVA_UR,
+    "ja": _PVA_JA,
 }
 
 

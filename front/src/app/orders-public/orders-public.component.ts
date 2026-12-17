@@ -1,14 +1,14 @@
 import { Component, inject, signal, computed, OnInit, ChangeDetectionStrategy, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, TenantSummary } from '../services/api.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 
 @Component({
   selector: 'app-orders-public',
   standalone: true,
-  imports: [RouterLink, TranslateModule, LanguagePickerComponent],
+  imports: [RouterLink, TranslatePipe, TranslateDirective, LanguagePickerComponent],
   template: `
     <div class="orders-public-page">
       <app-language-picker class="orders-language-picker"></app-language-picker>

@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@ang
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { optionalContactPhoneValidator, signupEmailValidator } from '../shared/contact-validators';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { LegalLinksComponent } from '../shared/legal-links.component';
@@ -10,7 +10,7 @@ import { LegalLinksComponent } from '../shared/legal-links.component';
 @Component({
   selector: 'app-provider-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslateModule, LegalLinksComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, TranslateDirective, LegalLinksComponent],
   template: `
     <div class="auth-page">
       <div class="auth-card">

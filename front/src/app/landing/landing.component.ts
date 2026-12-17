@@ -9,13 +9,13 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { QRCodeComponent } from 'angularx-qrcode';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService, PublicTableLookupChoice, TenantSummary } from '../services/api.service';
 import { FormsModule } from '@angular/forms';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
 import { SatisfechoBrandMarkComponent } from '../shared/satisfecho-brand-mark.component';
+import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
 import { publicMenuTenantRef } from '../shared/public-menu-path';
 import { ApiErrorMessageService } from '../services/api-error-message.service';
 import { PermissionService } from '../services/permission.service';
@@ -41,10 +41,10 @@ const HERO_SRCSET_JPG =
   standalone: true,
   imports: [
     RouterLink,
-    TranslateModule,
+    TranslatePipe, TranslateDirective,
     FormsModule,
     LanguagePickerComponent,
-    QRCodeComponent,
+    BrandedQrCodeComponent,
     LandingSiteFooterComponent,
     SatisfechoBrandMarkComponent,
     MarketingLinkPipe,
@@ -192,12 +192,12 @@ const HERO_SRCSET_JPG =
                   [routerLink]="['/public-menu', publicMenuRef(tenant)]"
                   [attr.aria-label]="'LANDING.PUBLIC_MENU_QR_LINK_ARIA' | translate: { name: getTenantDisplayName(tenant) }"
                 >
-                  <qrcode
+                  <app-branded-qr-code
                     [qrdata]="getPublicMenuUrl(tenant)"
                     [width]="196"
-                    [errorCorrectionLevel]="'M'"
                     cssClass="landing-qr-demo__code"
-                  ></qrcode>
+                    [ariaLabel]="'LANDING.PUBLIC_MENU_QR_LABEL' | translate"
+                  ></app-branded-qr-code>
                 </a>
                 <figcaption class="landing-qr-demo__scan-hint">{{ 'LANDING.QR_DEMO_SCAN_HINT' | translate }}</figcaption>
               </figure>
@@ -1012,9 +1012,14 @@ const HERO_SRCSET_JPG =
       outline-offset: 4px;
     }
 
+    :host ::ng-deep .landing-qr-demo__code canvas,
     :host ::ng-deep .landing-qr-demo__code img {
       display: block;
       pointer-events: none;
+    }
+
+    :host ::ng-deep .landing-qr-demo__qr-link .branded-qr__powered {
+      color: #666;
     }
 
     .landing-qr-demo__scan-hint {

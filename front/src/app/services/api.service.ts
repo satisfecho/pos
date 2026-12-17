@@ -1514,6 +1514,45 @@ export interface ProductBulkImportConfirmResult {
   product_ids: number[];
 }
 
+export type ProductBulkPriceRounding =
+  | 'none'
+  | 'ending_95'
+  | 'ending_99'
+  | 'ending_00'
+  | 'step_10'
+  | 'step_50';
+
+export interface ProductBulkPriceAdjustRequest {
+  percent: number;
+  rounding: ProductBulkPriceRounding;
+  product_ids?: number[] | null;
+}
+
+export interface ProductBulkPriceAdjustRow {
+  product_id: number;
+  name: string;
+  old_price_cents: number;
+  new_price_cents: number;
+  changed: boolean;
+  skipped: boolean;
+  skip_reason?: string | null;
+}
+
+export interface ProductBulkPriceAdjustPreview {
+  items: ProductBulkPriceAdjustRow[];
+  summary: {
+    total: number;
+    changed: number;
+    skipped: number;
+  };
+}
+
+export interface ProductBulkPriceAdjustResult {
+  updated: number;
+  skipped: number;
+  product_ids: number[];
+}
+
 /** Tables / billing-customers / historical-orders CSV migration import (#467 / #589). */
 export interface MigrationCsvPreviewRow {
   row_index: number;
@@ -3568,6 +3607,24 @@ export class ApiService {
     return this.http.post<ProductBulkImportConfirmResult>(`${this.apiUrl}/products/bulk-import/confirm`, {
       items,
     });
+  }
+
+  previewProductBulkPriceAdjust(
+    body: ProductBulkPriceAdjustRequest
+  ): Observable<ProductBulkPriceAdjustPreview> {
+    return this.http.post<ProductBulkPriceAdjustPreview>(
+      `${this.apiUrl}/products/bulk-price-adjust/preview`,
+      body
+    );
+  }
+
+  confirmProductBulkPriceAdjust(
+    body: ProductBulkPriceAdjustRequest
+  ): Observable<ProductBulkPriceAdjustResult> {
+    return this.http.post<ProductBulkPriceAdjustResult>(
+      `${this.apiUrl}/products/bulk-price-adjust/confirm`,
+      body
+    );
   }
 
   previewTablesBulkImportCsv(csv: string): Observable<MigrationCsvPreviewResponse> {

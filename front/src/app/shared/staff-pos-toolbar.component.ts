@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, TenantUiModuleKey } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
 import { TablesAreaPreferenceService } from '../services/tables-area-preference.service';
@@ -13,7 +13,7 @@ import { StaffLayoutService } from '../services/staff-layout.service';
 @Component({
   selector: 'app-staff-pos-toolbar',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule],
+  imports: [CommonModule, RouterLink, TranslatePipe, TranslateDirective],
   template: `
     @if (showBar()) {
       <div class="staff-pos-toolbar" role="toolbar" [attr.aria-label]="'STAFF_FLOW.TOOLBAR_ARIA' | translate">

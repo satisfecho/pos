@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, McpAuditEvent, McpKey, McpSettings } from '../services/api.service';
 
 /** Active first; then last_used_at desc (never/null last); then created_at desc. */
@@ -31,7 +31,7 @@ export function sortMcpKeys(rows: McpKey[]): McpKey[] {
 @Component({
   selector: 'app-mcp-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="section" data-testid="settings-mcp-section">

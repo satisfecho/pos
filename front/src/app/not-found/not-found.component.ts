@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { SeoService } from '../services/seo.service';
 import { SEO_BRAND, SEO_DEFAULT_DESCRIPTION } from '../seo/seo-registry';
 
 @Component({
   selector: 'app-not-found',
   standalone: true,
-  imports: [RouterLink, TranslateModule],
+  imports: [RouterLink, TranslatePipe, TranslateDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="nf" data-testid="not-found-page">

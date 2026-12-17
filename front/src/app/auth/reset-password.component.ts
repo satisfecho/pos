@@ -1,14 +1,14 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../services/api.service';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslateModule, LanguagePickerComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, TranslateDirective, LanguagePickerComponent],
   template: `
     <div class="auth-page">
       <div class="auth-card">

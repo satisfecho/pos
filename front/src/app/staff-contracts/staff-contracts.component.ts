@@ -14,13 +14,13 @@ import {
   User,
 } from '../services/api.service';
 import { PermissionService } from '../services/permission.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { FocusFirstInputDirective } from '../shared/focus-first-input.directive';
 
 @Component({
   selector: 'app-staff-contracts',
   standalone: true,
-  imports: [CommonModule, FormsModule, SidebarComponent, TranslateModule, FocusFirstInputDirective],
+  imports: [CommonModule, FormsModule, SidebarComponent, TranslatePipe, TranslateDirective, FocusFirstInputDirective],
   template: `
     <app-sidebar>
       <div class="contracts-page">

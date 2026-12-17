@@ -12,6 +12,7 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'zh-CN', label: '中文（简体）', locale: 'zh-CN' },
   { code: 'hi', label: 'हिन्दी', locale: 'hi-IN' },
   { code: 'ur', label: 'اردو', locale: 'ur-PK' },
+  { code: 'ja', label: '日本語', locale: 'ja-JP' },
 ] as const;
 
 export type LanguageCode = typeof SUPPORTED_LANGUAGES[number]['code'];
@@ -39,7 +40,7 @@ export class LanguageService {
     // Set available languages
     const langCodes = SUPPORTED_LANGUAGES.map(l => l.code);
     this.translate.addLangs(langCodes);
-    this.translate.setDefaultLang(DEFAULT_LANGUAGE);
+    this.translate.setFallbackLang(DEFAULT_LANGUAGE);
 
     // Priority: stored user preference > browser language > default
     const stored = this.getStoredLanguage();
