@@ -70,6 +70,12 @@ async def register(
     address: str | None = None,
     phone: str | None = None,
     maps_url: str | None = None,
+    referrer: str | None = None,
+    referrer_host: str | None = None,
+    utm_source: str | None = None,
+    utm_medium: str | None = None,
+    utm_campaign: str | None = None,
+    landing_path: str | None = None,
     lang: str = Depends(_get_requested_language),
     session: Session = Depends(get_session),
 ) -> JSONResponse:
@@ -92,6 +98,7 @@ async def register(
 
     # Virgin deployment: if exactly one tenant exists and has no users, first registrant becomes its owner
     from .saas_billing import initial_status_for_new_tenant
+    from .signup_attribution import apply_attribution_to_tenant, attribution_dict_from_params
 
     tenant = owner_signup_svc.get_virgin_bootstrap_tenant(session)
     if tenant is None:
@@ -117,6 +124,17 @@ async def register(
         normalized_maps = _normalize_public_http_url(str(maps_url).strip())
         if normalized_maps:
             assign_maps_url(tenant, normalized_maps)
+    apply_attribution_to_tenant(
+        tenant,
+        attribution_dict_from_params(
+            referrer=referrer,
+            referrer_host=referrer_host,
+            utm_source=utm_source,
+            utm_medium=utm_medium,
+            utm_campaign=utm_campaign,
+            landing_path=landing_path,
+        ),
+    )
     session.add(tenant)
     session.commit()
     session.refresh(tenant)

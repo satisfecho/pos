@@ -496,6 +496,23 @@ export interface PlatformTenantSummary {
   user_count: number;
   order_count: number;
   reservation_count: number;
+  signup_referrer_host?: string | null;
+  signup_utm_source?: string | null;
+  signup_utm_medium?: string | null;
+  signup_utm_campaign?: string | null;
+  signup_landing_path?: string | null;
+  signup_source_category?: string | null;
+}
+
+export interface PlatformSignupAttributionResponse {
+  days: number;
+  signup_total: number;
+  visit_total: number;
+  conversion_percent?: number | null;
+  by_category: { category: string; signups: number }[];
+  visit_by_category: { category: string; visits: number }[];
+  sources: { name: string; signups: number; percent: number }[];
+  top_referrers: { host: string; signups: number }[];
 }
 
 export interface PlatformActiveTenant {
@@ -2882,6 +2899,13 @@ export class ApiService {
     return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, null, { params });
   }
 
+  recordRegisterPageVisit(body: Record<string, string>): Observable<{ status: string; id?: number }> {
+    return this.http.post<{ status: string; id?: number }>(
+      `${this.apiUrl}/public/register-visit`,
+      body,
+    );
+  }
+
   verifyOwnerSignupEmail(email: string, code: string): Observable<{
     status: string;
     email: string;
@@ -3413,6 +3437,14 @@ export class ApiService {
 
   getPlatformTenants(): Observable<PlatformTenantSummary[]> {
     return this.http.get<PlatformTenantSummary[]>(`${this.apiUrl}/platform/tenants`);
+  }
+
+  getPlatformSignupAttribution(days: number = 30): Observable<PlatformSignupAttributionResponse> {
+    const params = new HttpParams().set('days', String(days));
+    return this.http.get<PlatformSignupAttributionResponse>(
+      `${this.apiUrl}/platform/signup-attribution`,
+      { params },
+    );
   }
 
   getPlatformTenant(tenantId: number): Observable<PlatformTenantDetail> {

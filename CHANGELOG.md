@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Front Docker stale `node_modules` after lockfile bumps:** The front entrypoint now re-runs `npm ci --ignore-scripts` when `package-lock.json` changes, so anonymous volumes cannot keep old ngx-translate types and break the Angular compile.
 
+## [2.3.142] - 2026-12-17
+
+### Added
+
+- **Signup attribution on /platform:** First-touch UTM, referrer host, and landing path on owner `/register`; anonymous register visits; platform sources table, category bars, top referrers, conversion, and tenant detail fields. See `docs/0132-signup-attribution.md`.
+
 ## [2.3.141] - 2026-12-16
 
 ### Changed
