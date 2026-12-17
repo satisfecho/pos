@@ -105,6 +105,7 @@ This folder contains deployment guides, feature documentation, implementation pl
 | [0129-bulk-price-adjust.md](0129-bulk-price-adjust.md) | Staff `/products` bulk percent price raise/lower with `.95` / `.99` rounding (`bulk-price-adjust`). |
 | [0130-branded-qr-codes.md](0130-branded-qr-codes.md) | Guest QRs: Satisfecho centre logo + vertical **powered by satisfecho.de** (`app-branded-qr-code`). |
 | [0131-open-prs-status.md](0131-open-prs-status.md) | Why open GitHub PRs stall: Dependabot majors blocked for auto-merge; human `ja` PR needs review. |
+| [0132-signup-attribution.md](0132-signup-attribution.md) | Owner signup UTM/referrer first-touch capture and `/platform` signup-sources dashboard. |
 | [0016-reports.md](0016-reports.md) | Reports (Sales & Revenue): date range, summary (incl. overbooking slots when &gt; 0), by product/category/table/waiter, CSV/Excel export. Roles: owner, admin, accountant (`report:read`). |
 | [0017-billing-customers-factura.md](0017-billing-customers-factura.md) | Billing customers (Factura): register company details, search, print invoice with “Bill to”. See also VeriFactu [0018](0018-verifactu-fiscal-invoicing.md). Club loyalty builds on customer identity: [0066](0066-club-loyalty.md). |
 | [0018-verifactu-fiscal-invoicing.md](0018-verifactu-fiscal-invoicing.md) | VeriFactu-oriented fiscal invoicing: tenant `fiscal_mode` (off/test/live), hash chain, ValidarQR URL, sandbox submit, immutability + anulación; **no invented production AEAT SOAP**. See also [0065](0065-verifactu-production.md). |

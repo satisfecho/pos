@@ -212,6 +212,12 @@ def _tenant_summary(
         user_count=_count_for_tenant(session, models.User, tenant_id),
         order_count=_count_for_tenant(session, models.Order, tenant_id),
         reservation_count=_count_for_tenant(session, models.Reservation, tenant_id),
+        signup_referrer_host=getattr(tenant, "signup_referrer_host", None),
+        signup_utm_source=getattr(tenant, "signup_utm_source", None),
+        signup_utm_medium=getattr(tenant, "signup_utm_medium", None),
+        signup_utm_campaign=getattr(tenant, "signup_utm_campaign", None),
+        signup_landing_path=getattr(tenant, "signup_landing_path", None),
+        signup_source_category=getattr(tenant, "signup_source_category", None),
     )
 
 
@@ -446,6 +452,23 @@ def platform_tenant_detail(
     if tenant is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tenant not found")
     return _tenant_detail(session, tenant)
+
+
+@router.get("/signup-attribution", response_model=models.PlatformSignupAttributionResponse)
+def platform_signup_attribution(
+    current_user: Annotated[models.User, Depends(_require_platform_operator)],
+    session: Session = Depends(get_session),
+    days: int = Query(30, description="Attribution window in days: 7, 30, or 90"),
+) -> models.PlatformSignupAttributionResponse:
+    from .signup_attribution import aggregate_signup_attribution
+
+    if days not in (7, 30, 90):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="days must be one of: 7, 30, 90",
+        )
+    payload = aggregate_signup_attribution(session, days=days)
+    return models.PlatformSignupAttributionResponse(**payload)
 
 
 @router.get("/usage", response_model=models.PlatformUsageSeriesResponse)

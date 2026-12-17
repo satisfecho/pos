@@ -104,6 +104,37 @@ def list_public_tenants(
     return [_tenant_to_summary(t, session) for t in tenants]
 
 
+@router.post("/public/register-visit")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_public_menu_per_minute', 30)}/minute",
+    key_func=_rate_limit_key,
+)
+def public_register_visit(
+    request: Request,
+    body: models.RegisterPageVisitBody,
+    session: Session = Depends(get_session),
+) -> JSONResponse:
+    """Anonymous /register page hit for conversion metrics (no PII)."""
+    from .signup_attribution import attribution_dict_from_params, record_register_visit
+
+    attrs = attribution_dict_from_params(
+        referrer=body.referrer,
+        referrer_host=body.referrer_host,
+        utm_source=body.utm_source,
+        utm_medium=body.utm_medium,
+        utm_campaign=body.utm_campaign,
+        landing_path=body.landing_path,
+    )
+    row = record_register_visit(session, attrs)
+    return JSONResponse(
+        content={
+            "status": "ok",
+            "id": row.id,
+            "source_category": row.source_category,
+        }
+    )
+
+
 @router.get("/public/legal-urls")
 @public_menu_ip_limit()
 def get_public_legal_urls(
