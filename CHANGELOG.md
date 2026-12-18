@@ -8,8 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.143] - 2026-12-18
+
 ### Fixed
 
+- **Mobile public guest header nav (#649):** On narrow viewports the sticky guest header wraps brand/language and nav onto two rows so Delivery, Loyalty, Feedback (and peers) stay fully readable instead of clipping mid-label behind a hidden horizontal scroll.
 - **Front Docker stale `node_modules` after lockfile bumps:** The front entrypoint now re-runs `npm ci --ignore-scripts` when `package-lock.json` changes, so anonymous volumes cannot keep old ngx-translate types and break the Angular compile.
 
 ## [2.3.142] - 2026-12-17
