@@ -412,7 +412,33 @@ class Tenant(SQLModel, table=True):
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
 
+    # First-touch signup attribution (owner /register)
+    signup_referrer_host: str | None = Field(default=None, max_length=253)
+    signup_utm_source: str | None = Field(default=None, max_length=120)
+    signup_utm_medium: str | None = Field(default=None, max_length=120)
+    signup_utm_campaign: str | None = Field(default=None, max_length=120)
+    signup_landing_path: str | None = Field(default=None, max_length=500)
+    signup_source_category: str | None = Field(default=None, max_length=32, index=True)
+
     users: list["User"] = Relationship(back_populates="tenant")
+
+
+class RegisterPageVisit(SQLModel, table=True):
+    """Anonymous /register page hit for conversion metrics (no PII)."""
+
+    __tablename__ = "register_page_visit"
+
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False, index=True),
+    )
+    referrer_host: str | None = Field(default=None, max_length=253)
+    utm_source: str | None = Field(default=None, max_length=120)
+    utm_medium: str | None = Field(default=None, max_length=120)
+    utm_campaign: str | None = Field(default=None, max_length=120)
+    landing_path: str | None = Field(default=None, max_length=500)
+    source_category: str = Field(default="unknown", max_length=32, index=True)
 
 
 class User(SQLModel, table=True):
@@ -729,6 +755,12 @@ class PlatformTenantSummary(SQLModel):
     user_count: int = 0
     order_count: int = 0
     reservation_count: int = 0
+    signup_referrer_host: str | None = None
+    signup_utm_source: str | None = None
+    signup_utm_medium: str | None = None
+    signup_utm_campaign: str | None = None
+    signup_landing_path: str | None = None
+    signup_source_category: str | None = None
 
 
 class PlatformActiveTenant(SQLModel):
@@ -756,6 +788,47 @@ class PlatformTenantDetail(PlatformTenantSummary):
     address: str | None = None
     website: str | None = None
     staff_users: list[PlatformStaffContact] = []
+
+
+class SignupAttributionSourceRow(SQLModel):
+    name: str
+    signups: int
+    percent: float
+
+
+class SignupAttributionCategoryRow(SQLModel):
+    category: str
+    signups: int = 0
+
+
+class SignupAttributionVisitCategoryRow(SQLModel):
+    category: str
+    visits: int = 0
+
+
+class SignupAttributionReferrerRow(SQLModel):
+    host: str
+    signups: int
+
+
+class PlatformSignupAttributionResponse(SQLModel):
+    days: int
+    signup_total: int
+    visit_total: int
+    conversion_percent: float | None = None
+    by_category: list[SignupAttributionCategoryRow] = []
+    visit_by_category: list[SignupAttributionVisitCategoryRow] = []
+    sources: list[SignupAttributionSourceRow] = []
+    top_referrers: list[SignupAttributionReferrerRow] = []
+
+
+class RegisterPageVisitBody(SQLModel):
+    referrer: str | None = None
+    referrer_host: str | None = None
+    utm_source: str | None = None
+    utm_medium: str | None = None
+    utm_campaign: str | None = None
+    landing_path: str | None = None
 
 
 class PlatformLoginSummary(SQLModel):
@@ -1948,6 +2021,13 @@ class UserRegister(SQLModel):
     email: str
     password: str
     full_name: str | None = None
+    # Optional first-touch attribution (also accepted as query params on POST /register)
+    referrer: str | None = None
+    referrer_host: str | None = None
+    utm_source: str | None = None
+    utm_medium: str | None = None
+    utm_campaign: str | None = None
+    landing_path: str | None = None
 
 
 class UserCreate(SQLModel):

@@ -14,6 +14,7 @@ import {
 } from './shared/custom-domain-host';
 import { CustomDomainContext } from './services/custom-domain-context.service';
 import { environment } from '../environments/environment';
+import { captureSignupAttributionFirstTouch } from './shared/signup-attribution';
 
 @Component({
   selector: 'app-root',
@@ -42,6 +43,8 @@ export class App implements OnInit, OnDestroy {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
+    // First-touch UTM/referrer for owner signup attribution (/platform).
+    captureSignupAttributionFirstTouch();
     // Staff offline shell (#461): network-first SW; IndexedDB menu cache lives in OfflineOrderQueueService.
     this.offlineSw.register();
     // Floor dish-ready sound/vibrate on any staff route (#496).

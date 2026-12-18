@@ -21,11 +21,13 @@ import {
   PlatformActiveTenant,
   PlatformInfo,
   PlatformMetrics,
+  PlatformSignupAttributionResponse,
   PlatformTenantSummary,
   PlatformUsageDay,
 } from '../services/api.service';
 
 type UsageDays = 7 | 30 | 90 | 365 | 1095;
+type AttributionDays = 7 | 30 | 90;
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -205,6 +207,110 @@ ModuleRegistry.registerModules([
                 </li>
               }
             </ol>
+          }
+        </section>
+
+        <section class="platform-section" data-testid="signup-attribution">
+          <div class="usage-head">
+            <h2>{{ 'PLATFORM_DASHBOARD.SIGNUP_SOURCES' | translate }}</h2>
+            <div class="usage-period" role="group" [attr.aria-label]="'PLATFORM_DASHBOARD.ATTR_PERIOD' | translate">
+              @for (d of attributionPeriods; track d) {
+                <button
+                  type="button"
+                  class="period-btn"
+                  [class.active]="attributionDays() === d"
+                  [attr.data-testid]="'attr-days-' + d"
+                  [attr.aria-pressed]="attributionDays() === d"
+                  (click)="setAttributionDays(d)"
+                  [disabled]="attributionLoading()"
+                >
+                  {{ ('PLATFORM_DASHBOARD.USAGE_DAYS_' + d) | translate }}
+                </button>
+              }
+            </div>
+          </div>
+          <p class="platform-muted section-hint">{{ 'PLATFORM_DASHBOARD.SIGNUP_SOURCES_HINT' | translate }}</p>
+          @if (attributionLoading() && !attribution()) {
+            <p class="platform-muted">{{ 'COMMON.LOADING' | translate }}</p>
+          } @else if (attribution()) {
+            <div class="attr-summary">
+              <span>{{ 'PLATFORM_DASHBOARD.ATTR_SIGNUPS' | translate }}: <strong>{{ attribution()!.signup_total }}</strong></span>
+              <span>{{ 'PLATFORM_DASHBOARD.ATTR_VISITS' | translate }}: <strong>{{ attribution()!.visit_total }}</strong></span>
+              <span>
+                {{ 'PLATFORM_DASHBOARD.ATTR_CONVERSION' | translate }}:
+                <strong>
+                  @if (attribution()!.conversion_percent != null) {
+                    {{ attribution()!.conversion_percent }}%
+                  } @else {
+                    —
+                  }
+                </strong>
+              </span>
+            </div>
+            <div class="attr-bars" data-testid="attr-category-bars">
+              @for (row of attribution()!.by_category; track row.category) {
+                <div class="attr-bar-row">
+                  <span class="attr-bar-label">{{ ('PLATFORM_DASHBOARD.ATTR_CAT_' + row.category.toUpperCase()) | translate }}</span>
+                  <div class="attr-bar-track">
+                    <div
+                      class="attr-bar-fill"
+                      [style.width.%]="categoryBarPercent(row.signups)"
+                    ></div>
+                  </div>
+                  <span class="attr-bar-count">{{ row.signups }}</span>
+                </div>
+              }
+            </div>
+            <div class="attr-tables">
+              <div class="table-wrap">
+                <h3>{{ 'PLATFORM_DASHBOARD.ATTR_SOURCES_TABLE' | translate }}</h3>
+                @if (attribution()!.sources.length === 0) {
+                  <p class="platform-muted">{{ 'PLATFORM_DASHBOARD.ATTR_EMPTY' | translate }}</p>
+                } @else {
+                  <table class="platform-table">
+                    <thead>
+                      <tr>
+                        <th>{{ 'PLATFORM_DASHBOARD.ATTR_SOURCE_NAME' | translate }}</th>
+                        <th>{{ 'PLATFORM_DASHBOARD.ATTR_SIGNUPS' | translate }}</th>
+                        <th>%</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of attribution()!.sources; track row.name) {
+                        <tr>
+                          <td>{{ row.name }}</td>
+                          <td>{{ row.signups }}</td>
+                          <td>{{ row.percent }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+              </div>
+              <div class="table-wrap">
+                <h3>{{ 'PLATFORM_DASHBOARD.ATTR_TOP_REFERRERS' | translate }}</h3>
+                @if (attribution()!.top_referrers.length === 0) {
+                  <p class="platform-muted">{{ 'PLATFORM_DASHBOARD.ATTR_EMPTY' | translate }}</p>
+                } @else {
+                  <table class="platform-table">
+                    <thead>
+                      <tr>
+                        <th>{{ 'PLATFORM_DASHBOARD.ATTR_REFERRER' | translate }}</th>
+                        <th>{{ 'PLATFORM_DASHBOARD.ATTR_SIGNUPS' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of attribution()!.top_referrers; track row.host) {
+                        <tr>
+                          <td>{{ row.host }}</td>
+                          <td>{{ row.signups }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                }
+              </div>
+            </div>
           }
         </section>
 
@@ -520,6 +626,45 @@ ModuleRegistry.registerModules([
     }
     .platform-muted { color: var(--color-text-muted); }
     .platform-error { color: var(--color-error); }
+    .attr-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      margin: 0 0 var(--space-4);
+      font-size: 0.9375rem;
+    }
+    .attr-bars { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: var(--space-4); }
+    .attr-bar-row {
+      display: grid;
+      grid-template-columns: 7rem 1fr 2.5rem;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+    }
+    .attr-bar-label { color: var(--color-text-muted); }
+    .attr-bar-track {
+      height: 0.55rem;
+      background: var(--color-border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .attr-bar-fill {
+      height: 100%;
+      background: var(--color-primary, #0d9488);
+      border-radius: 999px;
+      min-width: 0;
+    }
+    .attr-bar-count { text-align: right; font-variant-numeric: tabular-nums; }
+    .attr-tables {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+    .attr-tables h3 { font-size: 0.9375rem; margin: 0 0 var(--space-2); }
+    @media (max-width: 800px) {
+      .attr-tables { grid-template-columns: 1fr; }
+      .attr-bar-row { grid-template-columns: 5.5rem 1fr 2rem; }
+    }
   `]
 })
 export class PlatformDashboardComponent implements OnInit, OnDestroy {
@@ -538,8 +683,12 @@ export class PlatformDashboardComponent implements OnInit, OnDestroy {
   usageSeries = signal<PlatformUsageDay[]>([]);
   topActive = signal<PlatformActiveTenant[]>([]);
   usageLoading = signal(false);
+  attributionDays = signal<AttributionDays>(30);
+  attribution = signal<PlatformSignupAttributionResponse | null>(null);
+  attributionLoading = signal(false);
 
   readonly usagePeriods: UsageDays[] = [7, 30, 90, 365, 1095];
+  readonly attributionPeriods: AttributionDays[] = [7, 30, 90];
   readonly chartPad = { left: 36, right: 10, top: 12, bottom: 28 };
   readonly chartWidth = 640;
   readonly chartHeight = 200;
@@ -603,6 +752,35 @@ export class PlatformDashboardComponent implements OnInit, OnDestroy {
         this.loading.set(false);
       },
     });
+    this.loadAttribution(this.attributionDays());
+  }
+
+  setAttributionDays(days: AttributionDays): void {
+    if (this.attributionDays() === days || this.attributionLoading()) return;
+    this.attributionDays.set(days);
+    this.loadAttribution(days);
+  }
+
+  private loadAttribution(days: AttributionDays): void {
+    this.attributionLoading.set(true);
+    this.api.getPlatformSignupAttribution(days).subscribe({
+      next: (res) => {
+        this.attribution.set(res);
+        if (res.days === 7 || res.days === 30 || res.days === 90) {
+          this.attributionDays.set(res.days);
+        }
+        this.attributionLoading.set(false);
+      },
+      error: () => {
+        this.attributionLoading.set(false);
+      },
+    });
+  }
+
+  categoryBarPercent(signups: number): number {
+    const total = this.attribution()?.signup_total ?? 0;
+    if (!total || signups <= 0) return 0;
+    return Math.max(2, Math.round((100 * signups) / total));
   }
 
   setUsageDays(days: UsageDays): void {
@@ -754,6 +932,22 @@ export class PlatformDashboardComponent implements OnInit, OnDestroy {
         headerName: t('PLATFORM_DASHBOARD.COL_CREATED'),
         width: 120,
         valueFormatter: (p) => (p.value ? this.formatShortDate(p.value) : ''),
+      },
+      {
+        field: 'signup_source_category',
+        headerName: t('PLATFORM_DASHBOARD.COL_SIGNUP_SOURCE'),
+        width: 120,
+        valueFormatter: (p) => {
+          const v = (p.value || '').toString().toLowerCase();
+          if (!v) return '—';
+          return t('PLATFORM_DASHBOARD.ATTR_CAT_' + v.toUpperCase());
+        },
+      },
+      {
+        field: 'signup_referrer_host',
+        headerName: t('PLATFORM_DASHBOARD.COL_REFERRER'),
+        width: 140,
+        valueFormatter: (p) => p.value || '—',
       },
       {
         headerName: t('PLATFORM_DASHBOARD.COL_ACTIONS'),

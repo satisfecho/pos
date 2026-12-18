@@ -188,6 +188,12 @@ async def run_inactive_tenant_housekeeping(
                 len(email_jobs),
             )
 
+    pruned_visits = 0
+    if not dry_run:
+        from .signup_attribution import prune_register_page_visits
+
+        pruned_visits = prune_register_page_visits(session, now=clock)
+
     return {
         "dry_run": dry_run,
         "now": clock.isoformat(),
@@ -197,6 +203,7 @@ async def run_inactive_tenant_housekeeping(
         "warned": warned,
         "soft_deleted": soft_deleted,
         "hard_deleted": hard_deleted,
+        "pruned_register_visits": pruned_visits,
         "warned_count": len(warned),
         "soft_deleted_count": len(soft_deleted),
         "hard_deleted_count": len(hard_deleted),

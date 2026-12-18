@@ -10,6 +10,12 @@ import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LegalLinksComponent } from '../shared/legal-links.component';
 import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
 import { createPasskey, getPasskey, webauthnSupported } from './webauthn.util';
+import {
+  attributionPayload,
+  captureSignupAttributionFirstTouch,
+  markRegisterVisitSent,
+  registerVisitAlreadySent,
+} from '../shared/signup-attribution';
 
 interface StarterProductState {
   name: string;
@@ -750,6 +756,14 @@ export class RegisterComponent implements OnInit {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
+    captureSignupAttributionFirstTouch();
+    if (!registerVisitAlreadySent()) {
+      const visitBody = attributionPayload();
+      this.api.recordRegisterPageVisit(visitBody).subscribe({
+        next: () => markRegisterVisitSent(),
+        error: () => {},
+      });
+    }
     this.api.getPublicLegalUrls().subscribe({
       next: (u) => {
         this.legalTermsUrl.set(u.terms_of_service_url ?? null);
@@ -860,11 +874,12 @@ export class RegisterComponent implements OnInit {
     this.loading.set(true);
     this.signupUsedPasskey.set(false);
 
-    const { password_confirm, ...payload } = this.accountForm.value;
+    const { password_confirm, ...formPayload } = this.accountForm.value;
+    const payload = { ...formPayload, ...attributionPayload() };
     this.api.register(payload).subscribe({
       next: (res) => {
         this.tenantId.set(res.tenant_id ?? null);
-        this.pendingPassword.set((payload.password as string) || '');
+        this.pendingPassword.set((formPayload.password as string) || '');
         this.verifyForm.reset({ code: '' });
         this.loading.set(false);
         this.step.set(2);
