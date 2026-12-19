@@ -134,6 +134,40 @@ async function main() {
   if (!sticky.visible) fails.push('header not visible after scroll');
   if (sticky.top > 8) fails.push(`header not stuck to top after scroll (top=${sticky.top})`);
 
+  // #649: Delivery (and peers) must be fully on-screen at mobile width — no mid-label clip
+  const navClip = await page.evaluate(() => {
+    const header = document.querySelector('[data-testid="public-guest-header"]');
+    const delivery = document.querySelector('[data-testid="public-guest-nav-delivery"]');
+    const loyalty = document.querySelector('[data-testid="public-guest-nav-loyalty"]');
+    const feedback = document.querySelector('[data-testid="public-guest-nav-feedback"]');
+    if (!header || !delivery) return { ok: false, reason: 'missing header or delivery link' };
+    const hr = header.getBoundingClientRect();
+    const check = (el, name) => {
+      if (!el) return `${name}: missing`;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return `${name}: zero size`;
+      // Fully inside header box (allow 1px rounding) and inside viewport
+      if (r.left < hr.left - 1 || r.right > hr.right + 1) {
+        return `${name}: clipped by header (link=${r.left.toFixed(1)}..${r.right.toFixed(1)} header=${hr.left.toFixed(1)}..${hr.right.toFixed(1)})`;
+      }
+      if (r.right > window.innerWidth + 1 || r.left < -1) {
+        return `${name}: off viewport`;
+      }
+      const text = (el.textContent || '').trim();
+      if (text.length < 3) return `${name}: empty label`;
+      return null;
+    };
+    const problems = [check(delivery, 'delivery'), check(loyalty, 'loyalty'), check(feedback, 'feedback')].filter(
+      Boolean,
+    );
+    return { ok: problems.length === 0, problems, headerH: hr.height };
+  });
+  if (!navClip.ok) {
+    fails.push(`mobile guest nav clip (#649): ${(navClip.problems || [navClip.reason]).join('; ')}`);
+  } else {
+    console.log(`Nav labels fully visible (#649); header height=${navClip.headerH}px`);
+  }
+
   // #364: hero "Book a table" pill scrolls to the booking form
   const bookPath = publicSlug ? `/${publicSlug}/book` : `/book/${TENANT_ID}`;
   await page.goto(`${baseUrl}${bookPath}`, { waitUntil: 'networkidle2', timeout: 30000 });

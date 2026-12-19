@@ -217,13 +217,10 @@ export type PublicGuestNavKey =
       gap: 0.15rem;
       flex: 1 1 auto;
       min-width: 0;
+      /* Wide: single row may scroll as last resort; narrow wraps (see #649). */
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-
-    .public-guest-header__nav::-webkit-scrollbar {
-      display: none;
+      scrollbar-width: thin;
     }
 
     .public-guest-header__link {
@@ -260,6 +257,37 @@ export type PublicGuestNavKey =
     .public-guest-header[data-header-ink='dark'] ::ng-deep .public-guest-header__lang .language-select {
       background: rgba(255, 255, 255, 0.88);
       box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+
+    /* #649: on mobile, put nav on its own full-width row and wrap so labels
+       (Delivery / Loyalty / …) are never mid-word clipped by hidden overflow. */
+    @media (max-width: 720px) {
+      .public-guest-header {
+        flex-wrap: wrap;
+        row-gap: 0.2rem;
+      }
+
+      .public-guest-header__brand {
+        flex: 1 1 auto;
+      }
+
+      .public-guest-header__nav {
+        flex: 1 1 100%;
+        order: 3;
+        overflow-x: visible;
+        overflow-y: visible;
+        flex-wrap: wrap;
+        gap: 0.15rem 0.1rem;
+        padding-bottom: 0.1rem;
+      }
+
+      .public-guest-header__link {
+        padding: 0.25rem 0.45rem;
+      }
+
+      .public-guest-header__lang {
+        margin-left: auto;
+      }
     }
 
     @media (max-width: 480px) {
