@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #650 asked that identical guest-bill lines print as one summed row while kitchen tickets and payable totals stay on the original order lines.
+- **What was done:** Tenant setting `receipt_merge_identical_items` (default on) merges identical lines on thermal receipts, Factura/guest bill print, invoice email, and the customer portal invoice; kitchen jobs stay unmerged; stored lines and totals unchanged (`87842ba22`).
+- **What was tested:** Tester PASS — migration `20261219182000`, pytest, Settings → Printing toggle, live order #1497 merge vs kitchen, setting off, smoke and docs/handbook gate.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-19 18:31
+---
+
 # FloCafe: merge identical items on printed bills
 
 ## GitHub Issues
