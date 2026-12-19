@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.144] - 2026-12-19
+
+### Added
+
+- **Weekly features roundup (19 Dec 2026):** Public `/news` post covering custom domains, customer invoices and MFA, host calendar, delivery maps, offline POS, and warehouse transfers. Index and sitemap updated for the new slug.
+
 ## [2.3.143] - 2026-12-18
 
 ### Fixed
