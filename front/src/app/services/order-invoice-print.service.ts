@@ -106,7 +106,8 @@ export class OrderInvoicePrintService {
       : '';
 
     const items = (order.items || []).filter((i) => !i.removed_by_customer);
-    const rows = items
+    const printItems = this.mergeIdenticalInvoiceItems(items, settings);
+    const rows = printItems
       .map((i) => {
         const lineTotal = (i.price_cents || 0) * (i.quantity || 1);
         const taxCents = i.tax_amount_cents ?? 0;
@@ -345,6 +346,46 @@ export class OrderInvoicePrintService {
   private tseEnabled(settings: TenantSettings | null): boolean {
     const m = settings?.tse_mode;
     return m === 'test' || m === 'live';
+  }
+
+  /** Default on: missing/null setting still merges identical guest-bill lines (#650). */
+  private mergeIdenticalEnabled(settings: TenantSettings | null | undefined): boolean {
+    return settings?.receipt_merge_identical_items !== false;
+  }
+
+  /**
+   * Print-only merge: same product, unit price, and notes. Totals/tax summary still
+   * use the unmerged `items` list.
+   */
+  private mergeIdenticalInvoiceItems(
+    items: OrderItem[],
+    settings: TenantSettings | null | undefined,
+  ): OrderItem[] {
+    if (!this.mergeIdenticalEnabled(settings)) {
+      return items;
+    }
+    const merged: OrderItem[] = [];
+    const index = new Map<string, number>();
+    for (const item of items) {
+      const notes = this.formatItemModifiersLine(item);
+      const productKey =
+        item.product_id != null ? `id:${item.product_id}` : `name:${item.product_name || ''}`;
+      const key = `${productKey}|${item.price_cents || 0}|${notes}`;
+      const existing = index.get(key);
+      if (existing != null) {
+        const dest = merged[existing];
+        dest.quantity = (dest.quantity || 1) + (item.quantity || 1);
+        dest.tax_amount_cents = (dest.tax_amount_cents || 0) + (item.tax_amount_cents || 0);
+      } else {
+        index.set(key, merged.length);
+        merged.push({
+          ...item,
+          quantity: item.quantity || 1,
+          tax_amount_cents: item.tax_amount_cents ?? 0,
+        });
+      }
+    }
+    return merged;
   }
 
   /** Non-fiscal guest bill disclaimer (#475): auto follows ES country, on/off overrides. */

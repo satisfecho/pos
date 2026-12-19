@@ -5761,6 +5761,7 @@ def list_orders(
             order_items_json.append(
                 {
                     "id": oi.id,
+                    "product_id": oi.product_id,
                     "product_name": oi.product_name,
                     "quantity": oi.quantity,
                     "price_cents": oi.price_cents,

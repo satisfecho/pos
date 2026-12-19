@@ -29,6 +29,7 @@ Restaurants often need to issue **tax invoices (Factura)** to B2B customers or a
   3. Select a customer (or “None” for a receipt without company block).
   4. Click **Print invoice**. A new window opens with the invoice; if a customer was selected, a **Bill to** block shows company name, tax ID, address, and email. The browser print dialog opens.
   5. If you selected a customer, the order is updated to link that billing customer so next time it is pre-selected.
+- **Identical lines (#650):** When **Settings → Printing → Merge identical items on guest bills** is on (default), the printed Factura / receipt groups lines with the same product, unit price, and notes into one row with summed quantity. Tax and payable totals still use the unmerged order items. Kitchen tickets are unchanged. See `docs/0070-hardware-printing.md`.
 
 ### Email invoice (#549)
 

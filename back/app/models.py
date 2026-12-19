@@ -371,6 +371,8 @@ class Tenant(SQLModel, table=True):
     thermal_paper_mm: int = Field(default=58)
     # escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY etc.)
     thermal_print_protocol: str = Field(default="escpos", max_length=16)
+    # Guest bills/receipts: merge identical lines (same product, unit price, notes). Default on (#650).
+    receipt_merge_identical_items: bool = Field(default=True)
 
     # Tenant MCP server (#494): off by default; keys managed in Settings → Integrations → MCP
     mcp_enabled: bool = Field(default=False)
@@ -2811,6 +2813,8 @@ class TenantUpdate(SQLModel):
     thermal_paper_mm: int | None = None
     # escpos | plain
     thermal_print_protocol: str | None = Field(default=None, max_length=16)
+    # Guest bills/receipts: merge identical printed lines (#650)
+    receipt_merge_identical_items: bool | None = None
 
     # Tenant MCP (#494)
     mcp_enabled: bool | None = None

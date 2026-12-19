@@ -152,6 +152,18 @@ async function main() {
     }
     console.log('   Link OK:', href);
 
+    console.log('4. Checking merge-identical guest bills setting...');
+    const mergeBox = await page.waitForSelector('[data-testid="receipt-merge-identical-items"]', {
+      timeout: 10000,
+    }).catch(() => null);
+    if (!mergeBox) {
+      console.log('   FAIL: receipt-merge-identical-items checkbox not found.');
+      await browser.close();
+      process.exit(1);
+    }
+    const mergeChecked = await page.evaluate((el) => el.checked, mergeBox);
+    console.log('   Merge checkbox present, checked=', mergeChecked);
+
     await browser.close();
     console.log('\n>>> RESULT: Settings Printing docs link smoke passed.');
     process.exit(0);

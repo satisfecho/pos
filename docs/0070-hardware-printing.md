@@ -120,6 +120,17 @@ Non-fiscal guest bills (browser invoice print **without** a VeriFactu fiscal alt
 
 Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser prints keep their own verification block and do **not** use this disclaimer. Kitchen tickets never include it. See also `docs/0017-billing-customers-factura.md`.
 
+### Merge identical items on guest bills (#650)
+
+Guest-facing bills and receipts can print identical lines as **one row** with summed quantity and line total. Identical means the same product, same unit price, and same notes. Lines stay separate when product, price, or notes differ.
+
+| Setting | Behaviour |
+|---------|-----------|
+| `receipt_merge_identical_items=true` (default) | Merge identical lines on browser Factura / guest bill, invoice email HTML, customer portal invoice, and thermal **receipt** jobs |
+| `false` | Print each order line separately (legacy layout) |
+
+Configure under **Settings → Printing**. Stored order items, tax, and payable totals stay based on the **unmerged** lines. **Kitchen** `job_type` tickets and the browser kitchen fallback keep original line order and do not merge.
+
 ### Printed date/time
 
 Every agent ticket includes a **`Printed: YYYY-MM-DD HH:MM`** line (tenant timezone when configured). Kitchen and bar staff can see when the slip was made under rush.

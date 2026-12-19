@@ -2742,6 +2742,8 @@
     "PRECUENTA_DISCLAIMER_ON": "Siempre activado",
     "PRECUENTA_DISCLAIMER_OFF": "Desactivado",
     "PRECUENTA_DISCLAIMER_HINT": "Solo en cuentas de cliente no fiscales e impresiones de recibo. La Factura / VeriFactu fiscal permanece separada.",
+    "RECEIPT_MERGE_IDENTICAL": "Agrupar artículos idénticos en cuentas de cliente",
+    "RECEIPT_MERGE_IDENTICAL_HINT": "Activado por defecto. Imprime el mismo producto, precio y notas en una fila con la cantidad sumada. Los tickets de cocina conservan el orden original. Los totales siguen basándose en el pedido.",
     "UNMARK_PAID_MANAGERS_ONLY": "Solo propietario/admin puede desmarcar pagado",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "Activado por defecto para control de caja. Desactívelo para que camareros y otro personal con marcar pagado puedan desmarcar de nuevo.",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "Solo el propietario puede borrar pedidos pagados/completados",

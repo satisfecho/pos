@@ -115,6 +115,82 @@ describe('OrderInvoicePrintService', () => {
     expect(toasts).toEqual([{ message: 'ORDERS.PRINT_BRIDGE_ALSO_SENT', type: 'success' }]);
   });
 
+  it('merges identical guest-bill lines and keeps the order total', async () => {
+    installWindow({
+      document: {
+        write: (html: string) => written.push(html),
+        close: () => undefined,
+      },
+    });
+    const mergeOrder = {
+      id: 77,
+      created_at: '2026-12-15T12:00:00Z',
+      table_name: 'T01',
+      total_cents: 3200,
+      items: [
+        { product_id: 1, product_name: 'Burger', quantity: 1, price_cents: 1200, tax_amount_cents: 109 },
+        { product_id: 1, product_name: 'Burger', quantity: 1, price_cents: 1200, tax_amount_cents: 109 },
+        {
+          product_id: 2,
+          product_name: 'Salad',
+          quantity: 1,
+          price_cents: 800,
+          customization_summary: 'No onion',
+          tax_amount_cents: 73,
+        },
+      ],
+    } as Order;
+    await service.printInvoice({
+      order: mergeOrder,
+      settings: {
+        name: 'Demo',
+        fiscal_mode: 'off',
+        tse_mode: 'off',
+        precuenta_print_disclaimer_mode: 'off',
+        receipt_merge_identical_items: true,
+      },
+      currencyCode: 'EUR',
+      currencySymbol: '€',
+    });
+    expect(written[0]).toContain('Burger');
+    expect((written[0].match(/Burger/g) || []).length).toBe(1);
+    expect(written[0]).toContain('>2</td>');
+    expect(written[0]).toContain('Salad');
+    expect(written[0]).toContain('No onion');
+    expect(written[0]).toMatch(/32[,.]00/);
+  });
+
+  it('keeps identical guest-bill lines separate when merge is off', async () => {
+    installWindow({
+      document: {
+        write: (html: string) => written.push(html),
+        close: () => undefined,
+      },
+    });
+    const mergeOrder = {
+      id: 78,
+      created_at: '2026-12-15T12:00:00Z',
+      table_name: 'T01',
+      total_cents: 2400,
+      items: [
+        { product_id: 1, product_name: 'Burger', quantity: 1, price_cents: 1200 },
+        { product_id: 1, product_name: 'Burger', quantity: 1, price_cents: 1200 },
+      ],
+    } as Order;
+    await service.printInvoice({
+      order: mergeOrder,
+      settings: {
+        name: 'Demo',
+        fiscal_mode: 'off',
+        tse_mode: 'off',
+        receipt_merge_identical_items: false,
+      },
+      currencyCode: 'EUR',
+      currencySymbol: '€',
+    });
+    expect((written[0].match(/Burger/g) || []).length).toBe(2);
+  });
+
   it('toasts when the print window is blocked', async () => {
     installWindow(null);
     await service.printInvoice({

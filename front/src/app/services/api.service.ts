@@ -1960,6 +1960,7 @@ export interface OrderLineModifiers {
 
 export interface OrderItem {
   id?: number;
+  product_id?: number | null;
   product_name: string;
   quantity: number;
   price_cents: number;
@@ -2580,6 +2581,11 @@ export interface TenantSettings {
   thermal_paper_mm?: 58 | 80 | number | null;
   /** escpos = kitchen thermal; plain = ASCII for office printers (HP ENVY). */
   thermal_print_protocol?: 'escpos' | 'plain' | string | null;
+  /**
+   * Guest bills/receipts: merge identical lines (same product, unit price, notes).
+   * Default on (#650). Kitchen tickets stay unmerged.
+   */
+  receipt_merge_identical_items?: boolean | null;
   /** Floor dish-ready alerts when kitchen marks ready (#496). Default on. */
   dish_ready_alert_enabled?: boolean | null;
   /** Sound preset: chime | bell | double */

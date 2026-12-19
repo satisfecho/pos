@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.145] - 2026-12-19
+
+### Added
+
+- **Merge identical items on guest bills (#650):** Settings → Printing can group the same product, price, and notes into one printed row with summed quantity. Default on. Kitchen tickets and order totals stay unmerged.
+
 ## [2.3.144] - 2026-12-19
 
 ### Added

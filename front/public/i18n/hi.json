@@ -2885,6 +2885,8 @@
     "PRECUENTA_DISCLAIMER_ON": "हमेशा चालू",
     "PRECUENTA_DISCLAIMER_OFF": "बंद",
     "PRECUENTA_DISCLAIMER_HINT": "केवल गैर-राजकोषीय अतिथि बिल और रसीद प्रिंट पर। राजकोषीय Factura / VeriFactu अलग रहता है।",
+    "RECEIPT_MERGE_IDENTICAL": "अतिथि बिल पर समान आइटम मिलाएँ",
+    "RECEIPT_MERGE_IDENTICAL_HINT": "डिफ़ॉल्ट चालू। समान उत्पाद, कीमत और नोट्स एक पंक्ति में मात्रा जोड़कर छपते हैं। किचन टिकट मूल क्रम रखते हैं। कुल राशि ऑर्डर पर आधारित रहती है।",
     "UNMARK_PAID_MANAGERS_ONLY": "केवल स्वामी/एडमिन पेड अनमार्क कर सकते हैं",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "कैश नियंत्रण के लिए डिफ़ॉल्ट चालू। बंद करें तो वेटर और अन्य स्टाफ जिनके पास मार्क-पेड है, पेड स्थिति फिर हटा सकते हैं।",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "केवल स्वामी पेड/पूर्ण ऑर्डर हटा सकते हैं",

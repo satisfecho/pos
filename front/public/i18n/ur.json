@@ -2742,6 +2742,8 @@
     "PRECUENTA_DISCLAIMER_ON": "ہمیشہ آن",
     "PRECUENTA_DISCLAIMER_OFF": "آف",
     "PRECUENTA_DISCLAIMER_HINT": "صرف غیر فسکل مہمان بل اور رسید پرنٹ پر۔ فسکل Factura / VeriFactu الگ رہتا ہے۔",
+    "RECEIPT_MERGE_IDENTICAL": "مہمان بلوں پر ایک جیسے آئٹمز ملائیں",
+    "RECEIPT_MERGE_IDENTICAL_HINT": "ڈیفالٹ آن۔ ایک ہی پروڈکٹ، قیمت اور نوٹس ایک قطار میں مقدار جمع کر کے چھپتے ہیں۔ کچن ٹکٹ اصل ترتیب رکھتے ہیں۔ کل رقم آرڈر پر مبنی رہتی ہے۔",
     "UNMARK_PAID_MANAGERS_ONLY": "صرف مالک/ایڈمن ادائیگی کا نشان ہٹا سکتے ہیں",
     "UNMARK_PAID_MANAGERS_ONLY_HINT": "کیش کنٹرول کے لیے ڈیفالٹ آن۔ بند کریں تو ویٹر اور دیگر عملہ جن کے پاس مارک پیڈ ہے، ادائیگی کی حالت دوبارہ ہٹا سکتے ہیں۔",
     "DELETE_PAID_ORDERS_OWNER_ONLY": "صرف مالک ادا شدہ/مکمل آرڈرز حذف کر سکتا ہے",

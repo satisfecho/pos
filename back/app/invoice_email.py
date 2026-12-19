@@ -22,7 +22,12 @@ from .order_payment_service import (
     order_floor_surcharge_percent_for_display,
     order_subtotal_cents,
 )
-from .print_service import precuenta_disclaimer_enabled, precuenta_disclaimer_text
+from .print_service import (
+    merge_identical_guest_lines,
+    precuenta_disclaimer_enabled,
+    precuenta_disclaimer_text,
+    receipt_merge_identical_enabled,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -81,16 +86,33 @@ def build_order_invoice_html(
     live_items = [i for i in items if not getattr(i, "removed_by_customer", False)]
     rows_html: list[str] = []
     tax_by_rate: dict[float, int] = {}
+    display_lines: list[dict[str, Any]] = []
     for i in live_items:
         qty = int(i.quantity or 1)
         unit = int(i.price_cents or 0)
-        line = unit * qty
         tax_cents = int(getattr(i, "tax_amount_cents", None) or 0)
         rate = float(getattr(i, "tax_rate_percent", None) or 0)
         if rate > 0 and tax_cents > 0:
             tax_by_rate[rate] = tax_by_rate.get(rate, 0) + tax_cents
-        cust = _item_modifier_line(i)
-        name = html.escape(i.product_name or "")
+        display_lines.append(
+            {
+                "product_id": getattr(i, "product_id", None),
+                "name": i.product_name or "",
+                "quantity": qty,
+                "price_cents": unit,
+                "notes": _item_modifier_line(i) or None,
+                "tax_amount_cents": tax_cents,
+            }
+        )
+    if receipt_merge_identical_enabled(tenant):
+        display_lines = merge_identical_guest_lines(display_lines)
+    for row in display_lines:
+        qty = int(row.get("quantity") or 1)
+        unit = int(row.get("price_cents") or 0)
+        line = unit * qty
+        tax_cents = int(row.get("tax_amount_cents") or 0)
+        cust = (row.get("notes") or "").strip()
+        name = html.escape(str(row.get("name") or ""))
         if cust:
             name = (
                 f'{name}<br/><span style="font-size:11px;color:#555;">'
@@ -262,10 +284,13 @@ def build_order_invoice_html(
             if x and str(x).strip():
                 text_lines.append(f"  {x}")
         text_lines.append("")
-    for i in live_items:
-        qty = int(i.quantity or 1)
-        unit = int(i.price_cents or 0)
-        text_lines.append(f"{qty} x {i.product_name or ''} = {_fmt_money(unit * qty)}")
+    text_display = display_lines
+    for row in text_display:
+        qty = int(row.get("quantity") or 1)
+        unit = int(row.get("price_cents") or 0)
+        text_lines.append(
+            f"{qty} x {row.get('name') or ''} = {_fmt_money(unit * qty)}"
+        )
     if surcharge_cents > 0:
         text_lines.append(f"{surcharge_label}: {_fmt_money(surcharge_cents)}")
     if tip_amt > 0:
