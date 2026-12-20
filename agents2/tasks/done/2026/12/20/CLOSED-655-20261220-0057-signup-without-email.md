@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #655 reported tenant #479 as signed up without an email; public owner signup already required a mailbox, but an invalid optional phone could commit a restaurant with no owner, which platform then showed as no owner email. Empty restaurant profile email is optional and is not collected at register.
+- **What was done:** Signup now validates the optional phone before inserting a tenant and writes tenant plus owner in one commit (`d8ac12dbb`); platform tenant detail notes that Business email is the optional restaurant profile and signup uses the owner mailbox.
+- **What was tested:** Tester PASS — owner-signup pytest suite 14 passed; live `POST /api/register` rejected missing/blank email and invalid phone with no leftover tenant; platform tenant detail showed owner contact and the optional business-email hint; front build, landing smoke, and docs gate passed.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Historical ownerless restaurants on production, if still present, stay an operator cleanup and are not deleted by this change.
+- **Closed at (UTC):** 2026-12-20 02:14
+---
+
 # Signup without email
 
 ## GitHub Issues
