@@ -62,6 +62,7 @@ The Table PIN Security System provides a multi-layered approach to ensure that o
    - Customer scans the permanent QR code on the table (staff QR cards also show a large table label and the public platform host for print/display; the QR payload remains the full `/menu/{token}` URL)
    - Menu loads with all products visible
    - Browse and add items to cart freely
+   - Public `GET /public/table-lookup` may confirm a token the guest already has (QR / pasted menu link). A printed table name returns only non-secret hints and **does not** return the menu capability token (#653). The landing demo **Try demo: Take Away** uses `GET /public/demo-table` (tenant 1 Take Away only).
 
 2. **Place Order**
    - When ready to order, tap "Place Order"

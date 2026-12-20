@@ -959,17 +959,25 @@ export interface ReservationBookDaySlotsResponse {
 
 /** One restaurant when several share the same printed table name. */
 export interface PublicTableLookupChoice {
-  table_token: string;
   tenant_id: number;
   tenant_name: string;
   table_name: string;
 }
 
-/** GET /public/table-lookup — token or printed name (e.g. T01) → menu token. */
+/** GET /public/table-lookup - confirm a presented token, or QR-required hints for a printed name. */
 export interface PublicTableLookupResponse {
   table_token: string | null;
   ambiguous: boolean;
+  qr_required?: boolean;
+  tenant_id?: number;
+  tenant_name?: string;
+  table_name?: string;
   choices: PublicTableLookupChoice[];
+}
+
+/** GET /public/demo-table - tenant 1 Take Away token for the landing demo. */
+export interface PublicDemoTableResponse {
+  table_token: string;
 }
 
 /** Staff list + public submit response context */
@@ -5535,11 +5543,16 @@ export class ApiService {
     return this.http.get<PublicLegalUrls>(`${this.apiUrl}/public/legal-urls`);
   }
 
-  /** Resolve QR/menu token or printed table name (e.g. T01) to menu token. Public, no auth. */
+  /** Confirm a QR/menu token, or return QR-required hints for a printed table name. Public, no auth. */
   lookupPublicTable(q: string): Observable<PublicTableLookupResponse> {
     return this.http.get<PublicTableLookupResponse>(`${this.apiUrl}/public/table-lookup`, {
       params: { q },
     });
+  }
+
+  /** Landing demo: tenant 1 Take Away menu token. Public, no auth. */
+  getPublicDemoTable(): Observable<PublicDemoTableResponse> {
+    return this.http.get<PublicDemoTableResponse>(`${this.apiUrl}/public/demo-table`);
   }
 
   /** Get one tenant's public info (for book/menu branding). Public, no auth. */

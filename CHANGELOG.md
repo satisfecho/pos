@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.147] - 2026-12-20
+
+### Fixed
+
+- **Public table lookup no longer returns menu tokens (#653):** Printed table names on the public page do not open a table menu or reveal the QR capability. Guests scan the table QR or paste the menu link. Landing **Try demo: Take Away** still opens the demo table.
+
 ## [2.3.146] - 2026-12-20
 
 ### Fixed

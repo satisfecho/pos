@@ -10,7 +10,7 @@ import {
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
-import { ApiService, PublicTableLookupChoice, TenantSummary } from '../services/api.service';
+import { ApiService, TenantSummary } from '../services/api.service';
 import { FormsModule } from '@angular/forms';
 import { LanguagePickerComponent } from '../shared/language-picker.component';
 import { LandingSiteFooterComponent } from '../shared/landing-site-footer.component';
@@ -24,8 +24,9 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
 /** Only tenant 1 is shown on the public landing page (displayed as Restaurant Demo). */
 const LANDING_DEMO_TENANT_ID = 1;
-/** Demo table name for the landing guest ordering flow (must exist on demo tenant). */
-const LANDING_DEMO_TABLE_NAME = 'Take Away';
+/** UUID table tokens from QR / menu URLs. */
+const TABLE_TOKEN_RE =
+  /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/;
 
 /** Responsive hero display sizes (#565 LCP). */
 const HERO_SIZES = '(max-width: 959px) min(100vw - 2.5rem, 420px), min(46vw, 520px)';
@@ -261,19 +262,6 @@ const HERO_SRCSET_JPG =
             </button>
             @if (tableLookupError()) {
               <p class="landing-guests__error" role="alert">{{ tableLookupError() }}</p>
-            }
-            @if (tableLookupChoices().length > 0) {
-              <p class="landing-guests__pick-title">{{ 'LANDING.TABLE_MULTIPLE_TITLE' | translate }}</p>
-              <p class="landing-guests__pick-hint">{{ 'LANDING.TABLE_MULTIPLE_HINT' | translate }}</p>
-              <ul class="landing-guests__choices">
-                @for (c of tableLookupChoices(); track c.tenant_id + '-' + c.table_token) {
-                  <li>
-                    <button type="button" class="landing-guests__choice-btn" (click)="selectRestaurantForTable(c)">
-                      {{ c.tenant_name }}
-                    </button>
-                  </li>
-                }
-              </ul>
             }
           </div>
         </div>
@@ -1132,7 +1120,6 @@ export class LandingComponent implements OnInit, OnDestroy {
   tableCode = '';
   tableLookupLoading = signal(false);
   tableLookupError = signal<string | null>(null);
-  tableLookupChoices = signal<PublicTableLookupChoice[]>([]);
   private motionTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -1211,34 +1198,13 @@ export class LandingComponent implements OnInit, OnDestroy {
   }
 
   tryDemoTable(): void {
-    this.tableCode = LANDING_DEMO_TABLE_NAME;
-    this.goToTableMenu();
-  }
-
-  onTableCodeInput(): void {
     this.tableLookupError.set(null);
-    if (this.tableLookupChoices().length > 0) {
-      this.tableLookupChoices.set([]);
-    }
-  }
-
-  goToTableMenu(): void {
-    const raw = this.tableCode?.trim();
-    if (!raw) {
-      return;
-    }
-    this.tableLookupError.set(null);
-    this.tableLookupChoices.set([]);
     this.tableLookupLoading.set(true);
-    this.api.lookupPublicTable(raw).subscribe({
+    this.api.getPublicDemoTable().subscribe({
       next: (res) => {
         this.tableLookupLoading.set(false);
         if (res.table_token) {
           void this.router.navigate(['/menu', res.table_token]);
-          return;
-        }
-        if (res.ambiguous && res.choices?.length) {
-          this.tableLookupChoices.set(res.choices);
           return;
         }
         this.tableLookupError.set(this.translate.instant('LANDING.TABLE_LOOKUP_FAILED'));
@@ -1254,10 +1220,36 @@ export class LandingComponent implements OnInit, OnDestroy {
     });
   }
 
-  selectRestaurantForTable(choice: PublicTableLookupChoice): void {
-    this.tableLookupChoices.set([]);
+  onTableCodeInput(): void {
     this.tableLookupError.set(null);
-    void this.router.navigate(['/menu', choice.table_token]);
+  }
+
+  goToTableMenu(): void {
+    const raw = this.tableCode?.trim();
+    if (!raw) {
+      return;
+    }
+    this.tableLookupError.set(null);
+    this.tableLookupLoading.set(true);
+    const tokenFromInput = raw.match(TABLE_TOKEN_RE)?.[0] ?? raw;
+    this.api.lookupPublicTable(tokenFromInput).subscribe({
+      next: (res) => {
+        this.tableLookupLoading.set(false);
+        if (res.table_token) {
+          void this.router.navigate(['/menu', res.table_token]);
+          return;
+        }
+        this.tableLookupError.set(this.translate.instant('LANDING.TABLE_QR_REQUIRED'));
+      },
+      error: (err) => {
+        this.tableLookupLoading.set(false);
+        if (err?.status === 404) {
+          this.tableLookupError.set(this.translate.instant('LANDING.TABLE_NOT_FOUND'));
+        } else {
+          this.tableLookupError.set(this.translate.instant('LANDING.TABLE_LOOKUP_FAILED'));
+        }
+      },
+    });
   }
 
   ngOnDestroy(): void {
