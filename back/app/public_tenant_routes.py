@@ -806,10 +806,12 @@ def public_demo_table(
     from sqlalchemy import func
 
     table = session.exec(
-        select(models.Table).where(
+        select(models.Table)
+        .where(
             models.Table.tenant_id == 1,
             func.lower(func.trim(models.Table.name)) == "take away",
         )
+        .order_by(models.Table.is_active.desc())
     ).first()
     if not table:
         raise HTTPException(status_code=404, detail="Table not found")

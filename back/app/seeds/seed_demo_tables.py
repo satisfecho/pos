@@ -1,7 +1,8 @@
 """
 Seed demo floor and tables T01–T10 for every tenant (including partial sets).
 Idempotent: creates missing T01–T10, corrects seat_count when wrong, ensures
-Take Away; does not delete tables or change tokens/orders.
+Take Away (reactivates tenant 1 Take Away when closed); does not delete tables
+or change tokens/orders.
 Uses raw SQL for floor so it works even if floor table lacks optional columns.
 
 Usage (from repo root, with back as cwd or PYTHONPATH):
@@ -113,7 +114,18 @@ def _ensure_take_away_table(session, tenant_id: int, floor_id: int) -> None:
         ),
         {"tid": tenant_id, "name": "take away"},
     )
-    if result.fetchone():
+    row = result.fetchone()
+    if row:
+        # Landing demo ordering needs tenant 1 Take Away accepting orders.
+        if tenant_id == 1:
+            session.execute(
+                text(
+                    '''UPDATE "table" SET is_active = true
+                       WHERE id = :id AND is_active = false'''
+                ),
+                {"id": row[0]},
+            )
+            session.commit()
         return
     token = str(uuid4())
     session.execute(
