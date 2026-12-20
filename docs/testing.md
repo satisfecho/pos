@@ -979,6 +979,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:settings-activity-audit` | `scripts/test-settings-activity-audit.mjs` (Settings → Security login/security activity; absent from Reports; #543) |
 | `test:otp-recovery-codes` | `scripts/test-otp-recovery-codes.mjs` (enable OTP → save recovery codes → login with one code → reuse fails; #400) |
 | (pytest) require staff OTP | `docker compose exec back python3 -m pytest tests/test_require_staff_otp.py -q` (tenant `require_staff_otp` enroll gate + disable blocked; #481) |
+| (pytest) OTP/MFA setup while enabled | `docker compose exec back python3 -m pytest tests/test_otp_setup_already_enabled.py tests/test_customer_mfa.py -q` (setup rejected when already on; recovery codes kept; #654) |
 | `test:support-access` | `scripts/test-support-access.mjs` (Users → Add Satisfecho support pre-fills `support@satisfecho.de`; admin/owner) |
 | `test:kitchen-timer` | `scripts/test-kitchen-timer.mjs` (Kitchen `/kitchen`: Timer settings + Waiting timer when orders exist) |
 | `test:course-pacing` | `scripts/test-course-pacing.mjs` (Kitchen course pacing: enable hold/fire setting; Hold→Fire when lines exist) |

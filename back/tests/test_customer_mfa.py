@@ -138,6 +138,35 @@ class TestCustomerMfa(PgClientTestCase):
         )
         self.assertEqual(r.status_code, 401, r.text)
 
+    def test_setup_while_enabled_keeps_mfa_and_codes(self) -> None:
+        codes = self._enable_mfa()
+        self.session.refresh(self.customer)
+        live_secret = self.customer.otp_secret
+        remaining_before = otp_recovery.unused_customer_recovery_code_count(
+            self.session, self.customer.id
+        )
+        self.assertEqual(remaining_before, len(codes))
+
+        h = self._login_cookie_after_mfa()
+        r = self.client.post("/customer/mfa/setup", headers=h)
+        self.assertEqual(r.status_code, 400, r.text)
+        self.assertEqual(r.json()["detail"]["code"], "customer_mfa_already_enabled")
+
+        self.session.refresh(self.customer)
+        self.assertTrue(self.customer.otp_enabled)
+        self.assertEqual(self.customer.otp_secret, live_secret)
+        self.assertEqual(
+            otp_recovery.unused_customer_recovery_code_count(self.session, self.customer.id),
+            remaining_before,
+        )
+
+        r = self.client.post(
+            "/customer/token",
+            json={"email": self.email, "password": self.password},
+        )
+        self.assertEqual(r.status_code, 403, r.text)
+        self.assertTrue(r.json().get("require_otp"))
+
     def test_disable_requires_password(self) -> None:
         self._enable_mfa()
         h = self._login_cookie_after_mfa()

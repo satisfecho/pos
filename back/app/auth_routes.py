@@ -973,22 +973,35 @@ class OTPRecoveryRegenerateBody(_BaseModel):
 def otp_setup(
     current_user: Annotated[models.User, Depends(security.get_current_user)],
     session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Generate a new OTP secret and return provisioning URI and secret for QR. OTP is not enabled until confirm is called."""
+    """Generate a new OTP secret for first-time enrollment (#654).
+
+    OTP is not enabled until confirm. When OTP is already on, setup is rejected
+    so the live secret, enabled flag, and recovery codes stay intact. Use
+    password-gated reset or disable to replace or turn off an enrolled factor.
+    """
     import pyotp
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+    if getattr(user, "otp_enabled", False):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error_payload("otp_already_enabled", lang),
+        )
     secret = pyotp.random_base32()
     totp = pyotp.TOTP(secret)
     issuer = "POS"
-    label = current_user.email or "user"
+    label = user.email or "user"
     provisioning_uri = totp.provisioning_uri(name=label, issuer_name=issuer)
     # Store secret but do not enable OTP until user confirms with a code
-    user = session.get(models.User, current_user.id)
-    if user:
-        user.otp_secret = secret
-        user.otp_enabled = False
-        otp_recovery.delete_recovery_codes_for_user(session, user.id)
-        session.add(user)
-        session.commit()
+    user.otp_secret = secret
+    user.otp_enabled = False
+    otp_recovery.delete_recovery_codes_for_user(session, user.id)
+    session.add(user)
+    session.commit()
     return {"secret": secret, "provisioning_uri": provisioning_uri}
 
 

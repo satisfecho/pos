@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.148] - 2026-12-20
+
+### Fixed
+
+- **OTP and customer MFA setup cannot turn off an enabled second factor (#654):** Setup now rejects when staff OTP or customer MFA is already on, so the live secret, enabled flag, and recovery codes stay in place. First-time enrollment still works. Replacing the authenticator still needs the account password.
+
 ## [2.3.147] - 2026-12-20
 
 ### Fixed
