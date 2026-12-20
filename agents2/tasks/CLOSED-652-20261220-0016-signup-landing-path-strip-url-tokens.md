@@ -1,7 +1,7 @@
 # Security: signup landing_path stores URL tokens from first-touch pages
 
 ## Status
-- **UNTESTED** - Agent 010 stored path-only landing values, redacted capability path segments, and sanitized platform tenant detail on read.
+- **CLOSED** - Tester PASS. Path-only landing capture, capability-path redaction, and platform read sanitization verified on amvara3.
 
 ## GitHub Issues
 - **Issue:** https://github.com/satisfecho/pos/issues/652
@@ -29,3 +29,36 @@ Store only a safe landing path (path without secret query keys, or path only) be
 5. Docs gate: `docs/0132-signup-attribution.md` states landing path is path-only and capability path segments are redacted. Handbook unchanged (platform operator surface).
 
 **Delivery:** complete
+
+## Test report
+
+1. **Date/time (UTC):** 2026-12-20T00:46:05Z start; log window 2026-12-20T00:46:05Z–00:50:00Z.
+2. **Environment:** amvara3; compose `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`; `BASE_URL=http://127.0.0.1:14202`; branch `development` (`863c1e56a`). Pytest in `pos-back`. Puppeteer via `ghcr.io/puppeteer/puppeteer:latest` (`HEADLESS=1`). Host snap Chromium cannot launch here.
+3. **What was tested:** Testing instructions 1–5 (backend sanitization, first-touch localStorage, platform Landing display/API, landing smoke + front logs, docs gate). Contrast check N/A (no colour/chrome change).
+4. **Results:**
+   - Backend pytest `tests/test_signup_attribution.py`: **PASS** — 14 passed in 2.24s (`normalize_landing_path` drops query/fragment; register/register-visit persist safe path; platform detail sanitizes stored values; UTMs persist separately).
+   - Front first-touch query URL: **PASS** — fresh context `localStorage.pos_signup_attribution_v1.landing_path` = `/features` (no query); `utm_source`/`utm_medium`/`utm_campaign` kept.
+   - Front first-touch table-menu URL: **PASS** — stored `landing_path` = `/menu`; capability segment and query not retained.
+   - Platform UI + API: **PASS** — logged in at `/platform`, opened tenant 1 detail; **First landing** showed `/menu`. Live `GET /api/platform/tenants/1` `signup_landing_path` = `/menu` for a stored value that previously included a query string. Tenant 1 landing restored to unset after the check.
+   - Smoke: **PASS** — `/` 200, `/api/health` 200; landing Puppeteer `LANDING_VERSION_ONLY=1` printed `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.` Latest `pos-front` compile `Application bundle generation complete` at 2026-12-20T00:42:47Z; no TS/NG errors after that rebuild.
+   - Docs gate: **PASS** — `docs/0132-signup-attribution.md` states landing path is path-only and capability path segments are redacted. Handbook unchanged.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** First-touch signup attribution now keeps a safe path and still records UTM fields. Platform tenant detail no longer shows query secrets or table capability segments, including older stored values. Ready for closer archive.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/`
+   3. `http://127.0.0.1:14202/features?utm_source=newsletter&utm_medium=email&utm_campaign=spring&foo=bar`
+   4. `http://127.0.0.1:14202/menu/<redacted>?foo=1`
+   5. `http://127.0.0.1:14202/platform/login`
+   6. `http://127.0.0.1:14202/platform`
+   7. `http://127.0.0.1:14202/platform/tenants/1`
+   8. `http://127.0.0.1:14202/api/platform/tenants/1`
+9. **Relevant log excerpts:**
+   - pytest: `14 passed, 2 warnings in 2.24s`
+   - first-touch: `PASS first-touch query URL {"landing_path":"/features",...,"utm_source":"newsletter"}` / `PASS first-touch menu URL {"landing_path":"/menu",...}`
+   - platform UI: `PASS platform tenant Landing {"tenant_id":"1","landing":"/menu",...}`
+   - API: `detail 200 landing /menu` / `sanitized True`
+   - landing smoke: `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - front: `Application bundle generation complete. [1.212 seconds] - 2026-12-20T00:42:47.436Z`
+   - HAProxy: `GET /platform/login` 200 during the platform check window.
