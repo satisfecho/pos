@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #654 found that staff OTP and customer MFA setup could start a new enrollment while the second factor was already on, clearing the enabled flag and wiping recovery codes without the password checks used by disable/reset.
+- **What was done:** `POST /users/me/otp/setup` and `POST /customer/mfa/setup` now reject when the second factor is already enabled (`otp_already_enabled` / `customer_mfa_already_enabled`); first-time and pending enrollment still work; disable/reset stay password-gated and tenant-enforced staff disable stays blocked (`863c1e56a`).
+- **What was tested:** Tester PASS — OTP/MFA pytest suite 25 passed; anonymous setup endpoints returned 401; Settings / Account security and the customer portal hide Enable when the second factor is on; smoke and docs gate passed.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Labels `security` and `production-urgent` kept so loop 009 can auto-promote `development` to `master` in the night window.
+- **Closed at (UTC):** 2026-12-20 01:51
+---
+
 # Security: two-factor setup turns off an already enabled second factor
 
 ## GitHub Issues
