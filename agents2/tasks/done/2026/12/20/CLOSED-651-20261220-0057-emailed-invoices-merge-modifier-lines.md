@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #651 found that emailed and customer-portal invoices merged same-price guest-bill lines that shared a customization but differed by modifiers, and omitted the modifier text that print already showed.
+- **What was done:** Invoice email HTML now builds line notes with `print_service.receipt_item_notes` (customization and modifiers); customer-portal invoice HTML reuses the same builder. Different modifiers stay unmerged; identical notes still merge when `receipt_merge_identical_items` is on (`c7b973027`).
+- **What was tested:** Tester PASS — `test_print_merge_identical.py` 6 passed (same customization / different modifiers stay two rows); invoice notes helper reuse, docs gate, and smoke `/` plus `/api/health` returned 200.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-20 02:00
+---
+
 # Bug: emailed invoices merge guest-bill lines that differ by modifiers
 
 ## GitHub Issues
