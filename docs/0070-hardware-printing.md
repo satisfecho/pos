@@ -122,7 +122,7 @@ Configure under **Settings → Printing**. Fiscal Factura / VeriFactu browser pr
 
 ### Merge identical items on guest bills (#650)
 
-Guest-facing bills and receipts can print identical lines as **one row** with summed quantity and line total. Identical means the same product, same unit price, and same notes. Lines stay separate when product, price, or notes differ.
+Guest-facing bills and receipts can print identical lines as **one row** with summed quantity and line total. Identical means the same product, same unit price, and same notes. Notes include customization and modifiers (joined when both are set) on thermal receipts, browser Factura, invoice email HTML, and the customer-portal invoice. Lines stay separate when product, price, or notes differ.
 
 | Setting | Behaviour |
 |---------|-----------|

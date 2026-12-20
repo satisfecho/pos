@@ -251,3 +251,62 @@ class TestMergeIdenticalGuestLines(PgClientTestCase):
         )
         self.assertEqual(html_off.count("Burger"), 2)
         self.assertIn("1 x Burger = 12.00", text_off)
+
+    def test_invoice_html_keeps_same_customization_different_modifiers(self) -> None:
+        order = models.Order(
+            tenant_id=self.tenant.id,
+            status=models.OrderStatus.pending,
+            customer_name="Guest",
+        )
+        self.session.add(order)
+        self.session.commit()
+        self.session.refresh(order)
+        for modifiers, tax in (("Add cheese", 109), ("Add bacon", 109)):
+            self.session.add(
+                models.OrderItem(
+                    order_id=order.id,
+                    product_id=self.burger_id,
+                    product_name="Burger",
+                    quantity=1,
+                    price_cents=1200,
+                    customization_summary="No onion",
+                    line_modifiers_summary=modifiers,
+                    tax_rate_percent=10,
+                    tax_amount_cents=tax,
+                )
+            )
+        self.session.commit()
+        from sqlmodel import select
+
+        items = list(
+            self.session.exec(
+                select(models.OrderItem).where(models.OrderItem.order_id == order.id)
+            ).all()
+        )
+        _subject, html, text = build_order_invoice_html(
+            tenant=self.tenant,
+            order=order,
+            items=items,
+            total_cents=2400,
+            subtotal_cents=2400,
+        )
+        self.assertEqual(html.count("Burger"), 2)
+        self.assertIn("No onion · Add cheese", html)
+        self.assertIn("No onion · Add bacon", html)
+        self.assertNotIn(">2</td>", html)
+        self.assertEqual(text.count("1 x Burger = 12.00"), 2)
+
+        items[1].line_modifiers_summary = "Add cheese"
+        self.session.add(items[1])
+        self.session.commit()
+        _s2, html_same, text_same = build_order_invoice_html(
+            tenant=self.tenant,
+            order=order,
+            items=items,
+            total_cents=2400,
+            subtotal_cents=2400,
+        )
+        self.assertEqual(html_same.count("Burger"), 1)
+        self.assertIn("No onion · Add cheese", html_same)
+        self.assertIn(">2</td>", html_same)
+        self.assertIn("2 x Burger = 24.00", text_same)

@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.149] - 2026-12-20
+
+### Fixed
+
+- **Emailed invoices keep lines that differ by modifiers (#651):** Invoice email and customer-portal invoice HTML now show both customization and modifiers, matching printed receipts. Same-price items with different modifiers stay on separate rows; identical notes still merge when **Merge identical items on guest bills** is on.
+
 ## [2.3.148] - 2026-12-20
 
 ### Fixed

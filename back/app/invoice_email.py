@@ -26,6 +26,7 @@ from .print_service import (
     merge_identical_guest_lines,
     precuenta_disclaimer_enabled,
     precuenta_disclaimer_text,
+    receipt_item_notes,
     receipt_merge_identical_enabled,
 )
 
@@ -34,13 +35,6 @@ logger = logging.getLogger(__name__)
 
 def _fmt_money(cents: int) -> str:
     return f"{(cents or 0) / 100:.2f}"
-
-
-def _item_modifier_line(item: models.OrderItem) -> str:
-    summary = (getattr(item, "customization_summary", None) or "").strip()
-    if summary:
-        return summary
-    return (getattr(item, "line_modifiers_summary", None) or "").strip()
 
 
 def build_order_invoice_html(
@@ -100,7 +94,7 @@ def build_order_invoice_html(
                 "name": i.product_name or "",
                 "quantity": qty,
                 "price_cents": unit,
-                "notes": _item_modifier_line(i) or None,
+                "notes": receipt_item_notes(i),
                 "tax_amount_cents": tax_cents,
             }
         )
