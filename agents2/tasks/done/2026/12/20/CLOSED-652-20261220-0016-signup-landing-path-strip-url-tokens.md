@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #652 found that first-touch signup attribution stored landing pathname plus query string, so capability URLs could persist in localStorage, visit rows, tenant `signup_landing_path`, and `/platform` tenant detail.
+- **What was done:** Landing capture and persist are path-only; guest capability path segments are redacted; UTM / referrer / category stay separate; platform tenant detail sanitizes stored landing paths on read (`1da4f6ee0`).
+- **What was tested:** Tester PASS — pytest `test_signup_attribution.py` 14 passed; first-touch `landing_path` path-only with UTMs kept; platform Landing and `GET /platform/tenants/{id}` sanitized; landing smoke and docs gate passed.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Label `security` kept so loop 009 can auto-promote `development` to `master` in the night window.
+- **Closed at (UTC):** 2026-12-20 00:50
+---
+
 # Security: signup landing_path stores URL tokens from first-touch pages
 
 ## Status
