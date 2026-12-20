@@ -577,6 +577,7 @@
     "COL_ACTIONS": "Accions",
     "OWNER_CONTACT": "Propietari (contacte)",
     "BUSINESS_EMAIL": "Correu del negoci",
+    "BUSINESS_EMAIL_HINT": "Correu opcional del perfil del restaurant. L'alta fa servir el correu del compte del propietari.",
     "CONTACT": "Contacte",
     "STATS": "Activitat",
     "PUBLIC_PAGES": "Pàgines públiques",

@@ -447,6 +447,7 @@
     "COL_ACTIONS": "Actions",
     "OWNER_CONTACT": "Propriétaire (contact)",
     "BUSINESS_EMAIL": "E-mail professionnel",
+    "BUSINESS_EMAIL_HINT": "E-mail facultatif du profil du restaurant. L'inscription utilise l'e-mail du compte propriétaire.",
     "CONTACT": "Contact",
     "STATS": "Activité",
     "PUBLIC_PAGES": "Pages publiques",

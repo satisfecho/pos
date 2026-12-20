@@ -17,6 +17,7 @@ from sqlmodel import Session, select
 
 from . import email_service as email_svc
 from . import models
+from .contact_validation import normalize_phone_e164
 from .settings import settings
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,18 @@ def get_virgin_bootstrap_tenant(session: Session) -> models.Tenant | None:
     if int(tenant_n) != 1:
         return None
     return session.exec(select(models.Tenant).limit(1)).first()
+
+
+def normalize_optional_signup_phone(raw: str | None) -> str | None:
+    """
+    Normalize an optional signup phone to E.164.
+
+    Empty / missing values return None. Invalid numbers raise ValueError
+    so callers can reject the request *before* inserting a tenant (#655).
+    """
+    if raw is None or not str(raw).strip():
+        return None
+    return normalize_phone_e164(str(raw), settings.default_phone_country)
 
 
 def code_max_age() -> timedelta:

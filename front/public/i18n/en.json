@@ -629,6 +629,7 @@
     "COL_ACTIONS": "Actions",
     "OWNER_CONTACT": "Owner (contact)",
     "BUSINESS_EMAIL": "Business email",
+    "BUSINESS_EMAIL_HINT": "Optional restaurant profile email. Signup uses the owner account email.",
     "CONTACT": "Contact",
     "STATS": "Activity",
     "PUBLIC_PAGES": "Public pages",

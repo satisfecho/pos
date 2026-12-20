@@ -577,6 +577,7 @@
     "COL_ACTIONS": "操作",
     "OWNER_CONTACT": "所有者（联系人）",
     "BUSINESS_EMAIL": "商户邮箱",
+    "BUSINESS_EMAIL_HINT": "餐厅资料中的可选邮箱。注册使用店主账户邮箱。",
     "CONTACT": "联系",
     "STATS": "活动",
     "PUBLIC_PAGES": "公开页面",

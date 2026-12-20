@@ -629,6 +629,7 @@
     "COL_ACTIONS": "操作",
     "OWNER_CONTACT": "オーナー（連絡先）",
     "BUSINESS_EMAIL": "ビジネス用メールアドレス",
+    "BUSINESS_EMAIL_HINT": "任意の店舗プロフィール用メールです。登録にはオーナーアカウントのメールを使います。",
     "CONTACT": "連絡先",
     "STATS": "利用状況",
     "PUBLIC_PAGES": "公開ページ",

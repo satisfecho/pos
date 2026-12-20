@@ -55,6 +55,9 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back pyth
 # Password reset API (GitHub #93; Postgres + rolled-back session):
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_password_reset.py -q
 
+# Owner signup requires email; invalid phone must not leave an ownerless tenant (#655):
+docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_owner_signup_email_required.py -q
+
 # Full suite under tests/ (adjust if some tests need extra env):
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests -q --tb=short
 ```

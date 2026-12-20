@@ -18,7 +18,7 @@ Platform operators can:
   - **All tenants** AG Grid: sort, column filters, quick filter, pagination (default **500** rows/page), client logins desc by default. Name / owner / actions use Angular navigation (or mailto / new-tab menu) so AG Grid cell focus does not swallow clicks (#619).
   - Recent login events (who logged in, which tenant, scope)
 - Open a **tenant detail** page at `/platform/tenants/{id}` with:
-  - Owner and business contact (email, phone)
+  - Owner and business contact (email, phone). **Owner (contact)** is the signup mailbox. **Business email** is the optional restaurant profile field (`Tenant.email`) and is often empty because register does not collect it.
   - Activity stats (products, tables, users, orders, reservations)
   - **Staff accounts** (email + role + **login count / last login**) - whom to contact
   - Links to **public pages** for that tenant:

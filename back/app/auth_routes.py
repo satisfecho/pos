@@ -96,6 +96,12 @@ async def register(
             status_code=400, detail=api_error_payload("email_already_registered", lang)
         )
 
+    # Validate phone before any tenant insert so a 400 cannot leave an ownerless restaurant (#655).
+    try:
+        norm_phone = owner_signup_svc.normalize_optional_signup_phone(phone)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+
     # Virgin deployment: if exactly one tenant exists and has no users, first registrant becomes its owner
     from .saas_billing import initial_status_for_new_tenant
     from .signup_attribution import apply_attribution_to_tenant, attribution_dict_from_params
@@ -108,16 +114,12 @@ async def register(
             saas_subscription_status=initial_status_for_new_tenant(),
         )
         session.add(tenant)
-        session.commit()
-        session.refresh(tenant)
+        session.flush()
 
     if address and str(address).strip():
         tenant.address = str(address).strip()
-    if phone and str(phone).strip():
-        try:
-            tenant.phone = normalize_phone_e164(phone, settings.default_phone_country)
-        except ValueError:
-            raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+    if norm_phone:
+        tenant.phone = norm_phone
     if maps_url and str(maps_url).strip():
         from .onboarding import assign_maps_url
 
@@ -136,8 +138,6 @@ async def register(
         ),
     )
     session.add(tenant)
-    session.commit()
-    session.refresh(tenant)
 
     hashed_password = security.get_password_hash(password)
     user = models.User(
@@ -150,6 +150,7 @@ async def register(
     )
     session.add(user)
     session.commit()
+    session.refresh(tenant)
     session.refresh(user)
 
     email_sent = await owner_signup_svc.issue_and_send_owner_code(user, session, lang)

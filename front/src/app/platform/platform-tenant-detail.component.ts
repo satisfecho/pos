@@ -49,6 +49,7 @@ import { sanitizeLandingPath } from '../shared/signup-attribution';
               } @else {
                 <span class="platform-muted">—</span>
               }
+              <div class="platform-muted field-hint">{{ 'PLATFORM_DASHBOARD.BUSINESS_EMAIL_HINT' | translate }}</div>
             </dd>
             <dt>{{ 'PLATFORM_DASHBOARD.COL_PHONE' | translate }}</dt>
             <dd>{{ tenant()!.tenant_phone || '—' }}</dd>
@@ -218,6 +219,7 @@ import { sanitizeLandingPath } from '../shared/signup-attribution';
     }
     .detail-grid dt { font-weight: 500; color: var(--color-text-muted); margin: 0; }
     .detail-grid dd { margin: 0; }
+    .field-hint { margin-top: var(--space-1); font-size: 0.8125rem; }
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
