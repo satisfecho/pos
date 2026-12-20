@@ -5,7 +5,7 @@
 - **651**
 
 ## Status
-- **UNTESTED** - invoice email and customer-portal invoice HTML now reuse `receipt_item_notes` (customization and modifiers). Same-price lines with the same customization and different modifiers stay unmerged and show the modifier text. Identical notes still merge when `receipt_merge_identical_items` is on.
+- **CLOSED** - invoice email and customer-portal invoice HTML now reuse `receipt_item_notes` (customization and modifiers). Same-price lines with the same customization and different modifiers stay unmerged and show the modifier text. Identical notes still merge when `receipt_merge_identical_items` is on. Tester PASS 2026-12-20T01:59:25Z.
 
 ## Problem / goal
 Guest-bill merge (#650) treats two lines as identical when product, unit price, and notes match. Thermal receipts and browser Factura print notes that include both customization and modifiers (`receipt_item_notes` / `formatItemModifiersLine`). Invoice email HTML and the customer-portal invoice reuse `build_order_invoice_html`, whose `_item_modifier_line` returns customization **or** modifiers, never both. Two same-price Burger lines with the same customization and different modifiers therefore collapse into one emailed row, and the modifier text never appears.
@@ -33,3 +33,25 @@ Keep those lines separate on emailed and customer-portal invoices, and show the 
    - `docs/0017-billing-customers-factura.md` (emailed HTML uses the same notes as print)
    Handbook screenshots were not required: staff layout is unchanged; merge copy already says notes.
 4. Smoke: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:14202/` and `/api/health` return 200. No frontend compile check (backend + docs only).
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-20T01:59:01Z; log window 2026-12-20T01:58:00Z–01:59:25Z.
+2. **Environment:** amvara3 Docker (`docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`), HAProxy `127.0.0.1:14202`, `BASE_URL=http://127.0.0.1:14202`, branch `development` (`15a1cf84e`). Pytest in `pos-back` (bind-mounted `./back`).
+3. **What was tested:** Testing instructions 1–4: merge pytest (6 tests, including same customization / different modifiers on invoice HTML), invoice notes helper reuse, docs gate, smoke `/` and `/api/health`. Contrast and handbook screenshots: N/A (backend + docs; no UI colour or layout change).
+4. **Results:**
+   - Backend pytest: **PASS** — `6 passed, 2 warnings in 2.98s`. `test_invoice_html_keeps_same_customization_different_modifiers` keeps two Burger rows with `No onion · Add cheese` and `No onion · Add bacon`, then merges when both modifiers match. #650 merge, kitchen, and setting-off coverage still passed.
+   - Invoice notes helper: **PASS** — `back/app/invoice_email.py` imports and calls `print_service.receipt_item_notes`; `_item_modifier_line` is absent. Customer portal invoice HTML calls `build_order_invoice_email_payload`, which returns `build_order_invoice_html`.
+   - Docs gate: **PASS** — `docs/0070-hardware-printing.md` states notes include customization and modifiers on thermal receipts, browser Factura, invoice email HTML, and the customer-portal invoice. `docs/0017-billing-customers-factura.md` states emailed HTML uses the same notes as print. Handbook screenshots not required.
+   - Smoke: **PASS** — `GET /` 200; `GET /api/health` 200.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Emailed and customer-portal invoices now keep guest-bill lines separate when modifiers differ, and they show the same customization and modifier notes guests already see on print. Identical notes still merge when the Printing setting is on. Ready for closer archive.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/`
+   2. `http://127.0.0.1:14202/api/health`
+9. **Relevant log excerpts:**
+   - pytest: `6 passed, 2 warnings in 2.98s` (`tests/test_print_merge_identical.py`)
+   - HAProxy: `GET / HTTP/1.1` 200 at 20/Dec/2026:01:59:19; `GET /api/health HTTP/1.1` 200 at 20/Dec/2026:01:59:19
+   - pos-back / pos-front: no new lines in the UTC window (pytest ran via `docker compose exec`, smoke was HTTP only)
+
