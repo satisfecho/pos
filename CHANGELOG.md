@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.146] - 2026-12-20
+
+### Fixed
+
+- **Signup landing path no longer stores URL secrets (#652):** First-touch attribution keeps a path-only landing value (query string and guest capability segments removed). Platform tenant detail sanitizes older stored paths on read.
+
 ## [2.3.145] - 2026-12-19
 
 ### Added

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@ang
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, PlatformTenantDetail } from '../services/api.service';
+import { sanitizeLandingPath } from '../shared/signup-attribution';
 
 @Component({
   selector: 'app-platform-tenant-detail',
@@ -64,8 +65,8 @@ import { ApiService, PlatformTenantDetail } from '../services/api.service';
             <dt>{{ 'PLATFORM_DASHBOARD.COL_REFERRER' | translate }}</dt>
             <dd>{{ tenant()!.signup_referrer_host || '—' }}</dd>
             <dt>{{ 'PLATFORM_DASHBOARD.ATTR_LANDING' | translate }}</dt>
-            <dd class="cell-ellipsis" [title]="tenant()!.signup_landing_path || ''">
-              {{ tenant()!.signup_landing_path || '—' }}
+            <dd class="cell-ellipsis" [title]="landingPath() || ''">
+              {{ landingPath() || '—' }}
             </dd>
             <dt>utm_source</dt>
             <dd>{{ tenant()!.signup_utm_source || '—' }}</dd>
@@ -290,6 +291,10 @@ export class PlatformTenantDetailComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  landingPath(): string {
+    return sanitizeLandingPath(this.tenant()?.signup_landing_path) || '';
   }
 
   formatDate(iso: string): string {

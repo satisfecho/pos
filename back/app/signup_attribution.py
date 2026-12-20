@@ -55,6 +55,8 @@ _VISIT_RETENTION_DAYS = 90
 _MAX_HOST = 253
 _MAX_UTM = 120
 _MAX_PATH = 500
+# Path prefixes whose next segment is a guest capability (table / member token).
+_CAPABILITY_PATH_PREFIXES = ("/menu/", "/display/", "/loyalty/card/")
 
 
 def normalize_referrer_host(raw: str | None) -> str | None:
@@ -87,7 +89,19 @@ def normalize_utm(raw: str | None) -> str | None:
     return text[:_MAX_UTM]
 
 
+def _redact_capability_path(path: str) -> str:
+    """Drop guest capability segments from known public routes."""
+    for prefix in _CAPABILITY_PATH_PREFIXES:
+        if path.startswith(prefix) and len(path) > len(prefix):
+            rest = path[len(prefix) :]
+            slash = rest.find("/")
+            suffix = rest[slash:] if slash >= 0 else ""
+            return prefix[:-1] + suffix
+    return path
+
+
 def normalize_landing_path(raw: str | None) -> str | None:
+    """Return a path-only landing value with query secrets and path tokens removed."""
     if raw is None:
         return None
     text = str(raw).strip()
@@ -96,11 +110,16 @@ def normalize_landing_path(raw: str | None) -> str | None:
     if text.startswith("http://") or text.startswith("https://"):
         try:
             parsed = urlparse(text)
-            text = (parsed.path or "/") + (("?" + parsed.query) if parsed.query else "")
+            text = parsed.path or "/"
         except Exception:
             return None
+    else:
+        for sep in ("?", "#"):
+            if sep in text:
+                text = text.split(sep, 1)[0]
     if not text.startswith("/"):
         text = "/" + text
+    text = _redact_capability_path(text)
     return text[:_MAX_PATH]
 
 

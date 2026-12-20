@@ -9,6 +9,7 @@ Show where restaurant owners come from when they sign up on `/register`, on the 
 ## Capture (app, not access logs)
 
 1. On first public page load, the front stores a **first-touch** blob in `localStorage` for 30 days (`front/src/app/shared/signup-attribution.ts`): referrer host, `utm_source` / `utm_medium` / `utm_campaign`, landing path.
+   Landing path is **path-only**: query string and fragment are dropped (UTM fields are stored separately). Guest capability path segments (`/menu/...`, `/display/...`, `/loyalty/card/...`) are redacted before localStorage, visit insert, and tenant persist. Platform tenant detail sanitizes stored values on read so older rows do not display tokens.
 2. `/register` posts that blob once per session to `POST /public/register-visit` (anonymous visit row).
 3. `POST /register` accepts the same fields as query params and stores them on the new (or virgin-bootstrap) tenant.
 
