@@ -5,7 +5,7 @@
 - **656**
 
 ## Status
-- **UNTESTED** - Agent 010 shipped the 3 distinct staff-login-days KPI as a once-per-tenant activation event.
+- **CLOSED** - Agent 020 PASS 2026-12-20T02:25Z. Three distinct Madrid staff-login days claim `three_login_days` once; settings API/UI expose the new toggle; first-* milestones stay in place.
 
 ## Implementation
 - New event key `three_login_days` on `platform_tenant_activation_event`. Distinct calendar days use Europe/Madrid from `login_event.logged_in_at`. Failed logins are not stored.
@@ -56,3 +56,39 @@ Add that KPI as a restaurant activation milestone: a tenant counts as reaching i
    - No handbook screenshots (platform operator surface; one extra checkbox)
 
 7. Do **not** dump owner emails or other tenant PII into the test report. Do not use `@example.com` as a mail recipient.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-20T02:21:27Z; log window 2026-12-20T02:21:27Z–02:24:37Z.
+2. **Environment:** amvara3; `docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.amvara3.yml` (HAProxy `127.0.0.1:14202`); `BASE_URL=http://127.0.0.1:14202`; branch `development` (`019d9198a`). Pytest in `pos-back`. Puppeteer via `ghcr.io/puppeteer/puppeteer:latest` (`HEADLESS=1`). Host snap Chromium / `docker logs` CLI were not used; container json logs were read instead. Platform login hash was synced with `ensure_platform_operator` before API/UI checks.
+3. **What was tested:** Testing instructions 1–7: migration check, activation + login-event pytest, settings GET/PUT, `/platform/settings` checkbox and save, front compile + served chunk, smoke + landing Puppeteer, docs gate. Contrast of the new checkbox label on the settings card.
+4. **Results:**
+   - Migration: **PASS** — `python -m app.migrate --check` reported schema `20261220011500` applied (`20261220011500_activation_three_login_days.sql`).
+   - Backend pytest (`test_platform_activation.py`, `test_login_events.py`): **PASS** — 16 passed in 2.52s. Two Madrid days do not claim; same-day repeats do not claim; three distinct days claim once; later claim is a no-op; worker scan claims once; first-menu claim tests still pass.
+   - Settings API: **PASS** — platform cookie session `GET /platform/activation-notifications/settings` included `event_three_login_days=true`; `PUT` set it false; restore returned true. Live master `enabled` stayed false. Model default for master remains off. First-* toggles stayed true. No recipient addresses recorded.
+   - UI: **PASS** — `/platform/settings` showed **Staff logged in on 3 different days**. Save kept first-* toggles (menu/table/QR/order/staff all on) and master off after reload. Label contrast `rgb(55, 65, 81)` on `rgb(255, 255, 255)` is above WCAG AA.
+   - Front build: **PASS** — last `Application bundle generation complete` at `2026-12-20T01:39:49Z`; no TS/NG errors since 01:20Z. No rebuild in the 10 minutes before this run because settings sources were unchanged. Served `/chunk-RWF5DGK3.js` contains `ev_three_login_days`. `/i18n/en.json` has `EVENT_THREE_LOGIN_DAYS`.
+   - Smoke: **PASS** — `GET /` 200; `GET /api/health` 200. Landing Puppeteer printed `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - Docs gate: **PASS** — `docs/0123-platform-activation-notifications.md` and `docs/0059-platform-operator-portal.md` exist and describe the 3 distinct Europe/Madrid login-day milestone. Handbook screenshots not required.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Operators can treat “staff logged in on 3 different days” as a quiet, once-per-restaurant activation signal without losing the earlier first-* emails. The settings checkbox is visible, save-safe, and the master switch stays off until someone opts in. Ready for closer archive.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/`
+   2. `http://127.0.0.1:14202/api/health`
+   3. `http://127.0.0.1:14202/api/token?scope=platform`
+   4. `http://127.0.0.1:14202/api/platform/activation-notifications/settings`
+   5. `http://127.0.0.1:14202/platform/login`
+   6. `http://127.0.0.1:14202/platform`
+   7. `http://127.0.0.1:14202/platform/settings`
+   8. `http://127.0.0.1:14202/i18n/en.json`
+   9. `http://127.0.0.1:14202/chunk-RWF5DGK3.js`
+9. **Relevant log excerpts:**
+   - migrate: `Database is up to date (version 20261220011500)`
+   - pytest: `16 passed, 2 warnings in 2.52s`
+   - HAProxy: `GET /api/platform/activation-notifications/settings` 200; `PUT` 200 at 2026-12-20T02:23:29Z; restore `PUT` 200
+   - HAProxy UI: `GET /platform/settings` 200 at 2026-12-20T02:23:49Z
+   - front json log: `Application bundle generation complete. [0.401 seconds] - 2026-12-20T01:39:49.753Z`
+   - landing: `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - smoke: `GET /` 200; `GET /api/health` 200 at 2026-12-20T02:22:06Z
+
