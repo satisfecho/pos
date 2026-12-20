@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #656 asked to add a restaurant activation KPI of at least 3 successful staff logins on different calendar days, keeping the existing first-* milestone emails.
+- **What was done:** Platform activation now claims once-per-tenant `three_login_days` from distinct Europe/Madrid `login_event` days (login path and worker scan); `/platform/settings` and the activation API expose `event_three_login_days`; first-* milestones stay in place (`adcc46486`).
+- **What was tested:** Tester PASS — activation and login-event pytest 16 passed (two days and same-day repeats do not claim; three distinct days claim once); settings GET/PUT and `/platform/settings` checkbox passed; front build, smoke, landing, and docs gate passed.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-20 02:25
+---
+
 # Restaurant activation milestone
 
 ## GitHub Issues
