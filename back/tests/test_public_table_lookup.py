@@ -4,6 +4,7 @@ import json
 import unittest
 
 from pg_client_mixin import PgClientTestCase
+from sqlmodel import select
 
 from app import models
 
@@ -180,6 +181,13 @@ class TestPublicTableLookup(PgClientTestCase):
         token = r.json()["table_token"]
         self.assertTrue(token)
         self.assertNotEqual(token, other.token)
+        returned = self.session.exec(
+            select(models.Table).where(models.Table.token == token)
+        ).first()
+        self.assertIsNotNone(returned)
+        self.assertEqual(returned.tenant_id, 1)
+        self.assertEqual((returned.name or "").strip().casefold(), "take away")
+        self.assertTrue(returned.is_active)
         menu = self.client.get(f"/menu/{token}")
         self.assertEqual(menu.status_code, 200, menu.text)
 

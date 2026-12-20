@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #653 found that unauthenticated printed-name table lookup returned menu capability tokens, so a caller who only knew a common table name could reach token-gated guest actions without the table QR.
+- **What was done:** Public lookup no longer returns capability tokens; printed names return QR-required hints; guests who already have a menu token or QR link keep the existing menu flow; landing form asks for the menu link; handbook screenshots recaptured (`8515fafab` plus verified rework after the screenshot FAIL).
+- **What was tested:** Tester retest PASS — pytest `test_public_table_lookup.py` 7 passed; live printed-name lookup hid tokens; token/QR and demo Take Away still opened the menu; landing T01 showed the QR-required message; handbook screenshots show **Paste QR menu link**.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Labels `security` and `production-urgent` kept so loop 009 can auto-promote `development` to `master` in the night window.
+- **Closed at (UTC):** 2026-12-20 01:37
+---
+
 # Security: public table lookup discloses menu capability tokens
 
 ## GitHub Issues
@@ -5,7 +17,7 @@
 - **653**
 
 ## Status
-- **WIP** - Agent 020 verification FAIL 2026-12-20T01:24Z. Printed-name lookup hides capability tokens and landing QR copy works, but the handbook landing screenshots still show printed name `T01` in the guest field.
+- **CLOSED** - Agent 020 retest PASS 2026-12-20T01:36Z. Printed-name lookup hides capability tokens; handbook landing screenshots show **Paste QR menu link**.
 
 ## Problem / goal
 Public table menu URLs use an unguessable table token as the capability for the guest menu and related token-gated actions. Unauthenticated **`GET /public/table-lookup`** matches a printed table name and currently returns that capability token (or a list of tokens when several restaurants share the name). A caller who only knows a common printed name can obtain tokens without the table QR.
@@ -26,7 +38,7 @@ Stop returning menu capability tokens from public printed-name lookup. Guests wh
 **Delivery:** complete
 
 1. Backend: `docker compose exec back python3 -m pytest tests/test_public_table_lookup.py -q` - expect PASS. Printed-name lookup (unique and ambiguous) must not include table tokens; token lookup still echoes the presented token; `GET /menu/{token}` still opens for an active table.
-2. Live API smoke (no token dump): `GET /api/public/table-lookup?q=T01` returns `table_token: null` and `qr_required: true`. `GET /api/public/demo-table` returns a token for tenant 1 Take Away only.
+2. Live API smoke (no token dump): `GET /api/public/table-lookup?q=T01` returns `table_token: null` and `qr_required: true`. `GET /api/public/demo-table` returns a token for tenant 1 Take Away only, and that demo menu should open when Take Away is active.
 3. Landing UX: open `/`, enter printed name `T01`, click Go. Stay on landing and show the QR-required message. Pasting a full `/menu/{token}` URL or token still opens the menu. **Try demo: Take Away** uses the demo endpoint.
 4. Front compile: `docker logs --since 10m pos-front` shows `Application bundle generation complete` and no TS/NG errors from the landing change.
 5. Smoke: `BASE_URL=http://127.0.0.1:14202 LANDING_VERSION_ONLY=1` landing Puppeteer (`front/scripts/test-landing-version.mjs`) PASS. App `/` and `/api/health` return 200.
@@ -38,7 +50,7 @@ Stop returning menu capability tokens from public printed-name lookup. Guests wh
    - `front/public/manual-usuario/content/es.html`
    - `front/public/manual-usuario/img/landing.png`
    - `docs/manual-usuario/img/landing.png`
-   Handbook and docs must describe QR/link access. Printed table names on the public page do not open the table menu. Landing screenshot shows the current guest form (menu link or token), not printed-name search.
+   Handbook and docs must describe QR/link access. Printed table names on the public page do not open the table menu. Landing screenshot shows the current guest form (menu link or token) with placeholder **Paste QR menu link**, not printed-name `T01`.
 7. i18n: `python3 scripts/check-i18n-locale-parity.py` - new `LANDING.TABLE_QR_REQUIRED` is present in all locale files. Pre-existing `ar.json` missing keys unrelated to this task may still fail the full-tree parity check.
 8. Do not paste capability tokens, exploit steps, or live guest PII into the test report.
 
@@ -72,4 +84,44 @@ Stop returning menu capability tokens from public printed-name lookup. Guests wh
    - HAProxy: `GET /api/public/table-lookup?q=T01` → 200; `GET /api/public/demo-table` → 200 (`2026-12-20T01:20:59Z` and later).
    - Pytest first run: `FAILED tests/test_public_table_lookup.py::TestPublicTableLookup::test_demo_table_returns_tenant_1_take_away_token` — `403 TABLE_CLOSED` for Take Away. Later: `7 passed`.
    - Front: `Application bundle generation complete. [1.225 seconds] - 2026-12-20T01:19:59.602Z`.
+
+## Coder rework (after FAIL)
+
+- Recaptured `front/public/manual-usuario/img/landing.png` and `docs/manual-usuario/img/landing.png` from `/en`. Guest field label is **Menu link or token** and placeholder is **Paste QR menu link**.
+- Handbook getting-started copy now says guests paste the QR menu link; printed table names do not open the menu.
+- `GET /public/demo-table` prefers an active tenant 1 Take Away row. `seed_demo_tables` reactivates tenant 1 Take Away when it is closed. Pytest asserts the returned demo table is active.
+
+## Test report (retest after screenshot FAIL)
+
+1. **Date/time (UTC):** start `2026-12-20T01:34:43Z`, end `2026-12-20T01:36:41Z`. Log window `2026-12-20T01:34:00Z`–`01:36:41Z`.
+2. **Environment:** shared-dev host amvara3; `docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.amvara3.yml`; `BASE_URL=http://127.0.0.1:14202`; branch `development` at `f52e3621e` plus bind-mounted coder rework (working tree). Landing Puppeteer ran in the existing `ghcr.io/puppeteer/puppeteer` image because host Node is not installed.
+3. **What was tested:** printed-name lookup hides tokens; token/QR menu still opens; landing T01 / paste / demo button; front compile; smoke; docs/handbook screenshots; `LANDING.TABLE_QR_REQUIRED` i18n.
+4. **Results:**
+   - Backend pytest `tests/test_public_table_lookup.py`: **PASS** — `7 passed` in 1.93s. Demo-table test asserts an active tenant 1 Take Away row.
+   - Live `GET /api/public/table-lookup?q=T01`: **PASS** — HTTP 200, `table_token` null, `qr_required` true, no capability token in the payload. Printed-name `T09` likewise omitted the table token. Presenting a known token still echoed it (`qr_required` false). Active T09 `GET /menu/{token}` returned 200.
+   - Live `GET /api/public/demo-table`: **PASS** — returned a token for tenant 1 **Take Away**, `is_active` true (token omitted here). Demo `GET /menu/{token}` returned 200.
+   - Landing UX: **PASS** — `/` landed on `/en`; form label “Menu link or token”, placeholder “Paste QR menu link”. Entering `T01` stayed on `/en` and showed `LANDING.TABLE_QR_REQUIRED`. Pasting an active table token or full `/menu/{token}` URL opened the menu. **Try demo: Take Away** called `/api/public/demo-table` (200) and navigated to `/menu/…`.
+   - Front compile: **PASS** — `pos-front` last `Application bundle generation complete` at `2026-12-20T01:32:50Z`; no TS/NG errors from the landing change. `NG8113` unused-translate warnings are pre-existing.
+   - Smoke: **PASS** — `/` 200, `/api/health` 200 `{"status":"ok"}`. Landing Puppeteer `LANDING_VERSION_ONLY=1` PASS (`2.3.150`).
+   - Docs text: **PASS** — `docs/0009-table-pin-security.md` and `docs/SECURITY-REVIEW.md` describe QR/link access and that printed names do not return capability tokens. `docs/0020-rate-limiting-production.md` lists `GET /public/table-lookup` and `GET /public/demo-table`. Handbook `en.html` / `es.html` / `docs/manual-usuario/index.html` say guests paste the QR menu link; printed table names do not open the menu.
+   - Handbook screenshots: **PASS** — `front/public/manual-usuario/img/landing.png` and `docs/manual-usuario/img/landing.png` are identical and show the current guest form: label **MENU LINK OR TOKEN**, placeholder **Paste QR menu link**. Printed-name `T01` is not in the field. Subject is visible; no tokens or guest PII.
+   - i18n: **PASS** for this task — `LANDING.TABLE_QR_REQUIRED` is in `ar`, `bg`, `ca`, `de`, `en`, `es`, `fr`, `hi`, `ja`, `ur`, `zh-CN`. Full-tree `check-i18n-locale-parity.py` still fails on pre-existing `ar.json` missing keys unrelated to this task.
+   - Contrast: **PASS** — error colour `#fca5a5` on landing `#050506` / translucent guest card is about 10:1. The QR-required message is readable on the live landing.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Printed-name lookup no longer hands out menu tokens, and guests who paste a QR link still reach the menu. The handbook landing shots now show the shipped “Paste QR menu link” form, so operators see the current public page. Demo Take Away opened on this retest because the live tenant 1 row is active.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/`
+   2. `http://127.0.0.1:14202/en`
+   3. `http://127.0.0.1:14202/api/health`
+   4. `http://127.0.0.1:14202/api/public/table-lookup?q=T01`
+   5. `http://127.0.0.1:14202/api/public/table-lookup?q=T09`
+   6. `http://127.0.0.1:14202/api/public/demo-table`
+   7. `http://127.0.0.1:14202/menu/<redacted-token>` (active table token paste, full URL paste, and demo navigation; tokens omitted)
+9. **Relevant log excerpts:**
+   - Pytest: `7 passed, 2 warnings in 1.93s`.
+   - HAProxy: `GET /api/public/table-lookup?q=T01` → 200 (`2026-12-20T01:35:05Z` and `01:36:11Z`); `GET /api/public/demo-table` → 200 (`01:35:05Z` and `01:36:14Z`).
+   - Front: `Application bundle generation complete. [0.074 seconds] - 2026-12-20T01:32:50.820Z`.
+   - Landing Puppeteer: `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.` Version `2.3.150`.
+
 

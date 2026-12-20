@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.151] - 2026-12-20
+
+### Fixed
+
+- **Handbook landing form and demo Take Away (#653):** Operator handbook screenshots and copy now show the guest **Paste QR menu link** form. Printed table names still do not open the menu. Landing **Try demo: Take Away** prefers an active tenant 1 Take Away table so the demo can open when an inactive duplicate exists.
+
 ## [2.3.150] - 2026-12-20
 
 ### Added
