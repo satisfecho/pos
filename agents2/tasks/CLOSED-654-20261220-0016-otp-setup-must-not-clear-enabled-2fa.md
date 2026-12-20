@@ -5,7 +5,7 @@
 - **654**
 
 ## Status
-- **UNTESTED** - `POST /users/me/otp/setup` and `POST /customer/mfa/setup` reject when the second factor is already on. First-time and pending enrollment still work. Disable/reset still require the password; tenant-enforced staff disable stays blocked.
+- **CLOSED** - Agent 020 PASS 2026-12-20T01:50Z. Setup while the second factor is already on is rejected; first-time enrollment and password-gated disable/reset still work.
 
 ## Problem / goal
 Staff OTP and customer MFA **disable / reset / backup-code regenerate** already require the account password, and tenant-enforced staff 2FA blocks disable. The **setup** endpoints currently start a new enrollment even when the second factor is already on: they can store a new secret, clear the enabled flag, and delete recovery codes. After that, password login no longer challenges the authenticator until someone enrolls again.
@@ -41,3 +41,36 @@ Close that gap so an already-enabled second factor cannot be turned off or have 
    - `docs/0122-customer-portal-mfa.md`
    - `docs/testing.md`
 6. Do not paste secrets, recovery codes, or exploit steps into the test report.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-20T01:46:31Z; log window 2026-12-20T01:46:31Z–01:50:37Z.
+2. **Environment:** amvara3; `docker compose -f docker-compose.yml -f docker-compose.dev.yml` (HAProxy `127.0.0.1:14202`); `BASE_URL=http://127.0.0.1:14202`; branch `development` (`78671f3f3`). Pytest in `pos-back`. Puppeteer via `ghcr.io/puppeteer/puppeteer:latest` (`HEADLESS=1`). Host snap Chromium is not used here.
+3. **What was tested:** Testing instructions 1–6: OTP/MFA pytest suite, anonymous setup 401s, staff/customer Enable visibility, smoke + landing Puppeteer, docs gate. Contrast: colour/chrome unchanged for this task.
+4. **Results:**
+   - Backend pytest (`test_otp_setup_already_enabled.py`, `test_customer_mfa.py`, `test_otp_disable_password.py`, `test_otp_recovery_codes.py`, `test_require_staff_otp.py`): **PASS** — 25 passed in 13.29s. First-time/pending staff setup, setup-while-enabled reject, enforce-on reject + disable 403, wrong-password reset/disable, and customer setup-while-enabled + TOTP login + password disable all passed.
+   - Anonymous live API: **PASS** — `POST /api/users/me/otp/setup` 401; `POST /api/customer/mfa/setup` 401.
+   - UI: **PASS** — with second factor off, Settings / Account security / customer portal showed Enable. With second factor on (session reused), Enable was hidden; Settings showed a password field for disable; customer portal showed password-gated disable. Demo owner OTP restored off after the check. No secrets recorded.
+   - Smoke: **PASS** — `/` 200, `/api/health` 200; landing Puppeteer printed `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - Docs gate: **PASS** — listed docs exist and describe setup rejection while the second factor is already on (`#654`). Handbook screenshots not required.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** An already-enabled staff OTP or customer MFA can no longer be cleared by calling setup again. First-time enrollment still works, and disable/reset stay password-gated. Ready for closer archive; keep `security` and `production-urgent` for the night promote.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/api/health`
+   2. `http://127.0.0.1:14202/`
+   3. `http://127.0.0.1:14202/api/users/me/otp/setup`
+   4. `http://127.0.0.1:14202/api/customer/mfa/setup`
+   5. `http://127.0.0.1:14202/login?tenant=1`
+   6. `http://127.0.0.1:14202/dashboard`
+   7. `http://127.0.0.1:14202/settings?section=security`
+   8. `http://127.0.0.1:14202/account/security`
+   9. `http://127.0.0.1:14202/customer/login`
+   10. `http://127.0.0.1:14202/customer`
+9. **Relevant log excerpts:**
+   - pytest: `25 passed, 2 warnings in 13.29s`
+   - HAProxy: `POST /api/users/me/otp/setup` 401; `POST /api/customer/mfa/setup` 401 at 2026-12-20T01:47:04Z
+   - landing: `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - UI: `UI_PASS off` / `UI_PASS on`
+   - HAProxy smoke: `GET /api/health` 200; `GET /` 200 during 01:50Z
+
