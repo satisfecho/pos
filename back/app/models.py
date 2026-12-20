@@ -3584,6 +3584,7 @@ class PlatformActivationSettings(SQLModel, table=True):
     event_first_qr_menu: bool = Field(default=True)
     event_first_order: bool = Field(default=True)
     event_first_staff: bool = Field(default=True)
+    event_three_login_days: bool = Field(default=True)
     daily_summary_enabled: bool = Field(default=False)
     daily_summary_send_time: str = Field(default="08:00", max_length=5)
     daily_summary_last_sent_on: date | None = Field(

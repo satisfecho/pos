@@ -25,6 +25,7 @@ class PlatformActivationSettingsPublic(BaseModel):
     event_first_qr_menu: bool = True
     event_first_order: bool = True
     event_first_staff: bool = True
+    event_three_login_days: bool = True
     daily_summary_enabled: bool = False
     daily_summary_send_time: str = "08:00"
     daily_summary_last_sent_on: str | None = None
@@ -40,6 +41,7 @@ class PlatformActivationSettingsUpdate(BaseModel):
     event_first_qr_menu: bool | None = None
     event_first_order: bool | None = None
     event_first_staff: bool | None = None
+    event_three_login_days: bool | None = None
     daily_summary_enabled: bool | None = None
     daily_summary_send_time: str | None = Field(default=None, max_length=5)
 
@@ -81,6 +83,8 @@ def put_activation_settings(
         row.event_first_order = bool(body.event_first_order)
     if body.event_first_staff is not None:
         row.event_first_staff = bool(body.event_first_staff)
+    if body.event_three_login_days is not None:
+        row.event_three_login_days = bool(body.event_three_login_days)
     if body.daily_summary_enabled is not None:
         row.daily_summary_enabled = bool(body.daily_summary_enabled)
     if body.daily_summary_send_time is not None:

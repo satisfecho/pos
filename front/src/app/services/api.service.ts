@@ -452,6 +452,7 @@ export interface PlatformActivationSettings {
   event_first_qr_menu: boolean;
   event_first_order: boolean;
   event_first_staff: boolean;
+  event_three_login_days: boolean;
   daily_summary_enabled: boolean;
   daily_summary_send_time: string;
   daily_summary_last_sent_on?: string | null;

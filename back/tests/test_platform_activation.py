@@ -6,6 +6,8 @@ import unittest
 from datetime import date, datetime, timedelta, timezone
 from unittest.mock import patch
 
+from sqlmodel import select
+
 from pg_client_mixin import PgClientTestCase
 
 from app import models, security
@@ -67,6 +69,7 @@ class TestPlatformActivationDb(PgClientTestCase):
         settings = act_svc.get_or_create_settings(self.session)
         settings.enabled = True
         settings.event_first_menu_item = True
+        settings.event_three_login_days = True
         settings.notify_emails = "platform-ops@amvara.de"
         self.session.add(settings)
         self.session.commit()
@@ -218,6 +221,7 @@ class TestPlatformActivationDb(PgClientTestCase):
         self.assertEqual(r.status_code, 200, r.text)
         body = r.json()
         self.assertIn("enabled", body)
+        self.assertIn("event_three_login_days", body)
 
         r2 = self.client.put(
             "/platform/activation-notifications/settings",
@@ -227,6 +231,7 @@ class TestPlatformActivationDb(PgClientTestCase):
                 "daily_summary_enabled": True,
                 "daily_summary_send_time": "09:30",
                 "notify_emails": "ops2@amvara.de, bad@example.com",
+                "event_three_login_days": False,
             },
         )
         self.assertEqual(r2.status_code, 200, r2.text)
@@ -235,6 +240,98 @@ class TestPlatformActivationDb(PgClientTestCase):
         self.assertTrue(data["daily_summary_enabled"])
         self.assertEqual(data["daily_summary_send_time"], "09:30")
         self.assertEqual(data["notify_emails"], "ops2@amvara.de")
+        self.assertFalse(data["event_three_login_days"])
+
+    def _add_login(self, when: datetime) -> None:
+        self.session.add(
+            models.LoginEvent(
+                tenant_id=self.tenant.id,
+                role=models.UserRole.owner,
+                login_scope="tenant",
+                logged_in_at=when,
+            )
+        )
+        self.session.commit()
+
+    def test_three_login_days_two_days_do_not_fire(self):
+        self._add_login(datetime(2026, 12, 10, 10, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc))
+        self.assertEqual(
+            act_svc.distinct_staff_login_days(self.session, int(self.tenant.id)), 2
+        )
+        self.assertFalse(
+            act_svc.claim_activation_event(
+                self.session, int(self.tenant.id), act_svc.EVENT_THREE_LOGIN_DAYS
+            )
+        )
+
+    def test_three_login_days_same_day_repeats_do_not_fire(self):
+        self._add_login(datetime(2026, 12, 10, 8, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 10, 18, 0, tzinfo=timezone.utc))
+        self.assertEqual(
+            act_svc.distinct_staff_login_days(self.session, int(self.tenant.id)), 1
+        )
+        self.assertFalse(
+            act_svc.claim_activation_event(
+                self.session, int(self.tenant.id), act_svc.EVENT_THREE_LOGIN_DAYS
+            )
+        )
+
+    def test_three_login_days_fires_once(self):
+        self._add_login(datetime(2026, 12, 10, 10, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc))
+        self.assertTrue(
+            act_svc.claim_activation_event(
+                self.session, int(self.tenant.id), act_svc.EVENT_THREE_LOGIN_DAYS
+            )
+        )
+        self.assertFalse(
+            act_svc.claim_activation_event(
+                self.session, int(self.tenant.id), act_svc.EVENT_THREE_LOGIN_DAYS
+            )
+        )
+        self._add_login(datetime(2026, 12, 13, 10, 0, tzinfo=timezone.utc))
+        self.assertFalse(
+            act_svc.claim_activation_event(
+                self.session, int(self.tenant.id), act_svc.EVENT_THREE_LOGIN_DAYS
+            )
+        )
+
+        subject, _html, text_body = act_svc.render_activation_email(
+            tenant=self.tenant,
+            event_key=act_svc.EVENT_THREE_LOGIN_DAYS,
+            session=self.session,
+        )
+        self.assertIn("Staff logged in on 3 different days", subject)
+        self.assertIn("Staff logged in on 3 different days", text_body)
+
+    def test_three_login_days_uses_madrid_calendar(self):
+        # 23:30 UTC on 10 Dec is already 11 Dec in Europe/Madrid (CET, UTC+1).
+        self._add_login(datetime(2026, 12, 10, 22, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 10, 23, 30, tzinfo=timezone.utc))
+        self.assertEqual(
+            act_svc.distinct_staff_login_days(self.session, int(self.tenant.id)), 2
+        )
+
+    def test_worker_scan_claims_three_login_days(self):
+        self._add_login(datetime(2026, 12, 10, 10, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc))
+        self._add_login(datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc))
+        claimed_n = act_svc.claim_ready_three_login_day_events(self.session)
+        self.assertGreaterEqual(claimed_n, 1)
+        marker = self.session.exec(
+            select(models.PlatformTenantActivationEvent).where(
+                models.PlatformTenantActivationEvent.tenant_id == self.tenant.id,
+                models.PlatformTenantActivationEvent.event_key
+                == act_svc.EVENT_THREE_LOGIN_DAYS,
+            )
+        ).first()
+        self.assertIsNotNone(marker)
+        self.assertEqual(
+            act_svc.claim_ready_three_login_day_events(self.session), 0
+        )
 
 
 if __name__ == "__main__":

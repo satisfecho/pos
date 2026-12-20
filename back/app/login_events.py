@@ -69,3 +69,9 @@ def record_login_success(
         )
     session.commit()
     inactive_tenant_svc.clear_inactivity_warning_on_login(session, user)
+    if user.tenant_id is not None:
+        from . import platform_activation as platform_activation_svc
+
+        platform_activation_svc.claim_activation_event_best_effort(
+            user.tenant_id, platform_activation_svc.EVENT_THREE_LOGIN_DAYS
+        )

@@ -70,7 +70,7 @@ All endpoints require a JWT from login with `?scope=platform`.
 Successful logins (all scopes) append a row to `login_event` for operator metrics.
 
 Monthly feature digest details: [0093-platform-feature-digest.md](0093-platform-feature-digest.md).
-Activation notifications: [0123-platform-activation-notifications.md](0123-platform-activation-notifications.md).
+Activation notifications: [0123-platform-activation-notifications.md](0123-platform-activation-notifications.md). Milestones include first menu item, table, public slug, order, staff invite, and staff logins on 3 distinct Europe/Madrid days.
 
 ---
 

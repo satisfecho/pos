@@ -28,8 +28,13 @@ Related but separate:
 | `first_qr_menu` | First time `public_slug` is assigned |
 | `first_order` | First guest/table order created |
 | `first_staff` | First non-owner staff user created |
+| `three_login_days` | Successful staff logins on at least 3 distinct calendar days (Europe/Madrid) |
 
 Markers live in `platform_tenant_activation_event` (unique on `tenant_id` + `event_key`). A background worker sends pending mails and stamps `notified_at`.
+
+`three_login_days` counts distinct Europe/Madrid dates from `login_event.logged_in_at` for that tenant. Failed logins are not stored and do not count. Three logins on the same Madrid day do not qualify. The login path claims the event when the third distinct day is reached; the activation worker also claims tenants that already qualify. First-* emails stay unchanged.
+
+The platform dashboard does not currently label a restaurant "activated"; this KPI is the extra milestone mail and settings checkbox, not a replacement for the first-* events.
 
 ### Activation email body (outreach)
 

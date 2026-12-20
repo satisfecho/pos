@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.150] - 2026-12-20
+
+### Added
+
+- **Staff login days activation milestone (#656):** Platform operators can get a once-per-restaurant email when staff have successfully logged in on 3 distinct Europe/Madrid days. Existing first-* milestone emails stay the same. The master activation switch remains off by default.
+
 ## [2.3.149] - 2026-12-20
 
 ### Fixed
