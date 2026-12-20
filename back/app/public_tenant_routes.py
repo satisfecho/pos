@@ -698,6 +698,49 @@ def get_public_reservation_book_zones(
     }
 
 
+def _lookup_host_tenant_id(request: Request, session: Session) -> int | None:
+    """When Host is a verified custom domain, scope printed-name lookup to that tenant."""
+    from .tenant_custom_domain import (
+        is_platform_host,
+        resolve_tenant_by_host,
+        strip_host_port,
+    )
+
+    xf = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+    raw_host = strip_host_port(xf or (request.headers.get("host") or ""))
+    if not raw_host or is_platform_host(raw_host):
+        return None
+    tenant = resolve_tenant_by_host(session, raw_host)
+    if tenant is None or tenant.id is None:
+        return None
+    return int(tenant.id)
+
+
+def _printed_name_lookup_payload(rows: list) -> dict:
+    """Non-secret hints for printed-name matches. Never includes table tokens."""
+    choices = [
+        {
+            "tenant_id": tenant.id,
+            "tenant_name": tenant.name,
+            "table_name": table.name,
+        }
+        for table, tenant in rows
+    ]
+    choices.sort(key=lambda c: (str(c["tenant_name"]).casefold(), str(c["table_name"]).casefold()))
+    unique = len(choices) == 1
+    payload: dict = {
+        "table_token": None,
+        "ambiguous": not unique,
+        "qr_required": True,
+        "choices": [] if unique else choices,
+    }
+    if unique:
+        payload["tenant_id"] = choices[0]["tenant_id"]
+        payload["tenant_name"] = choices[0]["tenant_name"]
+        payload["table_name"] = choices[0]["table_name"]
+    return payload
+
+
 @router.get("/public/table-lookup")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_public_menu_per_minute', 30)}/minute",
@@ -714,7 +757,11 @@ def public_table_lookup(
     ),
     session: Session = Depends(get_session),
 ) -> dict:
-    """Resolve printed table name or full token to the table's menu token (GitHub #38). Public, no auth."""
+    """Confirm a presented table token, or return QR-required hints for a printed name (#653).
+
+    Printed-name matches never include menu capability tokens. Custom-domain Host
+    scopes name lookup to that tenant when the product can do so safely.
+    """
     from sqlalchemy import func
 
     raw = str(q).replace("\x00", "").strip()
@@ -723,7 +770,12 @@ def public_table_lookup(
 
     by_token = session.exec(select(models.Table).where(models.Table.token == raw)).first()
     if by_token:
-        return {"table_token": by_token.token, "ambiguous": False, "choices": []}
+        return {
+            "table_token": by_token.token,
+            "ambiguous": False,
+            "qr_required": False,
+            "choices": [],
+        }
 
     key = raw.casefold()
     stmt = (
@@ -731,24 +783,37 @@ def public_table_lookup(
         .join(models.Tenant, models.Table.tenant_id == models.Tenant.id)
         .where(func.lower(func.trim(models.Table.name)) == key)
     )
+    host_tenant_id = _lookup_host_tenant_id(request, session)
+    if host_tenant_id is not None:
+        stmt = stmt.where(models.Table.tenant_id == host_tenant_id)
     rows = list(session.exec(stmt).all())
     if not rows:
         raise HTTPException(status_code=404, detail="Table not found")
-    if len(rows) == 1:
-        table, _tenant = rows[0]
-        return {"table_token": table.token, "ambiguous": False, "choices": []}
+    return _printed_name_lookup_payload(rows)
 
-    choices = [
-        {
-            "table_token": table.token,
-            "tenant_id": tenant.id,
-            "tenant_name": tenant.name,
-            "table_name": table.name,
-        }
-        for table, tenant in rows
-    ]
-    choices.sort(key=lambda c: (c["tenant_name"].casefold(), c["table_name"].casefold()))
-    return {"table_token": None, "ambiguous": True, "choices": choices}
+
+@router.get("/public/demo-table")
+@limiter.limit(
+    f"{getattr(settings, 'rate_limit_public_menu_per_minute', 30)}/minute",
+    key_func=_rate_limit_key,
+)
+def public_demo_table(
+    request: Request,
+    response: Response,
+    session: Session = Depends(get_session),
+) -> dict:
+    """Public demo ordering token for tenant 1 table Take Away only (landing demo)."""
+    from sqlalchemy import func
+
+    table = session.exec(
+        select(models.Table).where(
+            models.Table.tenant_id == 1,
+            func.lower(func.trim(models.Table.name)) == "take away",
+        )
+    ).first()
+    if not table:
+        raise HTTPException(status_code=404, detail="Table not found")
+    return {"table_token": table.token}
 
 
 @router.post("/public/tenants/{tenant_id}/guest-feedback")

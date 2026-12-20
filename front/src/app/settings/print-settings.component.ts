@@ -129,6 +129,25 @@ import {
         }
       </div>
 
+      <div class="form-group disclaimer-mode" data-testid="receipt-merge-identical-settings">
+        <label for="receipt_merge_identical_items">
+          <input
+            id="receipt_merge_identical_items"
+            name="receipt_merge_identical_items"
+            type="checkbox"
+            [(ngModel)]="mergeIdenticalItems"
+            (ngModelChange)="saveMergeIdenticalItems()"
+            [disabled]="savingMergeIdentical()"
+            data-testid="receipt-merge-identical-items"
+          />
+          {{ 'SETTINGS.RECEIPT_MERGE_IDENTICAL' | translate }}
+        </label>
+        <small class="hint">{{ 'SETTINGS.RECEIPT_MERGE_IDENTICAL_HINT' | translate }}</small>
+        @if (mergeIdenticalSaved()) {
+          <p class="hint saved">{{ 'COMMON.SUCCESS' | translate }}</p>
+        }
+      </div>
+
       <div class="form-grid">
         <label>
           <span>{{ 'SETTINGS.PRINTING_DEVICE_ID' | translate }}</span>
@@ -429,6 +448,15 @@ import {
         border-radius: 6px;
         max-width: 22rem;
       }
+      .disclaimer-mode label:has(input[type='checkbox']) {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+      }
+      .disclaimer-mode input[type='checkbox'] {
+        margin-top: 0.2rem;
+      }
       .disclaimer-mode .saved,
       .test-print .saved {
         color: #15803d;
@@ -468,6 +496,8 @@ export class PrintSettingsComponent implements OnInit {
   readonly paperSaved = signal(false);
   readonly savingProtocol = signal(false);
   readonly protocolSaved = signal(false);
+  readonly savingMergeIdentical = signal(false);
+  readonly mergeIdenticalSaved = signal(false);
   readonly testing = signal<'kitchen' | 'bar' | 'receipt' | null>(null);
   readonly testMessage = signal<string | null>(null);
 
@@ -476,6 +506,7 @@ export class PrintSettingsComponent implements OnInit {
   disclaimerMode: 'auto' | 'on' | 'off' = 'auto';
   paperMm: 58 | 80 = 58;
   printProtocol: 'escpos' | 'plain' = 'escpos';
+  mergeIdenticalItems = true;
   readonly defaultUpdateUrl =
     'https://github.com/satisfecho/pos/blob/development/scripts/print-agent/print_agent.py';
 
@@ -543,11 +574,13 @@ export class PrintSettingsComponent implements OnInit {
         this.paperMm = mm === 80 ? 80 : 58;
         const proto = (s.thermal_print_protocol || 'escpos').toString().trim().toLowerCase();
         this.printProtocol = proto === 'plain' ? 'plain' : 'escpos';
+        this.mergeIdenticalItems = s.receipt_merge_identical_items !== false;
       },
       error: () => {
         this.disclaimerMode = 'auto';
         this.paperMm = 58;
         this.printProtocol = 'escpos';
+        this.mergeIdenticalItems = true;
       },
     });
   }
@@ -586,6 +619,24 @@ export class PrintSettingsComponent implements OnInit {
       error: (err) => {
         this.error.set(err?.error?.detail ?? 'Failed to save paper size');
         this.savingPaper.set(false);
+      },
+    });
+  }
+
+  saveMergeIdenticalItems(): void {
+    const enabled = this.mergeIdenticalItems !== false;
+    this.savingMergeIdentical.set(true);
+    this.mergeIdenticalSaved.set(false);
+    this.api.updateTenantSettings({ receipt_merge_identical_items: enabled }).subscribe({
+      next: (s) => {
+        this.mergeIdenticalItems = s.receipt_merge_identical_items !== false;
+        this.savingMergeIdentical.set(false);
+        this.mergeIdenticalSaved.set(true);
+        setTimeout(() => this.mergeIdenticalSaved.set(false), 2000);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.detail ?? 'Failed to save merge setting');
+        this.savingMergeIdentical.set(false);
       },
     });
   }

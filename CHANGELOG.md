@@ -8,6 +8,42 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.150] - 2026-12-20
+
+### Added
+
+- **Staff login days activation milestone (#656):** Platform operators can get a once-per-restaurant email when staff have successfully logged in on 3 distinct Europe/Madrid days. Existing first-* milestone emails stay the same. The master activation switch remains off by default.
+
+## [2.3.149] - 2026-12-20
+
+### Fixed
+
+- **Emailed invoices keep lines that differ by modifiers (#651):** Invoice email and customer-portal invoice HTML now show both customization and modifiers, matching printed receipts. Same-price items with different modifiers stay on separate rows; identical notes still merge when **Merge identical items on guest bills** is on.
+
+## [2.3.148] - 2026-12-20
+
+### Fixed
+
+- **OTP and customer MFA setup cannot turn off an enabled second factor (#654):** Setup now rejects when staff OTP or customer MFA is already on, so the live secret, enabled flag, and recovery codes stay in place. First-time enrollment still works. Replacing the authenticator still needs the account password.
+
+## [2.3.147] - 2026-12-20
+
+### Fixed
+
+- **Public table lookup no longer returns menu tokens (#653):** Printed table names on the public page do not open a table menu or reveal the QR capability. Guests scan the table QR or paste the menu link. Landing **Try demo: Take Away** still opens the demo table.
+
+## [2.3.146] - 2026-12-20
+
+### Fixed
+
+- **Signup landing path no longer stores URL secrets (#652):** First-touch attribution keeps a path-only landing value (query string and guest capability segments removed). Platform tenant detail sanitizes older stored paths on read.
+
+## [2.3.145] - 2026-12-19
+
+### Added
+
+- **Merge identical items on guest bills (#650):** Settings → Printing can group the same product, price, and notes into one printed row with summed quantity. Default on. Kitchen tickets and order totals stay unmerged.
+
 ## [2.3.144] - 2026-12-19
 
 ### Added

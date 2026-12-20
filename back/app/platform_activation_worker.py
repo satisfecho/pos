@@ -147,6 +147,17 @@ async def _send_daily_summary() -> bool:
 
 async def _tick_async() -> int:
     with Session(engine) as session:
+        try:
+            claimed_n = act_svc.claim_ready_three_login_day_events(session)
+            if claimed_n:
+                logger.info(
+                    "Platform activation worker: claimed %d three-login-day milestone(s)",
+                    claimed_n,
+                )
+        except Exception as e:
+            logger.warning(
+                "Three-login-day activation claim scan failed: %s", e, exc_info=True
+            )
         pending = session.exec(
             select(models.PlatformTenantActivationEvent)
             .where(models.PlatformTenantActivationEvent.notified_at.is_(None))  # type: ignore[union-attr]

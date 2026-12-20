@@ -678,13 +678,23 @@ def customer_mfa_setup(
     lang: str = Depends(_requested_language),
     session: Session = Depends(get_session),
 ) -> dict:
-    """Generate a TOTP secret. MFA is not on until confirm with a valid code (#583)."""
+    """Generate a TOTP secret. MFA is not on until confirm with a valid code (#583).
+
+    When MFA is already on, setup is rejected so the live secret, enabled flag,
+    and recovery codes stay intact (#654). Disable with the account password
+    before enrolling again.
+    """
     import pyotp
 
     _require_verified_customer(current, lang)
     customer = session.get(models.Customer, current.id)
     if not customer:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+    if customer.otp_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error_payload("customer_mfa_already_enabled", lang),
+        )
     secret = pyotp.random_base32()
     totp = pyotp.TOTP(secret)
     provisioning_uri = totp.provisioning_uri(

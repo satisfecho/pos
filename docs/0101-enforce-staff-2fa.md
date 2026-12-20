@@ -18,10 +18,13 @@ When `tenant.require_staff_otp` is on and the user has no enabled OTP:
 
 After they confirm TOTP (and save recovery codes), they can use the app again.
 
-## Disable vs reset
+## Setup vs disable / reset
+
+`POST /users/me/otp/setup` is for **first-time** enrollment (and retrying a pending setup that is not yet enabled). When `otp_enabled` is already on, setup returns **400** `otp_already_enabled` and leaves the live secret, enabled flag, and recovery codes unchanged (#654).
 
 | Action | When enforce is off | When enforce is on |
 |--------|---------------------|--------------------|
+| Setup (session only) | First-time / pending only | First-time / pending only |
 | Disable 2FA (password) | Allowed | Blocked (`otp_disable_blocked_enforced`) |
 | Reset authenticator (password) | Allowed | Allowed - replaces secret; confirm code again |
 
@@ -35,7 +38,7 @@ After they confirm TOTP (and save recovery codes), they can use the app again.
 ## Tests
 
 ```bash
-docker compose exec back python3 -m pytest tests/test_require_staff_otp.py -q
+docker compose exec back python3 -m pytest tests/test_require_staff_otp.py tests/test_otp_setup_already_enabled.py -q
 ```
 
 ## Related

@@ -588,6 +588,10 @@ def update_tenant_settings(
         tenant.thermal_print_protocol = normalize_thermal_print_protocol(
             raw_proto or "escpos"
         )
+    if tenant_update.receipt_merge_identical_items is not None:
+        tenant.receipt_merge_identical_items = bool(
+            tenant_update.receipt_merge_identical_items
+        )
     if tenant_update.mcp_enabled is not None:
         from . import mcp_service as mcp_svc
 

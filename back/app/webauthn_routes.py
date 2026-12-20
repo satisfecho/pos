@@ -20,7 +20,6 @@ from . import webauthn_auth as wa
 from .api_errors import api_error_payload
 from .contact_validation import (
     normalize_email_address,
-    normalize_phone_e164,
     normalize_signup_email,
 )
 from .db import get_session
@@ -112,6 +111,11 @@ def _create_owner_tenant(
     maps_url: str | None,
     lang: str,
 ) -> models.User:
+    try:
+        norm_phone = owner_signup_svc.normalize_optional_signup_phone(phone)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+
     tenant = owner_signup_svc.get_virgin_bootstrap_tenant(session)
     if tenant is None:
         tenant = models.Tenant(
@@ -120,22 +124,16 @@ def _create_owner_tenant(
             saas_subscription_status=initial_status_for_new_tenant(),
         )
         session.add(tenant)
-        session.commit()
-        session.refresh(tenant)
+        session.flush()
 
     if address and str(address).strip():
         tenant.address = str(address).strip()
-    if phone and str(phone).strip():
-        try:
-            tenant.phone = normalize_phone_e164(phone, settings.default_phone_country)
-        except ValueError:
-            raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+    if norm_phone:
+        tenant.phone = norm_phone
     normalized_maps = _normalize_maps_url(maps_url)
     if normalized_maps:
         assign_maps_url(tenant, normalized_maps)
     session.add(tenant)
-    session.commit()
-    session.refresh(tenant)
 
     user = models.User(
         email=email,
@@ -147,6 +145,7 @@ def _create_owner_tenant(
     )
     session.add(user)
     session.commit()
+    session.refresh(tenant)
     session.refresh(user)
     return user
 

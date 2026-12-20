@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@ang
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ApiService, PlatformTenantDetail } from '../services/api.service';
+import { sanitizeLandingPath } from '../shared/signup-attribution';
 
 @Component({
   selector: 'app-platform-tenant-detail',
@@ -48,6 +49,7 @@ import { ApiService, PlatformTenantDetail } from '../services/api.service';
               } @else {
                 <span class="platform-muted">—</span>
               }
+              <div class="platform-muted field-hint">{{ 'PLATFORM_DASHBOARD.BUSINESS_EMAIL_HINT' | translate }}</div>
             </dd>
             <dt>{{ 'PLATFORM_DASHBOARD.COL_PHONE' | translate }}</dt>
             <dd>{{ tenant()!.tenant_phone || '—' }}</dd>
@@ -64,8 +66,8 @@ import { ApiService, PlatformTenantDetail } from '../services/api.service';
             <dt>{{ 'PLATFORM_DASHBOARD.COL_REFERRER' | translate }}</dt>
             <dd>{{ tenant()!.signup_referrer_host || '—' }}</dd>
             <dt>{{ 'PLATFORM_DASHBOARD.ATTR_LANDING' | translate }}</dt>
-            <dd class="cell-ellipsis" [title]="tenant()!.signup_landing_path || ''">
-              {{ tenant()!.signup_landing_path || '—' }}
+            <dd class="cell-ellipsis" [title]="landingPath() || ''">
+              {{ landingPath() || '—' }}
             </dd>
             <dt>utm_source</dt>
             <dd>{{ tenant()!.signup_utm_source || '—' }}</dd>
@@ -217,6 +219,7 @@ import { ApiService, PlatformTenantDetail } from '../services/api.service';
     }
     .detail-grid dt { font-weight: 500; color: var(--color-text-muted); margin: 0; }
     .detail-grid dd { margin: 0; }
+    .field-hint { margin-top: var(--space-1); font-size: 0.8125rem; }
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -290,6 +293,10 @@ export class PlatformTenantDetailComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  landingPath(): string {
+    return sanitizeLandingPath(this.tenant()?.signup_landing_path) || '';
   }
 
   formatDate(iso: string): string {

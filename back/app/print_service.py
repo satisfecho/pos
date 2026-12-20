@@ -61,6 +61,59 @@ def precuenta_disclaimer_enabled(tenant: models.Tenant | None) -> bool:
     return cc == "ES"
 
 
+def receipt_merge_identical_enabled(tenant: models.Tenant | None) -> bool:
+    """Guest bills/receipts merge identical lines unless the tenant turned it off."""
+    if tenant is None:
+        return True
+    val = getattr(tenant, "receipt_merge_identical_items", True)
+    if val is None:
+        return True
+    return bool(val)
+
+
+def receipt_item_notes(item: models.OrderItem) -> str | None:
+    """Printed notes for a receipt/kitchen line (customization + modifiers)."""
+    note_bits: list[str] = []
+    if getattr(item, "customization_summary", None):
+        note_bits.append(str(item.customization_summary))
+    if getattr(item, "line_modifiers_summary", None):
+        note_bits.append(str(item.line_modifiers_summary))
+    return " · ".join(note_bits) if note_bits else None
+
+
+def merge_identical_guest_lines(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Merge guest-print lines with the same product, unit price, and notes.
+
+    Quantity (and tax_amount_cents when present) are summed. First-seen order is kept.
+    Does not change stored order items or payable totals.
+    """
+    merged: list[dict[str, Any]] = []
+    index: dict[tuple[Any, ...], int] = {}
+    for raw in lines:
+        line = dict(raw)
+        product_id = line.get("product_id")
+        name = str(line.get("name") or line.get("product_name") or "").strip()
+        price = int(line.get("price_cents") or 0)
+        notes = str(line.get("notes") or "").strip()
+        key = (product_id if product_id is not None else name, price, notes)
+        qty = int(line.get("quantity") or 1)
+        tax = int(line.get("tax_amount_cents") or 0)
+        if key in index:
+            dest = merged[index[key]]
+            dest["quantity"] = int(dest.get("quantity") or 0) + qty
+            if "tax_amount_cents" in dest or "tax_amount_cents" in line or tax:
+                dest["tax_amount_cents"] = int(dest.get("tax_amount_cents") or 0) + tax
+        else:
+            line["quantity"] = qty
+            line["price_cents"] = price
+            line["notes"] = notes or None
+            if "tax_amount_cents" in line or tax:
+                line["tax_amount_cents"] = tax
+            index[key] = len(merged)
+            merged.append(line)
+    return merged
+
+
 def precuenta_disclaimer_text(tenant: models.Tenant | None) -> str:
     """Plain-text disclaimer for ESC/POS receipts; ES venues default to the Spanish legal phrase."""
     lang = (getattr(tenant, "default_language", None) or "").strip().lower().replace("_", "-")
@@ -382,24 +435,23 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
             continue
         name = i.product_name or f"Item {i.id}"
         qty = i.quantity or 1
-        note_bits = []
-        if getattr(i, "customization_summary", None):
-            note_bits.append(str(i.customization_summary))
-        if getattr(i, "line_modifiers_summary", None):
-            note_bits.append(str(i.line_modifiers_summary))
         lines.append(
             {
                 "name": name,
                 "quantity": qty,
                 "price_cents": i.price_cents or 0,
-                "notes": " · ".join(note_bits) if note_bits else None,
+                "notes": receipt_item_notes(i),
                 "station_route": getattr(i, "kitchen_station_route", None),
+                "product_id": i.product_id,
             }
         )
     table_name = _order_table_name(session, order)
+    # Totals stay on unmerged items; merge is print-only for guest receipts.
     total_cents = _order_total_cents(session, items, order)
     title = "KITCHEN" if job_type == "kitchen" else "RECEIPT"
     tenant = session.get(models.Tenant, order.tenant_id) if order.tenant_id else None
+    if job_type == "receipt" and receipt_merge_identical_enabled(tenant):
+        lines = merge_identical_guest_lines(lines)
     paper_mm = normalize_thermal_paper_mm(
         getattr(tenant, "thermal_paper_mm", None) if tenant else None
     )

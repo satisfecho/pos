@@ -21,7 +21,7 @@
           <div class="col-8">
             <p>
               Satisfecho POS is split into three experiences. Staff work from the internal
-              dashboard; customers use the public menu from a QR code, link, or table search; and
+              dashboard; customers use the public menu from a QR code or table link; and
               suppliers use a separate portal when the restaurant wants to receive external product
               catalogs.
             </p>
@@ -74,7 +74,7 @@
           supplier access and the language selector.
         </p>
         <figure>
-          <img src="/manual-usuario/img/landing.png" alt="Public page with restaurants, bookings, and table search" loading="lazy" />
+          <img src="/manual-usuario/img/landing.png" alt="Public page with restaurants, bookings, and table QR access" loading="lazy" />
           <figcaption>Public page. Customers do not need an account to book or use a table QR.</figcaption>
         </figure>
 
@@ -205,6 +205,12 @@
           module visibility. Use the <strong>Search settings</strong> field at the top of the settings menu
           to jump to a section or topic (for example type <em>passkey</em> or <em>tax</em>) instead of
           scrolling the full list.
+        </p>
+        <p>
+          Under <strong>Printing</strong>, <strong>Merge identical items on guest bills</strong> is on
+          by default. Customer bills and receipts then show the same product, price, and notes as one
+          row with the quantity added up. Turn it off to print every order line separately. Kitchen
+          tickets keep the original lines. Totals and tax still follow the order, not the merged print.
         </p>
 
         <h3>Profile, branding, and public appearance</h3>
@@ -484,8 +490,9 @@
       <section class="section" id="cliente">
         <h2>6. Customer experience</h2>
         <p>
-          Customers can use the menu without installing anything. They enter via table QR, link, table
-          search on the public page, or the takeaway order path when the restaurant has it active.
+          Customers can use the menu without installing anything. They enter via table QR, the
+          menu link from that QR, or the takeaway order path when the restaurant has it active.
+          Printed table names on the public page do not open the table menu.
         </p>
         <p>
           Diners can also create a Satisfecho customer account at <code>/customer/register</code>

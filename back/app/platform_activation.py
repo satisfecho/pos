@@ -28,6 +28,8 @@ EVENT_FIRST_TABLE = "first_table"
 EVENT_FIRST_QR_MENU = "first_qr_menu"
 EVENT_FIRST_ORDER = "first_order"
 EVENT_FIRST_STAFF = "first_staff"
+EVENT_THREE_LOGIN_DAYS = "three_login_days"
+THREE_LOGIN_DAYS_REQUIRED = 3
 
 ALL_EVENTS = (
     EVENT_FIRST_MENU_ITEM,
@@ -35,6 +37,7 @@ ALL_EVENTS = (
     EVENT_FIRST_QR_MENU,
     EVENT_FIRST_ORDER,
     EVENT_FIRST_STAFF,
+    EVENT_THREE_LOGIN_DAYS,
 )
 
 EVENT_LABELS = {
@@ -43,6 +46,7 @@ EVENT_LABELS = {
     EVENT_FIRST_QR_MENU: "First public menu / QR slug published",
     EVENT_FIRST_ORDER: "First order placed",
     EVENT_FIRST_STAFF: "First staff user invited",
+    EVENT_THREE_LOGIN_DAYS: "Staff logged in on 3 different days",
 }
 
 _EVENT_SETTING_ATTR = {
@@ -51,6 +55,7 @@ _EVENT_SETTING_ATTR = {
     EVENT_FIRST_QR_MENU: "event_first_qr_menu",
     EVENT_FIRST_ORDER: "event_first_order",
     EVENT_FIRST_STAFF: "event_first_staff",
+    EVENT_THREE_LOGIN_DAYS: "event_three_login_days",
 }
 
 
@@ -120,7 +125,27 @@ def recipient_emails(settings: models.PlatformActivationSettings) -> list[str]:
     return out
 
 
-def _is_first_occurrence(session: Session, tenant_id: int, event_key: str) -> bool:
+def distinct_staff_login_days(session: Session, tenant_id: int) -> int:
+    """Count distinct Europe/Madrid calendar days with a successful tenant login."""
+    stamps = session.exec(
+        select(models.LoginEvent.logged_in_at).where(
+            models.LoginEvent.tenant_id == tenant_id
+        )
+    ).all()
+    zone = platform_zone()
+    days: set[date] = set()
+    for ts in stamps:
+        if ts is None:
+            continue
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        days.add(ts.astimezone(zone).date())
+    return len(days)
+
+
+def _event_condition_met(session: Session, tenant_id: int, event_key: str) -> bool:
+    if event_key == EVENT_THREE_LOGIN_DAYS:
+        return distinct_staff_login_days(session, tenant_id) >= THREE_LOGIN_DAYS_REQUIRED
     if event_key == EVENT_FIRST_MENU_ITEM:
         n = session.exec(
             select(func.count())
@@ -162,8 +187,8 @@ def claim_activation_event(
     session: Session, tenant_id: int, event_key: str, *, commit: bool = True
 ) -> bool:
     """
-    Idempotently claim a pending activation marker when settings allow and this
-    is the first occurrence. Returns True when a new pending row was inserted.
+    Idempotently claim a pending activation marker when settings allow and the
+    milestone condition is met. Returns True when a new pending row was inserted.
     """
     if event_key not in ALL_EVENTS or tenant_id < 1:
         return False
@@ -180,7 +205,7 @@ def claim_activation_event(
     ).first()
     if existing is not None:
         return False
-    if not _is_first_occurrence(session, tenant_id, event_key):
+    if not _event_condition_met(session, tenant_id, event_key):
         return False
     row = models.PlatformTenantActivationEvent(
         tenant_id=tenant_id,
@@ -235,6 +260,46 @@ def claim_activation_event_best_effort(tenant_id: int | None, event_key: str) ->
             e,
             exc_info=True,
         )
+
+
+def claim_ready_three_login_day_events(session: Session, *, limit: int = 40) -> int:
+    """Claim the 3-login-day milestone for tenants that already qualify."""
+    settings = get_or_create_settings(session)
+    if not bool(settings.enabled) or not event_toggle_enabled(
+        settings, EVENT_THREE_LOGIN_DAYS
+    ):
+        return 0
+    claimed_tids = {
+        int(tid)
+        for tid in session.exec(
+            select(models.PlatformTenantActivationEvent.tenant_id).where(
+                models.PlatformTenantActivationEvent.event_key == EVENT_THREE_LOGIN_DAYS
+            )
+        ).all()
+        if tid is not None
+    }
+    local_day = func.date(func.timezone(DEFAULT_TZ, models.LoginEvent.logged_in_at))
+    candidate_q = (
+        select(models.LoginEvent.tenant_id)
+        .where(models.LoginEvent.tenant_id.is_not(None))  # type: ignore[union-attr]
+        .group_by(models.LoginEvent.tenant_id)
+        .having(func.count(func.distinct(local_day)) >= THREE_LOGIN_DAYS_REQUIRED)
+        .limit(200)
+    )
+    if claimed_tids:
+        candidate_q = candidate_q.where(
+            models.LoginEvent.tenant_id.not_in(claimed_tids)  # type: ignore[union-attr]
+        )
+    candidate_tids = session.exec(candidate_q).all()
+    claimed = 0
+    for tid in candidate_tids:
+        if tid is None or int(tid) in claimed_tids:
+            continue
+        if claim_activation_event(session, int(tid), EVENT_THREE_LOGIN_DAYS):
+            claimed += 1
+            if claimed >= limit:
+                break
+    return claimed
 
 
 @dataclass
@@ -622,6 +687,7 @@ def settings_public(row: models.PlatformActivationSettings) -> dict[str, Any]:
         "event_first_qr_menu": bool(row.event_first_qr_menu),
         "event_first_order": bool(row.event_first_order),
         "event_first_staff": bool(row.event_first_staff),
+        "event_three_login_days": bool(getattr(row, "event_three_login_days", True)),
         "daily_summary_enabled": bool(row.daily_summary_enabled),
         "daily_summary_send_time": normalize_send_time(row.daily_summary_send_time),
         "daily_summary_last_sent_on": (

@@ -50,6 +50,13 @@ def _require_platform_operator(
     return current_user
 
 
+def _safe_signup_landing_path(tenant: models.Tenant) -> str | None:
+    """Sanitize stored landing paths on read so older rows do not expose secrets."""
+    from .signup_attribution import normalize_landing_path
+
+    return normalize_landing_path(getattr(tenant, "signup_landing_path", None))
+
+
 def _count_for_tenant(session: Session, model: type, tenant_id: int) -> int:
     value = session.exec(
         select(func.count()).select_from(model).where(model.tenant_id == tenant_id)  # type: ignore[arg-type]
@@ -216,7 +223,7 @@ def _tenant_summary(
         signup_utm_source=getattr(tenant, "signup_utm_source", None),
         signup_utm_medium=getattr(tenant, "signup_utm_medium", None),
         signup_utm_campaign=getattr(tenant, "signup_utm_campaign", None),
-        signup_landing_path=getattr(tenant, "signup_landing_path", None),
+        signup_landing_path=_safe_signup_landing_path(tenant),
         signup_source_category=getattr(tenant, "signup_source_category", None),
     )
 

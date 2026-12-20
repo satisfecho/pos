@@ -22,6 +22,7 @@ type ActivationDraft = {
   event_first_qr_menu: boolean;
   event_first_order: boolean;
   event_first_staff: boolean;
+  event_three_login_days: boolean;
   daily_summary_enabled: boolean;
   daily_summary_send_time: string;
   primary_recipient: string | null;
@@ -92,6 +93,14 @@ type ActivationDraft = {
             <label class="check">
               <input type="checkbox" [(ngModel)]="act.event_first_staff" name="ev_staff" />
               <span>{{ 'PLATFORM_SETTINGS.EVENT_FIRST_STAFF' | translate }}</span>
+            </label>
+            <label class="check">
+              <input
+                type="checkbox"
+                [(ngModel)]="act.event_three_login_days"
+                name="ev_three_login_days"
+              />
+              <span>{{ 'PLATFORM_SETTINGS.EVENT_THREE_LOGIN_DAYS' | translate }}</span>
             </label>
           </div>
 
@@ -372,6 +381,7 @@ export class PlatformSettingsComponent implements OnInit {
         event_first_qr_menu: act.event_first_qr_menu,
         event_first_order: act.event_first_order,
         event_first_staff: act.event_first_staff,
+        event_three_login_days: act.event_three_login_days,
         daily_summary_enabled: act.daily_summary_enabled,
         daily_summary_send_time: act.daily_summary_send_time.trim() || '08:00',
       })
@@ -441,6 +451,7 @@ export class PlatformSettingsComponent implements OnInit {
       event_first_qr_menu: row.event_first_qr_menu !== false,
       event_first_order: row.event_first_order !== false,
       event_first_staff: row.event_first_staff !== false,
+      event_three_login_days: row.event_three_login_days !== false,
       daily_summary_enabled: !!row.daily_summary_enabled,
       daily_summary_send_time: row.daily_summary_send_time || '08:00',
       primary_recipient: row.primary_recipient || null,

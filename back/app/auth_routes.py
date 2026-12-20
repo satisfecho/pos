@@ -96,6 +96,12 @@ async def register(
             status_code=400, detail=api_error_payload("email_already_registered", lang)
         )
 
+    # Validate phone before any tenant insert so a 400 cannot leave an ownerless restaurant (#655).
+    try:
+        norm_phone = owner_signup_svc.normalize_optional_signup_phone(phone)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+
     # Virgin deployment: if exactly one tenant exists and has no users, first registrant becomes its owner
     from .saas_billing import initial_status_for_new_tenant
     from .signup_attribution import apply_attribution_to_tenant, attribution_dict_from_params
@@ -108,16 +114,12 @@ async def register(
             saas_subscription_status=initial_status_for_new_tenant(),
         )
         session.add(tenant)
-        session.commit()
-        session.refresh(tenant)
+        session.flush()
 
     if address and str(address).strip():
         tenant.address = str(address).strip()
-    if phone and str(phone).strip():
-        try:
-            tenant.phone = normalize_phone_e164(phone, settings.default_phone_country)
-        except ValueError:
-            raise HTTPException(status_code=400, detail=api_error_payload("invalid_phone", lang))
+    if norm_phone:
+        tenant.phone = norm_phone
     if maps_url and str(maps_url).strip():
         from .onboarding import assign_maps_url
 
@@ -136,8 +138,6 @@ async def register(
         ),
     )
     session.add(tenant)
-    session.commit()
-    session.refresh(tenant)
 
     hashed_password = security.get_password_hash(password)
     user = models.User(
@@ -150,6 +150,7 @@ async def register(
     )
     session.add(user)
     session.commit()
+    session.refresh(tenant)
     session.refresh(user)
 
     email_sent = await owner_signup_svc.issue_and_send_owner_code(user, session, lang)
@@ -973,22 +974,35 @@ class OTPRecoveryRegenerateBody(_BaseModel):
 def otp_setup(
     current_user: Annotated[models.User, Depends(security.get_current_user)],
     session: Session = Depends(get_session),
+    lang: str = Depends(_get_requested_language),
 ) -> dict:
-    """Generate a new OTP secret and return provisioning URI and secret for QR. OTP is not enabled until confirm is called."""
+    """Generate a new OTP secret for first-time enrollment (#654).
+
+    OTP is not enabled until confirm. When OTP is already on, setup is rejected
+    so the live secret, enabled flag, and recovery codes stay intact. Use
+    password-gated reset or disable to replace or turn off an enrolled factor.
+    """
     import pyotp
+
+    user = session.get(models.User, current_user.id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+    if getattr(user, "otp_enabled", False):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=api_error_payload("otp_already_enabled", lang),
+        )
     secret = pyotp.random_base32()
     totp = pyotp.TOTP(secret)
     issuer = "POS"
-    label = current_user.email or "user"
+    label = user.email or "user"
     provisioning_uri = totp.provisioning_uri(name=label, issuer_name=issuer)
     # Store secret but do not enable OTP until user confirms with a code
-    user = session.get(models.User, current_user.id)
-    if user:
-        user.otp_secret = secret
-        user.otp_enabled = False
-        otp_recovery.delete_recovery_codes_for_user(session, user.id)
-        session.add(user)
-        session.commit()
+    user.otp_secret = secret
+    user.otp_enabled = False
+    otp_recovery.delete_recovery_codes_for_user(session, user.id)
+    session.add(user)
+    session.commit()
     return {"secret": secret, "provisioning_uri": provisioning_uri}
 
 
