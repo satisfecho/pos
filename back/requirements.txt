@@ -1,4 +1,4 @@
-fastapi>=0.167.0
+fastapi>=0.168.3
 uvicorn[standard]>=0.56.0
 
 # ORM (Pydantic + SQLAlchemy)
