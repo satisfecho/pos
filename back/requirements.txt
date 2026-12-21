@@ -18,7 +18,7 @@ pyotp>=2.9.0
 webauthn>=3.0.1
 
 # Redis for pub/sub and rate limiting
-redis>=5.2.0
+redis>=8.2.1
 
 # Rate limiting (FastAPI middleware, Redis backend)
 slowapi>=0.1.9
