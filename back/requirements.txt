@@ -5,7 +5,7 @@ uvicorn[standard]>=0.56.0
 sqlmodel>=0.0.50
 
 # Postgres driver (SQLAlchemy "postgresql+psycopg://")
-psycopg[binary]>=3.3.2
+psycopg[binary]>=3.3.10
 
 # Settings
 pydantic-settings>=2.16.4
