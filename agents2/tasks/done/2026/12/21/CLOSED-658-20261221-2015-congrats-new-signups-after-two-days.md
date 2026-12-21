@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #658 asked for an automatic congratulations email to new restaurant signups two days after joining, with a platform template editor per language, English fallback, CC, and a database send log.
+- **What was done:** Shipped signup-congrats worker, per-language templates, operator UI at `/platform/signup-congrats`, unique send log, CC, and skip rules for demo/unverified/soft-deleted tenants (`477071e69`).
+- **What was tested:** Tester PASS — migration `20261221213000`, 11 pytest cases, operator screen and smokes, docs gate, auth 401/200, and contrast checks.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-21 20:36
+---
+
 # Congratulate new restaurant signups after two days
 
 ## GitHub Issues
@@ -71,3 +83,47 @@ The issue asks whether anything important was missed. Ship sensible defaults bel
 - `docs/testing.md`
 - `docs/README.md`
 - No handbook screenshots (staff UI unchanged).
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-21T20:30:16Z; end 2026-12-21T20:35:31Z. Log window: `docker logs` / container json logs from 2026-12-21T20:19:00Z through 2026-12-21T20:35:31Z (`pos-front`, `pos-back`, `pos-haproxy`).
+2. **Environment:** compose `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`; `BASE_URL=http://127.0.0.1:14202`; branch `development` @ `477071e69`; `HEADLESS=1`. Host has no `npm`; Puppeteer ran in the existing `ghcr.io/puppeteer/puppeteer:latest` image with the repo mounted. Pytest/migrate: `docker exec pos-back`.
+3. **What was tested:** Migration `20261221213000`; `test_signup_congrats.py`; Angular bundle; operator `/platform/signup-congrats` (locale selector, subject, HTML body, CC, default English subject, edit without persist); platform + landing smokes; listed docs; UI contrast.
+4. **Results:**
+   - Migration check: **PASS** — `docker exec pos-back python -m app.migrate --check` → `Database is up to date (version 20261221213000)`; `20261221213000_signup_congrats.sql` applied.
+   - Pytest: **PASS** — `11 passed` in 4.17s (`test_due_after_two_days`, skip unverified/demo, English locale fallback, CC header, no second send, failed SMTP retryable, all shipped language defaults).
+   - Front bundle: **PASS** — `Application bundle generation complete` at 2026-12-21T20:29:17.311Z; no `TS` / `NG` build errors or bundle-fail lines after 20:19Z (NG8113 unused-import warnings only).
+   - Operator UI `/platform/signup-congrats`: **PASS** — title `Signup congratulations`; 11 locale options; English subject `Welcome to Satisfecho, {{restaurant_name}}`; HTML body length 592 with placeholders; CC field present; delay `2`; enabled on. Subject/body accepted edits; reload restored unsaved English copy; German subject/body loaded and differed from English.
+   - `test:platform-operator`: **PASS** — exit 0; `OK: signup congrats template editor visible`.
+   - Landing smoke: **PASS** — `RESULT: Landing version OK; demo restaurant card OK; demo login (tenant=1) OK; sidebar nav OK.`
+   - Docs gate: **PASS** — all five listed paths exist; `docs/0133-signup-congratulations-email.md` describes defaults, templates, send log, worker, and operator UI; 0059/0088/testing.md/README point at the feature. No handbook screenshots required.
+   - Contrast: **PASS** — h1 `rgb(26,26,26)` on `rgb(250,249,247)` 16.54:1; hint/subtitle `rgb(85,85,85)` 7.09:1; back link `rgb(11,95,255)` 4.87:1; primary button white on `#0b5fff` 5.13:1; inputs black on white 21:1.
+   - Auth gate: **PASS** — unauthenticated `GET /api/platform/signup-congrats/settings` → 401; after operator login settings/templates/log → 200.
+5. **Overall:** **PASS**
+6. **Delivery:** **complete**
+7. **Product owner feedback:** Operators can open Signup congratulations from the platform dashboard, keep send on with a two-day delay, and edit per-language subject and HTML without a deploy. Automated checks cover the two-day send window, skipped demo/unverified tenants, English fallback, CC, and no second mail after success. Ready for closer archive.
+8. **URLs tested:**
+   1. http://127.0.0.1:14202/platform/login
+   2. http://127.0.0.1:14202/platform
+   3. http://127.0.0.1:14202/public-menu/1
+   4. http://127.0.0.1:14202/platform/tenants/1
+   5. http://127.0.0.1:14202/delivery/1
+   6. http://127.0.0.1:14202/platform/feature-digest
+   7. http://127.0.0.1:14202/platform/signup-congrats
+   8. http://127.0.0.1:14202/
+   9. http://127.0.0.1:14202/login?tenant=1
+   10. http://127.0.0.1:14202/dashboard
+   11. http://127.0.0.1:14202/my-shift
+   12. http://127.0.0.1:14202/talk
+   13. http://127.0.0.1:14202/staff/orders
+   14. http://127.0.0.1:14202/waiter
+   15. http://127.0.0.1:14202/tables
+   16. http://127.0.0.1:14202/kitchen
+   17. http://127.0.0.1:14202/bar
+   18. http://127.0.0.1:14202/customers
+9. **Relevant log excerpts:**
+   - Pytest: `11 passed, 2 warnings in 4.17s`
+   - Puppeteer: `OK: signup congrats template editor visible`; landing `RESULT: Landing version OK; demo restaurant card OK; demo login (tenant=1) OK; sidebar nav OK.`
+   - `pos-front`: `Application bundle generation complete. [1.318 seconds] - 2026-12-21T20:29:17.311Z`
+   - `pos-back`: `2026-12-21 20:21:39,801 - app.main - INFO - Signup congratulations worker started (runs every 5 minutes)`
+   - HAProxy: `GET /platform/signup-congrats` 200; `GET /api/platform/signup-congrats/settings` 200; `GET /api/platform/signup-congrats/templates` 200; unauthenticated settings 401.
