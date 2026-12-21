@@ -43,5 +43,15 @@
     "last_action": "human_review_comment",
     "last_action_at": "2026-12-15T09:24:00Z",
     "note": "human_review_node_major"
+  },
+  "664": {
+    "last_action": "human_review_comment",
+    "last_action_at": "2026-12-21T22:48:46Z",
+    "note": "lone_angular_router_peer_eresolve"
+  },
+  "667": {
+    "last_action": "human_review_comment",
+    "last_action_at": "2026-12-21T22:48:46Z",
+    "note": "human_review_typescript_major_angular_peer"
   }
 }
