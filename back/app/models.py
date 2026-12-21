@@ -3652,6 +3652,53 @@ class PlatformFeatureDigestRecipient(SQLModel, table=True):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+class PlatformSignupCongratsSettings(SQLModel, table=True):
+    """Singleton (id=1) platform signup congratulations mail (#658)."""
+
+    __tablename__ = "platform_signup_congrats_settings"
+
+    id: int = Field(default=1, primary_key=True)
+    enabled: bool = Field(default=True)
+    delay_days: int = Field(default=2)
+    cc_email: str | None = Field(default="ralf.roeber@amvara.de", max_length=320)
+    eligible_from: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        sa_column=Column(DateTime(timezone=True), nullable=False),
+    )
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PlatformSignupCongratsTemplate(SQLModel, table=True):
+    """Per-language subject/body for signup congratulations mail (#658)."""
+
+    __tablename__ = "platform_signup_congrats_template"
+
+    locale: str = Field(primary_key=True, max_length=16)
+    subject: str = Field(max_length=200)
+    body_html: str = Field(sa_column=Column(Text, nullable=False))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PlatformSignupCongratsLog(SQLModel, table=True):
+    """Idempotent per-tenant signup congratulations send log (#658)."""
+
+    __tablename__ = "platform_signup_congrats_log"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", name="uq_platform_signup_congrats_log_tenant"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    tenant_id: int = Field(foreign_key="tenant.id", index=True)
+    locale: str = Field(default="en", max_length=16)
+    status: str = Field(default="pending", max_length=32)
+    error_message: str | None = Field(default=None, sa_column=Column(Text, nullable=True))
+    sent_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 class PlatformSupportContact(SQLModel, table=True):
     """Named platform support WhatsApp contact (e.g. Yoel, Ralf) for staff Need help?."""
 

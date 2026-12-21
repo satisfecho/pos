@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.153] - 2026-12-21
+
+### Added
+
+- **Signup congratulations email (#658):** Verified restaurant owners get a once-only welcome mail two days after signup. Platform operators can edit per-language templates, delay, and CC at `/platform/signup-congrats`. Demo tenant 1, unverified owners, and restaurants that joined before this feature are skipped.
+
 ## [2.3.152] - 2026-12-21
 
 ### Fixed

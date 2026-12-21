@@ -301,6 +301,31 @@ async function main() {
       throw new Error('Feature digest test-email controls missing');
     }
     console.log('OK: feature digest test-email UI visible');
+
+    await page.goto(`${BASE_URL}/platform/signup-congrats`, {
+      waitUntil: 'networkidle0',
+      timeout: 30000,
+    });
+    await page.waitForSelector('[data-testid="signup-congrats-templates"]', { timeout: 15000 });
+    const congratsTitle = await page.$eval('h1', (el) => el.textContent?.trim() || '');
+    if (!congratsTitle || congratsTitle.includes('PLATFORM_CONGRATS.')) {
+      throw new Error(`Signup congrats title missing or untranslated: ${congratsTitle}`);
+    }
+    const localeSelect = await page.$('[data-testid="signup-congrats-locale"]');
+    const subjectInput = await page.$('[data-testid="signup-congrats-subject"]');
+    const bodyInput = await page.$('[data-testid="signup-congrats-body"]');
+    const ccInput = await page.$('[data-testid="signup-congrats-cc"]');
+    if (!localeSelect || !subjectInput || !bodyInput || !ccInput) {
+      throw new Error('Signup congrats template editor controls missing');
+    }
+    const subjectVal = await page.$eval(
+      '[data-testid="signup-congrats-subject"]',
+      (el) => el.value || '',
+    );
+    if (!subjectVal.trim()) {
+      throw new Error('Signup congrats default subject is empty');
+    }
+    console.log('OK: signup congrats template editor visible');
   } finally {
     await browser.close();
   }

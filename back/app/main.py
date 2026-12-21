@@ -131,6 +131,7 @@ from .feature_digest_routes import (
     public_router as feature_digest_public_router,
 )
 from .platform_activation_routes import router as platform_activation_router
+from .signup_congrats_routes import router as signup_congrats_router
 from .careers_routes import router as careers_router, public_router as careers_public_router
 from .print_routes import staff_router as print_staff_router, agent_router as print_agent_router
 from .mcp_routes import staff_router as mcp_staff_router, mcp_router as mcp_http_router
@@ -446,7 +447,30 @@ async def _app_lifespan(app: FastAPI):
     app.state.platform_activation_task = platform_activation_task
     logger.info("Platform activation worker started (runs every 5 minutes)")
 
+    from .signup_congrats_worker import signup_congrats_worker_loop
+
+    stop_signup_congrats = asyncio.Event()
+    signup_congrats_task = asyncio.create_task(
+        signup_congrats_worker_loop(stop=stop_signup_congrats)
+    )
+    app.state.signup_congrats_stop = stop_signup_congrats
+    app.state.signup_congrats_task = signup_congrats_task
+    logger.info("Signup congratulations worker started (runs every 5 minutes)")
+
     yield
+
+    stop_sc = getattr(app.state, "signup_congrats_stop", None)
+    task_sc = getattr(app.state, "signup_congrats_task", None)
+    if stop_sc:
+        stop_sc.set()
+    if task_sc and not task_sc.done():
+        task_sc.cancel()
+        try:
+            await task_sc
+        except asyncio.CancelledError:
+            pass
+    logger.info("Signup congratulations worker stopped")
+
 
     stop_pa = getattr(app.state, "platform_activation_stop", None)
     task_pa = getattr(app.state, "platform_activation_task", None)
@@ -981,6 +1005,11 @@ app.include_router(
     platform_activation_router,
     prefix="/platform",
     tags=["Platform - activation notifications"],
+)
+app.include_router(
+    signup_congrats_router,
+    prefix="/platform",
+    tags=["Platform - signup congratulations"],
 )
 app.include_router(saas_router, prefix="/saas", tags=["SaaS billing"])
 # Owner-only data export & tenant purge (GitHub #96)

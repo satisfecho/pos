@@ -58,6 +58,9 @@ ModuleRegistry.registerModules([
           <a routerLink="/platform/feature-digest" class="btn-link">
             {{ 'PLATFORM_DIGEST.NAV' | translate }}
           </a>
+          <a routerLink="/platform/signup-congrats" class="btn-link">
+            {{ 'PLATFORM_CONGRATS.NAV' | translate }}
+          </a>
           <button type="button" class="btn-logout" (click)="logout()">
             {{ 'PLATFORM_DASHBOARD.LOGOUT' | translate }}
           </button>

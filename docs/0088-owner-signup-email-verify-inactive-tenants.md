@@ -43,4 +43,5 @@ Cron notes: [0001-ci-cd-amvara9.md](0001-ci-cd-amvara9.md) § Inactive tenant ho
 
 - Guided signup / paywall: [0052-saas-signup-paywall.md](0052-saas-signup-paywall.md)
 - Platform operator: [0059-platform-operator-portal.md](0059-platform-operator-portal.md)
+- Signup congratulations mail (2 days after join): [0133-signup-congratulations-email.md](0133-signup-congratulations-email.md)
 - End-user customer verify (separate tables): [0002-customer-features-plan.md](0002-customer-features-plan.md)

@@ -41,6 +41,7 @@ Operator users live in the same `User` table with `role=platform_operator`, `ten
 | Operator dashboard | `/platform` |
 | Platform settings (support WhatsApp + activation emails) | `/platform/settings` |
 | Monthly feature digest | `/platform/feature-digest` |
+| Signup congratulations mail | `/platform/signup-congrats` |
 | Tenant detail | `/platform/tenants/{tenantId}` |
 | Guest menu (review) | `/public-menu/{tenantId}` |
 | Guest booking | `/{public_slug}/book` (preferred) or `/book/{tenantId}` |
@@ -68,11 +69,14 @@ All endpoints require a JWT from login with `?scope=platform`.
 | `GET` | `/platform/feature-digest/audience` | Count of subscribed verified owners. |
 | `GET`/`POST` | `/platform/feature-digest/campaigns` | List / queue a monthly feature digest send. |
 | `GET`/`PUT` | `/platform/activation-notifications/settings` | Opt-in activation + daily usage email toggles (#600). |
+| `GET`/`PUT` | `/platform/signup-congrats/settings` | Signup congratulations toggles, delay, CC (#658). |
+| `GET`/`PUT` | `/platform/signup-congrats/templates` | Per-language congratulations subject/body (#658). |
 
 Successful logins (all scopes) append a row to `login_event` for operator metrics.
 
 Monthly feature digest details: [0093-platform-feature-digest.md](0093-platform-feature-digest.md).
 Activation notifications: [0123-platform-activation-notifications.md](0123-platform-activation-notifications.md). Milestones include first menu item, table, public slug, order, staff invite, and staff logins on 3 distinct Europe/Madrid days.
+Signup congratulations mail: [0133-signup-congratulations-email.md](0133-signup-congratulations-email.md).
 
 ---
 

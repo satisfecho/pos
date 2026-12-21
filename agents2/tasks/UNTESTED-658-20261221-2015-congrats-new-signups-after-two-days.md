@@ -4,6 +4,9 @@
 - **Issue:** https://github.com/satisfecho/pos/issues/658
 - **658**
 
+## Status
+- Implementation complete (Agent 010). Defaults shipped: feature **on**, delay **2 days**, CC configurable (default `ralf.roeber@amvara.de`), locale from tenant `default_language` else English. Existing tenants older than the feature window (`eligible_from`) are not mailed.
+
 ## Problem / goal
 Platform operators want an automatic congratulations email to new **restaurant (tenant owner)** signups **two days** after they join. Today signup only sends a verification code and later digest/activation mail; there is no delayed welcome/congrats send (`docs/0088-owner-signup-email-verify-inactive-tenants.md`, `docs/0093-platform-feature-digest.md`, `docs/0123-platform-activation-notifications.md`).
 
@@ -28,3 +31,43 @@ The issue asks whether anything important was missed. Ship sensible defaults bel
 - Tests: Docker pytest for “due after two days”, skip unverified/demo, locale fallback to English, CC present, and no second send. Platform UI smoke if the new screen is reachable after operator login. After front edits, confirm `pos-front` logs show a clean bundle.
 - Docs: short new or extended platform-mail doc plus `docs/0059-platform-operator-portal.md` (and `docs/testing.md` if a new smoke is added). Handbook only if restaurant staff UI changes (unlikely).
 - Never use `@example.com` as a live recipient in tests that send or assert real mail. Keep the change focused; no unrelated digest or activation work.
+
+## Testing instructions
+
+**Delivery:** complete
+
+### What changed
+- Automatic congratulations mail to verified restaurant owners two days after signup. Worker: `back/app/signup_congrats_worker.py`. Helpers/templates: `back/app/signup_congrats.py`.
+- `send_email` now accepts optional CC. Platform SMTP from feature-digest settings (or global `SMTP_*`).
+- DB: settings singleton, per-language templates, unique per-tenant send log (`back/migrations/20261221213000_signup_congrats.sql`).
+- Platform UI: `/platform/signup-congrats` (dashboard link) to toggle send, delay, CC, and edit templates per shipped language.
+- Defaults: enabled, 2 days, CC `ralf.roeber@amvara.de`. Skip demo tenant 1, unverified owners, soft-deleted tenants, missing owner email, and tenants created before `eligible_from`.
+- Docs: `docs/0133-signup-congratulations-email.md`, `docs/0059-platform-operator-portal.md`, `docs/0088-owner-signup-email-verify-inactive-tenants.md`, `docs/testing.md`, `docs/README.md`. Handbook not updated (platform operator surface).
+
+### How to test
+1. Apply migration if needed: `docker exec pos-back python -m app.migrate --check` (expect `20261221213000`).
+2. Pytest:
+   ```bash
+   docker exec pos-back python3 -m pytest /app/tests/test_signup_congrats.py -q
+   ```
+   Expect due-after-two-days, skip unverified/demo, English locale fallback, CC header, no second send after success, failed SMTP retryable.
+3. Confirm `pos-front` logs show `Application bundle generation complete` and no `TS` / `NG` build errors for the new screen.
+4. On this host the app is `http://127.0.0.1:14202`. Sign in at `/platform/login`, open `/platform/signup-congrats`. Language selector, subject, HTML body, and CC field are present. Default English subject is non-empty.
+5. Smoke:
+   ```bash
+   BASE_URL=http://127.0.0.1:14202 npm run test:platform-operator --prefix front
+   BASE_URL=http://127.0.0.1:14202 npm run test:landing-version --prefix front
+   ```
+   Expect `OK: signup congrats template editor visible`.
+
+### Pass / fail
+- **Pass:** pytest green; operator can open and edit per-language templates; smoke sees the new screen; docs above describe the feature.
+- **Fail:** mail sent twice, demo/unverified mailed, missing language defaults, CC absent, or `/platform/signup-congrats` unreachable after operator login.
+
+### Docs and images to gate
+- `docs/0133-signup-congratulations-email.md`
+- `docs/0059-platform-operator-portal.md`
+- `docs/0088-owner-signup-email-verify-inactive-tenants.md`
+- `docs/testing.md`
+- `docs/README.md`
+- No handbook screenshots (staff UI unchanged).
