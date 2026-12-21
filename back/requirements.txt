@@ -24,7 +24,7 @@ redis>=5.2.0
 slowapi>=0.1.9
 
 # Payment processing
-stripe>=14.1.0
+stripe>=17.2.0
 
 # Image processing
 Pillow>=13.0.0
