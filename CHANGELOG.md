@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.152] - 2026-12-21
+
+### Fixed
+
+- **Platform All tenants Client logins (#657):** Each **Client logins** cell now stacks the login count above the muted last-login date, so the cell is readable. **Menu** and **Details** in Actions stay visually separate.
+
 ## [2.3.151] - 2026-12-20
 
 ### Fixed

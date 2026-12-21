@@ -86,6 +86,10 @@ Operator dashboard at `/platform`. See [docs/0059-platform-operator-portal.md](.
 
 ![Platform operator dashboard](platform.png)
 
+All tenants grid: **Client logins** stacks the count above the muted last-login date; **Menu** and **Details** stay separate (#657).
+
+![Platform All tenants grid](platform-tenants-grid.png)
+
 ### MCP / Agents (Settings)
 
 Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted in captures. See [docs/0108-tenant-mcp.md](../0108-tenant-mcp.md) (#495, #538).
@@ -122,6 +126,7 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 | `waitlist.png` | docs/0011-table-reservation-user-guide.md (optional) |
 | `courier.png` | docs/0053-satisfecho-delivery-order-channel.md (optional) |
 | `platform.png` | docs/0059-platform-operator-portal.md (optional) |
+| `platform-tenants-grid.png` | docs/0059-platform-operator-portal.md (#657) |
 | `mcp-settings-overview.png` | docs/0108-tenant-mcp.md (#495) |
 | `mcp-settings-create-key.png` | docs/0108-tenant-mcp.md (#495) |
 | `mcp-settings-keys.png` | docs/0108-tenant-mcp.md (#495) |
