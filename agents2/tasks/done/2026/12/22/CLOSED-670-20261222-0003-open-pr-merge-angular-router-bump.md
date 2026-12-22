@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Dependabot #664’s router-only `@angular/router` 22.3.4 bump could not merge as-is (`npm ci` broken); needed a coordinated land on `development`.
+- **What was done:** Landed Angular framework packages at **22.3.4** (exact pins) with `typescript` restored to **6.0.3**, regenerated the lockfile, and closed #664 as superseded (not merged).
+- **What was tested:** Exact-pin script, front Docker bundle success, landing HTTP 200, #664 closed superseded — all **PASS**.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-22 00:09
+---
+
 # Open PR: land @angular/router 22.3.4 bump
 
 ## GitHub Issues
@@ -43,3 +55,29 @@ Docs: `docs/0131-open-prs-status.md`, `agents2/017-dependabot-steward.md`, exact
 4. Smoke: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:14202/` (or local HAProxy port) returns **200**. Optional: `BASE_URL=… LANDING_VERSION_ONLY=1 npm run test:landing-version` from `front/` with host Chrome/`PUPPETEER_EXECUTABLE_PATH`.
 5. Confirm Dependabot PR **#664** is closed as superseded (not merged as-is).
 6. After PASS, closer may close GitHub issue **#670**.
+
+## Test report
+
+1. **Date/time (UTC):** start 2026-12-22 00:09:08 UTC; end 2026-12-22 00:09:18 UTC. Log window: `docker logs --since 15m pos-front` / `pos-back`.
+2. **Environment:** compose `docker-compose.yml` + `docker-compose.dev.yml` (amvara3-style stack); `BASE_URL=http://127.0.0.1:14202` (HAProxy); branch `development` (synced via `./scripts/git-sync-development.sh`, already up to date).
+3. **What was tested:** package.json Angular 22.3.4 + typescript 6.0.3 pins; exact-pin script; front Docker bundle success; landing HTTP 200; Dependabot #664 superseded (closed, not merged).
+4. **Results:**
+   - Versions in `front/package.json` (`@angular/common|compiler|core|forms|platform-browser|platform-server|router|compiler-cli` **22.3.4**; `@angular/ssr` **22.3.2**; `@angular/build|cli` **22.3.1**; `typescript` **6.0.3**) — **PASS**
+   - `python3 scripts/check-npm-exact-pins.py` — **PASS** (`OK: 35 direct deps exact-pinned; lockfile root + integrity checks passed`, exit 0)
+   - Front bundle — **PASS** (`Application bundle generation complete. [9.223 seconds] - 2026-12-22T00:07:25.235Z` and again `[1.448 seconds] - 2026-12-22T00:08:45.019Z`; NG8113 unused-import warnings only; no TS/NG failure)
+   - Smoke curl `http://127.0.0.1:14202/` — **PASS** (HTTP **200**); `/api/health` also **200**. Optional Puppeteer landing script skipped (no host `node`/`npm` on this agent host).
+   - Dependabot PR #664 — **PASS** (`state=CLOSED`, `mergedAt=null`, `closedAt=2026-12-22T00:08:34Z`; superseded, not merged as-is)
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Angular framework packages are coherently pinned at 22.3.4 with typescript restored to 6.0.3 so `npm ci` and the Docker front build succeed. Dependabot’s router-only PR was correctly closed without merging a broken lockfile. Ready for closer to archive and close #670.
+8. **URLs tested:**
+   1. http://127.0.0.1:14202/ (200)
+   2. http://127.0.0.1:14202/api/health (200)
+9. **Relevant log excerpts:**
+```
+✓ Using commit hash from build argument: 75b0cba07
+Application bundle generation complete. [9.223 seconds] - 2026-12-22T00:07:25.235Z
+Watch mode enabled. Watching for file changes...
+Application bundle generation complete. [1.448 seconds] - 2026-12-22T00:08:45.019Z
+```
+(pos-back: no errors in `--since 15m` window.)
