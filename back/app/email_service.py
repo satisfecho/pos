@@ -164,6 +164,7 @@ async def send_email(
     from_name: Optional[str] = None,
     tenant: Optional["Tenant"] = None,
     smtp_cfg: Optional[dict[str, Any]] = None,
+    cc_emails: Optional[list[str] | str] = None,
 ) -> bool:
     """
     Send an email via SMTP.
@@ -179,6 +180,7 @@ async def send_email(
         from_name: Sender name (overrides config when set)
         tenant: Optional tenant for per-restaurant SMTP (fallback to global when unset)
         smtp_cfg: Optional explicit SMTP dict (platform digest); wins over tenant/global
+        cc_emails: Optional CC address or list of addresses
 
     Returns:
         True if email sent successfully, False otherwise
@@ -191,12 +193,28 @@ async def send_email(
 
     from_addr = from_email or cfg["from_email"]
     from_n = from_name or cfg["from_name"]
+    to_norm = (to_email or "").strip().lower()
+    cc_list: list[str] = []
+    if isinstance(cc_emails, str):
+        raw_cc = [cc_emails]
+    else:
+        raw_cc = list(cc_emails or [])
+    seen_cc: set[str] = set()
+    for addr in raw_cc:
+        cleaned = (addr or "").strip()
+        key = cleaned.lower()
+        if not cleaned or "@" not in cleaned or key == to_norm or key in seen_cc:
+            continue
+        seen_cc.add(key)
+        cc_list.append(cleaned)
 
     def _build_message(from_addr_eff: str, from_n_eff: str) -> MIMEMultipart:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
         msg["From"] = f"{from_n_eff} <{from_addr_eff}>" if from_n_eff else from_addr_eff
         msg["To"] = to_email
+        if cc_list:
+            msg["Cc"] = ", ".join(cc_list)
         if text_content:
             msg.attach(MIMEText(text_content, "plain"))
         msg.attach(MIMEText(html_content, "html"))

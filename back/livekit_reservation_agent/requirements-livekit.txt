@@ -4,6 +4,6 @@
 #   pip install -r back/livekit_reservation_agent/requirements-livekit.txt
 # Also needs the main back deps for app.reservation_agent_client (requests).
 livekit-agents>=1.2.0
-livekit-plugins-silero>=1.2.0
+livekit-plugins-silero>=1.8.12
 python-dotenv>=1.2.4
 requests>=2.32.5

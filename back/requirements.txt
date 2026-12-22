@@ -1,11 +1,11 @@
-fastapi>=0.167.0
+fastapi>=0.168.3
 uvicorn[standard]>=0.56.0
 
 # ORM (Pydantic + SQLAlchemy)
 sqlmodel>=0.0.50
 
 # Postgres driver (SQLAlchemy "postgresql+psycopg://")
-psycopg[binary]>=3.3.2
+psycopg[binary]>=3.3.10
 
 # Settings
 pydantic-settings>=2.16.4
@@ -18,13 +18,13 @@ pyotp>=2.9.0
 webauthn>=3.0.1
 
 # Redis for pub/sub and rate limiting
-redis>=5.2.0
+redis>=8.2.1
 
 # Rate limiting (FastAPI middleware, Redis backend)
 slowapi>=0.1.9
 
 # Payment processing
-stripe>=14.1.0
+stripe>=17.2.0
 
 # Image processing
 Pillow>=13.0.0

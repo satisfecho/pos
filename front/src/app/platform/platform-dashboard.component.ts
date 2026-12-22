@@ -58,6 +58,9 @@ ModuleRegistry.registerModules([
           <a routerLink="/platform/feature-digest" class="btn-link">
             {{ 'PLATFORM_DIGEST.NAV' | translate }}
           </a>
+          <a routerLink="/platform/signup-congrats" class="btn-link">
+            {{ 'PLATFORM_CONGRATS.NAV' | translate }}
+          </a>
           <button type="button" class="btn-logout" (click)="logout()">
             {{ 'PLATFORM_DASHBOARD.LOGOUT' | translate }}
           </button>
@@ -339,6 +342,7 @@ ModuleRegistry.registerModules([
                 class="tenants-grid"
                 style="width: 100%; height: 560px;"
                 [theme]="gridTheme"
+                [rowHeight]="48"
                 [rowData]="tenants()"
                 [columnDefs]="columnDefs"
                 [defaultColDef]="defaultColDef"
@@ -601,6 +605,37 @@ ModuleRegistry.registerModules([
     }
     .activity-count { display: block; font-weight: 600; }
     .activity-last { display: block; color: var(--color-text-muted); font-size: 0.75rem; }
+    /* AG Grid cellRenderer HTML sits outside emulated encapsulation (#657). */
+    :host ::ng-deep .tenants-grid .ag-cell[col-id='tenant_login_count'],
+    :host ::ng-deep .tenants-grid .ag-cell[col-id='tenant_login_count'] .ag-cell-wrapper,
+    :host ::ng-deep .tenants-grid .ag-cell[col-id='tenant_login_count'] .ag-cell-value {
+      line-height: 1.25;
+      white-space: normal;
+    }
+    :host ::ng-deep .tenants-grid .tenant-login-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      line-height: 1.25;
+    }
+    :host ::ng-deep .tenants-grid .tenant-login-stack .activity-count {
+      display: block;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    :host ::ng-deep .tenants-grid .tenant-login-stack .activity-last {
+      display: block;
+      color: var(--color-text-muted);
+      font-size: 0.75rem;
+      line-height: 1.25;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: nowrap;
+    }
+    :host ::ng-deep .tenants-grid .action-link + .action-link {
+      margin-left: 0.75rem;
+    }
     .table-wrap { overflow-x: auto; }
     .platform-table {
       width: 100%;
@@ -910,7 +945,7 @@ export class PlatformDashboardComponent implements OnInit, OnDestroy {
       {
         field: 'tenant_login_count',
         headerName: t('PLATFORM_DASHBOARD.COL_TENANT_LOGINS'),
-        width: 130,
+        width: 148,
         sort: 'desc',
         filter: 'agNumberColumnFilter',
         cellRenderer: (params: ICellRendererParams<PlatformTenantSummary>) => {
@@ -918,7 +953,7 @@ export class PlatformDashboardComponent implements OnInit, OnDestroy {
           const last = params.data?.tenant_last_login_at
             ? this.formatShortDate(params.data.tenant_last_login_at)
             : '—';
-          return `<span data-testid="tenant-login-count"><span class="activity-count">${count}</span><span class="activity-last">${this.escapeHtml(last)}</span></span>`;
+          return `<span class="tenant-login-stack" data-testid="tenant-login-count"><span class="activity-count">${count}</span><span class="activity-last">${this.escapeHtml(last)}</span></span>`;
         },
       },
       {

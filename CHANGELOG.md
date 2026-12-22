@@ -8,6 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Angular framework packages to 22.3.4 (#670):** Aligned `@angular/*` (common, compiler, core, forms, platform-browser, platform-server, router, compiler-cli) to **22.3.4** so router peers resolve. Restored `typescript` to **6.0.3** for Angular 22 peers after the 7.x pin broke `npm ci`. Dependabot router-only PR #664 was closed as superseded (not merged).
+
+## [2.3.153] - 2026-12-21
+
+### Added
+
+- **Signup congratulations email (#658):** Verified restaurant owners get a once-only welcome mail two days after signup. Platform operators can edit per-language templates, delay, and CC at `/platform/signup-congrats`. Demo tenant 1, unverified owners, and restaurants that joined before this feature are skipped.
+
+## [2.3.152] - 2026-12-21
+
+### Fixed
+
+- **Platform All tenants Client logins (#657):** Each **Client logins** cell now stacks the login count above the muted last-login date, so the cell is readable. **Menu** and **Details** in Actions stay visually separate.
+
 ## [2.3.151] - 2026-12-20
 
 ### Fixed

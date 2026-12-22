@@ -5,7 +5,7 @@ Date: 2026-11-25
 ## Shipped
 
 - Usage chart: **7 / 30 / 90** days (daily) and **1 year / 3 years** (monthly buckets)
-- Tenants **AG Grid** (same stack as Orders): sort, filter, quick filter, pagination default **500**
+- Tenants **AG Grid** (same stack as Orders): sort, filter, quick filter, pagination default **500**. **Client logins** cells stack count and last-login date (#657).
 - **Top 10 most active clients** for the selected window (login events with `tenant_id`)
 
 ## Table stack

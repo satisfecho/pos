@@ -28,6 +28,7 @@ async function main() {
     args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
   const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
   try {
     await page.goto(`${BASE_URL}/platform/login`, { waitUntil: 'networkidle0', timeout: 30000 });
     await page.waitForSelector('input#email', { timeout: 10000 });
@@ -99,7 +100,52 @@ async function main() {
     if (!/^\d+$/.test(tenantLoginText)) {
       throw new Error(`Tenant login count should be a number, got: ${tenantLoginText}`);
     }
-    console.log(`OK: All tenants shows tenant login count (${tenantLoginText})`);
+    const loginLayout = await tenantLoginCell.evaluate((el) => {
+      const count = el.querySelector('.activity-count');
+      const last = el.querySelector('.activity-last');
+      if (!count || !last) {
+        return { ok: false, reason: 'missing .activity-count or .activity-last' };
+      }
+      const countBox = count.getBoundingClientRect();
+      const lastBox = last.getBoundingClientRect();
+      const smashed = (el.textContent || '').replace(/\s+/g, '');
+      const stacked = lastBox.top >= countBox.bottom - 1;
+      const dateReadable =
+        lastBox.width > 0 &&
+        last.scrollWidth <= last.clientWidth + 1 &&
+        (last.textContent || '').trim().length > 0;
+      return {
+        ok: stacked && dateReadable,
+        stacked,
+        dateReadable,
+        smashed,
+        countDisplay: getComputedStyle(count).display,
+        lastDisplay: getComputedStyle(last).display,
+        dateText: (last.textContent || '').trim(),
+      };
+    });
+    if (!loginLayout.ok) {
+      throw new Error(
+        `Client logins cell should stack count and date (not smashed "${loginLayout.smashed}"): ${JSON.stringify(loginLayout)}`,
+      );
+    }
+    console.log(
+      `OK: All tenants shows tenant login count (${tenantLoginText}) stacked above ${loginLayout.dateText}`,
+    );
+
+    await page.$eval('[data-testid="tenants-grid"]', (el) => el.scrollIntoView({ block: 'center' }));
+    const actionGap = await page.evaluate(() => {
+      const links = [...document.querySelectorAll('[data-testid="tenants-grid"] a.action-link')];
+      if (links.length < 2) return { ok: false, reason: 'need Menu and Details links', count: links.length };
+      const a = links[0].getBoundingClientRect();
+      const b = links[1].getBoundingClientRect();
+      const gap = b.left - a.right;
+      return { ok: gap >= 8, gap, labels: links.slice(0, 2).map((el) => (el.textContent || '').trim()) };
+    });
+    if (!actionGap.ok) {
+      throw new Error(`Actions links should stay visually separate, got: ${JSON.stringify(actionGap)}`);
+    }
+    console.log(`OK: Actions Menu/Details gap ${Math.round(actionGap.gap)}px`);
 
     const firstName = await page.$eval('[data-testid="tenants-grid"] a.tenant-link', (el) => el.textContent?.trim() || '');
     if (firstName) {
@@ -255,6 +301,31 @@ async function main() {
       throw new Error('Feature digest test-email controls missing');
     }
     console.log('OK: feature digest test-email UI visible');
+
+    await page.goto(`${BASE_URL}/platform/signup-congrats`, {
+      waitUntil: 'networkidle0',
+      timeout: 30000,
+    });
+    await page.waitForSelector('[data-testid="signup-congrats-templates"]', { timeout: 15000 });
+    const congratsTitle = await page.$eval('h1', (el) => el.textContent?.trim() || '');
+    if (!congratsTitle || congratsTitle.includes('PLATFORM_CONGRATS.')) {
+      throw new Error(`Signup congrats title missing or untranslated: ${congratsTitle}`);
+    }
+    const localeSelect = await page.$('[data-testid="signup-congrats-locale"]');
+    const subjectInput = await page.$('[data-testid="signup-congrats-subject"]');
+    const bodyInput = await page.$('[data-testid="signup-congrats-body"]');
+    const ccInput = await page.$('[data-testid="signup-congrats-cc"]');
+    if (!localeSelect || !subjectInput || !bodyInput || !ccInput) {
+      throw new Error('Signup congrats template editor controls missing');
+    }
+    const subjectVal = await page.$eval(
+      '[data-testid="signup-congrats-subject"]',
+      (el) => el.value || '',
+    );
+    if (!subjectVal.trim()) {
+      throw new Error('Signup congrats default subject is empty');
+    }
+    console.log('OK: signup congrats template editor visible');
   } finally {
     await browser.close();
   }

@@ -15,7 +15,7 @@ Platform operators can:
   - Login activity (total count, last login time, last 24 hours / 7 days)
   - **Usage over time** chart: **7 / 30 / 90** days (daily buckets) plus **1 year / 3 years** (monthly buckets)
   - **Top 10 most active clients** for the selected period (staff logins by `login_event.tenant_id`)
-  - **All tenants** AG Grid: sort, column filters, quick filter, pagination (default **500** rows/page), client logins desc by default. Name / owner / actions use Angular navigation (or mailto / new-tab menu) so AG Grid cell focus does not swallow clicks (#619).
+  - **All tenants** AG Grid: sort, column filters, quick filter, pagination (default **500** rows/page), client logins desc by default. Each **Client logins** cell stacks the login count above the muted last-login date (#657). Name / owner / actions use Angular navigation (or mailto / new-tab menu) so AG Grid cell focus does not swallow clicks (#619). **Menu** and **Details** stay visually separate in the Actions column.
   - Recent login events (who logged in, which tenant, scope)
 - Open a **tenant detail** page at `/platform/tenants/{id}` with:
   - Owner and business contact (email, phone). **Owner (contact)** is the signup mailbox. **Business email** is the optional restaurant profile field (`Tenant.email`) and is often empty because register does not collect it.
@@ -29,6 +29,8 @@ Platform operators can:
 
 Operator users live in the same `User` table with `role=platform_operator`, `tenant_id=NULL`, and `provider_id=NULL`.
 
+![All tenants grid with stacked Client logins](screenshots/platform-tenants-grid.png)
+
 ---
 
 ## 2. URLs
@@ -39,6 +41,7 @@ Operator users live in the same `User` table with `role=platform_operator`, `ten
 | Operator dashboard | `/platform` |
 | Platform settings (support WhatsApp + activation emails) | `/platform/settings` |
 | Monthly feature digest | `/platform/feature-digest` |
+| Signup congratulations mail | `/platform/signup-congrats` |
 | Tenant detail | `/platform/tenants/{tenantId}` |
 | Guest menu (review) | `/public-menu/{tenantId}` |
 | Guest booking | `/{public_slug}/book` (preferred) or `/book/{tenantId}` |
@@ -66,11 +69,14 @@ All endpoints require a JWT from login with `?scope=platform`.
 | `GET` | `/platform/feature-digest/audience` | Count of subscribed verified owners. |
 | `GET`/`POST` | `/platform/feature-digest/campaigns` | List / queue a monthly feature digest send. |
 | `GET`/`PUT` | `/platform/activation-notifications/settings` | Opt-in activation + daily usage email toggles (#600). |
+| `GET`/`PUT` | `/platform/signup-congrats/settings` | Signup congratulations toggles, delay, CC (#658). |
+| `GET`/`PUT` | `/platform/signup-congrats/templates` | Per-language congratulations subject/body (#658). |
 
 Successful logins (all scopes) append a row to `login_event` for operator metrics.
 
 Monthly feature digest details: [0093-platform-feature-digest.md](0093-platform-feature-digest.md).
 Activation notifications: [0123-platform-activation-notifications.md](0123-platform-activation-notifications.md). Milestones include first menu item, table, public slug, order, staff invite, and staff logins on 3 distinct Europe/Madrid days.
+Signup congratulations mail: [0133-signup-congratulations-email.md](0133-signup-congratulations-email.md).
 
 ---
 

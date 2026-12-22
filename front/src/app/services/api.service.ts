@@ -460,6 +460,32 @@ export interface PlatformActivationSettings {
   updated_at?: string | null;
 }
 
+export interface PlatformSignupCongratsSettings {
+  enabled: boolean;
+  delay_days: number;
+  cc_email?: string | null;
+  eligible_from?: string | null;
+  updated_at?: string | null;
+  supported_locales?: string[];
+}
+
+export interface PlatformSignupCongratsTemplate {
+  locale: string;
+  subject: string;
+  body_html: string;
+  is_default?: boolean;
+}
+
+export interface PlatformSignupCongratsLog {
+  id?: number | null;
+  tenant_id: number;
+  locale: string;
+  status: string;
+  error_message?: string | null;
+  sent_at?: string | null;
+  created_at?: string | null;
+}
+
 export interface PlatformFeatureDigestAudience {
   subscribed_owners: number;
   sample_emails: string[];
@@ -3546,6 +3572,48 @@ export class ApiService {
       `${this.apiUrl}/platform/feature-digest/test-send`,
       body
     );
+  }
+
+  getPlatformSignupCongratsSettings(): Observable<PlatformSignupCongratsSettings> {
+    return this.http.get<PlatformSignupCongratsSettings>(
+      `${this.apiUrl}/platform/signup-congrats/settings`
+    );
+  }
+
+  putPlatformSignupCongratsSettings(
+    body: Partial<PlatformSignupCongratsSettings>
+  ): Observable<PlatformSignupCongratsSettings> {
+    return this.http.put<PlatformSignupCongratsSettings>(
+      `${this.apiUrl}/platform/signup-congrats/settings`,
+      body
+    );
+  }
+
+  getPlatformSignupCongratsTemplates(): Observable<PlatformSignupCongratsTemplate[]> {
+    return this.http.get<PlatformSignupCongratsTemplate[]>(
+      `${this.apiUrl}/platform/signup-congrats/templates`
+    );
+  }
+
+  putPlatformSignupCongratsTemplate(
+    locale: string,
+    body: { subject: string; body_html: string }
+  ): Observable<PlatformSignupCongratsTemplate> {
+    return this.http.put<PlatformSignupCongratsTemplate>(
+      `${this.apiUrl}/platform/signup-congrats/templates/${encodeURIComponent(locale)}`,
+      body
+    );
+  }
+
+  resetPlatformSignupCongratsTemplate(locale: string): Observable<PlatformSignupCongratsTemplate> {
+    return this.http.post<PlatformSignupCongratsTemplate>(
+      `${this.apiUrl}/platform/signup-congrats/templates/${encodeURIComponent(locale)}/reset`,
+      {}
+    );
+  }
+
+  getPlatformSignupCongratsLog(): Observable<PlatformSignupCongratsLog[]> {
+    return this.http.get<PlatformSignupCongratsLog[]>(`${this.apiUrl}/platform/signup-congrats/log`);
   }
 
   getCourierOrders(): Observable<CourierOrderSummary[]> {

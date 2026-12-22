@@ -58,6 +58,9 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back pyth
 # Owner signup requires email; invalid phone must not leave an ownerless tenant (#655):
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_owner_signup_email_required.py -q
 
+# Signup congratulations mail (#658): due after two days, skip unverified/demo, locale fallback, CC, no second send:
+docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_signup_congrats.py -q
+
 # Full suite under tests/ (adjust if some tests need extra env):
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests -q --tb=short
 ```
@@ -261,7 +264,7 @@ npm run test:courier-actions --prefix front
 
 ### 2a3d. Platform operator portal
 
-Smoke for the SaaS platform operator dashboard (`/platform`, login at `/platform/login`): log in, assert metric cards on the dashboard, open a tenant detail page, and confirm the public Satisfecho Delivery link for that tenant. See `docs/0059-platform-operator-portal.md`. Does not cover tenant staff login, paywall (`test:paywall`), or courier portal (`test:courier-actions`).
+Smoke for the SaaS platform operator dashboard (`/platform`, login at `/platform/login`): log in, assert metric cards on the dashboard, open a tenant detail page, confirm the public Satisfecho Delivery link for that tenant, then open feature-digest test-email UI and the signup congratulations template editor (`/platform/signup-congrats`). See `docs/0059-platform-operator-portal.md` and `docs/0133-signup-congratulations-email.md`. Does not cover tenant staff login, paywall (`test:paywall`), or courier portal (`test:courier-actions`).
 
 ```bash
 npm run test:platform-operator --prefix front
@@ -993,7 +996,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:rate-limit` | `scripts/test-rate-limit.mjs` (API rate limiting: login 5/15min, register 3/hour; expects 429 after limit) |
 | `test:rate-limit-puppeteer` | `scripts/test-rate-limit-puppeteer.mjs` (Puppeteer: login page, 6 wrong attempts, expects error banner) |
 | `test:paywall` | `scripts/test-paywall.mjs` (SaaS hard paywall: register → `/paywall` → Start free trial → dashboard; skips exit 0 when `SAAS_PAYWALL_ENABLED=false`) |
-| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → tenant detail delivery link → feature-digest test-email UI; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
+| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → tenant detail delivery link → feature-digest test-email UI → signup congrats templates; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
 | design-review surface | `scripts/test-design-review-surface.mjs` (agent **018**; `DESIGN_SURFACE_PATH` / `DESIGN_SURFACE_AUTH` / `DESIGN_VIEWPORT`) |
 | `test:waiting-list` | `scripts/test-waiting-list.mjs` (public `/waitlist/:tenant` join → success; staff Reservations → Waitlist tab + GET `/waiting-list`) |
 | `test:restaurant-groups` | `scripts/test-restaurant-groups.mjs` (Settings → Restaurant group tab; create/join or member/leave UI; owner/admin) |
