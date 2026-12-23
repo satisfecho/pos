@@ -3,6 +3,9 @@
  * Puppeteer test: register page shows the "Who is this for?" explanation
  * (for providers vs guests) so end users are not confused.
  *
+ * Guided signup starts on the intro step; this smoke clicks Get started
+ * before asserting the account form and explanation (#671).
+ *
  * Usage (from repo root):
  *   node front/scripts/test-register-page.mjs
  *   BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-register-page.mjs
@@ -20,6 +23,20 @@ const puppeteer = require('puppeteer-core');
 const CHROME_PATH =
   process.env.PUPPETEER_EXECUTABLE_PATH ||
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+
+async function openAccountStep(page) {
+  await page.waitForSelector('app-register', { timeout: 10000 });
+  const alreadyOnForm = await page.$('app-register input#tenant');
+  if (alreadyOnForm) return;
+  await page.waitForSelector('.signup-intro', { timeout: 10000 });
+  await page.evaluate(() => {
+    const app = document.querySelector('app-register');
+    const btn = Array.from(app?.querySelectorAll('button') || []).find((b) =>
+      /get started|empezar|loslegen|comenzar|commencer/i.test((b.textContent || '').trim())
+    );
+    btn?.click();
+  });
+}
 
 async function main() {
   let baseUrl = process.env.BASE_URL;
@@ -71,6 +88,7 @@ async function main() {
 
     console.log('2. Waiting for register form...');
     await page.waitForSelector('app-register', { timeout: 10000 });
+    await openAccountStep(page);
     await page.waitForSelector('app-register input#tenant', { timeout: 15000 });
 
     // Prefer structured .register-explanation; fall back to app-register body text (content-based)
@@ -103,7 +121,7 @@ async function main() {
     const guests = explanation.guests || explanation.body;
 
     console.log('3. Checking placeholders in Spanish (es)...');
-    // Force Spanish deterministically by setting the same localStorage key the LanguageService reads.
+    // Locale URL wins over localStorage on marketing pages (#506); open /es/register.
     const esPage = await browser.newPage();
     await esPage.setExtraHTTPHeaders({ 'Accept-Language': 'es' });
     await esPage.evaluateOnNewDocument(() => {
@@ -111,7 +129,8 @@ async function main() {
         localStorage.setItem('pos_language', 'es');
       } catch (_) {}
     });
-    await esPage.goto(new URL('/register', baseUrl).href, { waitUntil: 'networkidle2', timeout: 15000 });
+    await esPage.goto(new URL('/es/register', baseUrl).href, { waitUntil: 'networkidle2', timeout: 15000 });
+    await openAccountStep(esPage);
     await esPage.waitForSelector('app-register input#tenant', { timeout: 15000 });
 
     const placeholders = await esPage.evaluate(() => {
