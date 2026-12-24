@@ -605,7 +605,7 @@ npm run test:register-page --prefix front
 # Or: BASE_URL=http://127.0.0.1:4202 HEADLESS=1 node front/scripts/test-register-page.mjs
 ```
 
-- Loads `/register`, checks `.register-explanation` and provider/guest text (English when `Accept-Language: en`).
+- Loads `/register`, clicks **Get started** on the guided intro, then checks `.register-explanation` and provider/guest text. Spanish placeholders are asserted on `/es/register` (locale URL wins over `Accept-Language`).
 
 **Guided signup wizard** (multi-step intro → account fields; non-destructive):
 
@@ -960,7 +960,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:catalog` | `scripts/test-catalog.mjs` |
 | `test:order-8-status` | `scripts/test-order-8-status.mjs` |
 | `test:review-order-edit` | `scripts/review-order-edit-puppeteer.mjs` (staff Orders: Edit button, edit modal, status popover z-index; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
-| `test:register-page` | `scripts/test-register-page.mjs` |
+| `test:register-page` | `scripts/test-register-page.mjs` (guided `/register`: Get started, then Who is this for? explanation) |
 | `test:guided-signup-wizard` | `scripts/test-guided-signup-wizard.mjs` (guided `/register` wizard: step 0 intro → Get started → account fields + Back/Next; no tenant create) |
 | `test:reports` | `scripts/test-reports.mjs` (Reports page smoke; owner/admin) |
 | `test:order-tip-flows` | `scripts/test-order-tip-flows.mjs` (Settings tip entry mode + Reports tips card; owner/admin) |

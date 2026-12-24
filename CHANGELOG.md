@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - **Angular framework packages to 22.3.4 (#670):** Aligned `@angular/*` (common, compiler, core, forms, platform-browser, platform-server, router, compiler-cli) to **22.3.4** so router peers resolve. Restored `typescript` to **6.0.3** for Angular 22 peers after the 7.x pin broke `npm ci`. Dependabot router-only PR #664 was closed as superseded (not merged).
 
+### Fixed
+
+- **Register page smoke after guided signup (#671):** `test:register-page` now clicks **Get started** on the guided `/register` intro and checks Spanish placeholders on `/es/register`. Restaurant signup itself was working; a quiet stretch of new restaurants matched low traffic, not a broken page or API.
+
 ## [2.3.153] - 2026-12-21
 
 ### Added
