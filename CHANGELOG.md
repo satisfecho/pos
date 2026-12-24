@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Idle improvement when the agent loop is quiet (#673):** When no product work is queued, the loop can wake one existing reviewer (enhancement, console, code, security, design, or code scanning) so unused time can still find real bugs, docs drift, or alerts. Existing skip rules and caps stay in place, and the loop does not invent busywork to raise host load.
+
 ### Changed
 
 - **Angular framework packages to 22.3.4 (#670):** Aligned `@angular/*` (common, compiler, core, forms, platform-browser, platform-server, router, compiler-cli) to **22.3.4** so router peers resolve. Restored `typescript` to **6.0.3** for Angular 22 peers after the 7.x pin broke `npm ci`. Dependabot router-only PR #664 was closed as superseded (not merged).

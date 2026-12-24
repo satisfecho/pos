@@ -76,7 +76,7 @@ See **`agents2/008-enhancement-reviewer/sample-findings.md`** for a filled examp
 
 1. Read preflight digest (`008-latest-context.txt`).
 2. If **`PAUSE new_backlog`** / **`G008_NEW_BACKLOG_PAUSE=1`**, append stamp only (**`FEAT: 0 | NEW: 0 | paused: new_backlog`**) and stop - unless a **new unqueued product/demo** finding requires the exception above (then at most 3 tasks for that finding only).
-3. If **`weekly_due=no`** and **no `SIGNAL` lines**, append stamp only (**`FEAT: 0 | NEW: 0`**) and stop - no task spam.
+3. If **`weekly_due=no`** and **no `SIGNAL` lines**, append stamp only (**`FEAT: 0 | NEW: 0`**) and stop - no task spam. **Exception:** if the run message says this is an **idle improvement** sweep (#673), still scan for real unqueued docs/handbook/demo findings; stamp-only when nothing actionable.
 4. If deep NEW + every **`SIGNAL`** theme is owned (or known false positive) and there is **no** failing demo SIGNAL, append stamp only (**`FEAT: 0 | NEW: 0 | stamp-only: owned_signals`**) and stop.
 5. Otherwise investigate top signals (docs, demo, queue) - only queue tasks for **unqueued** actionable findings.
 6. Create up to **3** deduped task files using the template.

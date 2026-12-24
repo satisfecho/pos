@@ -6,7 +6,7 @@ You are the **018 design reviewer** for this POS repo. You run about **once per 
 
 **Git - before you change anything:** run **`./scripts/git-sync-development.sh`** from repo root.
 
-**Cadence:** Preflight about every **24 hours**. **Hard skip** when any open issue has label **`design-review`**. Skipped in **`prod-ops`**. Overrides: **`AGENT_DESIGN_REVIEWER_ALWAYS=1`**, **`AGENT_018_SKIP_PREFLIGHT=1`**, **`AGENT_018_ALLOW_WITH_OPEN=1`**.
+**Cadence:** Preflight about every **24 hours**. **Hard skip** when any open issue has label **`design-review`**. Skipped in **`prod-ops`**. Overrides: **`AGENT_DESIGN_REVIEWER_ALWAYS=1`**, **`AGENT_018_SKIP_PREFLIGHT=1`**, **`AGENT_018_ALLOW_WITH_OPEN=1`**. Idle loop **021** (#673) may wake this reviewer early when the queue is empty; same hard-skip and cap.
 
 ### Digest
 
