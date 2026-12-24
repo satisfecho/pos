@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #672 reported that the landing For guests menu-link field squeezed on phone width, clipping the placeholder while Go grew wider than the input.
+- **What was done:** At `max-width: 480px` the paste row stacks so the field is full width and Go sits below as a compact button; `test:landing-version` now asserts the 390px row (`2e0627cc2`).
+- **What was tested:** Tester PASS — front bundle clean; landing smoke 390px guest row readable (input 332px, Go 63px, stacked); EN/BG/FR placeholders fully visible; desktop 1280 keeps field and Go on one row.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-24 09:47
+---
+
 # Mobile landing: guest menu-link field squeezed; Go clips the placeholder
 
 ## GitHub Issues
