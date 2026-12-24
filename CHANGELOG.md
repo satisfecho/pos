@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- **Mobile landing guest menu-link row (#672):** On a narrow phone screen, the **For guests** paste field is full width and **Go** sits below as a compact button, so placeholders such as `Paste QR menu link` stay readable. Desktop keeps the field and **Go** on one row.
 - **Register page smoke after guided signup (#671):** `test:register-page` now clicks **Get started** on the guided `/register` intro and checks Spanish placeholders on `/es/register`. Restaurant signup itself was working; a quiet stretch of new restaurants matched low traffic, not a broken page or API.
 
 ## [2.3.153] - 2026-12-21

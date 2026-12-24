@@ -879,12 +879,29 @@ const HERO_SRCSET_JPG =
     }
 
     @media (max-width: 480px) {
+      .landing-guests {
+        padding-left: var(--space-3);
+        padding-right: var(--space-3);
+      }
+
+      .landing-guests__layout {
+        padding: var(--space-4);
+      }
+
       .landing-guests__row {
-        flex-wrap: wrap;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .landing-guests__input {
+        flex: 1 1 auto;
+        width: 100%;
       }
 
       .landing-guests__submit {
-        flex: 1 1 auto;
+        flex: 0 0 auto;
+        align-self: flex-start;
+        width: auto;
       }
     }
 

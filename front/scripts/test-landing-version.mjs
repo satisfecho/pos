@@ -438,6 +438,68 @@ async function main() {
     }
     console.log('   OK: Branded QR with logo pad and', JSON.stringify(brandedQr.powered));
 
+    console.log('1d. Mobile guest menu-link row (#672)...');
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await page.evaluate(() => document.querySelector('#guests')?.scrollIntoView({ block: 'center' }));
+    await page.waitForSelector('#landing-table-code', { timeout: 10000 });
+    await sleep(300);
+    const guestRowMobile = await page.evaluate(() => {
+      const input = document.querySelector('.landing-guests__input');
+      const submit = document.querySelector('.landing-guests__submit');
+      const row = document.querySelector('.landing-guests__row');
+      if (!input || !submit || !row) {
+        return { ok: false, reason: 'guest row controls missing' };
+      }
+      const measureFits = (el, text) => {
+        const cs = getComputedStyle(el);
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return false;
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        return ctx.measureText(text).width + pad <= el.getBoundingClientRect().width + 2;
+      };
+      const originalPlaceholder = input.getAttribute('placeholder') || '';
+      const longPlaceholder = 'Поставете QR линк към менюто';
+      const ir = input.getBoundingClientRect();
+      const sr = submit.getBoundingClientRect();
+      const rr = row.getBoundingClientRect();
+      const stacked = sr.top >= ir.bottom - 2;
+      const sameRow = Math.abs(ir.top - sr.top) < 8;
+      const placeholderFits = measureFits(input, originalPlaceholder);
+      const longFits = measureFits(input, longPlaceholder);
+      const submitCompact = sr.width + 8 < rr.width && sr.width <= ir.width + 2;
+      const ok =
+        placeholderFits &&
+        longFits &&
+        submitCompact &&
+        (stacked || (sameRow && sr.width <= ir.width));
+      return {
+        ok,
+        placeholder: originalPlaceholder,
+        inputW: Math.round(ir.width),
+        submitW: Math.round(sr.width),
+        rowW: Math.round(rr.width),
+        stacked,
+        sameRow,
+        placeholderFits,
+        longFits,
+        submitCompact,
+      };
+    });
+    if (!guestRowMobile.ok) {
+      console.log('   FAIL: Guest menu-link row unusable at 390px:', guestRowMobile);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log(
+      '   OK: Guest field readable at 390px (input',
+      guestRowMobile.inputW + 'px, Go',
+      guestRowMobile.submitW + 'px, stacked=' + guestRowMobile.stacked + ')'
+    );
+    await page.setViewport({ width: 1280, height: 720 });
+    await sleep(200);
+
     if (!hasLoginCreds) {
       await browser.close();
       console.log('\n>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.');
