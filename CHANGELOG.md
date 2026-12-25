@@ -8,12 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Added
+
+- **Idle improvement when the agent loop is quiet (#673):** When no product work is queued, the loop can wake one existing reviewer (enhancement, console, code, security, design, or code scanning) so unused time can still find real bugs, docs drift, or alerts. Existing skip rules and caps stay in place, and the loop does not invent busywork to raise host load.
+
 ### Changed
 
 - **Angular framework packages to 22.3.4 (#670):** Aligned `@angular/*` (common, compiler, core, forms, platform-browser, platform-server, router, compiler-cli) to **22.3.4** so router peers resolve. Restored `typescript` to **6.0.3** for Angular 22 peers after the 7.x pin broke `npm ci`. Dependabot router-only PR #664 was closed as superseded (not merged).
 
 ### Fixed
 
+- **Mobile landing guest menu-link row (#672):** On a narrow phone screen, the **For guests** paste field is full width and **Go** sits below as a compact button, so placeholders such as `Paste QR menu link` stay readable. Desktop keeps the field and **Go** on one row.
 - **Register page smoke after guided signup (#671):** `test:register-page` now clicks **Get started** on the guided `/register` intro and checks Spanish placeholders on `/es/register`. Restaurant signup itself was working; a quiet stretch of new restaurants matched low traffic, not a broken page or API.
 
 ## [2.3.153] - 2026-12-21

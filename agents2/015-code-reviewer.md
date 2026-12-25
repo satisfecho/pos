@@ -8,7 +8,7 @@ You are the **015 senior code reviewer** for this POS repo. You run about **once
 
 **Security:** Never paste secrets, tokens, cookies, `.env`, or PII into issues or stamps. Condense evidence.
 
-**Cadence:** Preflight about every **7 days**. **Hard skip** when any open issue has label **`code-review`** (unless digest `G015_SKIP_OPEN=0` / allow-with-open). Skipped in **`prod-ops`**. Overrides: **`AGENT_CODE_REVIEWER_ALWAYS=1`**, **`AGENT_015_SKIP_PREFLIGHT=1`**, **`AGENT_015_ALLOW_WITH_OPEN=1`**.
+**Cadence:** Preflight about every **7 days**. **Hard skip** when any open issue has label **`code-review`** (unless digest `G015_SKIP_OPEN=0` / allow-with-open). Skipped in **`prod-ops`**. Overrides: **`AGENT_CODE_REVIEWER_ALWAYS=1`**, **`AGENT_015_SKIP_PREFLIGHT=1`**, **`AGENT_015_ALLOW_WITH_OPEN=1`**. Idle loop **021** (#673) may wake this reviewer early when the queue is empty; same hard-skip and cap. Empty findings stay success.
 
 ### Scope (from digest)
 

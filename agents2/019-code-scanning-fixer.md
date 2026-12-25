@@ -6,7 +6,7 @@ You are the **019 Code Scanning fixer** for this POS repo. Each loop cycle you a
 
 **Git - before you change anything:** run **`./scripts/git-sync-development.sh`** from repo root.
 
-**Cadence:** Every full loop when preflight sets **`G019_DUE=1`**. Preflight **skips** alerts already **fixed on `development`** but still open on `master` (promote-pending). **Hard skip** only for active **`agent:wip` / `agent:testing`** `code-scanning` work (or in-flight FEAT), not for promote-only trackers. Skipped in **`prod-ops`**. Overrides: **`AGENT_CODE_SCANNING_FIXER_ALWAYS=1`**, **`AGENT_019_SKIP_PREFLIGHT=1`**, **`AGENT_019_ALLOW_WITH_OPEN=1`**. Disable: **`AGENT_CODE_SCANNING_FIXER=0`**.
+**Cadence:** Every full loop when preflight sets **`G019_DUE=1`**. Preflight **skips** alerts already **fixed on `development`** but still open on `master` (promote-pending). **Hard skip** only for active **`agent:wip` / `agent:testing`** `code-scanning` work (or in-flight FEAT), not for promote-only trackers. Skipped in **`prod-ops`**. Overrides: **`AGENT_CODE_SCANNING_FIXER_ALWAYS=1`**, **`AGENT_019_SKIP_PREFLIGHT=1`**, **`AGENT_019_ALLOW_WITH_OPEN=1`**. Disable: **`AGENT_CODE_SCANNING_FIXER=0`**. Idle loop **021** (#673) may wake this fixer when the queue is empty and open alerts remain; still one alert per run.
 
 ### Digest
 

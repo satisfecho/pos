@@ -36,6 +36,7 @@ DEPENDABOT_STEWARD_PREFLIGHT="${REPO_ROOT}/scripts/dependabot-steward-preflight.
 DEPENDABOT_STEWARD_LOCAL="${REPO_ROOT}/scripts/dependabot-steward.sh"
 DESIGN_REVIEW_PREFLIGHT="${REPO_ROOT}/scripts/design-review-preflight.sh"
 CODE_SCANNING_FIXER_PREFLIGHT="${REPO_ROOT}/scripts/code-scanning-fixer-preflight.sh"
+IDLE_IMPROVE_PREFLIGHT="${REPO_ROOT}/scripts/idle-improvement-preflight.sh"
 FEAT_PREFLIGHT="${REPO_ROOT}/scripts/agent-feat-waiting-human-preflight.sh"
 FEAT_STALE_REJECT="${REPO_ROOT}/scripts/agent-feat-stale-waiting-reject.sh"
 
@@ -550,6 +551,13 @@ sync_repo() {
   fi
 }
 
+# Appended to reused reviewer prompts when 021 wakes them during an idle sweep (#673).
+idle_sweep_suffix() {
+  if [[ "${AGENT_IDLE_SWEEP:-0}" == "1" ]]; then
+    printf '%s' " Idle improvement (#673): weekly/daily cadence is not required this run. Honor hard-skips, fingerprints, and caps. Do not file cosmetic or duplicate work. Stamp CLEAN / zero tasks is success."
+  fi
+}
+
 # True if agents2/tasks/ root has ≥1 file matching any glob (e.g. NEW-*.md WIP-*.md).
 any_root_task_glob() {
   shopt -s nullglob
@@ -606,6 +614,8 @@ committer_paths_all_local_stamp_allowlist() {
       agents2/018-design-reviewer/last-scan.json) ;;
       agents2/019-code-scanning-fixer/time-of-last-review.txt) ;;
       agents2/019-code-scanning-fixer/last-scan.json) ;;
+      agents2/021-idle-improvement/time-of-last-review.txt) ;;
+      agents2/021-idle-improvement/last-scan.json) ;;
       *) return 1 ;;
     esac
   done < <(committer_changed_paths)
@@ -655,6 +665,8 @@ non_stamp_dirty_path_count() {
       agents2/018-design-reviewer/last-scan.json) continue ;;
       agents2/019-code-scanning-fixer/time-of-last-review.txt) continue ;;
       agents2/019-code-scanning-fixer/last-scan.json) continue ;;
+      agents2/021-idle-improvement/time-of-last-review.txt) continue ;;
+      agents2/021-idle-improvement/last-scan.json) continue ;;
     esac
     n=$((n + 1))
   done < <(committer_changed_paths)
@@ -946,7 +958,7 @@ step_enhancement_reviewer() {
       return 0
     fi
     local msg="Run 008: Read the preflight digest first (absolute path): $ctx
-Then follow 008-enhancement-reviewer.md — weekly improvement sweep; create up to 3 FEAT-0-* or NEW-0-* tasks from SIGNAL lines (no bulk doc rewrites). If digest has PAUSE new_backlog, create 0 tasks. Task conventions: TASKS-README.md. Do your job."
+Then follow 008-enhancement-reviewer.md — weekly improvement sweep; create up to 3 FEAT-0-* or NEW-0-* tasks from SIGNAL lines (no bulk doc rewrites). If digest has PAUSE new_backlog, create 0 tasks. Task conventions: TASKS-README.md. Do your job.$(idle_sweep_suffix)"
     run_agent "enhancement reviewer (008)" \
       "true" \
       "008-enhancement-reviewer.md" \
@@ -1170,7 +1182,7 @@ step_console_reviewer() {
     fi
     local msg
     msg="Run 014: Read the preflight digest first (absolute path): $ctx
-Then follow 014-console-reviewer.md — if open console-error issues, stop (dedupe). Else run front/scripts/test-console-clean.mjs with CONSOLE_CLEAN_JSON under tmp/, open at most 3 console-error issues for new fingerprints (body key console-review: <fp>), or stamp CLEAN. Stamp agents2/014-console-reviewer/time-of-last-review.txt. Do your job."
+Then follow 014-console-reviewer.md — if open console-error issues, stop (dedupe). Else run front/scripts/test-console-clean.mjs with CONSOLE_CLEAN_JSON under tmp/, open at most 3 console-error issues for new fingerprints (body key console-review: <fp>), or stamp CLEAN. Stamp agents2/014-console-reviewer/time-of-last-review.txt. Do your job.$(idle_sweep_suffix)"
     run_agent "console reviewer (014)" \
       "true" \
       "014-console-reviewer.md" \
@@ -1248,7 +1260,7 @@ step_code_reviewer() {
     fi
     local msg
     msg="Run 015: Read the preflight digest first (absolute path): $ctx
-Then follow 015-code-reviewer.md — if open code-review issues, stop (dedupe). Else review recent commits/paths in the digest (security, concrete bugs, real duplication). Open at most 2 code-review issues (body key code-review: <fp>) or stamp CLEAN. Think before filing. Stamp agents2/015-code-reviewer/time-of-last-review.txt. Do your job."
+Then follow 015-code-reviewer.md — if open code-review issues, stop (dedupe). Else review recent commits/paths in the digest (security, concrete bugs, real duplication). Open at most 2 code-review issues (body key code-review: <fp>) or stamp CLEAN. Think before filing. Stamp agents2/015-code-reviewer/time-of-last-review.txt. Do your job.$(idle_sweep_suffix)"
     run_agent "code reviewer (015)" \
       "true" \
       "015-code-reviewer.md" \
@@ -1326,7 +1338,7 @@ step_security_police() {
     fi
     local msg
     msg="Run 016: Read the preflight digest first (absolute path): $ctx
-Then follow 016-security-police.md - if open security-police issues, stop (dedupe). Else review hot paths in the digest (tenant IDOR, authz, payments, public surfaces, secrets). Open at most 2 issues (labels security + security-police, body key security-police: <fp>) or stamp CLEAN. No exploit PoCs. Stamp agents2/016-security-police/time-of-last-review.txt. Do your job."
+Then follow 016-security-police.md - if open security-police issues, stop (dedupe). Else review hot paths in the digest (tenant IDOR, authz, payments, public surfaces, secrets). Open at most 2 issues (labels security + security-police, body key security-police: <fp>) or stamp CLEAN. No exploit PoCs. Stamp agents2/016-security-police/time-of-last-review.txt. Do your job.$(idle_sweep_suffix)"
     run_agent "security police (016)" \
       "true" \
       "016-security-police.md" \
@@ -1506,7 +1518,7 @@ step_design_reviewer() {
     fi
     local msg
     msg="Run 018: Read the preflight digest first (absolute path): $ctx
-Then follow 018-design-reviewer.md. Today's surface is ${G018_SURFACE_ID} at ${G018_SURFACE_PATH} (auth=${G018_SURFACE_AUTH}, viewport=${G018_SURFACE_VIEWPORT}). Run front/scripts/test-design-review-surface.mjs with those env vars. File at most 2 design-review issues or stamp CLEAN. Do not create FEAT files. Stamp agents2/018-design-reviewer/time-of-last-review.txt. Do your job."
+Then follow 018-design-reviewer.md. Today's surface is ${G018_SURFACE_ID} at ${G018_SURFACE_PATH} (auth=${G018_SURFACE_AUTH}, viewport=${G018_SURFACE_VIEWPORT}). Run front/scripts/test-design-review-surface.mjs with those env vars. File at most 2 design-review issues or stamp CLEAN. Do not create FEAT files. Stamp agents2/018-design-reviewer/time-of-last-review.txt. Do your job.$(idle_sweep_suffix)"
     run_agent "design reviewer (018)" \
       "true" \
       "018-design-reviewer.md" \
@@ -1599,7 +1611,7 @@ step_code_scanning_fixer() {
     fi
     local msg
     msg="Run 019: Read the preflight digest first (absolute path): $ctx
-Then follow 019-code-scanning-fixer.md. Address ONLY alert #${G019_ALERT_NUMBER} (${G019_ALERT_RULE} / ${G019_ALERT_SEVERITY} at ${G019_ALERT_PATH}). Fix in-tree when clear, or dismiss false positives with reason, or open one code-scanning issue if too large. Cap one alert. Stamp agents2/019-code-scanning-fixer/time-of-last-review.txt. Do your job."
+Then follow 019-code-scanning-fixer.md. Address ONLY alert #${G019_ALERT_NUMBER} (${G019_ALERT_RULE} / ${G019_ALERT_SEVERITY} at ${G019_ALERT_PATH}). Fix in-tree when clear, or dismiss false positives with reason, or open one code-scanning issue if too large. Cap one alert. Stamp agents2/019-code-scanning-fixer/time-of-last-review.txt. Do your job.$(idle_sweep_suffix)"
     run_agent "code-scanning fixer (019)" \
       "true" \
       "019-code-scanning-fixer.md" \
@@ -1871,6 +1883,87 @@ step_feat_stale_reject() {
   POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" bash "$FEAT_STALE_REJECT" || true
 }
 
+# G673_* set by scripts/idle-improvement-preflight.sh
+prepare_673_preflight_context() {
+  local ctx="$1"
+  G673_OK=0
+  G673_RUN=0
+  G673_IDLE=0
+  G673_PICK=""
+  G673_REASON=""
+  G673_QUEUE_BUSY=0
+  G673_INTERVAL_WAIT=0
+  if [[ ! -f "$IDLE_IMPROVE_PREFLIGHT" ]]; then
+    echo "G673 preflight script missing: $IDLE_IMPROVE_PREFLIGHT" >"$ctx"
+    return 0
+  fi
+  POS_REPO_ROOT="$REPO_ROOT" AGENT_GH_REPO="$GH_REPO" AGENT_LOOP_TMP="$AGENT_LOOP_TMP" \
+    bash "$IDLE_IMPROVE_PREFLIGHT" "$ctx" || true
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    case "$line" in
+      G673_OK=*) eval "$line" 2>/dev/null || true ;;
+      G673_RUN=*) eval "$line" 2>/dev/null || true ;;
+      G673_IDLE=*) eval "$line" 2>/dev/null || true ;;
+      G673_PICK=*) eval "$line" 2>/dev/null || true ;;
+      G673_REASON=*) eval "$line" 2>/dev/null || true ;;
+      G673_QUEUE_BUSY=*) eval "$line" 2>/dev/null || true ;;
+      G673_INTERVAL_WAIT=*) eval "$line" 2>/dev/null || true ;;
+    esac
+  done < <(grep -E '^G673_' "$ctx" 2>/dev/null || true)
+}
+
+append_673_stamp() {
+  local pick="$1" reason="$2"
+  local stamp="${SCRIPTDIR}/021-idle-improvement/time-of-last-review.txt"
+  mkdir -p "$(dirname "$stamp")"
+  printf '%s | IDLE | pick=%s | reason=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$pick" "$reason" >>"$stamp"
+}
+
+# When the live queue is empty, wake ONE existing reviewer (008/014/015/016/018/019).
+# Does not invent a parallel research agent. Disable: AGENT_IDLE_IMPROVE=0.
+step_idle_improvement() {
+  echo "-----> idle improvement (021) <----"
+  apply_agent_loop_mode
+  if is_prod_ops_mode; then
+    echo "----- idle improvement (021) (skip: prod-ops)"
+    return 0
+  fi
+  if [[ "${AGENT_IDLE_IMPROVE:-1}" == "0" ]]; then
+    echo "----- idle improvement (021) (skip: AGENT_IDLE_IMPROVE=0)"
+    return 0
+  fi
+  mkdir -p "$AGENT_LOOP_TMP"
+  local ctx="${AGENT_LOOP_TMP}/021-latest-context.txt"
+  prepare_673_preflight_context "$ctx"
+  echo "----- 021 preflight digest: $ctx (run=${G673_RUN:-0} pick=${G673_PICK:-none} reason=${G673_REASON:-})"
+  if [[ "${G673_RUN:-0}" != "1" || -z "${G673_PICK:-}" ]]; then
+    echo "----- idle improvement (021) (skip: ${G673_REASON:-not idle})"
+    return 0
+  fi
+  if ! have_cursor_agent; then
+    echo "----- idle improvement (021) (skip: cursor-agent not on PATH)" >&2
+    return 0
+  fi
+  echo "----- idle improvement (021): waking reviewer ${G673_PICK} (one sweep, existing caps/dedupe)"
+  AGENT_IDLE_SWEEP=1
+  export AGENT_IDLE_SWEEP
+  case "${G673_PICK}" in
+    008) AGENT_ENHANCEMENT_REVIEWER_ALWAYS=1 step_enhancement_reviewer ;;
+    014) AGENT_CONSOLE_REVIEWER_ALWAYS=1 step_console_reviewer ;;
+    015) AGENT_CODE_REVIEWER_ALWAYS=1 step_code_reviewer ;;
+    016) AGENT_SECURITY_POLICE_ALWAYS=1 step_security_police ;;
+    018) AGENT_DESIGN_REVIEWER_ALWAYS=1 step_design_reviewer ;;
+    019) AGENT_CODE_SCANNING_FIXER_ALWAYS=1 step_code_scanning_fixer ;;
+    *)
+      echo "----- idle improvement (021) (skip: unknown pick ${G673_PICK})"
+      unset AGENT_IDLE_SWEEP
+      return 0
+      ;;
+  esac
+  unset AGENT_IDLE_SWEEP
+  append_673_stamp "${G673_PICK}" "ran"
+}
+
 run_full_cycle() {
   echo "$(date)"
   apply_agent_loop_mode
@@ -1930,6 +2023,7 @@ run_full_cycle() {
   run_step "012 feature-coder handoff" step_feature_coder_handoff
   run_step "003 tester" step_tester
   run_step "004 closing reviewer" step_closing_review
+  run_step "021 idle improvement" step_idle_improvement
   run_step "007 committer" step_committer
   run_step "autoshelve prune" step_autoshelve_prune
   run_step "009 daily promote" step_daily_promote
@@ -1953,6 +2047,7 @@ Usage: $(basename "$0") [COMMAND]
     dependabot, dependabot-steward, 017  Dependabot PR steward (rebase + one safe merge/cycle + optional cursor; no issues)
     design-review, design, 018  Daily rotating design review → design-review issues (skip if any open)
     code-scanning, codeql, 019  One Code Scanning alert per cycle (fix / dismiss / track)
+    idle, idle-improve, 021  Idle improvement: wake one existing reviewer when the queue is empty
     feat, feature   Feature coder (FEAT-*.md in agents2/tasks/)
     feat-stale-reject, stale-reject, 006b  Reject waiting FEATs with no human reply ≥ AGENT_FEAT_WAITING_REJECT_DAYS
     coder           Coder (NEW-*.md or WIP-*.md; prompt agents2/002-coder/CODER.md)
@@ -2010,6 +2105,10 @@ Environment:
   AGENT_DESIGN_REVIEWER_ALWAYS     If 1, always invoke 018 cursor-agent (still skips when open design-review issues).
   AGENT_018_SKIP_PREFLIGHT         If 1, always invoke 018 (legacy always-run; still respects open-issue skip).
   AGENT_018_ALLOW_WITH_OPEN        If 1, allow 018 even when open design-review issues exist.
+  AGENT_IDLE_IMPROVE               If 0, skip 021 idle improvement (default: 1).
+  AGENT_IDLE_IMPROVE_INTERVAL_HOURS  Min hours between idle sweeps (default: 6).
+  AGENT_IDLE_REVIEWER_MIN_HOURS    Min hours since a candidate reviewer's stamp (default: 24).
+  AGENT_IDLE_SKIP_RECENT_MINUTES   Skip idle if a candidate stamped this recently (default: 30).
   AGENT_CODE_SCANNING_FIXER        If 0, skip 019 entirely (default: 1).
   AGENT_CODE_SCANNING_FIXER_ALWAYS If 1, always invoke 019 when open alerts exist (still respects open-issue skip).
   AGENT_019_SKIP_PREFLIGHT         If 1, always invoke 019 (still respects open-issue skip).
@@ -2041,7 +2140,7 @@ Docker / app stack: start separately from repo root with ./run.sh -dev
 
 Git: FEAT/NEW-WIP/tester/closing/committer run scripts/git-sync-development.sh only when that step has work (queue or uncommitted changes). 001 syncs when its gate opens.
 
-Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 016-security-police.md, 017-dependabot-steward.md, 018-design-reviewer.md, 019-code-scanning-fixer.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
+Prompt files in this directory (agents2/): 001-gh-reviewer.md, 005-marketing-repos-reviewer.md, 008-enhancement-reviewer.md, 011-upstream-monitor.md, 013-weekly-blog.md, 014-console-reviewer.md, 015-code-reviewer.md, 016-security-police.md, 017-dependabot-steward.md, 018-design-reviewer.md, 019-code-scanning-fixer.md, 010-feature-coder.md, 012-feature-coder-handoff.md (runs after coder when WIP-*.md exists), 020-test.md, 030-closing-reviewer.md, 040-committer.md; idle sweep 021 reuses those reviewers (no separate research prompt). Task naming: TASKS-README.md. Main coder (NEW/WIP): 002-coder/CODER.md. See docs/agent-loop.md.
 EOF
 }
 
@@ -2062,6 +2161,7 @@ if [[ -n "${1:-}" ]]; then
     dependabot | dependabot-steward | 017) step_dependabot_steward ;;
     design-review | design | 018) step_design_reviewer ;;
     code-scanning | codeql | 019) step_code_scanning_fixer ;;
+    idle | idle-improve | 021) step_idle_improvement ;;
     feat | feature) step_feat ;;
     feat-stale-reject | stale-reject | 006b) step_feat_stale_reject ;;
     coder) step_coder ;;

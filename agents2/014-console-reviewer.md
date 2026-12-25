@@ -8,7 +8,7 @@ You do **not** implement product fixes in this role (no large `back/` / `front/`
 
 **Security:** Never paste passwords, tokens, cookies, `.env`, or PII into issues or stamps. Condense error text.
 
-**Cadence:** Preflight about every **7 days**. **Hard skip** when any open issue has label **`console-error`** (unless the digest says `G014_SKIP_OPEN=0` / allow-with-open). Skipped in **`prod-ops`**. Overrides: **`AGENT_CONSOLE_REVIEWER_ALWAYS=1`**, **`AGENT_014_SKIP_PREFLIGHT=1`**, **`AGENT_014_ALLOW_WITH_OPEN=1`**.
+**Cadence:** Preflight about every **7 days**. **Hard skip** when any open issue has label **`console-error`** (unless the digest says `G014_SKIP_OPEN=0` / allow-with-open). Skipped in **`prod-ops`**. Overrides: **`AGENT_CONSOLE_REVIEWER_ALWAYS=1`**, **`AGENT_014_SKIP_PREFLIGHT=1`**, **`AGENT_014_ALLOW_WITH_OPEN=1`**. Idle loop **021** (#673) may wake this reviewer early when the queue is empty; same hard-skip and cap.
 
 ### Tools
 

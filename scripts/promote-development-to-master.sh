@@ -171,6 +171,8 @@ dirty_blockers() {
       agents2/018-design-reviewer/last-scan.json) ;;
       agents2/019-code-scanning-fixer/time-of-last-review.txt) ;;
       agents2/019-code-scanning-fixer/last-scan.json) ;;
+      agents2/021-idle-improvement/time-of-last-review.txt) ;;
+      agents2/021-idle-improvement/last-scan.json) ;;
       *) echo "$f" ;;
     esac
   done < <({
@@ -209,6 +211,8 @@ STAMP_PATHS=(
   agents2/018-design-reviewer/last-scan.json
   agents2/019-code-scanning-fixer/time-of-last-review.txt
   agents2/019-code-scanning-fixer/last-scan.json
+  agents2/021-idle-improvement/time-of-last-review.txt
+  agents2/021-idle-improvement/last-scan.json
 )
 STASHED_STAMPS=0
 
