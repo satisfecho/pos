@@ -58,3 +58,32 @@ Optional live check with a 2FA staff account: password login, call `/api/users/m
 ### Pass/fail
 - **PASS** if the pytest and `ws-bridge/test_jwt_access.py` commands succeed, the landing page returns 200, pending tokens cannot use privileged staff/platform routes, and OTP completion still logs in.
 - **FAIL** if a pending token authenticates any staff/platform session path or the staff WebSocket, or if OTP completion is broken.
+
+## Test report
+
+1. **Date/time (UTC):** start `2026-12-26T22:29:01Z`, end `2026-12-26T22:29:47Z`. Log window: `pos-back` / `pos-ws-bridge` from `2026-12-26T22:18:00Z` through end of verification.
+2. **Environment:** amvara3 Docker (`docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`), `BASE_URL=http://127.0.0.1:14202`, branch `development`. Pytest inside `pos-back`. JWT unit tests on host `python3 ws-bridge/test_jwt_access.py`.
+3. **What was tested:** Password login with TOTP still issues a pending token; pending tokens do not authenticate staff/platform privileged routes or `/ws-token`; `GET /users/me` treats pending as anonymous; OTP completion still issues a working access session; customer MFA isolation; staff WebSocket JWT type check; docs isolation wording; landing HTTP 200.
+4. **Results:**
+   - Pytest isolation + related OTP/MFA suites: **PASS** — `24 passed, 2 warnings in 14.04s` (`test_otp_pending_token_isolation.py`, `test_otp_recovery_codes.py`, `test_require_staff_otp.py`, `test_customer_mfa.py`).
+   - Pending token cannot use privileged staff/platform routes: **PASS** — isolation cases cover staff `/users/me/otp/status`, `/ws-token`, `/tenant/settings` (401); `/users/me` 200 with JSON `null`; platform `/platform/me` 401 until OTP completes.
+   - OTP completion still logs in: **PASS** — staff and platform `POST /token/otp` then authenticated profile/status calls succeed.
+   - Customer MFA isolation unchanged: **PASS** — staff pending rejected on `/customer/me`; customer pending rejected on staff and customer routes (`test_customer_mfa.py` in the same run).
+   - Staff WebSocket JWT rejects non-access types: **PASS** — `python3 ws-bridge/test_jwt_access.py` ran 2 tests, OK. Running `pos-ws-bridge` image includes `payload_is_completed_staff_access` and rejects non-completed types in `validate_jwt_token`.
+   - Landing page: **PASS** — `curl` `http://127.0.0.1:14202/` returned `200`. `/api/health` returned `{"status":"ok"}`.
+   - Docs gate: **PASS** — `docs/SECURITY-REVIEW.md`, `docs/0101-enforce-staff-2fa.md`, and `docs/0122-customer-portal-mfa.md` describe pending-token isolation without advisory repro text. No handbook/screenshot updates required.
+   - Optional live 2FA staff check: **N/A** — no dedicated 2FA staff account was used; pytest covers the same HTTP isolation and OTP completion path.
+   - `ws-bridge` startup after rebuild: **PASS** — container started `2026-12-26T22:18:03Z`; logs show application startup complete and `/health` 200. Health JSON reports `status: degraded` because `secret_key_is_placeholder` is true (documented local/dev warning; HTTP stays 200). Type-isolation unit tests still passed.
+5. **Overall:** **PASS**
+6. **Delivery:** **complete**
+7. **Product owner feedback:** Staff and platform TOTP login still asks for the second factor, and the short-lived pending token no longer acts as a finished session on APIs or the staff WebSocket. Completing OTP still signs the user in, and customer MFA isolation is unchanged. Docs describe the new isolation clearly for operators.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/`
+   2. `http://127.0.0.1:14202/api/health`
+9. **Relevant log excerpts:**
+   - pytest: `24 passed, 2 warnings in 14.04s`
+   - `python3 ws-bridge/test_jwt_access.py`: `Ran 2 tests in 0.000s` / `OK`
+   - landing: `200`
+   - `pos-ws-bridge` startup: `Application startup complete.` / `Uvicorn running on http://0.0.0.0:8021`
+   - `pos-back`: `GET /health HTTP/1.1" 200 OK` during the verification window; later reloads completed `Application startup complete.`
+
