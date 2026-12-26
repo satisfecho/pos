@@ -8,8 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.154] - 2026-12-26
+
 ### Added
 
+- **Weekly features roundup (26 Dec 2026):** Public `/news` post covering merged guest bills, signup congratulations mail, QR menu links, and the mobile landing paste field. Index and sitemap updated for the new slug.
 - **Idle improvement when the agent loop is quiet (#673):** When no product work is queued, the loop can wake one existing reviewer (enhancement, console, code, security, design, or code scanning) so unused time can still find real bugs, docs drift, or alerts. Existing skip rules and caps stay in place, and the loop does not invent busywork to raise host load.
 
 ### Changed
