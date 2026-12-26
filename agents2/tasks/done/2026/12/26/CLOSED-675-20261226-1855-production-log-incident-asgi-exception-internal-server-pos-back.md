@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #675 auto-filed a severe `asgi-exception+internal-server` fingerprint for `pos-back`; investigation found no standing ASGI/500 on accessible hosts, so this was a false re-file.
+- **What was done:** Shared-dev `pos-back` 6h/24h counts stayed at 0; production public health and historically fragile combine-open-orders / password-reset paths were not 500; existing lookback, cooldown, and ASGI-family guards were left in place. No `back/` or `front/` change.
+- **What was tested:** Tester PASS — cooldown/lookback scripts, 6h ASGI/ISE counts 0, shared-dev and production `/api/health` 200, related pytest green, escalate skip on a clean digest. Filing-host Docker logs were unreachable (SSH publickey denied); that is not a FAIL per the testing instructions.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. False re-file; no product handler regression.
+- **Closed at (UTC):** 2026-12-26 19:23
+---
+
 # Production log incident: asgi-exception+internal-server (pos-back)
 
 ## GitHub Issues
