@@ -1119,6 +1119,8 @@ export interface PrintBridgeStatus {
   update_available?: boolean;
   update_url?: string | null;
   docs_url?: string | null;
+  /** Kitchen/bar ticket layout: classic (default) or compact (#674). */
+  kitchen_ticket_layout?: 'classic' | 'compact' | string | null;
 }
 
 export interface PrintJob {
@@ -2621,6 +2623,8 @@ export interface TenantSettings {
    * Default on (#650). Kitchen tickets stay unmerged.
    */
   receipt_merge_identical_items?: boolean | null;
+  /** Kitchen/bar tickets: classic (default, long header) or compact (#674). */
+  kitchen_ticket_layout?: 'classic' | 'compact' | string | null;
   /** Floor dish-ready alerts when kitchen marks ready (#496). Default on. */
   dish_ready_alert_enabled?: boolean | null;
   /** Sound preset: chime | bell | double */

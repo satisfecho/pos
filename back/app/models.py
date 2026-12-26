@@ -373,6 +373,8 @@ class Tenant(SQLModel, table=True):
     thermal_print_protocol: str = Field(default="escpos", max_length=16)
     # Guest bills/receipts: merge identical lines (same product, unit price, notes). Default on (#650).
     receipt_merge_identical_items: bool = Field(default=True)
+    # Kitchen/bar tickets: classic (default, long header) | compact (#674)
+    kitchen_ticket_layout: str = Field(default="classic", max_length=16)
 
     # Tenant MCP server (#494): off by default; keys managed in Settings → Integrations → MCP
     mcp_enabled: bool = Field(default=False)
@@ -2815,6 +2817,8 @@ class TenantUpdate(SQLModel):
     thermal_print_protocol: str | None = Field(default=None, max_length=16)
     # Guest bills/receipts: merge identical printed lines (#650)
     receipt_merge_identical_items: bool | None = None
+    # Kitchen/bar tickets: classic | compact (#674)
+    kitchen_ticket_layout: str | None = Field(default=None, max_length=16)
 
     # Tenant MCP (#494)
     mcp_enabled: bool | None = None

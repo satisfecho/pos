@@ -4,6 +4,10 @@
 - **Issue:** https://github.com/satisfecho/pos/issues/674
 - **674**
 
+## Status
+- **UNTESTED** - optional compact kitchen-ticket layout shipped; classic remains the default.
+- **Delivery:** complete
+
 ## Problem / goal
 Busy kitchen and bar stations need a shorter printed ticket. Today the classic kitchen slip repeats a long header (business name, address, tax bits, title, order number, table, customer, printed time) before the item lines. That is fine as the default, but it wastes paper and time when a station is printing many tickets.
 
@@ -25,3 +29,29 @@ Useful docs (current behaviour, not a design lock): `docs/0070-hardware-printing
 - Update `docs/0070-hardware-printing.md` (and kitchen/print notes if needed). If staff UI copy or print behaviour is user-visible, update the handbook `front/public/manual-usuario/`.
 - After front changes, confirm `pos-front` logs show a clean bundle. Smoke landing via HAProxy.
 - Do not paste secrets, PII, or upstream source into commits or the task file.
+
+## Testing instructions
+
+**Delivery:** complete
+
+Default remains **classic**. Compact is opt-in under **Settings → Printing → Kitchen ticket layout**.
+
+1. Backend (Docker):
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_print_kitchen_compact.py /app/tests/test_print_jobs.py /app/tests/test_print_merge_identical.py /app/tests/test_print_agent_escpos.py -q
+   ```
+   Expect classic kitchen payload to keep the long header (`Order #`, customer, business/tax when set). After `kitchen_ticket_layout=compact`, kitchen/bar jobs (including Settings test kitchen/bar) must be shorter and still include station, time, table or Takeaway/Delivery, items, and a short order number. Receipt jobs stay on the classic receipt layout. Kitchen lines stay unmerged; `skip_kitchen` items stay off kitchen tickets. Compact lines clip to 32 columns on 58 mm.
+2. Confirm migration `20261226190000_tenant_kitchen_ticket_layout.sql` is applied and `GET /tenant/settings` returns `kitchen_ticket_layout` (`classic` by default). Invalid values return 400.
+3. Front bundle: `docker logs --since 10m pos-front` must show **Application bundle generation complete** and no `TS` / `NG` compile errors for this change.
+4. Landing smoke: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:14202/` (amvara3) or the local HAProxy port must return **200**.
+5. Staff UI: log in, open **Settings → Printing**. Confirm **Kitchen ticket layout** defaults to **Classic**. Switch to **Compact**, save, enqueue a kitchen test or Orders kitchen print. Browser fallback (agent offline) must follow the same setting. Guest bill / Factura / receipt prints stay unchanged. Restore Classic on the demo tenant after the check if you changed it.
+6. Docs / handbook (fail if missing or still describing only the long kitchen header):
+   - `docs/0070-hardware-printing.md` (Compact kitchen tickets #674)
+   - `docs/0015-kitchen-display.md`
+   - `docs/screenshots/settings-printing.png`
+   - `docs/screenshots/README.md`
+   - `front/public/manual-usuario/content/en.html`
+   - `front/public/manual-usuario/content/es.html`
+   - `front/public/manual-usuario/img/settings-printing.png`
+7. Thermal compact rendering needs LAN print agent **1.4.0**. Settings shows the update banner when a registered agent still reports an older version.
+8. i18n: new `SETTINGS.KITCHEN_TICKET_LAYOUT*` keys exist in all `front/public/i18n/*.json`. `ar.json` still lags `en.json` on older unrelated keys; do not fail this task for that pre-existing gap.

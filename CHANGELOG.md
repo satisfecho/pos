@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.155] - 2026-12-26
+
+### Added
+
+- **Optional compact kitchen tickets (#674):** Settings → Printing can switch kitchen and bar slips from the classic long header to a short layout: station, time, table or order type, items, and a short order number. Classic stays the default. Guest bills, Factura, and receipts are unchanged. Thermal compact slips need print agent 1.4.0.
+
 ## [2.3.154] - 2026-12-26
 
 ### Added

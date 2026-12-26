@@ -94,7 +94,7 @@ python scripts\print-agent\print_agent.py
 
 3. On start, the agent prints the resolved **kitchen**, **bar**, and **receipt** targets (host:port and which env var was used). Confirm those match your LAN printers.
 4. Confirm **online** in Settings → Printing (`last_seen` within ~60s). The agent heartbeat also reports hosts / model probe into the agent list.
-5. In Settings → Printing, set **thermal paper width** (58 mm = 32 columns, 80 mm = 48 columns). Use **Test kitchen / bar / receipt** to enqueue sample jobs (`POST /print-jobs/test`).
+5. In Settings → Printing, set **thermal paper width** (58 mm = 32 columns, 80 mm = 48 columns) and optional **Kitchen ticket layout** (Classic default, or Compact). Use **Test kitchen / bar / receipt** to enqueue sample jobs (`POST /print-jobs/test`).
 6. From Orders, **Print invoice / Factura** always opens the **browser** HTML invoice (`window.print()`). If an agent is online, a thermal **receipt** job may also enqueue (#529). Kitchen tickets prefer the agent; if the agent is offline, kitchen falls back to `window.print()` with a bridge-offline warning.
 7. If the invoice popup is blocked, the UI shows a clear toast (`ORDERS.PRINT_POPUP_BLOCKED`).
 
@@ -130,6 +130,19 @@ Guest-facing bills and receipts can print identical lines as **one row** with su
 | `false` | Print each order line separately (legacy layout) |
 
 Configure under **Settings → Printing**. Stored order items, tax, and payable totals stay based on the **unmerged** lines. **Kitchen** `job_type` tickets and the browser kitchen fallback keep original line order and do not merge.
+
+### Compact kitchen tickets (#674)
+
+Busy kitchen and bar stations can print a shorter slip. **Classic** remains the default.
+
+| Setting | Behaviour |
+|---------|-----------|
+| `kitchen_ticket_layout=classic` (default) | Long header: business name, address, tax bits, title, order number, table, customer, printed time, then items |
+| `compact` | Station, time, table or order type (dine-in table vs Takeaway / Delivery), item lines, and a short order number. Drops the repeated business/tax header |
+
+Configure under **Settings → Printing → Kitchen ticket layout**. The same choice applies to LAN-agent kitchen and bar jobs (including Settings test kitchen/bar prints) and to the Orders browser kitchen fallback when the agent is offline. Guest bills, Factura, and thermal **receipt** jobs keep their current layouts. Kitchen lines stay unmerged. Ready-made items that skip kitchen tickets stay skipped. Compact lines clip to the tenant paper width (58 mm = 32 columns, 80 mm = 48 columns). Thermal compact rendering needs print agent **1.4.0** or newer (`kitchen_layout` on the job payload). Restart the agent after updating the script.
+
+![Settings → Printing with kitchen ticket layout](screenshots/settings-printing.png)
 
 ### Printed date/time
 

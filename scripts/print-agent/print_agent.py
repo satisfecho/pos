@@ -48,7 +48,7 @@ ESC = b"\x1b"
 GS = b"\x1d"
 
 # Keep in sync with back/app/print_agent_version.py EXPECTED_PRINT_AGENT_VERSION.
-AGENT_VERSION = "1.3.0"
+AGENT_VERSION = "1.4.0"
 
 DOCS_URL = (
     "https://github.com/satisfecho/pos/blob/development/docs/0070-hardware-printing.md"
@@ -242,6 +242,36 @@ def _payload_text_lines(payload: dict) -> list[str]:
     total_cents = int(payload.get("total_cents") or 0)
     disclaimer = (payload.get("precuenta_disclaimer") or "").strip()
     sep = "-" * width
+    title_u = title.upper()
+    is_receipt = title_u == "RECEIPT" or title_u.endswith("RECEIPT TEST")
+    layout = str(payload.get("kitchen_layout") or "").strip().lower()
+    if layout == "compact" and not is_receipt:
+        station = (payload.get("station_label") or title or "KITCHEN").strip() or "KITCHEN"
+        time_s = printed_at
+        if len(printed_at) >= 16 and printed_at[10] == " " and printed_at[13] == ":":
+            time_s = printed_at[11:16]
+        elif len(printed_at) >= 5 and printed_at[2] == ":":
+            time_s = printed_at[:5]
+        place = (payload.get("place_label") or table_name or "-").strip() or "-"
+        short = (payload.get("short_order") or "").strip()
+        if not short:
+            short = f"#{order_id}" if order_id is not None else "#TEST"
+        out = [
+            station[:width],
+            f"{time_s}  {place}  {short}"[:width],
+        ]
+        for ln in lines:
+            if not isinstance(ln, dict):
+                continue
+            qty = int(ln.get("quantity") or 1)
+            name = str(ln.get("name") or "Item")
+            out.append(f"{qty}x {name}"[:width])
+            notes = (ln.get("notes") or "").strip()
+            if notes:
+                out.append(f"  {notes}"[:width])
+        out.append(short[:width])
+        out.append("")
+        return out
     out: list[str] = []
     if business:
         out.append(business[:width])
@@ -260,8 +290,6 @@ def _payload_text_lines(payload: dict) -> list[str]:
     out.append(f"Customer: {customer}")
     out.append(f"Printed: {printed_at}"[:width])
     out.append(sep)
-    title_u = title.upper()
-    is_receipt = title_u == "RECEIPT" or title_u.endswith("RECEIPT TEST")
     for ln in lines:
         if not isinstance(ln, dict):
             continue
@@ -353,7 +381,11 @@ def render_payload_escpos(payload: dict) -> bytes:
     title = (payload.get("title") or "RECEIPT").strip() or "RECEIPT"
     lines_text = _payload_text_lines(payload)
     # Rebuild with emphasis on business + title + total using ESC/POS.
-    business = (payload.get("business_name") or "").strip()
+    layout = str(payload.get("kitchen_layout") or "").strip().lower()
+    title_u = title.upper()
+    is_receipt_title = title_u == "RECEIPT" or title_u.endswith("RECEIPT TEST")
+    compact_kitchen = layout == "compact" and not is_receipt_title
+    business = "" if compact_kitchen else (payload.get("business_name") or "").strip()
     out = bytearray()
     _escpos_init(out)
 

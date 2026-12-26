@@ -71,6 +71,103 @@ def receipt_merge_identical_enabled(tenant: models.Tenant | None) -> bool:
     return bool(val)
 
 
+KITCHEN_TICKET_LAYOUTS = frozenset({"classic", "compact"})
+_TAKE_AWAY_TABLE_NAMES = frozenset({"take away", "home ordering", "takeaway", "take-away"})
+
+
+def normalize_kitchen_ticket_layout(raw: str | None) -> str:
+    layout = (raw or "classic").strip().lower()
+    return layout if layout in KITCHEN_TICKET_LAYOUTS else "classic"
+
+
+def kitchen_ticket_layout_is_compact(tenant: models.Tenant | None) -> bool:
+    if tenant is None:
+        return False
+    return normalize_kitchen_ticket_layout(getattr(tenant, "kitchen_ticket_layout", None)) == "compact"
+
+
+def kitchen_station_label(printer_role: str | None, *, test: bool = False) -> str:
+    role = (printer_role or "kitchen").strip().lower()
+    if role == "bar":
+        return "BAR TEST" if test else "BAR"
+    return "KITCHEN TEST" if test else "KITCHEN"
+
+
+def short_kitchen_order_number(order_id: int | None) -> str:
+    if order_id is None:
+        return "#TEST"
+    return f"#{int(order_id)}"
+
+
+def compact_kitchen_time(printed_at: str | None) -> str:
+    """HH:MM from a Printed stamp, else the stamp itself."""
+    raw = (printed_at or "").strip()
+    if len(raw) >= 16 and raw[10] == " " and raw[13] == ":":
+        return raw[11:16]
+    if len(raw) >= 5 and raw[2] == ":":
+        return raw[:5]
+    return raw or "-"
+
+
+def kitchen_place_label(
+    session: Session,
+    order: models.Order,
+    table_name: str | None,
+) -> str:
+    """Dine-in table name, or Takeaway / Delivery for off-table orders."""
+    ch = getattr(order, "order_channel", None)
+    ch_val = ch.value if isinstance(ch, models.OrderChannel) else (ch or "")
+    if ch_val in (
+        models.OrderChannel.satisfecho_delivery.value,
+        models.OrderChannel.marketplace.value,
+    ):
+        return "Delivery"
+    table = None
+    if order.table_id is not None:
+        table = session.get(models.Table, order.table_id)
+    name = ((table.name if table else None) or table_name or "").strip()
+    if name.lower() in _TAKE_AWAY_TABLE_NAMES or not name:
+        return "Takeaway"
+    return name
+
+
+def _clip_thermal(text: str, width: int) -> str:
+    raw = (text or "").replace("\n", " ").strip()
+    if width <= 0:
+        return raw
+    return raw[:width]
+
+
+def build_compact_kitchen_plain_lines(
+    *,
+    station: str,
+    printed_at: str | None,
+    place: str,
+    short_order: str,
+    lines: list[dict[str, Any]],
+    width: int,
+) -> list[str]:
+    """Short kitchen/bar slip: station, time, table or order type, items, short order number."""
+    time_s = compact_kitchen_time(printed_at)
+    place_s = (place or "-").strip() or "-"
+    short_s = (short_order or "").strip() or "#-"
+    meta = f"{time_s}  {place_s}  {short_s}"
+    out = [
+        _clip_thermal(station or "KITCHEN", width),
+        _clip_thermal(meta, width),
+    ]
+    for line in lines:
+        qty = int(line.get("quantity") or 1)
+        name = str(line.get("name") or "Item")
+        out.append(_clip_thermal(f"{qty}x {name}", width))
+        notes = str(line.get("notes") or "").strip()
+        if notes:
+            out.append(_clip_thermal(f"  {notes}", width))
+    out.append(_clip_thermal(short_s, width))
+    out.append("")
+    return out
+
+
 def receipt_item_notes(item: models.OrderItem) -> str | None:
     """Printed notes for a receipt/kitchen line (customization + modifiers)."""
     note_bits: list[str] = []
@@ -364,7 +461,15 @@ def tenant_bridge_status(session: Session, tenant_id: int) -> dict[str, Any]:
         "update_available": bool(ver["update_available"]),
         "update_url": ver["update_url"],
         "docs_url": ver["docs_url"],
+        "kitchen_ticket_layout": tenant_kitchen_ticket_layout(session, tenant_id),
     }
+
+
+def tenant_kitchen_ticket_layout(session: Session, tenant_id: int) -> str:
+    tenant = session.get(models.Tenant, tenant_id)
+    return normalize_kitchen_ticket_layout(
+        getattr(tenant, "kitchen_ticket_layout", None) if tenant else None
+    )
 
 
 def _default_role(job_type: str) -> str:
@@ -410,7 +515,13 @@ def _order_total_cents(
     return order_due_cents(session, order, include_tip=True)
 
 
-def _build_order_payload(session: Session, order: models.Order, job_type: str) -> dict[str, Any]:
+def _build_order_payload(
+    session: Session,
+    order: models.Order,
+    job_type: str,
+    *,
+    printer_role: str | None = None,
+) -> dict[str, Any]:
     items = list(
         session.exec(
             select(models.OrderItem).where(models.OrderItem.order_id == order.id)
@@ -464,36 +575,51 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
         tax_bits.append(f"Tax ID: {tenant.tax_id.strip()}")
     if tenant and (getattr(tenant, "cif", None) or "").strip():
         tax_bits.append(f"CIF: {str(tenant.cif).strip()}")
-    plain_lines: list[str] = []
-    if business_name:
-        plain_lines.append(business_name)
-    if business_address:
-        plain_lines.append(business_address)
-    if tax_bits:
-        plain_lines.append(" | ".join(tax_bits))
-    if plain_lines:
-        plain_lines.append(sep)
     printed_at = format_printed_at(tenant)
-    plain_lines.extend(
-        [
-            title,
-            f"Order #{order.id}",
-            f"Table: {table_name or '-'}",
-            f"Customer: {order.customer_name or '-'}",
-            f"Printed: {printed_at}",
-            sep,
-        ]
-    )
-    for line in lines:
-        qty = int(line.get("quantity") or 1)
-        unit = int(line.get("price_cents") or 0)
-        qty_name = f"{qty}x {line['name']}"
-        if job_type == "receipt":
-            plain_lines.append(_pad_columns(qty_name, _fmt_money(qty * unit), width))
-        else:
-            plain_lines.append(qty_name)
-        if line.get("notes"):
-            plain_lines.append(f"  {line['notes']}")
+    compact = job_type == "kitchen" and kitchen_ticket_layout_is_compact(tenant)
+    station = kitchen_station_label(printer_role or _default_role(job_type))
+    place = kitchen_place_label(session, order, table_name)
+    short_order = short_kitchen_order_number(order.id)
+    plain_lines: list[str] = []
+    if compact:
+        title = station
+        plain_lines = build_compact_kitchen_plain_lines(
+            station=station,
+            printed_at=printed_at,
+            place=place,
+            short_order=short_order,
+            lines=lines,
+            width=width,
+        )
+    else:
+        if business_name:
+            plain_lines.append(business_name)
+        if business_address:
+            plain_lines.append(business_address)
+        if tax_bits:
+            plain_lines.append(" | ".join(tax_bits))
+        if plain_lines:
+            plain_lines.append(sep)
+        plain_lines.extend(
+            [
+                title,
+                f"Order #{order.id}",
+                f"Table: {table_name or '-'}",
+                f"Customer: {order.customer_name or '-'}",
+                f"Printed: {printed_at}",
+                sep,
+            ]
+        )
+        for line in lines:
+            qty = int(line.get("quantity") or 1)
+            unit = int(line.get("price_cents") or 0)
+            qty_name = f"{qty}x {line['name']}"
+            if job_type == "receipt":
+                plain_lines.append(_pad_columns(qty_name, _fmt_money(qty * unit), width))
+            else:
+                plain_lines.append(qty_name)
+            if line.get("notes"):
+                plain_lines.append(f"  {line['notes']}")
     if job_type == "receipt":
         plain_lines.append(sep)
         plain_lines.append(_pad_columns("TOTAL", _fmt_money(total_cents), width))
@@ -519,21 +645,26 @@ def _build_order_payload(session: Session, order: models.Order, job_type: str) -
             plain_lines.append(precuenta_disclaimer_text(tenant))
     else:
         tse_fields = None
-    plain_lines.append("")
+    if not compact:
+        plain_lines.append("")
     out: dict[str, Any] = {
         "title": title,
         "order_id": order.id,
-        "table_name": table_name,
-        "customer_name": order.customer_name,
-        "business_name": business_name or None,
-        "business_address": business_address or None,
-        "tax_line": " | ".join(tax_bits) if tax_bits else None,
+        "table_name": place if compact else table_name,
+        "customer_name": None if compact else order.customer_name,
+        "business_name": None if compact else (business_name or None),
+        "business_address": None if compact else (business_address or None),
+        "tax_line": None if compact else (" | ".join(tax_bits) if tax_bits else None),
         "total_cents": total_cents,
         "lines": lines,
         "plain_text": "\n".join(plain_lines),
         "paper_mm": paper_mm,
         "paper_columns": width,
         "printed_at": printed_at,
+        "kitchen_layout": "compact" if compact else "classic",
+        "station_label": station if job_type == "kitchen" else None,
+        "place_label": place if job_type == "kitchen" else None,
+        "short_order": short_order if job_type == "kitchen" else None,
     }
     if job_type == "receipt" and tse_fields:
         out["tse"] = tse_fields
@@ -555,7 +686,7 @@ def format_printed_at(tenant: models.Tenant | None = None) -> str:
 
 
 def _inject_paper_settings(
-    session: Session, tenant_id: int, body: dict[str, Any]
+    session: Session, tenant_id: int, body: dict[str, Any], *, job_type: str | None = None
 ) -> dict[str, Any]:
     tenant = session.get(models.Tenant, tenant_id)
     paper_mm = normalize_thermal_paper_mm(
@@ -568,10 +699,25 @@ def _inject_paper_settings(
     body.setdefault("paper_mm", paper_mm)
     body.setdefault("paper_columns", thermal_paper_columns(paper_mm))
     body.setdefault("print_protocol", protocol)
+    layout = normalize_kitchen_ticket_layout(
+        body.get("kitchen_layout")
+        if body.get("kitchen_layout") is not None
+        else (getattr(tenant, "kitchen_ticket_layout", None) if tenant else None)
+    )
+    if (job_type or "").strip().lower() == "kitchen":
+        body["kitchen_layout"] = layout
     # Always stamp enqueue time so reprints/tests show when the slip was made.
     body["printed_at"] = printed_at
+    compact_kitchen = (
+        (job_type or "").strip().lower() == "kitchen" and layout == "compact"
+    )
     plain = body.get("plain_text")
-    if isinstance(plain, str) and plain.strip() and "Printed:" not in plain:
+    if (
+        not compact_kitchen
+        and isinstance(plain, str)
+        and plain.strip()
+        and "Printed:" not in plain
+    ):
         # Insert after first non-empty block of header lines when possible.
         parts = plain.replace("\r\n", "\n").split("\n")
         insert_at = 0
@@ -609,9 +755,14 @@ def create_job(
         if order is None or order.tenant_id != tenant_id:
             raise HTTPException(status_code=404, detail="Order not found")
 
+    role = (printer_role or "").strip().lower() or _default_role(jt)
+    if role not in PRINTER_ROLES:
+        # Allow custom station names later; keep common roles validated lightly.
+        role = role[:32] or _default_role(jt)
+
     body = dict(payload or {})
     if order is not None and not body.get("plain_text"):
-        built = _build_order_payload(session, order, jt)
+        built = _build_order_payload(session, order, jt, printer_role=role)
         for k, v in built.items():
             body.setdefault(k, v)
 
@@ -640,11 +791,7 @@ def create_job(
             ),
         )
 
-    _inject_paper_settings(session, tenant_id, body)
-    role = (printer_role or "").strip().lower() or _default_role(jt)
-    if role not in PRINTER_ROLES:
-        # Allow custom station names later; keep common roles validated lightly.
-        role = role[:32] or _default_role(jt)
+    _inject_paper_settings(session, tenant_id, body, job_type=jt)
     job = models.PrintJob(
         tenant_id=tenant_id,
         job_type=jt,
@@ -689,25 +836,41 @@ def create_test_job(
     total = sum(int(ln["quantity"]) * int(ln["price_cents"]) for ln in lines)
     sep = "-" * width
     printed_at = format_printed_at(tenant)
-    plain = "\n".join(
-        [
-            business,
-            title,
-            f"Paper: {paper_mm} mm ({width} cols)",
-            f"Printed: {printed_at}",
-            sep,
-            "1x Test item A",
-            "2x Test item B",
-            sep,
-            _pad_columns("TOTAL", _fmt_money(total), width) if role == "receipt" else "END TEST",
-            "",
-        ]
-    )
+    compact = jt == "kitchen" and kitchen_ticket_layout_is_compact(tenant)
+    station = kitchen_station_label(role, test=True)
+    short_order = short_kitchen_order_number(None)
+    if compact:
+        title = station
+        plain = "\n".join(
+            build_compact_kitchen_plain_lines(
+                station=station,
+                printed_at=printed_at,
+                place="TEST",
+                short_order=short_order,
+                lines=lines,
+                width=width,
+            )
+        )
+    else:
+        plain = "\n".join(
+            [
+                business,
+                title,
+                f"Paper: {paper_mm} mm ({width} cols)",
+                f"Printed: {printed_at}",
+                sep,
+                "1x Test item A",
+                "2x Test item B",
+                sep,
+                _pad_columns("TOTAL", _fmt_money(total), width) if role == "receipt" else "END TEST",
+                "",
+            ]
+        )
     payload: dict[str, Any] = {
         "title": title,
-        "business_name": business,
+        "business_name": None if compact else business,
         "table_name": "TEST",
-        "customer_name": "Print test",
+        "customer_name": None if compact else "Print test",
         "order_id": None,
         "lines": lines,
         "total_cents": total,
@@ -715,6 +878,10 @@ def create_test_job(
         "paper_mm": paper_mm,
         "paper_columns": width,
         "printed_at": printed_at,
+        "kitchen_layout": "compact" if compact else "classic",
+        "station_label": station if jt == "kitchen" else None,
+        "place_label": "TEST" if jt == "kitchen" else None,
+        "short_order": short_order if jt == "kitchen" else None,
         "is_test_print": True,
     }
     return create_job(

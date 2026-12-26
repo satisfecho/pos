@@ -2,7 +2,7 @@
 
 **Status:** Shipped / current (reviewed 2026-07-26). Same component powers `/kitchen` and `/bar`.
 
-The **kitchen display** is a dedicated full-screen view for the kitchen: large, readable order cards with auto-refresh and optional sound on new orders.
+The **kitchen display** is a dedicated full-screen view for the kitchen: large, readable order cards with auto-refresh and optional sound on new orders. Printed kitchen/bar tickets can use the classic or compact layout in **Settings → Printing**; KDS cards are unchanged (`docs/0070-hardware-printing.md`).
 
 ![Kitchen display - full-screen order cards](screenshots/kitchen.png)
 

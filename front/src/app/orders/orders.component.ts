@@ -20,6 +20,10 @@ import { AudioService } from '../services/audio.service';
 import { WaiterAlertService, WaiterAlertItem } from '../services/waiter-alert.service';
 import { PermissionService, Permission } from '../services/permission.service';
 import { PrintBridgeService } from '../services/print-bridge.service';
+import {
+  buildKitchenTicketHtml,
+  normalizeKitchenTicketLayout,
+} from '../services/kitchen-ticket-print';
 import { OrderInvoicePrintService } from '../services/order-invoice-print.service';
 import { StaffToastService } from '../services/staff-toast.service';
 import { Subscription } from 'rxjs';
@@ -3598,20 +3602,14 @@ export class OrdersComponent implements OnInit, OnDestroy {
       return;
     }
     this.showToast(this.translate.instant('ORDERS.PRINT_BRIDGE_OFFLINE'), 'error');
-    const items = (order.items || []).filter((i) => !i.removed_by_customer);
-    const rows = items
-      .map(
-        (i) =>
-          `<tr><td>${i.quantity || 1}×</td><td>${this.escapeHtml(i.product_name || '')}</td></tr>`,
-      )
-      .join('');
-    const html = `<!DOCTYPE html><html><head><title>Kitchen #${order.id}</title>
-<style>body{font-family:monospace;padding:16px} h1{font-size:18px}</style></head><body>
-<h1>KITCHEN #${order.id}</h1>
-<p>Table: ${this.escapeHtml(order.table_name || '—')}</p>
-<table>${rows}</table>
-<script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};}<\/script>
-</body></html>`;
+    let layout = normalizeKitchenTicketLayout(this.tenantSettings()?.kitchen_ticket_layout);
+    try {
+      const status = await this.printBridge.getStatus();
+      layout = normalizeKitchenTicketLayout(status.kitchen_ticket_layout ?? layout);
+    } catch {
+      /* keep tenant/default layout */
+    }
+    const html = buildKitchenTicketHtml(order, layout);
     const w = window.open('', '_blank');
     if (w) {
       w.document.write(html);

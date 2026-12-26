@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 # Bump together with AGENT_VERSION in scripts/print-agent/print_agent.py.
-EXPECTED_PRINT_AGENT_VERSION = "1.3.0"
+EXPECTED_PRINT_AGENT_VERSION = "1.4.0"
 
 PRINT_AGENT_UPDATE_URL = (
     "https://github.com/satisfecho/pos/blob/development/scripts/print-agent/print_agent.py"
