@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #676 / GHSA-4m3x-9fx6-92q4 found that staff and platform pre-OTP tokens could act as full sessions on HTTP auth and the staff WebSocket, skipping the second factor.
+- **What was done:** Staff and platform auth plus the staff WebSocket now accept only a completed access token (`type: access`, or a legacy token with no type). Completing `POST /token/otp` still issues a working session; customer pending-token rejection is unchanged. Docs: `docs/SECURITY-REVIEW.md`, `docs/0101-enforce-staff-2fa.md`, `docs/0122-customer-portal-mfa.md` (`72d18f09b`).
+- **What was tested:** Tester PASS — isolation/OTP/customer MFA pytest 24 passed; `ws-bridge/test_jwt_access.py` OK; landing `http://127.0.0.1:14202/` returned 200; pending tokens no longer authenticate privileged staff/platform routes; OTP completion still logs in.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Labels `security` and `production-urgent` kept so loop 009 can auto-promote `development` to `master` in the night window.
+- **Closed at (UTC):** 2026-12-26 22:30
+---
+
 # Security: staff and platform 2FA bypass (pre-OTP token accepted as access)
 
 ## GitHub Issues
