@@ -1,5 +1,12 @@
 [
   {
+    "slug": "2026-12-26-weekly-features-roundup",
+    "date": "2026-12-26",
+    "title": "This week in Satisfecho: merged guest bills, signup welcome mail, and QR menu links",
+    "summary": "A roundup from the CHANGELOG: identical guest-bill lines print as one row, new restaurants get a delayed welcome mail, and the public menu opens from a QR or pasted link.",
+    "seoDescription": "Satisfecho weekly features: merge identical guest bills, signup congratulations mail, QR menu links, and a readable mobile landing paste field."
+  },
+  {
     "slug": "2026-12-19-weekly-features-roundup",
     "date": "2026-12-19",
     "title": "This week in Satisfecho: custom domains, customer invoices, and host calendar",
