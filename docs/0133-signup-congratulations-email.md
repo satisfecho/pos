@@ -20,7 +20,9 @@ Operators edit per-language subject and HTML body at `/platform/signup-congrats`
 
 ## Send log
 
-Each tenant has at most one `platform_signup_congrats_log` row (unique `tenant_id`). Status is `pending`, `sent`, or `failed`. A successful send is never repeated. Failed SMTP stays retryable.
+Each tenant has at most one `platform_signup_congrats_log` row (unique `tenant_id`). Status is `pending`, `sent`, or `failed`. A successful send is never repeated. Failed SMTP stays retryable after a one-hour backoff from the last failure, so a down mail host is not retried on every 5-minute tick. After the backoff the worker tries again. A tick stops after the first SMTP failure so remaining due tenants wait for a later run.
+
+Platform SMTP uses the same send path as other platform mail: try `platform_mail_settings` (or global `SMTP_*` when platform credentials are empty), then global primary SMTP when that host differs, then optional `SMTP_FALLBACK_*`. Tenant Settings SMTP is unchanged.
 
 A background worker (same family as activation / feature digest) runs about every 5 minutes. The register request does not send this mail.
 

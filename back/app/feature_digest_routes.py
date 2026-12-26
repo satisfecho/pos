@@ -239,6 +239,7 @@ async def send_feature_digest_test(
         html_doc,
         text_content=text,
         smtp_cfg=smtp_cfg,
+        platform_fallback=True,
     )
     if not ok:
         raise HTTPException(

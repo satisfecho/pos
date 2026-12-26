@@ -141,6 +141,7 @@ async def _send_one(campaign_id: int, recip_id: int) -> None:
         html_doc,
         text_content=text,
         smtp_cfg=smtp_cfg,
+        platform_fallback=True,
     )
 
     with Session(engine) as session:

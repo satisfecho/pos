@@ -9,6 +9,8 @@ from unittest.mock import patch
 
 from pg_client_mixin import PgClientTestCase
 
+from sqlmodel import select
+
 from app import email_service
 from app import models, security
 from app import signup_congrats as congrats_svc
@@ -216,7 +218,7 @@ class TestSignupCongratsDb(PgClientTestCase):
         again = congrats_svc.claim_log_row(self.session, tid, "en")
         self.assertIsNone(again)
 
-    def test_failed_smtp_is_retryable(self):
+    def test_failed_smtp_is_not_due_on_every_tick(self):
         tenant, _ = self._make_tenant(
             name="Retry Congrats Cafe",
             age_days=3,
@@ -228,10 +230,26 @@ class TestSignupCongratsDb(PgClientTestCase):
             self.session, tid, ok=False, error_message="SMTP send failed"
         )
         self.assertFalse(congrats_svc.already_sent(self.session, tid))
+        self.assertIsNone(congrats_svc.prepare_send_payload(self.session, tid))
+        due = set(congrats_svc.list_due_tenant_ids(self.session, limit=200))
+        self.assertNotIn(tid, due)
+
+        row = self.session.exec(
+            select(models.PlatformSignupCongratsLog).where(
+                models.PlatformSignupCongratsLog.tenant_id == tid
+            )
+        ).first()
+        self.assertIsNotNone(row)
+        assert row is not None
+        row.updated_at = datetime.now(timezone.utc) - congrats_svc.FAILED_RETRY_AFTER - timedelta(
+            minutes=1
+        )
+        self.session.add(row)
+        self.session.commit()
         payload = congrats_svc.prepare_send_payload(self.session, tid)
         self.assertIsNotNone(payload)
-        due = set(congrats_svc.list_due_tenant_ids(self.session, limit=200))
-        self.assertIn(tid, due)
+        due_later = set(congrats_svc.list_due_tenant_ids(self.session, limit=200))
+        self.assertIn(tid, due_later)
 
 
 class TestSignupCongratsSendEmailCc(unittest.TestCase):

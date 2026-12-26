@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 DEMO_TENANT_ID = 1
 DEFAULT_DELAY_DAYS = 2
 DEFAULT_CC_EMAIL = "ralf.roeber@amvara.de"
+FAILED_RETRY_AFTER = timedelta(hours=1)
 MAX_SUBJECT_LEN = 200
 MAX_BODY_LEN = 100_000
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -451,13 +452,41 @@ def render_congrats_email(
     return subject[:MAX_SUBJECT_LEN], html_doc, text
 
 
-def already_sent(session: Session, tenant_id: int) -> bool:
-    row = session.exec(
+def _congrats_log_row(
+    session: Session, tenant_id: int
+) -> models.PlatformSignupCongratsLog | None:
+    return session.exec(
         select(models.PlatformSignupCongratsLog).where(
             models.PlatformSignupCongratsLog.tenant_id == tenant_id
         )
     ).first()
+
+
+def already_sent(session: Session, tenant_id: int) -> bool:
+    row = _congrats_log_row(session, tenant_id)
     return bool(row and row.status == "sent")
+
+
+def last_attempt_failed(session: Session, tenant_id: int) -> bool:
+    row = _congrats_log_row(session, tenant_id)
+    return bool(row and row.status == "failed")
+
+
+def log_blocks_due(
+    row: models.PlatformSignupCongratsLog | None,
+    *,
+    now: datetime | None = None,
+) -> bool:
+    """True when the send log must not be selected as due on this tick."""
+    if row is None:
+        return False
+    if row.status == "sent":
+        return True
+    if row.status != "failed":
+        return False
+    current = now or now_utc()
+    updated = _aware(row.updated_at) or current
+    return current < updated + FAILED_RETRY_AFTER
 
 
 def list_due_tenant_ids(session: Session, *, limit: int = 40) -> list[int]:
@@ -484,7 +513,7 @@ def list_due_tenant_ids(session: Session, *, limit: int = 40) -> list[int]:
         if tenant.id is None:
             continue
         tid = int(tenant.id)
-        if already_sent(session, tid):
+        if log_blocks_due(_congrats_log_row(session, tid), now=now):
             continue
         owner = owner_for_tenant(session, tid)
         if owner is None or not bool(getattr(owner, "email_verified", False)):
@@ -596,7 +625,7 @@ def prepare_send_payload(session: Session, tenant_id: int) -> dict[str, Any] | N
     to_email = usable_owner_email(owner)
     if not to_email:
         return None
-    if already_sent(session, tenant_id):
+    if log_blocks_due(_congrats_log_row(session, tenant_id)):
         return None
     locale = tenant_congrats_locale(tenant)
     tpl = get_template(session, locale)

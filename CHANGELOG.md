@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.156] - 2026-12-26
+
+### Fixed
+
+- **Platform mail no longer retries a failed send every 5 minutes:** Signup congratulations wait about an hour after a failed SMTP send, and a tick stops after the first failure. Activation notices and the daily summary use a similar cooldown. If platform SMTP fails, those mails can fall back to global SMTP and then optional `SMTP_FALLBACK_*`. Tenant Settings SMTP is unchanged.
+
 ## [2.3.155] - 2026-12-26
 
 ### Added

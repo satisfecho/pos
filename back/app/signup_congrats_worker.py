@@ -44,6 +44,7 @@ async def send_one(tenant_id: int) -> bool:
             text_content=payload["text"],
             smtp_cfg=payload["smtp_cfg"],
             cc_emails=[cc] if cc else None,
+            platform_fallback=True,
         )
     except Exception as e:
         logger.warning(
@@ -73,10 +74,17 @@ async def tick_async() -> int:
         try:
             if await send_one(tid):
                 count += 1
+                continue
+            # A failed SMTP send is recorded on the log; stop this tick so a down
+            # host is not retried for every remaining due tenant.
+            with Session(engine) as session:
+                if congrats_svc.last_attempt_failed(session, tid):
+                    break
         except Exception as e:
             logger.warning(
                 "Signup congrats tick failed tenant_id=%s: %s", tid, e, exc_info=True
             )
+            break
     return count
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from datetime import datetime, timezone
 
 from sqlmodel import Session, select
@@ -17,6 +18,22 @@ from app.db import engine, pool_under_pressure
 logger = logging.getLogger(__name__)
 
 HEARTBEAT_INTERVAL_MINUTES = 5
+FAILED_RETRY_SECONDS = 60 * 60
+_smtp_cooldown_until = 0.0
+
+
+def _smtp_in_cooldown() -> bool:
+    return time.monotonic() < _smtp_cooldown_until
+
+
+def _mark_smtp_cooldown() -> None:
+    global _smtp_cooldown_until
+    _smtp_cooldown_until = time.monotonic() + FAILED_RETRY_SECONDS
+
+
+def _clear_smtp_cooldown() -> None:
+    global _smtp_cooldown_until
+    _smtp_cooldown_until = 0.0
 
 
 async def _send_pending_activation(event_id: int) -> bool:
@@ -29,6 +46,8 @@ async def _send_pending_activation(event_id: int) -> bool:
     with Session(engine) as session:
         row = session.get(models.PlatformTenantActivationEvent, event_id)
         if row is None or row.notified_at is not None:
+            return False
+        if _smtp_in_cooldown():
             return False
         settings = act_svc.get_or_create_settings(session)
         if not bool(settings.enabled) or not act_svc.event_toggle_enabled(
@@ -69,6 +88,7 @@ async def _send_pending_activation(event_id: int) -> bool:
                 html_content=html_body,
                 text_content=text_body,
                 smtp_cfg=smtp_cfg,
+                platform_fallback=True,
             )
         except Exception as e:
             logger.warning(
@@ -82,7 +102,9 @@ async def _send_pending_activation(event_id: int) -> bool:
         if ok:
             any_ok = True
     if not any_ok:
+        _mark_smtp_cooldown()
         return False
+    _clear_smtp_cooldown()
     with Session(engine) as session:
         row = session.get(models.PlatformTenantActivationEvent, event_id)
         if row is None or row.notified_at is not None:
@@ -105,6 +127,8 @@ async def _send_daily_summary() -> bool:
         settings = act_svc.get_or_create_settings(session)
         if not act_svc.should_send_daily_summary(settings):
             return False
+        if _smtp_in_cooldown():
+            return False
         if not digest_svc.platform_smtp_configured(session):
             logger.info("Daily usage summary skip (SMTP not configured)")
             return False
@@ -126,6 +150,7 @@ async def _send_daily_summary() -> bool:
                 html_content=html_body,
                 text_content=text_body,
                 smtp_cfg=smtp_cfg,
+                platform_fallback=True,
             )
         except Exception as e:
             logger.warning(
@@ -135,7 +160,9 @@ async def _send_daily_summary() -> bool:
         if ok:
             any_ok = True
     if not any_ok:
+        _mark_smtp_cooldown()
         return False
+    _clear_smtp_cooldown()
     with Session(engine) as session:
         settings = act_svc.get_or_create_settings(session)
         settings.daily_summary_last_sent_on = local_today
