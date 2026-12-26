@@ -75,8 +75,10 @@ from .providers_routes import router as providers_router
 from .tenant_product_routes import router as tenant_product_router
 from .table_routes import router as table_router, groups_router as table_groups_router
 from .table_helpers import (
+    get_tenant_floor as _get_tenant_floor,
     group_member_table_ids as _group_member_table_ids,
     group_total_seats as _group_total_seats,
+    resolve_table_effective_waiter as _resolve_table_effective_waiter,
     table_group_display_label as _table_group_display_label,
 )
 from .language_service import get_requested_language as _get_requested_language
@@ -4796,8 +4798,8 @@ def seat_reservation(
     if group_total < reservation.party_size:
         raise HTTPException(status_code=400, detail="Table capacity is less than party size")
     if table.floor_id is not None:
-        fl = session.get(models.Floor, table.floor_id)
-        if fl and fl.tenant_id == current_user.tenant_id:
+        fl = _get_tenant_floor(session, table.floor_id, current_user.tenant_id)
+        if fl:
             _validate_floor_seating_pair_or_raise(fl, getattr(reservation, "seating_preference", None), lang)
     member_ids = _group_member_table_ids(session, current_user.tenant_id, table)
     if any((mt := session.get(models.Table, mid)) and mt.is_active for mid in member_ids):
@@ -5163,15 +5165,10 @@ def _effective_waiter_for_tip(session: Session, order: models.Order) -> int | No
     if order.table_id is None:
         return None
     table = session.get(models.Table, order.table_id)
-    if not table:
+    if not table or (order.tenant_id is not None and table.tenant_id != order.tenant_id):
         return None
-    if table.assigned_waiter_id:
-        return table.assigned_waiter_id
-    if table.floor_id:
-        floor = session.get(models.Floor, table.floor_id)
-        if floor and floor.default_waiter_id:
-            return floor.default_waiter_id
-    return None
+    waiter_id, _name = _resolve_table_effective_waiter(session, table)
+    return waiter_id
 
 
 def _resolve_tip_for_mark_paid(

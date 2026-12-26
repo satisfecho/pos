@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.158] - 2026-12-26
+
+### Fixed
+
+- **Tables stay on this restaurant's own floors (#677):** Creating, updating, or CSV-importing a table now rejects a missing floor or a floor that belongs to another restaurant. Table lists no longer show another restaurant's waiter from a stored foreign floor, and another floor's extra charge is not applied.
+
 ## [2.3.157] - 2026-12-26
 
 ### Fixed

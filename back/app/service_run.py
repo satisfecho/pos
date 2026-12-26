@@ -9,6 +9,7 @@ from sqlmodel import Session, col, select
 
 from . import models
 from .loyalty_service import vip_tier_for_lifetime
+from .table_helpers import get_tenant_floor
 
 DEFAULT_DINNER_FLOW_NAME = "Dinner"
 
@@ -230,8 +231,8 @@ def resolve_flow_for_table(
         return flow
 
     if table.floor_id:
-        floor = session.get(models.Floor, table.floor_id)
-        if floor and floor.tenant_id == tid:
+        floor = get_tenant_floor(session, table.floor_id, tid)
+        if floor:
             flow = _load(getattr(floor, "service_run_flow_id", None))
             if flow:
                 return flow

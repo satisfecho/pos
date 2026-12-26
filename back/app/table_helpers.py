@@ -5,9 +5,65 @@ Used by ``table_routes`` and reservation capacity logic still in ``main``.
 
 from __future__ import annotations
 
+from fastapi import HTTPException
 from sqlmodel import Session, select
 
 from . import models
+
+
+def get_tenant_floor(
+    session: Session, floor_id: int | None, tenant_id: int | None
+) -> models.Floor | None:
+    """Load a floor only when it exists and belongs to ``tenant_id`` (#677)."""
+    if floor_id is None or tenant_id is None:
+        return None
+    floor = session.get(models.Floor, floor_id)
+    if floor is None or floor.tenant_id != tenant_id:
+        return None
+    return floor
+
+
+def require_tenant_floor(
+    session: Session, floor_id: int, tenant_id: int | None
+) -> models.Floor:
+    """Reject a missing or foreign floor on table writes (#677)."""
+    floor = get_tenant_floor(session, floor_id, tenant_id)
+    if floor is None:
+        raise HTTPException(status_code=404, detail="Floor not found")
+    return floor
+
+
+def get_tenant_user(
+    session: Session, user_id: int | None, tenant_id: int | None
+) -> models.User | None:
+    """Load a user only when it exists and belongs to ``tenant_id`` (#677)."""
+    if user_id is None or tenant_id is None:
+        return None
+    user = session.get(models.User, user_id)
+    if user is None or user.tenant_id != tenant_id:
+        return None
+    return user
+
+
+def resolve_table_effective_waiter(
+    session: Session, table: models.Table | None
+) -> tuple[int | None, str | None]:
+    """Table assigned waiter, else same-tenant floor default waiter (#677)."""
+    if table is None:
+        return None, None
+    effective_id = table.assigned_waiter_id
+    if not effective_id and table.floor_id:
+        floor = get_tenant_floor(session, table.floor_id, table.tenant_id)
+        if floor:
+            effective_id = floor.default_waiter_id
+    name = None
+    if effective_id:
+        waiter = get_tenant_user(session, effective_id, table.tenant_id)
+        if waiter:
+            name = waiter.full_name or waiter.email
+        else:
+            effective_id = None
+    return effective_id, name
 
 
 def table_has_open_kitchen_order(session: Session, table_id: int | None) -> bool:

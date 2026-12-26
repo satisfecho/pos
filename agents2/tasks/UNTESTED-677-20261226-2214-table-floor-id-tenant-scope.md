@@ -28,3 +28,18 @@ Docs: `docs/SECURITY-REVIEW.md` (tenant isolation), `docs/0124-reduce-main-py-si
 ## Notes
 - Severity: **medium** (confidentiality / cross-tenant read; CWE-639). Label **`security`** on #677; not `production-urgent`.
 - Credit the reporter on the advisory when closing. Do not invent extra attack surface in this FEAT.
+
+## Implementation
+- Table **create** / **update** and CSV **confirm** reject a missing or foreign `floor_id` (404 `Floor not found`). CLI confirm skips those rows and never stores a foreign floor.
+- Table **list** / **with-status** load floors and waiters with a tenant match. Floor surcharge, reports, dish-ready alerts, public menu waiter resolution, tip attribution, and service-run floor lookup use the same tenant-scoped helpers.
+- Docs: `docs/SECURITY-REVIEW.md`. Regression: `back/tests/test_security_table_floor_tenant_scope.py`.
+
+## Testing instructions
+**Delivery:** complete
+
+1. Backend isolation + related suites (in `back` container):
+   `docker compose exec -T back python3 -m pytest tests/test_security_table_floor_tenant_scope.py tests/test_import_tables_csv.py tests/test_tables_with_status_operational.py tests/test_floor_surcharge.py tests/test_delete_table_api.py tests/test_dish_ready_alert.py tests/test_service_run.py -q`
+   Expect all pass. Isolation cases: foreign/missing floor on create/update/CSV confirm; table list/with-status do not return another tenant's waiter identity; same-tenant table CRUD stays green.
+2. Smoke: landing and health via HAProxy return 200 (`curl` host port, e.g. `127.0.0.1:14202` on shared dev). Check `pos-back` logs for startup without import errors.
+3. Docs gate: `docs/SECURITY-REVIEW.md` section 3 mentions table/floor tenant scope and the regression test. No staff UX change, so handbook screenshots are not required.
+4. Do not paste advisory repro steps into the test report.

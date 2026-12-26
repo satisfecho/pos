@@ -48,6 +48,7 @@ from .public_menu_helpers import (
 )
 from .rate_limits import limiter, rate_limit_key as _rate_limit_key
 from .settings import settings
+from .table_helpers import resolve_table_effective_waiter
 from .tenant_currency import normalize_tenant_currency_fields
 from .translation_service import TranslationService
 logger = logging.getLogger(__name__)
@@ -1845,16 +1846,7 @@ def request_payment(
     session.refresh(order)
 
     # Resolve assigned waiter (table-level, then floor-level fallback)
-    effective_waiter_id = table.assigned_waiter_id
-    effective_waiter_name = None
-    if not effective_waiter_id and table.floor_id:
-        floor = session.get(models.Floor, table.floor_id)
-        if floor:
-            effective_waiter_id = floor.default_waiter_id
-    if effective_waiter_id:
-        waiter = session.get(models.User, effective_waiter_id)
-        if waiter:
-            effective_waiter_name = waiter.full_name or waiter.email
+    effective_waiter_id, effective_waiter_name = resolve_table_effective_waiter(session, table)
 
     # Notify staff via WebSocket
     publish_order_update(table.tenant_id, {
@@ -1904,16 +1896,7 @@ def call_waiter(
         raise HTTPException(status_code=403, detail="Table is not active.")
 
     # Resolve assigned waiter (table-level, then floor-level fallback)
-    effective_waiter_id = table.assigned_waiter_id
-    effective_waiter_name = None
-    if not effective_waiter_id and table.floor_id:
-        floor = session.get(models.Floor, table.floor_id)
-        if floor:
-            effective_waiter_id = floor.default_waiter_id
-    if effective_waiter_id:
-        waiter = session.get(models.User, effective_waiter_id)
-        if waiter:
-            effective_waiter_name = waiter.full_name or waiter.email
+    effective_waiter_id, effective_waiter_name = resolve_table_effective_waiter(session, table)
 
     # Notify staff via WebSocket
     publish_order_update(table.tenant_id, {

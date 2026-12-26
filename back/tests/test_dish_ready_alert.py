@@ -52,8 +52,9 @@ class DishReadyAlertHelpersTest(unittest.TestCase):
             name="T01",
             assigned_waiter_id=7,
             floor_id=None,
+            tenant_id=1,
         )
-        waiter = SimpleNamespace(full_name="Ada", email="ada@test.local")
+        waiter = SimpleNamespace(full_name="Ada", email="ada@test.local", tenant_id=1)
         session = MagicMock()
         session.get.return_value = waiter
 

@@ -64,6 +64,7 @@ The app mounted `StaticFiles` on `/uploads` over the entire `uploads/` tree. Sta
 - **Courier (2026-07):** `GET/POST /courier/orders…` require `get_current_courier_user` (courier role). List/detail/actions load orders with `Order.tenant_id == current_user.tenant_id`. Mutations (`accept` / `reject` / `picked_up` / `delivered`) only allow actions for unassigned orders or the courier’s own assignment - another courier on the same tenant cannot act on a peer’s order. Cross-tenant reads return 404.
 - **Regression tests:** `back/tests/test_courier_orders.py` (tenant isolation, non-courier 403, `test_wrong_courier_cannot_act`).
 - **Inventory purchase orders / suppliers (#508 / [GHSA-x42g-6676-69cj](https://github.com/satisfecho/pos/security/advisories/GHSA-x42g-6676-69cj)):** PO **create** and **update** reject `supplier_id` that is missing, soft-deleted, or owned by another tenant. Inventory item create/update apply the same check for `default_supplier_id`. PO **list / get / PDF** resolve supplier with an explicit tenant match so a planted cross-tenant id cannot leak name or contact fields. Patched in **2.3.12** (affected `< 2.3.12`). Advisory **published** 2026-12-06; CVE requested via GitHub (credit: Intelliapp AS / skeetd). Regression: `back/tests/test_security_po_supplier_tenant_scope.py`.
+- **Tables / floors (#677 / [GHSA-6p6r-vv95-rm7v](https://github.com/satisfecho/pos/security/advisories/GHSA-6p6r-vv95-rm7v)):** Table **create**, **update**, and CSV **bulk-import confirm** reject a `floor_id` that is missing or owned by another tenant. Table **list** / **with-status** and other floor-default-waiter reads load floors and users with an explicit tenant match so a stored cross-tenant `floor_id` cannot leak waiter identity or apply another tenant's floor surcharge. Regression: `back/tests/test_security_table_floor_tenant_scope.py`.
 - **Recommendation:** When adding endpoints with resource IDs, always join or filter on `tenant_id` (or provider scope) in the same query that loads the resource; spot-check `get_current_user_optional` paths (e.g. public reservation create) for tenant_id validation.
 
 ## 4. Public surfaces, payments, abuse
@@ -145,6 +146,7 @@ pip install pip-audit && pip-audit -r back/requirements.txt
 
 | Date | Action |
 |------|--------|
+| 2026-12-26 | Tables / floors tenant scope (#677): table writes reject foreign `floor_id`; list/with-status and related reads tenant-scope floor and waiter lookups. Regression: `test_security_table_floor_tenant_scope.py`. **Not a penetration test.** |
 | 2026-12-26 | Staff/platform pre-OTP JWT isolation (#676): `otp_pending` is not a session on HTTP auth or staff WebSocket. Tests: `test_otp_pending_token_isolation.py`, `ws-bridge/test_jwt_access.py`. |
 | 2026-12-13 | Guest Stripe/Revolut **payment** webhooks (#596): signed `POST /public/webhooks/stripe/{tenant_id}` and `/public/webhooks/revolut/{tenant_id}`; tenant-scoped secrets; confirm-retrieve remains fast path; `/saas/webhook` unchanged. Tests: `test_payment_security.py`. |
 | 2026-12-13 | Security program: root `SECURITY.md`, agent **016**, Dependabot / CodeQL / audit CI. See `docs/0114-security-program.md`. |

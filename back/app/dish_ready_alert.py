@@ -15,6 +15,7 @@ from typing import Any
 from sqlmodel import Session
 
 from . import models
+from .table_helpers import resolve_table_effective_waiter
 
 DISH_READY_SOUND_PRESETS = frozenset({"chime", "bell", "double"})
 DEFAULT_DISH_READY_SOUND = "chime"
@@ -37,19 +38,7 @@ def resolve_effective_waiter(
     session: Session, table: models.Table | None
 ) -> tuple[int | None, str | None]:
     """Table assigned waiter, else floor default waiter."""
-    if table is None:
-        return None, None
-    effective_id = table.assigned_waiter_id
-    if not effective_id and table.floor_id:
-        floor = session.get(models.Floor, table.floor_id)
-        if floor:
-            effective_id = floor.default_waiter_id
-    name = None
-    if effective_id:
-        waiter = session.get(models.User, effective_id)
-        if waiter:
-            name = waiter.full_name or waiter.email
-    return effective_id, name
+    return resolve_table_effective_waiter(session, table)
 
 
 def tenant_dish_ready_enabled(tenant: models.Tenant | None) -> bool:
