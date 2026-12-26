@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **False production ASGI log alarm (#675):** Shared-dev logs and public production checks found no standing `Exception in ASGI` or Internal Server Error. No app handler change was needed; the existing log lookback and cooldown guards still pass.
+
 ## [2.3.156] - 2026-12-26
 
 ### Fixed
