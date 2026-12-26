@@ -7,7 +7,10 @@
 ## Status
 - **FEAT → WIP** (010 feature coder, 2026-12-26T18:58:25Z)
 - **WIP → UNTESTED** (010 feature coder, 2026-12-26T18:59:28Z)
+- **UNTESTED → TESTING** (020 tester, 2026-12-26T19:21:49Z)
+- **TESTING → CLOSED** (020 tester, 2026-12-26T19:22:47Z): overall **PASS**. False re-file on accessible hosts; filing-host Docker logs still unreachable (SSH publickey denied).
 - **Verdict:** No standing ASGI/500 on accessible hosts. Filing-host Docker logs were not readable (SSH publickey denied). No product handler change. Existing lookback / cooldown / ASGI-family guards still green.
+- **Delivery:** complete
 
 ## Problem / goal
 Severe Docker log fingerprint **`asgi-exception+internal-server`** was auto-filed for **`pos-back`** at ~2026-12-26T18:23:12Z (`agent-log-incident: severe`). Confirm whether `Exception in ASGI` / `Internal Server Error` is a **standing** failure on the filing host, fix any real regression on **`development`**, or close as a false re-file if short-window logs are clean.
@@ -102,3 +105,34 @@ Last closed ASGI-family issues are from 2026-12-06, so the 48h severe cooldown w
 - Criteria 1-6 PASS as written.
 - Criterion 7: FAIL only if filing-host short-window counts are non-zero; unreachable SSH is not a FAIL by itself when 1-6 pass.
 - Criterion 8: family fingerprints remain in the escalate script.
+
+## Test report
+
+1. **Date/time (UTC):** start `2026-12-26T19:21:49Z`, end `2026-12-26T19:22:47Z`. Log window: `pos-back` / `pos-front` / `pos-haproxy` `--since 6h` (and `--since 15m` recheck) around that interval. `pos-back` started `2026-12-21T20:21:38Z`.
+2. **Environment:** host `amvara3`; branch `development` (`bbd66acaf`); compose `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`; shared-dev `BASE_URL=http://127.0.0.1:14202`; production `https://satisfecho.de`. Last **Deploy to amvara9** success `2026-12-26T01:12:20Z` (`https://github.com/satisfecho/pos/actions/runs/51875807846`). No product deploy was required for this false re-file.
+3. **What was tested:** 001 severe cooldown/lookback + related ASGI family (#518); last-review ISO stamp rotate; 6h ASGI/ISE counts on shared-dev `pos-back`; landing + `/api/health` smoke; production public health plus unauthenticated combine-open-orders and invalid-token password-reset; related pytest (`combine_open or db_pool`); optional filing-host SSH; escalate skip on a clean local 001 digest plus family fingerprints.
+4. **Results:**
+   - Criterion 1 (severe cooldown lookback + ASGI family): **PASS** - `./scripts/test-001-severe-cooldown-lookback.sh` exit 0; `PASS: 001 lookback clamp + severe Traceback skip + closed-fingerprint cooldown (#492) + loop self-reexec (#509) + related ASGI family cooldown (#518)`.
+   - Criterion 2 (stamp lookback): **PASS** - `./scripts/test-001-last-review-iso.sh` exit 0; `PASS: 001 last-review ISO uses latest stamp; rotate archives older lines`.
+   - Criterion 3 (no fresh ASGI/ISE 6h): **PASS** - `Exception in ASGI` count **0**; `Internal Server Error` count **0**. Recheck 24h both **0**; `500 Internal Server Error` access lines 24h **0**. 15m recheck both **0**.
+   - Criterion 4 (shared-dev smoke): **PASS** - `GET /` → **200**; `GET /api/health` → **200** `{"status":"ok"}`. Optional landing Puppeteer skipped: host has no `node`/`npm` (no host install).
+   - Criterion 5 (production public smoke): **PASS** - `https://satisfecho.de/api/health` **200** `{"status":"ok"}`. Unauthenticated `POST /api/tables/1/combine-open-orders` **401** `Not authenticated`. Invalid-token `POST /api/password-reset/confirm` **400** `password_reset_invalid`. Optional `test-amvara9-smoke` skipped for the same missing host Node.
+   - Criterion 6 (related pytest): **PASS** - `5 passed, 992 deselected` in the back container.
+   - Criterion 7 (optional filing-host logs): **PASS** (SSH unavailable) - hostname `amvara9` did not resolve; production SSH port **Permission denied (publickey)**. Unreachable SSH is not a FAIL when 1-6 pass. Counts on filing-host `pos-back` were not collected.
+   - Criterion 8 (escalate skip + family fingerprints): **PASS** - local digest `/tmp/pos-agent-loop/001-latest-context.txt` (`2026-12-26T19:20:23Z`) has **0** `Exception in ASGI` and **0** `Internal Server`; `pos-back` section `(no heuristic matches in sampled window)`; `G001_SEVERE_LOG_SIGNALS=0`. Escalate printed `SKIP=no-severe-pattern`. Script still contains `asgi_family` and fingerprints `asgi-exception`, `internal-server`, `asgi-exception+internal-server`.
+5. **Overall:** **PASS**
+6. **Delivery:** **complete**
+7. **Product owner feedback:** This filing looks like another false re-file: shared-dev `pos-back` is clean for 6h/24h, public production health and the historically fragile combine-open-orders / password-reset paths are not 500ing, and the loop guards still skip a clean digest. Filing-host Docker logs remain unreadable from this tester host, so a true standing 500 on amvara9 is not independently counted; public paths and the last successful deploy do not show a live outage.
+8. **URLs tested:** N/A - no browser. Curl checks:
+   1. `http://127.0.0.1:14202/`
+   2. `http://127.0.0.1:14202/api/health`
+   3. `https://satisfecho.de/api/health`
+   4. `https://satisfecho.de/api/tables/1/combine-open-orders` (POST, unauthenticated)
+   5. `https://satisfecho.de/api/password-reset/confirm` (POST, invalid token)
+9. **Relevant log excerpts (last section):**
+   - `pos-back` 6h: `Exception in ASGI` **0**; `Internal Server Error` **0**.
+   - `pos-back` 24h: same counts **0**; `500 Internal Server Error` **0**.
+   - `pos-haproxy` 6h parsed HTTP statuses: **101** / **200** / **304** / **400** / **401** / **404** / **422**; parsed **5xx = none**. A naive ` 5xx ` grep matched 5 lines whose quoted status was not 5xx (false positives).
+   - `pos-front` 15m: error/TS/NG/bundle-failed matches **0**.
+   - 001 digest `2026-12-26T19:20:23Z`: `G001_SEVERE_LOG_SIGNALS=0`; escalate `SKIP=no-severe-pattern`.
+   - Smoke: shared-dev and production `/api/health` both `{"status":"ok"}`.
