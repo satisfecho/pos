@@ -28,6 +28,10 @@ After they confirm TOTP (and save recovery codes), they can use the app again.
 | Disable 2FA (password) | Allowed | Blocked (`otp_disable_blocked_enforced`) |
 | Reset authenticator (password) | Allowed | Allowed - replaces secret; confirm code again |
 
+## Login with 2FA
+
+When the account has TOTP on, password login returns **403** `{ require_otp, temp_token }` (JWT type `otp_pending`, 5 minutes). That pending token is not a session: authenticated staff APIs and the staff WebSocket reject it until `POST /token/otp` succeeds. See `docs/SECURITY-REVIEW.md` (#676).
+
 ## API / schema
 
 - Column: `tenant.require_staff_otp` (boolean, default false). Migration `20261130192400_tenant_require_staff_otp.sql`.
@@ -38,7 +42,8 @@ After they confirm TOTP (and save recovery codes), they can use the app again.
 ## Tests
 
 ```bash
-docker compose exec back python3 -m pytest tests/test_require_staff_otp.py tests/test_otp_setup_already_enabled.py -q
+docker compose exec back python3 -m pytest tests/test_require_staff_otp.py tests/test_otp_setup_already_enabled.py tests/test_otp_pending_token_isolation.py -q
+python3 ws-bridge/test_jwt_access.py
 ```
 
 ## Related

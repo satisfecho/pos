@@ -93,6 +93,16 @@ def get_password_hash(password: str) -> str:
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
+# Completed staff/platform/provider/courier sessions. Legacy cookies omitted type.
+ACCESS_TOKEN_TYPE = "access"
+
+
+def payload_is_completed_staff_access(payload: dict) -> bool:
+    """True when the JWT is a completed staff access token, not a pending or other type."""
+    token_type = payload.get("type")
+    return token_type in (None, ACCESS_TOKEN_TYPE)
+
+
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
     if expires_delta:
@@ -100,6 +110,9 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=15)
     to_encode.update({"exp": expire})
+    # Keep caller-set types (e.g. customer). Staff sessions get an explicit access type.
+    if "type" not in to_encode:
+        to_encode["type"] = ACCESS_TOKEN_TYPE
     encoded_jwt = jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
     return encoded_jwt
 
@@ -391,6 +404,8 @@ async def get_current_user_optional(
         return None
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+        if not payload_is_completed_staff_access(payload):
+            return None
         return _user_from_payload(session, payload)
     except JWTError:
         return None
@@ -407,6 +422,8 @@ async def get_current_user(
     )
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+        if not payload_is_completed_staff_access(payload):
+            raise credentials_exception
         user = _user_from_payload(session, payload)
         if user is None:
             raise credentials_exception

@@ -27,6 +27,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 from jose import JWTError, jwt
 
+from jwt_access import payload_is_completed_staff_access
 from secret_key import (
     assert_secret_key_allowed,
     is_placeholder_secret,
@@ -77,9 +78,11 @@ async def validate_table_token(table_token: str) -> Optional[dict]:
 
 
 def validate_jwt_token(token: str) -> Optional[dict]:
-    """Validate JWT token and extract tenant_id."""
+    """Validate a completed staff access JWT and extract tenant_id."""
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if not payload_is_completed_staff_access(payload):
+            return None
         tenant_id = payload.get("tenant_id")
         if tenant_id is None:
             return None

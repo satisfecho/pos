@@ -24,7 +24,7 @@ This copies hooks into `.git/hooks/` and, when `core.hooksPath` is `~/.config/gi
 
 Placeholders such as `CHANGE_THIS…`, `your-…`, `<…>`, empty values, and short demo values like `pos` are allowed.
 
-The scan matches **env-style** `KEY=value` only (not Python `name: str = Field(...)`). Soft paths (`*.example`, `docs/`, `tests/`) allow short non-placeholder values.
+The scan matches **env-style** `KEY=value` only (not Python `name: str = Field(...)`). Python call expressions such as `SECRET_KEY = resolve_secret_key()` are treated as code, not literal secrets. Soft paths (`*.example`, `docs/`, `tests/`) allow short non-placeholder values.
 
 ## Markdown long dashes (#540)
 
