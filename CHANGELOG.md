@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.162] - 2026-12-27
+
+### Fixed
+
+- **Signup congratulations still reach later restaurants (#678):** The 5-minute congratulations worker now skips already-sent, backoff, unverified, and other ineligible restaurants before the batch of 40, so a later verified signup still gets the once-only welcome mail after the oldest restaurants in the window have been handled.
+
 ## [2.3.161] - 2026-12-27
 
 ### Fixed
