@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #683 found that clicking footer News on a public marketing page left the viewport at the footer instead of showing the top of the news list.
+- **What was done:** The SPA router now restores scroll on navigation and still honors in-page fragments (`#guests` / `#demo`). A same-URL footer News click on `/news` scrolls the window to the top. Fix commit `1e0262993` on `development`. Docs: `docs/0109-public-news-blog.md`, `docs/testing.md`.
+- **What was tested:** Tester PASS: front bundle complete; `/` and `/en/news` returned 200; landing version smoke passed; `test:news` reported footer News scroll-to-top from `/` and `/features` plus same-URL `/news`; locale clicks from `/en/`, `/en/features`, and `/en/news` showed the News heading at `scrollY` 0; `#guests` and `#demo` still landed on those sections.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-27 15:45
+---
+
 # Click footer News: page stays at the footer
 
 ## GitHub Issues
