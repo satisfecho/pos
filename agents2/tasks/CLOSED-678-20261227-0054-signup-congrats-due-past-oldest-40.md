@@ -5,7 +5,7 @@
 - **678**
 
 ## Status
-- **UNTESTED** - due-query batch cap now applies after sent, backoff, unverified, and other skip rules. Labels: `agent:wip`.
+- **CLOSED** - verification passed. Due-query batch cap applies after sent, backoff, unverified, and other skip rules. Labels: `agent:testing`.
 - **Delivery:** complete
 
 ## Problem / goal
@@ -54,3 +54,28 @@ Do not paste SMTP credentials or live recipient addresses into logs or comments.
 ### Pass/fail
 - **PASS** if the signup congratulations pytest succeeds, landing returns 200, and the default limit of 40 still returns a later due verified tenant when the oldest 40 in the window are sent, unverified, or in backoff.
 - **FAIL** if later due signups stay unselected after the oldest 40 tenants in the window are already handled or ineligible, if skip rules or once-only send regress, or if a tick retries every remaining due tenant after the first SMTP failure.
+
+## Test report
+
+1. **Date/time (UTC):** start `2026-12-27T01:34:22Z`, end `2026-12-27T01:36:21Z`. Log window `2026-12-27T01:34:00Z`–`2026-12-27T01:36:21Z`.
+2. **Environment:** amvara3 Docker (`docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`), branch `development`, `BASE_URL=http://127.0.0.1:14202`. Backend bind-mount `./back:/app` already contained commit `a6acf2743` (`Fix #678`).
+3. **What was tested:** default `list_due_tenant_ids(limit=40)` skip-before-cap behaviour; later due tenant after 40 sent / unverified / backoff tenants; remaining skip rules (demo, young, unverified, unusable email, soft-deleted, before `eligible_from`); once-only send; tick stop after first SMTP failure; docs `docs/0133-signup-congratulations-email.md` and `docs/testing.md`; landing HTTP 200.
+4. **Results:**
+   - Skip rules apply before the batch cap of 40 — **PASS**. Pytest `test_due_skip_unverified_and_young`, `test_demo_tenant_never_due`, `test_due_after_two_days`, `test_failed_smtp_is_not_due_on_every_tick`, plus the three default-limit tests. Extra rolled-back session: demo, young, unverified, unusable email, soft-deleted, and pre-`eligible_from` tenants stayed out of `list_due_tenant_ids()`; a later verified tenant was returned.
+   - 40 older `sent` tenants do not hide a 41st due verified tenant — **PASS**. `test_default_limit_still_selects_later_due_after_oldest_sent`.
+   - Same for oldest 40 unverified and oldest 40 in failed-SMTP backoff — **PASS**. `test_default_limit_still_selects_later_due_after_oldest_unverified` and `test_default_limit_still_selects_later_due_after_oldest_backoff`.
+   - Once-only send after success — **PASS**. `test_no_second_send_after_success`.
+   - Tick stops after the first SMTP failure — **PASS**. Mocked `tick_async()` with due ids `[101, 102, 103]` and `send_one` returning false: `send_one` was called only for `101`.
+   - Docs — **PASS**. `docs/0133-signup-congratulations-email.md` states each tick selects up to 40 due tenants and lists skip rules excluded **before** that cap. `docs/testing.md` mentions default-limit coverage for sent, unverified, or backoff. No handbook or screenshot updates required.
+   - Landing — **PASS**. `curl` `http://127.0.0.1:14202/` → `200`. Optional Puppeteer skipped: host has Chromium but no `node`.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Later verified restaurants are no longer stuck behind the oldest 40 already-mailed, unverified, or backoff tenants, so the two-day congratulations mail can still go out after the first wave. Once-only send and the first-SMTP-failure stop remain in place.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/`
+9. **Relevant log excerpts:**
+   - Pytest: `14 passed, 2 warnings in 28.00s` (`test_signup_congrats.py`, including the three default-limit tests).
+   - Tick mock: `send_one_calls [101]` / `TICK_STOP_AFTER_FIRST_SMTP_FAILURE PASS`.
+   - Skip-rule rollback check: `SKIP_RULES_DEFAULT_LIMIT PASS`.
+   - HAProxy: `GET / HTTP/1.1` → `200` at `27/Dec/2026:01:34:22` and `01:34:45`.
+   - `pos-front` / `pos-back` in the window: no error or traceback lines from the smoke grep.
