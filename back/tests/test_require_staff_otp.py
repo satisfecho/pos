@@ -60,6 +60,7 @@ class TestRequireStaffOtp(PgClientTestCase):
     def test_path_policy(self) -> None:
         self.assertTrue(policy.path_allowed_during_otp_enrollment("/users/me/otp/status"))
         self.assertTrue(policy.path_allowed_during_otp_enrollment("/api/users/me"))
+        self.assertTrue(policy.path_allowed_during_otp_enrollment("/internal/validate-staff-ws"))
         self.assertFalse(policy.path_allowed_during_otp_enrollment("/orders"))
         self.assertFalse(policy.path_allowed_during_otp_enrollment("/api/reports/sales"))
 

@@ -58,7 +58,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back pyth
 # Owner signup requires email; invalid phone must not leave an ownerless tenant (#655):
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_owner_signup_email_required.py -q
 
-# Signup congratulations mail (#658): due after two days, skip unverified/demo, locale fallback, CC, no second send:
+# Signup congratulations mail (#658, #678): due after two days, skip unverified/demo, locale fallback, CC, no second send, failed SMTP not due on every tick, default batch of 40 still selects a later due tenant when the oldest 40 are sent, unverified, or in backoff:
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_signup_congrats.py -q
 
 # Full suite under tests/ (adjust if some tests need extra env):
@@ -707,7 +707,7 @@ npm run test:menu-logo --prefix front
 
 ### 11. WebSocket
 
-WebSocket connectivity after owner login (e.g. on `/orders`). Requires full stack including ws-bridge.
+WebSocket connectivity after owner login (e.g. on `/orders`). Requires full stack including ws-bridge. Staff sockets authenticate with the session cookie on the same-origin upgrade (no access JWT in the URL). Handshake also requires a current `token_version` (`POST /internal/validate-staff-ws`, #681). Log redaction: `python3 ws-bridge/test_log_redact.py`.
 
 ```bash
 npm run test:websocket --prefix front

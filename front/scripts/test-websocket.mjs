@@ -152,7 +152,7 @@ async function main() {
       console.log('    Or: use ng serve with proxy (proxyConfig in angular.json) and ensure HAProxy is running on 4202.');
     } else if (wsAuthError) {
       console.log('\n>>> RESULT: WebSocket auth failed (1008 / Invalid or Missing token).');
-      console.log('    Fix: ensure backend and ws-bridge use the same SECRET_KEY and frontend uses token in WS URL.');
+      console.log('    Fix: ensure backend and ws-bridge use the same SECRET_KEY and the staff session cookie is sent on the same-origin WS upgrade.');
     } else {
       console.log('\n>>> RESULT: No WebSocket open or auth error seen in console. Check logs above.');
     }

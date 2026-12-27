@@ -101,6 +101,44 @@ def _global_smtp_fallback_config(from_name: Optional[str] = None) -> Optional[di
     }
 
 
+def _smtp_cfg_identity(cfg: dict[str, Any]) -> tuple[str, int, str]:
+    host = str(cfg.get("host") or "").strip().lower()
+    try:
+        port = int(cfg.get("port") or 0)
+    except (TypeError, ValueError):
+        port = 0
+    user = str(cfg.get("user") or "").strip().lower()
+    return host, port, user
+
+
+def _smtp_cfg_ready(cfg: Optional[dict[str, Any]]) -> bool:
+    return bool(cfg and cfg.get("user") and cfg.get("password") and cfg.get("host"))
+
+
+def platform_mail_fallback_chain(
+    primary_cfg: dict[str, Any], *, from_name: Optional[str] = None
+) -> list[dict[str, Any]]:
+    """
+    After platform SMTP fails: global primary (when different), then SMTP_FALLBACK_*.
+
+    Tenant SMTP snapshots must not use this chain.
+    """
+    seen = {_smtp_cfg_identity(primary_cfg)}
+    out: list[dict[str, Any]] = []
+    global_cfg = _effective_smtp_config(None)
+    if _smtp_cfg_ready(global_cfg):
+        key = _smtp_cfg_identity(global_cfg)
+        if key not in seen:
+            seen.add(key)
+            out.append(global_cfg)
+    fb = _global_smtp_fallback_config(from_name=from_name)
+    if fb is not None:
+        key = _smtp_cfg_identity(fb)
+        if key not in seen:
+            out.append(fb)
+    return out
+
+
 async def _aiosmtp_send(message: MIMEMultipart | MIMEText, cfg: dict[str, Any]) -> None:
     """Send one message with aiosmtplib using port conventions (587 STARTTLS, 465 SSL)."""
     port = int(cfg["port"])
@@ -165,11 +203,13 @@ async def send_email(
     tenant: Optional["Tenant"] = None,
     smtp_cfg: Optional[dict[str, Any]] = None,
     cc_emails: Optional[list[str] | str] = None,
+    platform_fallback: bool = False,
 ) -> bool:
     """
     Send an email via SMTP.
     Uses tenant SMTP config when tenant has smtp_user/smtp_password set; else global config.
     Pass smtp_cfg for platform-owned mail (feature digest) to bypass tenant SMTP.
+    Pass platform_fallback=True so platform mail can retry global SMTP then SMTP_FALLBACK_*.
 
     Args:
         to_email: Recipient email address
@@ -181,6 +221,7 @@ async def send_email(
         tenant: Optional tenant for per-restaurant SMTP (fallback to global when unset)
         smtp_cfg: Optional explicit SMTP dict (platform digest); wins over tenant/global
         cc_emails: Optional CC address or list of addresses
+        platform_fallback: When True, retry global SMTP then SMTP_FALLBACK_* after smtp_cfg fails
 
     Returns:
         True if email sent successfully, False otherwise
@@ -226,30 +267,36 @@ async def send_email(
         return True
     except Exception as e:
         logger.error("Failed to send email to %s via %s:%s: %s", to_email, cfg["host"], cfg["port"], e)
-        # Global primary only: retry on SMTP_FALLBACK_* (not tenant or explicit smtp_cfg).
-        allow_fallback = smtp_cfg is None and not use_tenant
-        fb = _global_smtp_fallback_config(from_name=from_n) if allow_fallback else None
-        if not fb:
+        fallbacks: list[dict[str, Any]] = []
+        if platform_fallback:
+            fallbacks = platform_mail_fallback_chain(cfg, from_name=from_n)
+        elif smtp_cfg is None and not use_tenant:
+            # Global primary only: retry on SMTP_FALLBACK_* (not tenant SMTP).
+            fb = _global_smtp_fallback_config(from_name=from_n)
+            if fb:
+                fallbacks = [fb]
+        if not fallbacks:
             return False
-        fb_from = from_email or fb["from_email"]
-        try:
-            await _aiosmtp_send(_build_message(fb_from, from_n), fb)
-            logger.info(
-                "Email sent successfully to %s via fallback %s:%s",
-                to_email,
-                fb["host"],
-                fb["port"],
-            )
-            return True
-        except Exception as e2:
-            logger.error(
-                "Fallback SMTP also failed for %s via %s:%s: %s",
-                to_email,
-                fb["host"],
-                fb["port"],
-                e2,
-            )
-            return False
+        for fb in fallbacks:
+            fb_from = from_email or fb["from_email"]
+            try:
+                await _aiosmtp_send(_build_message(fb_from, from_n), fb)
+                logger.info(
+                    "Email sent successfully to %s via fallback %s:%s",
+                    to_email,
+                    fb["host"],
+                    fb["port"],
+                )
+                return True
+            except Exception as e2:
+                logger.error(
+                    "Fallback SMTP also failed for %s via %s:%s: %s",
+                    to_email,
+                    fb["host"],
+                    fb["port"],
+                    e2,
+                )
+        return False
 
 
 async def send_verification_email(

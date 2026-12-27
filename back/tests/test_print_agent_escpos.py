@@ -57,6 +57,35 @@ class TestRenderEscpos(unittest.TestCase):
         self.assertIn(b"RECEIPT\r\n", data)
         self.assertIn(b"\x1ba\x00", data)
 
+    def test_compact_kitchen_payload_omits_long_header(self):
+        payload = {
+            "title": "KITCHEN",
+            "kitchen_layout": "compact",
+            "station_label": "KITCHEN",
+            "place_label": "T01",
+            "short_order": "#42",
+            "order_id": 42,
+            "printed_at": "2026-12-26 18:23",
+            "paper_columns": 32,
+            "business_name": "Should Not Print",
+            "lines": [{"name": "Burger", "quantity": 1, "notes": None}],
+        }
+        lines = self.mod._payload_text_lines(payload)
+        text = "\n".join(lines)
+        self.assertIn("KITCHEN", text)
+        self.assertIn("18:23", text)
+        self.assertIn("T01", text)
+        self.assertIn("1x Burger", text)
+        self.assertIn("#42", text)
+        self.assertNotIn("Should Not Print", text)
+        self.assertNotIn("Order #42", text)
+        self.assertNotIn("Customer:", text)
+        classic = dict(payload)
+        classic["kitchen_layout"] = "classic"
+        classic_text = "\n".join(self.mod._payload_text_lines(classic))
+        self.assertGreater(len(classic_text), len(text))
+        self.assertIn("Should Not Print", classic_text)
+
 
 if __name__ == "__main__":
     unittest.main()

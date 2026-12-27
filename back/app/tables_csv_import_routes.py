@@ -9,6 +9,7 @@ from .db import get_session
 from . import models
 from .permissions import Permission, require_permission
 from .rate_limits import admin_user_limit
+from .table_helpers import get_tenant_floor
 from .tables_csv_import import (
     TableImportConfirmRequest,
     TableImportConfirmResult,
@@ -69,4 +70,8 @@ def tables_import_confirm(
     valid_count = sum(1 for r in body.items if r.valid)
     if valid_count == 0:
         raise HTTPException(status_code=400, detail="import_no_valid_rows")
+    for row in body.items:
+        if row.valid and row.floor_id is not None:
+            if get_tenant_floor(session, row.floor_id, current_user.tenant_id) is None:
+                raise HTTPException(status_code=404, detail="Floor not found")
     return confirm_import(session, current_user.tenant_id, body.items)

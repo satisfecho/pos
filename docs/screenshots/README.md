@@ -131,6 +131,7 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 | `mcp-settings-create-key.png` | docs/0108-tenant-mcp.md (#495) |
 | `mcp-settings-keys.png` | docs/0108-tenant-mcp.md (#495) |
 | `mcp-settings-activity.png` | docs/0108-tenant-mcp.md (#495) |
+| `settings-printing.png` | docs/0070-hardware-printing.md (#674 kitchen ticket layout); handbook `front/public/manual-usuario/img/settings-printing.png` |
 
 ---
 

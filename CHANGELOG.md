@@ -8,6 +8,55 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.162] - 2026-12-27
+
+### Fixed
+
+- **Signup congratulations still reach later restaurants (#678):** The 5-minute congratulations worker now skips already-sent, backoff, unverified, and other ineligible restaurants before the batch of 40, so a later verified signup still gets the once-only welcome mail after the oldest restaurants in the window have been handled.
+
+## [2.3.161] - 2026-12-27
+
+### Fixed
+
+- **Staff WebSocket sessions honour password-change revocation (#681):** After a password change or reset, a previous staff access token can no longer open live order and reservation updates. Current sessions still connect, and open sockets drop about every 30 seconds when the session is no longer valid.
+
+## [2.3.160] - 2026-12-27
+
+### Fixed
+
+- **Staff WebSocket tokens stay out of access logs (#680):** Staff browsers now open live order and reservation updates with the session cookie, so the access token is not put in the socket URL. HAProxy and the WebSocket bridge redact query credentials and table capability tokens if an older client still sends them.
+
+## [2.3.159] - 2026-12-27
+
+### Fixed
+
+- **Kitchen tickets print item comments (#679):** LAN-agent kitchen and bar slips now include the trimmed line comment together with customization and modifiers. Receipts and guest bills stay on customization and modifiers only.
+
+## [2.3.158] - 2026-12-26
+
+### Fixed
+
+- **Tables stay on this restaurant's own floors (#677):** Creating, updating, or CSV-importing a table now rejects a missing floor or a floor that belongs to another restaurant. Table lists no longer show another restaurant's waiter from a stored foreign floor, and another floor's extra charge is not applied.
+
+## [2.3.157] - 2026-12-26
+
+### Fixed
+
+- **Staff and platform 2FA pending tokens are not full sessions (#676):** After password login with authenticator 2FA on, the short-lived pending token cannot call staff or platform APIs or open the staff WebSocket until the one-time code succeeds. Completing OTP still signs the user in.
+- **False production ASGI log alarm (#675):** Shared-dev logs and public production checks found no standing `Exception in ASGI` or Internal Server Error. No app handler change was needed; the existing log lookback and cooldown guards still pass.
+
+## [2.3.156] - 2026-12-26
+
+### Fixed
+
+- **Platform mail no longer retries a failed send every 5 minutes:** Signup congratulations wait about an hour after a failed SMTP send, and a tick stops after the first failure. Activation notices and the daily summary use a similar cooldown. If platform SMTP fails, those mails can fall back to global SMTP and then optional `SMTP_FALLBACK_*`. Tenant Settings SMTP is unchanged.
+
+## [2.3.155] - 2026-12-26
+
+### Added
+
+- **Optional compact kitchen tickets (#674):** Settings → Printing can switch kitchen and bar slips from the classic long header to a short layout: station, time, table or order type, items, and a short order number. Classic stays the default. Guest bills, Factura, and receipts are unchanged. Thermal compact slips need print agent 1.4.0.
+
 ## [2.3.154] - 2026-12-26
 
 ### Added

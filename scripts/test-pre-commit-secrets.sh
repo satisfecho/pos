@@ -20,6 +20,15 @@ if ! (cd "$tmp" && "$hook"); then
 fi
 git -C "$tmp" reset -q
 
+# Pass: Python call assignment is not a literal secret
+printf '%s\n' 'SECRET_KEY = resolve_secret_key()' >"$tmp/ok.py"
+git -C "$tmp" add ok.py
+if ! (cd "$tmp" && "$hook"); then
+  echo "FAIL: Python call assignment should pass" >&2
+  exit 1
+fi
+git -C "$tmp" reset -q
+
 # Fail: real-looking password
 printf '%s\n' 'SMTP_PASSWORD="ab12cd34ef56gh78"' >"$tmp/bad.env"
 git -C "$tmp" add bad.env

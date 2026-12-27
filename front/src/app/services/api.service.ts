@@ -1119,6 +1119,8 @@ export interface PrintBridgeStatus {
   update_available?: boolean;
   update_url?: string | null;
   docs_url?: string | null;
+  /** Kitchen/bar ticket layout: classic (default) or compact (#674). */
+  kitchen_ticket_layout?: 'classic' | 'compact' | string | null;
 }
 
 export interface PrintJob {
@@ -2621,6 +2623,8 @@ export interface TenantSettings {
    * Default on (#650). Kitchen tickets stay unmerged.
    */
   receipt_merge_identical_items?: boolean | null;
+  /** Kitchen/bar tickets: classic (default, long header) or compact (#674). */
+  kitchen_ticket_layout?: 'classic' | 'compact' | string | null;
   /** Floor dish-ready alerts when kitchen marks ready (#496). Default on. */
   dish_ready_alert_enabled?: boolean | null;
   /** Sound preset: chime | bell | double */
@@ -6081,7 +6085,7 @@ export class ApiService {
     });
   }
 
-  /** Get token for WebSocket auth (cookie may not be sent on WS upgrade from some origins). */
+  /** Get token for WebSocket auth (legacy / non-browser clients). Staff UI uses the session cookie. */
   getWsToken(): Observable<{ access_token: string }> {
     return this.http.get<{ access_token: string }>(`${this.apiUrl}/ws-token`, {
       withCredentials: true,
@@ -6093,14 +6097,8 @@ export class ApiService {
     const user = this.getCurrentUser();
     if (!user || this.ws || this.wsAuthFailed) return;
 
-    // Fetch token so we can pass it in the URL; cookie may not be sent on WebSocket upgrade (e.g. cross-origin)
-    this.getWsToken().subscribe({
-      next: (res) => { if (user.tenant_id != null) this.connectWebSocketWithToken(user.tenant_id, res.access_token); },
-      error: (err) => {
-        console.warn('Could not get WebSocket token, connection may fail:', err?.status ?? err);
-        if (user.tenant_id != null) this.connectWebSocketWithToken(user.tenant_id, null);
-      },
-    });
+    // Same-origin upgrade sends the HttpOnly access_token cookie. Do not put the JWT in the URL (#680).
+    if (user.tenant_id != null) this.connectWebSocketWithToken(user.tenant_id, null);
   }
 
   private connectWebSocketWithToken(tenantId: number, token: string | null): void {
@@ -6178,7 +6176,7 @@ export class ApiService {
       this.ws.onerror = () => {
         // Browser fires error then close; avoid multi-line spam when auth will close with 1008 (#532)
         if (!environment.production && !this.wsAuthFailed) {
-          console.warn('WebSocket error (see close event for code/reason); URL:', wsEndpoint);
+          console.warn('WebSocket error (see close event for code/reason); path:', `${wsUrl}/tenant/${tenantId}`);
         }
         this.ws?.close();
       };
@@ -6186,12 +6184,12 @@ export class ApiService {
       this.ws.onopen = () => {
         if (!environment.production) {
           console.log('WebSocket connection opened successfully');
-          console.log('WebSocket URL:', wsEndpoint);
+          console.log('WebSocket path:', `${wsUrl}/tenant/${tenantId}`);
         }
       };
     } catch (error) {
       console.error('Failed to create WebSocket connection:', error);
-      console.error('WebSocket URL attempted:', wsEndpoint);
+      console.error('WebSocket path attempted:', `${wsUrl}/tenant/${tenantId}`);
     }
   }
 

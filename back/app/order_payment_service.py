@@ -10,6 +10,7 @@ from sqlmodel import Session, select
 
 from . import models
 from .order_discounts import order_level_discount_cents
+from .table_helpers import get_tenant_floor
 
 
 def active_order_items(session: Session, order_id: int) -> list[models.OrderItem]:
@@ -77,7 +78,9 @@ def floor_surcharge_percent_for_order(session: Session, order: models.Order) -> 
     table = session.get(models.Table, order.table_id)
     if not table or not table.floor_id:
         return 0
-    floor = session.get(models.Floor, table.floor_id)
+    if order.tenant_id is not None and table.tenant_id != order.tenant_id:
+        return 0
+    floor = get_tenant_floor(session, table.floor_id, table.tenant_id)
     if not floor:
         return 0
     try:

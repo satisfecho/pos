@@ -9,7 +9,7 @@ Optional authenticator-app MFA for end-user `/customer` accounts ([#583](https:/
 - When MFA is already on, **`POST /customer/mfa/setup`** returns **400** `customer_mfa_already_enabled` and does not rotate the secret, clear `otp_enabled`, or delete recovery codes (#654). Disable with the account password, then enroll again.
 - Login: `POST /customer/token` with MFA on returns **403** `{ require_otp, temp_token }` (JWT type `customer_otp_pending`, 5 minutes). `POST /customer/mfa/verify` accepts TOTP (window 1) or one unused recovery code, then sets `customer_access_token`.
 - Disable and regenerate recovery codes require the **account password**.
-- Staff `otp_pending` tokens are rejected on customer verify. `/customer/me` never includes `otp_secret`.
+- Staff `otp_pending` tokens are rejected on customer verify. `/customer/me` never includes `otp_secret`. Staff HTTP auth and the staff WebSocket also reject `otp_pending` until OTP completes (#676).
 
 ## API
 

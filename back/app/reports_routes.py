@@ -17,6 +17,7 @@ from sqlmodel import Session, select
 
 from . import models
 from .db import get_session
+from .table_helpers import get_tenant_floor, get_tenant_user
 from .permissions import Permission, require_permission
 from .rate_limits import admin_user_limit
 from .report_export_i18n import report_export_labels
@@ -221,19 +222,19 @@ def _waiter_name_for_order_tips(session: Session, order: models.Order) -> str:
     """Waiter for tip attribution: stored tip_attributed_user_id, else table assignment."""
     tid = getattr(order, "tip_attributed_user_id", None)
     if tid:
-        u = session.get(models.User, tid)
-        if u and u.tenant_id == order.tenant_id:
+        u = get_tenant_user(session, tid, order.tenant_id)
+        if u:
             return u.full_name or u.email or str(tid)
     table = session.get(models.Table, order.table_id) if order.table_id is not None else None
-    if table:
+    if table and table.tenant_id == order.tenant_id:
         waiter_id = table.assigned_waiter_id
         if waiter_id is None and table.floor_id:
-            floor = session.get(models.Floor, table.floor_id)
+            floor = get_tenant_floor(session, table.floor_id, table.tenant_id)
             if floor:
                 waiter_id = floor.default_waiter_id
         if waiter_id:
-            u = session.get(models.User, waiter_id)
-            return (u.full_name or u.email) if u else str(waiter_id)
+            u = get_tenant_user(session, waiter_id, table.tenant_id)
+            return (u.full_name or u.email) if u else "Unassigned"
     return "Unassigned"
 
 
@@ -266,15 +267,17 @@ def _get_revenue_items(
         table = session.get(models.Table, order.table_id) if order.table_id is not None else None
         waiter_id = None
         waiter_name = None
-        if table:
+        if table and table.tenant_id == tenant_id:
             waiter_id = table.assigned_waiter_id
             if waiter_id is None and table.floor_id:
-                floor = session.get(models.Floor, table.floor_id)
+                floor = get_tenant_floor(session, table.floor_id, table.tenant_id)
                 if floor:
                     waiter_id = floor.default_waiter_id
             if waiter_id:
-                u = session.get(models.User, waiter_id)
-                waiter_name = (u.full_name or u.email) if u else str(waiter_id)
+                u = get_tenant_user(session, waiter_id, table.tenant_id)
+                waiter_name = (u.full_name or u.email) if u else None
+                if u is None:
+                    waiter_id = None
         table_name = table.name if table else "Unknown"
         for item in items:
             product = session.get(models.Product, item.product_id)

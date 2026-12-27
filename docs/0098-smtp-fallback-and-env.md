@@ -24,6 +24,8 @@ Fallback (optional; used only when global primary send/connect fails):
 
 Tenant Settings SMTP is unchanged: no automatic retry on the global fallback host.
 
+Platform-owned mail (`platform_mail_settings`, including feature digest, signup congratulations, and activation notices) tries the platform host first. If that send fails, it retries global primary `SMTP_*` when the host differs, then `SMTP_FALLBACK_*` when configured and different.
+
 ## km0digital panel (reference)
 
 | Service | Encryption | Host | Port |

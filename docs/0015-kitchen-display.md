@@ -2,7 +2,7 @@
 
 **Status:** Shipped / current (reviewed 2026-07-26). Same component powers `/kitchen` and `/bar`.
 
-The **kitchen display** is a dedicated full-screen view for the kitchen: large, readable order cards with auto-refresh and optional sound on new orders.
+The **kitchen display** is a dedicated full-screen view for the kitchen: large, readable order cards with auto-refresh and optional sound on new orders. Printed kitchen/bar tickets can use the classic or compact layout in **Settings → Printing**; KDS cards are unchanged (`docs/0070-hardware-printing.md`).
 
 ![Kitchen display - full-screen order cards](screenshots/kitchen.png)
 
@@ -85,6 +85,7 @@ Optional free-text comments on line items and the whole order (GitHub **#284**).
 | **Public menu** (table / take-away cart) | Per-line **Add comment** toggle + optional order-level notes textarea. Empty comments are omitted. |
 | **Staff Orders** (`/orders`) | Same fields visible on order cards; staff can edit item notes (and delivery order notes) when editing an order. |
 | **Kitchen / Bar** (`/kitchen`, `/bar`) | Item comments show as a highlighted amber block with a **Comment:** label (full text, no truncation). Order-level notes appear in a matching banner on the card. |
+| **Kitchen / bar print tickets** | LAN-agent kitchen and bar jobs (classic and compact) print the trimmed item comment with customization and modifiers. See `docs/0070-hardware-printing.md`. |
 
 Smoke: `npm run test:order-comments` from `front/` (see `docs/testing.md`). Unit helpers: `back/tests/test_order_notes.py`.
 

@@ -37,6 +37,7 @@ def test_path_is_saas_exempt():
     assert path_is_saas_exempt("/onboarding/starter-products")
     assert path_is_saas_exempt("/products/1")
     assert path_is_saas_exempt("/token")
+    assert path_is_saas_exempt("/internal/validate-staff-ws")
     assert not path_is_saas_exempt("/orders")
     assert not path_is_saas_exempt("/tables")
     assert not path_is_saas_exempt("/reports/sales")

@@ -8,6 +8,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from sqlalchemy import and_, exists, or_
 from sqlmodel import Session, select
 
 from . import models
@@ -21,6 +22,7 @@ logger = logging.getLogger(__name__)
 DEMO_TENANT_ID = 1
 DEFAULT_DELAY_DAYS = 2
 DEFAULT_CC_EMAIL = "ralf.roeber@amvara.de"
+FAILED_RETRY_AFTER = timedelta(hours=1)
 MAX_SUBJECT_LEN = 200
 MAX_BODY_LEN = 100_000
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -451,13 +453,41 @@ def render_congrats_email(
     return subject[:MAX_SUBJECT_LEN], html_doc, text
 
 
-def already_sent(session: Session, tenant_id: int) -> bool:
-    row = session.exec(
+def _congrats_log_row(
+    session: Session, tenant_id: int
+) -> models.PlatformSignupCongratsLog | None:
+    return session.exec(
         select(models.PlatformSignupCongratsLog).where(
             models.PlatformSignupCongratsLog.tenant_id == tenant_id
         )
     ).first()
+
+
+def already_sent(session: Session, tenant_id: int) -> bool:
+    row = _congrats_log_row(session, tenant_id)
     return bool(row and row.status == "sent")
+
+
+def last_attempt_failed(session: Session, tenant_id: int) -> bool:
+    row = _congrats_log_row(session, tenant_id)
+    return bool(row and row.status == "failed")
+
+
+def log_blocks_due(
+    row: models.PlatformSignupCongratsLog | None,
+    *,
+    now: datetime | None = None,
+) -> bool:
+    """True when the send log must not be selected as due on this tick."""
+    if row is None:
+        return False
+    if row.status == "sent":
+        return True
+    if row.status != "failed":
+        return False
+    current = now or now_utc()
+    updated = _aware(row.updated_at) or current
+    return current < updated + FAILED_RETRY_AFTER
 
 
 def list_due_tenant_ids(session: Session, *, limit: int = 40) -> list[int]:
@@ -468,32 +498,65 @@ def list_due_tenant_ids(session: Session, *, limit: int = 40) -> list[int]:
     delay = max(0, int(settings_row.delay_days or DEFAULT_DELAY_DAYS))
     cutoff = now - timedelta(days=delay)
     eligible = _aware(settings_row.eligible_from) or cutoff
-    tenants = session.exec(
-        select(models.Tenant)
-        .where(
-            models.Tenant.id != DEMO_TENANT_ID,
-            models.Tenant.created_at <= cutoff,
-            models.Tenant.created_at >= eligible,
-            models.Tenant.soft_deleted_at.is_(None),  # type: ignore[union-attr]
+    cap = max(1, min(int(limit), 200))
+    retry_after = now - FAILED_RETRY_AFTER
+    # Skip handled / ineligible rows in SQL so LIMIT applies to due tenants only (#678).
+    blocked_log = exists(
+        select(models.PlatformSignupCongratsLog.id).where(
+            models.PlatformSignupCongratsLog.tenant_id == models.Tenant.id,
+            or_(
+                models.PlatformSignupCongratsLog.status == "sent",
+                and_(
+                    models.PlatformSignupCongratsLog.status == "failed",
+                    models.PlatformSignupCongratsLog.updated_at > retry_after,
+                ),
+            ),
         )
-        .order_by(models.Tenant.created_at)
-        .limit(max(1, min(limit, 200)))
-    ).all()
+    )
+    eligible_owner = exists(
+        select(models.User.id).where(
+            models.User.tenant_id == models.Tenant.id,
+            models.User.role == models.UserRole.owner,
+            models.User.email_verified.is_(True),  # type: ignore[union-attr]
+            models.User.email.contains("@"),
+        )
+    )
     due: list[int] = []
-    for tenant in tenants:
-        if tenant.id is None:
-            continue
-        tid = int(tenant.id)
-        if already_sent(session, tid):
-            continue
-        owner = owner_for_tenant(session, tid)
-        if owner is None or not bool(getattr(owner, "email_verified", False)):
-            continue
-        if not usable_owner_email(owner):
-            continue
-        due.append(tid)
-        if len(due) >= limit:
+    offset = 0
+    while len(due) < cap:
+        tenants = session.exec(
+            select(models.Tenant)
+            .where(
+                models.Tenant.id != DEMO_TENANT_ID,
+                models.Tenant.created_at <= cutoff,
+                models.Tenant.created_at >= eligible,
+                models.Tenant.soft_deleted_at.is_(None),  # type: ignore[union-attr]
+                ~blocked_log,
+                eligible_owner,
+            )
+            .order_by(models.Tenant.created_at, models.Tenant.id)
+            .offset(offset)
+            .limit(cap)
+        ).all()
+        if not tenants:
             break
+        for tenant in tenants:
+            if tenant.id is None:
+                continue
+            tid = int(tenant.id)
+            if log_blocks_due(_congrats_log_row(session, tid), now=now):
+                continue
+            owner = owner_for_tenant(session, tid)
+            if owner is None or not bool(getattr(owner, "email_verified", False)):
+                continue
+            if not usable_owner_email(owner):
+                continue
+            due.append(tid)
+            if len(due) >= cap:
+                return due
+        if len(tenants) < cap:
+            break
+        offset += len(tenants)
     return due
 
 
@@ -596,7 +659,7 @@ def prepare_send_payload(session: Session, tenant_id: int) -> dict[str, Any] | N
     to_email = usable_owner_email(owner)
     if not to_email:
         return None
-    if already_sent(session, tenant_id):
+    if log_blocks_due(_congrats_log_row(session, tenant_id)):
         return None
     locale = tenant_congrats_locale(tenant)
     tpl = get_template(session, locale)

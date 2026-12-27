@@ -30,7 +30,9 @@ from .permissions import Permission, require_permission
 from .rate_limits import admin_user_limit
 from .table_helpers import (
     append_table_group_fields,
+    get_tenant_user,
     group_member_table_ids,
+    require_tenant_floor,
     table_has_live_party,
     table_has_reservation_status,
     tables_in_group,
@@ -64,11 +66,14 @@ def list_tables(
         if t.floor_id:
             floor_ids.add(t.floor_id)
 
-    # Get floors for fallback waiter
+    # Get floors for fallback waiter (tenant-scoped so a planted floor_id cannot leak)
     floor_waiter_map: dict[int, int | None] = {}
     if floor_ids:
         floors = session.exec(
-            select(models.Floor).where(models.Floor.id.in_(floor_ids))
+            select(models.Floor).where(
+                models.Floor.id.in_(floor_ids),
+                models.Floor.tenant_id == current_user.tenant_id,
+            )
         ).all()
         for f in floors:
             floor_waiter_map[f.id] = f.default_waiter_id
@@ -78,15 +83,23 @@ def list_tables(
     waiter_map: dict[int, str] = {}
     if waiter_ids:
         waiters = session.exec(
-            select(models.User).where(models.User.id.in_(waiter_ids))
+            select(models.User).where(
+                models.User.id.in_(waiter_ids),
+                models.User.tenant_id == current_user.tenant_id,
+            )
         ).all()
         waiter_map = {w.id: (w.full_name or w.email) for w in waiters}
 
     result = []
     for t in tables:
         d = t.model_dump()
-        effective_waiter_id = t.assigned_waiter_id or floor_waiter_map.get(t.floor_id)
-        d["assigned_waiter_name"] = waiter_map.get(t.assigned_waiter_id) if t.assigned_waiter_id else None
+        assigned_id = t.assigned_waiter_id if t.assigned_waiter_id in waiter_map else None
+        if t.assigned_waiter_id and assigned_id is None:
+            d["assigned_waiter_id"] = None
+        effective_waiter_id = assigned_id or floor_waiter_map.get(t.floor_id)
+        if effective_waiter_id and effective_waiter_id not in waiter_map:
+            effective_waiter_id = None
+        d["assigned_waiter_name"] = waiter_map.get(assigned_id) if assigned_id else None
         d["effective_waiter_id"] = effective_waiter_id
         d["effective_waiter_name"] = waiter_map.get(effective_waiter_id) if effective_waiter_id else None
         append_table_group_fields(session, current_user.tenant_id, t, d)
@@ -129,7 +142,10 @@ def list_tables_with_status(
     floor_waiter_map: dict[int, int | None] = {}
     if floor_ids:
         floors = session.exec(
-            select(models.Floor).where(models.Floor.id.in_(floor_ids))
+            select(models.Floor).where(
+                models.Floor.id.in_(floor_ids),
+                models.Floor.tenant_id == current_user.tenant_id,
+            )
         ).all()
         for f in floors:
             floor_waiter_map[f.id] = f.default_waiter_id
@@ -139,7 +155,10 @@ def list_tables_with_status(
     waiter_map: dict[int, str] = {}
     if waiter_ids:
         waiters = session.exec(
-            select(models.User).where(models.User.id.in_(waiter_ids))
+            select(models.User).where(
+                models.User.id.in_(waiter_ids),
+                models.User.tenant_id == current_user.tenant_id,
+            )
         ).all()
         waiter_map = {w.id: (w.full_name or w.email) for w in waiters}
 
@@ -216,7 +235,10 @@ def list_tables_with_status(
                     "reservation_time": reserved_here.reservation_time.strftime("%H:%M"),
                     "customer_name": reserved_here.customer_name or "",
                 }
-        effective_waiter_id = table.assigned_waiter_id or floor_waiter_map.get(table.floor_id)
+        assigned_id = table.assigned_waiter_id if table.assigned_waiter_id in waiter_map else None
+        effective_waiter_id = assigned_id or floor_waiter_map.get(table.floor_id)
+        if effective_waiter_id and effective_waiter_id not in waiter_map:
+            effective_waiter_id = None
 
         if payment_status == "none" and table.active_order_id:
             linked = session.get(models.Order, table.active_order_id)
@@ -248,8 +270,8 @@ def list_tables_with_status(
             "is_active": table.is_active,
             "active_order_id": table.active_order_id,
             "activated_at": table.activated_at.isoformat() if table.activated_at else None,
-            "assigned_waiter_id": table.assigned_waiter_id,
-            "assigned_waiter_name": waiter_map.get(table.assigned_waiter_id) if table.assigned_waiter_id else None,
+            "assigned_waiter_id": assigned_id,
+            "assigned_waiter_name": waiter_map.get(assigned_id) if assigned_id else None,
             "effective_waiter_id": effective_waiter_id,
             "effective_waiter_name": waiter_map.get(effective_waiter_id) if effective_waiter_id else None,
         }
@@ -303,6 +325,8 @@ def create_table(
     current_user: Annotated[models.User, Depends(require_permission(Permission.TABLE_WRITE))],
     session: Session = Depends(get_session),
 ) -> JSONResponse:
+    if table_data.floor_id is not None:
+        require_tenant_floor(session, table_data.floor_id, current_user.tenant_id)
     table = models.Table(
         name=table_data.name,
         tenant_id=current_user.tenant_id,
@@ -351,6 +375,7 @@ def update_table(
             detail="Unjoin the table group before moving this table to another floor",
         )
     if table_update.floor_id is not None:
+        require_tenant_floor(session, table_update.floor_id, current_user.tenant_id)
         table.floor_id = table_update.floor_id
     if table_update.x_position is not None:
         table.x_position = table_update.x_position
@@ -876,7 +901,7 @@ def assign_waiter_to_table(
     # Resolve waiter name for response
     waiter_name = None
     if table.assigned_waiter_id:
-        w = session.get(models.User, table.assigned_waiter_id)
+        w = get_tenant_user(session, table.assigned_waiter_id, current_user.tenant_id)
         waiter_name = w.full_name or w.email if w else None
 
     return JSONResponse(content={

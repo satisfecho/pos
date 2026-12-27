@@ -10,8 +10,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py secret_key.py .
+COPY main.py secret_key.py jwt_access.py log_redact.py .
 
 EXPOSE 8021
 # Standalone FastAPI app in this folder (not backend `app.main`)
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8021", "--log-level", "info", "--access-log"]
+# Access lines are emitted by ASGIRequestLoggingMiddleware with credentials redacted (#680).
+# Uvicorn's default access log records the raw request URI, including query tokens.
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8021", "--log-level", "info", "--no-access-log"]

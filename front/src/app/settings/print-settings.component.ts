@@ -129,6 +129,27 @@ import {
         }
       </div>
 
+      <div class="form-group disclaimer-mode" data-testid="kitchen-ticket-layout-settings">
+        <label for="kitchen_ticket_layout">
+          {{ 'SETTINGS.KITCHEN_TICKET_LAYOUT' | translate }}
+        </label>
+        <select
+          id="kitchen_ticket_layout"
+          name="kitchen_ticket_layout"
+          [(ngModel)]="kitchenTicketLayout"
+          (ngModelChange)="saveKitchenTicketLayout()"
+          [disabled]="savingKitchenLayout()"
+          data-testid="kitchen-ticket-layout"
+        >
+          <option value="classic">{{ 'SETTINGS.KITCHEN_TICKET_LAYOUT_CLASSIC' | translate }}</option>
+          <option value="compact">{{ 'SETTINGS.KITCHEN_TICKET_LAYOUT_COMPACT' | translate }}</option>
+        </select>
+        <small class="hint">{{ 'SETTINGS.KITCHEN_TICKET_LAYOUT_HINT' | translate }}</small>
+        @if (kitchenLayoutSaved()) {
+          <p class="hint saved">{{ 'COMMON.SUCCESS' | translate }}</p>
+        }
+      </div>
+
       <div class="form-group disclaimer-mode" data-testid="receipt-merge-identical-settings">
         <label for="receipt_merge_identical_items">
           <input
@@ -498,6 +519,8 @@ export class PrintSettingsComponent implements OnInit {
   readonly protocolSaved = signal(false);
   readonly savingMergeIdentical = signal(false);
   readonly mergeIdenticalSaved = signal(false);
+  readonly savingKitchenLayout = signal(false);
+  readonly kitchenLayoutSaved = signal(false);
   readonly testing = signal<'kitchen' | 'bar' | 'receipt' | null>(null);
   readonly testMessage = signal<string | null>(null);
 
@@ -507,6 +530,7 @@ export class PrintSettingsComponent implements OnInit {
   paperMm: 58 | 80 = 58;
   printProtocol: 'escpos' | 'plain' = 'escpos';
   mergeIdenticalItems = true;
+  kitchenTicketLayout: 'classic' | 'compact' = 'classic';
   readonly defaultUpdateUrl =
     'https://github.com/satisfecho/pos/blob/development/scripts/print-agent/print_agent.py';
 
@@ -575,12 +599,17 @@ export class PrintSettingsComponent implements OnInit {
         const proto = (s.thermal_print_protocol || 'escpos').toString().trim().toLowerCase();
         this.printProtocol = proto === 'plain' ? 'plain' : 'escpos';
         this.mergeIdenticalItems = s.receipt_merge_identical_items !== false;
+        this.kitchenTicketLayout =
+          (s.kitchen_ticket_layout || 'classic').toString().trim().toLowerCase() === 'compact'
+            ? 'compact'
+            : 'classic';
       },
       error: () => {
         this.disclaimerMode = 'auto';
         this.paperMm = 58;
         this.printProtocol = 'escpos';
         this.mergeIdenticalItems = true;
+        this.kitchenTicketLayout = 'classic';
       },
     });
   }
@@ -619,6 +648,27 @@ export class PrintSettingsComponent implements OnInit {
       error: (err) => {
         this.error.set(err?.error?.detail ?? 'Failed to save paper size');
         this.savingPaper.set(false);
+      },
+    });
+  }
+
+  saveKitchenTicketLayout(): void {
+    const layout = this.kitchenTicketLayout === 'compact' ? 'compact' : 'classic';
+    this.savingKitchenLayout.set(true);
+    this.kitchenLayoutSaved.set(false);
+    this.api.updateTenantSettings({ kitchen_ticket_layout: layout }).subscribe({
+      next: (s) => {
+        this.kitchenTicketLayout =
+          (s.kitchen_ticket_layout || 'classic').toString().trim().toLowerCase() === 'compact'
+            ? 'compact'
+            : 'classic';
+        this.savingKitchenLayout.set(false);
+        this.kitchenLayoutSaved.set(true);
+        setTimeout(() => this.kitchenLayoutSaved.set(false), 2000);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.detail ?? 'Failed to save kitchen ticket layout');
+        this.savingKitchenLayout.set(false);
       },
     });
   }

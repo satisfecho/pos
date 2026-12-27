@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
 from . import models
+from .table_helpers import get_tenant_floor
 
 MAX_TABLE_IMPORT_ROWS = 500
 
@@ -290,6 +291,8 @@ def confirm_import(
     def ensure_floor(floor_name: str | None, floor_id: int | None) -> int | None:
         nonlocal floors_created
         if floor_id is not None:
+            if get_tenant_floor(session, floor_id, tenant_id) is None:
+                return None
             return floor_id
         if not floor_name:
             return None
@@ -317,6 +320,9 @@ def confirm_import(
             skipped += 1
             continue
 
+        if row.floor_id is not None and get_tenant_floor(session, row.floor_id, tenant_id) is None:
+            skipped += 1
+            continue
         resolved_floor_id = ensure_floor(row.floor_name, row.floor_id)
 
         if row.action == "update" and row.existing_table_id:

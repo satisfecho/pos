@@ -592,6 +592,22 @@ def update_tenant_settings(
         tenant.receipt_merge_identical_items = bool(
             tenant_update.receipt_merge_identical_items
         )
+    if tenant_update.kitchen_ticket_layout is not None:
+        from .print_service import normalize_kitchen_ticket_layout
+
+        raw_layout = (
+            tenant_update.kitchen_ticket_layout.strip().lower()
+            if isinstance(tenant_update.kitchen_ticket_layout, str)
+            else ""
+        )
+        if raw_layout and raw_layout not in ("classic", "compact"):
+            raise HTTPException(
+                status_code=400,
+                detail="kitchen_ticket_layout must be classic or compact",
+            )
+        tenant.kitchen_ticket_layout = normalize_kitchen_ticket_layout(
+            raw_layout or "classic"
+        )
     if tenant_update.mcp_enabled is not None:
         from . import mcp_service as mcp_svc
 

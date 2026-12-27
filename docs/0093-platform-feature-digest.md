@@ -10,7 +10,7 @@ Platform operators can email **verified restaurant owners** a monthly “what is
 | Consent | Signup verification email states they subscribe and can unsubscribe anytime |
 | Unsubscribe | Link in every digest; opaque token on `user.feature_digest_unsub_token` |
 | Content | Manual draft in the platform portal (paste CHANGELOG / FEAT highlights as needed) |
-| Sender | Configurable platform SMTP in `/platform/feature-digest` (falls back to global `SMTP_*`) |
+| Sender | Configurable platform SMTP in `/platform/feature-digest` (falls back to global `SMTP_*`, then optional `SMTP_FALLBACK_*`) |
 | Locale | Configurable; **default English** |
 
 ## Operator UI

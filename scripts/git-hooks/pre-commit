@@ -140,6 +140,9 @@ def looks_like_placeholder(value: str) -> bool:
         return True
     if value in {"Field(", "None", '""', "''"}:
         return True
+    # Function/attribute calls are code, not literal secrets (e.g. resolve_secret_key()).
+    if re.match(r"^[A-Za-z_][\w\.]*\s*\(", value):
+        return True
     # Very short non-secret demo DB passwords used in examples (e.g. pos)
     if len(value) <= 3 and value.isalnum():
         return True

@@ -27,6 +27,14 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 from jose import JWTError, jwt
 
+from jwt_access import payload_is_completed_staff_access
+from log_redact import (
+    redact_path,
+    redact_query_mapping,
+    redact_query_string,
+    redact_uri,
+    safe_headers,
+)
 from secret_key import (
     assert_secret_key_allowed,
     is_placeholder_secret,
@@ -39,6 +47,46 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+
+def _redact_log_fragment(value: str) -> str:
+    if "?" in value:
+        path, query = value.split("?", 1)
+        return redact_uri(path, query)
+    return redact_path(redact_query_string(value))
+
+
+class _UvicornCredentialRedactFilter(logging.Filter):
+    """Strip query/path credentials from uvicorn HTTP and WebSocket log args (#680).
+
+    HTTP access lines use uvicorn.access. WebSocket accept/reject lines use
+    uvicorn.error and include the raw path plus query string.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple):
+            redacted_args = []
+            changed = False
+            for item in args:
+                if isinstance(item, str):
+                    red = _redact_log_fragment(item)
+                    redacted_args.append(red)
+                    changed = changed or red != item
+                else:
+                    redacted_args.append(item)
+            if changed:
+                record.args = tuple(redacted_args)
+        if isinstance(record.msg, str):
+            red_msg = _redact_log_fragment(record.msg)
+            if red_msg != record.msg:
+                record.msg = red_msg
+        return True
+
+
+_UVICORN_REDACT_FILTER = _UvicornCredentialRedactFilter()
+logging.getLogger("uvicorn.access").addFilter(_UVICORN_REDACT_FILTER)
+logging.getLogger("uvicorn.error").addFilter(_UVICORN_REDACT_FILTER)
 
 
 # Store connected clients
@@ -72,20 +120,44 @@ async def validate_table_token(table_token: str) -> Optional[dict]:
                 return response.json()
             return None
     except Exception as e:
-        logger.error(f"Error validating table token {table_token}: {e}", exc_info=True)
+        logger.error("Error validating table token: %s", e, exc_info=True)
         return None
 
 
 def validate_jwt_token(token: str) -> Optional[dict]:
-    """Validate JWT token and extract tenant_id."""
+    """Validate a completed staff access JWT and extract tenant_id."""
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if not payload_is_completed_staff_access(payload):
+            return None
         tenant_id = payload.get("tenant_id")
         if tenant_id is None:
             return None
         return {"tenant_id": tenant_id, "email": payload.get("sub")}
     except JWTError:
         return None
+
+
+async def backend_confirms_staff_session(token: str, tenant_id: int) -> bool:
+    """Ask pos-back whether this staff JWT still matches the user (#681).
+
+    HTTP auth already rejects a bumped ``token_version``. The bridge must do the
+    same lookup; signature and tenant id alone are not enough after password
+    change or reset. Fail closed if the API is unreachable.
+    """
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.post(
+                f"{API_URL}/internal/validate-staff-ws",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+        if response.status_code != 200:
+            return False
+        data = response.json()
+        return bool(data.get("valid")) and int(data.get("tenant_id")) == int(tenant_id)
+    except Exception as e:
+        logger.error("Error validating staff WebSocket session: %s", e, exc_info=True)
+        return False
 
 
 async def redis_listener():
@@ -167,25 +239,25 @@ class ASGIRequestLoggingMiddleware:
             if scope["type"] == "http":
                 client_host = scope.get("client", ("unknown", 0))[0] if scope.get("client") else "unknown"
                 method = scope.get("method", "UNKNOWN")
-                path = scope.get("path", "UNKNOWN")
-                query_string = scope.get("query_string", b"").decode("utf-8", errors="replace")
+                path = redact_path(scope.get("path", "UNKNOWN"))
+                query_string = redact_query_string(
+                    scope.get("query_string", b"").decode("utf-8", errors="replace")
+                )
                 headers = {k.decode("utf-8", errors="replace"): v.decode("utf-8", errors="replace") 
                           for k, v in scope.get("headers", [])}
-                
-                # Filter sensitive headers
-                safe_headers = {k: v for k, v in headers.items() 
-                              if k.lower() not in ['authorization', 'cookie', 'x-api-key']}
                 
                 logger.info(
                     f"HTTP Request: {method} {path} "
                     f"from {client_host} "
                     f"(query: {query_string or 'none'}, "
-                    f"headers: {json.dumps(safe_headers, indent=2)})"
+                    f"headers: {json.dumps(safe_headers(headers), indent=2)})"
                 )
             elif scope["type"] == "websocket":
                 client_host = scope.get("client", ("unknown", 0))[0] if scope.get("client") else "unknown"
-                path = scope.get("path", "UNKNOWN")
-                query_string = scope.get("query_string", b"").decode("utf-8", errors="replace")
+                path = redact_path(scope.get("path", "UNKNOWN"))
+                query_string = redact_query_string(
+                    scope.get("query_string", b"").decode("utf-8", errors="replace")
+                )
                 headers = {k.decode("utf-8", errors="replace"): v.decode("utf-8", errors="replace") 
                           for k, v in scope.get("headers", [])}
                 
@@ -211,7 +283,7 @@ class ASGIRequestLoggingMiddleware:
         except Exception as e:
             logger.error(
                 f"Error processing {scope.get('type', 'UNKNOWN')} request "
-                f"{scope.get('method', '')} {scope.get('path', 'UNKNOWN')}: {e}",
+                f"{scope.get('method', '')} {redact_path(scope.get('path', 'UNKNOWN'))}: {e}",
                 exc_info=True
             )
             raise
@@ -223,17 +295,20 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         # Log request details
         client_host = request.client.host if request.client else "unknown"
         logger.debug(
-            f"Request: {request.method} {request.url.path} "
+            f"Request: {request.method} {redact_path(request.url.path)} "
             f"from {client_host} "
-            f"(query: {dict(request.query_params)}, "
-            f"headers: {dict(request.headers)})"
+            f"(query: {redact_query_mapping(request.query_params)}, "
+            f"headers: {safe_headers(request.headers)})"
         )
         
         try:
             response = await call_next(request)
             return response
         except Exception as e:
-            logger.error(f"Error processing request {request.method} {request.url.path}: {e}", exc_info=True)
+            logger.error(
+                f"Error processing request {request.method} {redact_path(request.url.path)}: {e}",
+                exc_info=True,
+            )
             raise
 
 
@@ -261,16 +336,16 @@ async def not_found_handler(request: Request, exc):
     """Log 404 errors with full request details."""
     client_host = request.client.host if request.client else "unknown"
     logger.warning(
-        f"404 Not Found: {request.method} {request.url.path} "
+        f"404 Not Found: {request.method} {redact_path(request.url.path)} "
         f"from {client_host} "
-        f"(query: {dict(request.query_params)}, "
+        f"(query: {redact_query_mapping(request.query_params)}, "
         f"headers: Upgrade={request.headers.get('upgrade', 'N/A')}, "
         f"Connection={request.headers.get('connection', 'N/A')}, "
         f"Sec-WebSocket-Key={request.headers.get('sec-websocket-key', 'N/A')})"
     )
     return JSONResponse(
         status_code=404,
-        content={"detail": f"Not found: {request.url.path}"}
+        content={"detail": f"Not found: {redact_path(request.url.path)}"}
     )
 
 
@@ -279,10 +354,10 @@ async def method_not_allowed_handler(request: Request, exc):
     """Log 405 errors with full request details."""
     client_host = request.client.host if request.client else "unknown"
     logger.warning(
-        f"405 Method Not Allowed: {request.method} {request.url.path} "
+        f"405 Method Not Allowed: {request.method} {redact_path(request.url.path)} "
         f"from {client_host} "
-        f"(query: {dict(request.query_params)}, "
-        f"headers: {dict(request.headers)})"
+        f"(query: {redact_query_mapping(request.query_params)}, "
+        f"headers: {safe_headers(request.headers)})"
     )
     return JSONResponse(
         status_code=405,
@@ -323,10 +398,10 @@ async def catch_all(request: Request, path: str):
     headers_dict = dict(request.headers)
     
     logger.warning(
-        f"Unmatched request: {request.method} /{path} "
+        f"Unmatched request: {request.method} /{redact_path(path)} "
         f"from {client_host} "
-        f"(query: {dict(request.query_params)}, "
-        f"headers: {json.dumps({k: v for k, v in headers_dict.items() if k.lower() not in ['authorization', 'cookie']}, indent=2)})"
+        f"(query: {redact_query_mapping(request.query_params)}, "
+        f"headers: {json.dumps(safe_headers(headers_dict), indent=2)})"
     )
     
     return JSONResponse(
@@ -336,7 +411,7 @@ async def catch_all(request: Request, path: str):
             "available_endpoints": [
                 "/health",
                 "/ws/table/{table_token}",
-                "/ws/tenant/{tenant_id}?token=..."
+                "/ws/tenant/{tenant_id}"
             ]
         }
     )
@@ -347,18 +422,18 @@ async def catch_all(request: Request, path: str):
 async def websocket_table_endpoint(websocket: WebSocket, table_token: str):
     """WebSocket endpoint for customers - validates table_token and only sends table-specific updates."""
     client_host = websocket.client.host if websocket.client else "unknown"
-    logger.info(f"WebSocket connection attempt: /ws/table/{table_token} from {client_host}")
+    logger.info(f"WebSocket connection attempt: /ws/table/REDACTED from {client_host}")
     
     try:
         await websocket.accept()
     except Exception as e:
-        logger.error(f"Failed to accept WebSocket connection for /ws/table/{table_token}: {e}")
+        logger.error(f"Failed to accept WebSocket connection for /ws/table/REDACTED: {e}")
         return
     
     # Validate table token
     table_info = await validate_table_token(table_token)
     if not table_info:
-        logger.warning(f"Invalid table token: {table_token} from {client_host}")
+        logger.warning(f"Invalid table token from {client_host}")
         await websocket.close(code=1008, reason="Invalid table token")
         return
     
@@ -385,8 +460,15 @@ async def websocket_table_endpoint(websocket: WebSocket, table_token: str):
 
 
 def _get_ws_token(websocket: WebSocket) -> Optional[str]:
-    """Get token from query string or cookie; avoid Query() which can cause 403 before accept()."""
-    # Query params from scope (reliable for WebSocket handshake)
+    """Staff WS credential: session cookie first, then query fallback (#680).
+
+    Same-origin browsers send the HttpOnly access_token cookie on the upgrade, so
+    the staff UI does not put the JWT in the URL. Query auth remains for older
+    clients; access logs must redact that value.
+    """
+    cookie = websocket.cookies.get("access_token")
+    if cookie:
+        return cookie
     query_string = websocket.scope.get("query_string", b"").decode("utf-8", errors="replace")
     if query_string:
         for part in query_string.split("&"):
@@ -394,7 +476,7 @@ def _get_ws_token(websocket: WebSocket) -> Optional[str]:
                 k, v = part.split("=", 1)
                 if k.strip().lower() == "token":
                     return unquote(v.strip()) or None
-    return websocket.cookies.get("access_token")
+    return None
 
 
 @app_base.websocket("/ws/tenant/{tenant_id}")
@@ -435,6 +517,13 @@ async def websocket_tenant_endpoint(websocket: WebSocket, tenant_id: int):
         await websocket.close(code=1008, reason="Tenant ID mismatch")
         return
 
+    if not await backend_confirms_staff_session(token, tenant_id):
+        logger.warning(
+            f"WebSocket /ws/tenant/{tenant_id}: Revoked or unknown staff session from {client_host}"
+        )
+        await websocket.close(code=1008, reason="Invalid authentication token")
+        return
+
     logger.info(f"WebSocket /ws/tenant/{tenant_id}: Successfully authenticated for tenant {tenant_id} from {client_host}")
 
     # Add to connections
@@ -444,7 +533,16 @@ async def websocket_tenant_endpoint(websocket: WebSocket, tenant_id: int):
 
     try:
         while True:
-            data = await websocket.receive_text()
+            try:
+                await asyncio.wait_for(websocket.receive_text(), timeout=30.0)
+            except asyncio.TimeoutError:
+                # Drop live sockets after password change / reset (#681).
+                if not await backend_confirms_staff_session(token, tenant_id):
+                    logger.warning(
+                        f"WebSocket /ws/tenant/{tenant_id}: Closing revoked staff session from {client_host}"
+                    )
+                    await websocket.close(code=1008, reason="Invalid authentication token")
+                    break
     except WebSocketDisconnect:
         pass
     finally:
