@@ -5,7 +5,7 @@
 - **679**
 
 ## Status
-- **UNTESTED** - kitchen/bar print payloads include trimmed `OrderItem.notes`. Guest-bill merge unchanged.
+- **CLOSED** - kitchen/bar print payloads include trimmed `OrderItem.notes`. Guest-bill merge unchanged. Verification **PASS**.
 - **Delivery:** complete
 
 ## Problem / goal
@@ -46,4 +46,28 @@ Kitchen and bar thermal tickets must print the trimmed item comment with customi
    - `docs/0070-hardware-printing.md` (kitchen/bar lines include trimmed item comments)
    - `docs/0015-kitchen-display.md` (print tickets row under Order and item comments)
    No handbook or screenshot change is required for this ticket-content fix.
+
+## Test report
+
+1. **Date/time (UTC):** start `2026-12-27T00:43:29Z`, end `2026-12-27T00:44:11Z`. Log window: `2026-12-27T00:43:30Z` onward (pytest, landing curl).
+2. **Environment:** `development` @ `origin/development` (up to date). Compose: `docker-compose.yml` + `docker-compose.dev.yml` (amvara3 HAProxy `127.0.0.1:14202`). `BASE_URL=http://127.0.0.1:14202`. Branch `development`.
+3. **What was tested:** Kitchen/bar tickets include trimmed `OrderItem.notes` with customization and modifiers; receipts omit the comment; helper behaviour; compact browser fallback still joins `item.notes`; docs 0070 and 0015; landing 200.
+4. **Results:**
+   - Pytest print suites **PASS** — `25 passed, 1 skipped` in 10.49s (`test_print_kitchen_item_notes.py`, `test_print_kitchen_compact.py`, `test_print_merge_identical.py`, `test_print_jobs.py`). Verbose re-run: both kitchen-notes tests **PASSED**.
+   - `print_service.py` **PASS** — `job_type == "kitchen"` uses `kitchen_item_notes`; receipts use `receipt_item_notes`. `invoice_email.py` still calls `receipt_item_notes`.
+   - Compact browser fallback **PASS** — `kitchen-ticket-print.ts` compact layout still joins `customization_summary`, `line_modifiers_summary`, and `item.notes`.
+   - Landing smoke **PASS** — `curl` to `http://127.0.0.1:14202/` returned **200**.
+   - Docs **PASS** — `docs/0070-hardware-printing.md` states kitchen/bar lines include trimmed item comments; `docs/0015-kitchen-display.md` print-tickets row matches. No handbook/screenshot requirement.
+5. **Overall:** **PASS**
+6. **Delivery:** **complete**
+7. **Product owner feedback:** Kitchen and bar paper tickets now carry the same line comment staff already see on the kitchen display, so cooks do not miss “no onion” style notes when the LAN agent prints. Guest receipts stay quiet on those comments, which keeps bills shorter. Ready for closer archive.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/` (landing HTTP 200; no interactive kitchen UI required by the instructions)
+9. **Relevant log excerpts:**
+   - pytest: `tests/test_print_kitchen_item_notes.py::TestKitchenTicketItemNotes::test_classic_and_compact_kitchen_and_bar_include_item_comment PASSED`
+   - pytest: `tests/test_print_kitchen_item_notes.py::TestKitchenTicketItemNotes::test_kitchen_item_notes_helper_trims_and_keeps_modifiers PASSED`
+   - combined suite: `25 passed, 1 skipped, 2 warnings in 10.49s`
+   - HAProxy: `GET / HTTP/1.1` → `200` at `27/Dec/2026:00:43:53`
+   - pos-front: pre-existing `NG8113` unused-translate warnings only; no `Application bundle generation failed` / TS errors in the window
+   - pos-back: access logs stayed healthy (`GET /docs` 200); pytest ran via TestClient inside the container (no ASGI exception in the window)
 
