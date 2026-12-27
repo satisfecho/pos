@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.159] - 2026-12-27
+
+### Fixed
+
+- **Kitchen tickets print item comments (#679):** LAN-agent kitchen and bar slips now include the trimmed line comment together with customization and modifiers. Receipts and guest bills stay on customization and modifiers only.
+
 ## [2.3.158] - 2026-12-26
 
 ### Fixed

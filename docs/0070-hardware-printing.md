@@ -142,6 +142,8 @@ Busy kitchen and bar stations can print a shorter slip. **Classic** remains the 
 
 Configure under **Settings → Printing → Kitchen ticket layout**. The same choice applies to LAN-agent kitchen and bar jobs (including Settings test kitchen/bar prints) and to the Orders browser kitchen fallback when the agent is offline. Guest bills, Factura, and thermal **receipt** jobs keep their current layouts. Kitchen lines stay unmerged. Ready-made items that skip kitchen tickets stay skipped. Compact lines clip to the tenant paper width (58 mm = 32 columns, 80 mm = 48 columns). Thermal compact rendering needs print agent **1.4.0** or newer (`kitchen_layout` on the job payload). Restart the agent after updating the script.
 
+Kitchen and bar ticket lines print customization, modifiers, and the trimmed item comment (`OrderItem.notes`) when any of those are set, joined with ` · `. Empty comments are omitted. Classic and compact hardware layouts both use that line text. Guest bills and receipts still print customization and modifiers only; comments stay on kitchen and bar slips.
+
 ![Settings → Printing with kitchen ticket layout](screenshots/settings-printing.png)
 
 ### Printed date/time

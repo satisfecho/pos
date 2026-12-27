@@ -169,12 +169,24 @@ def build_compact_kitchen_plain_lines(
 
 
 def receipt_item_notes(item: models.OrderItem) -> str | None:
-    """Printed notes for a receipt/kitchen line (customization + modifiers)."""
+    """Printed notes for a receipt/guest-bill line (customization + modifiers)."""
     note_bits: list[str] = []
     if getattr(item, "customization_summary", None):
         note_bits.append(str(item.customization_summary))
     if getattr(item, "line_modifiers_summary", None):
         note_bits.append(str(item.line_modifiers_summary))
+    return " · ".join(note_bits) if note_bits else None
+
+
+def kitchen_item_notes(item: models.OrderItem) -> str | None:
+    """Printed notes for a kitchen/bar line (customization, modifiers, item comment)."""
+    note_bits: list[str] = []
+    base = receipt_item_notes(item)
+    if base:
+        note_bits.append(base)
+    comment = (getattr(item, "notes", None) or "").strip()
+    if comment:
+        note_bits.append(comment)
     return " · ".join(note_bits) if note_bits else None
 
 
@@ -551,7 +563,11 @@ def _build_order_payload(
                 "name": name,
                 "quantity": qty,
                 "price_cents": i.price_cents or 0,
-                "notes": receipt_item_notes(i),
+                "notes": (
+                    kitchen_item_notes(i)
+                    if job_type == "kitchen"
+                    else receipt_item_notes(i)
+                ),
                 "station_route": getattr(i, "kitchen_station_route", None),
                 "product_id": i.product_id,
             }

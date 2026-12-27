@@ -85,6 +85,7 @@ Optional free-text comments on line items and the whole order (GitHub **#284**).
 | **Public menu** (table / take-away cart) | Per-line **Add comment** toggle + optional order-level notes textarea. Empty comments are omitted. |
 | **Staff Orders** (`/orders`) | Same fields visible on order cards; staff can edit item notes (and delivery order notes) when editing an order. |
 | **Kitchen / Bar** (`/kitchen`, `/bar`) | Item comments show as a highlighted amber block with a **Comment:** label (full text, no truncation). Order-level notes appear in a matching banner on the card. |
+| **Kitchen / bar print tickets** | LAN-agent kitchen and bar jobs (classic and compact) print the trimmed item comment with customization and modifiers. See `docs/0070-hardware-printing.md`. |
 
 Smoke: `npm run test:order-comments` from `front/` (see `docs/testing.md`). Unit helpers: `back/tests/test_order_notes.py`.
 
