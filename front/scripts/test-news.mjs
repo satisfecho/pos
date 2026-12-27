@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Puppeteer smoke: public /news list + one post detail.
+ * Puppeteer smoke: public /news list + one post detail, plus footer News scroll-to-top.
  *
  * Usage:
  *   BASE_URL=http://127.0.0.1:14202 npm run test:news --prefix front
@@ -23,6 +23,56 @@ const CHROME_PATH =
     : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 
 const SAMPLE_SLUG = '2026-12-05-weekly-features-roundup';
+
+async function scrollToFooter(page) {
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await new Promise((r) => setTimeout(r, 250));
+}
+
+async function newsTitleViewport(page) {
+  return page.evaluate(() => {
+    const title = document.querySelector('[data-testid="news-title"]');
+    const rect = title ? title.getBoundingClientRect() : null;
+    return {
+      url: location.pathname,
+      scrollY: Math.round(window.scrollY),
+      titleVisible: !!(rect && rect.top >= 0 && rect.bottom > 0 && rect.top < window.innerHeight),
+      titleTop: rect ? Math.round(rect.top) : null,
+    };
+  });
+}
+
+async function waitForNewsTitleInView(page) {
+  await page.waitForSelector('[data-testid="news-page"]', { timeout: 15000 });
+  await page.waitForSelector('[data-testid="news-title"]', { timeout: 10000 });
+  await page.waitForFunction(
+    () => {
+      const title = document.querySelector('[data-testid="news-title"]');
+      if (!title) return false;
+      const rect = title.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom > 0 && rect.top < window.innerHeight && window.scrollY < 120;
+    },
+    { timeout: 8000 },
+  );
+}
+
+async function assertFooterNewsScrollsToTop(page, baseUrl, fromPath) {
+  await page.goto(new URL(fromPath, baseUrl).href, {
+    waitUntil: 'networkidle2',
+    timeout: 20000,
+  });
+  await page.waitForSelector('[data-testid="landing-news"]', { timeout: 15000 });
+  await scrollToFooter(page);
+  const before = await page.evaluate(() => Math.round(window.scrollY));
+  if (before < 80) throw new Error(`Expected to scroll ${fromPath} to the footer, scrollY=${before}`);
+  await page.click('[data-testid="landing-news"]');
+  await waitForNewsTitleInView(page);
+  const after = await newsTitleViewport(page);
+  console.log(`   from ${fromPath}:`, after);
+  if (!after.titleVisible || after.scrollY > 80) {
+    throw new Error(`Footer News from ${fromPath} left the news title out of view`);
+  }
+}
 
 async function resolveBaseUrl() {
   if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
@@ -143,11 +193,62 @@ async function main() {
       }
     }
 
+    console.log('5. Footer News from scrolled landing must show the list from the top (#683) ...');
+    await assertFooterNewsScrollsToTop(page, baseUrl, '/');
+
+    console.log('6. Footer News from scrolled /features must show the list from the top ...');
+    await assertFooterNewsScrollsToTop(page, baseUrl, '/features');
+
+    console.log('7. Same-URL footer News on /news must return to the top ...');
+    await page.goto(new URL('/news', baseUrl).href, {
+      waitUntil: 'networkidle2',
+      timeout: 20000,
+    });
+    await page.waitForSelector('[data-testid="news-page"]', { timeout: 15000 });
+    await page.waitForSelector('[data-testid="landing-news"]', { timeout: 10000 });
+    await scrollToFooter(page);
+    await page.click('[data-testid="landing-news"]');
+    await waitForNewsTitleInView(page);
+    const sameUrl = await newsTitleViewport(page);
+    console.log('   same-URL:', sameUrl);
+    if (!sameUrl.titleVisible || sameUrl.scrollY > 80) {
+      throw new Error('Same-URL footer News did not scroll to the news title');
+    }
+
+    console.log('8. Marketing fragment /#guests still lands on the guests section ...');
+    await page.goto(new URL('/news', baseUrl).href, {
+      waitUntil: 'networkidle2',
+      timeout: 20000,
+    });
+    await page.waitForSelector('a[href*="#guests"]', { timeout: 10000 });
+    await Promise.all([
+      page.waitForSelector('#guests', { timeout: 15000 }),
+      page.click('a[href*="#guests"]'),
+    ]);
+    await page.waitForFunction(
+      () => {
+        const el = document.getElementById('guests');
+        if (!el) return false;
+        const top = el.getBoundingClientRect().top;
+        return top < window.innerHeight && top > -80;
+      },
+      { timeout: 8000 },
+    );
+    const guests = await page.evaluate(() => {
+      const el = document.getElementById('guests');
+      const top = el ? Math.round(el.getBoundingClientRect().top) : null;
+      return { url: location.pathname + location.hash, guestsTop: top, scrollY: Math.round(window.scrollY) };
+    });
+    console.log('   guests fragment:', guests);
+    if (guests.guestsTop == null || guests.guestsTop > 200 || guests.scrollY < 80) {
+      throw new Error('Landing #guests fragment did not scroll to the guests section');
+    }
+
     if (pageErrors.length) throw new Error('pageerror: ' + pageErrors.join(' | '));
     if (badResponses.length) throw new Error('bad HTTP: ' + badResponses.join(' | '));
 
     console.log('---');
-    console.log('PASS: /news list, click→detail, and markdown static OK');
+    console.log('PASS: /news list, click→detail, markdown static, and footer News scroll-to-top OK');
   } finally {
     await browser.close();
   }

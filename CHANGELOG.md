@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.164] - 2026-12-27
+
+### Fixed
+
+- **Footer News opens the list from the top (#683):** On marketing pages, scrolling to the footer and clicking **News** now shows the news heading at the top of the list. Clicking **News** again while already on `/news` (or a locale path such as `/en/news`) also returns to the top. Landing `#guests` and `#demo` links still jump to those sections.
+
 ## [2.3.163] - 2026-12-27
 
 ### Fixed

@@ -539,7 +539,7 @@ BASE_URL=http://127.0.0.1:14202 npm run test:news --prefix front
 # Or: BASE_URL=http://127.0.0.1:14202 node front/scripts/test-news.mjs
 ```
 
-- No login. Opens `/news`, asserts translated hero and at least one list item; opens a seed post detail and asserts body HTML. Docs: `docs/0109-public-news-blog.md`.
+- No login. Opens `/news`, asserts translated hero and at least one list item; opens a seed post detail and asserts body HTML. Also scrolls a marketing page to the footer, clicks **News**, and asserts the news title is in view (including a same-URL click on `/news`); checks landing `#guests` still lands on that section (#683). Docs: `docs/0109-public-news-blog.md`.
 
 ---
 
@@ -949,7 +949,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:features` | `scripts/test-features.mjs` (public `/features`: hero title, category sections, home/register nav; no login) |
 | `test:pricing` | `scripts/test-pricing.mjs` (public `/pricing`: QR free tier, support €50/h, live `GET /saas/config` price/trial, self-host card, billing note vs `enabled`; no login) |
 | `test:about` | `scripts/test-about.mjs` (public `/about`: footer About link, Amvara Consulting S.L. on page + footer; no login) |
-| `test:news` | `scripts/test-news.mjs` (public `/news` list + one post detail; no login) |
+| `test:news` | `scripts/test-news.mjs` (public `/news` list + one post detail; footer News scroll-to-top; no login) |
 | Print agent (manual / API) | Backend: `pytest tests/test_print_jobs.py`; LAN dry-run: create agent in Settings → Printing, then `PRINT_AGENT_API_BASE=http://127.0.0.1:4202/api PRINT_AGENT_TOKEN=… PRINT_AGENT_DRY_RUN=1 python3 scripts/print-agent/print_agent.py` and enqueue via Orders → Print kitchen / invoice (`docs/0070-hardware-printing.md`) |
 | `test:feedback-public-i18n` | `scripts/test-feedback-public-i18n.mjs` (public `/feedback/:tenant` and `?token=`; locale picker en/de/fr/es/ca/zh-CN/hi; invalid `/feedback/0`; no raw `FEEDBACK.*` in DOM; document titles localized) |
 | `test:guest-feedback-staff` | `scripts/test-guest-feedback-staff.mjs` (staff `/guest-feedback`: login → shell + list GET; empty OK; no raw `FEEDBACK.*`; needs `LOGIN_*` / `DEMO_LOGIN_*`) |
