@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #678 found that the signup congratulations worker loaded the 40 oldest tenants in the `eligible_from` window and only then applied sent, backoff, unverified, and other skip rules, so later verified signups never became due.
+- **What was done:** Skip rules now run before the batch cap of 40, so a later due verified tenant is still selected after the oldest 40 are sent, unverified, or in failed-SMTP backoff. Once-only send, delay, demo/unverified skip, and stop-after-first-SMTP-failure stay in place (`a6acf2743`). Docs: `docs/0133-signup-congratulations-email.md` and `docs/testing.md`.
+- **What was tested:** Tester PASS — `test_signup_congrats.py` 14 passed, including default-limit coverage after 40 sent, unverified, and backoff tenants; mocked tick stopped after the first SMTP failure; landing `http://127.0.0.1:14202/` returned 200.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-27 01:37
+---
+
 # Bug: signup congratulations worker never looks past the oldest 40 tenants
 
 ## GitHub Issues
