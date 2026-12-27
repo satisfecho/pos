@@ -908,7 +908,12 @@ def get_ws_token(
     request: Request,
     current_user: Annotated[models.User, Depends(security.get_current_user)],
 ) -> dict:
-    """Return the current access token for WebSocket auth (query param). Cookie may not be sent on WS upgrade from some origins."""
+    """Return the current access token for non-browser WebSocket clients.
+
+    Staff browsers authenticate the tenant socket with the HttpOnly session cookie
+    on the same-origin upgrade (#680). Query credentials, when used, must be
+    redacted from access logs. Requires a completed staff access token.
+    """
     token = request.cookies.get("access_token")
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="No access token")

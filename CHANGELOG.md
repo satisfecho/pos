@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.160] - 2026-12-27
+
+### Fixed
+
+- **Staff WebSocket tokens stay out of access logs (#680):** Staff browsers now open live order and reservation updates with the session cookie, so the access token is not put in the socket URL. HAProxy and the WebSocket bridge redact query credentials and table capability tokens if an older client still sends them.
+
 ## [2.3.159] - 2026-12-27
 
 ### Fixed
