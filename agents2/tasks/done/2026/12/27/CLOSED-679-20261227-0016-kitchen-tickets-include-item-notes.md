@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #679 found that LAN-agent kitchen and bar tickets dropped trimmed `OrderItem.notes`, while the kitchen display and compact browser fallback already showed those comments.
+- **What was done:** Kitchen and bar print payloads now include the trimmed item comment together with customization and modifiers on classic and compact tickets. Guest-bill and receipt merge still use customization and modifiers only. Docs `docs/0070-hardware-printing.md` and `docs/0015-kitchen-display.md` were updated (`4abbd0463`).
+- **What was tested:** Tester PASS — print pytest suites 25 passed / 1 skipped; kitchen jobs use `kitchen_item_notes`; receipts omit the comment; compact browser fallback still joins `item.notes`; landing `http://127.0.0.1:14202/` returned 200.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS.
+- **Closed at (UTC):** 2026-12-27 00:45
+---
+
 # Bug: kitchen tickets omit guest and staff item comments
 
 ## GitHub Issues
