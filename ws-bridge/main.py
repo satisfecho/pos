@@ -138,6 +138,28 @@ def validate_jwt_token(token: str) -> Optional[dict]:
         return None
 
 
+async def backend_confirms_staff_session(token: str, tenant_id: int) -> bool:
+    """Ask pos-back whether this staff JWT still matches the user (#681).
+
+    HTTP auth already rejects a bumped ``token_version``. The bridge must do the
+    same lookup; signature and tenant id alone are not enough after password
+    change or reset. Fail closed if the API is unreachable.
+    """
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.post(
+                f"{API_URL}/internal/validate-staff-ws",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+        if response.status_code != 200:
+            return False
+        data = response.json()
+        return bool(data.get("valid")) and int(data.get("tenant_id")) == int(tenant_id)
+    except Exception as e:
+        logger.error("Error validating staff WebSocket session: %s", e, exc_info=True)
+        return False
+
+
 async def redis_listener():
     """Subscribe to Redis and broadcast to WebSocket clients."""
     redis_url = os.getenv("REDIS_URL", "redis://localhost:6379")
@@ -495,6 +517,13 @@ async def websocket_tenant_endpoint(websocket: WebSocket, tenant_id: int):
         await websocket.close(code=1008, reason="Tenant ID mismatch")
         return
 
+    if not await backend_confirms_staff_session(token, tenant_id):
+        logger.warning(
+            f"WebSocket /ws/tenant/{tenant_id}: Revoked or unknown staff session from {client_host}"
+        )
+        await websocket.close(code=1008, reason="Invalid authentication token")
+        return
+
     logger.info(f"WebSocket /ws/tenant/{tenant_id}: Successfully authenticated for tenant {tenant_id} from {client_host}")
 
     # Add to connections
@@ -504,7 +533,16 @@ async def websocket_tenant_endpoint(websocket: WebSocket, tenant_id: int):
 
     try:
         while True:
-            data = await websocket.receive_text()
+            try:
+                await asyncio.wait_for(websocket.receive_text(), timeout=30.0)
+            except asyncio.TimeoutError:
+                # Drop live sockets after password change / reset (#681).
+                if not await backend_confirms_staff_session(token, tenant_id):
+                    logger.warning(
+                        f"WebSocket /ws/tenant/{tenant_id}: Closing revoked staff session from {client_host}"
+                    )
+                    await websocket.close(code=1008, reason="Invalid authentication token")
+                    break
     except WebSocketDisconnect:
         pass
     finally:

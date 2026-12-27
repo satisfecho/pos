@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.161] - 2026-12-27
+
+### Fixed
+
+- **Staff WebSocket sessions honour password-change revocation (#681):** After a password change or reset, a previous staff access token can no longer open live order and reservation updates. Current sessions still connect, and open sockets drop about every 30 seconds when the session is no longer valid.
+
 ## [2.3.160] - 2026-12-27
 
 ### Fixed

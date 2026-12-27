@@ -60,6 +60,7 @@ SAAS_EXEMPT_PREFIXES = (
     "/uploads",
     "/products",  # guided signup seeds / photos before paywall
     "/users/me",
+    "/internal",  # ws-bridge table and staff session checks (#681)
 )
 
 

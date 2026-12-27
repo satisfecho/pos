@@ -707,7 +707,7 @@ npm run test:menu-logo --prefix front
 
 ### 11. WebSocket
 
-WebSocket connectivity after owner login (e.g. on `/orders`). Requires full stack including ws-bridge. Staff sockets authenticate with the session cookie on the same-origin upgrade (no access JWT in the URL). Log redaction: `python3 ws-bridge/test_log_redact.py`.
+WebSocket connectivity after owner login (e.g. on `/orders`). Requires full stack including ws-bridge. Staff sockets authenticate with the session cookie on the same-origin upgrade (no access JWT in the URL). Handshake also requires a current `token_version` (`POST /internal/validate-staff-ws`, #681). Log redaction: `python3 ws-bridge/test_log_redact.py`.
 
 ```bash
 npm run test:websocket --prefix front

@@ -395,6 +395,27 @@ def _user_from_payload(session: Session, payload: dict) -> User | None:
     return user
 
 
+def staff_user_for_tenant_websocket(session: Session, token: str) -> User | None:
+    """Return the staff user if this JWT may open `/ws/tenant/{id}` (#681).
+
+    Same completed-access type and `token_version` checks as HTTP `get_current_user`.
+    Missing users and version-mismatched tokens are rejected. Tenant id is required.
+    """
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+    except JWTError:
+        return None
+    if not payload_is_completed_staff_access(payload):
+        return None
+    tenant_id = payload.get("tenant_id")
+    if tenant_id is None:
+        return None
+    user = _user_from_payload(session, payload)
+    if user is None or user.tenant_id != tenant_id:
+        return None
+    return user
+
+
 async def get_current_user_optional(
     token: Annotated[str | None, Depends(get_optional_token)],
     session: Annotated[Session, Depends(get_session)],

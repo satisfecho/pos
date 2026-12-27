@@ -39,6 +39,8 @@ def path_allowed_during_otp_enrollment(path: str) -> bool:
         return True
     if p.startswith("/docs/") or p.startswith("/redoc/"):
         return True
+    if p.startswith("/internal/"):
+        return True
     return False
 
 

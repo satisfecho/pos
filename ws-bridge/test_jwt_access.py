@@ -39,6 +39,18 @@ class JwtAccessTypeTests(unittest.TestCase):
             payload_is_completed_staff_access({"tenant_id": 1, "type": "refresh"})
         )
 
+    def test_token_version_claim_does_not_bypass_type_check(self) -> None:
+        self.assertFalse(
+            payload_is_completed_staff_access(
+                {"tenant_id": 1, "type": "otp_pending", "token_version": 0}
+            )
+        )
+        self.assertTrue(
+            payload_is_completed_staff_access(
+                {"tenant_id": 1, "type": "access", "token_version": 3}
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

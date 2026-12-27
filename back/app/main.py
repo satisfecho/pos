@@ -5092,6 +5092,27 @@ def validate_table_token(
     }
 
 
+@app.post("/internal/validate-staff-ws")
+@public_menu_ip_limit()
+def validate_staff_ws_session(
+    request: Request,
+    response: Response,
+    session: Session = Depends(get_session),
+) -> dict:
+    """Internal endpoint for ws-bridge staff tenant sockets (#681).
+
+    Accepts the access JWT from Authorization Bearer or the access_token cookie.
+    Rejects missing users and tokens whose token_version no longer matches.
+    """
+    token = _bearer_or_cookie_access_token(request)
+    if not token:
+        raise HTTPException(status_code=401, detail="Could not validate credentials")
+    user = security.staff_user_for_tenant_websocket(session, token)
+    if user is None or user.tenant_id is None:
+        raise HTTPException(status_code=401, detail="Could not validate credentials")
+    return {"valid": True, "tenant_id": user.tenant_id}
+
+
 # ============ ORDERS (Protected) ============
 
 

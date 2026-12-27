@@ -17,6 +17,8 @@ from datetime import datetime, timedelta, timezone
 from io import StringIO
 from pathlib import Path
 
+from unittest.mock import AsyncMock, patch
+
 from jose import jwt
 
 _APP = Path(__file__).resolve().parent
@@ -48,8 +50,16 @@ class HandshakeLogRedactTests(unittest.TestCase):
         logging.getLogger("uvicorn.access").addHandler(self.handler)
         logging.getLogger("uvicorn.error").addHandler(self.handler)
         self.client = TestClient(bridge.app)
+        # Handshake log tests use a synthetic JWT; revocation lookup is covered elsewhere (#681).
+        self._session_patch = patch.object(
+            bridge,
+            "backend_confirms_staff_session",
+            new=AsyncMock(return_value=True),
+        )
+        self._session_patch.start()
 
     def tearDown(self) -> None:
+        self._session_patch.stop()
         logging.getLogger().removeHandler(self.handler)
         logging.getLogger("uvicorn.access").removeHandler(self.handler)
         logging.getLogger("uvicorn.error").removeHandler(self.handler)
