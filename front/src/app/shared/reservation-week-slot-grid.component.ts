@@ -334,15 +334,44 @@ export class ReservationWeekSlotGridComponent {
     return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(dt);
   }
 
-  /** Weekday column headers Mon–Sun (locale short names). */
-  weekdayHeaders(): string[] {
+  /**
+   * Weekday column headers Mon-Sun. Prefer locale short names (Mon, lun). When those
+   * are too wide for a 7-column mobile grid (Arabic short names are full words), use
+   * unique narrow labels so each header still sits over its day column (#682).
+   */
+  weekdayHeaderItems(): Array<{ label: string; aria: string }> {
     const locale = (this.translate.currentLang() || this.translate.fallbackLang() || 'en');
-    const out: string[] = [];
+    const shorts: string[] = [];
+    const narrows: string[] = [];
+    const longs: string[] = [];
     for (let i = 0; i < 7; i++) {
       const dt = new Date(2024, 0, 1 + i);
-      out.push(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(dt));
+      shorts.push(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(dt));
+      narrows.push(new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(dt));
+      longs.push(new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(dt));
     }
-    return out;
+    const shortFits = shorts.every((s) => this.weekdayHeaderGraphemes(s) <= 4);
+    const narrowUnique = new Set(narrows).size === 7;
+    let labels = shorts;
+    if (!shortFits) {
+      labels = narrowUnique ? narrows : this.uniqueWeekdayPrefixes(shorts);
+    }
+    return labels.map((label, i) => ({ label, aria: longs[i] }));
+  }
+
+  private weekdayHeaderGraphemes(label: string): number {
+    return [...label.replace(/\./g, '')].length;
+  }
+
+  /** Shortest unique prefixes so long weekday names stay distinct in a 7-column header. */
+  private uniqueWeekdayPrefixes(names: string[]): string[] {
+    const graphs = names.map((n) => [...n.replace(/\./g, '')]);
+    const maxLen = Math.max(...graphs.map((g) => g.length), 1);
+    for (let n = 1; n <= maxLen; n++) {
+      const prefs = graphs.map((g) => g.slice(0, n).join(''));
+      if (new Set(prefs).size === names.length) return prefs;
+    }
+    return names;
   }
 
   calendarCells(): Array<{ kind: 'blank' } | { kind: 'day'; date: string; day: number }> {

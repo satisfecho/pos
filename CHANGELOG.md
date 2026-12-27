@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.163] - 2026-12-27
+
+### Fixed
+
+- **Public booking Arabic calendar weekday headers (#682):** On a phone-width booking page, switching the guest language to Arabic no longer runs the month-calendar weekday names together. Headers stay in seven columns over the day buttons, with the full weekday name available on hover and for screen readers. English (`Mon`–`Sun`) and Spanish (`lun`–`dom`) short names are unchanged.
+
 ## [2.3.162] - 2026-12-27
 
 ### Fixed
