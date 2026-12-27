@@ -53,3 +53,39 @@ This host serves the app on **14202** (HAProxy). Use that `BASE_URL` if 4202 is 
 6. Docs (layout/screenshots unchanged; no handbook PNG recapture):
    - `docs/0109-public-news-blog.md`
    - `docs/testing.md` (`test:news`)
+
+## Test report
+
+1. **Date/time (UTC):** start `2026-12-27T15:42:31Z`, end `2026-12-27T15:44:07Z`. Log window `2026-12-27T15:38:00Z`–`2026-12-27T15:44:07Z`.
+2. **Environment:** amvara3 Docker (`docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`), branch `development` @ `1e0262993`, `BASE_URL=http://127.0.0.1:14202` (HAProxy; 4202 closed). Puppeteer via existing `ghcr.io/puppeteer/puppeteer:latest` (`HEADLESS=1`); host has no `npm`.
+3. **What was tested:** front bundle health; HTTP `/`, `/news`, `/en/news`; landing version smoke; `test:news` footer News scroll-to-top (scrolled `/` and `/features`, same-URL `/news`, `#guests`); locale UI clicks from `/en/`, `/en/features`, and `/en/news`; `#demo` fragment; listed docs.
+4. **Results:**
+   - Front build — **PASS**. `pos-front`: `Application bundle generation complete` at `2026-12-27T15:41:46.463Z`; no TS/NG failure for `app.config` or `landing-site-footer` (only pre-existing NG8113 unused-translate warnings).
+   - HTTP smoke — **PASS**. `curl` `/` → `200`; `/en/news` → `200`. `/news` → `301` `location: /news/` then `/news/` → `200` (task allows a 301 on `/news`).
+   - Landing — **PASS**. Puppeteer: `RESULT: Landing page shows version, demo restaurant card, and branded QR.` Footer `2.3.164`.
+   - News smoke — **PASS**. `test:news` printed `PASS: /news list, click→detail, markdown static, and footer News scroll-to-top OK`. Footer News from scrolled `/` and `/features` landed on `/en/news` with `scrollY: 0`, `titleVisible: true`, `titleTop: 142`. Same-URL footer News on `/news` also `scrollY: 0`. Nav `#guests` landed `/en#guests` with `guestsTop: 0`, `scrollY: 1072`.
+   - Manual UI locale paths — **PASS**. From `/en/` (footer `scrollY` 1659), `/en/features` (2988), and same-URL `/en/news` (1426), footer **News** showed heading `News` at `scrollY: 0`. From `/en/news`, nav **Guests** opened `/en#guests` with the guests section in view. Extra `#demo` check: `/en#demo`, `demoTop: 0`, `scrollY: 960`.
+   - Docs — **PASS**. `docs/0109-public-news-blog.md` states footer **News** opens the list from the top, including a second click on `/en/news` (#683), and that `#guests` / `#demo` still scroll to the section. `docs/testing.md` describes `test:news` footer scroll-to-top. Layout/screenshots unchanged; no handbook PNG recapture required. Contrast check: N/A (no colour, chrome, or branding change).
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** After scrolling a marketing page to the footer, **News** now opens the news list at the heading instead of leaving the visitor at the footer. A second **News** click on the list also returns to the top, and landing section links such as Guests still jump to the right place.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/`
+   2. `http://127.0.0.1:14202/en`
+   3. `http://127.0.0.1:14202/news`
+   4. `http://127.0.0.1:14202/news/`
+   5. `http://127.0.0.1:14202/en/news`
+   6. `http://127.0.0.1:14202/news/2026-12-26-weekly-features-roundup`
+   7. `http://127.0.0.1:14202/en/news/2026-12-26-weekly-features-roundup`
+   8. `http://127.0.0.1:14202/news/2026-12-05-weekly-features-roundup`
+   9. `http://127.0.0.1:14202/features`
+   10. `http://127.0.0.1:14202/en/`
+   11. `http://127.0.0.1:14202/en/features`
+   12. `http://127.0.0.1:14202/en#guests`
+   13. `http://127.0.0.1:14202/en#demo`
+9. **Relevant log excerpts:**
+   - `pos-front`: `Application bundle generation complete. [1.286 seconds] - 2026-12-27T15:41:46.463Z`
+   - HAProxy: `GET / HTTP/1.1` → `200` at `27/Dec/2026:15:42:49`; `GET /en/news HTTP/1.1` → `200` at `15:42:49`; `GET /news HTTP/1.1` → `301` then `GET /news/ HTTP/1.1` → `200` at `15:43:17`; `GET /en/ HTTP/1.1` → `200` at `15:43:35`; `GET /en/features HTTP/1.1` → `200` at `15:43:36`; `GET /en/news HTTP/1.1` → `200` at `15:43:37`.
+   - `test:news`: `from /: { url: '/en/news', scrollY: 0, titleVisible: true, titleTop: 142 }`; `same-URL: { url: '/en/news', scrollY: 0, titleVisible: true, titleTop: 142 }`; `PASS: /news list, click→detail, markdown static, and footer News scroll-to-top OK`
+   - Landing: `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - `pos-back` in the window: no error/traceback lines from the smoke grep.
