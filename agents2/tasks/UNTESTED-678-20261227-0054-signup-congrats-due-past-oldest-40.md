@@ -4,6 +4,10 @@
 - **Issue:** https://github.com/satisfecho/pos/issues/678
 - **678**
 
+## Status
+- **UNTESTED** - due-query batch cap now applies after sent, backoff, unverified, and other skip rules. Labels: `agent:wip`.
+- **Delivery:** complete
+
 ## Problem / goal
 Verified restaurant owners should get a once-only congratulations email after the configured delay (default two days). The 5-minute worker asks `list_due_tenant_ids` with the default batch size of 40. That query loads the 40 oldest tenants still inside the `eligible_from` window, then drops rows that are already `sent`, still in the one-hour failed backoff, unverified, or otherwise ineligible. After those oldest restaurants have been mailed, or they sit in the window because the owner never verified, every later tick sees the same 40 rows, finds nothing due, and never selects restaurant 41. Later verified signups never receive the mail.
 
@@ -25,3 +29,28 @@ Docs: `docs/0133-signup-congratulations-email.md` (due worker, send log, skip ru
 ## Notes
 - Labels **`bug`** and **`code-review`** on #678. Finding key: `code-review: signup-congrats-due-sql-limit`.
 - Related: #658 (feature) and the failed-send backoff already shipped after the 26 Dec SMTP retry incident. This task is only the due-query limit starving later tenants.
+
+## Testing instructions
+
+**Delivery:** complete
+
+### What to verify
+- `list_due_tenant_ids` (worker default `limit=40`) excludes already-`sent` log rows, `failed` rows still inside the one-hour backoff, unverified owners, owners without a usable email, demo tenant **1**, soft-deleted tenants, tenants before `eligible_from`, and tenants younger than the delay **before** the batch cap.
+- With 40 older tenants in the `eligible_from` window already `sent`, a 41st due verified tenant is still returned by the default worker limit.
+- The same holds when the oldest 40 tenants in the window are unverified, and when they sit in failed-SMTP backoff.
+- Once-only send after success is unchanged. A tick still stops after the first SMTP failure.
+- Docs: `docs/0133-signup-congratulations-email.md` describes the due batch of 40 and that skip rules apply before that cap. `docs/testing.md` mentions the default-limit coverage. No handbook or screenshot updates (no platform UI copy change).
+
+### How to test
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T back python3 -m pytest /app/tests/test_signup_congrats.py -q
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:14202/
+```
+
+On this host the app is on port **14202**. Optional landing Puppeteer (needs Chrome/Chromium on the host): `PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser BASE_URL=http://127.0.0.1:14202 LANDING_VERSION_ONLY=1 node front/scripts/test-landing-version.mjs`.
+
+Do not paste SMTP credentials or live recipient addresses into logs or comments.
+
+### Pass/fail
+- **PASS** if the signup congratulations pytest succeeds, landing returns 200, and the default limit of 40 still returns a later due verified tenant when the oldest 40 in the window are sent, unverified, or in backoff.
+- **FAIL** if later due signups stay unselected after the oldest 40 tenants in the window are already handled or ineligible, if skip rules or once-only send regress, or if a tick retries every remaining due tenant after the first SMTP failure.

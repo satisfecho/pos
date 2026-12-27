@@ -174,6 +174,77 @@ class TestSignupCongratsDb(PgClientTestCase):
         self.assertNotIn(int(unverified.id), due)
         self.assertNotIn(1, due)
 
+    def _mark_sent(self, tenant_id: int) -> None:
+        claimed = congrats_svc.claim_log_row(self.session, tenant_id, "en")
+        self.assertIsNotNone(claimed)
+        congrats_svc.mark_log_result(self.session, tenant_id, ok=True)
+
+    def test_default_limit_still_selects_later_due_after_oldest_sent(self):
+        sent_ids: list[int] = []
+        for i in range(40):
+            tenant, _ = self._make_tenant(
+                name=f"Sent Congrats {i}",
+                age_days=15 - (i * 0.01),
+                owner_email=f"sent-congrats-{i}@amvara.de",
+            )
+            tid = int(tenant.id)
+            self._mark_sent(tid)
+            sent_ids.append(tid)
+        later, _ = self._make_tenant(
+            name="Later Due Congrats Cafe",
+            age_days=3,
+            owner_email="later-due-congrats@amvara.de",
+        )
+        due = congrats_svc.list_due_tenant_ids(self.session)
+        self.assertIn(int(later.id), due)
+        for tid in sent_ids:
+            self.assertNotIn(tid, due)
+
+    def test_default_limit_still_selects_later_due_after_oldest_unverified(self):
+        skipped_ids: list[int] = []
+        for i in range(40):
+            tenant, _ = self._make_tenant(
+                name=f"Unverified Window {i}",
+                age_days=15 - (i * 0.01),
+                verified=False,
+                owner_email=f"unverified-window-{i}@amvara.de",
+            )
+            skipped_ids.append(int(tenant.id))
+        later, _ = self._make_tenant(
+            name="Later Verified Congrats Cafe",
+            age_days=3,
+            owner_email="later-verified-congrats@amvara.de",
+        )
+        due = congrats_svc.list_due_tenant_ids(self.session)
+        self.assertIn(int(later.id), due)
+        for tid in skipped_ids:
+            self.assertNotIn(tid, due)
+
+    def test_default_limit_still_selects_later_due_after_oldest_backoff(self):
+        skipped_ids: list[int] = []
+        for i in range(40):
+            tenant, _ = self._make_tenant(
+                name=f"Backoff Congrats {i}",
+                age_days=15 - (i * 0.01),
+                owner_email=f"backoff-congrats-{i}@amvara.de",
+            )
+            tid = int(tenant.id)
+            claimed = congrats_svc.claim_log_row(self.session, tid, "en")
+            self.assertIsNotNone(claimed)
+            congrats_svc.mark_log_result(
+                self.session, tid, ok=False, error_message="SMTP send failed"
+            )
+            skipped_ids.append(tid)
+        later, _ = self._make_tenant(
+            name="Later After Backoff Congrats Cafe",
+            age_days=3,
+            owner_email="later-backoff-congrats@amvara.de",
+        )
+        due = congrats_svc.list_due_tenant_ids(self.session)
+        self.assertIn(int(later.id), due)
+        for tid in skipped_ids:
+            self.assertNotIn(tid, due)
+
     def test_locale_fallback_and_cc_in_payload(self):
         tenant, _ = self._make_tenant(
             name="Locale Congrats Cafe",
