@@ -61,16 +61,55 @@ async function main() {
       const btn = await page.$(`[data-testid="usage-days-${days}"]`);
       if (!btn) throw new Error(`Missing usage period button: ${days}`);
     }
-    await page.waitForSelector('[data-testid="usage-days-365"]', { timeout: 10000 });
-    await page.click('[data-testid="usage-days-365"]');
-    await page.waitForFunction(
-      () => {
-        const el = document.querySelector('[data-testid="usage-days-365"]');
-        const pressed = el?.getAttribute('aria-pressed');
-        return pressed === 'true' || el?.classList.contains('active');
-      },
-      { timeout: 15000 },
-    );
+    await page.waitForSelector('svg.usage-graph text.usage-x-label', { timeout: 10000 });
+    for (const days of [7, 30, 90, 365, 1095]) {
+      await page.click(`[data-testid="usage-days-${days}"]`);
+      await new Promise((r) => setTimeout(r, 400));
+      await page.waitForFunction(
+        (period) => {
+          const el = document.querySelector(`[data-testid="usage-days-${period}"]`);
+          const pressed = el?.getAttribute('aria-pressed');
+          const wrap = document.querySelector('.usage-graph-wrap');
+          const loading = wrap?.classList.contains('usage-loading');
+          return (pressed === 'true' || el?.classList.contains('active')) && !loading;
+        },
+        { timeout: 15000 },
+        days,
+      );
+      await page.waitForSelector('svg.usage-graph text.usage-x-label', { timeout: 10000 });
+      const axisClip = await page.evaluate(() => {
+        const svg = document.querySelector('svg.usage-graph');
+        if (!svg) return { ok: false, reason: 'missing svg.usage-graph' };
+        const svgBox = svg.getBoundingClientRect();
+        const labels = [...svg.querySelectorAll('text.usage-x-label')];
+        if (labels.length < 1) return { ok: false, reason: 'no usage x-axis labels' };
+        const items = labels.map((el) => {
+          const box = el.getBoundingClientRect();
+          const text = (el.textContent || '').trim();
+          const inside =
+            text.length > 0 &&
+            box.width > 0 &&
+            box.left >= svgBox.left - 0.5 &&
+            box.right <= svgBox.right + 0.5;
+          return {
+            text,
+            inside,
+            left: Math.round(box.left),
+            right: Math.round(box.right),
+            svgLeft: Math.round(svgBox.left),
+            svgRight: Math.round(svgBox.right),
+          };
+        });
+        return { ok: items.every((item) => item.inside), items };
+      });
+      if (!axisClip.ok) {
+        throw new Error(
+          `Usage chart x-axis labels should stay inside the SVG for ${days}d: ${JSON.stringify(axisClip)}`,
+        );
+      }
+      const lastLabel = axisClip.items[axisClip.items.length - 1]?.text || '';
+      console.log(`OK: usage chart x-axis dates fully inside SVG for ${days}d (last ${lastLabel})`);
+    }
     console.log(`OK: usage chart visible (${usageTitle}) with 7/30/90/1y/3y periods`);
 
     await page.waitForSelector('[data-testid="top-active-tenants"]', { timeout: 10000 });

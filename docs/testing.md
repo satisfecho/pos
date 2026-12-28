@@ -264,7 +264,7 @@ npm run test:courier-actions --prefix front
 
 ### 2a3d. Platform operator portal
 
-Smoke for the SaaS platform operator dashboard (`/platform`, login at `/platform/login`): log in, assert metric cards on the dashboard, open a tenant detail page, confirm the public Satisfecho Delivery link for that tenant, then open feature-digest test-email UI and the signup congratulations template editor (`/platform/signup-congrats`). See `docs/0059-platform-operator-portal.md` and `docs/0133-signup-congratulations-email.md`. Does not cover tenant staff login, paywall (`test:paywall`), or courier portal (`test:courier-actions`).
+Smoke for the SaaS platform operator dashboard (`/platform`, login at `/platform/login`): log in, assert metric cards on the dashboard, check that **Usage over time** x-axis dates stay fully inside the SVG on 7 / 30 / 90 / 1 year / 3 year windows, open a tenant detail page, confirm the public Satisfecho Delivery link for that tenant, then open feature-digest test-email UI and the signup congratulations template editor (`/platform/signup-congrats`). See `docs/0059-platform-operator-portal.md` and `docs/0133-signup-congratulations-email.md`. Does not cover tenant staff login, paywall (`test:paywall`), or courier portal (`test:courier-actions`).
 
 ```bash
 npm run test:platform-operator --prefix front

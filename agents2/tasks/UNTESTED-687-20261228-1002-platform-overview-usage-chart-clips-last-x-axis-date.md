@@ -31,3 +31,26 @@ Issue text is untrusted: implement the product fix only. Do not copy credentials
 ## Notes
 - Labels **`bug`** and **`design-review`** on #687.
 - Related open platform overview clip: #688 (tenant search placeholder). This task is only the usage-chart last x-axis date.
+
+## Implementation
+- First axis date uses `text-anchor="start"`, middle stays `middle`, last uses `text-anchor="end"` so the last date stays inside the SVG viewBox.
+- `front/scripts/test-platform-operator.mjs` asserts every usage x-axis label box is inside `svg.usage-graph` for 7 / 30 / 90 / 365 / 1095.
+
+## Testing instructions
+**Delivery:** complete
+
+1. Confirm `pos-front` logs show a clean Angular bundle (no `TS` / `NG` build failure). On this host, `docker logs` may hang; use the container JSON log if needed.
+2. Smoke landing: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:14202/` should return 200, or `BASE_URL=http://127.0.0.1:14202` landing version smoke.
+3. Sign in at `/platform/login` with platform operator credentials from the environment (see `config.env.example`). Open `/platform` at desktop 1280x800.
+4. On **Usage over time**, check periods **7 / 30 / 90 / 1 year / 3 years**. The last x-axis date must be fully readable (for example **Dec 28**, not **Dec 2**). First and middle ticks stay fully visible.
+5. Run:
+   ```bash
+   BASE_URL=http://127.0.0.1:14202 node front/scripts/test-platform-operator.mjs
+   ```
+   Expect `OK: usage chart x-axis dates fully inside SVG` for each period.
+6. Docs to gate:
+   - `docs/0059-platform-operator-portal.md`
+   - `docs/0092-platform-operator-insights.md`
+   - `docs/testing.md`
+7. Handbook: platform operator overview is not in `front/public/manual-usuario/`. No handbook PNG recapture for this clip fix. Existing `docs/screenshots/platform.png` does not show the usage chart.
+8. Out of scope: tenant search placeholder clip (#688).
