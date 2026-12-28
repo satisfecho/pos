@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #686 / GHSA-7j72-2g4f-rm4c found that product create could persist a client `id` or `image_filename`, and a later product photo replace could delete another restaurant's public image or a shared catalog file.
+- **What was done:** `POST /products` ignores client `id` and `image_filename` and rejects a missing or other-tenant `tax_id`. Product image replace deletes only files in the caller's `uploads/{tenant_id}/products/` folder. Docs: `docs/SECURITY-REVIEW.md`. Regression: `back/tests/test_security_product_image_tenant_scope.py` (`8167f8a3f`).
+- **What was tested:** Tester PASS: Docker pytest 13 passed for the isolation, image backfill, and upload-path tests; same-tenant create, update, and image replace still worked; landing `http://127.0.0.1:14202/` and `/api/health` returned 200; `docs/SECURITY-REVIEW.md` documents the isolation.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Label `security` kept so loop 009 can auto-promote `development` to `master` in the night window.
+- **Closed at (UTC):** 2026-12-28 06:14
+---
+
 # Security: restaurant product create can delete other restaurants' images
 
 ## GitHub Issues
