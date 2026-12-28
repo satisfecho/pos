@@ -4350,35 +4350,69 @@ export class ApiService {
     return this.http.put(`${this.apiUrl}/orders/${orderId}/items/${itemId}/fire`, {});
   }
 
-  removeOrderItem(tableToken: string, orderId: number, itemId: number, sessionId?: string, reason?: string): Observable<any> {
-    let url = `${this.apiUrl}/menu/${tableToken}/order/${orderId}/items/${itemId}`;
-    const params: string[] = [];
+  private guestOrderMutationParams(
+    sessionId?: string,
+    extras?: { pin?: string; staffAccess?: string; reason?: string },
+  ): HttpParams {
+    let params = new HttpParams();
     if (sessionId) {
-      params.push(`session_id=${encodeURIComponent(sessionId)}`);
+      params = params.set('session_id', sessionId);
     }
-    if (reason) {
-      params.push(`reason=${encodeURIComponent(reason)}`);
+    if (extras?.pin) {
+      params = params.set('pin', extras.pin);
     }
-    if (params.length > 0) {
-      url += `?${params.join('&')}`;
+    if (extras?.staffAccess) {
+      params = params.set('staff_access', extras.staffAccess);
     }
-    return this.http.delete(url);
+    if (extras?.reason) {
+      params = params.set('reason', extras.reason);
+    }
+    return params;
   }
 
-  updateOrderItemQuantity(tableToken: string, orderId: number, itemId: number, quantity: number, sessionId?: string): Observable<any> {
-    let url = `${this.apiUrl}/menu/${tableToken}/order/${orderId}/items/${itemId}`;
-    if (sessionId) {
-      url += `?session_id=${encodeURIComponent(sessionId)}`;
-    }
-    return this.http.put(url, { quantity });
+  removeOrderItem(
+    tableToken: string,
+    orderId: number,
+    itemId: number,
+    sessionId?: string,
+    reason?: string,
+    pin?: string,
+    staffAccess?: string,
+  ): Observable<any> {
+    const url = `${this.apiUrl}/menu/${tableToken}/order/${orderId}/items/${itemId}`;
+    return this.http.delete(url, {
+      params: this.guestOrderMutationParams(sessionId, { pin, staffAccess, reason }),
+    });
   }
 
-  cancelOrder(tableToken: string, orderId: number, sessionId?: string): Observable<any> {
-    let url = `${this.apiUrl}/menu/${tableToken}/order/${orderId}`;
-    if (sessionId) {
-      url += `?session_id=${encodeURIComponent(sessionId)}`;
-    }
-    return this.http.delete(url);
+  updateOrderItemQuantity(
+    tableToken: string,
+    orderId: number,
+    itemId: number,
+    quantity: number,
+    sessionId?: string,
+    pin?: string,
+    staffAccess?: string,
+  ): Observable<any> {
+    const url = `${this.apiUrl}/menu/${tableToken}/order/${orderId}/items/${itemId}`;
+    return this.http.put(
+      url,
+      { quantity },
+      { params: this.guestOrderMutationParams(sessionId, { pin, staffAccess }) },
+    );
+  }
+
+  cancelOrder(
+    tableToken: string,
+    orderId: number,
+    sessionId?: string,
+    pin?: string,
+    staffAccess?: string,
+  ): Observable<any> {
+    const url = `${this.apiUrl}/menu/${tableToken}/order/${orderId}`;
+    return this.http.delete(url, {
+      params: this.guestOrderMutationParams(sessionId, { pin, staffAccess }),
+    });
   }
 
   // Restaurant staff endpoints

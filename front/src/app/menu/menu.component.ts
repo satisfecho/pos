@@ -1657,7 +1657,15 @@ export class MenuComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.api.cancelOrder(this.tableToken, orderId, this.sessionId).subscribe({
+    this.api
+      .cancelOrder(
+        this.tableToken,
+        orderId,
+        this.sessionId,
+        this.currentPin || undefined,
+        this.staffAccess ?? undefined,
+      )
+      .subscribe({
       next: () => {
         this.placedOrders.set([]);
         localStorage.removeItem(`orders_${this.tableToken}`);
@@ -1685,7 +1693,17 @@ export class MenuComponent implements OnInit, OnDestroy {
     const itemToRemove = currentOrder?.items.find(item => item.itemId === itemId);
     const productId = itemToRemove?.product.id;
 
-    this.api.removeOrderItem(this.tableToken, orderId, itemId, this.sessionId).subscribe({
+    this.api
+      .removeOrderItem(
+        this.tableToken,
+        orderId,
+        itemId,
+        this.sessionId,
+        undefined,
+        this.currentPin || undefined,
+        this.staffAccess ?? undefined,
+      )
+      .subscribe({
       next: () => {
         this.loadStoredOrders();
         if (productId) {
@@ -1708,7 +1726,17 @@ export class MenuComponent implements OnInit, OnDestroy {
       alert('Quantity must be at least 1');
       return;
     }
-    this.api.updateOrderItemQuantity(this.tableToken, orderId, itemId, quantity, this.sessionId).subscribe({
+    this.api
+      .updateOrderItemQuantity(
+        this.tableToken,
+        orderId,
+        itemId,
+        quantity,
+        this.sessionId,
+        this.currentPin || undefined,
+        this.staffAccess ?? undefined,
+      )
+      .subscribe({
       next: () => {
         this.loadStoredOrders();
       },

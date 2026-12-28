@@ -7,7 +7,7 @@ Table PIN security is **live**. Prefer this status section (and current code) ov
 **What shipped**
 
 - **Staff:** activate table → 4-digit PIN, regenerate PIN, close/deactivate (`POST /tables/{id}/activate`, `…/regenerate-pin`, `…/close`).
-- **Public menu:** inactive tables reject orders (“not accepting orders”); PIN required on place-order; PIN kept in `sessionStorage` for the table session.
+- **Public menu:** inactive tables reject orders (“not accepting orders”); PIN required on place-order and on guest quantity, line-remove, and cancel; PIN kept in `sessionStorage` for the table session.
 - **Shared order:** one active order per activated table; customers append to the same order.
 - **Shared draft cart (#349):** activated dine-in tables sync pre-submit cart lines via Redis (`/menu/{token}/cart`) and WebSocket `cart_updated`. Each device keeps its own `session_id` for attribution; Place Order submits **only that device’s** lines. Take-away tables stay local-only. Cart clears on table close.
 
@@ -88,9 +88,12 @@ The Table PIN Security System provides a multi-layered approach to ensure that o
 - Only staff can activate/deactivate tables
 
 ### Layer 2: PIN Validation
-- 4-digit numeric PIN required for every order
+- 4-digit numeric PIN required for every dine-in place-order and for guest quantity change, line remove, and cancel
+- Take-away / home-ordering tables and a valid staff menu `staff_access` token skip the PIN, matching place-order
 - PIN is per-table, changes each activation
 - Stored in `sessionStorage` (cleared when browser closes)
+- Guest mutations also require a matching `session_id` when `Order.session_id` is set. Shared dine-in orders leave `Order.session_id` unset, so the PIN is the guest proof for those changes
+- Guests cannot quantity-change, remove a line, or cancel once the order is paid or completed (`paid_at` or paid/completed status). Staff corrections stay on the staff order APIs
 
 ### Layer 3: Shared Order Model
 - One order per active table session
@@ -168,6 +171,16 @@ Error Responses:
 - 403: "PIN required"
 - 403: "Invalid PIN"
 ```
+
+### Guest order changes
+
+```
+PUT /menu/{table_token}/order/{order_id}/items/{item_id}?session_id=...&pin=...
+DELETE /menu/{table_token}/order/{order_id}/items/{item_id}?session_id=...&pin=...
+DELETE /menu/{table_token}/order/{order_id}?session_id=...&pin=...
+```
+
+Dine-in guests send the same PIN used at place-order (and `staff_access` when the menu was opened from a staff link). Paid or completed orders return 400. Items already preparing, ready, or delivered stay blocked.
 
 ### Menu Response
 

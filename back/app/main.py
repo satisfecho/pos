@@ -8713,6 +8713,101 @@ def remove_order_item_staff(
 
 # ============ ORDER MODIFICATION (Public - Customer) ============
 
+def _staff_access_skips_guest_pin(table_token: str, staff_access: str | None) -> bool:
+    return bool(staff_access and _verify_staff_menu_token(table_token, staff_access))
+
+
+def _validate_dine_in_table_pin(
+    request: Request,
+    table: models.Table,
+    table_token: str,
+    pin: str | None,
+    session_id: str | None,
+) -> None:
+    """Require the dine-in table PIN with the same Redis rate limits as place-order."""
+    redis_conn = get_redis()
+    attempts_key = None
+    lock_key = None
+    if redis_conn:
+        client_key = get_pin_client_key(request, session_id)
+        attempts_key = f"pin_attempts:{table_token}:{client_key}"
+        lock_key = f"pin_lock:{table_token}:{client_key}"
+        lock_ttl = redis_conn.ttl(lock_key)
+        if lock_ttl and lock_ttl > 0:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many PIN attempts. Try again in {lock_ttl} seconds.",
+            )
+    else:
+        logger.warning(
+            "Redis is unavailable -- PIN rate limiting is disabled. "
+            "Brute-force protection will not work until Redis is restored."
+        )
+
+    if not pin:
+        raise HTTPException(
+            status_code=403,
+            detail="PIN required. Please enter the table PIN to place an order.",
+        )
+
+    if pin != table.order_pin:
+        if redis_conn and attempts_key and lock_key:
+            attempts = redis_conn.incr(attempts_key)
+            if attempts == 1:
+                redis_conn.expire(attempts_key, PIN_ATTEMPT_WINDOW_SECONDS)
+            if attempts >= PIN_MAX_ATTEMPTS:
+                redis_conn.setex(lock_key, PIN_LOCKOUT_SECONDS, "1")
+                redis_conn.delete(attempts_key)
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Too many PIN attempts. Try again in {PIN_LOCKOUT_SECONDS} seconds.",
+                )
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid PIN. Please check the PIN displayed at your table.",
+        )
+
+    if redis_conn and attempts_key and lock_key:
+        redis_conn.delete(attempts_key)
+        redis_conn.delete(lock_key)
+
+
+def _authorize_guest_order_mutation(
+    request: Request,
+    table: models.Table,
+    order: models.Order,
+    table_token: str,
+    session_id: str | None,
+    pin: str | None,
+    staff_access: str | None,
+) -> None:
+    """Guest quantity / remove / cancel: same PIN exceptions as place-order; paid orders stay locked."""
+    staff_skip_pin = _staff_access_skips_guest_pin(table_token, staff_access)
+    if not table.is_active and not staff_skip_pin and not _is_take_away_table(table):
+        raise HTTPException(
+            status_code=403,
+            detail="Table is not accepting orders. Please ask staff to activate the table.",
+        )
+
+    if not _is_take_away_table(table) and not staff_skip_pin:
+        _validate_dine_in_table_pin(request, table, table_token, pin, session_id)
+
+    # Shared dine-in orders leave Order.session_id unset; PIN is the guest proof then.
+    # When a session is stored (e.g. take-away isolation), the caller must match it.
+    if order.session_id and order.session_id != session_id:
+        raise HTTPException(status_code=403, detail="Order does not belong to this session")
+
+    if order.paid_at is not None or order.status in (
+        models.OrderStatus.paid,
+        models.OrderStatus.completed,
+        models.OrderStatus.cancelled,
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot change a paid, completed, or cancelled order.",
+        )
+
+
 @app.delete("/menu/{table_token}/order/{order_id}/items/{item_id}")
 @limiter.limit(
     f"{getattr(settings, 'rate_limit_public_menu_per_minute', 30)}/minute"
@@ -8724,6 +8819,8 @@ def remove_order_item(
     item_id: int,
     session_id: str | None = Query(None, description="Session identifier for order validation"),
     reason: str | None = Query(None, description="Optional reason for removal"),
+    pin: str | None = Query(None, description="Table PIN required for dine-in guest mutations"),
+    staff_access: str | None = Query(None, description="Staff link token: when valid, PIN is not required"),
     session: Session = Depends(get_session)
 ) -> dict:
     """Remove item from order (soft delete - customer)."""
@@ -8740,11 +8837,10 @@ def remove_order_item(
     
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    
-    # Security: Validate that order belongs to this session
-    # If order has a session_id, request must provide matching session_id
-    if order.session_id and order.session_id != session_id:
-        raise HTTPException(status_code=403, detail="Order does not belong to this session")
+
+    _authorize_guest_order_mutation(
+        request, table, order, table_token, session_id, pin, staff_access
+    )
     
     item = session.exec(
         select(models.OrderItem).where(
@@ -8816,6 +8912,8 @@ def update_order_item_quantity(
     item_id: int,
     item_update: models.OrderItemUpdate,
     session_id: str | None = Query(None, description="Session identifier for order validation"),
+    pin: str | None = Query(None, description="Table PIN required for dine-in guest mutations"),
+    staff_access: str | None = Query(None, description="Staff link token: when valid, PIN is not required"),
     session: Session = Depends(get_session)
 ) -> dict:
     """Update order item quantity (customer)."""
@@ -8832,11 +8930,10 @@ def update_order_item_quantity(
     
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    
-    # Security: Validate that order belongs to this session
-    # If order has a session_id, request must provide matching session_id
-    if order.session_id and order.session_id != session_id:
-        raise HTTPException(status_code=403, detail="Order does not belong to this session")
+
+    _authorize_guest_order_mutation(
+        request, table, order, table_token, session_id, pin, staff_access
+    )
     
     item = session.exec(
         select(models.OrderItem).where(
@@ -8909,6 +9006,8 @@ def cancel_order(
     table_token: str,
     order_id: int,
     session_id: str | None = Query(None, description="Session identifier for order validation"),
+    pin: str | None = Query(None, description="Table PIN required for dine-in guest mutations"),
+    staff_access: str | None = Query(None, description="Staff link token: when valid, PIN is not required"),
     session: Session = Depends(get_session)
 ) -> dict:
     """Cancel entire order (soft delete - customer)."""
@@ -8925,11 +9024,10 @@ def cancel_order(
     
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
-    
-    # Security: Validate that order belongs to this session
-    # If order has a session_id, request must provide matching session_id
-    if order.session_id and order.session_id != session_id:
-        raise HTTPException(status_code=403, detail="Order does not belong to this session")
+
+    _authorize_guest_order_mutation(
+        request, table, order, table_token, session_id, pin, staff_access
+    )
     
     # Validation: Cannot cancel if any items are being prepared, ready, or delivered
     items = session.exec(select(models.OrderItem).where(models.OrderItem.order_id == order_id)).all()
