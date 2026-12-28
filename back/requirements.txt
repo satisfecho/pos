@@ -21,7 +21,7 @@ webauthn>=3.0.1
 redis>=8.2.1
 
 # Rate limiting (FastAPI middleware, Redis backend)
-slowapi>=0.1.9
+slowapi>=0.1.10
 
 # Payment processing
 stripe>=17.2.0
