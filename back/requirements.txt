@@ -1,5 +1,5 @@
 fastapi>=0.168.5
-uvicorn[standard]>=0.56.0
+uvicorn[standard]>=0.58.0
 
 # ORM (Pydantic + SQLAlchemy)
 sqlmodel>=0.0.50
