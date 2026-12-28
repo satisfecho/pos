@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #688 found that the platform overview **All tenants** search placeholder **Search by name, owner, or email** was clipped at desktop 1280x800 because the empty field rendered narrower than the hint.
+- **What was done:** `.tenant-filter` is `width: min(100%, 22rem)` and the input is `width: 100%` of that field, so English and the longer locale placeholders fit. Existing strings and `data-testid="tenant-filter"` are unchanged. Regression: `front/scripts/test-platform-operator.mjs` (`8fd8db666`).
+- **What was tested:** Tester PASS: empty placeholder fully visible at 1280x800 in English, French, and Bulgarian; quick filter still narrowed the grid; platform operator script reported the placeholder fully visible for every shipped locale; landing and `/api/health` returned 200; front bundle had no TS/NG failure.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Related usage-chart last x-axis date is the separate closed issue #687.
+- **Closed at (UTC):** 2026-12-28 10:26
+---
+
 # Platform overview: tenant search placeholder is cut off
 
 ## GitHub Issues
