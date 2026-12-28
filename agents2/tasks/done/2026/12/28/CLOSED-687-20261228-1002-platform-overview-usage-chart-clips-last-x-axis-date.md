@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #687 found that the platform overview **Usage over time** chart clipped the last x-axis date (for example **Dec 28** showed as **Dec 2**) because the last tick was middle-anchored at the SVG edge.
+- **What was done:** The first axis date uses `text-anchor="start"`, the middle stays `middle`, and the last uses `text-anchor="end"` so the last date stays inside `svg.usage-graph`. Docs: `docs/0059-platform-operator-portal.md`, `docs/0092-platform-operator-insights.md`, `docs/testing.md`. Regression: `front/scripts/test-platform-operator.mjs` (`29e5ff9f8`).
+- **What was tested:** Tester PASS: last tick fully readable on 7 / 30 / 90 days (**Dec 28**) and 1 year / 3 years (**Dec 26**) at 1280×800; first and middle ticks stayed visible; platform operator script reported every usage x-axis label inside the SVG; landing and `/api/health` returned 200; front bundle had no TS/NG failure.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Related tenant-search placeholder clip is the separate open issue #688.
+- **Closed at (UTC):** 2026-12-28 10:16
+---
+
 # Platform overview: usage chart clips the last x-axis date
 
 ## GitHub Issues
