@@ -69,3 +69,31 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:14202/
 5. Docs above describe PIN on guest mutations and the paid-order reject. Tester should fail if those paths still describe token-only guest changes.
 
 Do not paste exploit steps, PINs, or table tokens into the issue or task file.
+
+## Test report
+
+1. **Date/time (UTC):** start `2026-12-28T04:04:56Z`, end `2026-12-28T04:10:01Z`. Log window `2026-12-28T04:03:50Z`–`2026-12-28T04:10:01Z`.
+2. **Environment:** amvara3 Docker (`docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`), branch `development` @ `10c66e9df`, `BASE_URL=http://127.0.0.1:14202` (HAProxy; 4202 closed). Pytest in `pos-back`. Puppeteer used host Chromium plus an existing Node binary (`HEADLESS=1`); host `npm` is absent. `docker logs` CLI hung, so container json logs were read directly.
+3. **What was tested:** Docker pytest for guest mutation auth and take-away session isolation; latest Angular bundle; landing HTTP + Puppeteer; dine-in guest quantity / remove / cancel after PIN place-order; take-away PIN-free quantity / cancel; preparing-item guest controls; listed PIN/paid-order docs. Contrast check: N/A (no colour, chrome, or branding change). No handbook screenshot recapture required.
+4. **Results:**
+   - Pytest — **PASS**. `7 passed, 2 warnings in 2.07s` for `test_guest_order_mutation_auth.py` and `test_session_isolation.py` (dine-in mutation without PIN rejected; pending unpaid change/cancel with PIN; `staff_access` skips PIN; paid/completed guest mutation rejected; take-away session mismatch still 403).
+   - Front bundle — **PASS**. Latest rebuild `Application bundle generation complete` at `2026-12-28T04:03:50.429Z`. A transient `TS2554` / `Application bundle generation failed` at `03:58:11Z` was followed by successful rebuilds; latest rebuild has no TS/NG failure (only existing NG8113 unused-translate warnings).
+   - Landing smoke — **PASS**. `curl http://127.0.0.1:14202/` → `200`. Puppeteer: `RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - Guest menu — **PASS**. Dine-in T03: PIN modal, quantity `1→2` using the stored session PIN. After staff marked the line preparing, quantity and cancel controls were hidden. Dine-in T04: remove dropped the pending line; a later pending order cancelled. Take Away: no PIN modal; quantity `1→2` and cancel succeeded. Access logs show dine-in `PUT`/`DELETE` mutations with PIN → `200`, and take-away mutations without PIN → `200`. Tokens, session ids, and PINs omitted here.
+   - Docs — **PASS**. `docs/0009-table-pin-security.md` requires PIN on guest quantity, line-remove, and cancel, and rejects paid/completed guest changes. `docs/SECURITY-REVIEW.md` table PIN row matches that, including `test_guest_order_mutation_auth.py`. `docs/0008-order-management-logic.md` states dine-in modification endpoints require the table PIN and return 400 for paid/completed/cancelled orders. None of those paths still describe token-only guest changes.
+5. **Overall:** **PASS**
+6. **Delivery:** complete
+7. **Product owner feedback:** Guests at a dine-in table can still change quantity, remove a pending line, or cancel after they enter the table PIN, while take-away stays PIN-free. Preparing items stay locked, and the docs now describe the PIN and paid-order rules for those guest changes.
+8. **URLs tested:**
+   1. `http://127.0.0.1:14202/`
+   2. `http://127.0.0.1:14202/api/health`
+   3. `http://127.0.0.1:14202/menu/` (dine-in table T03; token omitted)
+   4. `http://127.0.0.1:14202/menu/` (dine-in table T04; token omitted)
+   5. `http://127.0.0.1:14202/menu/` (Take Away; token omitted)
+9. **Relevant log excerpts:**
+   - Pytest: `7 passed, 2 warnings in 2.07s`
+   - `pos-front`: `Application bundle generation complete. [1.221 seconds] - 2026-12-28T04:03:50.427Z`
+   - Landing: `14202:200`; Puppeteer `>>> RESULT: Landing page shows version, demo restaurant card, and branded QR.`
+   - Guest UI: `PASS dine-in qty 1->2 with session PIN`; `PASS preparing item hides guest qty/cancel controls`; `PASS dine-in remove on T04 (1 -> 0 lines)`; `PASS dine-in cancel on T04`; `PASS take-away qty 1->2 without PIN`; `PASS take-away cancel without PIN`
+   - `pos-back` (redacted): dine-in `PUT /menu/<redacted>/order/1865/items/2038?session_id=<redacted>&pin=<redacted>` → `200`; dine-in `DELETE /menu/<redacted>/order/1867?session_id=<redacted>&pin=<redacted>` → `200`; take-away `PUT /menu/<redacted>/order/1868/items/2041?session_id=<redacted>` → `200`; take-away `DELETE /menu/<redacted>/order/1868?session_id=<redacted>` → `200`
+
