@@ -8,6 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.167] - 2026-12-28
+
+### Fixed
+
+- **Platform All tenants search placeholder (#688):** On the platform overview, the empty **All tenants** search field now shows the full placeholder (**Search by name, owner, or email**, and the other locale strings) instead of clipping the last word.
+- **Platform usage chart last axis date (#687):** On the platform overview, the **Usage over time** chart keeps the last x-axis date fully readable on the 7 / 30 / 90 day and 1 year / 3 year windows.
+
 ## [2.3.166] - 2026-12-28
 
 ### Fixed

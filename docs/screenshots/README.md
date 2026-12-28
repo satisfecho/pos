@@ -86,7 +86,7 @@ Operator dashboard at `/platform`. See [docs/0059-platform-operator-portal.md](.
 
 ![Platform operator dashboard](platform.png)
 
-All tenants grid: **Client logins** stacks the count above the muted last-login date; **Menu** and **Details** stay separate (#657).
+All tenants grid: the empty search placeholder stays fully readable; **Client logins** stacks the count above the muted last-login date; **Menu** and **Details** stay separate (#657).
 
 ![Platform All tenants grid](platform-tenants-grid.png)
 

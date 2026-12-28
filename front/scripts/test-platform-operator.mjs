@@ -121,6 +121,59 @@ async function main() {
 
     await page.waitForSelector('[data-testid="tenants-grid"] .ag-root', { timeout: 15000 });
     await page.waitForSelector('[data-testid="tenant-filter"]', { timeout: 5000 });
+    await page.$eval('[data-testid="tenant-filter"]', (el) => {
+      el.scrollIntoView({ block: 'center' });
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const placeholderFit = await page.evaluate(async () => {
+      const input = document.querySelector('[data-testid="tenant-filter"]');
+      if (!input) return { ok: false, reason: 'missing tenant-filter' };
+      const shown = (input.getAttribute('placeholder') || '').trim();
+      if (!shown || shown.includes('PLATFORM_DASHBOARD.')) {
+        return { ok: false, reason: 'placeholder missing or untranslated', shown };
+      }
+      const style = getComputedStyle(input);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const padL = parseFloat(style.paddingLeft) || 0;
+      const padR = parseFloat(style.paddingRight) || 0;
+      const contentWidth = input.clientWidth - padL - padR;
+      const locales = ['en', 'es', 'de', 'fr', 'ca', 'bg', 'zh-CN', 'hi', 'ur', 'ar', 'ja'];
+      const items = [];
+      for (const loc of locales) {
+        const res = await fetch(`/i18n/${loc}.json`);
+        if (!res.ok) return { ok: false, reason: `i18n fetch failed for ${loc}` };
+        const json = await res.json();
+        const placeholder = String(json?.PLATFORM_DASHBOARD?.FILTER_PLACEHOLDER || '').trim();
+        const textWidth = ctx.measureText(placeholder).width;
+        items.push({
+          loc,
+          placeholder,
+          textWidth: Math.round(textWidth * 10) / 10,
+          contentWidth: Math.round(contentWidth * 10) / 10,
+          ok: placeholder.length > 0 && textWidth <= contentWidth + 1,
+        });
+      }
+      const shownWidth = ctx.measureText(shown).width;
+      return {
+        ok: shownWidth <= contentWidth + 1 && items.every((item) => item.ok),
+        shown,
+        shownWidth: Math.round(shownWidth * 10) / 10,
+        contentWidth: Math.round(contentWidth * 10) / 10,
+        inputWidth: Math.round(input.getBoundingClientRect().width * 10) / 10,
+        items,
+      };
+    });
+    if (!placeholderFit.ok) {
+      throw new Error(
+        `All tenants search placeholder should be fully visible: ${JSON.stringify(placeholderFit)}`,
+      );
+    }
+    console.log(
+      `OK: tenant filter placeholder fully visible (${placeholderFit.shown}; field ${placeholderFit.inputWidth}px)`,
+    );
     const pager = await page.$('.ag-paging-panel');
     if (!pager) throw new Error('Expected AG Grid pagination panel');
     const pageSizeText = await page.$eval('.ag-paging-panel', (el) => el.textContent || '');

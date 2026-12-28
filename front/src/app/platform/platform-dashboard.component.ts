@@ -543,8 +543,13 @@ ModuleRegistry.registerModules([
     .usage-line { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     .usage-line-logins { stroke: var(--color-primary, #0d9488); }
     .usage-line-signups { stroke: var(--color-warning, #d97706); stroke-dasharray: 4 3; }
+    .tenant-filter {
+      display: block;
+      width: min(100%, 22rem);
+    }
     .tenant-filter input {
-      min-width: min(100%, 260px);
+      width: 100%;
+      min-width: 0;
       padding: 0.45rem 0.7rem;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
