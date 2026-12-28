@@ -14,7 +14,7 @@ pydantic-settings>=2.16.4
 bcrypt>=5.0.0
 python-jose[cryptography]>=3.5.0
 python-multipart>=0.0.21
-pyotp>=2.9.0
+pyotp>=2.12.5
 webauthn>=3.0.1
 
 # Redis for pub/sub and rate limiting
