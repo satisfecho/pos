@@ -2269,18 +2269,16 @@ def _resolve_raster_image_content_type(file: UploadFile, contents: bytes) -> str
 
 
 def _delete_product_image_on_disk(image_filename: str | None, tenant_id: int) -> None:
-    """Remove prior image file; handles tenant-owned files and catalog paths under providers/ (GitHub #40)."""
+    """Remove a prior tenant-owned product photo. Shared catalog files stay on disk."""
     if not image_filename:
         return
     fn = image_filename.replace("\\", "/").strip("/")
-    uploads_root = UPLOADS_DIR.resolve()
+    if not fn or fn.startswith("providers/") or "/" in fn or fn.startswith("."):
+        return
+    products_dir = (UPLOADS_DIR / str(tenant_id) / "products").resolve()
     try:
-        if fn.startswith("providers/"):
-            path = (UPLOADS_DIR / fn).resolve()
-        else:
-            safe_name = Path(fn).name
-            path = (UPLOADS_DIR / str(tenant_id) / "products" / safe_name).resolve()
-        if path.is_relative_to(uploads_root) and path.is_file():
+        path = (products_dir / Path(fn).name).resolve()
+        if path.is_relative_to(products_dir) and path.is_file():
             path.unlink()
     except (OSError, ValueError):
         pass
@@ -2336,7 +2334,7 @@ async def upload_product_image(
     tenant_dir = UPLOADS_DIR / str(current_user.tenant_id) / "products"
     tenant_dir.mkdir(parents=True, exist_ok=True)
 
-    # Delete old image if exists (tenant path or catalog providers/... path)
+    # Delete old tenant-owned image if present; shared catalog files are left in place.
     _delete_product_image_on_disk(product.image_filename, current_user.tenant_id)
 
     # Generate unique filename

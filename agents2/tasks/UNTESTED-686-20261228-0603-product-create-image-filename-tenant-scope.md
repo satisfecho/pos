@@ -6,6 +6,9 @@
 - **Advisory:** https://github.com/satisfecho/pos/security/advisories/GHSA-7j72-2g4f-rm4c
 - **GHSA:** GHSA-7j72-2g4f-rm4c
 
+## Status
+- **UNTESTED** - product create ignores client `id` / `image_filename`; create rejects a foreign or missing `tax_id`; product image replace deletes only the caller's `uploads/{tenant_id}/products/` files. Shared catalog files and other tenants' public images stay on disk.
+
 ## Problem / goal
 `POST /products` binds the product table model, so a staff caller can set server-owned fields such as `image_filename` and `id`. A later product image upload deletes the stored filename. The delete helper only keeps the resolved path inside the shared uploads tree, so a restaurant can remove another tenant's public logo or product image, and can also remove shared catalog files.
 
@@ -33,3 +36,22 @@ Docs: `docs/SECURITY-REVIEW.md` (uploads and tenant isolation), `docs/0124-reduc
 - Severity: **medium** (integrity / cross-tenant file delete; CWE-22 / CWE-915). Label **`security`** on #686; not `production-urgent`.
 - Credit the reporter on the advisory when closing. Do not invent extra attack surface in this FEAT.
 - Advisory text mentioned a lab-only unrelated test flake; ignore that and keep this FEAT scoped to the product-create / image-delete isolation fix.
+
+## Testing instructions
+
+**Delivery:** complete
+
+Backend-only isolation fix. No staff/public UI layout change; handbook screenshots are not required.
+
+1. From repo root, run:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml -f docker-compose.amvara3.yml exec -T back python3 -m pytest /app/tests/test_security_product_image_tenant_scope.py /app/tests/test_list_products_image_backfill.py /app/tests/test_uploads_security.py -q --tb=short
+   ```
+   Expect all tests to pass.
+2. Confirm `POST /products` still creates a same-tenant product, `PUT /products/{id}` still updates it, and `POST /products/{id}/image` still stores a tenant-owned photo and can replace the restaurant's previous product photo.
+3. Confirm create with another tenant's `tax_id` (or a missing tax id) returns 400 `Invalid tax`. Empty/zero tax stays unset. A tax that belongs to the caller still saves.
+4. Confirm create does not persist a client `id` or `image_filename`.
+5. Confirm replacing a product photo does not remove another tenant's public logo/product file or a shared `providers/` catalog file.
+6. Smoke: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:14202/` and `/api/health` return 200. Check `docker compose ... logs --tail=40 back` for startup errors after reload.
+7. Docs gate: `docs/SECURITY-REVIEW.md` mentions product create / image-file isolation for #686 and the regression test `test_security_product_image_tenant_scope.py`. Updated paths: `docs/SECURITY-REVIEW.md`. No handbook image updates.
+

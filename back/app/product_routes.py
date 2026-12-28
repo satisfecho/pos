@@ -153,7 +153,15 @@ def create_product(
     current_user: Annotated[models.User, Depends(require_permission(Permission.PRODUCT_WRITE))],
     session: Session = Depends(get_session),
 ) -> models.Product:
+    product.id = None
+    product.image_filename = None
     product.tenant_id = current_user.tenant_id
+    if product.tax_id:
+        tax = session.get(models.Tax, product.tax_id)
+        if not tax or tax.tenant_id != current_user.tenant_id:
+            raise HTTPException(status_code=400, detail="Invalid tax")
+    else:
+        product.tax_id = None
     if product.category is not None:
         from .category_codes import normalize_product_category
 

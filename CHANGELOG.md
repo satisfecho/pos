@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.166] - 2026-12-28
+
+### Fixed
+
+- **Product photos stay on this restaurant's files (#686):** Creating a product no longer keeps a client-chosen id or image filename. A product tax must belong to the same restaurant. Replacing a product photo only removes that restaurant's own previous photo, so another restaurant's public images and shared catalog photos stay on disk.
+
 ## [2.3.165] - 2026-12-28
 
 ### Fixed
