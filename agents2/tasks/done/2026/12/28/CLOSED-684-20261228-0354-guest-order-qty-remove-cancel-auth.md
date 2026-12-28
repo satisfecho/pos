@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #684 found that public guest quantity, line-remove, and cancel routes could authorize with only the table menu link, without the dine-in PIN, and still accepted mutations on orders that were already paid.
+- **What was done:** Those three guest mutations now use the same PIN / take-away / `staff_access` rules as place-order. Paid, completed, or cancelled orders are rejected. Shared dine-in orders that leave `Order.session_id` unset rely on the PIN. Fix commit `10c66e9df` on `development`. Docs: `docs/0009-table-pin-security.md`, `docs/SECURITY-REVIEW.md`, `docs/0008-order-management-logic.md`.
+- **What was tested:** Tester PASS: Docker pytest `test_guest_order_mutation_auth.py` and `test_session_isolation.py` (7 passed); Angular bundle complete; landing 200 plus landing-version smoke; dine-in quantity/remove/cancel with stored PIN; take-away stayed PIN-free; preparing items hid guest controls; listed PIN/paid-order docs matched the new rules.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Label `security` kept so loop 009 can auto-promote `development` to `master` in the night window.
+- **Closed at (UTC):** 2026-12-28 04:21
+---
+
 # Guest order quantity, remove, and cancel routes
 
 ## GitHub Issues
