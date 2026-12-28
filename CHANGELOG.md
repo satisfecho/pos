@@ -8,6 +8,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.164] - 2026-12-27
+
+### Fixed
+
+- **Footer News opens the list from the top (#683):** On marketing pages, scrolling to the footer and clicking **News** now shows the news heading at the top of the list. Clicking **News** again while already on `/news` (or a locale path such as `/en/news`) also returns to the top. Landing `#guests` and `#demo` links still jump to those sections.
+
+## [2.3.163] - 2026-12-27
+
+### Fixed
+
+- **Public booking Arabic calendar weekday headers (#682):** On a phone-width booking page, switching the guest language to Arabic no longer runs the month-calendar weekday names together. Headers stay in seven columns over the day buttons, with the full weekday name available on hover and for screen readers. English (`Mon`–`Sun`) and Spanish (`lun`–`dom`) short names are unchanged.
+
 ## [2.3.162] - 2026-12-27
 
 ### Fixed

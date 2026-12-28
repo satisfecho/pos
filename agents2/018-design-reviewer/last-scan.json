@@ -2,8 +2,8 @@
   "ok": true,
   "daily_due": 0,
   "skip_open": 0,
-  "surface_id": "platform-feature-digest",
-  "surface_path": "/platform/feature-digest",
-  "surface_auth": "platform",
-  "surface_viewport": "desktop"
+  "surface_id": "public-book",
+  "surface_path": "/book/1",
+  "surface_auth": "none",
+  "surface_viewport": "mobile"
 }

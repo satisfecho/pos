@@ -49,6 +49,7 @@ This document describes how table reservations work for **staff** and **end user
    - Title: “Book a table”
    - Form: Date, Time, Party size, Customer name, Phone
    - Submit button: “Book table”
+   - Month calendar: seven weekday headers stay aligned with the day columns in every guest language, including Arabic (RTL). Short names such as English `Mon` and Spanish `lun` are used when they fit; longer locale names use compact unique labels so the headers do not collide on a phone-width screen.
 
 3. **Submit the form**  
    The customer fills the form and clicks “Book table”. The app sends the data to the API (no login). On success:

@@ -27,8 +27,15 @@
   }
   <div class="book-month-scroll" role="region" [attr.aria-labelledby]="'month-grid-heading'" tabindex="0">
     <div class="book-month-weekdays" role="row">
-      @for (w of weekdayHeaders(); track $index) {
-        <div class="book-month-weekday" role="columnheader">{{ w }}</div>
+      @for (w of weekdayHeaderItems(); track $index) {
+        <div
+          class="book-month-weekday"
+          role="columnheader"
+          [attr.aria-label]="w.aria"
+          [attr.title]="w.aria"
+        >
+          {{ w.label }}
+        </div>
       }
     </div>
     <div class="book-month-grid" role="grid" [attr.aria-rowcount]="6" [attr.aria-colcount]="7">

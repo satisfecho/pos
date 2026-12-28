@@ -1,8 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, ChangeDetectionStrategy, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { environment } from '../../environments/environment';
 import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
+import { splitMarketingLocalePath } from '../seo/marketing-locale';
 
 /** Dark marketing footer shared by landing and features pages. */
 @Component({
@@ -41,7 +43,12 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
           <div class="landing-footer__group">
             <span class="landing-footer__group-label">{{ 'LANDING.FOOTER_SUPPORT' | translate }}</span>
             <a [routerLink]="'/about' | mktLink" data-testid="landing-about">{{ 'LANDING.NAV_ABOUT' | translate }}</a>
-            <a [routerLink]="'/news' | mktLink" data-testid="landing-news">{{ 'LANDING.NAV_NEWS' | translate }}</a>
+            <a
+              [routerLink]="'/news' | mktLink"
+              data-testid="landing-news"
+              (click)="onFooterNewsClick()"
+              >{{ 'LANDING.NAV_NEWS' | translate }}</a
+            >
             <a [routerLink]="'/manual-usuario' | mktLink" data-testid="landing-user-manual">{{ 'LANDING.USER_MANUAL' | translate }}</a>
             <a
               href="https://github.com/satisfecho/pos/discussions"
@@ -278,4 +285,14 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 export class LandingSiteFooterComponent {
   readonly version = environment.version;
   readonly commitHash = environment.commitHash;
+  private readonly router = inject(Router);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  /** Same-URL News clicks do not navigate, so Angular scroll restoration never runs. */
+  onFooterNewsClick(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const { rest } = splitMarketingLocalePath(this.router.url);
+    if (rest !== '/news' && rest !== '/blog') return;
+    queueMicrotask(() => window.scrollTo(0, 0));
+  }
 }
