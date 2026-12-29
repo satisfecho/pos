@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #699 asked why production tenants 471, 472, and 473 share one display name and whether people were signing up three times or the app was inserting duplicates.
+- **What was done:** Investigation showed three separate tenants, `Tenant.name` is not unique, and one owner mailbox cannot create two tenants. `/register` now ignores a second submit while a request is in flight, and a concurrent same-email signup rolls back with `email_already_registered`. Docs 0088 and 0059 record that names are not unique and All tenants already shows Id / Created / Owner. Commit `1ede87016`.
+- **What was tested:** Tester PASS: 471/472/473 still share one public name; duplicate same-email register returns 400 and leaves one tenant; pytest 10 passed; landing, `/api/health`, and `/register` OK; front bundle succeeded.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All acceptance criteria passed; tester overall PASS. Same-name restaurants are allowed; the reporter question is answered without a unique-name constraint or tenant purge.
+- **Closed at (UTC):** 2026-12-29 20:43
+---
+
 # Tenants with the same name - why?
 
 ## GitHub Issues
