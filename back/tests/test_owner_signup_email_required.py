@@ -111,6 +111,48 @@ class TestOwnerSignupEmailRequired(PgClientTestCase):
         self.assertEqual(owner.email, email)
         self.assertFalse((tenant.email or "").strip())
 
+    @patch(
+        "app.owner_signup.email_svc.send_owner_signup_verification_email",
+        new_callable=AsyncMock,
+        return_value=True,
+    )
+    @patch("app.owner_signup.email_svc.smtp_credentials_configured", return_value=True)
+    def test_register_duplicate_email_does_not_create_second_tenant(
+        self, _smtp, _send
+    ) -> None:
+        stamp = self._stamp()
+        email = f"owner-dup-{stamp}@amvara.de"
+        name = f"Dup Cafe {stamp}"
+        first = self.client.post(
+            "/register",
+            params={
+                "tenant_name": name,
+                "email": email,
+                "password": "secretpass1",
+            },
+        )
+        self.assertEqual(first.status_code, 201, first.text)
+        second = self.client.post(
+            "/register",
+            params={
+                "tenant_name": name,
+                "email": email,
+                "password": "secretpass1",
+            },
+        )
+        self.assertEqual(second.status_code, 400, second.text)
+        detail = second.json().get("detail") or {}
+        self.assertEqual(detail.get("code"), "email_already_registered")
+        self.session.expire_all()
+        tenants = self.session.exec(
+            select(models.Tenant).where(models.Tenant.name == name)
+        ).all()
+        owners = self.session.exec(
+            select(models.User).where(models.User.email == email)
+        ).all()
+        self.assertEqual(len(tenants), 1)
+        self.assertEqual(len(owners), 1)
+
     def test_passkey_signup_options_rejects_blank_email(self) -> None:
         with patch(
             "app.webauthn_auth.settings.webauthn_origins",

@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import desc
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from . import models
@@ -144,7 +145,13 @@ def _create_owner_tenant(
         email_verified=False,
     )
     session.add(user)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("email_already_registered", lang)
+        )
     session.refresh(tenant)
     session.refresh(user)
     return user
