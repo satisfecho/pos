@@ -104,3 +104,71 @@ Docs updated (no handbook screenshot change; platform grid layout unchanged):
 - Pytest: `10 passed` (`test_owner_signup_email_required.py` + `test_owner_signup_verify.py`).
 - Puppeteer: `test-landing-version.mjs` PASS; `test-register-page.mjs` PASS.
 - `pos-front` JSON log: `Application bundle generation complete` at 2026-12-29T20:36:40Z; no TS/NG build failure (routine NG8113 unused-translate warnings only).
+
+## Test report
+
+### Date/time (UTC) and log window
+- Start: **2026-12-29T20:40:46Z**
+- End: **2026-12-29T20:42:17Z**
+- Log window: **2026-12-29T20:36:00Z** – **2026-12-29T20:42:17Z**
+
+### Environment
+- Branch: `development` at `1ede87016`
+- Compose: `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`
+- Shared-dev `BASE_URL`: `http://127.0.0.1:14202`
+- Production public checks: `https://satisfecho.de`
+- Puppeteer: host Node + `/usr/bin/chromium-browser`, `HEADLESS=1`
+
+### What was tested
+- Production public names for tenants **471 / 472 / 473**
+- Duplicate same-email `POST /register` does not create a second tenant
+- Pytest: `test_owner_signup_email_required.py` + `test_owner_signup_verify.py`
+- Shared-dev landing, `/api/health`, and `/register`
+- `pos-front` bundle logs
+- Docs listed in Testing instructions exist
+- Optional: production platform/DB fields for 471/472/473 (created_at, owner-present, verified) without PII
+
+### Results
+- **PASS** — Production public tenants 471/472/473 all resolve with the same display name (`moj restoran`). Shared-dev has none of those ids (404).
+- **PASS** — Duplicate same-email register is rejected: live `POST /api/register` on shared-dev returned **400** `email_already_registered`; tenant count stayed **31**; no row named `Dup Register Probe 699`. Pytest `test_register_duplicate_email_does_not_create_second_tenant` asserts one tenant and one owner.
+- **PASS** — Pytest: **10 passed** in 3.72s.
+- **PASS** — Shared-dev landing **200**, `/api/health` **200**, `/register` **200**. Production `/api/health` **200**. Puppeteer landing version and register-page smokes passed.
+- **PASS** — `pos-front`: `Application bundle generation complete` at 20:36:40Z, 20:39:34Z, and 20:39:37Z. No TS/NG build failure (routine NG8113 unused-translate warnings only).
+- **PASS** — Docs `docs/0088-owner-signup-email-verify-inactive-tenants.md` and `docs/0059-platform-operator-portal.md` exist and state that display names are not unique.
+- **N/A (blocked, not required for PASS)** — Production `created_at` / owner-present / verified: this host’s platform login returned **401** on shared-dev and production; production SSH hostname did not resolve. Public profile still shows 471/472 with empty phone/address and 473 with those public fields filled. No emails or other PII recorded.
+
+### Overall
+**PASS**
+
+### Delivery
+**complete**
+
+### Product owner feedback
+Tenants 471, 472, and 473 are three separate production restaurants that share one allowed display name. A second signup with the same owner mailbox is rejected and does not create another restaurant. Operators can tell same-name rows apart by Id, Created, and Owner on the platform All tenants grid.
+
+### URLs tested
+1. `http://127.0.0.1:14202/`
+2. `http://127.0.0.1:14202/api/health`
+3. `http://127.0.0.1:14202/register`
+4. `http://127.0.0.1:14202/api/register` (duplicate same-email probe; query string omitted)
+5. `http://127.0.0.1:14202/api/public/tenants/471`
+6. `http://127.0.0.1:14202/api/public/tenants/472`
+7. `http://127.0.0.1:14202/api/public/tenants/473`
+8. `https://satisfecho.de/api/health`
+9. `https://satisfecho.de/api/public/tenants/471`
+10. `https://satisfecho.de/api/public/tenants/472`
+11. `https://satisfecho.de/api/public/tenants/473`
+12. `https://satisfecho.de/api/token?scope=platform` (login probe; 401)
+
+### Relevant log excerpts (last section)
+```
+# pos-front
+Application bundle generation complete. [0.778 seconds] - 2026-12-29T20:36:40.710Z
+Application bundle generation complete. [0.408 seconds] - 2026-12-29T20:39:34.038Z
+Application bundle generation complete. [1.367 seconds] - 2026-12-29T20:39:37.031Z
+
+# pos-back (query string redacted)
+POST /register status=400 duration_ms=3
+# pytest
+10 passed, 2 warnings in 3.72s
+```
