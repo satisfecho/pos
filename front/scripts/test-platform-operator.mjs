@@ -61,16 +61,55 @@ async function main() {
       const btn = await page.$(`[data-testid="usage-days-${days}"]`);
       if (!btn) throw new Error(`Missing usage period button: ${days}`);
     }
-    await page.waitForSelector('[data-testid="usage-days-365"]', { timeout: 10000 });
-    await page.click('[data-testid="usage-days-365"]');
-    await page.waitForFunction(
-      () => {
-        const el = document.querySelector('[data-testid="usage-days-365"]');
-        const pressed = el?.getAttribute('aria-pressed');
-        return pressed === 'true' || el?.classList.contains('active');
-      },
-      { timeout: 15000 },
-    );
+    await page.waitForSelector('svg.usage-graph text.usage-x-label', { timeout: 10000 });
+    for (const days of [7, 30, 90, 365, 1095]) {
+      await page.click(`[data-testid="usage-days-${days}"]`);
+      await new Promise((r) => setTimeout(r, 400));
+      await page.waitForFunction(
+        (period) => {
+          const el = document.querySelector(`[data-testid="usage-days-${period}"]`);
+          const pressed = el?.getAttribute('aria-pressed');
+          const wrap = document.querySelector('.usage-graph-wrap');
+          const loading = wrap?.classList.contains('usage-loading');
+          return (pressed === 'true' || el?.classList.contains('active')) && !loading;
+        },
+        { timeout: 15000 },
+        days,
+      );
+      await page.waitForSelector('svg.usage-graph text.usage-x-label', { timeout: 10000 });
+      const axisClip = await page.evaluate(() => {
+        const svg = document.querySelector('svg.usage-graph');
+        if (!svg) return { ok: false, reason: 'missing svg.usage-graph' };
+        const svgBox = svg.getBoundingClientRect();
+        const labels = [...svg.querySelectorAll('text.usage-x-label')];
+        if (labels.length < 1) return { ok: false, reason: 'no usage x-axis labels' };
+        const items = labels.map((el) => {
+          const box = el.getBoundingClientRect();
+          const text = (el.textContent || '').trim();
+          const inside =
+            text.length > 0 &&
+            box.width > 0 &&
+            box.left >= svgBox.left - 0.5 &&
+            box.right <= svgBox.right + 0.5;
+          return {
+            text,
+            inside,
+            left: Math.round(box.left),
+            right: Math.round(box.right),
+            svgLeft: Math.round(svgBox.left),
+            svgRight: Math.round(svgBox.right),
+          };
+        });
+        return { ok: items.every((item) => item.inside), items };
+      });
+      if (!axisClip.ok) {
+        throw new Error(
+          `Usage chart x-axis labels should stay inside the SVG for ${days}d: ${JSON.stringify(axisClip)}`,
+        );
+      }
+      const lastLabel = axisClip.items[axisClip.items.length - 1]?.text || '';
+      console.log(`OK: usage chart x-axis dates fully inside SVG for ${days}d (last ${lastLabel})`);
+    }
     console.log(`OK: usage chart visible (${usageTitle}) with 7/30/90/1y/3y periods`);
 
     await page.waitForSelector('[data-testid="top-active-tenants"]', { timeout: 10000 });
@@ -82,6 +121,59 @@ async function main() {
 
     await page.waitForSelector('[data-testid="tenants-grid"] .ag-root', { timeout: 15000 });
     await page.waitForSelector('[data-testid="tenant-filter"]', { timeout: 5000 });
+    await page.$eval('[data-testid="tenant-filter"]', (el) => {
+      el.scrollIntoView({ block: 'center' });
+      el.value = '';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const placeholderFit = await page.evaluate(async () => {
+      const input = document.querySelector('[data-testid="tenant-filter"]');
+      if (!input) return { ok: false, reason: 'missing tenant-filter' };
+      const shown = (input.getAttribute('placeholder') || '').trim();
+      if (!shown || shown.includes('PLATFORM_DASHBOARD.')) {
+        return { ok: false, reason: 'placeholder missing or untranslated', shown };
+      }
+      const style = getComputedStyle(input);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const padL = parseFloat(style.paddingLeft) || 0;
+      const padR = parseFloat(style.paddingRight) || 0;
+      const contentWidth = input.clientWidth - padL - padR;
+      const locales = ['en', 'es', 'de', 'fr', 'ca', 'bg', 'zh-CN', 'hi', 'ur', 'ar', 'ja'];
+      const items = [];
+      for (const loc of locales) {
+        const res = await fetch(`/i18n/${loc}.json`);
+        if (!res.ok) return { ok: false, reason: `i18n fetch failed for ${loc}` };
+        const json = await res.json();
+        const placeholder = String(json?.PLATFORM_DASHBOARD?.FILTER_PLACEHOLDER || '').trim();
+        const textWidth = ctx.measureText(placeholder).width;
+        items.push({
+          loc,
+          placeholder,
+          textWidth: Math.round(textWidth * 10) / 10,
+          contentWidth: Math.round(contentWidth * 10) / 10,
+          ok: placeholder.length > 0 && textWidth <= contentWidth + 1,
+        });
+      }
+      const shownWidth = ctx.measureText(shown).width;
+      return {
+        ok: shownWidth <= contentWidth + 1 && items.every((item) => item.ok),
+        shown,
+        shownWidth: Math.round(shownWidth * 10) / 10,
+        contentWidth: Math.round(contentWidth * 10) / 10,
+        inputWidth: Math.round(input.getBoundingClientRect().width * 10) / 10,
+        items,
+      };
+    });
+    if (!placeholderFit.ok) {
+      throw new Error(
+        `All tenants search placeholder should be fully visible: ${JSON.stringify(placeholderFit)}`,
+      );
+    }
+    console.log(
+      `OK: tenant filter placeholder fully visible (${placeholderFit.shown}; field ${placeholderFit.inputWidth}px)`,
+    );
     const pager = await page.$('.ag-paging-panel');
     if (!pager) throw new Error('Expected AG Grid pagination panel');
     const pageSizeText = await page.$eval('.ag-paging-panel', (el) => el.textContent || '');

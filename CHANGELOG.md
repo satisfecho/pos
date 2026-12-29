@@ -8,6 +8,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.167] - 2026-12-28
+
+### Fixed
+
+- **Platform All tenants search placeholder (#688):** On the platform overview, the empty **All tenants** search field now shows the full placeholder (**Search by name, owner, or email**, and the other locale strings) instead of clipping the last word.
+- **Platform usage chart last axis date (#687):** On the platform overview, the **Usage over time** chart keeps the last x-axis date fully readable on the 7 / 30 / 90 day and 1 year / 3 year windows.
+
+## [2.3.166] - 2026-12-28
+
+### Fixed
+
+- **Product photos stay on this restaurant's files (#686):** Creating a product no longer keeps a client-chosen id or image filename. A product tax must belong to the same restaurant. Replacing a product photo only removes that restaurant's own previous photo, so another restaurant's public images and shared catalog photos stay on disk.
+
+## [2.3.165] - 2026-12-28
+
+### Fixed
+
+- **Guest order changes require the table PIN (#684):** After placing a dine-in order, changing quantity, removing a line, or cancelling now needs the same table PIN as placing the order. Take-away and staff menu links stay PIN-free, matching place-order. Guests cannot change or cancel an order that is already paid or completed.
+
 ## [2.3.164] - 2026-12-27
 
 ### Fixed
@@ -18,7 +37,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
-- **Public booking Arabic calendar weekday headers (#682):** On a phone-width booking page, switching the guest language to Arabic no longer runs the month-calendar weekday names together. Headers stay in seven columns over the day buttons, with the full weekday name available on hover and for screen readers. English (`Mon`–`Sun`) and Spanish (`lun`–`dom`) short names are unchanged.
+- **Public booking Arabic calendar weekday headers (#682):** On a phone-width booking page, switching the guest language to Arabic no longer runs the month-calendar weekday names together. Headers stay in seven columns over the day buttons, with the full weekday name available on hover and for screen readers. English (`Mon`-`Sun`) and Spanish (`lun`-`dom`) short names are unchanged.
 
 ## [2.3.162] - 2026-12-27
 

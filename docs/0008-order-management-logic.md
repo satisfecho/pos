@@ -179,9 +179,10 @@ CREATE INDEX idx_order_session ON "order"(table_id, session_id);
 - `DELETE /menu/{table_token}/order/{order_id}?session_id={session_id}`
 
 **Security Requirement**: 
-- All modification endpoints **require** `session_id` as query parameter
-- Backend validates that `order.session_id` matches provided `session_id`
-- Returns `403 Forbidden` if order doesn't belong to the session
+- Dine-in modification endpoints require the table PIN (same exceptions as place-order: take-away / home ordering, valid `staff_access`)
+- When `Order.session_id` is set, the caller must send a matching `session_id`; shared dine-in orders often leave it unset, so the PIN is the guest proof
+- Paid, completed, or cancelled orders cannot be changed or cancelled by the guest
+- Returns `403 Forbidden` if PIN/session proof fails; `400` if the order is paid, completed, or cancelled
 - **Purpose**: Prevents customers from modifying orders belonging to other sessions at the same table
 
 **Backend Logic**:
@@ -1192,14 +1193,16 @@ All customer-facing order modification endpoints require and validate `session_i
 
 - ✅ `POST /menu/{table_token}/order` - Accepts `session_id` in body
 - ✅ `GET /menu/{table_token}/order` - Accepts `session_id` as query param
-- ✅ `DELETE /menu/{table_token}/order/{order_id}/items/{item_id}` - **Requires** `session_id` query param
-- ✅ `PUT /menu/{table_token}/order/{order_id}/items/{item_id}` - **Requires** `session_id` query param
-- ✅ `DELETE /menu/{table_token}/order/{order_id}` - **Requires** `session_id` query param
+- ✅ `DELETE /menu/{table_token}/order/{order_id}/items/{item_id}` - dine-in requires table PIN; `session_id` required when the order stored one
+- ✅ `PUT /menu/{table_token}/order/{order_id}/items/{item_id}` - dine-in requires table PIN; `session_id` required when the order stored one
+- ✅ `DELETE /menu/{table_token}/order/{order_id}` - dine-in requires table PIN; `session_id` required when the order stored one
 - ✅ `GET /menu/{table_token}/order-history` - **Requires** `session_id` query param; returns paid/completed orders scoped to that browser session (`OrderItem.added_by_session`) or, when the end-user customer cookie is present, orders linked via `Order.customer_id` at the same tenant (#350). Staff/back-office table views are unchanged.
 
 **Security Logic**:
-- Backend validates that `order.session_id == provided_session_id`
-- Returns `403 Forbidden` if validation fails
+- Dine-in guest mutations validate the table PIN unless the table is take-away or `staff_access` is valid
+- If `order.session_id` is set, backend validates that it equals the provided `session_id`
+- Returns `403 Forbidden` if PIN or session proof fails
+- Returns `400` if the order is already paid, completed, or cancelled
 - Prevents cross-session order modification (customers can only modify their own orders)
 
 ## Restaurant Staff Order Management

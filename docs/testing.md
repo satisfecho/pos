@@ -264,7 +264,7 @@ npm run test:courier-actions --prefix front
 
 ### 2a3d. Platform operator portal
 
-Smoke for the SaaS platform operator dashboard (`/platform`, login at `/platform/login`): log in, assert metric cards on the dashboard, open a tenant detail page, confirm the public Satisfecho Delivery link for that tenant, then open feature-digest test-email UI and the signup congratulations template editor (`/platform/signup-congrats`). See `docs/0059-platform-operator-portal.md` and `docs/0133-signup-congratulations-email.md`. Does not cover tenant staff login, paywall (`test:paywall`), or courier portal (`test:courier-actions`).
+Smoke for the SaaS platform operator dashboard (`/platform`, login at `/platform/login`): log in, assert metric cards on the dashboard, check that **Usage over time** x-axis dates stay fully inside the SVG on 7 / 30 / 90 / 1 year / 3 year windows, check that the empty **All tenants** search placeholder is fully visible, open a tenant detail page, confirm the public Satisfecho Delivery link for that tenant, then open feature-digest test-email UI and the signup congratulations template editor (`/platform/signup-congrats`). See `docs/0059-platform-operator-portal.md` and `docs/0133-signup-congratulations-email.md`. Does not cover tenant staff login, paywall (`test:paywall`), or courier portal (`test:courier-actions`).
 
 ```bash
 npm run test:platform-operator --prefix front
@@ -997,7 +997,7 @@ From repo root: `npm run <script> --prefix front`. From `front/`: `npm run <scri
 | `test:rate-limit` | `scripts/test-rate-limit.mjs` (API rate limiting: login 5/15min, register 3/hour; expects 429 after limit) |
 | `test:rate-limit-puppeteer` | `scripts/test-rate-limit-puppeteer.mjs` (Puppeteer: login page, 6 wrong attempts, expects error banner) |
 | `test:paywall` | `scripts/test-paywall.mjs` (SaaS hard paywall: register → `/paywall` → Start free trial → dashboard; skips exit 0 when `SAAS_PAYWALL_ENABLED=false`) |
-| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → tenant detail delivery link → feature-digest test-email UI → signup congrats templates; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
+| `test:platform-operator` | `scripts/test-platform-operator.mjs` (platform `/platform/login` → dashboard metrics → usage-chart axis dates → All tenants placeholder → tenant detail delivery link → feature-digest test-email UI → signup congrats templates; `PLATFORM_OPERATOR_*`; seed `ensure_platform_operator`; see `docs/0015`) |
 | design-review surface | `scripts/test-design-review-surface.mjs` (agent **018**; `DESIGN_SURFACE_PATH` / `DESIGN_SURFACE_AUTH` / `DESIGN_VIEWPORT`) |
 | `test:waiting-list` | `scripts/test-waiting-list.mjs` (public `/waitlist/:tenant` join → success; staff Reservations → Waitlist tab + GET `/waiting-list`) |
 | `test:restaurant-groups` | `scripts/test-restaurant-groups.mjs` (Settings → Restaurant group tab; create/join or member/leave UI; owner/admin) |
@@ -1123,7 +1123,7 @@ GO_AHEAD_LOOP=1 DURATION_SECONDS=120 INTERVAL_SECONDS=60 SKIP_TESTS=1 ./scripts/
 | **Staff menu link** | `test:staff-menu-link` | Open menu from staff orders skips PIN. |
 | **Rate limiting** | `test-rate-limit.mjs`, `test-rate-limit-puppeteer.mjs` | API: 429 after limit; Puppeteer: login page shows error banner (e.g. "Too many login attempts") when rate limited. See `docs/0020-rate-limiting-production.md` for all limits (login, register, payment, public menu, upload, admin). |
 | **SaaS signup paywall** | `test-paywall.mjs` | Requires `SAAS_PAYWALL_ENABLED=true` (see `docs/0052-saas-signup-paywall.md`). Registers a new tenant, verifies owner email (`OWNER_SIGNUP_FIXED_CODE` / `REGISTER_VERIFY_CODE`), asserts `/paywall` + localized copy (no raw `PAYWALL.*`), starts free trial, confirms `/dashboard` unlocks. Skips with exit 0 when paywall is off; set `REQUIRE_PAYWALL=1` to fail instead. |
-| **Platform operator** | `test-platform-operator.mjs` | `/platform/login` → dashboard metrics → tenant detail + `/delivery/{id}` link (`docs/0059-platform-operator-portal.md`). Seed with `ensure_platform_operator`; `PLATFORM_OPERATOR_EMAIL` / `PLATFORM_OPERATOR_PASSWORD`. |
+| **Platform operator** | `test-platform-operator.mjs` | `/platform/login` → dashboard metrics → usage-chart axis dates → All tenants search placeholder → tenant detail + `/delivery/{id}` link (`docs/0059-platform-operator-portal.md`). Seed with `ensure_platform_operator`; `PLATFORM_OPERATOR_EMAIL` / `PLATFORM_OPERATOR_PASSWORD`. |
 
 **Not covered (or partial):** No automated cleanup of test-created data (e.g. provider/restaurant registration leaves DB entries). No Puppeteer tests for settings, inventory, or tables canvas. Unit tests (Karma/Jasmine) are separate; see `npm test` in front.
 

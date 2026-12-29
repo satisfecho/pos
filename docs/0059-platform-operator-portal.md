@@ -13,9 +13,9 @@ Platform operators can:
   - Total tenant (client) count
   - New tenant sign-ups in the last 30 days
   - Login activity (total count, last login time, last 24 hours / 7 days)
-  - **Usage over time** chart: **7 / 30 / 90** days (daily buckets) plus **1 year / 3 years** (monthly buckets)
+  - **Usage over time** chart: **7 / 30 / 90** days (daily buckets) plus **1 year / 3 years** (monthly buckets). The first and last axis dates stay fully inside the chart (the last tick is end-anchored so it is not clipped at the SVG edge).
   - **Top 10 most active clients** for the selected period (staff logins by `login_event.tenant_id`)
-  - **All tenants** AG Grid: sort, column filters, quick filter, pagination (default **500** rows/page), client logins desc by default. Each **Client logins** cell stacks the login count above the muted last-login date (#657). Name / owner / actions use Angular navigation (or mailto / new-tab menu) so AG Grid cell focus does not swallow clicks (#619). **Menu** and **Details** stay visually separate in the Actions column.
+  - **All tenants** AG Grid: sort, column filters, quick filter, pagination (default **500** rows/page), client logins desc by default. The empty search placeholder (**Search by name, owner, or email**, and the other locale strings) stays fully readable in the field. Each **Client logins** cell stacks the login count above the muted last-login date (#657). Name / owner / actions use Angular navigation (or mailto / new-tab menu) so AG Grid cell focus does not swallow clicks (#619). **Menu** and **Details** stay visually separate in the Actions column.
   - Recent login events (who logged in, which tenant, scope)
 - Open a **tenant detail** page at `/platform/tenants/{id}` with:
   - Owner and business contact (email, phone). **Owner (contact)** is the signup mailbox. **Business email** is the optional restaurant profile field (`Tenant.email`) and is often empty because register does not collect it.

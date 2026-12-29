@@ -1,5 +1,5 @@
-fastapi>=0.168.3
-uvicorn[standard]>=0.56.0
+fastapi>=0.168.5
+uvicorn[standard]>=0.58.0
 
 # ORM (Pydantic + SQLAlchemy)
 sqlmodel>=0.0.50
@@ -14,14 +14,14 @@ pydantic-settings>=2.16.4
 bcrypt>=5.0.0
 python-jose[cryptography]>=3.5.0
 python-multipart>=0.0.21
-pyotp>=2.9.0
+pyotp>=2.12.5
 webauthn>=3.0.1
 
 # Redis for pub/sub and rate limiting
 redis>=8.2.1
 
 # Rate limiting (FastAPI middleware, Redis backend)
-slowapi>=0.1.9
+slowapi>=0.1.10
 
 # Payment processing
 stripe>=17.2.0

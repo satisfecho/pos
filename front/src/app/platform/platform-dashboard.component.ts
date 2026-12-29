@@ -167,7 +167,12 @@ ModuleRegistry.registerModules([
                   </text>
                 }
                 @for (tick of usageXLabels(); track tick.date) {
-                  <text class="usage-x-label" [attr.x]="tick.x" [attr.y]="chartHeight - 6" text-anchor="middle">
+                  <text
+                    class="usage-x-label"
+                    [attr.x]="tick.x"
+                    [attr.y]="chartHeight - 6"
+                    [attr.text-anchor]="tick.anchor"
+                  >
                     {{ tick.label }}
                   </text>
                 }
@@ -538,8 +543,13 @@ ModuleRegistry.registerModules([
     .usage-line { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
     .usage-line-logins { stroke: var(--color-primary, #0d9488); }
     .usage-line-signups { stroke: var(--color-warning, #d97706); stroke-dasharray: 4 3; }
+    .tenant-filter {
+      display: block;
+      width: min(100%, 22rem);
+    }
     .tenant-filter input {
-      min-width: min(100%, 260px);
+      width: 100%;
+      min-width: 0;
       padding: 0.45rem 0.7rem;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
@@ -1056,16 +1066,25 @@ export class PlatformDashboardComponent implements OnInit, OnDestroy {
     ];
   }
 
-  usageXLabels(): { date: string; label: string; x: number }[] {
+  usageXLabels(): { date: string; label: string; x: number; anchor: 'start' | 'middle' | 'end' }[] {
     const series = this.usageSeries();
     if (!series.length) return [];
     const w = this.chartWidth - this.chartPad.left - this.chartPad.right;
     const indices =
       series.length === 1 ? [0] : [0, Math.floor((series.length - 1) / 2), series.length - 1];
-    return indices.map((i) => ({
+    return indices.map((i, idx) => ({
       date: series[i].date,
       label: this.formatAxisDate(series[i].date),
       x: this.chartPad.left + (i / (series.length - 1 || 1)) * w,
+      // Keep end ticks inside the SVG: middle-anchored last dates overflow the viewBox (#687).
+      anchor:
+        indices.length === 1
+          ? 'start'
+          : idx === 0
+            ? 'start'
+            : idx === indices.length - 1
+              ? 'end'
+              : 'middle',
     }));
   }
 
