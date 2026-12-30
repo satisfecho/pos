@@ -43,13 +43,13 @@ export interface SeoRegistryEntry {
 
 const BRAND = 'Satisfecho';
 const DEFAULT_DESCRIPTION =
-  'Satisfecho POS: open-source restaurant point of sale — QR menus, ordering, reservations, payments, kitchen & bar displays, shifts, inventory, and reports. Self-host or try the demo.';
+  'Satisfecho POS: open-source restaurant POS with QR menus, table ordering, reservations, payments, kitchen display, shifts, inventory, and reports. Self-host under AGPLv3 or use hosted Satisfecho.';
 
 const DEFAULT_DESCRIPTION_DE =
-  'Satisfecho POS: Open-Source-Kassensystem für die Gastronomie — QR-Speisekarten, Bestellung, Reservierung, Zahlung, Küchen- und Bar-Displays, Schichten, Inventar und Berichte. Self-Host oder Demo.';
+  'Satisfecho POS: Open-Source-Restaurant-POS mit QR-Speisekarten, Tischbestellung, Reservierung, Zahlung, Küchen-Display, Schichten, Inventar und Berichten. Self-Host unter AGPLv3 oder Hosted Satisfecho.';
 
 const DEFAULT_DESCRIPTION_ES =
-  'Satisfecho POS: TPV de código abierto para restaurantes — cartas QR, pedidos, reservas, pagos, pantallas de cocina y barra, turnos, inventario e informes. Autohospeda o prueba la demo.';
+  'Satisfecho POS: TPV de código abierto para restaurantes con cartas QR, pedidos en mesa, reservas, pagos, pantalla de cocina, turnos, inventario e informes. Autohospeda bajo AGPLv3 o usa Satisfecho alojado.';
 
 /** Fixed marketing shells (not feature detail / news detail). */
 const STATIC_MARKETING: SeoRegistryEntry[] = [
@@ -80,18 +80,18 @@ const STATIC_MARKETING: SeoRegistryEntry[] = [
     id: 'features',
     path: '/features',
     title: `Restaurant POS features — ${BRAND}`,
-    description: 'Satisfecho POS features: QR menus, online payments, kitchen displays, shift planning, inventory, reservations, and more — one open-source platform for guests, staff, and owners.',
-    h1: 'Everything Satisfecho offers',
+    description: 'Satisfecho POS features: QR menus and table ordering, kitchen display, reservations, payments, inventory, and more. Open-source restaurant POS you can self-host or run hosted.',
+    h1: 'Restaurant POS features',
     localized: {
       de: {
         title: `Restaurant-POS-Funktionen — ${BRAND}`,
-        description: 'Satisfecho POS Funktionen: QR-Speisekarten, Online-Zahlung, Küchen-Displays, Schichtplanung, Inventar, Reservierungen und mehr — eine Open-Source-Plattform für Gäste, Team und Inhaber.',
-        h1: 'Alles, was Satisfecho bietet',
+        description: 'Satisfecho POS Funktionen: QR-Speisekarten und Tischbestellung, Küchen-Display, Reservierungen, Zahlung, Inventar und mehr. Open-Source-Restaurant-POS zum Self-Hosten oder Hosted.',
+        h1: 'Restaurant-POS-Funktionen',
       },
       es: {
         title: `Funciones del TPV para restaurantes — ${BRAND}`,
-        description: 'Funciones de Satisfecho POS: cartas QR, pagos online, pantallas de cocina, turnos, inventario, reservas y más — una plataforma de código abierto para comensales, equipo y propietarios.',
-        h1: 'Todo lo que ofrece Satisfecho',
+        description: 'Funciones de Satisfecho POS: cartas QR y pedidos en mesa, pantalla de cocina, reservas, pagos, inventario y más. TPV de código abierto para restaurantes, autohospedado o alojado.',
+        h1: 'Funciones del TPV para restaurantes',
       },
     },
     indexable: true,

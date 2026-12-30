@@ -13,15 +13,15 @@
 [![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](back/)
 [![PostgreSQL](https://img.shields.io/badge/db-PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)](docker-compose.yml)
 
-**Restaurant POS and ordering infrastructure - self-hosted, multi-tenant, real-time.**
+**Open-source restaurant POS - self-hosted, multi-tenant, real-time.**
 
-_A point-of-sale system with a customer-facing menu, table management, and reservations. Staff use the Angular admin. Guests order via QR codes. You keep full control of your data and deployment._
+_Satisfecho POS is an open-source restaurant point of sale with QR menus, table ordering, reservations, kitchen display, and reports. Staff use the Angular admin. Guests order via QR codes. Self-host under AGPLv3, or use hosted Satisfecho. You keep control of your data and deployment._
 
-**Topics:** `restaurant-pos` · `multi-tenant` · `self-hosted` · `docker` · `fastapi` · `angular` · `postgresql` · `stripe` · `kitchen-display`
+**Topics:** `restaurant-pos` · `open-source` · `self-hosted` · `kitchen-display` · `multi-tenant` · `docker` · `fastapi` · `angular` · `postgresql` · `stripe`
 
-**[Try the live demo →](https://satisfecho.de/)**
+**[Try the live demo](https://satisfecho.de/)** · **[Open-source overview](https://satisfecho.de/en/features/open-source)** · **[Hosted vs self-host pricing](https://satisfecho.de/en/pricing)**
 
-**Discoverability:** Live site [satisfecho.de](https://satisfecho.de/). For crawlers and AI assistants, see [`/llms.txt`](https://satisfecho.de/llms.txt) and [docs/0055-public-seo.md](docs/0055-public-seo.md). Search tip: **"Satisfecho POS"** / **"open-source restaurant POS"**.
+**Evaluating an open-source restaurant POS?** Start at [satisfecho.de](https://satisfecho.de/en) for product copy, [features](https://satisfecho.de/en/features) for QR menu and table ordering plus the kitchen display system, and this README for Docker self-host. For crawlers and AI assistants, see [`/llms.txt`](https://satisfecho.de/llms.txt) and [docs/0055-public-seo.md](docs/0055-public-seo.md). Search tip: **"Satisfecho POS"** / **"open-source restaurant POS"**.
 
 ---
 </div>
@@ -35,7 +35,7 @@ POS2 is built for restaurants and venues that want:
 - **Customer ordering without apps** - Guests scan a table QR code and browse the menu. An optional table PIN limits who can order.
 - **Real-time updates** - Order status (pending → preparing → ready → delivered → paid) reaches staff and guests over WebSockets.
 - **Multi-tenant from day one** - Each restaurant (tenant) has isolated data, settings, and its own payment setup.
-- **Self-hosted** - Run on your own server or local network. There is no vendor lock-in.
+- **Self-hosted or hosted** - Run on your own server under AGPLv3 with no Satisfecho license fee, or use hosted Satisfecho. There is no vendor lock-in on self-host.
 
 ---
 

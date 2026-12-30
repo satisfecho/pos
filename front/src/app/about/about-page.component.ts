@@ -62,7 +62,12 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
         <section class="about-section" aria-labelledby="about-open-source-heading">
           <h2 id="about-open-source-heading" class="about-section__title">{{ 'ABOUT_PAGE.OPEN_SOURCE_TITLE' | translate }}</h2>
-          <p class="about-section__body">{{ 'ABOUT_PAGE.OPEN_SOURCE_BODY' | translate }}</p>
+          <p class="about-section__body">
+            {{ 'ABOUT_PAGE.OPEN_SOURCE_BODY' | translate }}
+            <a [routerLink]="'/features/open-source' | mktLink" class="about-section__link" data-testid="about-open-source-link">{{
+              'ABOUT_PAGE.OPEN_SOURCE_LINK' | translate
+            }}</a>
+          </p>
         </section>
 
         <section class="about-section" aria-labelledby="about-manual-heading" data-testid="about-user-manual">

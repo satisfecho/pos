@@ -214,7 +214,7 @@
     "BADGE": "Plataforma de restaurantes de código abierto",
     "TITLE": "TPV de código abierto para restaurantes",
     "TITLE_ACCENT": "",
-    "SUBTITLE": "Sustituya un stack de apps sueltas por una plataforma open source — carta QR, pedidos, reservas, pagos, cocina y barra, turnos, inventario e informes.",
+    "SUBTITLE": "TPV de código abierto para restaurantes: cartas QR, pedidos en mesa, reservas, pagos, pantalla de cocina, turnos, inventario e informes. Autohospeda bajo AGPLv3 o usa Satisfecho alojado.",
     "HERO_POS_PHOTO_ALT": "Terminal POS de Satisfecho en la estación de camareros de un restaurante, con mesas y pedidos en pantalla",
     "CTA_CREATE_QR_MENU": "Crea tu carta QR ahora",
     "CTA_VIEW_DEMO": "Ver demo en vivo",
@@ -276,7 +276,19 @@
     "NAV_NEWS": "Noticias",
     "COMPANY_OPERATOR": "Operado por Amvara Consulting S.L.",
     "USER_MANUAL": "Manual de usuario",
-    "TABLE_QR_REQUIRED": "Escanea el código QR de la mesa o pega el enlace completo del menú. El nombre impreso de la mesa no abre el menú."
+    "TABLE_QR_REQUIRED": "Escanea el código QR de la mesa o pega el enlace completo del menú. El nombre impreso de la mesa no abre el menú.",
+    "INTENT_HEADING": "Elige el camino de TPV que encaja",
+    "INTENT_LEDE": "Empieza por código abierto, alojado frente a autohospedaje, pedidos QR o pantalla de cocina. Cada página explica qué hace, para quién es y cómo empezar.",
+    "INTENT_OPEN_SOURCE": "TPV de código abierto para restaurantes",
+    "INTENT_OPEN_SOURCE_DESC": "Inspecciona el código, autohospeda bajo AGPLv3 o usa Satisfecho alojado.",
+    "INTENT_HOSTED": "Alojado o autohospedado",
+    "INTENT_HOSTED_DESC": "Carta QR gratis para empezar, planes alojados o autohospedaje sin cuota de licencia de Satisfecho.",
+    "INTENT_QR": "Carta QR y pedidos en mesa",
+    "INTENT_QR_DESC": "Los clientes escanean, ven la carta y piden desde el móvil. Sin app.",
+    "INTENT_KDS": "Sistema de pantalla de cocina",
+    "INTENT_KDS_DESC": "Tickets de cocina a pantalla completa filtrados a platos.",
+    "INTENT_OFFLINE_NOTE": "El equipo puede encolar ventas en efectivo para llevar durante cortes breves. Satisfecho no es un TPV solo offline: pagos con tarjeta y facturas fiscales necesitan conexión.",
+    "FOOTER_OPEN_SOURCE": "TPV de código abierto"
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "Carta",
@@ -3491,17 +3503,17 @@
   },
   "FEATURES_PAGE": {
     "BADGE": "Lista completa de funciones",
-    "TITLE": "Todo lo que ofrece Satisfecho",
-    "SUBTITLE": "Una plataforma para clientes, equipo y propietarios — desde cartas QR y pagos online hasta pantallas de cocina y barra, turnos e inventario.",
+    "TITLE": "Funciones del TPV para restaurantes",
+    "SUBTITLE": "TPV de código abierto para clientes, equipo y propietarios: cartas QR y pedidos en mesa, pantalla de cocina, reservas, pagos, inventario y más. Autohospeda o usa el servicio alojado.",
     "BACK_HOME": "Volver al inicio",
     "CAT_GUEST": "Experiencia del cliente",
     "CAT_OPERATIONS": "Operaciones",
     "CAT_BUSINESS": "Negocio y back office",
     "CAT_PLATFORM": "Plataforma",
-    "FEAT_QR_MENU_TITLE": "Carta digital QR",
-    "FEAT_QR_MENU_DESC": "Publique una carta móvil que los clientes abren escaneando un código QR — sin instalar app.",
-    "FEAT_TABLE_ORDER_TITLE": "Pedidos en mesa",
-    "FEAT_TABLE_ORDER_DESC": "Los clientes piden desde su asiento con código de mesa o enlace QR; los pedidos llegan al personal.",
+    "FEAT_QR_MENU_TITLE": "Carta QR",
+    "FEAT_QR_MENU_DESC": "Publica una carta móvil que los clientes abren al escanear un código. Sin instalar app.",
+    "FEAT_TABLE_ORDER_TITLE": "Carta QR y pedidos en mesa",
+    "FEAT_TABLE_ORDER_DESC": "Los clientes piden desde su asiento con código de mesa o enlace QR; los pedidos llegan al equipo.",
     "FEAT_TAKEAWAY_TITLE": "Para llevar y entrega",
     "FEAT_TAKEAWAY_DESC": "Flujo dedicado de para llevar para recogida o pedidos a domicilio.",
     "FEAT_RESERVATIONS_TITLE": "Reservas online",
@@ -3516,8 +3528,8 @@
     "FEAT_ORDER_COMMENTS_DESC": "Notas por plato o para todo el pedido — visibles en cocina, barra y tarjetas del personal.",
     "FEAT_GUEST_FEEDBACK_TITLE": "Opiniones de clientes",
     "FEAT_GUEST_FEEDBACK_DESC": "Recopile valoraciones y comentarios tras la visita.",
-    "FEAT_KITCHEN_TITLE": "Pantalla de cocina",
-    "FEAT_KITCHEN_DESC": "Vista a pantalla completa filtrada a platos principales y comida.",
+    "FEAT_KITCHEN_TITLE": "Sistema de pantalla de cocina",
+    "FEAT_KITCHEN_DESC": "Pantalla de cocina (KDS) a pantalla completa filtrada a platos principales.",
     "FEAT_BAR_TITLE": "Pantalla de barra",
     "FEAT_BAR_DESC": "Pantalla separada para bebidas y tickets solo de bebidas.",
     "FEAT_ORDERS_TITLE": "Gestión de pedidos",
@@ -3556,14 +3568,19 @@
     "FEAT_PLATFORM_OPERATOR_DESC": "Operadores SaaS ven actividad de tenants, contactos y enlaces públicos en el portal de plataforma.",
     "FEAT_I18N_TITLE": "Multilingüe",
     "FEAT_I18N_DESC": "Interfaz de clientes y personal en varios idiomas con valores por defecto por local.",
-    "FEAT_OPEN_SOURCE_TITLE": "Código abierto",
-    "FEAT_OPEN_SOURCE_DESC": "Autoaloje o ejecute en la nube — inspeccione, amplíe y evite el bloqueo de proveedor.",
+    "FEAT_OPEN_SOURCE_TITLE": "TPV de código abierto para restaurantes",
+    "FEAT_OPEN_SOURCE_DESC": "Autohospeda bajo AGPLv3 o usa el servicio alojado. Inspecciona, amplía y evita el bloqueo de proveedor.",
     "FEAT_TSE_TITLE": "TSE alemana (preparación KassenSichV)",
     "FEAT_TSE_DESC": "Modo tse_mode opcional por local (test/live) con stubs de transacciones firmadas, campos TSE en el ticket y stub de exportación DSFinV-K por rango de fechas. El modo live usa un proveedor TSE en la nube (Fiskaly SIGN DE) cuando se desbloquea — no se comercializa como certificado BSI hasta verificar las credenciales de producción.",
     "FEAT_SPLIT_BILL_TITLE": "Dividir cuenta",
     "FEAT_SPLIT_BILL_DESC": "Divide la cuenta por importe, por línea o por sesión de comensal — pagos parciales hasta saldar la mesa.",
     "FEAT_JOIN_TABLES_TITLE": "Unir mesas",
-    "FEAT_JOIN_TABLES_DESC": "Une mesas vecinas en un solo grupo en el plano — cubiertos compartidos y un camino de cuenta."
+    "FEAT_JOIN_TABLES_DESC": "Une mesas vecinas en un solo grupo en el plano — cubiertos compartidos y un camino de cuenta.",
+    "START_HEADING": "Puntos de partida habituales",
+    "START_OPEN_SOURCE": "TPV de código abierto para restaurantes",
+    "START_PRICING": "Precios: alojado frente a autohospedaje",
+    "START_QR": "Carta QR y pedidos en mesa",
+    "START_KDS": "Sistema de pantalla de cocina"
   },
   "PRICING_PAGE": {
     "BADGE": "Precios hosted simples",
@@ -3602,7 +3619,8 @@
     "SUPPORT_PRICE": "50 €/h + IVA",
     "SUPPORT_NOTE": "Facturación por hora. Abre un debate en GitHub Discussions para hablar de tus necesidades.",
     "CTA_SUPPORT": "Abrir un debate",
-    "LOAD_ERROR": "No se pudo cargar la tarifa. Inténtalo más tarde."
+    "LOAD_ERROR": "No se pudo cargar la tarifa. Inténtalo más tarde.",
+    "OPEN_SOURCE_LINK": "Cuándo autohospedar un TPV de código abierto"
   },
   "WAITLIST": {
     "TITLE": "Lista de espera",
@@ -3760,7 +3778,8 @@
     "CONTACT_BODY": "Comentarios, preguntas e ideas son bienvenidos en público. Abre un debate para que otros puedan participar:",
     "CONTACT_LINK": "Abrir GitHub Discussions",
     "MANUAL_TITLE": "Manual de usuario",
-    "MANUAL_BODY": "Guías paso a paso para configuración, operación diaria, reservas, inventario y más."
+    "MANUAL_BODY": "Guías paso a paso para configuración, operación diaria, reservas, inventario y más.",
+    "OPEN_SOURCE_LINK": "Leer la guía del TPV de código abierto"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -3834,8 +3853,8 @@
     "NOT_FOUND_BODY": "Esa página de función no existe. Consulte la lista completa en la página de funciones.",
     "ITEMS": {
       "qr-menu": {
-        "HERO_TITLE": "Carta digital QR",
-        "HERO_SUBTITLE": "Ofrezca a los clientes una carta móvil rápida sin instalar app — escanean, navegan y piden desde cualquier teléfono.",
+        "HERO_TITLE": "Carta QR para restaurantes",
+        "HERO_SUBTITLE": "Carta móvil rápida sin instalar app. Escanea, consulta y continúa al pedido en mesa desde cualquier teléfono.",
         "BENEFIT_1": "Actualice platos y precios una vez — cada enlace QR muestra la carta actual al instante.",
         "BENEFIT_2": "Reduzca costes de impresión y reimpresiones cuando la carta cambia de temporada.",
         "BENEFIT_3": "Funciona con pedidos en mesa para que los clientes exploren antes de pedir.",
@@ -3844,8 +3863,8 @@
         "HOW_3": "Los clientes escanean el código y navegan en el móvil — sin iniciar sesión."
       },
       "table-ordering": {
-        "HERO_TITLE": "Pedidos en mesa",
-        "HERO_SUBTITLE": "Deje que los clientes pidan desde su asiento con código de mesa o enlace QR — los pedidos llegan al personal, cocina y barra.",
+        "HERO_TITLE": "Carta QR y pedidos en mesa",
+        "HERO_SUBTITLE": "Los clientes piden desde su asiento con código de mesa o enlace QR. Los pedidos llegan a equipo, cocina y barra.",
         "BENEFIT_1": "Menos espera — los clientes piden cuando están listos en lugar de llamar al personal.",
         "BENEFIT_2": "Menos errores porque confirman los platos en su propia pantalla.",
         "BENEFIT_3": "Combine con pantallas de cocina y barra para que los tickets lleguen al sitio correcto.",
@@ -3924,8 +3943,8 @@
         "HOW_3": "Revise las respuestas en la app del personal y actúe sobre temas recurrentes."
       },
       "kitchen-display": {
-        "HERO_TITLE": "Pantalla de cocina",
-        "HERO_SUBTITLE": "Vista a pantalla completa filtrada a platos y comida — tickets claros, prep más rápida, menos papel.",
+        "HERO_TITLE": "Sistema de pantalla de cocina (KDS)",
+        "HERO_SUBTITLE": "Pantalla de cocina de restaurante a pantalla completa, filtrada a platos. Tickets claros, preparación más rápida, menos papel.",
         "BENEFIT_1": "Cocina ve solo comida — sin tickets de bebidas en pantalla.",
         "BENEFIT_2": "Comentarios y modificadores aparecen en cada ticket.",
         "BENEFIT_3": "Marque platos listos para sincronizar con sala.",
@@ -4134,14 +4153,14 @@
         "HOW_3": "El personal cambia el idioma en la cabecera de la app."
       },
       "open-source": {
-        "HERO_TITLE": "Código abierto",
-        "HERO_SUBTITLE": "Autoaloje o ejecute en la nube bajo AGPLv3 — inspeccione, amplíe y evite el bloqueo de proveedor.",
-        "BENEFIT_1": "Acceso completo al código en GitHub.",
-        "BENEFIT_2": "Autoaloje sin cuotas de licencia o use Satisfecho alojado.",
-        "BENEFIT_3": "Soporte comunitario y comercial vía Amvara.",
-        "HOW_1": "Clone el repositorio y siga el setup del README.",
-        "HOW_2": "Ejecute con Docker Compose en su infraestructura.",
-        "HOW_3": "O regístrese en Satisfecho alojado con actualizaciones gestionadas."
+        "HERO_TITLE": "TPV de código abierto para restaurantes",
+        "HERO_SUBTITLE": "Autohospeda Satisfecho POS bajo AGPLv3 sin cuota de licencia, o usa Satisfecho alojado. Inspecciona el código, conserva tus datos y empieza con una carta QR.",
+        "BENEFIT_1": "Autohospeda con Docker en tu propio servidor. No hay cuota de licencia de Satisfecho.",
+        "BENEFIT_2": "Los planes alojados operan la plataforma por ti. La carta QR puede empezar gratis.",
+        "BENEFIT_3": "El equipo puede encolar ventas en efectivo para llevar durante cortes breves. No es un TPV solo offline; el cobro con tarjeta y la numeración fiscal siguen en línea.",
+        "HOW_1": "Clona el repositorio y sigue el README, o regístrate en Satisfecho alojado.",
+        "HOW_2": "Ejecuta Docker Compose en tu infraestructura si autohospedas.",
+        "HOW_3": "Usa Precios para comparar planes alojados con autohospedaje AGPLv3."
       },
       "split-bill": {
         "HERO_TITLE": "Dividir cuenta",
@@ -4163,7 +4182,13 @@
         "HOW_2": "Une mesas (solapar o Ctrl/⌘+clic y Unir).",
         "HOW_3": "Sienta al grupo y toma pedidos; desune cuando se vayan."
       }
-    }
+    },
+    "RELATED_TITLE": "Relacionado",
+    "RELATED_OPEN_SOURCE": "TPV de código abierto para restaurantes",
+    "RELATED_PRICING": "Precios: alojado frente a autohospedaje",
+    "RELATED_QR": "Carta QR",
+    "RELATED_TABLE": "Carta QR y pedidos en mesa",
+    "RELATED_KDS": "Sistema de pantalla de cocina"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Cargando el manual de usuario…",

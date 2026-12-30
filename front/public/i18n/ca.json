@@ -214,7 +214,7 @@
     "BADGE": "Plataforma de restaurants de codi obert",
     "TITLE": "TPV de codi obert per a restaurants",
     "TITLE_ACCENT": "",
-    "SUBTITLE": "Substituïu diverses apps per una plataforma open source — carta QR, comandes, reserves, pagaments, cuina i barra, torns, inventari i informes.",
+    "SUBTITLE": "Open-source restaurant POS for QR menus, table ordering, reservations, payments, kitchen display, shifts, inventory, and reports. Self-host under AGPLv3 or use hosted Satisfecho.",
     "HERO_POS_PHOTO_ALT": "Terminal POS de Satisfecho a l’estació de cambrers d’un restaurant, amb taules i comandes a la pantalla",
     "CTA_CREATE_QR_MENU": "Crea la teva carta QR ara",
     "CTA_VIEW_DEMO": "Veure demo en directe",
@@ -276,21 +276,33 @@
     "NAV_NEWS": "Notícies",
     "COMPANY_OPERATOR": "Operat per Amvara Consulting S.L.",
     "USER_MANUAL": "Manual d'usuari",
-    "TABLE_QR_REQUIRED": "Escaneja el codi QR de la taula o enganxa l'enllaç complet del menú. El nom imprès de la taula no obre el menú."
+    "TABLE_QR_REQUIRED": "Escaneja el codi QR de la taula o enganxa l'enllaç complet del menú. El nom imprès de la taula no obre el menú.",
+    "INTENT_HEADING": "Find the restaurant POS path that fits",
+    "INTENT_LEDE": "Start from open source, hosted vs self-host, QR ordering, or the kitchen display. Each page explains what it does, who it is for, and how to start.",
+    "INTENT_OPEN_SOURCE": "Open-source restaurant POS",
+    "INTENT_OPEN_SOURCE_DESC": "Inspect the code, self-host under AGPLv3, or use hosted Satisfecho.",
+    "INTENT_HOSTED": "Hosted or self-host",
+    "INTENT_HOSTED_DESC": "Free QR menu to start, hosted plans, or self-host with no Satisfecho license fee.",
+    "INTENT_QR": "QR menu and table ordering",
+    "INTENT_QR_DESC": "Guests scan, browse, and order from their phone. No app to install.",
+    "INTENT_KDS": "Kitchen display system",
+    "INTENT_KDS_DESC": "Full-screen kitchen tickets filtered to food items.",
+    "INTENT_OFFLINE_NOTE": "Staff can queue cash take-away sales during short outages. Satisfecho is not an offline-only POS: card payments and fiscal invoices need a connection.",
+    "FOOTER_OPEN_SOURCE": "Open-source POS"
   },
   "FEATURES_PAGE": {
     "BADGE": "Llista completa de funcions",
-    "TITLE": "Tot el que ofereix Satisfecho",
-    "SUBTITLE": "Una plataforma per a clients, equip i propietaris — carta QR, pagaments, pantalles de cuina i barra, torns i inventari.",
+    "TITLE": "Restaurant POS features",
+    "SUBTITLE": "Open-source restaurant POS for guests, staff, and owners: QR menus and table ordering, kitchen display, reservations, payments, inventory, and more. Self-host or run hosted.",
     "BACK_HOME": "Tornar a l’inici",
     "CAT_GUEST": "Experiència del client",
     "CAT_OPERATIONS": "Operacions",
     "CAT_BUSINESS": "Negoci i back office",
     "CAT_PLATFORM": "Plataforma",
-    "FEAT_QR_MENU_TITLE": "Carta digital QR",
-    "FEAT_QR_MENU_DESC": "Publiqueu una carta mòbil que els clients obren escanejant un codi QR — sense instal·lar aplicació.",
-    "FEAT_TABLE_ORDER_TITLE": "Comanda a taula",
-    "FEAT_TABLE_ORDER_DESC": "Els clients demanen des del seient amb codi de taula o enllaç QR; les comandes arriben al personal.",
+    "FEAT_QR_MENU_TITLE": "QR menu",
+    "FEAT_QR_MENU_DESC": "Publish a mobile QR menu guests open by scanning a code. No app install required.",
+    "FEAT_TABLE_ORDER_TITLE": "QR menu and table ordering",
+    "FEAT_TABLE_ORDER_DESC": "Guests order from their seat using a table code or QR link; orders flow straight to staff.",
     "FEAT_TAKEAWAY_TITLE": "Per emportar i lliurament",
     "FEAT_TAKEAWAY_DESC": "Flux dedicat per emportar per a recollida o comandes a domicili.",
     "FEAT_RESERVATIONS_TITLE": "Reserves en línia",
@@ -305,8 +317,8 @@
     "FEAT_ORDER_COMMENTS_DESC": "Notes per plat o per a tota la comanda — visibles a cuina, barra i targetes del personal.",
     "FEAT_GUEST_FEEDBACK_TITLE": "Opinions de clients",
     "FEAT_GUEST_FEEDBACK_DESC": "Recull valoracions i comentaris després de la visita.",
-    "FEAT_KITCHEN_TITLE": "Pantalla de cuina",
-    "FEAT_KITCHEN_DESC": "Vista a pantalla completa filtrada a plats principals i menjar.",
+    "FEAT_KITCHEN_TITLE": "Kitchen display system",
+    "FEAT_KITCHEN_DESC": "Full-screen kitchen display (KDS) filtered to main courses and food items.",
     "FEAT_BAR_TITLE": "Pantalla de barra",
     "FEAT_BAR_DESC": "Pantalla separada per a begudes i tiquets només de begudes.",
     "FEAT_ORDERS_TITLE": "Gestió de comandes",
@@ -345,14 +357,19 @@
     "FEAT_PLATFORM_OPERATOR_DESC": "Operadors SaaS veuen activitat de tenants, contactes i enllaços públics al portal de plataforma.",
     "FEAT_I18N_TITLE": "Multilingüe",
     "FEAT_I18N_DESC": "Interfície de clients i personal en diversos idiomes amb valors per defecte per local.",
-    "FEAT_OPEN_SOURCE_TITLE": "Codi obert",
-    "FEAT_OPEN_SOURCE_DESC": "Autoallotgeu o executeu al núvol — inspeccioneu, amplieu i eviteu el bloqueig de proveïdor.",
+    "FEAT_OPEN_SOURCE_TITLE": "Open-source restaurant POS",
+    "FEAT_OPEN_SOURCE_DESC": "Self-host under AGPLv3 or run hosted. Inspect, extend, and avoid vendor lock-in.",
     "FEAT_TSE_TITLE": "TSE alemanya (preparació KassenSichV)",
     "FEAT_TSE_DESC": "Mode tse_mode opcional per local (test/live) amb stubs de transaccions signades, camps TSE al tiquet i stub d’exportació DSFinV-K per interval de dates. El mode live usa un proveïdor TSE al núvol (Fiskaly SIGN DE) quan es desbloqueja — no es comercialitza com a certificat BSI fins a verificar les credencials de producció.",
     "FEAT_SPLIT_BILL_TITLE": "Dividir el compte",
     "FEAT_SPLIT_BILL_DESC": "Divideix el compte per import, per línia o per sessió de comensal — pagaments parcials fins a liquidar la taula.",
     "FEAT_JOIN_TABLES_TITLE": "Unir taules",
-    "FEAT_JOIN_TABLES_DESC": "Uneix taules veïnes en un sol grup al plànol — coberts compartits i un camí de compte."
+    "FEAT_JOIN_TABLES_DESC": "Uneix taules veïnes en un sol grup al plànol — coberts compartits i un camí de compte.",
+    "START_HEADING": "Popular starting points",
+    "START_OPEN_SOURCE": "Open-source restaurant POS",
+    "START_PRICING": "Hosted vs self-host pricing",
+    "START_QR": "QR menu and table ordering",
+    "START_KDS": "Kitchen display system"
   },
   "PRICING_PAGE": {
     "BADGE": "Preus hosted senzills",
@@ -391,7 +408,8 @@
     "SUPPORT_PRICE": "50 €/h + IVA",
     "SUPPORT_NOTE": "Facturació per hora. Obre un debat a GitHub Discussions per parlar de les teves necessitats.",
     "CTA_SUPPORT": "Obrir un debat",
-    "LOAD_ERROR": "No s'ha pogut carregar la tarifa. Torna-ho a provar més tard."
+    "LOAD_ERROR": "No s'ha pogut carregar la tarifa. Torna-ho a provar més tard.",
+    "OPEN_SOURCE_LINK": "When to self-host an open-source restaurant POS"
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "Carta",
@@ -3760,7 +3778,8 @@
     "CONTACT_BODY": "Comentaris, preguntes i idees són benvinguts en públic. Obre un debat perquè d'altres hi puguin participar:",
     "CONTACT_LINK": "Obrir GitHub Discussions",
     "MANUAL_TITLE": "Manual d'usuari",
-    "MANUAL_BODY": "Guies pas a pas per a la configuració, l'operació diària, reserves, inventari i més."
+    "MANUAL_BODY": "Guies pas a pas per a la configuració, l'operació diària, reserves, inventari i més.",
+    "OPEN_SOURCE_LINK": "Read the open-source restaurant POS overview"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -3834,8 +3853,8 @@
     "NOT_FOUND_BODY": "Aquesta pàgina de funció no existeix. Consulteu la llista completa a la pàgina de funcions.",
     "ITEMS": {
       "qr-menu": {
-        "HERO_TITLE": "Carta digital QR",
-        "HERO_SUBTITLE": "Oferiu als clients una carta mòbil ràpida sense instal·lar app — escanejau, navegueu i demaneu des de qualsevol telèfon.",
+        "HERO_TITLE": "QR menu for restaurants",
+        "HERO_SUBTITLE": "Give guests a fast mobile QR menu without installing an app. Scan, browse, and continue to table ordering from any phone.",
         "BENEFIT_1": "Actualitzeu plats i preus una sola vegada — cada enllaç QR mostra la carta actual a l’instant.",
         "BENEFIT_2": "Reduïu costos d’impressió i reimpressions quan la carta canvia de temporada.",
         "BENEFIT_3": "Funciona amb la comanda a taula perquè els clients explorin abans de demanar.",
@@ -3844,8 +3863,8 @@
         "HOW_3": "Els clients escanejegen el codi i naveguen al mòbil — sense iniciar sessió."
       },
       "table-ordering": {
-        "HERO_TITLE": "Comanda a taula",
-        "HERO_SUBTITLE": "Deixeu que els clients demanin des del seient amb codi de taula o enllaç QR — les comandes arriben al personal, cuina i barra.",
+        "HERO_TITLE": "QR menu and table ordering",
+        "HERO_SUBTITLE": "Let guests order from their seat with a table code or QR link. Orders flow straight to staff, kitchen, and bar.",
         "BENEFIT_1": "Menys espera — els clients demanen quan estan a punt en lloc de cridar el personal.",
         "BENEFIT_2": "Menys errors perquè confirmen els plats a la seva pantalla.",
         "BENEFIT_3": "Combineu amb pantalles de cuina i barra perquè els tiquets arribin al lloc correcte.",
@@ -3924,8 +3943,8 @@
         "HOW_3": "Reviseu les respostes a l’app del personal i actueu sobre temes recurrents."
       },
       "kitchen-display": {
-        "HERO_TITLE": "Pantalla de cuina",
-        "HERO_SUBTITLE": "Vista a pantalla completa filtrada a plats i menjar — tiquets clars, prep més ràpida, menys paper.",
+        "HERO_TITLE": "Kitchen display system (KDS)",
+        "HERO_SUBTITLE": "Full-screen restaurant kitchen display filtered to main courses and food items. Clear tickets, faster prep, less paper.",
         "BENEFIT_1": "La cuina veu només menjar — sense tiquets de begudes a la pantalla.",
         "BENEFIT_2": "Comentaris i modificadors apareixen a cada tiquet.",
         "BENEFIT_3": "Marqueu plats llestos per sincronitzar amb sala.",
@@ -4134,14 +4153,14 @@
         "HOW_3": "El personal canvia l’idioma a la capçalera de l’app."
       },
       "open-source": {
-        "HERO_TITLE": "Codi obert",
-        "HERO_SUBTITLE": "Autoallotgeu o executeu al núvol sota AGPLv3 — inspeccioneu, amplieu i eviteu el bloqueig de proveïdor.",
-        "BENEFIT_1": "Accés complet al codi a GitHub.",
-        "BENEFIT_2": "Autoallotgeu sense quotes de llicència o useu Satisfecho allotjat.",
-        "BENEFIT_3": "Suport comunitari i comercial via Amvara.",
-        "HOW_1": "Cloneu el repositori i seguiu el setup del README.",
-        "HOW_2": "Executeu amb Docker Compose a la vostra infraestructura.",
-        "HOW_3": "O registreu-vos a Satisfecho allotjat amb actualitzacions gestionades."
+        "HERO_TITLE": "Open-source restaurant POS",
+        "HERO_SUBTITLE": "Self-host Satisfecho POS under AGPLv3 with no license fee, or use hosted Satisfecho. Inspect the code, keep your data, and start with a QR menu.",
+        "BENEFIT_1": "Self-host with Docker on your own server. There is no Satisfecho license fee.",
+        "BENEFIT_2": "Hosted plans run the platform for you. The QR menu can start free.",
+        "BENEFIT_3": "Staff can queue cash take-away sales during short outages. This is not an offline-only POS; card capture and fiscal numbering stay online.",
+        "HOW_1": "Clone the repository and follow the README setup, or register for hosted Satisfecho.",
+        "HOW_2": "Run Docker Compose on your infrastructure if you self-host.",
+        "HOW_3": "Use Pricing to compare hosted plans with AGPLv3 self-host."
       },
       "split-bill": {
         "HERO_TITLE": "Dividir el compte",
@@ -4163,7 +4182,13 @@
         "HOW_2": "Uneix (solapar o Ctrl/⌘+clic i Unir).",
         "HOW_3": "Seu el grup i pren comandes; desuneix quan se’n vagin."
       }
-    }
+    },
+    "RELATED_TITLE": "Related",
+    "RELATED_OPEN_SOURCE": "Open-source restaurant POS",
+    "RELATED_PRICING": "Hosted vs self-host pricing",
+    "RELATED_QR": "QR menu",
+    "RELATED_TABLE": "QR menu and table ordering",
+    "RELATED_KDS": "Kitchen display system"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "S’està carregant el manual d’usuari…",

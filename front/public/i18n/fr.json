@@ -214,7 +214,7 @@
     "BADGE": "Plateforme restaurant open source",
     "TITLE": "Système de caisse open source pour restaurants",
     "TITLE_ACCENT": "",
-    "SUBTITLE": "Remplacez une pile d’apps par une plateforme open source — menu QR, commandes, réservations, paiements, cuisine et bar, plannings, stocks et rapports.",
+    "SUBTITLE": "Open-source restaurant POS for QR menus, table ordering, reservations, payments, kitchen display, shifts, inventory, and reports. Self-host under AGPLv3 or use hosted Satisfecho.",
     "HERO_POS_PHOTO_ALT": "Terminal POS Satisfecho au poste serveur d’un restaurant, avec tables et commandes à l’écran",
     "CTA_CREATE_QR_MENU": "Créez votre menu QR maintenant",
     "CTA_VIEW_DEMO": "Voir la démo en direct",
@@ -276,7 +276,19 @@
     "NAV_NEWS": "Actualités",
     "COMPANY_OPERATOR": "Exploité par Amvara Consulting S.L.",
     "USER_MANUAL": "Manuel utilisateur",
-    "TABLE_QR_REQUIRED": "Scannez le QR code de votre table ou collez le lien complet du menu. Le nom de table imprimé n'ouvre pas le menu."
+    "TABLE_QR_REQUIRED": "Scannez le QR code de votre table ou collez le lien complet du menu. Le nom de table imprimé n'ouvre pas le menu.",
+    "INTENT_HEADING": "Find the restaurant POS path that fits",
+    "INTENT_LEDE": "Start from open source, hosted vs self-host, QR ordering, or the kitchen display. Each page explains what it does, who it is for, and how to start.",
+    "INTENT_OPEN_SOURCE": "Open-source restaurant POS",
+    "INTENT_OPEN_SOURCE_DESC": "Inspect the code, self-host under AGPLv3, or use hosted Satisfecho.",
+    "INTENT_HOSTED": "Hosted or self-host",
+    "INTENT_HOSTED_DESC": "Free QR menu to start, hosted plans, or self-host with no Satisfecho license fee.",
+    "INTENT_QR": "QR menu and table ordering",
+    "INTENT_QR_DESC": "Guests scan, browse, and order from their phone. No app to install.",
+    "INTENT_KDS": "Kitchen display system",
+    "INTENT_KDS_DESC": "Full-screen kitchen tickets filtered to food items.",
+    "INTENT_OFFLINE_NOTE": "Staff can queue cash take-away sales during short outages. Satisfecho is not an offline-only POS: card payments and fiscal invoices need a connection.",
+    "FOOTER_OPEN_SOURCE": "Open-source POS"
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "Carte",
@@ -3491,17 +3503,17 @@
   },
   "FEATURES_PAGE": {
     "BADGE": "Liste complète des fonctionnalités",
-    "TITLE": "Tout ce que Satisfecho propose",
-    "SUBTITLE": "Une plateforme pour clients, équipe et propriétaires — menus QR, paiements, écrans cuisine et bar, plannings et stocks.",
+    "TITLE": "Restaurant POS features",
+    "SUBTITLE": "Open-source restaurant POS for guests, staff, and owners: QR menus and table ordering, kitchen display, reservations, payments, inventory, and more. Self-host or run hosted.",
     "BACK_HOME": "Retour à l'accueil",
     "CAT_GUEST": "Expérience client",
     "CAT_OPERATIONS": "Exploitation",
     "CAT_BUSINESS": "Gestion & back-office",
     "CAT_PLATFORM": "Plateforme",
-    "FEAT_QR_MENU_TITLE": "Menu digital QR",
-    "FEAT_QR_MENU_DESC": "Publiez un menu mobile ouvert en scannant un QR — sans installer d’application.",
-    "FEAT_TABLE_ORDER_TITLE": "Commande à table",
-    "FEAT_TABLE_ORDER_DESC": "Les clients commandent depuis leur place avec un code table ou un lien QR ; les commandes arrivent à l’équipe.",
+    "FEAT_QR_MENU_TITLE": "QR menu",
+    "FEAT_QR_MENU_DESC": "Publish a mobile QR menu guests open by scanning a code. No app install required.",
+    "FEAT_TABLE_ORDER_TITLE": "QR menu and table ordering",
+    "FEAT_TABLE_ORDER_DESC": "Guests order from their seat using a table code or QR link; orders flow straight to staff.",
     "FEAT_TAKEAWAY_TITLE": "À emporter & livraison",
     "FEAT_TAKEAWAY_DESC": "Parcours dédié à emporter pour le retrait ou la commande en livraison.",
     "FEAT_RESERVATIONS_TITLE": "Réservations en ligne",
@@ -3516,8 +3528,8 @@
     "FEAT_ORDER_COMMENTS_DESC": "Notes par article ou pour toute la commande — visibles en cuisine, au bar et sur les cartes du personnel.",
     "FEAT_GUEST_FEEDBACK_TITLE": "Avis clients",
     "FEAT_GUEST_FEEDBACK_DESC": "Collectez notes et commentaires après la visite.",
-    "FEAT_KITCHEN_TITLE": "Écran cuisine",
-    "FEAT_KITCHEN_DESC": "Vue plein écran filtrée sur les plats principaux et les articles alimentaires.",
+    "FEAT_KITCHEN_TITLE": "Kitchen display system",
+    "FEAT_KITCHEN_DESC": "Full-screen kitchen display (KDS) filtered to main courses and food items.",
     "FEAT_BAR_TITLE": "Écran bar",
     "FEAT_BAR_DESC": "Écran séparé pour les boissons et les tickets boissons uniquement.",
     "FEAT_ORDERS_TITLE": "Gestion des commandes",
@@ -3556,14 +3568,19 @@
     "FEAT_PLATFORM_OPERATOR_DESC": "Les opérateurs SaaS voient l'activité des tenants, contacts et liens publics dans le portail plateforme.",
     "FEAT_I18N_TITLE": "Multilingue",
     "FEAT_I18N_DESC": "Interface clients et personnel en plusieurs langues avec défauts par établissement.",
-    "FEAT_OPEN_SOURCE_TITLE": "Open source",
-    "FEAT_OPEN_SOURCE_DESC": "Auto-hébergez ou exécutez dans le cloud — inspectez, étendez et évitez le verrouillage fournisseur.",
+    "FEAT_OPEN_SOURCE_TITLE": "Open-source restaurant POS",
+    "FEAT_OPEN_SOURCE_DESC": "Self-host under AGPLv3 or run hosted. Inspect, extend, and avoid vendor lock-in.",
     "FEAT_TSE_TITLE": "TSE allemande (préparation KassenSichV)",
     "FEAT_TSE_DESC": "Mode tse_mode optionnel par établissement (test/live) avec stubs de transactions signées, champs TSE sur le ticket et stub d’export DSFinV-K par plage de dates. Le mode live utilise un fournisseur TSE cloud (Fiskaly SIGN DE) une fois débloqué — non commercialisé comme certifié BSI tant que les identifiants de production ne sont pas vérifiés.",
     "FEAT_SPLIT_BILL_TITLE": "Partager l’addition",
     "FEAT_SPLIT_BILL_DESC": "Partagez l’addition par montant, par ligne ou par session — paiements partiels jusqu’au solde.",
     "FEAT_JOIN_TABLES_TITLE": "Joindre des tables",
-    "FEAT_JOIN_TABLES_DESC": "Fusionnez des tables voisines en un groupe sur le plan — couverts partagés et un chemin de facture."
+    "FEAT_JOIN_TABLES_DESC": "Fusionnez des tables voisines en un groupe sur le plan — couverts partagés et un chemin de facture.",
+    "START_HEADING": "Popular starting points",
+    "START_OPEN_SOURCE": "Open-source restaurant POS",
+    "START_PRICING": "Hosted vs self-host pricing",
+    "START_QR": "QR menu and table ordering",
+    "START_KDS": "Kitchen display system"
   },
   "PRICING_PAGE": {
     "BADGE": "Tarifs hébergés simples",
@@ -3602,7 +3619,8 @@
     "SUPPORT_PRICE": "50 €/h + taxes",
     "SUPPORT_NOTE": "Facturation à l'heure. Ouvrez une GitHub Discussion pour parler de vos besoins.",
     "CTA_SUPPORT": "Ouvrir une discussion",
-    "LOAD_ERROR": "Impossible de charger les tarifs. Réessayez plus tard."
+    "LOAD_ERROR": "Impossible de charger les tarifs. Réessayez plus tard.",
+    "OPEN_SOURCE_LINK": "When to self-host an open-source restaurant POS"
   },
   "WAITLIST": {
     "TITLE": "Liste d'attente",
@@ -3760,7 +3778,8 @@
     "CONTACT_BODY": "Les retours, questions et idées sont les bienvenus en public. Lancez une discussion pour que d'autres puissent participer :",
     "CONTACT_LINK": "Ouvrir GitHub Discussions",
     "MANUAL_TITLE": "Manuel utilisateur",
-    "MANUAL_BODY": "Guides pas à pas pour la configuration, les opérations quotidiennes, les réservations, l'inventaire et plus."
+    "MANUAL_BODY": "Guides pas à pas pour la configuration, les opérations quotidiennes, les réservations, l'inventaire et plus.",
+    "OPEN_SOURCE_LINK": "Read the open-source restaurant POS overview"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -3834,8 +3853,8 @@
     "NOT_FOUND_BODY": "Cette page de fonctionnalité n’existe pas. Consultez la liste complète sur la page des fonctionnalités.",
     "ITEMS": {
       "qr-menu": {
-        "HERO_TITLE": "Menu digital QR",
-        "HERO_SUBTITLE": "Offrez aux clients un menu mobile rapide sans installer d’app — scannez, parcourez et commandez depuis n’importe quel téléphone.",
+        "HERO_TITLE": "QR menu for restaurants",
+        "HERO_SUBTITLE": "Give guests a fast mobile QR menu without installing an app. Scan, browse, and continue to table ordering from any phone.",
         "BENEFIT_1": "Mettez à jour plats et prix une seule fois — chaque lien QR affiche le menu actuel immédiatement.",
         "BENEFIT_2": "Réduisez les coûts d’impression et les réimpressions quand la carte change de saison.",
         "BENEFIT_3": "Fonctionne avec la commande à table pour que les clients parcourent avant de commander.",
@@ -3844,8 +3863,8 @@
         "HOW_3": "Les clients scannent le code et parcourent sur leur téléphone — sans connexion."
       },
       "table-ordering": {
-        "HERO_TITLE": "Commande à table",
-        "HERO_SUBTITLE": "Laissez les clients commander depuis leur place avec un code table ou un lien QR — les commandes arrivent à l’équipe, en cuisine et au bar.",
+        "HERO_TITLE": "QR menu and table ordering",
+        "HERO_SUBTITLE": "Let guests order from their seat with a table code or QR link. Orders flow straight to staff, kitchen, and bar.",
         "BENEFIT_1": "Moins d’attente — les clients commandent quand ils sont prêts au lieu d’appeler le personnel.",
         "BENEFIT_2": "Moins d’erreurs car les clients confirment les articles sur leur propre écran.",
         "BENEFIT_3": "Combinez avec les écrans cuisine et bar pour que les tickets arrivent au bon endroit.",
@@ -3924,8 +3943,8 @@
         "HOW_3": "Consultez les réponses dans l’app équipe et agissez sur les thèmes récurrents."
       },
       "kitchen-display": {
-        "HERO_TITLE": "Écran cuisine",
-        "HERO_SUBTITLE": "Vue plein écran filtrée sur les plats et articles alimentaires — tickets clairs, prep plus rapide, moins de papier.",
+        "HERO_TITLE": "Kitchen display system (KDS)",
+        "HERO_SUBTITLE": "Full-screen restaurant kitchen display filtered to main courses and food items. Clear tickets, faster prep, less paper.",
         "BENEFIT_1": "La cuisine ne voit que la nourriture — pas de tickets boissons à l’écran.",
         "BENEFIT_2": "Commentaires et modificateurs apparaissent sur chaque ticket.",
         "BENEFIT_3": "Marquez les articles prêts pour synchroniser avec la salle.",
@@ -4134,14 +4153,14 @@
         "HOW_3": "Le personnel change de langue dans l’en-tête de l’app."
       },
       "open-source": {
-        "HERO_TITLE": "Open source",
-        "HERO_SUBTITLE": "Auto-hébergez ou exécutez dans le cloud sous AGPLv3 — inspectez, étendez et évitez le verrouillage fournisseur.",
-        "BENEFIT_1": "Accès complet au code sur GitHub.",
-        "BENEFIT_2": "Auto-hébergez sans frais de licence ou utilisez Satisfecho hébergé.",
-        "BENEFIT_3": "Support communautaire et commercial via Amvara.",
-        "HOW_1": "Clonez le dépôt et suivez le setup du README.",
-        "HOW_2": "Exécutez avec Docker Compose sur votre infrastructure.",
-        "HOW_3": "Ou inscrivez-vous à Satisfecho hébergé avec mises à jour gérées."
+        "HERO_TITLE": "Open-source restaurant POS",
+        "HERO_SUBTITLE": "Self-host Satisfecho POS under AGPLv3 with no license fee, or use hosted Satisfecho. Inspect the code, keep your data, and start with a QR menu.",
+        "BENEFIT_1": "Self-host with Docker on your own server. There is no Satisfecho license fee.",
+        "BENEFIT_2": "Hosted plans run the platform for you. The QR menu can start free.",
+        "BENEFIT_3": "Staff can queue cash take-away sales during short outages. This is not an offline-only POS; card capture and fiscal numbering stay online.",
+        "HOW_1": "Clone the repository and follow the README setup, or register for hosted Satisfecho.",
+        "HOW_2": "Run Docker Compose on your infrastructure if you self-host.",
+        "HOW_3": "Use Pricing to compare hosted plans with AGPLv3 self-host."
       },
       "split-bill": {
         "HERO_TITLE": "Partager l’addition",
@@ -4163,7 +4182,13 @@
         "HOW_2": "Joignez (chevauchement ou Ctrl/⌘+clic puis Joindre).",
         "HOW_3": "Asseyez le groupe et prenez les commandes ; déjoignez à leur départ."
       }
-    }
+    },
+    "RELATED_TITLE": "Related",
+    "RELATED_OPEN_SOURCE": "Open-source restaurant POS",
+    "RELATED_PRICING": "Hosted vs self-host pricing",
+    "RELATED_QR": "QR menu",
+    "RELATED_TABLE": "QR menu and table ordering",
+    "RELATED_KDS": "Kitchen display system"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Chargement du manuel utilisateur…",

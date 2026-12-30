@@ -39,13 +39,13 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       item(
         'qr-menu',
         'QR_MENU',
-        'QR digital menu — Satisfecho',
-        'Mobile QR menus for restaurants — no app install. Guests scan, browse dishes, and order from their phone.',
+        'QR menu for restaurants — Satisfecho',
+        'Mobile QR menus for restaurants — no app install. Guests scan, browse dishes, and can continue to table ordering from their phone.',
       ),
       item(
         'table-ordering',
         'TABLE_ORDER',
-        'Table ordering — Satisfecho',
+        'QR menu and table ordering — Satisfecho',
         'Let guests order from their table with a QR or table code. Orders go straight to kitchen and bar displays.',
       ),
       item(
@@ -105,8 +105,8 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       item(
         'kitchen-display',
         'KITCHEN',
-        'Kitchen display — Satisfecho',
-        'Full-screen kitchen view filtered to main courses and food items — clear tickets, faster service.',
+        'Kitchen display system — Satisfecho',
+        'Restaurant kitchen display system (KDS): full-screen tickets filtered to food items for faster service.',
       ),
       item(
         'bar-display',
@@ -249,8 +249,8 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       item(
         'open-source',
         'OPEN_SOURCE',
-        'Open source — Satisfecho',
-        'Self-host or run in the cloud — inspect, extend, and avoid vendor lock-in under AGPLv3.',
+        'Open-source restaurant POS — Satisfecho',
+        'Self-host Satisfecho POS under AGPLv3 with no license fee, or use hosted Satisfecho. Inspect the code and keep your restaurant data.',
       ),
     ],
   },

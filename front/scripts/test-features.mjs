@@ -72,7 +72,8 @@ async function main() {
       process.exit(1);
     }
     const path = new URL(page.url()).pathname;
-    if (path !== '/features' && !path.startsWith('/features/')) {
+    const featuresPath = path.replace(/^\/(en|de|es)(?=\/|$)/, '') || '/';
+    if (featuresPath !== '/features' && !featuresPath.startsWith('/features/')) {
       console.error('FAIL: Expected path /features, got:', page.url());
       process.exit(1);
     }
@@ -122,13 +123,17 @@ async function main() {
     }
     console.log('   Category sections:', shell.categories);
 
-    // Angular routerLink="/" usually renders href="/"
+    // Angular routerLink="/" usually renders href="/"; locale marketing uses /en|/de|/es.
     let brandIsHome = false;
     try {
+      const brandPath = new URL(shell.brandHref || '/', baseUrl).pathname.replace(/\/$/, '') || '/';
       brandIsHome =
         shell.brandHref === '/' ||
         shell.brandHref === '' ||
-        new URL(shell.brandHref, baseUrl).pathname === '/';
+        brandPath === '/' ||
+        brandPath === '/en' ||
+        brandPath === '/de' ||
+        brandPath === '/es';
     } catch {
       brandIsHome = false;
     }
@@ -144,24 +149,32 @@ async function main() {
     if (brandIsHome) console.log('   Brand nav to home: OK');
     if (shell.registerOk) console.log('   Register CTA: OK');
 
+    const localeHrefs = (path) => [path, `/en${path}`, `/de${path}`, `/es${path}`];
+    const findCardLink = async (slug) => {
+      for (const href of localeHrefs(`/features/${slug}`)) {
+        const link = await page.$(`a.features-card__link[href="${href}"]`);
+        if (link) return href;
+      }
+      return null;
+    };
+
     console.log('3. Checking split-bill + join-tables marketing cards (#443)...');
     for (const slug of ['split-bill', 'join-tables']) {
-      const href = `/features/${slug}`;
-      const link = await page.$(`a.features-card__link[href="${href}"]`);
-      if (!link) {
-        console.error(`FAIL: No link to ${href} on /features grid.`);
+      const href = await findCardLink(slug);
+      if (!href) {
+        console.error(`FAIL: No link to /features/${slug} on /features grid.`);
         process.exit(1);
       }
       console.log(`   Grid link to ${href}: OK`);
     }
 
     console.log('4. Opening feature detail /features/reservations from grid...');
-    const hasDetailLink = await page.$('a.features-card__link[href="/features/reservations"]');
-    if (!hasDetailLink) {
+    const detailCardHref = await findCardLink('reservations');
+    if (!detailCardHref) {
       console.error('FAIL: No link to /features/reservations on /features grid.');
       process.exit(1);
     }
-    console.log('   Grid link to /features/reservations: OK');
+    console.log(`   Grid link to ${detailCardHref}: OK`);
     const detailHref = new URL('/features/reservations', baseUrl).href
     const detailResponse = await page.goto(detailHref, {
       waitUntil: 'networkidle2',
@@ -171,7 +184,7 @@ async function main() {
       console.error('FAIL: HTTP status for /features/reservations:', detailResponse?.status());
       process.exit(1);
     }
-    const detailPath = new URL(page.url()).pathname;
+    const detailPath = (new URL(page.url()).pathname.replace(/^\/(en|de|es)(?=\/|$)/, '') || '/');
     if (detailPath !== '/features/reservations') {
       console.error('FAIL: Expected /features/reservations, got:', page.url());
       process.exit(1);

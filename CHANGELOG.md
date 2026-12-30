@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.169] - 2026-12-30
+
+### Changed
+
+- **Public pages point to open-source restaurant POS paths (#700):** The homepage, features, pricing, about, and footer now link to open-source self-host, hosted vs self-host pricing, QR menu and table ordering, and the kitchen display. Titles, README, and crawler notes use those same phrases. Offline copy stays limited to short staff outages.
+
 ## [2.3.168] - 2026-12-29
 
 ### Fixed

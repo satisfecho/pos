@@ -33,6 +33,7 @@ import { splitMarketingLocalePath } from '../seo/marketing-locale';
             <a routerLink="/login">{{ 'LANDING.LOGIN' | translate }}</a>
             <a [routerLink]="'/pricing' | mktLink" data-testid="landing-pricing">{{ 'LANDING.NAV_PRICING' | translate }}</a>
             <a [routerLink]="'/features' | mktLink">{{ 'LANDING.NAV_FEATURES' | translate }}</a>
+            <a [routerLink]="'/features/open-source' | mktLink" data-testid="landing-footer-open-source">{{ 'LANDING.FOOTER_OPEN_SOURCE' | translate }}</a>
           </div>
           <div class="landing-footer__group">
             <span class="landing-footer__group-label">{{ 'LANDING.FOOTER_PARTNERS' | translate }}</span>

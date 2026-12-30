@@ -214,7 +214,7 @@
     "BADGE": "开源餐厅平台",
     "TITLE": "面向餐厅的开源收银系统",
     "TITLE_ACCENT": "",
-    "SUBTITLE": "用一个开源平台替代多款单一用途应用 — QR 菜单、点餐、预订、支付、厨房与吧台、排班、库存和报表。",
+    "SUBTITLE": "Open-source restaurant POS for QR menus, table ordering, reservations, payments, kitchen display, shifts, inventory, and reports. Self-host under AGPLv3 or use hosted Satisfecho.",
     "HERO_POS_PHOTO_ALT": "餐厅服务员工作台旁的 Satisfecho POS 终端，屏幕上显示桌台与订单",
     "CTA_CREATE_QR_MENU": "立即创建 QR 菜单",
     "CTA_VIEW_DEMO": "查看在线演示",
@@ -276,21 +276,33 @@
     "NAV_NEWS": "新闻",
     "COMPANY_OPERATOR": "由 Amvara Consulting S.L. 运营",
     "USER_MANUAL": "用户手册",
-    "TABLE_QR_REQUIRED": "请扫描桌上的二维码，或粘贴完整菜单链接。印刷的桌位名称无法打开菜单。"
+    "TABLE_QR_REQUIRED": "请扫描桌上的二维码，或粘贴完整菜单链接。印刷的桌位名称无法打开菜单。",
+    "INTENT_HEADING": "Find the restaurant POS path that fits",
+    "INTENT_LEDE": "Start from open source, hosted vs self-host, QR ordering, or the kitchen display. Each page explains what it does, who it is for, and how to start.",
+    "INTENT_OPEN_SOURCE": "Open-source restaurant POS",
+    "INTENT_OPEN_SOURCE_DESC": "Inspect the code, self-host under AGPLv3, or use hosted Satisfecho.",
+    "INTENT_HOSTED": "Hosted or self-host",
+    "INTENT_HOSTED_DESC": "Free QR menu to start, hosted plans, or self-host with no Satisfecho license fee.",
+    "INTENT_QR": "QR menu and table ordering",
+    "INTENT_QR_DESC": "Guests scan, browse, and order from their phone. No app to install.",
+    "INTENT_KDS": "Kitchen display system",
+    "INTENT_KDS_DESC": "Full-screen kitchen tickets filtered to food items.",
+    "INTENT_OFFLINE_NOTE": "Staff can queue cash take-away sales during short outages. Satisfecho is not an offline-only POS: card payments and fiscal invoices need a connection.",
+    "FOOTER_OPEN_SOURCE": "Open-source POS"
   },
   "FEATURES_PAGE": {
     "BADGE": "完整功能列表",
-    "TITLE": "Satisfecho 提供的一切",
-    "SUBTITLE": "面向客人、员工与店主的统一平台——从二维码菜单与在线支付，到厨房屏、排班与库存。",
+    "TITLE": "Restaurant POS features",
+    "SUBTITLE": "Open-source restaurant POS for guests, staff, and owners: QR menus and table ordering, kitchen display, reservations, payments, inventory, and more. Self-host or run hosted.",
     "BACK_HOME": "返回首页",
     "CAT_GUEST": "客人体验",
     "CAT_OPERATIONS": "运营",
     "CAT_BUSINESS": "业务与后台",
     "CAT_PLATFORM": "平台",
-    "FEAT_QR_MENU_TITLE": "二维码数字菜单",
-    "FEAT_QR_MENU_DESC": "发布移动菜单，客人扫码即可打开——无需安装应用。",
-    "FEAT_TABLE_ORDER_TITLE": "桌边点餐",
-    "FEAT_TABLE_ORDER_DESC": "客人用桌号或二维码链接在座位上点餐；订单直接到达员工端。",
+    "FEAT_QR_MENU_TITLE": "QR menu",
+    "FEAT_QR_MENU_DESC": "Publish a mobile QR menu guests open by scanning a code. No app install required.",
+    "FEAT_TABLE_ORDER_TITLE": "QR menu and table ordering",
+    "FEAT_TABLE_ORDER_DESC": "Guests order from their seat using a table code or QR link; orders flow straight to staff.",
     "FEAT_TAKEAWAY_TITLE": "外带与配送",
     "FEAT_TAKEAWAY_DESC": "专属外带桌流程，支持自取或送餐到家点单。",
     "FEAT_RESERVATIONS_TITLE": "在线预订",
@@ -305,8 +317,8 @@
     "FEAT_ORDER_COMMENTS_DESC": "客人可为单品或整单添加备注——厨房、吧台和员工订单卡上可见。",
     "FEAT_GUEST_FEEDBACK_TITLE": "客人反馈",
     "FEAT_GUEST_FEEDBACK_DESC": "用餐后收集评分与评论，持续改进服务。",
-    "FEAT_KITCHEN_TITLE": "厨房显示屏",
-    "FEAT_KITCHEN_DESC": "全屏厨房视图，仅显示主菜与食品类菜品。",
+    "FEAT_KITCHEN_TITLE": "Kitchen display system",
+    "FEAT_KITCHEN_DESC": "Full-screen kitchen display (KDS) filtered to main courses and food items.",
     "FEAT_BAR_TITLE": "吧台显示屏",
     "FEAT_BAR_DESC": "独立吧台屏幕，专用于饮品与仅饮料单据。",
     "FEAT_ORDERS_TITLE": "订单管理",
@@ -345,14 +357,19 @@
     "FEAT_PLATFORM_OPERATOR_DESC": "SaaS 运营方可在平台门户查看租户活动、联系人与公开页面链接。",
     "FEAT_I18N_TITLE": "多语言",
     "FEAT_I18N_DESC": "客人与员工界面支持多语言，并可按租户设置默认语言。",
-    "FEAT_OPEN_SOURCE_TITLE": "开源",
-    "FEAT_OPEN_SOURCE_DESC": "可自托管或上云——查看源码、扩展功能，避免厂商锁定。",
+    "FEAT_OPEN_SOURCE_TITLE": "Open-source restaurant POS",
+    "FEAT_OPEN_SOURCE_DESC": "Self-host under AGPLv3 or run hosted. Inspect, extend, and avoid vendor lock-in.",
     "FEAT_TSE_TITLE": "德国 TSE（KassenSichV 准备）",
     "FEAT_TSE_DESC": "可选按租户 tse_mode（测试/正式），含已签名交易存根、小票 TSE 字段与 DSFinV-K 日期范围导出存根。正式模式在解锁后使用云 TSE 提供商（Fiskaly SIGN DE）——在生产凭证验证前，不以 BSI 认证对外宣传。",
     "FEAT_SPLIT_BILL_TITLE": "Split bill",
     "FEAT_SPLIT_BILL_DESC": "Split one check by amount, by line, or by guest session — partial payments until the table is settled.",
     "FEAT_JOIN_TABLES_TITLE": "Join tables",
-    "FEAT_JOIN_TABLES_DESC": "Merge neighboring tables into one party on the floor canvas — shared covers and one bill path."
+    "FEAT_JOIN_TABLES_DESC": "Merge neighboring tables into one party on the floor canvas — shared covers and one bill path.",
+    "START_HEADING": "Popular starting points",
+    "START_OPEN_SOURCE": "Open-source restaurant POS",
+    "START_PRICING": "Hosted vs self-host pricing",
+    "START_QR": "QR menu and table ordering",
+    "START_KDS": "Kitchen display system"
   },
   "PRICING_PAGE": {
     "BADGE": "简洁托管定价",
@@ -391,7 +408,8 @@
     "SUPPORT_PRICE": "€50/小时 + 税",
     "SUPPORT_NOTE": "按小时计费。请在 GitHub Discussions 发起讨论以说明您的需求。",
     "CTA_SUPPORT": "发起讨论",
-    "LOAD_ERROR": "无法加载定价。请稍后重试。"
+    "LOAD_ERROR": "无法加载定价。请稍后重试。",
+    "OPEN_SOURCE_LINK": "When to self-host an open-source restaurant POS"
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "菜单",
@@ -3760,7 +3778,8 @@
     "CONTACT_BODY": "欢迎公开反馈、提问和建议。发起讨论，让更多人一起参与：",
     "CONTACT_LINK": "打开 GitHub Discussions",
     "MANUAL_TITLE": "用户手册",
-    "MANUAL_BODY": "涵盖设置、日常运营、预订、库存等内容的逐步指南。"
+    "MANUAL_BODY": "涵盖设置、日常运营、预订、库存等内容的逐步指南。",
+    "OPEN_SOURCE_LINK": "Read the open-source restaurant POS overview"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -3834,8 +3853,8 @@
     "NOT_FOUND_BODY": "该功能页面不存在。请在功能列表页浏览全部功能。",
     "ITEMS": {
       "qr-menu": {
-        "HERO_TITLE": "二维码数字菜单",
-        "HERO_SUBTITLE": "无需安装应用即可为客人提供快捷移动菜单——扫码、浏览，随时用手机点餐。",
+        "HERO_TITLE": "QR menu for restaurants",
+        "HERO_SUBTITLE": "Give guests a fast mobile QR menu without installing an app. Scan, browse, and continue to table ordering from any phone.",
         "BENEFIT_1": "菜品与价格改一次——每个二维码链接立刻显示最新菜单。",
         "BENEFIT_2": "季节换菜时减少印刷与重印成本。",
         "BENEFIT_3": "可与桌边点餐配合，客人先浏览再下单。",
@@ -3844,8 +3863,8 @@
         "HOW_3": "客人扫码后在手机上浏览——无需登录。"
       },
       "table-ordering": {
-        "HERO_TITLE": "桌边点餐",
-        "HERO_SUBTITLE": "客人用桌号或二维码链接在座位上点餐——订单直达员工、厨房与吧台。",
+        "HERO_TITLE": "QR menu and table ordering",
+        "HERO_SUBTITLE": "Let guests order from their seat with a table code or QR link. Orders flow straight to staff, kitchen, and bar.",
         "BENEFIT_1": "缩短等待——客人准备好就点，不必招呼服务员。",
         "BENEFIT_2": "客人在自己屏幕上确认菜品，减少点错。",
         "BENEFIT_3": "结合厨房与吧台显示屏，单据到达正确位置。",
@@ -3924,8 +3943,8 @@
         "HOW_3": "在员工应用中审阅回复，并针对反复出现的主题采取行动。"
       },
       "kitchen-display": {
-        "HERO_TITLE": "厨房显示屏",
-        "HERO_SUBTITLE": "全屏厨房视图，仅显示主菜与食品——单据清晰、出餐更快、少用纸。",
+        "HERO_TITLE": "Kitchen display system (KDS)",
+        "HERO_SUBTITLE": "Full-screen restaurant kitchen display filtered to main courses and food items. Clear tickets, faster prep, less paper.",
         "BENEFIT_1": "厨房只看食品——饮料单据不会占满屏幕。",
         "BENEFIT_2": "每张单据显示订单备注与加料。",
         "BENEFIT_3": "标记完成，保持前厅同步。",
@@ -4134,14 +4153,14 @@
         "HOW_3": "员工在应用页头更改语言。"
       },
       "open-source": {
-        "HERO_TITLE": "开源",
-        "HERO_SUBTITLE": "按 AGPLv3 自托管或上云——查看源码、扩展功能，避免厂商锁定。",
-        "BENEFIT_1": "在 GitHub 上完整访问源码。",
-        "BENEFIT_2": "自托管免授权费，或使用托管版 Satisfecho。",
-        "BENEFIT_3": "通过 Amvara 获得社区与商业支持。",
-        "HOW_1": "克隆仓库并按 README 完成设置。",
-        "HOW_2": "在您的基础设施上用 Docker Compose 运行。",
-        "HOW_3": "或注册托管版 Satisfecho，由我们管理更新。"
+        "HERO_TITLE": "Open-source restaurant POS",
+        "HERO_SUBTITLE": "Self-host Satisfecho POS under AGPLv3 with no license fee, or use hosted Satisfecho. Inspect the code, keep your data, and start with a QR menu.",
+        "BENEFIT_1": "Self-host with Docker on your own server. There is no Satisfecho license fee.",
+        "BENEFIT_2": "Hosted plans run the platform for you. The QR menu can start free.",
+        "BENEFIT_3": "Staff can queue cash take-away sales during short outages. This is not an offline-only POS; card capture and fiscal numbering stay online.",
+        "HOW_1": "Clone the repository and follow the README setup, or register for hosted Satisfecho.",
+        "HOW_2": "Run Docker Compose on your infrastructure if you self-host.",
+        "HOW_3": "Use Pricing to compare hosted plans with AGPLv3 self-host."
       },
       "split-bill": {
         "HERO_TITLE": "Split bill",
@@ -4163,7 +4182,13 @@
         "HOW_2": "Join tables (drag-overlap or Ctrl/⌘+click then Join).",
         "HOW_3": "Seat the party and take orders as usual; unjoin when the group leaves."
       }
-    }
+    },
+    "RELATED_TITLE": "Related",
+    "RELATED_OPEN_SOURCE": "Open-source restaurant POS",
+    "RELATED_PRICING": "Hosted vs self-host pricing",
+    "RELATED_QR": "QR menu",
+    "RELATED_TABLE": "QR menu and table ordering",
+    "RELATED_KDS": "Kitchen display system"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "正在加载用户手册…",

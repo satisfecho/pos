@@ -138,6 +138,14 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
               >
                 {{ 'PRICING_PAGE.CTA_GITHUB' | translate }}
               </a>
+              <p class="pricing-card__lede">
+                <a
+                  [routerLink]="'/features/open-source' | mktLink"
+                  class="pricing-card__os-link"
+                  data-testid="pricing-open-source-link"
+                  >{{ 'PRICING_PAGE.OPEN_SOURCE_LINK' | translate }}</a
+                >
+              </p>
             </article>
           </div>
 
@@ -439,6 +447,13 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
         font-size: 0.9375rem;
         line-height: 1.5;
         color: var(--pp-muted);
+      }
+
+      .pricing-card__os-link {
+        color: var(--pp-text);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
       }
 
       .pricing-card__price {
