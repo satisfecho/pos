@@ -7,6 +7,8 @@
 ## Status
 - Feature coder 010 started 2026-12-30T18:21:41Z
 - Implementation ready for tester 2026-12-30T18:27:02Z
+- Tester 020 started 2026-12-30T18:30:29Z
+- Tester 020 PASS 2026-12-30T18:32:40Z
 - **Delivery:** complete
 - Coder verification 2026-12-30T18:27:02Z: 118 #701/#702 marketing keys translated on `ca`, `fr`, `bg`, `zh-CN`, `hi`, `ur`, `ja`, and `ar`. Landing, features, use-case, buyer-guide, and pricing copy checked on this host (`http://127.0.0.1:14202`) via the language picker. No ranking claim.
 
@@ -62,3 +64,107 @@ Do not claim ranking success. Check translations, locale key presence, and rende
 - Parity: all locales OK except pre-existing `ar.json` 31 missing unrelated keys. The 118 keys are present in `ar.json`.
 - Landing version smoke PASS on `http://127.0.0.1:14202` (footer `2.3.171`).
 - Puppeteer language-picker smoke PASS for landing + `/en/features` on all eight locales, plus ca/ar use-case, buyer-guide, and pricing pages. `/en` `/de` `/es` control copy PASS. `ar` / `ur` RTL PASS.
+
+## Test report
+
+### Date/time (UTC) and log window
+- Start: **2026-12-30T18:30:29Z**
+- End: **2026-12-30T18:32:40Z**
+- Log window: **2026-12-30T18:20:00Z** – **2026-12-30T18:32:40Z**
+
+### Environment
+- Branch: `development` at `15f52d9aa` (implementation `15f52d9aa`)
+- Compose: `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`
+- Shared-dev `BASE_URL`: `http://127.0.0.1:14202`
+- Puppeteer: `ghcr.io/puppeteer/puppeteer` + container Chrome, `HEADLESS=1`
+- Ranking is not a success criterion. Local Docker only; production deploy not in scope.
+
+### What was tested
+- #701/#702 marketing key set from `edfbfb269` vs parent `en.json` (57 added) and `3f9f7a8be` vs parent `en.json` (61 added)
+- Translation vs English fallback on `ca`, `fr`, `bg`, `zh-CN`, `hi`, `ur`, `ja`, `ar`
+- `en` / `de` / `es` files unchanged vs pre-task parent of `15f52d9aa`
+- Locale key presence and `scripts/check-i18n-locale-parity.py`
+- Served `/i18n/*.json` and `pos-front` bundle logs
+- Landing smoke
+- Rendered copy after language-picker switch on landing `#use-cases` / `#buyer-guides` and `/en/features`
+- ca/ar spot-check of use-case, buyer-guide, and pricing pages
+- `/en` `/de` `/es` control copy; `ar` / `ur` `dir=rtl`
+- `docs/0055-public-seo.md` Remaining follow-ups
+
+### Results
+- **PASS** - Diff of `edfbfb269` vs parent `7db0f7530` `front/public/i18n/en.json`: **57** added keys. Diff of `3f9f7a8be` vs parent `edfbfb269`: **61** added keys. Overlap 0. Total **118**. Keys include `LANDING.USE_CASE_*`, `LANDING.BUYER_GUIDE*`, matching `FEATURES_PAGE` start/title/description keys, `FEATURE_DETAIL.ITEMS` copy for cafe, restaurant, food-truck, multi-location, self-hosted-pos, free-restaurant-pos, offline-vs-cloud-pos, and agplv3-self-host, plus `LANDING.USE_CASES_HEADING` / `USE_CASES_LEDE`, `FEATURES_PAGE.CAT_USE_CASES` / `CAT_BUYER_GUIDES`, `FEATURE_DETAIL.RELATED_GROUPS`, `FEATURE_DETAIL.RELATED_SELF_HOSTED` / `RELATED_FREE_POS` / `RELATED_OFFLINE_CLOUD` / `RELATED_AGPL`, and `PRICING_PAGE.BUYER_GUIDES_HEADING`.
+- **PASS** - All 118 keys exist in every locale file (`ar`, `bg`, `ca`, `de`, `en`, `es`, `fr`, `hi`, `ja`, `ur`, `zh-CN`).
+- **PASS** - For each of `ca`, `fr`, `bg`, `zh-CN`, `hi`, `ur`, `ja`, `ar`, all 118 values differ from `en.json` and none are empty. Sample `LANDING.USE_CASES_HEADING`: ca `TPV per a cafeteries, restaurants, camions de menjar i grups`; ar `نقاط بيع للمقاهي والمطاعم وشاحنات الطعام والمجموعات`. Short-outage notes describe a connected POS with a staff cash queue and do not say offline-first. No other product names in the 118 values.
+- **PASS** - `en.json`, `de.json`, and `es.json` whole files unchanged vs pre-task `f47ea5664`. Spanish `Food trucks` remains on `LANDING.USE_CASE_FOOD_TRUCK` and `FEATURES_PAGE.FEAT_FOOD_TRUCK_TITLE`. Live `/en` `/de` `/es` still show English / German / Spanish `#use-cases` and `#buyer-guides` copy (`POS for cafes, restaurants, food trucks, and groups` / `POS für Cafés, Restaurants, Food Trucks und Gruppen` / `TPV para cafeterías, restaurantes, food trucks y grupos`).
+- **PASS** (allowed) - `python3 scripts/check-i18n-locale-parity.py` exits 1 on **31** pre-existing unrelated `ar.json` gaps (`DELIVERY_CHECKOUT.FLOATING_BAR_ARIA`, `LOYALTY_PUBLIC.*`, …). The 118 keys are present in `ar.json`. Other locales OK.
+- **PASS** - Served `http://127.0.0.1:14202/i18n/ca.json` (and the other seven locales) already contain the translated `LANDING.USE_CASES_HEADING`. `/` and `/api/health` return 200.
+- **PASS** - `pos-front` JSON log: `Application bundle generation complete` at **2026-12-30T18:29:08Z**; no TS/NG build failure (routine NG8113 unused-translate warnings only). i18n JSON edits did not require a TypeScript rebuild.
+- **PASS** - Landing smoke `LANDING_VERSION_ONLY=1`: HTTP 200, version footer `2.3.172`, demo card **Restaurant Demo**, branded QR.
+- **PASS** - After opening `/en` and switching the landing language picker, `#use-cases` and `#buyer-guides` showed translated headings, venue cards, buyer-guide cards, and the short-outage note for all eight locales. English `USE_CASES_HEADING` was not left on screen. URL stayed `/en`. Offline-first was not claimed.
+- **PASS** - `/en/features` after the same picker switch showed translated use-case and buyer-guide start links and titles (`START_*`, `CAT_*`, `FEAT_*_TITLE`) for all eight locales.
+- **PASS** - `ar` and `ur` set `document.documentElement.dir` to `rtl` on landing and `/en/features`. Other tested locales stayed `ltr`. Arabic landing and `/en/features` screenshots show RTL chrome and Arabic hero / start-link copy; text remains readable on the dark marketing background.
+- **PASS** - ca and ar spot-check: `/en/features/cafe`, `/en/features/restaurant`, `/en/features/food-truck`, `/en/features/multi-location`, `/en/features/self-hosted-pos`, `/en/features/free-restaurant-pos`, `/en/features/offline-vs-cloud-pos`, `/en/features/agplv3-self-host`, and `/en/pricing` showed translated hero / benefit / how-to / related / buyer-guide copy.
+- **PASS** - `docs/0055-public-seo.md` Remaining follow-ups records that extra UI locales carry translations for the #700-#702 marketing keys (#704, #705) and no longer lists extra-locale #701/#702 English fallback as open work. No handbook or screenshot paths were required.
+
+### Overall
+**PASS**
+
+### Delivery
+**complete**
+
+### Product owner feedback
+Visitors who pick Catalan, French, Bulgarian, Chinese, Hindi, Urdu, Japanese, or Arabic now see the cafe, restaurant, food-truck, multi-location, self-host, free POS, short-outage, and AGPLv3 marketing copy in that language instead of English fallback. Landing use-case and buyer-guide cards, `/features` start links, and the matching detail and pricing headings stay factual about AGPLv3 self-host, hosted plans, and a short-outage staff cash queue. Crawlable URLs remain `/en|de|es/…`; other UI languages apply in place from the picker.
+
+### URLs tested
+1. `http://127.0.0.1:14202/`
+2. `http://127.0.0.1:14202/api/health`
+3. `http://127.0.0.1:14202/i18n/ca.json`
+4. `http://127.0.0.1:14202/i18n/fr.json`
+5. `http://127.0.0.1:14202/i18n/bg.json`
+6. `http://127.0.0.1:14202/i18n/zh-CN.json`
+7. `http://127.0.0.1:14202/i18n/hi.json`
+8. `http://127.0.0.1:14202/i18n/ur.json`
+9. `http://127.0.0.1:14202/i18n/ja.json`
+10. `http://127.0.0.1:14202/i18n/ar.json`
+11. `http://127.0.0.1:14202/i18n/en.json`
+12. `http://127.0.0.1:14202/i18n/de.json`
+13. `http://127.0.0.1:14202/i18n/es.json`
+14. `http://127.0.0.1:14202/en`
+15. `http://127.0.0.1:14202/de`
+16. `http://127.0.0.1:14202/es`
+17. `http://127.0.0.1:14202/en/features`
+18. `http://127.0.0.1:14202/de/features`
+19. `http://127.0.0.1:14202/es/features`
+20. `http://127.0.0.1:14202/en/features/cafe`
+21. `http://127.0.0.1:14202/en/features/restaurant`
+22. `http://127.0.0.1:14202/en/features/food-truck`
+23. `http://127.0.0.1:14202/en/features/multi-location`
+24. `http://127.0.0.1:14202/en/features/self-hosted-pos`
+25. `http://127.0.0.1:14202/en/features/free-restaurant-pos`
+26. `http://127.0.0.1:14202/en/features/offline-vs-cloud-pos`
+27. `http://127.0.0.1:14202/en/features/agplv3-self-host`
+28. `http://127.0.0.1:14202/en/pricing`
+
+### Relevant log excerpts (last section)
+```
+# pos-front
+Application bundle generation complete. [1.241 seconds] - 2026-12-30T18:29:08.865Z
+
+# landing smoke
+Version element text: 2.3.172 f47ea5664 ...
+OK: One restaurant card titled "Restaurant Demo"
+RESULT: Landing page shows version, demo restaurant card, and branded QR.
+
+# haproxy (tester window)
+GET / HTTP/1.1 200
+GET /en HTTP/1.1 200
+GET /de HTTP/1.1 200
+GET /es HTTP/1.1 200
+GET /i18n/ca.json HTTP/1.1 200
+GET /en/features/cafe HTTP/1.1 200
+GET /en/pricing HTTP/1.1 200
+
+# pos-back (tester window)
+no error / traceback lines; /api/health 200
+```
+
