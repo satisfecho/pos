@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #705 asked to replace English fallback for the #701 and #702 marketing keys on Catalan, French, Bulgarian, Chinese, Hindi, Urdu, Japanese, and Arabic.
+- **What was done:** Translated the 118 #701/#702 marketing keys (57 added by #701 + 61 added by #702) on those eight locales; `en`/`de`/`es` files stayed unchanged. Copy stays factual (AGPLv3 self-host, hosted plans, QR ordering, kitchen display, short-outage staff cash queue) with no offline-first claim and no ranking claim. Implementation commit `15f52d9aa`; tester close `3ba743e0f`.
+- **What was tested:** Tester PASS on shared-dev: 118/118 keys differ from English on the eight locales, keys present in every locale file, language-picker rendered copy on landing `#use-cases` / `#buyer-guides` and `/en/features`, ca/ar use-case, buyer-guide, and pricing pages, `/en` `/de` `/es` control copy, `ar`/`ur` RTL, and landing smoke.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All #705 acceptance criteria passed; tester overall PASS. Human webmaster submissions stay on already-open #703.
+- **Closed at (UTC):** 2026-12-30 18:34
+---
+
 # Translate #701 and #702 SEO marketing keys beyond en/de/es
 
 ## GitHub Issues
