@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #702 asked for crawlable buyer-guide pages that help someone decide whether Satisfecho fits, without naming other products.
+- **What was done:** Reused `/features/:slug` landings for `/features/self-hosted-pos`, `/features/free-restaurant-pos`, `/features/offline-vs-cloud-pos`, and `/features/agplv3-self-host`; homepage `#buyer-guides`, `/features`, `/pricing`, and open-source related links point at them; sitemap, prerender, `llms.txt`, and `docs/0055-public-seo.md` were updated. Copy stays factual (AGPLv3 self-host, hosted trial/paid POS, short-outage staff cash queue) with no other product names and no ranking claim. Implementation commit `3f9f7a8be`; tester close `c0fd00e92`.
+- **What was tested:** Tester PASS on shared-dev: front bundle and prerender, landing and `/features` smokes, buyer-guide H1s and links on `/en` `/de` `/es`, SEO JS-off/sitemap, `llms.txt`, i18n keys, handbook screenshots, and card contrast.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All #702 acceptance criteria passed; tester overall PASS. Extra-locale translations of #700 keys stay on already-open #704; human webmaster submissions stay on already-open #703.
+- **Closed at (UTC):** 2026-12-30 17:57
+---
+
 # SEO buyer-guide pages without naming other products
 
 ## GitHub Issues
