@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.171] - 2026-12-30
+
+### Added
+
+- **Public buyer-guide pages for self-host, free POS, offline vs cloud, and AGPLv3 (#702):** The homepage, `/features`, and `/pricing` now link to crawlable guides on when to self-host, what a free restaurant POS includes, short-outage staff queue vs cloud, and AGPLv3 self-hosting. Copy stays factual and does not name other products.
+
+### Changed
+
+- **SEO marketing copy in Catalan, French, Bulgarian, Chinese, Hindi, Urdu, Japanese, and Arabic (#704):** Homepage, features, pricing, about, and feature-detail strings from the open-source restaurant POS slice now appear in those languages instead of English fallback. Offline notes still describe a short staff cash queue, not an offline-only POS.
+
 ## [2.3.170] - 2026-12-30
 
 ### Added
