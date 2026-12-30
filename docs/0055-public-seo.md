@@ -2,7 +2,7 @@
 
 Short note for marketing / public surfaces of the Angular SPA (`front/`). Brand search tip: prefer **"Satisfecho POS"** / **"open-source restaurant POS"** (Spanish "satisfecho" is a common word and unrelated).
 
-Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507), [#700](https://github.com/satisfecho/pos/issues/700), [#701](https://github.com/satisfecho/pos/issues/701), [#702](https://github.com/satisfecho/pos/issues/702). Phase 2 epic [#512](https://github.com/satisfecho/pos/issues/512) (#513-#516): [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md).
+Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507), [#700](https://github.com/satisfecho/pos/issues/700), [#701](https://github.com/satisfecho/pos/issues/701), [#702](https://github.com/satisfecho/pos/issues/702), [#704](https://github.com/satisfecho/pos/issues/704), [#705](https://github.com/satisfecho/pos/issues/705). Phase 2 epic [#512](https://github.com/satisfecho/pos/issues/512) (#513-#516): [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md).
 
 Webmaster submission runbook (GSC / Bing / IndexNow / Brave): [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 
@@ -187,7 +187,7 @@ Copy stays factual: AGPLv3 self-host with no Satisfecho license fee; hosted QR m
 
 - Locale-specific meta titles / descriptions / H1 / `html lang` / OG+Twitter for en|de|es - Phase 2 #514 (registry `localized` + SeoService).
 - Deeper intent landing pages only after reusing existing `/features/:slug` copy. #700 first slice did that for open-source, pricing, QR/table ordering, and KDS.
-- Optional: replace English fallback strings for the new #700-#702 marketing keys on `ca`, `fr`, `bg`, `zh-CN`, `hi`, `ur`, `ja`, and `ar` (#704 covers the #700 keys).
+- Extra UI locales (`ca`, `fr`, `bg`, `zh-CN`, `hi`, `ur`, `ja`, and `ar`) carry translations for the #700-#702 marketing keys (#704, #705). Crawlable marketing URLs remain `/{en|de|es}/…`; other languages apply in place from the language picker.
 - GitHub repository description/topics: optional operator edit when the token can change repo metadata.
 - Core Web Vitals measurement procedure + dated snapshot - [0117-seo-core-web-vitals.md](0117-seo-core-web-vitals.md) (#516); re-measure after major front deploys.
 - IndexNow / Search Console URL inspection - human operators only; full steps in [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).

@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.172] - 2026-12-30
+
+### Changed
+
+- **Use-case and buyer-guide marketing copy in Catalan, French, Bulgarian, Chinese, Hindi, Urdu, Japanese, and Arabic (#705):** Cafe, restaurant, food-truck, and multi-location pages, plus the self-host, free POS, short-outage vs cloud, and AGPLv3 guides, now appear in those languages instead of English fallback. Offline notes still describe a short staff cash queue, not an offline-only POS.
+
 ## [2.3.171] - 2026-12-30
 
 ### Added
