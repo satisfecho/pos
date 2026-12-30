@@ -79,3 +79,99 @@ Do not claim ranking success. Check pages, meta, sitemap, i18n, and front build.
    - `docs/manual-usuario/index.html`
    - `docs/manual-usuario/img/landing.png`
 9. Confirm handbook `landing.png` shows the new homepage intent section and is demo-only (no secrets).
+
+## Test report
+
+### Date/time (UTC) and log window
+- Start: **2026-12-30T17:02:13Z**
+- End: **2026-12-30T17:04:55Z**
+- Log window: **2026-12-30T16:49:00Z** – **2026-12-30T17:04:55Z**
+
+### Environment
+- Branch: `development` at `3262451d2`
+- Compose: `docker-compose.yml` + `docker-compose.dev.yml` + `docker-compose.amvara3.yml`
+- Shared-dev `BASE_URL`: `http://127.0.0.1:14202`
+- Puppeteer: `ghcr.io/puppeteer/puppeteer` + container Chrome, `HEADLESS=1`
+- Production-static rebuild: `docker exec -w /app pos-front npm run build -- --configuration production-static`
+- SEO static server: `http://127.0.0.1:8765`
+
+### What was tested
+- Front `ng serve` bundle after marketing edits; production-static prerender count
+- Landing version smoke and `/features` smoke
+- Intent routes, H1s, internal links, honest offline copy (JS on, `/en` `/de` `/es`)
+- SEO JS-off / STRICT_404 / exhaustive sitemap after production-static
+- `/llms.txt` content-type and intent URLs; README opening
+- i18n locale parity, including new marketing keys
+- Listed docs/handbook paths and `landing.png`
+- Contrast of new homepage intent cards (title + muted body)
+
+### Results
+- **PASS** — `pos-front` logs: `Application bundle generation complete` at 16:49:25Z through 17:00:40Z; no TS/NG build failure (routine NG8113 unused-translate warnings only). Production-static: `Prerendered 189 static routes` and `Application bundle generation complete` at 17:03:55Z.
+- **PASS** — Landing smoke: HTTP 200, version footer `2.3.169`, demo card **Restaurant Demo**, branded QR. `LANDING_VERSION_ONLY=1`.
+- **PASS** — Features smoke: `/features` redirected into locale marketing; H1 **Restaurant POS features**; 4 category sections; `/en/features/reservations` detail **Online reservations**.
+- **PASS** — `/en` H1 `Open-source POS system for restaurants`; `#discover` links to `/en/features/open-source`, `/en/pricing`, `/en/features/table-ordering`, `/en/features/kitchen-display`; offline note describes short-outage cash queue and does **not** say offline-first.
+- **PASS** — `/en/features` start links to the same four destinations.
+- **PASS** — Detail H1s: `Open-source restaurant POS`; `QR menu and table ordering`; `Kitchen display system (KDS)`; `QR menu for restaurants`.
+- **PASS** — `/en/pricing` self-host card links to `/en/features/open-source`.
+- **PASS** — `/de/features` H1 `Restaurant-POS-Funktionen`; `/es/features` H1 `Funciones del TPV para restaurantes`.
+- **PASS** — `npm run test:seo-js-off`: prerender H1/title match, STRICT_404 OK, exhaustive sitemap **147** URLs OK. No ranking claim.
+- **PASS** — `curl -sI http://127.0.0.1:14202/llms.txt` → `content-type: text/plain`; body lists open-source, qr-menu, table-ordering, kitchen-display, features, pricing. README opening names **Open-source restaurant POS** and links demo / open-source / pricing.
+- **PASS** — New keys (`LANDING.INTENT_*`, `FEATURES_PAGE.START_*`, related/pricing/about/footer keys; 25 added vs parent) exist in all locale files. Full-tree `check-i18n-locale-parity.py` still **FAIL** on 31 pre-existing unrelated `ar.json` gaps (instructions allow this). en/de/es SEO strings are translated; other locales keep English fallback as remaining work.
+- **PASS** — Docs/handbook paths exist. `en.html` / `es.html` / `docs/manual-usuario/index.html` describe the new homepage intent links. Both `landing.png` files show H1, `#discover` cards, and the short-outage note; demo POS mock only; no secrets.
+- **PASS** — Intent card contrast on `#050506`: title `#fafafa` ≈ **17.9:1**; muted body `rgba(250,250,250,0.62)` ≈ **7.3:1**. Live screenshots readable.
+
+### Overall
+**PASS**
+
+### Delivery
+**partial** — remaining closer follow-ups: use-case pages; extra buyer-guide pages; human webmaster/directory submissions; optional non-SEO locale translations.
+
+### Product owner feedback
+The public homepage and `/features` now point buyers at open-source self-host, pricing, QR/table ordering, and kitchen display without claiming rankings or offline-first. Crawlable titles, prerender, sitemap, `llms.txt`, and the README match that first slice. Remaining discoverability work is extra pages, human directory submissions, and optional locale copy.
+
+### URLs tested
+1. `http://127.0.0.1:14202/`
+2. `http://127.0.0.1:14202/en`
+3. `http://127.0.0.1:14202/api/health`
+4. `http://127.0.0.1:14202/features` (via `test:features`; landed on locale `/features`)
+5. `http://127.0.0.1:14202/en/features`
+6. `http://127.0.0.1:14202/en/features/reservations`
+7. `http://127.0.0.1:14202/en/features/open-source`
+8. `http://127.0.0.1:14202/en/features/table-ordering`
+9. `http://127.0.0.1:14202/en/features/kitchen-display`
+10. `http://127.0.0.1:14202/en/features/qr-menu`
+11. `http://127.0.0.1:14202/en/pricing`
+12. `http://127.0.0.1:14202/de/features`
+13. `http://127.0.0.1:14202/es/features`
+14. `http://127.0.0.1:14202/llms.txt`
+15. `http://127.0.0.1:14202/manual-usuario`
+16. `http://127.0.0.1:14202/manual-usuario/img/landing.png`
+17. `http://127.0.0.1:8765/en` (and SEO JS-off / sitemap crawl of prerendered marketing URLs on `:8765`)
+
+### Relevant log excerpts (last section)
+```
+# pos-front (ng serve)
+Application bundle generation complete. [0.498 seconds] - 2026-12-30T16:49:25.511Z
+Application bundle generation complete. [1.353 seconds] - 2026-12-30T17:00:40.503Z
+
+# production-static (pos-front)
+Prerendered 189 static routes.
+Application bundle generation complete. [13.989 seconds] - 2026-12-30T17:03:55.832Z
+
+# landing smoke
+Version element text: 2.3.169 ...
+OK: One restaurant card titled "Restaurant Demo"
+
+# features smoke
+Hero title: Restaurant POS features
+Detail hero: Online reservations
+
+# SEO JS-off
+SEO prerender / JS-off smoke: OK
+SEO exhaustive sitemap regression: OK (147 URLs)
+SEO JS-off CI: OK
+
+# i18n
+ar MISSING missing=31 (pre-existing; none of the 25 new #700 keys)
+FAIL: one or more locales miss keys present in en.json
+```
