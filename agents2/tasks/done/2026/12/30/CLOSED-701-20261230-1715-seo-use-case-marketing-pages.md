@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #701 asked for crawlable use-case pages so cafe, full-service restaurant, food truck, and multi-location searches can land on a practical Satisfecho page.
+- **What was done:** Reused `/features/:slug` landings for `/features/cafe`, `/features/restaurant`, `/features/food-truck`, and `/features/multi-location`; homepage `#use-cases` and `/features` link to them; sitemap, prerender, `llms.txt`, and `docs/0055-public-seo.md` were updated. Copy stays factual (short-outage staff queue, restaurant groups) with no other product names and no ranking claim. Implementation commit `edfbfb269`; tester close `1a32e631a`.
+- **What was tested:** Tester PASS on shared-dev: front bundle and prerender, landing and `/features` smokes, use-case H1s and links on `/en` `/de` `/es`, SEO JS-off/sitemap, `llms.txt`, i18n keys, handbook screenshots, and card contrast.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All #701 acceptance criteria passed; tester overall PASS. Buyer-guide pages (#702) and extra-locale translations (#704) stay on their own already-open issues from parent #700.
+- **Closed at (UTC):** 2026-12-30 17:44
+---
+
 # SEO use-case marketing pages (cafe, restaurant, food truck, multi-location)
 
 ## GitHub Issues
