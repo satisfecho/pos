@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #700 asked to make Satisfecho easier to find for generic open-source / self-hosted restaurant POS, QR ordering, and kitchen-display searches.
+- **What was done:** First slice reused existing marketing routes: homepage and `/features` now link to open-source, pricing, QR/table ordering, and kitchen display; titles, README, `llms.txt`, and `docs/0055-public-seo.md` were tightened. Offline copy stays short-outage, not offline-first. Implementation commit `3262451d2`; tester close `b036dd308`.
+- **What was tested:** Tester PASS on shared-dev: front bundle and prerender, landing and `/features` smokes, intent H1s/links on `/en` `/de` `/es`, SEO JS-off/sitemap, `llms.txt`, README, i18n keys, and handbook screenshots. No ranking claim.
+- **Delivery:** partial
+- **Follow-ups:** Created follow-up: #701, #702, #703, #704
+- **Why closed:** First-slice acceptance passed. Remaining work is filed: use-case pages (#701), buyer-guide pages (#702), human webmaster/directory submissions (#703), and optional non-SEO locale translations (#704).
+- **Closed at (UTC):** 2026-12-30 17:08
+---
+
 # Improve SEO positioning
 
 ## GitHub Issues
