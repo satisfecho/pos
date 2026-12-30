@@ -298,7 +298,17 @@
     "USE_CASE_FOOD_TRUCK": "Food trucks",
     "USE_CASE_FOOD_TRUCK_DESC": "Para llevar y pedidos QR desde una carta, con tickets de cocina.",
     "USE_CASE_MULTI": "Varios locales",
-    "USE_CASE_MULTI_DESC": "Enlaza locales con grupos de restaurantes y un catálogo compartido opcional."
+    "USE_CASE_MULTI_DESC": "Enlaza locales con grupos de restaurantes y un catálogo compartido opcional.",
+    "BUYER_GUIDES_HEADING": "Decidir si Satisfecho encaja",
+    "BUYER_GUIDES_LEDE": "Guías prácticas de autohospedaje, punto de partida gratuito, servicio conectado frente a cortes cortos y AGPLv3.",
+    "BUYER_GUIDE_SELF_HOST": "TPV autohospedado",
+    "BUYER_GUIDE_SELF_HOST_DESC": "Cuándo ejecutar Satisfecho en su propio servidor en lugar de alojado.",
+    "BUYER_GUIDE_FREE": "TPV gratuito para restaurantes",
+    "BUYER_GUIDE_FREE_DESC": "Qué es gratis, qué se paga y quién opera los servidores.",
+    "BUYER_GUIDE_OFFLINE": "Sin conexión frente a nube",
+    "BUYER_GUIDE_OFFLINE_DESC": "TPV conectado con cola de efectivo en cortes cortos, no solo sin conexión.",
+    "BUYER_GUIDE_AGPL": "Autohospedaje AGPLv3",
+    "BUYER_GUIDE_AGPL_DESC": "Licencia, código y operación antes de autohospedar."
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "Carta",
@@ -3604,7 +3614,21 @@
     "START_CAFE": "TPV para cafeterías",
     "START_RESTAURANT": "TPV para restaurantes de servicio completo",
     "START_FOOD_TRUCK": "TPV para food trucks",
-    "START_MULTI_LOCATION": "TPV para varios locales"
+    "START_MULTI_LOCATION": "TPV para varios locales",
+    "CAT_BUYER_GUIDES": "Guías de compra",
+    "FEAT_SELF_HOSTED_POS_TITLE": "TPV autohospedado",
+    "FEAT_SELF_HOSTED_POS_DESC": "Cuándo ejecutar Satisfecho POS usted mismo bajo AGPLv3.",
+    "FEAT_FREE_RESTAURANT_POS_TITLE": "TPV gratuito para restaurantes",
+    "FEAT_FREE_RESTAURANT_POS_DESC": "Qué revisar cuando un TPV de restaurante se ofrece como gratuito.",
+    "FEAT_OFFLINE_VS_CLOUD_POS_TITLE": "TPV sin conexión frente a nube",
+    "FEAT_OFFLINE_VS_CLOUD_POS_DESC": "Servicio conectado, cola de efectivo en cortes cortos, sin afirmar solo sin conexión.",
+    "FEAT_AGPLV3_SELF_HOST_TITLE": "Autohospedaje AGPLv3",
+    "FEAT_AGPLV3_SELF_HOST_DESC": "Código, obligaciones de servicio en red y quién opera los servidores.",
+    "START_BUYER_GUIDES_HEADING": "Guías de compra",
+    "START_SELF_HOSTED_POS": "Cuándo elegir un TPV autohospedado",
+    "START_FREE_RESTAURANT_POS": "Qué buscar en un TPV gratuito para restaurantes",
+    "START_OFFLINE_VS_CLOUD_POS": "TPV de restaurante sin conexión frente a nube",
+    "START_AGPLV3_SELF_HOST": "Consideraciones de autohospedaje AGPLv3"
   },
   "PRICING_PAGE": {
     "BADGE": "Precios hosted simples",
@@ -3644,7 +3668,8 @@
     "SUPPORT_NOTE": "Facturación por hora. Abre un debate en GitHub Discussions para hablar de tus necesidades.",
     "CTA_SUPPORT": "Abrir un debate",
     "LOAD_ERROR": "No se pudo cargar la tarifa. Inténtalo más tarde.",
-    "OPEN_SOURCE_LINK": "Cuándo autohospedar un TPV de código abierto"
+    "OPEN_SOURCE_LINK": "Cuándo autohospedar un TPV de código abierto",
+    "BUYER_GUIDES_HEADING": "Guías de compra"
   },
   "WAITLIST": {
     "TITLE": "Lista de espera",
@@ -4245,6 +4270,46 @@
         "HOW_1": "Crea el restaurante del primer local e invita al equipo como siempre.",
         "HOW_2": "En Ajustes, crea un grupo de restaurantes y comparte el código de unión con otros locales.",
         "HOW_3": "El titular de cada local se une y elige si comparte productos, clientes o ambos."
+      },
+      "self-hosted-pos": {
+        "HERO_TITLE": "Cuándo elegir un TPV autohospedado",
+        "HERO_SUBTITLE": "Elija autohospedaje AGPLv3 si quiere ejecutar Satisfecho POS en su propio servidor, inspeccionar el código y guardar los datos del restaurante en infraestructura que controla. Elija Satisfecho alojado si quiere que operemos la plataforma.",
+        "BENEFIT_1": "Autohospede con Docker Compose. No hay cuota de licencia de Satisfecho.",
+        "BENEFIT_2": "Usted opera copias de seguridad, TLS, actualizaciones y disponibilidad en máquinas que controla.",
+        "BENEFIT_3": "Los planes alojados operan la plataforma si prefiere no gestionar servidores.",
+        "HOW_1": "Lea la guía de código abierto y las notas de autohospedaje AGPLv3.",
+        "HOW_2": "Clone el repositorio de GitHub y siga el README si autohospeda.",
+        "HOW_3": "O regístrese en Satisfecho alojado y empiece con una carta QR."
+      },
+      "free-restaurant-pos": {
+        "HERO_TITLE": "Qué buscar en un TPV gratuito para restaurantes",
+        "HERO_SUBTITLE": "Un punto de partida gratuito debe decir qué es gratis, qué se paga y quién opera los servidores. La carta QR de Satisfecho puede empezar gratis en Satisfecho alojado. El TPV completo usa una prueba alojada y un plan de pago, o autohospedaje AGPLv3 sin cuota de licencia de Satisfecho.",
+        "BENEFIT_1": "Pregunte si el nivel gratuito es solo una carta QR o el TPV completo.",
+        "BENEFIT_2": "Pregunte si el autohospedaje tiene cuota de licencia y quién paga alojamiento, copias y actualizaciones.",
+        "BENEFIT_3": "La carta QR alojada de Satisfecho puede empezar gratis. Cocina, informes y TPV completo están en planes alojados o autohospedaje.",
+        "HOW_1": "Abra Precios para comparar la carta QR gratuita, los planes alojados y el autohospedaje AGPLv3.",
+        "HOW_2": "Regístrese y publique una carta QR si quiere probar primero el pedido de clientes.",
+        "HOW_3": "Use la guía de código abierto si piensa ejecutar Satisfecho usted mismo."
+      },
+      "offline-vs-cloud-pos": {
+        "HERO_TITLE": "TPV de restaurante sin conexión frente a nube",
+        "HERO_SUBTITLE": "Un TPV en la nube necesita conexión para la app en vivo, los pagos con tarjeta y las facturas fiscales. Satisfecho es un TPV de restaurante conectado. El personal puede encolar ventas en efectivo para llevar durante cortes cortos de minutos a unas dos horas. No es un TPV solo sin conexión.",
+        "BENEFIT_1": "Satisfecho alojado y el autohospedaje ejecutan un servidor. El autohospedaje puede estar en su red, pero el personal sigue necesitando la app y la API.",
+        "BENEFIT_2": "Durante un corte corto, el personal puede encolar ventas en efectivo para llevar y sincronizarlas al volver la conexión.",
+        "BENEFIT_3": "La captura de tarjeta, los pagos en terminal y la numeración fiscal siguen en línea. No se guardan datos de tarjeta sin conexión.",
+        "HOW_1": "Use Satisfecho alojado o autohospedaje AGPLv3 para el servicio conectado del día a día.",
+        "HOW_2": "Mantenga una conexión fiable para pagos con tarjeta y facturas fiscales.",
+        "HOW_3": "Si hay un corte corto, el personal puede encolar ventas en efectivo para llevar y sincronizar al reconectar."
+      },
+      "agplv3-self-host": {
+        "HERO_TITLE": "Consideraciones de autohospedaje AGPLv3",
+        "HERO_SUBTITLE": "El código de Satisfecho POS se publica bajo AGPLv3. Puede inspeccionarlo, modificarlo y autohospedarlo. Si modifica el software y deja que los usuarios interactúen con él por red, AGPLv3 exige ofrecerles el código correspondiente. Esta página es orientación de producto, no asesoramiento legal.",
+        "BENEFIT_1": "El texto de la licencia y el código están en el repositorio público de GitHub.",
+        "BENEFIT_2": "El autohospedaje no tiene cuota de licencia de Satisfecho. Sigue pagando servidores, copias, TLS y operación.",
+        "BENEFIT_3": "Satisfecho alojado opera el producto por usted si no quiere asumir las obligaciones AGPLv3.",
+        "HOW_1": "Lea LICENSE en el repositorio de GitHub antes de autohospedar o modificar el código.",
+        "HOW_2": "Siga la instalación Docker del README en infraestructura que controla.",
+        "HOW_3": "Si ofrece un Satisfecho modificado como servicio en red, planifique cómo ofrecerá el código correspondiente a los usuarios."
       }
     },
     "RELATED_TITLE": "Relacionado",
@@ -4253,7 +4318,11 @@
     "RELATED_QR": "Carta QR",
     "RELATED_TABLE": "Carta QR y pedidos en mesa",
     "RELATED_KDS": "Sistema de pantalla de cocina",
-    "RELATED_GROUPS": "Grupos de restaurantes"
+    "RELATED_GROUPS": "Grupos de restaurantes",
+    "RELATED_SELF_HOSTED": "Cuándo elegir un TPV autohospedado",
+    "RELATED_FREE_POS": "Qué buscar en un TPV gratuito para restaurantes",
+    "RELATED_OFFLINE_CLOUD": "TPV de restaurante sin conexión frente a nube",
+    "RELATED_AGPL": "Consideraciones de autohospedaje AGPLv3"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Cargando el manual de usuario…",

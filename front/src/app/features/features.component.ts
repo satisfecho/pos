@@ -65,6 +65,15 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
             <li><a [routerLink]="'/features/multi-location' | mktLink" data-testid="features-start-multi-location">{{ 'FEATURES_PAGE.START_MULTI_LOCATION' | translate }}</a></li>
           </ul>
         </nav>
+        <nav class="features-start" aria-label="{{ 'FEATURES_PAGE.START_BUYER_GUIDES_HEADING' | translate }}">
+          <p class="features-start__label">{{ 'FEATURES_PAGE.START_BUYER_GUIDES_HEADING' | translate }}</p>
+          <ul class="features-start__list">
+            <li><a [routerLink]="'/features/self-hosted-pos' | mktLink" data-testid="features-start-self-hosted-pos">{{ 'FEATURES_PAGE.START_SELF_HOSTED_POS' | translate }}</a></li>
+            <li><a [routerLink]="'/features/free-restaurant-pos' | mktLink" data-testid="features-start-free-restaurant-pos">{{ 'FEATURES_PAGE.START_FREE_RESTAURANT_POS' | translate }}</a></li>
+            <li><a [routerLink]="'/features/offline-vs-cloud-pos' | mktLink" data-testid="features-start-offline-vs-cloud-pos">{{ 'FEATURES_PAGE.START_OFFLINE_VS_CLOUD_POS' | translate }}</a></li>
+            <li><a [routerLink]="'/features/agplv3-self-host' | mktLink" data-testid="features-start-agplv3-self-host">{{ 'FEATURES_PAGE.START_AGPLV3_SELF_HOST' | translate }}</a></li>
+          </ul>
+        </nav>
       </header>
 
       <main class="features-main">

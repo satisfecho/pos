@@ -250,6 +250,39 @@ const HERO_SRCSET_JPG =
         </ul>
       </section>
 
+      <section id="buyer-guides" class="landing-intent" aria-labelledby="landing-buyer-guides-heading">
+        <h2 id="landing-buyer-guides-heading" class="landing-section-title">
+          {{ 'LANDING.BUYER_GUIDES_HEADING' | translate }}
+        </h2>
+        <p class="landing-intent__lede">{{ 'LANDING.BUYER_GUIDES_LEDE' | translate }}</p>
+        <ul class="landing-intent-grid">
+          <li>
+            <a [routerLink]="'/features/self-hosted-pos' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-self-hosted">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_SELF_HOST' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_SELF_HOST_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/free-restaurant-pos' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-free">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_FREE' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_FREE_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/offline-vs-cloud-pos' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-offline">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_OFFLINE' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_OFFLINE_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/agplv3-self-host' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-agpl">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_AGPL' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_AGPL_DESC' | translate }}</p>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <section id="demo" class="landing-qr-demo landing-restaurants" aria-labelledby="landing-qr-demo-heading">
         @if (loading()) {
           <p class="loading">{{ 'COMMON.LOADING' | translate }}</p>

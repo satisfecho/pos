@@ -542,6 +542,114 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/multi-location"/>
   </url>
   <url>
+    <loc>https://satisfecho.de/en/features/self-hosted-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/self-hosted-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/self-hosted-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/self-hosted-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/self-hosted-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/self-hosted-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/self-hosted-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/free-restaurant-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/free-restaurant-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/free-restaurant-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/free-restaurant-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/free-restaurant-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/free-restaurant-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/free-restaurant-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/offline-vs-cloud-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/offline-vs-cloud-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/offline-vs-cloud-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/offline-vs-cloud-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/offline-vs-cloud-pos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/offline-vs-cloud-pos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/offline-vs-cloud-pos"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/agplv3-self-host</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/agplv3-self-host"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/agplv3-self-host</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/agplv3-self-host"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/agplv3-self-host</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/agplv3-self-host"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/agplv3-self-host"/>
+  </url>
+  <url>
     <loc>https://satisfecho.de/en/features/qr-menu</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

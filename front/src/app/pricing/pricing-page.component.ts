@@ -149,6 +149,16 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
             </article>
           </div>
 
+          <nav class="pricing-guides" aria-labelledby="pricing-buyer-guides-heading" data-testid="pricing-buyer-guides">
+            <h2 id="pricing-buyer-guides-heading" class="pricing-guides__title">{{ 'PRICING_PAGE.BUYER_GUIDES_HEADING' | translate }}</h2>
+            <ul class="pricing-guides__list">
+              <li><a [routerLink]="'/features/self-hosted-pos' | mktLink" data-testid="pricing-guide-self-hosted">{{ 'FEATURES_PAGE.START_SELF_HOSTED_POS' | translate }}</a></li>
+              <li><a [routerLink]="'/features/free-restaurant-pos' | mktLink" data-testid="pricing-guide-free">{{ 'FEATURES_PAGE.START_FREE_RESTAURANT_POS' | translate }}</a></li>
+              <li><a [routerLink]="'/features/offline-vs-cloud-pos' | mktLink" data-testid="pricing-guide-offline">{{ 'FEATURES_PAGE.START_OFFLINE_VS_CLOUD_POS' | translate }}</a></li>
+              <li><a [routerLink]="'/features/agplv3-self-host' | mktLink" data-testid="pricing-guide-agpl">{{ 'FEATURES_PAGE.START_AGPLV3_SELF_HOST' | translate }}</a></li>
+            </ul>
+          </nav>
+
           <section class="pricing-support" data-testid="pricing-support">
             <div class="pricing-support__copy">
               <p class="pricing-support__eyebrow">{{ 'PRICING_PAGE.SUPPORT_NAME' | translate }}</p>
@@ -451,6 +461,36 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
       .pricing-card__os-link {
         color: var(--pp-text);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      .pricing-guides {
+        margin: 0 0 var(--space-8);
+        text-align: center;
+      }
+
+      .pricing-guides__title {
+        margin: 0 0 var(--space-4);
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--pp-text);
+      }
+
+      .pricing-guides__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-2) var(--space-4);
+      }
+
+      .pricing-guides__list a {
+        color: var(--pp-text);
+        font-size: 0.9375rem;
         font-weight: 600;
         text-decoration: underline;
         text-underline-offset: 0.18em;

@@ -298,7 +298,17 @@
     "USE_CASE_FOOD_TRUCK": "Food trucks",
     "USE_CASE_FOOD_TRUCK_DESC": "Take-away and QR ordering from one menu, with kitchen tickets.",
     "USE_CASE_MULTI": "Multi-location",
-    "USE_CASE_MULTI_DESC": "Link locations with restaurant groups and an optional shared catalog."
+    "USE_CASE_MULTI_DESC": "Link locations with restaurant groups and an optional shared catalog.",
+    "BUYER_GUIDES_HEADING": "Decide if Satisfecho fits",
+    "BUYER_GUIDES_LEDE": "Practical guides for self-host, a free starting point, connected service vs short outages, and AGPLv3.",
+    "BUYER_GUIDE_SELF_HOST": "Self-hosted POS",
+    "BUYER_GUIDE_SELF_HOST_DESC": "When to run Satisfecho on your own server instead of hosted.",
+    "BUYER_GUIDE_FREE": "Free restaurant POS",
+    "BUYER_GUIDE_FREE_DESC": "What is free, what is paid, and who runs the servers.",
+    "BUYER_GUIDE_OFFLINE": "Offline vs cloud",
+    "BUYER_GUIDE_OFFLINE_DESC": "Connected POS with a short-outage staff cash queue, not offline-only.",
+    "BUYER_GUIDE_AGPL": "AGPLv3 self-host",
+    "BUYER_GUIDE_AGPL_DESC": "License, source, and operations notes before you self-host."
   },
   "FEATURES_PAGE": {
     "BADGE": "完整功能列表",
@@ -393,7 +403,21 @@
     "START_CAFE": "POS for cafes",
     "START_RESTAURANT": "POS for full-service restaurants",
     "START_FOOD_TRUCK": "POS for food trucks",
-    "START_MULTI_LOCATION": "Multi-location restaurant POS"
+    "START_MULTI_LOCATION": "Multi-location restaurant POS",
+    "CAT_BUYER_GUIDES": "Buyer guides",
+    "FEAT_SELF_HOSTED_POS_TITLE": "Self-hosted POS",
+    "FEAT_SELF_HOSTED_POS_DESC": "When to run Satisfecho POS yourself under AGPLv3.",
+    "FEAT_FREE_RESTAURANT_POS_TITLE": "Free restaurant POS",
+    "FEAT_FREE_RESTAURANT_POS_DESC": "What to check when a restaurant POS is offered as free.",
+    "FEAT_OFFLINE_VS_CLOUD_POS_TITLE": "Offline vs cloud POS",
+    "FEAT_OFFLINE_VS_CLOUD_POS_DESC": "Connected service, short-outage cash queue, no offline-only claim.",
+    "FEAT_AGPLV3_SELF_HOST_TITLE": "AGPLv3 self-host",
+    "FEAT_AGPLV3_SELF_HOST_DESC": "Source, network-service obligations, and who operates the servers.",
+    "START_BUYER_GUIDES_HEADING": "Buyer guides",
+    "START_SELF_HOSTED_POS": "When to choose a self-hosted POS",
+    "START_FREE_RESTAURANT_POS": "What to look for in a free restaurant POS",
+    "START_OFFLINE_VS_CLOUD_POS": "Offline vs cloud restaurant POS",
+    "START_AGPLV3_SELF_HOST": "AGPLv3 self-hosting considerations"
   },
   "PRICING_PAGE": {
     "BADGE": "简洁托管定价",
@@ -433,7 +457,8 @@
     "SUPPORT_NOTE": "按小时计费。请在 GitHub Discussions 发起讨论以说明您的需求。",
     "CTA_SUPPORT": "发起讨论",
     "LOAD_ERROR": "无法加载定价。请稍后重试。",
-    "OPEN_SOURCE_LINK": "When to self-host an open-source restaurant POS"
+    "OPEN_SOURCE_LINK": "When to self-host an open-source restaurant POS",
+    "BUYER_GUIDES_HEADING": "Buyer guides"
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "菜单",
@@ -4245,6 +4270,46 @@
         "HOW_1": "Create a restaurant for the first location and invite staff as usual.",
         "HOW_2": "In Settings, create a restaurant group and share the join code with other locations.",
         "HOW_3": "Each location owner joins the group and chooses whether to share products, customers, or both."
+      },
+      "self-hosted-pos": {
+        "HERO_TITLE": "When to choose a self-hosted POS",
+        "HERO_SUBTITLE": "Choose AGPLv3 self-host when you want to run Satisfecho POS on your own server, inspect the code, and keep restaurant data on infrastructure you control. Choose hosted Satisfecho when you want the platform operated for you.",
+        "BENEFIT_1": "Self-host with Docker Compose. There is no Satisfecho license fee.",
+        "BENEFIT_2": "You run backups, TLS, updates, and uptime on machines you control.",
+        "BENEFIT_3": "Hosted plans run the platform for you if you prefer not to operate servers.",
+        "HOW_1": "Read the open-source overview and the AGPLv3 self-host notes.",
+        "HOW_2": "Clone the GitHub repository and follow the README if you self-host.",
+        "HOW_3": "Or register for hosted Satisfecho and start with a QR menu."
+      },
+      "free-restaurant-pos": {
+        "HERO_TITLE": "What to look for in a free restaurant POS",
+        "HERO_SUBTITLE": "A free starting point should say what is free, what is paid, and who runs the servers. Satisfecho QR menu can start free on hosted Satisfecho. Full POS features use a hosted trial and paid plan, or AGPLv3 self-host with no Satisfecho license fee.",
+        "BENEFIT_1": "Ask whether the free tier is only a QR menu, or the full POS.",
+        "BENEFIT_2": "Ask whether self-host has a license fee, and who pays for hosting, backups, and updates.",
+        "BENEFIT_3": "Satisfecho hosted QR menu can start free. Kitchen, reports, and full POS sit on hosted plans or self-host.",
+        "HOW_1": "Open Pricing to compare the free QR menu, hosted plans, and AGPLv3 self-host.",
+        "HOW_2": "Register and publish a QR menu if you want to try guest ordering first.",
+        "HOW_3": "Use the open-source overview if you plan to run Satisfecho yourself."
+      },
+      "offline-vs-cloud-pos": {
+        "HERO_TITLE": "Offline vs cloud restaurant POS",
+        "HERO_SUBTITLE": "A cloud POS needs a connection for the live app, card payments, and fiscal invoices. Satisfecho is a connected restaurant POS. Staff can queue cash take-away sales during short outages of minutes to about two hours. It is not an offline-only POS.",
+        "BENEFIT_1": "Hosted Satisfecho and self-host both run a server. Self-host can sit on your own network, but staff still need the app and API.",
+        "BENEFIT_2": "During a short outage, staff can queue cash take-away sales and sync them when the connection returns.",
+        "BENEFIT_3": "Card capture, terminal payments, and fiscal numbering stay online. There is no offline card storage.",
+        "HOW_1": "Use hosted Satisfecho or AGPLv3 self-host for day-to-day connected service.",
+        "HOW_2": "Keep a reliable connection for card payments and fiscal invoices.",
+        "HOW_3": "If a short outage happens, staff can queue cash take-away sales and sync after reconnect."
+      },
+      "agplv3-self-host": {
+        "HERO_TITLE": "AGPLv3 self-hosting considerations",
+        "HERO_SUBTITLE": "Satisfecho POS source is published under AGPLv3. You may inspect, modify, and self-host it. If you modify the software and let users interact with it over a network, AGPLv3 requires offering the corresponding source to those users. This page is product guidance, not legal advice.",
+        "BENEFIT_1": "The license text and source live in the public GitHub repository.",
+        "BENEFIT_2": "Self-host has no Satisfecho license fee. You still pay for servers, backups, TLS, and operations.",
+        "BENEFIT_3": "Hosted Satisfecho runs the product for you if you do not want to operate AGPLv3 obligations yourself.",
+        "HOW_1": "Read LICENSE in the GitHub repository before you self-host or modify the code.",
+        "HOW_2": "Follow the README Docker setup on infrastructure you control.",
+        "HOW_3": "If you offer a modified Satisfecho as a network service, plan how you will offer corresponding source to users."
       }
     },
     "RELATED_TITLE": "Related",
@@ -4253,7 +4318,11 @@
     "RELATED_QR": "QR menu",
     "RELATED_TABLE": "QR menu and table ordering",
     "RELATED_KDS": "Kitchen display system",
-    "RELATED_GROUPS": "Restaurant groups"
+    "RELATED_GROUPS": "Restaurant groups",
+    "RELATED_SELF_HOSTED": "When to choose a self-hosted POS",
+    "RELATED_FREE_POS": "What to look for in a free restaurant POS",
+    "RELATED_OFFLINE_CLOUD": "Offline vs cloud restaurant POS",
+    "RELATED_AGPL": "AGPLv3 self-hosting considerations"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "正在加载用户手册…",

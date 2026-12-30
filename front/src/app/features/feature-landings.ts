@@ -63,6 +63,36 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
     ],
   },
   {
+    id: 'buyer-guides',
+    titleKey: 'FEATURES_PAGE.CAT_BUYER_GUIDES',
+    items: [
+      item(
+        'self-hosted-pos',
+        'SELF_HOSTED_POS',
+        'When to choose a self-hosted POS — Satisfecho',
+        'Choose AGPLv3 self-host when you want to run Satisfecho POS on your own server, inspect the code, and keep restaurant data on infrastructure you control.',
+      ),
+      item(
+        'free-restaurant-pos',
+        'FREE_RESTAURANT_POS',
+        'What to look for in a free restaurant POS — Satisfecho',
+        'A free starting point should say what is free, what is paid, and who runs the servers. Satisfecho QR menu can start free; full POS is hosted paid or AGPLv3 self-host.',
+      ),
+      item(
+        'offline-vs-cloud-pos',
+        'OFFLINE_VS_CLOUD_POS',
+        'Offline vs cloud restaurant POS — Satisfecho',
+        'Satisfecho is a connected restaurant POS. Staff can queue cash take-away sales during short outages. It is not an offline-only POS.',
+      ),
+      item(
+        'agplv3-self-host',
+        'AGPLV3_SELF_HOST',
+        'AGPLv3 self-hosting considerations — Satisfecho',
+        'Self-host Satisfecho POS under AGPLv3: inspect and modify the source, run it on your servers, and offer corresponding source if you run a modified network service.',
+      ),
+    ],
+  },
+  {
     id: 'guest',
     titleKey: 'FEATURES_PAGE.CAT_GUEST',
     items: [

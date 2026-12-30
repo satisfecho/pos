@@ -110,6 +110,18 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
               @if (feature.slug === 'multi-location') {
                 <li><a [routerLink]="'/features/restaurant-groups' | mktLink">{{ 'FEATURE_DETAIL.RELATED_GROUPS' | translate }}</a></li>
               }
+              @if (feature.slug !== 'self-hosted-pos') {
+                <li><a [routerLink]="'/features/self-hosted-pos' | mktLink">{{ 'FEATURE_DETAIL.RELATED_SELF_HOSTED' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'free-restaurant-pos') {
+                <li><a [routerLink]="'/features/free-restaurant-pos' | mktLink">{{ 'FEATURE_DETAIL.RELATED_FREE_POS' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'offline-vs-cloud-pos') {
+                <li><a [routerLink]="'/features/offline-vs-cloud-pos' | mktLink">{{ 'FEATURE_DETAIL.RELATED_OFFLINE_CLOUD' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'agplv3-self-host') {
+                <li><a [routerLink]="'/features/agplv3-self-host' | mktLink">{{ 'FEATURE_DETAIL.RELATED_AGPL' | translate }}</a></li>
+              }
             </ul>
           </nav>
 
