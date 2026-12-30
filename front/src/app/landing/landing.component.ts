@@ -217,6 +217,39 @@ const HERO_SRCSET_JPG =
         <p class="landing-intent__note">{{ 'LANDING.INTENT_OFFLINE_NOTE' | translate }}</p>
       </section>
 
+      <section id="use-cases" class="landing-intent" aria-labelledby="landing-use-cases-heading">
+        <h2 id="landing-use-cases-heading" class="landing-section-title">
+          {{ 'LANDING.USE_CASES_HEADING' | translate }}
+        </h2>
+        <p class="landing-intent__lede">{{ 'LANDING.USE_CASES_LEDE' | translate }}</p>
+        <ul class="landing-intent-grid">
+          <li>
+            <a [routerLink]="'/features/cafe' | mktLink" class="landing-intent-card" data-testid="landing-use-case-cafe">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_CAFE' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_CAFE_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/restaurant' | mktLink" class="landing-intent-card" data-testid="landing-use-case-restaurant">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_RESTAURANT' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_RESTAURANT_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/food-truck' | mktLink" class="landing-intent-card" data-testid="landing-use-case-food-truck">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_FOOD_TRUCK' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_FOOD_TRUCK_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/multi-location' | mktLink" class="landing-intent-card" data-testid="landing-use-case-multi-location">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_MULTI' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_MULTI_DESC' | translate }}</p>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <section id="demo" class="landing-qr-demo landing-restaurants" aria-labelledby="landing-qr-demo-heading">
         @if (loading()) {
           <p class="loading">{{ 'COMMON.LOADING' | translate }}</p>

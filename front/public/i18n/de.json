@@ -288,7 +288,17 @@
     "INTENT_KDS": "Küchen-Display-System",
     "INTENT_KDS_DESC": "Vollbild-Küchentickets, gefiltert auf Speisen.",
     "INTENT_OFFLINE_NOTE": "Das Team kann Bar-Mitnahmeverkäufe bei kurzen Ausfällen vormerken. Satisfecho ist kein reines Offline-POS: Kartenzahlung und Fiskalbelege brauchen eine Verbindung.",
-    "FOOTER_OPEN_SOURCE": "Open-Source-POS"
+    "FOOTER_OPEN_SOURCE": "Open-Source-POS",
+    "USE_CASES_HEADING": "POS für Cafés, Restaurants, Food Trucks und Gruppen",
+    "USE_CASES_LEDE": "Wählen Sie den Betriebstyp, der zu Ihrem Service passt. Jede Seite erklärt, was Satisfecho tut, für wen es ist und wie Sie starten.",
+    "USE_CASE_CAFE": "Cafés",
+    "USE_CASE_CAFE_DESC": "QR-Karten, Mitnahme und Küchentickets für den Thekenverkauf.",
+    "USE_CASE_RESTAURANT": "Restaurants mit Service",
+    "USE_CASE_RESTAURANT_DESC": "Tische, Reservierungen, Tischbestellung, Küchen- und Bar-Display.",
+    "USE_CASE_FOOD_TRUCK": "Food Trucks",
+    "USE_CASE_FOOD_TRUCK_DESC": "Mitnahme und QR-Bestellung aus einer Karte, mit Küchentickets.",
+    "USE_CASE_MULTI": "Mehrere Standorte",
+    "USE_CASE_MULTI_DESC": "Standorte mit Restaurantgruppen verbinden und optional den Katalog teilen."
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "Speisekarte",
@@ -3580,7 +3590,21 @@
     "START_OPEN_SOURCE": "Open-Source-Restaurant-POS",
     "START_PRICING": "Preise: Hosted vs Self-Host",
     "START_QR": "QR-Speisekarte und Tischbestellung",
-    "START_KDS": "Küchen-Display-System"
+    "START_KDS": "Küchen-Display-System",
+    "CAT_USE_CASES": "Für wen es ist",
+    "FEAT_CAFE_TITLE": "Cafés",
+    "FEAT_CAFE_DESC": "QR-Karte, Mitnahme und Küchentickets für Cafés.",
+    "FEAT_RESTAURANT_TITLE": "Restaurants mit Service",
+    "FEAT_RESTAURANT_DESC": "Tische, Reservierungen, Tischbestellung sowie Küchen- und Bar-Display.",
+    "FEAT_FOOD_TRUCK_TITLE": "Food Trucks",
+    "FEAT_FOOD_TRUCK_DESC": "QR-Karte, Mitnahme und Küchentickets für Truck oder Stand.",
+    "FEAT_MULTI_LOCATION_TITLE": "Mehrere Standorte",
+    "FEAT_MULTI_LOCATION_DESC": "Schwesterstandorte verbinden und optional Produkte oder Kunden teilen.",
+    "START_USE_CASES_HEADING": "Für wen es ist",
+    "START_CAFE": "POS für Cafés",
+    "START_RESTAURANT": "POS für Restaurants mit Service",
+    "START_FOOD_TRUCK": "POS für Food Trucks",
+    "START_MULTI_LOCATION": "Restaurant-POS für mehrere Standorte"
   },
   "PRICING_PAGE": {
     "BADGE": "Einfache Hosted-Preise",
@@ -4181,6 +4205,46 @@
         "HOW_1": "Tische → Grundriss öffnen und Tische auswählen.",
         "HOW_2": "Tische verbinden (Überlappung oder Strg/⌘+Klick dann Verbinden).",
         "HOW_3": "Gruppe setzen und Bestellungen aufnehmen; trennen wenn sie gehen."
+      },
+      "cafe": {
+        "HERO_TITLE": "POS für Cafés",
+        "HERO_SUBTITLE": "Café oder Coffee-Shop mit QR-Karte, Mitnahmebestellungen und Küchentickets betreiben. Gäste stöbern am Handy; das Team hält den Thekenverkauf in Bewegung.",
+        "BENEFIT_1": "Getränke und Speisen einmal veröffentlichen; jede QR-Karte und jeder öffentliche Link zeigt die aktuellen Preise.",
+        "BENEFIT_2": "Mitnahme-Tickets von eventuell vorhandenen Sitzplätzen trennen.",
+        "BENEFIT_3": "Speisen auf das Küchen-Display schicken, während die Theke bei den Gästen bleibt.",
+        "HOW_1": "Café registrieren und die Karte im Produkteditor anlegen.",
+        "HOW_2": "QR für Theke oder Tische drucken und einen Mitnahme-Bestelllink teilen.",
+        "HOW_3": "Das Team kassiert im POS. Hosted Satisfecho oder AGPLv3-Self-Host."
+      },
+      "restaurant": {
+        "HERO_TITLE": "POS für Restaurants mit Service",
+        "HERO_SUBTITLE": "Tischservice mit Tischen, Reservierungen, optionaler QR-Bestellung sowie Küchen- und Bar-Display. Team, Saal und Gästeabläufe bleiben in einem Restaurant-POS.",
+        "BENEFIT_1": "Gruppen über Grundriss, Reservierungen und Warteliste setzen.",
+        "BENEFIT_2": "Gäste können per QR oder Tischcode am Tisch bestellen; Tickets gehen an Küche und Bar.",
+        "BENEFIT_3": "Rechnung nach Betrag, Position oder Gastsitzung teilen, bis der Tisch beglichen ist.",
+        "HOW_1": "Registrieren, Tische und Öffnungszeiten setzen und die Karte veröffentlichen.",
+        "HOW_2": "Buchungs- und Tisch-QR-Links mit Gästen teilen.",
+        "HOW_3": "Das Team führt Bestellungen, Küchentickets und Zahlungen in der Team-App."
+      },
+      "food-truck": {
+        "HERO_TITLE": "POS für Food Trucks",
+        "HERO_SUBTITLE": "Bestellungen zur Abholung mit QR-Karte, Mitnahme-Ablauf und Küchentickets. Das Team kann Bar-Mitnahmeverkäufe bei kurzen Ausfällen vormerken; Kartenzahlung und Fiskalbelege brauchen weiterhin eine Verbindung.",
+        "BENEFIT_1": "Eine Karte fürs Fenster, QR-Ansicht und Mitnahme.",
+        "BENEFIT_2": "Das Küchen-Display hält die Crew bei den aktuellen Tickets.",
+        "BENEFIT_3": "Kurze WLAN- oder Serveraussetzer können Bar-Mitnahmeverkäufe vormerken. Das ist kein reines Offline-POS.",
+        "HOW_1": "Den Truck als Restaurant registrieren und die Karte veröffentlichen.",
+        "HOW_2": "QR ans Fenster hängen oder öffentliche Karte und Mitnahme-Link teilen.",
+        "HOW_3": "Bestellungen im POS abschließen und vorgemerkte Barverkäufe synchronisieren, sobald die Verbindung zurück ist."
+      },
+      "multi-location": {
+        "HERO_TITLE": "Restaurant-POS für mehrere Standorte",
+        "HERO_SUBTITLE": "Schwesterstandorte mit Restaurantgruppen verbinden. Jeder Standort behält eigene Bestellungen, eigenes Team und eigene Einstellungen; optional Produkte oder Rechnungskunden teilen.",
+        "BENEFIT_1": "Jeder Standort bleibt ein eigenes Restaurant mit eigenem Grundriss, Team und Tickets.",
+        "BENEFIT_2": "Optionaler gemeinsamer Katalog reduziert doppelte Kartenpflege über Standorte.",
+        "BENEFIT_3": "Optionale gemeinsame Kunden helfen der Kundenbindung in derselben Gruppe.",
+        "HOW_1": "Restaurant für den ersten Standort anlegen und Team wie gewohnt einladen.",
+        "HOW_2": "In den Einstellungen eine Restaurantgruppe anlegen und den Beitrittscode mit anderen Standorten teilen.",
+        "HOW_3": "Jeder Standortinhaber tritt bei und wählt, ob Produkte, Kunden oder beides geteilt werden."
       }
     },
     "RELATED_TITLE": "Verwandt",
@@ -4188,7 +4252,8 @@
     "RELATED_PRICING": "Preise: Hosted vs Self-Host",
     "RELATED_QR": "QR-Speisekarte",
     "RELATED_TABLE": "QR-Speisekarte und Tischbestellung",
-    "RELATED_KDS": "Küchen-Display-System"
+    "RELATED_KDS": "Küchen-Display-System",
+    "RELATED_GROUPS": "Restaurantgruppen"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Benutzerhandbuch wird geladen…",

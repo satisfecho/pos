@@ -2,7 +2,7 @@
 
 Short note for marketing / public surfaces of the Angular SPA (`front/`). Brand search tip: prefer **"Satisfecho POS"** / **"open-source restaurant POS"** (Spanish "satisfecho" is a common word and unrelated).
 
-Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507), [#700](https://github.com/satisfecho/pos/issues/700). Phase 2 epic [#512](https://github.com/satisfecho/pos/issues/512) (#513-#516): [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md).
+Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507), [#700](https://github.com/satisfecho/pos/issues/700), [#701](https://github.com/satisfecho/pos/issues/701). Phase 2 epic [#512](https://github.com/satisfecho/pos/issues/512) (#513-#516): [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md).
 
 Webmaster submission runbook (GSC / Bing / IndexNow / Brave): [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 
@@ -157,11 +157,24 @@ The homepage and `/features` link to those pages. Copy stays factual: staff can 
 
 This slice does **not** claim ranking success. Directory / Product Hunt / GSC / Bing submissions stay human work (checklist below and [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md)).
 
-## Remaining follow-ups (#502+ / #700)
+## Use-case pages (#701)
+
+Follow-up to #700. Crawlable `/features/:slug` pages for venue types, registered in the SEO registry, prerender, sitemap, homepage, and `/features`:
+
+| Use case | Crawlable URL |
+|----------|----------------|
+| Cafes | `/en/features/cafe` (also `/de/…`, `/es/…`) |
+| Full-service restaurants | `/en/features/restaurant` |
+| Food trucks | `/en/features/food-truck` |
+| Multi-location groups | `/en/features/multi-location` |
+
+Each page says what it does, who it is for, and how to start (`/register`, demo, or restaurant groups in Settings). Multi-location copy stays on shipped restaurant-group sharing ([0054-restaurant-groups.md](0054-restaurant-groups.md)); it does not claim a single HQ POS for every site. Food-truck copy keeps the same short-outage staff queue rule as #700.
+
+## Remaining follow-ups (#502+ / #700 / #701)
 
 - Locale-specific meta titles / descriptions / H1 / `html lang` / OG+Twitter for en|de|es - Phase 2 #514 (registry `localized` + SeoService).
 - Deeper intent landing pages only after reusing existing `/features/:slug` copy. #700 first slice did that for open-source, pricing, QR/table ordering, and KDS.
-- Use-case pages (cafe, full-service, food truck, multi-location) and extra buyer-guide pages, if still needed after this slice.
+- Extra buyer-guide pages (#702), if still needed after the use-case slice.
 - GitHub repository description/topics: optional operator edit when the token can change repo metadata.
 - Core Web Vitals measurement procedure + dated snapshot - [0117-seo-core-web-vitals.md](0117-seo-core-web-vitals.md) (#516); re-measure after major front deploys.
 - IndexNow / Search Console URL inspection - human operators only; full steps in [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).

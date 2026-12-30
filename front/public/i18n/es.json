@@ -288,7 +288,17 @@
     "INTENT_KDS": "Sistema de pantalla de cocina",
     "INTENT_KDS_DESC": "Tickets de cocina a pantalla completa filtrados a platos.",
     "INTENT_OFFLINE_NOTE": "El equipo puede encolar ventas en efectivo para llevar durante cortes breves. Satisfecho no es un TPV solo offline: pagos con tarjeta y facturas fiscales necesitan conexión.",
-    "FOOTER_OPEN_SOURCE": "TPV de código abierto"
+    "FOOTER_OPEN_SOURCE": "TPV de código abierto",
+    "USE_CASES_HEADING": "TPV para cafeterías, restaurantes, food trucks y grupos",
+    "USE_CASES_LEDE": "Elige el tipo de local que encaja con tu servicio. Cada página explica qué hace Satisfecho, para quién es y cómo empezar.",
+    "USE_CASE_CAFE": "Cafeterías",
+    "USE_CASE_CAFE_DESC": "Cartas QR, para llevar y tickets de cocina en barra.",
+    "USE_CASE_RESTAURANT": "Restaurantes de servicio completo",
+    "USE_CASE_RESTAURANT_DESC": "Mesas, reservas, pedidos en mesa y pantallas de cocina y barra.",
+    "USE_CASE_FOOD_TRUCK": "Food trucks",
+    "USE_CASE_FOOD_TRUCK_DESC": "Para llevar y pedidos QR desde una carta, con tickets de cocina.",
+    "USE_CASE_MULTI": "Varios locales",
+    "USE_CASE_MULTI_DESC": "Enlaza locales con grupos de restaurantes y un catálogo compartido opcional."
   },
   "PUBLIC_MENU": {
     "PAGE_TITLE": "Carta",
@@ -3580,7 +3590,21 @@
     "START_OPEN_SOURCE": "TPV de código abierto para restaurantes",
     "START_PRICING": "Precios: alojado frente a autohospedaje",
     "START_QR": "Carta QR y pedidos en mesa",
-    "START_KDS": "Sistema de pantalla de cocina"
+    "START_KDS": "Sistema de pantalla de cocina",
+    "CAT_USE_CASES": "Para quién es",
+    "FEAT_CAFE_TITLE": "Cafeterías",
+    "FEAT_CAFE_DESC": "Carta QR, para llevar y tickets de cocina para cafeterías.",
+    "FEAT_RESTAURANT_TITLE": "Restaurantes de servicio completo",
+    "FEAT_RESTAURANT_DESC": "Mesas, reservas, pedidos en mesa y pantallas de cocina y barra.",
+    "FEAT_FOOD_TRUCK_TITLE": "Food trucks",
+    "FEAT_FOOD_TRUCK_DESC": "Carta QR, recogida para llevar y tickets de cocina para un camión o puesto.",
+    "FEAT_MULTI_LOCATION_TITLE": "Varios locales",
+    "FEAT_MULTI_LOCATION_DESC": "Enlaza locales hermanos y comparte productos o clientes de forma opcional.",
+    "START_USE_CASES_HEADING": "Para quién es",
+    "START_CAFE": "TPV para cafeterías",
+    "START_RESTAURANT": "TPV para restaurantes de servicio completo",
+    "START_FOOD_TRUCK": "TPV para food trucks",
+    "START_MULTI_LOCATION": "TPV para varios locales"
   },
   "PRICING_PAGE": {
     "BADGE": "Precios hosted simples",
@@ -4181,6 +4205,46 @@
         "HOW_1": "Abre Mesas → plano y selecciona las mesas a unir.",
         "HOW_2": "Une mesas (solapar o Ctrl/⌘+clic y Unir).",
         "HOW_3": "Sienta al grupo y toma pedidos; desune cuando se vayan."
+      },
+      "cafe": {
+        "HERO_TITLE": "TPV para cafeterías",
+        "HERO_SUBTITLE": "Gestiona una cafetería con carta QR, pedidos para llevar y tickets de cocina. Los clientes ven la carta en el móvil; el equipo mantiene el servicio en barra.",
+        "BENEFIT_1": "Publica bebidas y platos una vez; cada carta QR y enlace público muestra los precios actuales.",
+        "BENEFIT_2": "Separa los tickets para llevar de las mesas si también tienes servicio en sala.",
+        "BENEFIT_3": "Envía los platos a la pantalla de cocina mientras la barra se ocupa de los clientes.",
+        "HOW_1": "Registra la cafetería y añade la carta en el editor de productos.",
+        "HOW_2": "Imprime un QR para la barra o las mesas y comparte un enlace de pedido para llevar.",
+        "HOW_3": "El equipo cobra en el TPV. Usa Satisfecho alojado o autohospedaje AGPLv3."
+      },
+      "restaurant": {
+        "HERO_TITLE": "TPV para restaurantes de servicio completo",
+        "HERO_SUBTITLE": "Servicio en sala con mesas, reservas, pedidos QR opcionales y pantallas de cocina y barra. Equipo, sala y clientes quedan en un solo TPV de restaurante.",
+        "BENEFIT_1": "Sienta grupos desde el plano, las reservas y la lista de espera.",
+        "BENEFIT_2": "Los clientes pueden pedir en mesa con QR o código; los tickets llegan a cocina y barra.",
+        "BENEFIT_3": "Divide la cuenta por importe, línea o sesión hasta que la mesa quede saldada.",
+        "HOW_1": "Regístrate, configura mesas y horario, y publica la carta.",
+        "HOW_2": "Comparte enlaces de reserva y QR de mesa con los clientes.",
+        "HOW_3": "El equipo gestiona pedidos, tickets de cocina y pagos desde la app."
+      },
+      "food-truck": {
+        "HERO_TITLE": "TPV para food trucks",
+        "HERO_SUBTITLE": "Toma pedidos para recoger con carta QR, flujo para llevar y tickets de cocina. El equipo puede encolar ventas en efectivo durante cortes breves; el pago con tarjeta y las facturas fiscales siguen necesitando conexión.",
+        "BENEFIT_1": "Una carta para la ventanilla, la vista QR y la recogida para llevar.",
+        "BENEFIT_2": "La pantalla de cocina mantiene al equipo en los tickets actuales.",
+        "BENEFIT_3": "Cortes breves de Wi-Fi o servidor pueden encolar ventas en efectivo para llevar. No es un TPV solo offline.",
+        "HOW_1": "Registra el camión como restaurante y publica la carta.",
+        "HOW_2": "Pon un QR en la ventanilla o comparte la carta pública y el enlace para llevar.",
+        "HOW_3": "El equipo cierra pedidos en el TPV y sincroniza las ventas en efectivo encoladas cuando vuelve la conexión."
+      },
+      "multi-location": {
+        "HERO_TITLE": "TPV para varios locales",
+        "HERO_SUBTITLE": "Enlaza locales hermanos con grupos de restaurantes. Cada local conserva sus pedidos, equipo y ajustes; puedes compartir productos o clientes de facturación de forma opcional.",
+        "BENEFIT_1": "Cada local sigue siendo un restaurante aparte con su plano, equipo y tickets.",
+        "BENEFIT_2": "El catálogo compartido opcional reduce el mantenimiento duplicado de la carta.",
+        "BENEFIT_3": "Los clientes compartidos opcionales ayudan a la fidelización en el mismo grupo.",
+        "HOW_1": "Crea el restaurante del primer local e invita al equipo como siempre.",
+        "HOW_2": "En Ajustes, crea un grupo de restaurantes y comparte el código de unión con otros locales.",
+        "HOW_3": "El titular de cada local se une y elige si comparte productos, clientes o ambos."
       }
     },
     "RELATED_TITLE": "Relacionado",
@@ -4188,7 +4252,8 @@
     "RELATED_PRICING": "Precios: alojado frente a autohospedaje",
     "RELATED_QR": "Carta QR",
     "RELATED_TABLE": "Carta QR y pedidos en mesa",
-    "RELATED_KDS": "Sistema de pantalla de cocina"
+    "RELATED_KDS": "Sistema de pantalla de cocina",
+    "RELATED_GROUPS": "Grupos de restaurantes"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Cargando el manual de usuario…",

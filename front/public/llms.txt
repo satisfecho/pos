@@ -11,6 +11,10 @@ Satisfecho is a multi-tenant point-of-sale system for restaurants: QR menus, tab
 - QR menu: https://satisfecho.de/en/features/qr-menu
 - QR menu and table ordering: https://satisfecho.de/en/features/table-ordering
 - Kitchen display system: https://satisfecho.de/en/features/kitchen-display
+- POS for cafes: https://satisfecho.de/en/features/cafe
+- POS for full-service restaurants: https://satisfecho.de/en/features/restaurant
+- POS for food trucks: https://satisfecho.de/en/features/food-truck
+- Multi-location restaurant POS: https://satisfecho.de/en/features/multi-location
 - Features: https://satisfecho.de/en/features
 - Hosted vs self-host pricing: https://satisfecho.de/en/pricing
 - News: https://satisfecho.de/en/news
@@ -31,6 +35,7 @@ Satisfecho is a multi-tenant point-of-sale system for restaurants: QR menus, tab
 - Kitchen display system (KDS) and bar display
 - Open-source self-host under AGPLv3, or hosted Satisfecho
 - Staff offline-capable client for short outages only (not an offline-only POS; no offline card capture or fiscal numbering)
+- Use-case pages for cafes, full-service restaurants, food trucks, and multi-location groups
 - Staff shifts, products, tables, inventory, reports
 - Online payments (hosted plans); self-host keeps your data
 - Provider / courier / customer / platform portals where enabled

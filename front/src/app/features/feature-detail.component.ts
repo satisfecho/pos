@@ -107,6 +107,9 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
               @if (feature.slug !== 'kitchen-display') {
                 <li><a [routerLink]="'/features/kitchen-display' | mktLink">{{ 'FEATURE_DETAIL.RELATED_KDS' | translate }}</a></li>
               }
+              @if (feature.slug === 'multi-location') {
+                <li><a [routerLink]="'/features/restaurant-groups' | mktLink">{{ 'FEATURE_DETAIL.RELATED_GROUPS' | translate }}</a></li>
+              }
             </ul>
           </nav>
 

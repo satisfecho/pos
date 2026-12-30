@@ -434,6 +434,114 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/news/2026-12-05-500-improvements-in-2026"/>
   </url>
   <url>
+    <loc>https://satisfecho.de/en/features/cafe</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/cafe"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/cafe</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/cafe"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/cafe</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/cafe"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/cafe"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/restaurant</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/restaurant"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/restaurant</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/restaurant"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/restaurant</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/restaurant"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/food-truck</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/food-truck"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/food-truck</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/food-truck"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/food-truck</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/food-truck"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/food-truck"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/multi-location</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/multi-location"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/multi-location</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/multi-location"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/multi-location</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/multi-location"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/multi-location"/>
+  </url>
+  <url>
     <loc>https://satisfecho.de/en/features/qr-menu</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

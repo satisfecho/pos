@@ -288,7 +288,17 @@
     "INTENT_KDS": "Kitchen display system",
     "INTENT_KDS_DESC": "Full-screen kitchen tickets filtered to food items.",
     "INTENT_OFFLINE_NOTE": "Staff can queue cash take-away sales during short outages. Satisfecho is not an offline-only POS: card payments and fiscal invoices need a connection.",
-    "FOOTER_OPEN_SOURCE": "Open-source POS"
+    "FOOTER_OPEN_SOURCE": "Open-source POS",
+    "USE_CASES_HEADING": "POS for cafes, restaurants, food trucks, and groups",
+    "USE_CASES_LEDE": "Pick the venue type that matches how you serve. Each page explains what Satisfecho does, who it is for, and how to start.",
+    "USE_CASE_CAFE": "Cafes",
+    "USE_CASE_CAFE_DESC": "QR menus, take-away, and kitchen tickets for counter service.",
+    "USE_CASE_RESTAURANT": "Full-service restaurants",
+    "USE_CASE_RESTAURANT_DESC": "Tables, reservations, table ordering, kitchen and bar displays.",
+    "USE_CASE_FOOD_TRUCK": "Food trucks",
+    "USE_CASE_FOOD_TRUCK_DESC": "Take-away and QR ordering from one menu, with kitchen tickets.",
+    "USE_CASE_MULTI": "Multi-location",
+    "USE_CASE_MULTI_DESC": "Link locations with restaurant groups and an optional shared catalog."
   },
   "FEATURES_PAGE": {
     "BADGE": "पूरी सुविधा सूची",
@@ -369,7 +379,21 @@
     "START_OPEN_SOURCE": "Open-source restaurant POS",
     "START_PRICING": "Hosted vs self-host pricing",
     "START_QR": "QR menu and table ordering",
-    "START_KDS": "Kitchen display system"
+    "START_KDS": "Kitchen display system",
+    "CAT_USE_CASES": "Who it is for",
+    "FEAT_CAFE_TITLE": "Cafes",
+    "FEAT_CAFE_DESC": "QR menu, take-away, and kitchen tickets for cafes and coffee shops.",
+    "FEAT_RESTAURANT_TITLE": "Full-service restaurants",
+    "FEAT_RESTAURANT_DESC": "Tables, reservations, table ordering, and kitchen and bar displays.",
+    "FEAT_FOOD_TRUCK_TITLE": "Food trucks",
+    "FEAT_FOOD_TRUCK_DESC": "QR menu, take-away collection, and kitchen tickets for a truck or stall.",
+    "FEAT_MULTI_LOCATION_TITLE": "Multi-location",
+    "FEAT_MULTI_LOCATION_DESC": "Link sister locations and optionally share products or customers.",
+    "START_USE_CASES_HEADING": "Who it is for",
+    "START_CAFE": "POS for cafes",
+    "START_RESTAURANT": "POS for full-service restaurants",
+    "START_FOOD_TRUCK": "POS for food trucks",
+    "START_MULTI_LOCATION": "Multi-location restaurant POS"
   },
   "PRICING_PAGE": {
     "BADGE": "सरल होस्टेड मूल्य",
@@ -4181,6 +4205,46 @@
         "HOW_1": "Open Tables → canvas and select the tables to merge.",
         "HOW_2": "Join tables (drag-overlap or Ctrl/⌘+click then Join).",
         "HOW_3": "Seat the party and take orders as usual; unjoin when the group leaves."
+      },
+      "cafe": {
+        "HERO_TITLE": "POS for cafes",
+        "HERO_SUBTITLE": "Run a cafe or coffee shop with a QR menu, take-away orders, and kitchen tickets. Guests browse from their phone; staff keep service moving at the counter.",
+        "BENEFIT_1": "Publish drinks and food once; every QR menu and public link shows the current prices.",
+        "BENEFIT_2": "Keep take-away tickets separate from any dine-in tables you also run.",
+        "BENEFIT_3": "Send food items to the kitchen display while the counter stays focused on guests.",
+        "HOW_1": "Register your cafe and add the menu in the product editor.",
+        "HOW_2": "Print a QR for the counter or tables, and share a take-away ordering link.",
+        "HOW_3": "Staff take payments in the POS. Use hosted Satisfecho or AGPLv3 self-host."
+      },
+      "restaurant": {
+        "HERO_TITLE": "POS for full-service restaurants",
+        "HERO_SUBTITLE": "Run dine-in service with tables, reservations, optional QR ordering, and kitchen and bar displays. Staff, floor, and guest flows stay in one restaurant POS.",
+        "BENEFIT_1": "Seat parties from the floor plan, reservations, and waiting list.",
+        "BENEFIT_2": "Guests can order from the table by QR or table code; tickets reach kitchen and bar.",
+        "BENEFIT_3": "Split a check by amount, line, or guest session until the table is settled.",
+        "HOW_1": "Register, set tables and opening hours, and publish the menu.",
+        "HOW_2": "Share booking and table QR links with guests.",
+        "HOW_3": "Staff run orders, kitchen tickets, and payments from the staff app."
+      },
+      "food-truck": {
+        "HERO_TITLE": "POS for food trucks",
+        "HERO_SUBTITLE": "Take orders for collection with a QR menu, take-away flow, and kitchen tickets. Staff can queue cash take-away sales during short outages; card payments and fiscal invoices still need a connection.",
+        "BENEFIT_1": "One menu for the window, QR browse, and take-away collection.",
+        "BENEFIT_2": "Kitchen display keeps the truck crew on the current tickets.",
+        "BENEFIT_3": "Short Wi-Fi or server blips can queue cash take-away sales. This is not an offline-only POS.",
+        "HOW_1": "Register the truck as a restaurant and publish the menu.",
+        "HOW_2": "Put a QR at the window or share the public menu and take-away link.",
+        "HOW_3": "Staff complete orders in the POS and sync any queued cash sales when the connection returns."
+      },
+      "multi-location": {
+        "HERO_TITLE": "Multi-location restaurant POS",
+        "HERO_SUBTITLE": "Link sister locations with restaurant groups. Each site keeps its own orders, staff, and settings; you can optionally share products or billing customers.",
+        "BENEFIT_1": "Each location stays a separate restaurant with its own floor, staff, and tickets.",
+        "BENEFIT_2": "Optional shared catalog reduces duplicate menu maintenance across sites.",
+        "BENEFIT_3": "Optional shared customers help loyalty across venues in the same group.",
+        "HOW_1": "Create a restaurant for the first location and invite staff as usual.",
+        "HOW_2": "In Settings, create a restaurant group and share the join code with other locations.",
+        "HOW_3": "Each location owner joins the group and chooses whether to share products, customers, or both."
       }
     },
     "RELATED_TITLE": "Related",
@@ -4188,7 +4252,8 @@
     "RELATED_PRICING": "Hosted vs self-host pricing",
     "RELATED_QR": "QR menu",
     "RELATED_TABLE": "QR menu and table ordering",
-    "RELATED_KDS": "Kitchen display system"
+    "RELATED_KDS": "Kitchen display system",
+    "RELATED_GROUPS": "Restaurant groups"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "उपयोगकर्ता मैनुअल लोड हो रहा है…",

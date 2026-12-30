@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.170] - 2026-12-30
+
+### Added
+
+- **Public use-case pages for cafes, restaurants, food trucks, and groups (#701):** The homepage and `/features` now link to crawlable pages for cafe POS, full-service restaurant POS, food truck POS, and multi-location restaurant groups. Each page says what the product does, who it is for, and how to start.
+
 ## [2.3.169] - 2026-12-30
 
 ### Changed

@@ -56,6 +56,15 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
             <li><a [routerLink]="'/features/kitchen-display' | mktLink" data-testid="features-start-kds">{{ 'FEATURES_PAGE.START_KDS' | translate }}</a></li>
           </ul>
         </nav>
+        <nav class="features-start" aria-label="{{ 'FEATURES_PAGE.START_USE_CASES_HEADING' | translate }}">
+          <p class="features-start__label">{{ 'FEATURES_PAGE.START_USE_CASES_HEADING' | translate }}</p>
+          <ul class="features-start__list">
+            <li><a [routerLink]="'/features/cafe' | mktLink" data-testid="features-start-cafe">{{ 'FEATURES_PAGE.START_CAFE' | translate }}</a></li>
+            <li><a [routerLink]="'/features/restaurant' | mktLink" data-testid="features-start-restaurant">{{ 'FEATURES_PAGE.START_RESTAURANT' | translate }}</a></li>
+            <li><a [routerLink]="'/features/food-truck' | mktLink" data-testid="features-start-food-truck">{{ 'FEATURES_PAGE.START_FOOD_TRUCK' | translate }}</a></li>
+            <li><a [routerLink]="'/features/multi-location' | mktLink" data-testid="features-start-multi-location">{{ 'FEATURES_PAGE.START_MULTI_LOCATION' | translate }}</a></li>
+          </ul>
+        </nav>
       </header>
 
       <main class="features-main">

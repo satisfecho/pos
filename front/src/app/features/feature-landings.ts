@@ -33,6 +33,36 @@ const item = (
 /** Detail copy lives under FEATURE_DETAIL.ITEMS.<slug> in i18n files. */
 export const FEATURE_CATEGORIES: FeatureCategory[] = [
   {
+    id: 'use-cases',
+    titleKey: 'FEATURES_PAGE.CAT_USE_CASES',
+    items: [
+      item(
+        'cafe',
+        'CAFE',
+        'POS for cafes — Satisfecho',
+        'Cafe POS with a QR menu, take-away orders, and kitchen tickets. Guests browse from their phone; staff keep counter service moving.',
+      ),
+      item(
+        'restaurant',
+        'RESTAURANT',
+        'POS for full-service restaurants — Satisfecho',
+        'Full-service restaurant POS with tables, reservations, table ordering, kitchen and bar displays, and split bills.',
+      ),
+      item(
+        'food-truck',
+        'FOOD_TRUCK',
+        'POS for food trucks — Satisfecho',
+        'Food truck POS with a QR menu, take-away collection, and kitchen tickets. Staff can queue cash sales during short outages.',
+      ),
+      item(
+        'multi-location',
+        'MULTI_LOCATION',
+        'Multi-location restaurant POS — Satisfecho',
+        'Link sister locations with restaurant groups. Each site keeps its own orders and staff; optionally share products or customers.',
+      ),
+    ],
+  },
+  {
     id: 'guest',
     titleKey: 'FEATURES_PAGE.CAT_GUEST',
     items: [
