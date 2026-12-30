@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Res
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel as _BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from . import feature_digest as feature_digest_svc
@@ -149,7 +150,15 @@ async def register(
         email_verified=False,
     )
     session.add(user)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError:
+        # Concurrent signup with the same mailbox: unique user.email. Roll back the
+        # tenant insert from this request so a retry cannot leave a second restaurant.
+        session.rollback()
+        raise HTTPException(
+            status_code=400, detail=api_error_payload("email_already_registered", lang)
+        )
     session.refresh(tenant)
     session.refresh(user)
 

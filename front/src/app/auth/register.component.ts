@@ -868,7 +868,7 @@ export class RegisterComponent implements OnInit {
   }
 
   submitAccount(): void {
-    if (!this.accountForm.valid) return;
+    if (this.loading() || !this.accountForm.valid) return;
     this.error.set('');
     this.emailAlreadyRegistered.set(false);
     this.loading.set(true);
@@ -898,6 +898,7 @@ export class RegisterComponent implements OnInit {
   }
 
   async submitAccountWithPasskey(): Promise<void> {
+    if (this.loading()) return;
     if (!this.canSubmitPasskeySignup()) {
       this.accountForm.markAllAsTouched();
       return;

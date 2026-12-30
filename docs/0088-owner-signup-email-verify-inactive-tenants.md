@@ -12,6 +12,10 @@ Public restaurant signup (`POST /register` and passkey owner signup) requires a 
 
 Signup validates the optional phone **before** inserting a tenant, and writes the tenant plus owner in one commit. A rejected phone or email must not leave a restaurant with no owner account (platform **No owner email**).
 
+## Same restaurant name, unique owner mailbox (#699)
+
+`Tenant.name` is indexed, not unique. Two restaurants may share a public display name. Owner identity is the mailbox: `User.email` is unique. A second `POST /register` with an email that already has an account returns **400** `email_already_registered` and does not insert another tenant. A retry with a **different** email and the same restaurant name creates a new tenant. Concurrent requests for the same new email roll back the losing insert (unique constraint) and also return `email_already_registered`. The `/register` submit path ignores a second click while a request is in flight.
+
 ## Email verification at signup
 
 1. `POST /register` creates the tenant + owner with `email_verified=false`, stores a **SHA-256** hash of a random **six-digit** code, and emails the code (global SMTP). The verification email also states that verifying subscribes the owner to Satisfecho's **monthly feature digest** (unsubscribe anytime).

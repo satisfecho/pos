@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.168] - 2026-12-29
+
+### Fixed
+
+- **Signup ignores a second submit while creating an account (#699):** On `/register`, a second click or passkey tap while signup is in flight is ignored. A concurrent signup with the same mailbox rolls back and reports that the email is already registered, so one owner account cannot leave a second restaurant behind. Two restaurants may still share a display name; the platform **All tenants** list already shows **Id**, **Created**, and **Owner** so operators can tell those rows apart.
+
 ## [2.3.167] - 2026-12-28
 
 ### Fixed
