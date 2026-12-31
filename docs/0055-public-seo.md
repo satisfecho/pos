@@ -2,7 +2,7 @@
 
 Short note for marketing / public surfaces of the Angular SPA (`front/`). Brand search tip: prefer **"Satisfecho POS"** / **"open-source restaurant POS"** (Spanish "satisfecho" is a common word and unrelated).
 
-Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507). Phase 2 epic [#512](https://github.com/satisfecho/pos/issues/512) (#513-#516): [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md).
+Related issues: [#307](https://github.com/satisfecho/pos/issues/307), [#501](https://github.com/satisfecho/pos/issues/501), [#502](https://github.com/satisfecho/pos/issues/502), [#504](https://github.com/satisfecho/pos/issues/504), [#505](https://github.com/satisfecho/pos/issues/505), [#507](https://github.com/satisfecho/pos/issues/507), [#700](https://github.com/satisfecho/pos/issues/700), [#701](https://github.com/satisfecho/pos/issues/701), [#702](https://github.com/satisfecho/pos/issues/702), [#704](https://github.com/satisfecho/pos/issues/704), [#705](https://github.com/satisfecho/pos/issues/705). Phase 2 epic [#512](https://github.com/satisfecho/pos/issues/512) (#513-#516): [0114-seo-phase2-issues.md](0114-seo-phase2-issues.md).
 
 Webmaster submission runbook (GSC / Bing / IndexNow / Brave): [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 
@@ -141,10 +141,54 @@ Older empty-shell / generic-title reports match the **pre-prerender** baseline i
 
 In-repo fix for deploy regressions is the acceptance gate above; GSC URL Inspection remains the human check for Google's view ([0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md)).
 
-## Remaining follow-ups (#502+)
+## Category intent (#700, first slice)
+
+Brand search for **Satisfecho POS** already works. Generic category intent (open-source restaurant POS, self-host, QR menu and table ordering, kitchen display) reuses existing marketing routes instead of a second site:
+
+| Intent | Crawlable URL |
+|--------|----------------|
+| Open-source restaurant POS / AGPLv3 self-host | `/en/features/open-source` (also `/de/…`, `/es/…`) |
+| Hosted vs self-host | `/en/pricing` |
+| QR menu | `/en/features/qr-menu` |
+| QR menu and table ordering | `/en/features/table-ordering` |
+| Kitchen display system (KDS) | `/en/features/kitchen-display` |
+
+The homepage and `/features` link to those pages. Copy stays factual: staff can queue cash take-away sales during short outages ([0063-offline-capable-client.md](0063-offline-capable-client.md)); do **not** market Satisfecho as offline-first or offline-only. Comparison pages must not name other products.
+
+This slice does **not** claim ranking success. Directory / Product Hunt / GSC / Bing submissions stay human work (checklist below and [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md)).
+
+## Use-case pages (#701)
+
+Follow-up to #700. Crawlable `/features/:slug` pages for venue types, registered in the SEO registry, prerender, sitemap, homepage, and `/features`:
+
+| Use case | Crawlable URL |
+|----------|----------------|
+| Cafes | `/en/features/cafe` (also `/de/…`, `/es/…`) |
+| Full-service restaurants | `/en/features/restaurant` |
+| Food trucks | `/en/features/food-truck` |
+| Multi-location groups | `/en/features/multi-location` |
+
+Each page says what it does, who it is for, and how to start (`/register`, demo, or restaurant groups in Settings). Multi-location copy stays on shipped restaurant-group sharing ([0054-restaurant-groups.md](0054-restaurant-groups.md)); it does not claim a single HQ POS for every site. Food-truck copy keeps the same short-outage staff queue rule as #700.
+
+## Buyer-guide pages (#702)
+
+Follow-up to #700 and #701. Crawlable `/features/:slug` decision pages, registered in the SEO registry, prerender, sitemap, homepage, `/features`, and `/pricing`:
+
+| Buyer question | Crawlable URL |
+|----------------|----------------|
+| When to choose a self-hosted POS | `/en/features/self-hosted-pos` (also `/de/…`, `/es/…`) |
+| What to look for in a free restaurant POS | `/en/features/free-restaurant-pos` |
+| Offline vs cloud restaurant POS | `/en/features/offline-vs-cloud-pos` |
+| AGPLv3 self-hosting considerations | `/en/features/agplv3-self-host` |
+
+Copy stays factual: AGPLv3 self-host with no Satisfecho license fee; hosted QR menu can start free while full POS uses hosted trial/paid plans or self-host; staff cash queue for short outages only ([0063-offline-capable-client.md](0063-offline-capable-client.md)). Pages must not name other products and do not claim ranking success. AGPLv3 notes are product guidance, not legal advice.
+
+## Remaining follow-ups (#502+ / #700 / #701 / #702)
 
 - Locale-specific meta titles / descriptions / H1 / `html lang` / OG+Twitter for en|de|es - Phase 2 #514 (registry `localized` + SeoService).
-- Deeper intent landing pages only after reusing existing `/features/:slug` copy.
+- Deeper intent landing pages only after reusing existing `/features/:slug` copy. #700 first slice did that for open-source, pricing, QR/table ordering, and KDS.
+- Extra UI locales (`ca`, `fr`, `bg`, `zh-CN`, `hi`, `ur`, `ja`, and `ar`) carry translations for the #700-#702 marketing keys (#704, #705). Crawlable marketing URLs remain `/{en|de|es}/…`; other languages apply in place from the language picker.
+- GitHub repository description/topics: optional operator edit when the token can change repo metadata.
 - Core Web Vitals measurement procedure + dated snapshot - [0117-seo-core-web-vitals.md](0117-seo-core-web-vitals.md) (#516); re-measure after major front deploys.
 - IndexNow / Search Console URL inspection - human operators only; full steps in [0110-seo-webmaster-submission-runbook.md](0110-seo-webmaster-submission-runbook.md).
 

@@ -33,19 +33,79 @@ const item = (
 /** Detail copy lives under FEATURE_DETAIL.ITEMS.<slug> in i18n files. */
 export const FEATURE_CATEGORIES: FeatureCategory[] = [
   {
+    id: 'use-cases',
+    titleKey: 'FEATURES_PAGE.CAT_USE_CASES',
+    items: [
+      item(
+        'cafe',
+        'CAFE',
+        'POS for cafes — Satisfecho',
+        'Cafe POS with a QR menu, take-away orders, and kitchen tickets. Guests browse from their phone; staff keep counter service moving.',
+      ),
+      item(
+        'restaurant',
+        'RESTAURANT',
+        'POS for full-service restaurants — Satisfecho',
+        'Full-service restaurant POS with tables, reservations, table ordering, kitchen and bar displays, and split bills.',
+      ),
+      item(
+        'food-truck',
+        'FOOD_TRUCK',
+        'POS for food trucks — Satisfecho',
+        'Food truck POS with a QR menu, take-away collection, and kitchen tickets. Staff can queue cash sales during short outages.',
+      ),
+      item(
+        'multi-location',
+        'MULTI_LOCATION',
+        'Multi-location restaurant POS — Satisfecho',
+        'Link sister locations with restaurant groups. Each site keeps its own orders and staff; optionally share products or customers.',
+      ),
+    ],
+  },
+  {
+    id: 'buyer-guides',
+    titleKey: 'FEATURES_PAGE.CAT_BUYER_GUIDES',
+    items: [
+      item(
+        'self-hosted-pos',
+        'SELF_HOSTED_POS',
+        'When to choose a self-hosted POS — Satisfecho',
+        'Choose AGPLv3 self-host when you want to run Satisfecho POS on your own server, inspect the code, and keep restaurant data on infrastructure you control.',
+      ),
+      item(
+        'free-restaurant-pos',
+        'FREE_RESTAURANT_POS',
+        'What to look for in a free restaurant POS — Satisfecho',
+        'A free starting point should say what is free, what is paid, and who runs the servers. Satisfecho QR menu can start free; full POS is hosted paid or AGPLv3 self-host.',
+      ),
+      item(
+        'offline-vs-cloud-pos',
+        'OFFLINE_VS_CLOUD_POS',
+        'Offline vs cloud restaurant POS — Satisfecho',
+        'Satisfecho is a connected restaurant POS. Staff can queue cash take-away sales during short outages. It is not an offline-only POS.',
+      ),
+      item(
+        'agplv3-self-host',
+        'AGPLV3_SELF_HOST',
+        'AGPLv3 self-hosting considerations — Satisfecho',
+        'Self-host Satisfecho POS under AGPLv3: inspect and modify the source, run it on your servers, and offer corresponding source if you run a modified network service.',
+      ),
+    ],
+  },
+  {
     id: 'guest',
     titleKey: 'FEATURES_PAGE.CAT_GUEST',
     items: [
       item(
         'qr-menu',
         'QR_MENU',
-        'QR digital menu — Satisfecho',
-        'Mobile QR menus for restaurants — no app install. Guests scan, browse dishes, and order from their phone.',
+        'QR menu for restaurants — Satisfecho',
+        'Mobile QR menus for restaurants — no app install. Guests scan, browse dishes, and can continue to table ordering from their phone.',
       ),
       item(
         'table-ordering',
         'TABLE_ORDER',
-        'Table ordering — Satisfecho',
+        'QR menu and table ordering — Satisfecho',
         'Let guests order from their table with a QR or table code. Orders go straight to kitchen and bar displays.',
       ),
       item(
@@ -105,8 +165,8 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       item(
         'kitchen-display',
         'KITCHEN',
-        'Kitchen display — Satisfecho',
-        'Full-screen kitchen view filtered to main courses and food items — clear tickets, faster service.',
+        'Kitchen display system — Satisfecho',
+        'Restaurant kitchen display system (KDS): full-screen tickets filtered to food items for faster service.',
       ),
       item(
         'bar-display',
@@ -249,8 +309,8 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
       item(
         'open-source',
         'OPEN_SOURCE',
-        'Open source — Satisfecho',
-        'Self-host or run in the cloud — inspect, extend, and avoid vendor lock-in under AGPLv3.',
+        'Open-source restaurant POS — Satisfecho',
+        'Self-host Satisfecho POS under AGPLv3 with no license fee, or use hosted Satisfecho. Inspect the code and keep your restaurant data.',
       ),
     ],
   },

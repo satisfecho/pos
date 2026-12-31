@@ -139,40 +139,146 @@ const HERO_SRCSET_JPG =
         </div>
         <ul class="landing-feature-grid" aria-label="{{ 'LANDING.VALUES_LABEL' | translate }}">
           <li class="landing-feature-card">
-            <span class="landing-feature-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-            </span>
-            <h3 class="landing-feature-card__title">{{ 'LANDING.VALUE_BOOKING' | translate }}</h3>
-            <p class="landing-feature-card__text">{{ 'LANDING.VALUE_BOOKING_DESC' | translate }}</p>
+            <a [routerLink]="'/features/reservations' | mktLink" class="landing-feature-card__link">
+              <span class="landing-feature-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+              <h3 class="landing-feature-card__title">{{ 'LANDING.VALUE_BOOKING' | translate }}</h3>
+              <p class="landing-feature-card__text">{{ 'LANDING.VALUE_BOOKING_DESC' | translate }}</p>
+            </a>
           </li>
           <li class="landing-feature-card">
-            <span class="landing-feature-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-                <path d="M14 14h7v7h-7z" />
-              </svg>
-            </span>
-            <h3 class="landing-feature-card__title">{{ 'LANDING.VALUE_DINE_IN' | translate }}</h3>
-            <p class="landing-feature-card__text">{{ 'LANDING.VALUE_DINE_IN_DESC' | translate }}</p>
+            <a [routerLink]="'/features/table-ordering' | mktLink" class="landing-feature-card__link">
+              <span class="landing-feature-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                  <path d="M14 14h7v7h-7z" />
+                </svg>
+              </span>
+              <h3 class="landing-feature-card__title">{{ 'LANDING.VALUE_DINE_IN' | translate }}</h3>
+              <p class="landing-feature-card__text">{{ 'LANDING.VALUE_DINE_IN_DESC' | translate }}</p>
+            </a>
           </li>
           <li class="landing-feature-card">
-            <span class="landing-feature-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </span>
-            <h3 class="landing-feature-card__title">{{ 'LANDING.VALUE_STAFF' | translate }}</h3>
-            <p class="landing-feature-card__text">{{ 'LANDING.VALUE_STAFF_DESC' | translate }}</p>
+            <a [routerLink]="'/features/kitchen-display' | mktLink" class="landing-feature-card__link">
+              <span class="landing-feature-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+              <h3 class="landing-feature-card__title">{{ 'LANDING.VALUE_STAFF' | translate }}</h3>
+              <p class="landing-feature-card__text">{{ 'LANDING.VALUE_STAFF_DESC' | translate }}</p>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section id="discover" class="landing-intent" aria-labelledby="landing-intent-heading">
+        <h2 id="landing-intent-heading" class="landing-section-title">
+          {{ 'LANDING.INTENT_HEADING' | translate }}
+        </h2>
+        <p class="landing-intent__lede">{{ 'LANDING.INTENT_LEDE' | translate }}</p>
+        <ul class="landing-intent-grid">
+          <li>
+            <a [routerLink]="'/features/open-source' | mktLink" class="landing-intent-card" data-testid="landing-intent-open-source">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.INTENT_OPEN_SOURCE' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.INTENT_OPEN_SOURCE_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/pricing' | mktLink" class="landing-intent-card" data-testid="landing-intent-pricing">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.INTENT_HOSTED' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.INTENT_HOSTED_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/table-ordering' | mktLink" class="landing-intent-card" data-testid="landing-intent-qr">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.INTENT_QR' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.INTENT_QR_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/kitchen-display' | mktLink" class="landing-intent-card" data-testid="landing-intent-kds">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.INTENT_KDS' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.INTENT_KDS_DESC' | translate }}</p>
+            </a>
+          </li>
+        </ul>
+        <p class="landing-intent__note">{{ 'LANDING.INTENT_OFFLINE_NOTE' | translate }}</p>
+      </section>
+
+      <section id="use-cases" class="landing-intent" aria-labelledby="landing-use-cases-heading">
+        <h2 id="landing-use-cases-heading" class="landing-section-title">
+          {{ 'LANDING.USE_CASES_HEADING' | translate }}
+        </h2>
+        <p class="landing-intent__lede">{{ 'LANDING.USE_CASES_LEDE' | translate }}</p>
+        <ul class="landing-intent-grid">
+          <li>
+            <a [routerLink]="'/features/cafe' | mktLink" class="landing-intent-card" data-testid="landing-use-case-cafe">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_CAFE' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_CAFE_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/restaurant' | mktLink" class="landing-intent-card" data-testid="landing-use-case-restaurant">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_RESTAURANT' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_RESTAURANT_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/food-truck' | mktLink" class="landing-intent-card" data-testid="landing-use-case-food-truck">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_FOOD_TRUCK' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_FOOD_TRUCK_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/multi-location' | mktLink" class="landing-intent-card" data-testid="landing-use-case-multi-location">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.USE_CASE_MULTI' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.USE_CASE_MULTI_DESC' | translate }}</p>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section id="buyer-guides" class="landing-intent" aria-labelledby="landing-buyer-guides-heading">
+        <h2 id="landing-buyer-guides-heading" class="landing-section-title">
+          {{ 'LANDING.BUYER_GUIDES_HEADING' | translate }}
+        </h2>
+        <p class="landing-intent__lede">{{ 'LANDING.BUYER_GUIDES_LEDE' | translate }}</p>
+        <ul class="landing-intent-grid">
+          <li>
+            <a [routerLink]="'/features/self-hosted-pos' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-self-hosted">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_SELF_HOST' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_SELF_HOST_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/free-restaurant-pos' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-free">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_FREE' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_FREE_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/offline-vs-cloud-pos' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-offline">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_OFFLINE' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_OFFLINE_DESC' | translate }}</p>
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="'/features/agplv3-self-host' | mktLink" class="landing-intent-card" data-testid="landing-buyer-guide-agpl">
+              <h3 class="landing-intent-card__title">{{ 'LANDING.BUYER_GUIDE_AGPL' | translate }}</h3>
+              <p class="landing-intent-card__text">{{ 'LANDING.BUYER_GUIDE_AGPL_DESC' | translate }}</p>
+            </a>
           </li>
         </ul>
       </section>
@@ -709,11 +815,97 @@ const HERO_SRCSET_JPG =
     }
 
     .landing-feature-card {
-      padding: var(--space-5);
+      padding: 0;
       border-radius: 20px;
       background: var(--landing-surface);
       border: 1px solid var(--landing-border);
       backdrop-filter: blur(12px);
+    }
+
+    .landing-feature-card__link {
+      display: block;
+      padding: var(--space-5);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .landing-feature-card:hover {
+      border-color: rgba(255, 107, 71, 0.35);
+    }
+
+    .landing-intent {
+      position: relative;
+      z-index: 2;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 var(--space-5) var(--space-8);
+    }
+
+    .landing-intent__lede {
+      margin: calc(var(--space-6) * -1) auto var(--space-6);
+      max-width: 40rem;
+      text-align: center;
+      color: var(--landing-muted);
+      line-height: 1.55;
+    }
+
+    .landing-intent-grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 768px) {
+      .landing-intent-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .landing-intent-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .landing-intent-card {
+      display: block;
+      height: 100%;
+      padding: var(--space-5);
+      border-radius: 20px;
+      background: var(--landing-surface);
+      border: 1px solid var(--landing-border);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .landing-intent-card:hover {
+      border-color: rgba(255, 107, 71, 0.35);
+    }
+
+    .landing-intent-card__title {
+      margin: 0 0 var(--space-2);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--landing-text);
+    }
+
+    .landing-intent-card__text {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--landing-muted);
+    }
+
+    .landing-intent__note {
+      margin: var(--space-5) auto 0;
+      max-width: 44rem;
+      text-align: center;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--landing-muted);
     }
 
     .landing-feature-card__icon {

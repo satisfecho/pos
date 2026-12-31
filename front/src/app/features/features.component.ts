@@ -47,6 +47,33 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
         <h1 class="features-hero__title">{{ 'FEATURES_PAGE.TITLE' | translate }}</h1>
         <p class="features-hero__subtitle">{{ 'FEATURES_PAGE.SUBTITLE' | translate }}</p>
         <a [routerLink]="'/register' | mktLink" class="features-btn features-btn--primary">{{ 'LANDING.CTA_CREATE_QR_MENU' | translate }}</a>
+        <nav class="features-start" aria-label="{{ 'FEATURES_PAGE.START_HEADING' | translate }}">
+          <p class="features-start__label">{{ 'FEATURES_PAGE.START_HEADING' | translate }}</p>
+          <ul class="features-start__list">
+            <li><a [routerLink]="'/features/open-source' | mktLink" data-testid="features-start-open-source">{{ 'FEATURES_PAGE.START_OPEN_SOURCE' | translate }}</a></li>
+            <li><a [routerLink]="'/pricing' | mktLink" data-testid="features-start-pricing">{{ 'FEATURES_PAGE.START_PRICING' | translate }}</a></li>
+            <li><a [routerLink]="'/features/table-ordering' | mktLink" data-testid="features-start-qr">{{ 'FEATURES_PAGE.START_QR' | translate }}</a></li>
+            <li><a [routerLink]="'/features/kitchen-display' | mktLink" data-testid="features-start-kds">{{ 'FEATURES_PAGE.START_KDS' | translate }}</a></li>
+          </ul>
+        </nav>
+        <nav class="features-start" aria-label="{{ 'FEATURES_PAGE.START_USE_CASES_HEADING' | translate }}">
+          <p class="features-start__label">{{ 'FEATURES_PAGE.START_USE_CASES_HEADING' | translate }}</p>
+          <ul class="features-start__list">
+            <li><a [routerLink]="'/features/cafe' | mktLink" data-testid="features-start-cafe">{{ 'FEATURES_PAGE.START_CAFE' | translate }}</a></li>
+            <li><a [routerLink]="'/features/restaurant' | mktLink" data-testid="features-start-restaurant">{{ 'FEATURES_PAGE.START_RESTAURANT' | translate }}</a></li>
+            <li><a [routerLink]="'/features/food-truck' | mktLink" data-testid="features-start-food-truck">{{ 'FEATURES_PAGE.START_FOOD_TRUCK' | translate }}</a></li>
+            <li><a [routerLink]="'/features/multi-location' | mktLink" data-testid="features-start-multi-location">{{ 'FEATURES_PAGE.START_MULTI_LOCATION' | translate }}</a></li>
+          </ul>
+        </nav>
+        <nav class="features-start" aria-label="{{ 'FEATURES_PAGE.START_BUYER_GUIDES_HEADING' | translate }}">
+          <p class="features-start__label">{{ 'FEATURES_PAGE.START_BUYER_GUIDES_HEADING' | translate }}</p>
+          <ul class="features-start__list">
+            <li><a [routerLink]="'/features/self-hosted-pos' | mktLink" data-testid="features-start-self-hosted-pos">{{ 'FEATURES_PAGE.START_SELF_HOSTED_POS' | translate }}</a></li>
+            <li><a [routerLink]="'/features/free-restaurant-pos' | mktLink" data-testid="features-start-free-restaurant-pos">{{ 'FEATURES_PAGE.START_FREE_RESTAURANT_POS' | translate }}</a></li>
+            <li><a [routerLink]="'/features/offline-vs-cloud-pos' | mktLink" data-testid="features-start-offline-vs-cloud-pos">{{ 'FEATURES_PAGE.START_OFFLINE_VS_CLOUD_POS' | translate }}</a></li>
+            <li><a [routerLink]="'/features/agplv3-self-host' | mktLink" data-testid="features-start-agplv3-self-host">{{ 'FEATURES_PAGE.START_AGPLV3_SELF_HOST' | translate }}</a></li>
+          </ul>
+        </nav>
       </header>
 
       <main class="features-main">
@@ -199,10 +226,42 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
 
     .features-hero__subtitle {
       margin: 0 auto var(--space-6);
-      max-width: 36rem;
+      max-width: 40rem;
       font-size: 1.0625rem;
       line-height: 1.6;
       color: var(--fp-muted);
+    }
+
+    .features-start {
+      margin: var(--space-6) auto 0;
+      max-width: 40rem;
+    }
+
+    .features-start__label {
+      margin: 0 0 var(--space-3);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--fp-muted);
+    }
+
+    .features-start__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2) var(--space-4);
+    }
+
+    .features-start__list a {
+      color: var(--fp-text);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
     }
 
     .features-btn {

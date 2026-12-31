@@ -7,8 +7,20 @@ Satisfecho is a multi-tenant point-of-sale system for restaurants: QR menus, tab
 ## Primary links
 
 - Homepage / demo (locale default en): https://satisfecho.de/en
+- Open-source restaurant POS: https://satisfecho.de/en/features/open-source
+- QR menu: https://satisfecho.de/en/features/qr-menu
+- QR menu and table ordering: https://satisfecho.de/en/features/table-ordering
+- Kitchen display system: https://satisfecho.de/en/features/kitchen-display
+- POS for cafes: https://satisfecho.de/en/features/cafe
+- POS for full-service restaurants: https://satisfecho.de/en/features/restaurant
+- POS for food trucks: https://satisfecho.de/en/features/food-truck
+- Multi-location restaurant POS: https://satisfecho.de/en/features/multi-location
+- When to choose a self-hosted POS: https://satisfecho.de/en/features/self-hosted-pos
+- What to look for in a free restaurant POS: https://satisfecho.de/en/features/free-restaurant-pos
+- Offline vs cloud restaurant POS: https://satisfecho.de/en/features/offline-vs-cloud-pos
+- AGPLv3 self-hosting considerations: https://satisfecho.de/en/features/agplv3-self-host
 - Features: https://satisfecho.de/en/features
-- Pricing: https://satisfecho.de/en/pricing
+- Hosted vs self-host pricing: https://satisfecho.de/en/pricing
 - News: https://satisfecho.de/en/news
 - Create restaurant: https://satisfecho.de/en/register
 - Locales: `/en/`, `/de/`, `/es/` (reciprocal hreflang; `/` redirects by Accept-Language)
@@ -22,8 +34,13 @@ Satisfecho is a multi-tenant point-of-sale system for restaurants: QR menus, tab
 ## Key product areas
 
 - QR digital menu and guest ordering (no guest app required)
+- QR menu and table ordering
 - Reservations and public waiting list
-- Kitchen display (KDS) and bar display
+- Kitchen display system (KDS) and bar display
+- Open-source self-host under AGPLv3, or hosted Satisfecho
+- Staff offline-capable client for short outages only (not an offline-only POS; no offline card capture or fiscal numbering)
+- Use-case pages for cafes, full-service restaurants, food trucks, and multi-location groups
+- Buyer-guide pages for self-hosted POS, free restaurant POS starting points, offline vs cloud, and AGPLv3 self-host
 - Staff shifts, products, tables, inventory, reports
 - Online payments (hosted plans); self-host keeps your data
 - Provider / courier / customer / platform portals where enabled

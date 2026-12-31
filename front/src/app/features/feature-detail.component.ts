@@ -89,6 +89,42 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
             </section>
           }
 
+          <nav class="feature-detail-related" aria-labelledby="feature-related-heading">
+            <h2 id="feature-related-heading" class="feature-detail-section__title">
+              {{ 'FEATURE_DETAIL.RELATED_TITLE' | translate }}
+            </h2>
+            <ul class="feature-detail-related__list">
+              @if (feature.slug !== 'open-source') {
+                <li><a [routerLink]="'/features/open-source' | mktLink">{{ 'FEATURE_DETAIL.RELATED_OPEN_SOURCE' | translate }}</a></li>
+              }
+              <li><a [routerLink]="'/pricing' | mktLink">{{ 'FEATURE_DETAIL.RELATED_PRICING' | translate }}</a></li>
+              @if (feature.slug !== 'qr-menu') {
+                <li><a [routerLink]="'/features/qr-menu' | mktLink">{{ 'FEATURE_DETAIL.RELATED_QR' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'table-ordering') {
+                <li><a [routerLink]="'/features/table-ordering' | mktLink">{{ 'FEATURE_DETAIL.RELATED_TABLE' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'kitchen-display') {
+                <li><a [routerLink]="'/features/kitchen-display' | mktLink">{{ 'FEATURE_DETAIL.RELATED_KDS' | translate }}</a></li>
+              }
+              @if (feature.slug === 'multi-location') {
+                <li><a [routerLink]="'/features/restaurant-groups' | mktLink">{{ 'FEATURE_DETAIL.RELATED_GROUPS' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'self-hosted-pos') {
+                <li><a [routerLink]="'/features/self-hosted-pos' | mktLink">{{ 'FEATURE_DETAIL.RELATED_SELF_HOSTED' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'free-restaurant-pos') {
+                <li><a [routerLink]="'/features/free-restaurant-pos' | mktLink">{{ 'FEATURE_DETAIL.RELATED_FREE_POS' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'offline-vs-cloud-pos') {
+                <li><a [routerLink]="'/features/offline-vs-cloud-pos' | mktLink">{{ 'FEATURE_DETAIL.RELATED_OFFLINE_CLOUD' | translate }}</a></li>
+              }
+              @if (feature.slug !== 'agplv3-self-host') {
+                <li><a [routerLink]="'/features/agplv3-self-host' | mktLink">{{ 'FEATURE_DETAIL.RELATED_AGPL' | translate }}</a></li>
+              }
+            </ul>
+          </nav>
+
           <section class="feature-detail-cta" aria-labelledby="feature-cta-heading">
             <h2 id="feature-cta-heading" class="feature-detail-cta__title">
               {{ 'FEATURE_DETAIL.CTA_TITLE' | translate }}
@@ -346,6 +382,26 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
         font-size: 0.9375rem;
         line-height: 1.55;
         color: var(--fd-muted);
+      }
+
+      .feature-detail-related {
+        margin: 0 0 var(--space-8);
+      }
+
+      .feature-detail-related__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3) var(--space-5);
+      }
+
+      .feature-detail-related__list a {
+        color: var(--fd-text);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
       }
 
       .feature-detail-cta {
