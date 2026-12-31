@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #707 reported that the marketing landing header register CTA was clipped on the right at ~390px for German and French.
+- **What was done:** On viewports under 768px the landing header actions wrap, so a long nowrap CTA drops onto its own row instead of clipping. Translations, `/register`, and `data-testid="landing-hero-cta"` stayed unchanged. Implementation commit `79993e516`; tester close `6281eb70e`.
+- **What was tested:** Tester PASS on shared-dev: front bundle, landing smoke, 390px EN/DE/FR/AR nav CTA in viewport, 768/1280 login + picker + CTA, register click, docs, and guest-row regression.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All #707 mobile landing nav CTA acceptance criteria passed; tester overall PASS. Public menu/book header wrap remains the separate issue #649.
+- **Closed at (UTC):** 2026-12-31 10:32
+---
+
 # Mobile landing: German and French nav CTA clipped on the right
 
 ## GitHub Issues
