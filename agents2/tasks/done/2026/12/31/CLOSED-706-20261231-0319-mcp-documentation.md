@@ -1,3 +1,15 @@
+---
+## Closing summary (TOP)
+
+- **What happened:** Issue #706 asked to make existing tenant MCP keys easy for visitors and owners to find, understand, and set up.
+- **What was done:** Added a Platform **MCP / Agents** card and `/features/mcp-agents`, a user-manual `#mcp-agents` getting-started section in every handbook locale, a short About pointer, i18n keys, sitemap and `llms.txt` links, and refreshed `docs/0108-tenant-mcp.md`. Copy stays optional, default off, restaurant-issued key, and matches the current allowlisted tools. Implementation commit `0052bb5ea`; tester close `b945d91d1`.
+- **What was tested:** Tester PASS on shared-dev: front bundle, landing smoke, features card and en/de/es detail copy, handbook `#mcp-agents` plus screenshot, About link, i18n keys, sitemap, docs/images, and `/features` smoke.
+- **Delivery:** complete
+- **Follow-ups:** none
+- **Why closed:** All #706 discoverability acceptance criteria passed; tester overall PASS. New MCP tools, SSE, and a public unauthenticated `/mcp` were out of scope.
+- **Closed at (UTC):** 2026-12-31 03:36
+---
+
 # Document and surface tenant MCP keys as a discoverable feature
 
 ## Status
