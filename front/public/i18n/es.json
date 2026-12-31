@@ -3590,6 +3590,8 @@
     "FEAT_I18N_DESC": "Interfaz de clientes y personal en varios idiomas con valores por defecto por local.",
     "FEAT_OPEN_SOURCE_TITLE": "TPV de código abierto para restaurantes",
     "FEAT_OPEN_SOURCE_DESC": "Autohospeda bajo AGPLv3 o usa el servicio alojado. Inspecciona, amplía y evita el bloqueo de proveedor.",
+    "FEAT_MCP_AGENTS_TITLE": "MCP / Agentes",
+    "FEAT_MCP_AGENTS_DESC": "Claves opcionales por restaurante para que clientes compatibles con MCP lean informes seleccionados y hagan cambios limitados en la carta. Desactivado por defecto; requiere una clave emitida por el restaurante.",
     "FEAT_TSE_TITLE": "TSE alemana (preparación KassenSichV)",
     "FEAT_TSE_DESC": "Modo tse_mode opcional por local (test/live) con stubs de transacciones firmadas, campos TSE en el ticket y stub de exportación DSFinV-K por rango de fechas. El modo live usa un proveedor TSE en la nube (Fiskaly SIGN DE) cuando se desbloquea — no se comercializa como certificado BSI hasta verificar las credenciales de producción.",
     "FEAT_SPLIT_BILL_TITLE": "Dividir cuenta",
@@ -3828,7 +3830,10 @@
     "CONTACT_LINK": "Abrir GitHub Discussions",
     "MANUAL_TITLE": "Manual de usuario",
     "MANUAL_BODY": "Guías paso a paso para configuración, operación diaria, reservas, inventario y más.",
-    "OPEN_SOURCE_LINK": "Leer la guía del TPV de código abierto"
+    "OPEN_SOURCE_LINK": "Leer la guía del TPV de código abierto",
+    "MCP_TITLE": "Claves MCP opcionales",
+    "MCP_BODY": "Los propietarios pueden emitir claves MCP opcionales para que clientes compatibles lean informes seleccionados y hagan cambios limitados en la carta.",
+    "MCP_LINK": "Función MCP / Agentes"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -4211,6 +4216,16 @@
         "HOW_2": "Ejecuta Docker Compose en tu infraestructura si autohospedas.",
         "HOW_3": "Usa Precios para comparar planes alojados con autohospedaje AGPLv3."
       },
+      "mcp-agents": {
+        "HERO_TITLE": "Claves MCP para propietarios",
+        "HERO_SUBTITLE": "Emita claves MCP opcionales para que clientes compatibles lean informes seleccionados y hagan cambios limitados en la carta según los permisos de la clave. Desactivado por defecto. No usa contraseñas del personal ni es una API pública de agentes sin autenticación.",
+        "BENEFIT_1": "Pregunte qué se vendió mejor ayer con las ventas por producto de un rango de fechas.",
+        "BENEFIT_2": "Vea mesas abiertas o cuentas pendientes sin compartir el acceso del personal.",
+        "BENEFIT_3": "Con una clave de escritura, marque un artículo como inactivo o agotado. La escritura solo cambia nombre, precio y activo, e incluye lectura.",
+        "HOW_1": "El propietario, o un admin si está permitido, abre Configuración, luego MCP / Agentes, y activa MCP. Permanece desactivado hasta que lo encienda.",
+        "HOW_2": "Cree una clave, copie el secreto una sola vez y conecte un cliente con Streamable HTTP y Authorization: Bearer. El secreto no se vuelve a mostrar.",
+        "HOW_3": "Use el manual de usuario para los pasos de alta y la documentación técnica MCP para ámbitos, herramientas y límites."
+      },
       "split-bill": {
         "HERO_TITLE": "Dividir cuenta",
         "HERO_SUBTITLE": "Cada comensal paga su parte — por importe, por línea o por sesión — con un saldo restante claro hasta cerrar la cuenta.",
@@ -4322,7 +4337,10 @@
     "RELATED_SELF_HOSTED": "Cuándo elegir un TPV autohospedado",
     "RELATED_FREE_POS": "Qué buscar en un TPV gratuito para restaurantes",
     "RELATED_OFFLINE_CLOUD": "TPV de restaurante sin conexión frente a nube",
-    "RELATED_AGPL": "Consideraciones de autohospedaje AGPLv3"
+    "RELATED_AGPL": "Consideraciones de autohospedaje AGPLv3",
+    "MCP_DOCS_TITLE": "Primeros pasos",
+    "MCP_DOCS_MANUAL": "Manual de usuario: activar MCP y crear una clave",
+    "MCP_DOCS_TECHNICAL": "Documentación técnica (GitHub)"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Cargando el manual de usuario…",

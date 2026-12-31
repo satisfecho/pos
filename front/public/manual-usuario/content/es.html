@@ -381,6 +381,32 @@
           Estas acciones deben reservarse al propietario y hacerse con copia previa.
         </p>
 
+        <h3 id="mcp-agents">MCP / Agentes</h3>
+        <p>
+          MCP es opcional y está desactivado por defecto en cada restaurante. El propietario puede
+          activarlo en <strong>Configuración → MCP / Agentes</strong> y emitir una clave para que un
+          cliente compatible lea informes seleccionados y, con clave de escritura, haga cambios
+          limitados en la carta. Las claves las emite el restaurante. No use contraseñas del personal
+          ni trate MCP como una API pública de agentes sin clave.
+        </p>
+        <ol class="steps">
+          <li>Abra <strong>Configuración</strong> y elija <strong>MCP / Agentes</strong>.</li>
+          <li>Active <strong>Activar MCP para este restaurante</strong>. Déjelo apagado si no conecta un cliente de IA.</li>
+          <li>Cree una clave: nombre y ámbito de lectura, o escritura para cambios limitados de carta. Copie el secreto una sola vez; no se vuelve a mostrar.</li>
+          <li>La misma pantalla muestra la URL Streamable HTTP y la cabecera <code>Authorization: Bearer</code>. No ponga el secreto en la query.</li>
+        </ol>
+        <p>
+          Las claves de lectura pueden responder ventas por producto en un rango de fechas, mesas
+          abiertas o cuentas pendientes. La escritura incluye lectura y solo cambia nombre, precio o
+          activo. No hay herramienta de lista de reservas, y las claves no cobran, no borran pedidos
+          ni gestionan usuarios. Notas técnicas:
+          <a href="https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md">documentación MCP del tenant</a>.
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/settings-mcp.png" alt="Configuración MCP / Agentes con interruptor y URL del servidor" loading="lazy" />
+          <figcaption>MCP / Agentes. Permanece desactivado hasta que el propietario lo enciende. Esta captura no muestra secretos.</figcaption>
+        </figure>
+
         <h3>Plantillas, traducciones y proveedores internos</h3>
         <p>
           Configuración también incluye plantillas de contratos, traducciones de textos visibles y

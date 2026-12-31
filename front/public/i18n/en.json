@@ -388,6 +388,8 @@
     "FEAT_I18N_DESC": "Guest and staff UI in multiple languages with per-tenant defaults.",
     "FEAT_OPEN_SOURCE_TITLE": "Open-source restaurant POS",
     "FEAT_OPEN_SOURCE_DESC": "Self-host under AGPLv3 or run hosted. Inspect, extend, and avoid vendor lock-in.",
+    "FEAT_MCP_AGENTS_TITLE": "MCP / Agents",
+    "FEAT_MCP_AGENTS_DESC": "Optional per-tenant keys so MCP-compatible clients can read selected reports and make limited menu updates. Default off; requires a restaurant-issued key.",
     "FEAT_TSE_TITLE": "German TSE (KassenSichV preparation)",
     "FEAT_TSE_DESC": "Optional per-tenant tse_mode (test/live) with signed transaction stubs, receipt TSE fields, and DSFinV-K date-range export stub. Live mode uses a cloud TSE provider (Fiskaly SIGN DE) when unlocked — not marketed as BSI-certified until production credentials are verified.",
     "FEAT_SPLIT_BILL_TITLE": "Split bill",
@@ -3880,7 +3882,10 @@
     "CONTACT_LINK": "Open GitHub Discussions",
     "MANUAL_TITLE": "User manual",
     "MANUAL_BODY": "Step-by-step guides for setup, daily operations, reservations, inventory, and more.",
-    "OPEN_SOURCE_LINK": "Read the open-source restaurant POS overview"
+    "OPEN_SOURCE_LINK": "Read the open-source restaurant POS overview",
+    "MCP_TITLE": "Optional MCP keys",
+    "MCP_BODY": "Restaurant owners can issue optional MCP keys so compatible clients can read selected reports and make limited menu updates.",
+    "MCP_LINK": "MCP / Agents feature"
   },
   "TALK": {
     "TITLE": "Talk to POS",
@@ -4220,6 +4225,16 @@
         "HOW_2": "Run Docker Compose on your infrastructure if you self-host.",
         "HOW_3": "Use Pricing to compare hosted plans with AGPLv3 self-host."
       },
+      "mcp-agents": {
+        "HERO_TITLE": "MCP keys for restaurant owners",
+        "HERO_SUBTITLE": "Issue optional MCP keys so compatible clients can read selected reports and make limited menu updates under the key permissions. Default off. Not staff passwords, and not a public unauthenticated agent API.",
+        "BENEFIT_1": "Ask what sold best yesterday with product sales for a date range.",
+        "BENEFIT_2": "See open tables or unpaid bills without sharing a staff login.",
+        "BENEFIT_3": "With a write key, mark an item inactive or out of stock. Write can change name, price, and active only, and write includes read.",
+        "HOW_1": "An owner, or an admin when allowed, opens Settings, then MCP / Agents, and enables MCP. It stays off until you turn it on.",
+        "HOW_2": "Create a key, copy the secret once, and connect a client with Streamable HTTP and Authorization: Bearer. The secret is not shown again.",
+        "HOW_3": "Use the user manual for setup steps, and the technical MCP documentation for scopes, tools, and rate limits."
+      },
       "split-bill": {
         "HERO_TITLE": "Split bill",
         "HERO_SUBTITLE": "Let each guest pay their share — by amount, by line, or by guest session — with a clear remaining balance until the check is settled.",
@@ -4331,7 +4346,10 @@
     "RELATED_SELF_HOSTED": "When to choose a self-hosted POS",
     "RELATED_FREE_POS": "What to look for in a free restaurant POS",
     "RELATED_OFFLINE_CLOUD": "Offline vs cloud restaurant POS",
-    "RELATED_AGPL": "AGPLv3 self-hosting considerations"
+    "RELATED_AGPL": "AGPLv3 self-hosting considerations",
+    "MCP_DOCS_TITLE": "Getting started",
+    "MCP_DOCS_MANUAL": "User manual: enable MCP and create a key",
+    "MCP_DOCS_TECHNICAL": "Technical documentation (GitHub)"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Loading the user manual…",

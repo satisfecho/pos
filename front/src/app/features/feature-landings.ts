@@ -312,6 +312,12 @@ export const FEATURE_CATEGORIES: FeatureCategory[] = [
         'Open-source restaurant POS — Satisfecho',
         'Self-host Satisfecho POS under AGPLv3 with no license fee, or use hosted Satisfecho. Inspect the code and keep your restaurant data.',
       ),
+      item(
+        'mcp-agents',
+        'MCP_AGENTS',
+        'MCP keys for restaurant owners — Satisfecho',
+        'Optional per-tenant MCP keys so compatible clients can read selected reports and make limited menu updates. Default off; requires a restaurant-issued key.',
+      ),
     ],
   },
 ];

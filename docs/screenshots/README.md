@@ -102,6 +102,16 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 
 ![MCP recent activity](mcp-settings-activity.png)
 
+### Public MCP / Agents discovery (#706)
+
+Public marketing and handbook surfaces for optional tenant MCP keys. Demo data only; no live secrets.
+
+![Features list MCP / Agents card](features-mcp-card.png)
+
+![MCP / Agents feature detail](feature-mcp-agents.png)
+
+![User manual MCP / Agents subsection](manual-mcp-agents.png)
+
 ---
 
 ## File reference
@@ -131,6 +141,9 @@ Settings → MCP / Agents (`/settings#mcp`). Secrets (`smcp_…`) are redacted i
 | `mcp-settings-create-key.png` | docs/0108-tenant-mcp.md (#495) |
 | `mcp-settings-keys.png` | docs/0108-tenant-mcp.md (#495) |
 | `mcp-settings-activity.png` | docs/0108-tenant-mcp.md (#495) |
+| `features-mcp-card.png` | Public `/en/features` MCP / Agents card (#706) |
+| `feature-mcp-agents.png` | Public `/en/features/mcp-agents` (#706) |
+| `manual-mcp-agents.png` | Public `/en/manual-usuario` MCP / Agents subsection (#706) |
 | `settings-printing.png` | docs/0070-hardware-printing.md (#674 kitchen ticket layout); handbook `front/public/manual-usuario/img/settings-printing.png` |
 
 ---

@@ -2,6 +2,8 @@
 
 Optional **tenant-scoped MCP (Model Context Protocol)** endpoint so restaurant owners can connect **MCP-compatible agents** to their Satisfecho tenant with **integration keys** (not staff passwords), **scopes**, **audit**, and **dedicated rate limits**.
 
+Public discovery (#706): visitors can start at [`/en/features/mcp-agents`](https://satisfecho.de/en/features/mcp-agents). Owners follow the **MCP / Agents** subsection in the [user manual](https://satisfecho.de/en/manual-usuario) (Settings). This file remains the technical source of truth. MCP stays optional, per-tenant, **default off**, and requires a restaurant-issued key. It is not a public unauthenticated agent API.
+
 Supported agents (Settings lists these with open source first): **Continue**, **Cline**, **Goose**, and other OSS MCP clients; commercial including **Claude** (Anthropic) and **Cursor** (including **Grok**).
 
 GitHub: [#494](https://github.com/satisfecho/pos/issues/494), UI copy/order [#538](https://github.com/satisfecho/pos/issues/538).

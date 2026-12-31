@@ -378,6 +378,31 @@
           These actions must stay with the owner and require a prior backup.
         </p>
 
+        <h3 id="mcp-agents">MCP / Agents</h3>
+        <p>
+          MCP is optional and off by default for each restaurant. An owner can turn it on under
+          <strong>Settings → MCP / Agents</strong> and issue a key so a compatible client can read
+          selected reports and, with a write key, make limited menu updates. Keys are restaurant-issued.
+          Do not use staff passwords, and do not treat MCP as a public agent API without a key.
+        </p>
+        <ol class="steps">
+          <li>Open <strong>Settings</strong> and choose <strong>MCP / Agents</strong>.</li>
+          <li>Turn on <strong>Enable MCP for this restaurant</strong>. Leave it off if you do not connect an AI client.</li>
+          <li>Create a key: give it a name and choose read, or write for limited menu edits. Copy the secret once; it is not shown again.</li>
+          <li>The same screen shows the Streamable HTTP URL and the <code>Authorization: Bearer</code> header for the client. Never put the secret in the query string.</li>
+        </ol>
+        <p>
+          Read keys can answer questions such as product sales for a date range, open tables, or unpaid bills.
+          Write includes read and can change a product name, price, or active flag only. There is no
+          reservations-list tool, and keys cannot take payments, delete orders, or manage users.
+          Technical notes:
+          <a href="https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md">tenant MCP documentation</a>.
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/settings-mcp.png" alt="Settings MCP / Agents with enable toggle and server URL" loading="lazy" />
+          <figcaption>MCP / Agents. Enable is off until the owner turns it on. Secrets are not shown in this capture.</figcaption>
+        </figure>
+
         <h3>Templates, translations, and internal suppliers</h3>
         <p>
           Settings also include contract templates, translations of visible texts, and
