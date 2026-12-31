@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- **Fiscal / Wallet live unlock wait archived (#468):** After 30 days with no human reply, the parked ops checklist for production VeriFactu, TSE, and Wallet certificates was archived. Settings readiness hints and the unlock runbook stay as already shipped; live credentials remain a human ops step.
+
 ## [2.3.173] - 2026-12-31
 
 ### Added
