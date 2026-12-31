@@ -341,6 +341,29 @@
           这些操作仅限店主，且须事先备份。
         </p>
 
+        <h3 id="mcp-agents">MCP / 智能助手</h3>
+        <p>
+          MCP 为可选功能，每个餐厅默认关闭。店主可在
+          <strong>设置 → MCP / Agents</strong> 中开启并签发密钥，让兼容客户端读取选定报表，
+          并在写入密钥下做有限菜单更新。密钥由餐厅签发。请勿使用员工密码，也不要把 MCP
+          当作无需密钥的公开代理接口。
+        </p>
+        <ol class="steps">
+          <li>打开 <strong>设置</strong>，选择 <strong>MCP / Agents</strong>。</li>
+          <li>打开 <strong>Enable MCP for this restaurant</strong>。若不连接 AI 客户端，请保持关闭。</li>
+          <li>创建密钥：填写名称，并选择读取，或用于有限菜单修改的写入。密钥明文只显示一次，请立即复制。</li>
+          <li>同一页面显示 Streamable HTTP 地址和 <code>Authorization: Bearer</code> 请求头。不要把密钥放进查询字符串。</li>
+        </ol>
+        <p>
+          读取密钥可回答某日期范围内的产品销售、未结餐桌或未付账单。写入包含读取，且只能改名称、价格或是否上架。
+          没有预订列表工具；密钥不能收款、删除订单或管理用户。技术说明：
+          <a href="https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md">租户 MCP 文档</a>。
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/settings-mcp.png" alt="设置中的 MCP / Agents，含启用开关与服务器地址" loading="lazy" />
+          <figcaption>MCP / Agents。店主开启前保持关闭。此截图不显示密钥。</figcaption>
+        </figure>
+
         <h3>模板、翻译与内部供应商</h3>
         <p>
           设置还包含合同模板、可见文本翻译及

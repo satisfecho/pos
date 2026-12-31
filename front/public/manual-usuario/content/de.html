@@ -347,6 +347,32 @@
           Diese Aktionen müssen beim Inhaber bleiben und erfordern ein vorheriges Backup.
         </p>
 
+        <h3 id="mcp-agents">MCP / Agenten</h3>
+        <p>
+          MCP ist optional und pro Restaurant standardmäßig aus. Inhaber können es unter
+          <strong>Einstellungen → MCP / Agenten</strong> einschalten und einen Schlüssel ausstellen,
+          damit ein kompatibler Client ausgewählte Berichte liest und mit einem Schreibschlüssel
+          begrenzte Menüänderungen vornimmt. Schlüssel stellt das Restaurant aus. Nutzen Sie keine
+          Personalpasswörter und behandeln Sie MCP nicht als öffentliche Agenten-API ohne Schlüssel.
+        </p>
+        <ol class="steps">
+          <li>Öffnen Sie <strong>Einstellungen</strong> und wählen Sie <strong>MCP / Agenten</strong>.</li>
+          <li>Schalten Sie <strong>MCP für dieses Restaurant aktivieren</strong> ein. Lassen Sie es aus, wenn Sie keinen KI-Client verbinden.</li>
+          <li>Erstellen Sie einen Schlüssel mit Namen und Lesen oder Schreiben für begrenzte Menüänderungen. Kopieren Sie das Geheimnis einmal; es wird nicht erneut angezeigt.</li>
+          <li>Dieselbe Ansicht zeigt die Streamable-HTTP-URL und den Header <code>Authorization: Bearer</code>. Das Geheimnis gehört nicht in die Query.</li>
+        </ol>
+        <p>
+          Leseschlüssel können Produktverkäufe für einen Zeitraum, offene Tische oder unbezahlte
+          Rechnungen beantworten. Schreiben schließt Lesen ein und ändert nur Name, Preis oder Aktiv.
+          Es gibt kein Reservierungslisten-Tool; Schlüssel können nicht zahlen, Bestellungen löschen
+          oder Benutzer verwalten. Technische Hinweise:
+          <a href="https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md">Tenant-MCP-Dokumentation</a>.
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/settings-mcp.png" alt="Einstellungen MCP / Agenten mit Schalter und Server-URL" loading="lazy" />
+          <figcaption>MCP / Agenten. Bleibt aus, bis der Inhaber es einschaltet. Diese Aufnahme zeigt keine Geheimnisse.</figcaption>
+        </figure>
+
         <h3>Vorlagen, Übersetzungen und interne Lieferanten</h3>
         <p>
           Einstellungen umfassen auch Vertragsvorlagen, Übersetzungen sichtbarer Texte und

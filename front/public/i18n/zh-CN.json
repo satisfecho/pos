@@ -379,6 +379,8 @@
     "FEAT_I18N_DESC": "客人与员工界面支持多语言，并可按租户设置默认语言。",
     "FEAT_OPEN_SOURCE_TITLE": "开源餐厅收银系统",
     "FEAT_OPEN_SOURCE_DESC": "按 AGPLv3 自托管或使用托管版。可查看、扩展，并避免供应商锁定。",
+    "FEAT_MCP_AGENTS_TITLE": "MCP / 智能助手",
+    "FEAT_MCP_AGENTS_DESC": "按餐厅可选的密钥，让兼容 MCP 的客户端读取选定报表并做有限菜单更新。默认关闭；需要餐厅签发的密钥。",
     "FEAT_TSE_TITLE": "德国 TSE（KassenSichV 准备）",
     "FEAT_TSE_DESC": "可选按租户 tse_mode（测试/正式），含已签名交易存根、小票 TSE 字段与 DSFinV-K 日期范围导出存根。正式模式在解锁后使用云 TSE 提供商（Fiskaly SIGN DE）——在生产凭证验证前，不以 BSI 认证对外宣传。",
     "FEAT_SPLIT_BILL_TITLE": "Split bill",
@@ -3828,7 +3830,10 @@
     "CONTACT_LINK": "打开 GitHub Discussions",
     "MANUAL_TITLE": "用户手册",
     "MANUAL_BODY": "涵盖设置、日常运营、预订、库存等内容的逐步指南。",
-    "OPEN_SOURCE_LINK": "阅读开源餐厅收银系统介绍"
+    "OPEN_SOURCE_LINK": "阅读开源餐厅收银系统介绍",
+    "MCP_TITLE": "可选 MCP 密钥",
+    "MCP_BODY": "餐厅店主可签发可选 MCP 密钥，让兼容客户端读取选定报表并做有限菜单更新。",
+    "MCP_LINK": "MCP / 智能助手功能"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -4211,6 +4216,16 @@
         "HOW_2": "若自托管，在自有基础设施上运行 Docker Compose。",
         "HOW_3": "在定价页比较托管方案与 AGPLv3 自托管。"
       },
+      "mcp-agents": {
+        "HERO_TITLE": "面向餐厅店主的 MCP 密钥",
+        "HERO_SUBTITLE": "签发可选 MCP 密钥，让兼容客户端在密钥权限内读取选定报表并做有限菜单更新。默认关闭。不使用员工密码，也不是无需认证的公开代理接口。",
+        "BENEFIT_1": "用某日期范围内的产品销售回答“昨天什么卖得最好”。",
+        "BENEFIT_2": "查看未结餐桌或未付账单，无需共享员工登录。",
+        "BENEFIT_3": "使用写入密钥可将菜品标为停用或缺货。写入仅可改名称、价格和是否上架，且写入包含读取。",
+        "HOW_1": "店主（或获准的管理员）打开设置，进入 MCP / 智能助手，并启用 MCP。在开启前保持关闭。",
+        "HOW_2": "创建密钥，只复制一次密钥明文，并用 Streamable HTTP 与 Authorization: Bearer 连接客户端。之后不再显示该密钥。",
+        "HOW_3": "用用户手册完成开通步骤，并用技术 MCP 文档了解权限范围、工具和速率限制。"
+      },
       "split-bill": {
         "HERO_TITLE": "Split bill",
         "HERO_SUBTITLE": "Let each guest pay their share — by amount, by line, or by guest session — with a clear remaining balance until the check is settled.",
@@ -4322,7 +4337,10 @@
     "RELATED_SELF_HOSTED": "何时选择自托管收银",
     "RELATED_FREE_POS": "免费餐厅收银应关注什么",
     "RELATED_OFFLINE_CLOUD": "离线与云端餐厅收银",
-    "RELATED_AGPL": "AGPLv3 自托管注意事项"
+    "RELATED_AGPL": "AGPLv3 自托管注意事项",
+    "MCP_DOCS_TITLE": "开始使用",
+    "MCP_DOCS_MANUAL": "用户手册：启用 MCP 并创建密钥",
+    "MCP_DOCS_TECHNICAL": "技术文档（GitHub）"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "正在加载用户手册…",

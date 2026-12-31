@@ -3590,6 +3590,8 @@
     "FEAT_I18N_DESC": "Interface clients et personnel en plusieurs langues avec défauts par établissement.",
     "FEAT_OPEN_SOURCE_TITLE": "Système de caisse open source pour restaurants",
     "FEAT_OPEN_SOURCE_DESC": "Auto-hébergez sous AGPLv3 ou utilisez l'offre hébergée. Consultez, étendez et évitez le verrouillage fournisseur.",
+    "FEAT_MCP_AGENTS_TITLE": "MCP / Agents",
+    "FEAT_MCP_AGENTS_DESC": "Clés optionnelles par restaurant pour que des clients compatibles MCP lisent des rapports sélectionnés et fassent des mises à jour limitées du menu. Désactivé par défaut; une clé émise par le restaurant est requise.",
     "FEAT_TSE_TITLE": "TSE allemande (préparation KassenSichV)",
     "FEAT_TSE_DESC": "Mode tse_mode optionnel par établissement (test/live) avec stubs de transactions signées, champs TSE sur le ticket et stub d’export DSFinV-K par plage de dates. Le mode live utilise un fournisseur TSE cloud (Fiskaly SIGN DE) une fois débloqué — non commercialisé comme certifié BSI tant que les identifiants de production ne sont pas vérifiés.",
     "FEAT_SPLIT_BILL_TITLE": "Partager l’addition",
@@ -3828,7 +3830,10 @@
     "CONTACT_LINK": "Ouvrir GitHub Discussions",
     "MANUAL_TITLE": "Manuel utilisateur",
     "MANUAL_BODY": "Guides pas à pas pour la configuration, les opérations quotidiennes, les réservations, l'inventaire et plus.",
-    "OPEN_SOURCE_LINK": "Lire la présentation du système de caisse open source pour restaurants"
+    "OPEN_SOURCE_LINK": "Lire la présentation du système de caisse open source pour restaurants",
+    "MCP_TITLE": "Clés MCP optionnelles",
+    "MCP_BODY": "Les restaurateurs peuvent émettre des clés MCP optionnelles pour que des clients compatibles lisent des rapports sélectionnés et fassent des mises à jour limitées du menu.",
+    "MCP_LINK": "Fonction MCP / Agents"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -4211,6 +4216,16 @@
         "HOW_2": "Lancez Docker Compose sur votre infrastructure si vous auto-hébergez.",
         "HOW_3": "Utilisez Tarifs pour comparer les forfaits hébergés avec l'auto-hébergement AGPLv3."
       },
+      "mcp-agents": {
+        "HERO_TITLE": "Clés MCP pour les restaurateurs",
+        "HERO_SUBTITLE": "Émettez des clés MCP optionnelles pour que des clients compatibles lisent des rapports sélectionnés et fassent des mises à jour limitées du menu selon les droits de la clé. Désactivé par défaut. Pas les mots de passe du personnel, et pas une API agent publique sans authentification.",
+        "BENEFIT_1": "Demandez ce qui s'est le mieux vendu hier via les ventes par produit sur une période.",
+        "BENEFIT_2": "Voyez les tables ouvertes ou les additions impayées sans partager un identifiant du personnel.",
+        "BENEFIT_3": "Avec une clé d'écriture, marquez un article inactif ou en rupture. L'écriture ne change que le nom, le prix et l'état actif, et inclut la lecture.",
+        "HOW_1": "Le propriétaire, ou un admin si autorisé, ouvre Paramètres, puis MCP / Agents, et active MCP. Cela reste désactivé tant que vous ne l'activez pas.",
+        "HOW_2": "Créez une clé, copiez le secret une seule fois, et connectez un client avec Streamable HTTP et Authorization: Bearer. Le secret n'est plus affiché ensuite.",
+        "HOW_3": "Utilisez le manuel utilisateur pour la mise en route, et la documentation technique MCP pour les portées, outils et limites."
+      },
       "split-bill": {
         "HERO_TITLE": "Partager l’addition",
         "HERO_SUBTITLE": "Chaque convive paie sa part — par montant, ligne ou session — avec un reste clair jusqu’au règlement.",
@@ -4322,7 +4337,10 @@
     "RELATED_SELF_HOSTED": "Quand choisir une caisse auto-hébergée",
     "RELATED_FREE_POS": "Que chercher dans une caisse restaurant gratuite",
     "RELATED_OFFLINE_CLOUD": "Caisse restaurant hors ligne ou cloud",
-    "RELATED_AGPL": "Considérations d'auto-hébergement AGPLv3"
+    "RELATED_AGPL": "Considérations d'auto-hébergement AGPLv3",
+    "MCP_DOCS_TITLE": "Premiers pas",
+    "MCP_DOCS_MANUAL": "Manuel utilisateur: activer MCP et créer une clé",
+    "MCP_DOCS_TECHNICAL": "Documentation technique (GitHub)"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Chargement du manuel utilisateur…",

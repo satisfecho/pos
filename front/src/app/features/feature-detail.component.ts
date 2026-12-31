@@ -89,6 +89,33 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
             </section>
           }
 
+          @if (feature.slug === 'mcp-agents') {
+            <section class="feature-detail-section" aria-labelledby="feature-mcp-docs-heading" data-testid="feature-mcp-docs">
+              <h2 id="feature-mcp-docs-heading" class="feature-detail-section__title">
+                {{ 'FEATURE_DETAIL.MCP_DOCS_TITLE' | translate }}
+              </h2>
+              <ul class="feature-detail-related__list">
+                <li>
+                  <a
+                    [routerLink]="'/manual-usuario' | mktLink"
+                    fragment="mcp-agents"
+                    data-testid="feature-mcp-docs-manual"
+                    >{{ 'FEATURE_DETAIL.MCP_DOCS_MANUAL' | translate }}</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="feature-mcp-docs-technical"
+                    >{{ 'FEATURE_DETAIL.MCP_DOCS_TECHNICAL' | translate }}</a
+                  >
+                </li>
+              </ul>
+            </section>
+          }
+
           <nav class="feature-detail-related" aria-labelledby="feature-related-heading">
             <h2 id="feature-related-heading" class="feature-detail-section__title">
               {{ 'FEATURE_DETAIL.RELATED_TITLE' | translate }}

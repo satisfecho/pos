@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.173] - 2026-12-31
+
+### Added
+
+- **Public MCP / Agents page and user-manual setup (#706):** Visitors can find optional tenant MCP keys on the features list and `/features/mcp-agents`, then follow setup steps in the user manual. MCP stays default off and requires a restaurant-issued key.
+
 ## [2.3.172] - 2026-12-30
 
 ### Changed
