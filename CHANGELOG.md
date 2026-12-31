@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.174] - 2026-12-31
+
+### Fixed
+
+- **Mobile landing header CTA in German and French (#707):** On a phone-width landing, the header register button stays fully visible in every UI language. Longer labels such as German `Jetzt QR-Speisekarte erstellen` and French `Créez votre menu QR maintenant` wrap under the language picker instead of clipping at the edge. Desktop header layout stays the same.
+
 ### Changed
 
 - **Fiscal / Wallet live unlock wait archived (#468):** After 30 days with no human reply, the parked ops checklist for production VeriFactu, TSE, and Wallet certificates was archived. Settings readiness hints and the unlock runbook stay as already shipped; live credentials remain a human ops step.
