@@ -70,6 +70,16 @@ import { MarketingLinkPipe } from '../seo/marketing-link.pipe';
           </p>
         </section>
 
+        <section class="about-section" aria-labelledby="about-mcp-heading" data-testid="about-mcp">
+          <h2 id="about-mcp-heading" class="about-section__title">{{ 'ABOUT_PAGE.MCP_TITLE' | translate }}</h2>
+          <p class="about-section__body">
+            {{ 'ABOUT_PAGE.MCP_BODY' | translate }}
+            <a [routerLink]="'/features/mcp-agents' | mktLink" class="about-section__link" data-testid="about-mcp-link">{{
+              'ABOUT_PAGE.MCP_LINK' | translate
+            }}</a>
+          </p>
+        </section>
+
         <section class="about-section" aria-labelledby="about-manual-heading" data-testid="about-user-manual">
           <h2 id="about-manual-heading" class="about-section__title">{{ 'ABOUT_PAGE.MANUAL_TITLE' | translate }}</h2>
           <p class="about-section__body">

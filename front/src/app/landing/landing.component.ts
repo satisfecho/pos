@@ -570,6 +570,18 @@ const HERO_SRCSET_JPG =
       transform: translateY(-1px);
     }
 
+    /* Mobile: wrap the header CTA when long locales (DE/FR) would clip (#707). */
+    @media (max-width: 767px) {
+      .landing-nav__actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .landing-language-picker {
+        flex-shrink: 0;
+      }
+    }
+
     @media (min-width: 768px) {
       .landing-nav__links {
         display: flex;

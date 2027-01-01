@@ -347,6 +347,32 @@
           Aquestes accions han de quedar amb el propietari i requereixen una còpia de seguretat prèvia.
         </p>
 
+        <h3 id="mcp-agents">MCP / Agents</h3>
+        <p>
+          MCP és opcional i està desactivat per defecte a cada restaurant. El propietari pot
+          activar-lo a <strong>Configuració → MCP / Agents</strong> i emetre una clau perquè un
+          client compatible llegeixi informes seleccionats i, amb clau d'escriptura, faci canvis
+          limitats a la carta. Les claus les emet el restaurant. No useu contrasenyes del personal
+          ni tracteu MCP com una API pública d'agents sense clau.
+        </p>
+        <ol class="steps">
+          <li>Obriu <strong>Configuració</strong> i trieu <strong>MCP / Agents</strong>.</li>
+          <li>Activeu <strong>Enable MCP for this restaurant</strong>. Deixeu-ho apagat si no connecteu un client d'IA.</li>
+          <li>Creeu una clau: nom i àmbit de lectura, o escriptura per a canvis limitats de carta. Copieu el secret un sol cop; no es torna a mostrar.</li>
+          <li>La mateixa pantalla mostra l'URL Streamable HTTP i la capçalera <code>Authorization: Bearer</code>. No poseu el secret a la query.</li>
+        </ol>
+        <p>
+          Les claus de lectura poden respondre vendes per producte en un interval de dates, taules
+          obertes o comptes pendents. L'escriptura inclou lectura i només canvia nom, preu o actiu.
+          No hi ha eina de llista de reserves, i les claus no cobren, no esborren comandes ni
+          gestionen usuaris. Notes tècniques:
+          <a href="https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md">documentació MCP del tenant</a>.
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/settings-mcp.png" alt="Configuració MCP / Agents amb interruptor i URL del servidor" loading="lazy" />
+          <figcaption>MCP / Agents. Resta desactivat fins que el propietari l'activa. Aquesta captura no mostra secrets.</figcaption>
+        </figure>
+
         <h3>Plantilles, traduccions i proveïdors interns</h3>
         <p>
           La configuració inclou també plantilles de contractes, traduccions de textos visibles i

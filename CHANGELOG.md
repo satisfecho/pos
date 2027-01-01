@@ -8,6 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.174] - 2026-12-31
+
+### Fixed
+
+- **Mobile landing header CTA in German and French (#707):** On a phone-width landing, the header register button stays fully visible in every UI language. Longer labels such as German `Jetzt QR-Speisekarte erstellen` and French `Créez votre menu QR maintenant` wrap under the language picker instead of clipping at the edge. Desktop header layout stays the same.
+
+### Changed
+
+- **Fiscal / Wallet live unlock wait archived (#468):** After 30 days with no human reply, the parked ops checklist for production VeriFactu, TSE, and Wallet certificates was archived. Settings readiness hints and the unlock runbook stay as already shipped; live credentials remain a human ops step.
+
+## [2.3.173] - 2026-12-31
+
+### Added
+
+- **Public MCP / Agents page and user-manual setup (#706):** Visitors can find optional tenant MCP keys on the features list and `/features/mcp-agents`, then follow setup steps in the user manual. MCP stays default off and requires a restaurant-issued key.
+
 ## [2.3.172] - 2026-12-30
 
 ### Changed

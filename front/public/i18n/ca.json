@@ -379,6 +379,8 @@
     "FEAT_I18N_DESC": "Interfície de clients i personal en diversos idiomes amb valors per defecte per local.",
     "FEAT_OPEN_SOURCE_TITLE": "TPV de codi obert per a restaurants",
     "FEAT_OPEN_SOURCE_DESC": "Autohospeda sota AGPLv3 o usa el servei allotjat. Inspecciona, amplia i evita el bloqueig de proveïdor.",
+    "FEAT_MCP_AGENTS_TITLE": "MCP / Agents",
+    "FEAT_MCP_AGENTS_DESC": "Claus opcionals per restaurant perquè clients compatibles amb MCP llegeixin informes seleccionats i facin canvis limitats a la carta. Desactivat per defecte; cal una clau emesa pel restaurant.",
     "FEAT_TSE_TITLE": "TSE alemanya (preparació KassenSichV)",
     "FEAT_TSE_DESC": "Mode tse_mode opcional per local (test/live) amb stubs de transaccions signades, camps TSE al tiquet i stub d’exportació DSFinV-K per interval de dates. El mode live usa un proveïdor TSE al núvol (Fiskaly SIGN DE) quan es desbloqueja — no es comercialitza com a certificat BSI fins a verificar les credencials de producció.",
     "FEAT_SPLIT_BILL_TITLE": "Dividir el compte",
@@ -3828,7 +3830,10 @@
     "CONTACT_LINK": "Obrir GitHub Discussions",
     "MANUAL_TITLE": "Manual d'usuari",
     "MANUAL_BODY": "Guies pas a pas per a la configuració, l'operació diària, reserves, inventari i més.",
-    "OPEN_SOURCE_LINK": "Llegeix la guia del TPV de codi obert per a restaurants"
+    "OPEN_SOURCE_LINK": "Llegeix la guia del TPV de codi obert per a restaurants",
+    "MCP_TITLE": "Claus MCP opcionals",
+    "MCP_BODY": "Els propietaris poden emetre claus MCP opcionals perquè clients compatibles llegeixin informes seleccionats i facin canvis limitats a la carta.",
+    "MCP_LINK": "Funció MCP / Agents"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -4211,6 +4216,16 @@
         "HOW_2": "Executa Docker Compose a la teva infraestructura si autohospedes.",
         "HOW_3": "Usa Preus per comparar plans allotjats amb autohospedatge AGPLv3."
       },
+      "mcp-agents": {
+        "HERO_TITLE": "Claus MCP per a propietaris",
+        "HERO_SUBTITLE": "Emeteu claus MCP opcionals perquè clients compatibles llegeixin informes seleccionats i facin canvis limitats a la carta segons els permisos de la clau. Desactivat per defecte. No usa contrasenyes del personal ni és una API pública d'agents sense autenticació.",
+        "BENEFIT_1": "Pregunteu què es va vendre millor ahir amb les vendes per producte d'un interval de dates.",
+        "BENEFIT_2": "Vegeu taules obertes o comptes pendents sense compartir l'accés del personal.",
+        "BENEFIT_3": "Amb una clau d'escriptura, marqueu un article com a inactiu o esgotat. L'escriptura només canvia nom, preu i actiu, i inclou lectura.",
+        "HOW_1": "El propietari, o un admin si està permès, obre Configuració, després MCP / Agents, i activa MCP. Resta desactivat fins que l'activeu.",
+        "HOW_2": "Creeu una clau, copieu el secret un sol cop i connecteu un client amb Streamable HTTP i Authorization: Bearer. El secret no es torna a mostrar.",
+        "HOW_3": "Useu el manual d'usuari per als passos d'alta i la documentació tècnica MCP per a àmbits, eines i límits."
+      },
       "split-bill": {
         "HERO_TITLE": "Dividir el compte",
         "HERO_SUBTITLE": "Cada comensal paga la seva part — per import, línia o sessió — amb un saldo restant clar.",
@@ -4322,7 +4337,10 @@
     "RELATED_SELF_HOSTED": "Quan triar un TPV autohospedat",
     "RELATED_FREE_POS": "Què buscar en un TPV gratuït per a restaurants",
     "RELATED_OFFLINE_CLOUD": "TPV de restaurant fora de línia davant del núvol",
-    "RELATED_AGPL": "Consideracions d'autohospedatge AGPLv3"
+    "RELATED_AGPL": "Consideracions d'autohospedatge AGPLv3",
+    "MCP_DOCS_TITLE": "Primers passos",
+    "MCP_DOCS_MANUAL": "Manual d'usuari: activar MCP i crear una clau",
+    "MCP_DOCS_TECHNICAL": "Documentació tècnica (GitHub)"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "S’està carregant el manual d’usuari…",

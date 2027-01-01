@@ -347,6 +347,32 @@
           Ces actions doivent rester avec le propriétaire et nécessitent une sauvegarde préalable.
         </p>
 
+        <h3 id="mcp-agents">MCP / Agents</h3>
+        <p>
+          MCP est optionnel et désactivé par défaut pour chaque restaurant. Le propriétaire peut
+          l'activer dans <strong>Paramètres → MCP / Agents</strong> et émettre une clé pour qu'un
+          client compatible lise des rapports sélectionnés et, avec une clé d'écriture, fasse des
+          mises à jour limitées du menu. Les clés sont émises par le restaurant. N'utilisez pas les
+          mots de passe du personnel et ne traitez pas MCP comme une API agent publique sans clé.
+        </p>
+        <ol class="steps">
+          <li>Ouvrez <strong>Paramètres</strong> et choisissez <strong>MCP / Agents</strong>.</li>
+          <li>Activez <strong>Enable MCP for this restaurant</strong>. Laissez-le désactivé si vous ne connectez pas de client IA.</li>
+          <li>Créez une clé : nom et lecture, ou écriture pour des modifications limitées du menu. Copiez le secret une seule fois ; il n'est plus affiché ensuite.</li>
+          <li>Le même écran montre l'URL Streamable HTTP et l'en-tête <code>Authorization: Bearer</code>. Ne mettez pas le secret dans la query.</li>
+        </ol>
+        <p>
+          Les clés de lecture peuvent répondre aux ventes par produit sur une période, aux tables
+          ouvertes ou aux additions impayées. L'écriture inclut la lecture et ne change que le nom,
+          le prix ou l'état actif. Il n'y a pas d'outil de liste de réservations, et les clés
+          n'encaissent pas, ne suppriment pas de commandes et ne gèrent pas les utilisateurs. Notes techniques :
+          <a href="https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md">documentation MCP tenant</a>.
+        </p>
+        <figure>
+          <img src="/manual-usuario/img/settings-mcp.png" alt="Paramètres MCP / Agents avec interrupteur et URL du serveur" loading="lazy" />
+          <figcaption>MCP / Agents. Reste désactivé jusqu'à ce que le propriétaire l'active. Cette capture ne montre pas de secrets.</figcaption>
+        </figure>
+
         <h3>Modèles, traductions et fournisseurs internes</h3>
         <p>
           Les paramètres incluent aussi les modèles de contrats, les traductions des textes visibles et

@@ -497,8 +497,114 @@ async function main() {
       guestRowMobile.inputW + 'px, Go',
       guestRowMobile.submitW + 'px, stacked=' + guestRowMobile.stacked + ')'
     );
+
+    console.log('1e. Mobile landing nav CTA in viewport (#707)...');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await sleep(200);
+
+    const measureNavCta = async () =>
+      page.evaluate(() => {
+        const cta = document.querySelector('.landing-nav__cta');
+        if (!cta) return { ok: false, reason: 'landing-nav__cta missing' };
+        const r = cta.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const text = (cta.textContent || '').replace(/\s+/g, ' ').trim();
+        const inViewport = r.left >= -1 && r.right <= vw + 1 && r.width > 8 && r.height > 8;
+        const noInnerClip = cta.scrollWidth <= cta.clientWidth + 2;
+        return {
+          ok: inViewport && noInnerClip && text.length > 0,
+          text,
+          left: Math.round(r.left),
+          right: Math.round(r.right),
+          width: Math.round(r.width),
+          vw,
+          inViewport,
+          noInnerClip,
+          dir: document.documentElement.dir || 'ltr',
+        };
+      });
+
+    const switchLandingLang = async (code) => {
+      const select = await page.$('.landing-nav .language-select');
+      if (!select) throw new Error('landing language select missing');
+      await page.select('.landing-nav .language-select', code);
+      await page.waitForFunction(
+        (lang) => document.documentElement.lang === lang || document.documentElement.lang.startsWith(lang),
+        { timeout: 8000 },
+        code
+      );
+      await sleep(400);
+    };
+
+    const assertNavCta = (label, result) => {
+      if (!result.ok) {
+        console.log('   FAIL: Nav CTA clipped at 390px (' + label + '):', result);
+        return false;
+      }
+      console.log(
+        '   OK: Nav CTA in viewport (' + label + '):',
+        JSON.stringify(result.text),
+        'left=' + result.left,
+        'right=' + result.right,
+        'vw=' + result.vw
+      );
+      return true;
+    };
+
+    let navCtaOk = true;
+    await page.goto(new URL('/en', baseUrl).href, { waitUntil: 'networkidle2', timeout: 15000 });
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await page.waitForSelector('.landing-nav__cta', { timeout: 10000 });
+    await sleep(300);
+    navCtaOk = assertNavCta('en', await measureNavCta()) && navCtaOk;
+
+    await page.goto(new URL('/de', baseUrl).href, { waitUntil: 'networkidle2', timeout: 15000 });
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await page.waitForSelector('.landing-nav__cta', { timeout: 10000 });
+    await sleep(300);
+    navCtaOk = assertNavCta('de', await measureNavCta()) && navCtaOk;
+
+    await switchLandingLang('fr');
+    navCtaOk = assertNavCta('fr', await measureNavCta()) && navCtaOk;
+
+    await switchLandingLang('ar');
+    navCtaOk = assertNavCta('ar', await measureNavCta()) && navCtaOk;
+
+    if (!navCtaOk) {
+      await browser.close();
+      process.exit(1);
+    }
+
+    await page.goto(new URL('/en', baseUrl).href, { waitUntil: 'networkidle2', timeout: 15000 });
     await page.setViewport({ width: 1280, height: 720 });
     await sleep(200);
+    const navDesktop = await page.evaluate(() => {
+      const cta = document.querySelector('.landing-nav__cta');
+      const login = document.querySelector('.landing-nav__login');
+      const picker = document.querySelector('.landing-nav .language-select');
+      if (!cta || !login || !picker) {
+        return { ok: false, reason: 'desktop nav controls missing' };
+      }
+      const cr = cta.getBoundingClientRect();
+      const lr = login.getBoundingClientRect();
+      const pr = picker.getBoundingClientRect();
+      const loginVisible = getComputedStyle(login).display !== 'none' && lr.width > 0;
+      const pickerVisible = pr.width > 0;
+      const ctaInView = cr.left >= -1 && cr.right <= window.innerWidth + 1;
+      return {
+        ok: loginVisible && pickerVisible && ctaInView,
+        loginVisible,
+        pickerVisible,
+        ctaInView,
+        ctaRight: Math.round(cr.right),
+      };
+    });
+    if (!navDesktop.ok) {
+      console.log('   FAIL: Desktop landing nav unusable at 1280px:', navDesktop);
+      await browser.close();
+      process.exit(1);
+    }
+    console.log('   OK: Desktop nav login + picker + CTA usable at 1280px');
 
     if (!hasLoginCreds) {
       await browser.close();

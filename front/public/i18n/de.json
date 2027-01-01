@@ -3590,6 +3590,8 @@
     "FEAT_I18N_DESC": "Gäste- und Team-Oberfläche in mehreren Sprachen mit Mandanten-Defaults.",
     "FEAT_OPEN_SOURCE_TITLE": "Open-Source-Restaurant-POS",
     "FEAT_OPEN_SOURCE_DESC": "Self-Host unter AGPLv3 oder Hosted. Prüfen, erweitern und Vendor Lock-in vermeiden.",
+    "FEAT_MCP_AGENTS_TITLE": "MCP / Agenten",
+    "FEAT_MCP_AGENTS_DESC": "Optionale Mandantenschlüssel, damit MCP-kompatible Clients ausgewählte Berichte lesen und begrenzte Menüänderungen vornehmen. Standard aus; erfordert einen vom Restaurant ausgestellten Schlüssel.",
     "FEAT_TSE_TITLE": "Deutsche TSE (KassenSichV-Vorbereitung)",
     "FEAT_TSE_DESC": "Optionaler Mandanten-Modus tse_mode (test/live) mit signierten Transaktions-Stubs, TSE-Belegfeldern und DSFinV-K-Datumsbereich-Export-Stub. Live-Modus nutzt einen Cloud-TSE-Anbieter (Fiskaly SIGN DE), sobald freigeschaltet — wird nicht als BSI-zertifiziert vermarktet, bis Produktions-Credentials geprüft sind.",
     "FEAT_SPLIT_BILL_TITLE": "Rechnung teilen",
@@ -3828,7 +3830,10 @@
     "CONTACT_LINK": "GitHub Discussions öffnen",
     "MANUAL_TITLE": "Benutzerhandbuch",
     "MANUAL_BODY": "Schritt-für-Schritt-Anleitungen für Einrichtung, Tagesgeschäft, Reservierungen, Inventar und mehr.",
-    "OPEN_SOURCE_LINK": "Überblick zum Open-Source-Restaurant-POS lesen"
+    "OPEN_SOURCE_LINK": "Überblick zum Open-Source-Restaurant-POS lesen",
+    "MCP_TITLE": "Optionale MCP-Schlüssel",
+    "MCP_BODY": "Restaurantinhaber können optionale MCP-Schlüssel ausstellen, damit kompatible Clients ausgewählte Berichte lesen und begrenzte Menüänderungen vornehmen.",
+    "MCP_LINK": "Funktion MCP / Agenten"
   },
   "CUSTOMER_AUTH": {
     "TITLE": "Customer account",
@@ -4211,6 +4216,16 @@
         "HOW_2": "Docker Compose auf der eigenen Infrastruktur starten, wenn Sie self-hosten.",
         "HOW_3": "Unter Preise Hosted-Pläne mit AGPLv3-Self-Host vergleichen."
       },
+      "mcp-agents": {
+        "HERO_TITLE": "MCP-Schlüssel für Restaurantinhaber",
+        "HERO_SUBTITLE": "Stellen Sie optionale MCP-Schlüssel aus, damit kompatible Clients ausgewählte Berichte lesen und begrenzte Menüänderungen im Rahmen der Schlüsselrechte vornehmen. Standard aus. Keine Personalpasswörter und keine öffentliche Agenten-API ohne Schlüssel.",
+        "BENEFIT_1": "Fragen Sie mit Produktverkäufen für einen Zeitraum, was gestern am besten lief.",
+        "BENEFIT_2": "Sehen Sie offene Tische oder unbezahlte Rechnungen, ohne ein Personal-Login zu teilen.",
+        "BENEFIT_3": "Mit einem Schreibschlüssel einen Artikel inaktiv oder ausverkauft setzen. Schreiben ändert nur Name, Preis und Aktiv und schließt Lesen ein.",
+        "HOW_1": "Inhaber, oder Admins wenn erlaubt, öffnen Einstellungen, dann MCP / Agenten, und aktivieren MCP. Es bleibt aus, bis Sie es einschalten.",
+        "HOW_2": "Schlüssel erstellen, Geheimnis einmal kopieren und einen Client mit Streamable HTTP und Authorization: Bearer verbinden. Das Geheimnis wird nicht erneut angezeigt.",
+        "HOW_3": "Nutzen Sie das Benutzerhandbuch für die Einrichtung und die technische MCP-Dokumentation für Scopes, Tools und Ratenlimits."
+      },
       "split-bill": {
         "HERO_TITLE": "Rechnung teilen",
         "HERO_SUBTITLE": "Jeder Gast zahlt seinen Anteil — nach Betrag, Position oder Sitzung — mit klarem Restbetrag bis zum Abschluss.",
@@ -4322,7 +4337,10 @@
     "RELATED_SELF_HOSTED": "Wann sich ein Self-Hosted-POS eignet",
     "RELATED_FREE_POS": "Worauf bei einem kostenlosen Restaurant-POS achten",
     "RELATED_OFFLINE_CLOUD": "Offline vs Cloud-Restaurant-POS",
-    "RELATED_AGPL": "Hinweise zum AGPLv3-Self-Host"
+    "RELATED_AGPL": "Hinweise zum AGPLv3-Self-Host",
+    "MCP_DOCS_TITLE": "Erste Schritte",
+    "MCP_DOCS_MANUAL": "Benutzerhandbuch: MCP aktivieren und Schlüssel erstellen",
+    "MCP_DOCS_TECHNICAL": "Technische Dokumentation (GitHub)"
   },
   "USER_MANUAL_PAGE": {
     "LOADING": "Benutzerhandbuch wird geladen…",

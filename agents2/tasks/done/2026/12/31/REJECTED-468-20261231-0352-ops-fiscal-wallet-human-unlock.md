@@ -5,9 +5,8 @@
 - **468**
 
 ## Status
-- **Waiting for human** - hard gate: production credentials / vendor unlock (secrets). Do **not** add `agent:wip` until humans confirm Redmine / amvara9 cert install is ready.
-- **Waiting notice posted:** 2026-12-01T03:49:56Z
-- **Prior app slice:** archived `agents2/tasks/done/2026/11/29/CLOSED-468-20261129-1916-ops-fiscal-wallet-certs.md` (Settings readiness flags + runbook verified PASS). Do not re-implement that slice.
+- **REJECTED** - no human reply within 30 days after waiting notice (auto, 2026-12-31T03:52:25Z).
+- **Rejected at:** 2026-12-31T03:52:25Z
 
 ## Problem / goal
 Keep #468 as the **platform unlock checklist** (amvara9 Fiskaly / VeriFactu / TSE credentials, Wallet pass certs, `FISCAL_LIVE_UNLOCK`) after Redmine **#8539**. Product code paths and Settings locked/not-configured messaging are already shipped. Remaining work is **human ops**, not feature invention.

@@ -1540,4 +1540,31 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/open-source"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/open-source"/>
   </url>
+  <url>
+    <loc>https://satisfecho.de/en/features/mcp-agents</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/mcp-agents"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/de/features/mcp-agents</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/mcp-agents"/>
+  </url>
+  <url>
+    <loc>https://satisfecho.de/es/features/mcp-agents</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://satisfecho.de/en/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://satisfecho.de/de/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://satisfecho.de/es/features/mcp-agents"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://satisfecho.de/en/features/mcp-agents"/>
+  </url>
 </urlset>

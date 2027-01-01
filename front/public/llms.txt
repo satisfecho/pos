@@ -44,7 +44,7 @@ Satisfecho is a multi-tenant point-of-sale system for restaurants: QR menus, tab
 - Staff shifts, products, tables, inventory, reports
 - Online payments (hosted plans); self-host keeps your data
 - Provider / courier / customer / platform portals where enabled
-- Optional tenant MCP (Claude-style) integration keys for menu read/write - see docs/0108-tenant-mcp.md (no public MCP without a tenant key)
+- Optional tenant MCP keys for selected reports and limited menu updates: https://satisfecho.de/en/features/mcp-agents (technical notes: https://github.com/satisfecho/pos/blob/master/docs/0108-tenant-mcp.md; no public MCP without a tenant key)
 
 ## Pricing (summary)
 
