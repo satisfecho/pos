@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [2.3.175] - 2027-01-02
+
+### Added
+
+- **Weekly features roundup (2 Jan 2027):** Public `/news` post covering compact kitchen tickets, the MCP / Agents setup page, use-case and buyer-guide pages, and guest order PIN checks. Index and sitemap updated for the new slug.
+
 ## [2.3.174] - 2026-12-31
 
 ### Fixed
