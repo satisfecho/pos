@@ -1,5 +1,12 @@
 [
   {
+    "slug": "2027-01-02-weekly-features-roundup",
+    "date": "2027-01-02",
+    "title": "This week in Satisfecho: compact kitchen tickets, MCP setup, and buyer guides",
+    "summary": "A roundup from the CHANGELOG: optional compact kitchen slips, a public MCP / Agents page, crawlable use-case and buyer-guide pages, and guest order PIN checks.",
+    "seoDescription": "Satisfecho weekly features: compact kitchen tickets, MCP setup page, cafe and buyer-guide marketing pages, and table PIN for guest order changes."
+  },
+  {
     "slug": "2026-12-26-weekly-features-roundup",
     "date": "2026-12-26",
     "title": "This week in Satisfecho: merged guest bills, signup welcome mail, and QR menu links",
